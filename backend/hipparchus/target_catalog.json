@@ -1,0 +1,41 @@
+{
+ "schema": "hipparchus-target-catalog/1",
+ "note": "SIMBAD identity, ICRS position at epoch J2000 and proper motion of the two official targets that have stored SPHEREx cutouts (hipparchus/target_evidence.py). Copied from the CDS Sesame answers (SIMBAD) retrieved on 2026-11-27 by the coordinator; the answers are kept in the operator evidence directory as sesame_*.xml (sha256 below). Separate from submission/evidence/catalog_match.json, which is frozen. preset_ra/preset_dec are the position at which the coordinator queried the stored SIA listings: the J2000 position moved linearly to 2026.0 (their script, 6 decimals). It agrees with hipparchus.position.propagate to 0.1 arcsec (checked by a test), far below the 6.15 arcsec pixel.",
+ "reference_epoch": 2026.0,
+ "targets": {
+  "eps_indi_b": {
+   "ledger_target": "epsilon_indi_B",
+   "name": "Epsilon Indi B",
+   "main_id": "* eps Ind B",
+   "otype": "BD*",
+   "ra_j2000": 331.04414659,
+   "dec_j2000": -56.7828442,
+   "pmra_masyr": 3981.977,
+   "pmdec_masyr": -2466.832,
+   "parallax_mas": 270.658,
+   "preset_ra": 331.096644,
+   "preset_dec": -56.80066,
+   "listing_file": "obs_331.0966_-56.8007.json",
+   "source_file": "sesame_eps_Ind_B.xml",
+   "source_sha256": "bdadf2e5f55b105f688c32a422fe52c0943140918840b7f5fa56243955e43da1",
+   "companion_note": "SIMBAD lists the B system (T1V+T6V): a close brown-dwarf binary (Ba/Bb, a fraction of an arcsecond apart; literature fact, not measured here). Epsilon Indi A (SIMBAD * eps Ind) lies 402 arcsec = 6.70 arcmin away at J2000, outside the 3-arcmin cutout."
+  },
+  "r_dra": {
+   "ledger_target": "r_draconis",
+   "name": "R Draconis",
+   "main_id": "V* R Dra",
+   "otype": "Mi*",
+   "ra_j2000": 248.16761083,
+   "dec_j2000": 66.75497942,
+   "pmra_masyr": -20.643,
+   "pmdec_masyr": 6.149,
+   "parallax_mas": 1.2509,
+   "preset_ra": 248.167233,
+   "preset_dec": 66.755024,
+   "listing_file": "obs_248.1672_+66.7550.json",
+   "source_file": "sesame_R_Dra.xml",
+   "source_sha256": "ef5c8833be5aa8bdee88a71855f1969418a37183c277514dac32405af6719a0b",
+   "companion_note": "A Mira variable (SIMBAD type Mi*)."
+  }
+ }
+}
