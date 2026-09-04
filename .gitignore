@@ -53,3 +53,60 @@ visualizations/manim/media/
 # intermediate video frames and audio
 video/**/frames/
 *.wav.tmp
+# protected holdout measurements: not to be published or committed before the approved evaluation stage
+# (a trailing '# comment' on a pattern line is NOT a comment in .gitignore, so the pattern sits on its own line)
+submission/benchmark/*_PROTECTED.json
+
+# live archive answers (runtime state, never a scientific manifest)
+data/runtime/
+
+# Internal, local-only development material: kept on disk for continued development, never tracked or published.
+# (Specific paths on purpose: *.md is NOT ignored, so README.md, the checklist, attributions and the benchmark README stay publishable.)
+# A pattern here cannot remove files that were already committed or pushed; see the exposure notes kept outside the repository.
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.codex/
+/docs/project_state.md
+/docs/master_checklist.md
+/docs/development_standards.md
+/docs/FINAL_MASTER_AUDIT.md
+/submission/PUBLIC_RELEASE_AUDIT.md
+/submission/public_deployment_plan.md
+/extended_edition/
+# research notes, review briefs, execution dashboard and log, progress tracker, bibliography sources
+/docs/research/*.md
+/docs/research/*.json
+/docs/research/bibliography_sources/
+/docs/decisions/
+# private stored evidence: stays on this machine; a sanitized public evidence package is prepared separately when appropriate
+/docs/research/evidence/
+
+# Not staged by policy (28 Nov 2026), narrow rules only; the owner can still add any of them with an explicit `git add -f` after a decision.
+# offline demonstration dataset (data files; the demo code is tracked)
+/demo/offline/
+# benchmark files that name the protected holdout stars inside the data: possible holdout material, held back until reviewed
+/submission/benchmark/calibration_coverage_v3.json
+/submission/benchmark/calibration_coverage_v3_before_review.json
+/submission/benchmark/calibration_experiment_feasibility.json
+/submission/benchmark/calibration_experiment_protocol_v1.json
+/submission/benchmark/calibration_photometric_feasibility.json
+/submission/benchmark/independent_field_candidates.json
+# tokens and credential files
+*.token
+/credentials.json
+# hypothesis example database and coverage output written by the dev tools
+.hypothesis/
+
+# local-only instructions
+CLAUDE.local.md
+docs/ops/
+docs/master_execution_prompt.md
+
+# local-only audit (1 Dec 2026): backups and acceptance-programme directory
+*.bak
+*.bak.*
+*.orig
+/p3/
+/.claude/
+backend/tests/protected_names.local.txt

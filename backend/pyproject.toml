@@ -1,7 +1,7 @@
 [project]
 name = "hipparchus"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Test-only tools, installed with: pip install -e ".[dev]"
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "hypothesis>=6"]
 
 [build-system]
 requires = ["setuptools>=68"]
