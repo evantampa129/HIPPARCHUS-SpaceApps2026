@@ -1,17 +1,26 @@
-"""Find SPHEREx observations of a sky position in the NASA/IPAC IRSA archive."""
+"""Find SPHEREx observations of a sky position in the NASA/IPAC IRSA archive.
+
+Pipeline stage: OBSERVE (archive query).
+Inputs : a sky position (RA, Dec in degrees) and the IRSA archive service.
+Outputs: a list of observation records (observation IDs, times, bands, access URLs)
+         with a content hash so the query can be reproduced and audited.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import io
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 from astropy.io.votable import parse_single_table
+
+from hipparchus.cache_io import atomic_write
 
 # IRSA's image search service (IVOA SIA v2). We call it with plain HTTP rather
 # than pyvo.SIA2Service: pyvo first asks for the service "capabilities" document,
@@ -32,7 +41,30 @@ RELEASE_DOI = {
 }
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+# data/manifests holds the version-controlled listings that the published evidence cites (their raw-answer
+# hashes are part of that evidence). We never write there from a query. Live answers go to RUNTIME_MANIFEST_DIR,
+# which is ignored by Git, and the tracked listings are only a read-only fallback when IRSA is down.
 MANIFEST_DIR = DATA_DIR / "manifests"
+def _flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+# Public mode is STORED-ONLY unless the operator opts in with HIPPARCHUS_PUBLIC_LIVE=1: an anonymous request must not make this server query IRSA or
+# download cutouts. The mode is derived from the environment when this module is imported (nothing mutates it later), so reloading hipparchus.serve
+# in a test cannot leak state.
+PUBLIC_STORED_ONLY = _flag("HIPPARCHUS_PUBLIC") and not _flag("HIPPARCHUS_PUBLIC_LIVE")
+# With HIPPARCHUS_OFFLINE=1 (or stored-only public mode) we never query IRSA: only stored listings are used.
+OFFLINE = _flag("HIPPARCHUS_OFFLINE") or PUBLIC_STORED_ONLY
+# The tracked listings are a read-only fallback when IRSA is down. In offline mode the demonstration must NOT use them (it has its own listing
+# directory); the public stored-only mode serves exactly those preset listings. The decision is made per call from OFFLINE and this switch.
+TRACKED_LISTINGS_IN_OFFLINE = PUBLIC_STORED_ONLY
+OFFLINE_MESSAGE = ("Live archive access is disabled on this public server: only the stored targets are available. Run hipparchus locally or ask the "
+                   "operator to enable live analysis." if PUBLIC_STORED_ONLY else
+                   "Offline demonstration: no stored listing exists for this position, and the archive is not queried in offline mode.")
+# Bounded-live budget (hipparchus/budget.py): serve.py sets a callable (ra, dec) -> bool only when HIPPARCHUS_LIVE_BUDGET=1. False = do not query IRSA for this
+# position now (the stored listing is used instead, exactly as when IRSA is down). None = no gate (the default).
+LISTING_GATE = None
+RUNTIME_MANIFEST_DIR = Path(os.environ.get("HIPPARCHUS_RUNTIME_MANIFEST_DIR") or DATA_DIR / "runtime" / "manifests")
 
 
 @dataclass
@@ -60,7 +92,7 @@ class Observation:
     def utc_mid(self) -> str:
         # MJD 40587 is 1970-01-01, so this converts straight to a UNIX timestamp.
         ts = (self.mjd_mid - 40587.0) * 86400.0
-        return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(timespec="seconds")
+        return datetime.fromtimestamp(ts, tz=UTC).isoformat(timespec="seconds")
 
 
 def _parse(votable: bytes, release: str) -> list[Observation]:
@@ -93,13 +125,14 @@ def _parse(votable: bytes, release: str) -> list[Observation]:
     return out
 
 
-def _manifest_path(ra: float, dec: float) -> Path:
+def _manifest_path(ra: float, dec: float, directory: Path | None = None) -> Path:
     # We save one manifest per position, rounded to about 0.4 arcsec, so a
     # repeated search for the same target reuses the same file.
-    return MANIFEST_DIR / f"obs_{ra:.4f}_{dec:+.4f}.json"
+    return (directory or MANIFEST_DIR) / f"obs_{ra:.4f}_{dec:+.4f}.json"
 
 
-def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2) -> dict:
+def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
+          manifest_dir: Path | None = None) -> dict:
     """Return every SPHEREx science exposure covering (ra, dec), oldest first.
 
     The answer says where the list came from: "live" for a fresh archive query,
@@ -109,10 +142,15 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2) -> dic
     # A tiny search circle (about 3.6 arcsec): we only want exposures that
     # contain the target itself, not ones that cover nearby sky.
     pos = f"CIRCLE {ra} {dec} 0.001"
+    # We write to the runtime directory, or to the directory the caller names. We read the saved listing from
+    # there first and then from the tracked one, so a query can never modify a version-controlled manifest.
+    saved_path = _manifest_path(ra, dec, manifest_dir or RUNTIME_MANIFEST_DIR)
+    fallbacks = [saved_path] + ([] if manifest_dir or (OFFLINE and not TRACKED_LISTINGS_IN_OFFLINE) else [_manifest_path(ra, dec)])
     observations: list[Observation] = []
     sources = []
     errors = []
-    for release in COLLECTIONS:
+    blocked = LISTING_GATE is not None and not OFFLINE and not LISTING_GATE(ra, dec)
+    for release in () if (OFFLINE or blocked) else COLLECTIONS:
         params = {"COLLECTION": release, "POS": pos, "RESPONSEFORMAT": "VOTABLE"}
         for attempt in range(retries + 1):
             try:
@@ -133,14 +171,22 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2) -> dic
                 else:
                     time.sleep(2 * (attempt + 1))  # IRSA sometimes returns 502s, so we back off briefly
 
+    if OFFLINE:
+        errors = errors or ["offline mode: IRSA is not queried"]
+    elif blocked:
+        errors = ["live archive queries are paused for this position (daily budget used up or its state unavailable): stored listing only"]
     if errors and not observations:
-        cached = _manifest_path(ra, dec)
-        if cached.exists():
-            m = json.loads(cached.read_text())
-            m["archive_status"] = "cached"
-            m["errors"] = errors
-            return m
-        return {"archive_status": "unavailable", "errors": errors, "observations": []}
+        for path in fallbacks:
+            try:
+                m = json.loads(path.read_text())
+            except (FileNotFoundError, ValueError):
+                continue
+            if isinstance(m, dict) and isinstance(m.get("observations"), list):
+                m["archive_status"] = "cached"
+                m["errors"] = errors
+                return m
+        return {"archive_status": "unavailable", "errors": errors, "sources": [], "observations": [],
+                **({"offline_mode": True} if OFFLINE else {})}
 
     # The same exposure can be listed in both releases. We keep the first one
     # (DR1, see COLLECTIONS) and drop the rest.
@@ -151,7 +197,7 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2) -> dic
 
     manifest = {
         "archive_status": "live" if not errors else "partial",
-        "queried_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "queried_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "ra": ra,
         "dec": dec,
         "sources": sources,
@@ -162,6 +208,6 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2) -> dic
     # release timed out) would otherwise overwrite a full listing with fewer
     # exposures, and the offline fallback would then silently lose data.
     if not errors:
-        MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
-        _manifest_path(ra, dec).write_text(json.dumps(manifest, indent=1))
+        saved_path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(saved_path, json.dumps(manifest, indent=1).encode())
     return manifest
