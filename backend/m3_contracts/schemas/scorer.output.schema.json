@@ -1,0 +1,722 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Independent scorer output",
+ "x-contract": "scorer.output",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/STATISTICS.md": "fc2d71e33d3498f9165480586dd3138d88ddee6f33a71587e8b153c3111b2380",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c",
+   "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4"
+  },
+  "rule_ids": [
+   "SC-01",
+   "SC-02",
+   "SC-03",
+   "SC-04",
+   "SC-05",
+   "SC-06",
+   "SC-07",
+   "SC-08",
+   "SC-09",
+   "SC-10",
+   "SC-11",
+   "SC-12",
+   "SC-13",
+   "SC-14",
+   "SC-15",
+   "SC-16",
+   "SC-17",
+   "SC-18",
+   "SC-19",
+   "SC-20",
+   "SC-21",
+   "SC-22",
+   "SC-23",
+   "SC-24",
+   "SC-25"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "scorer_output"
+  },
+  "schema_version": {
+   "const": "m3.scorer.output/1"
+  },
+  "run_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "partition": {
+   "const": "synthetic-eval"
+  },
+  "fixture": {
+   "type": "boolean"
+  },
+  "raw_results_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "truth_manifest_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "independent_unit": {
+   "const": "independently_generated_field_block"
+  },
+  "correlated_subunits": {
+   "const": [
+    "exposure",
+    "tracklet",
+    "fit_call",
+    "q",
+    "job"
+   ]
+  },
+  "multiplicity": {
+   "type": "object",
+   "properties": {
+    "scope": {
+     "const": "distance_grid_nested_1_3_full"
+    },
+    "correction": {
+     "type": "string",
+     "minLength": 1
+    },
+    "inferential_gate": {
+     "const": false
+    }
+   },
+   "required": [
+    "scope",
+    "correction",
+    "inferential_gate"
+   ],
+   "additionalProperties": false
+  },
+  "scorer": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "imports_engine": {
+     "const": false
+    },
+    "imports_harness": {
+     "const": false
+    }
+   },
+   "required": [
+    "version",
+    "sha256",
+    "imports_engine",
+    "imports_harness"
+   ],
+   "additionalProperties": false
+  },
+  "circularity": {
+   "type": "object",
+   "properties": {
+    "uses_engine_scorer": {
+     "const": false
+    },
+    "uses_two_body_track": {
+     "const": false
+    },
+    "uses_synthetic_field": {
+     "const": false
+    },
+    "uses_brute_force_tracklets": {
+     "const": false
+    }
+   },
+   "required": [
+    "uses_engine_scorer",
+    "uses_two_body_track",
+    "uses_synthetic_field",
+    "uses_brute_force_tracklets"
+   ],
+   "additionalProperties": false
+  },
+  "field_independence_evidence": {
+   "type": "object",
+   "properties": {
+    "distinct_hidden_realizations": {
+     "const": true
+    },
+    "synthetic_blob_hashes_checked": {
+     "const": true
+    },
+    "generator_lineage_checked": {
+     "const": true
+    }
+   },
+   "required": [
+    "distinct_hidden_realizations",
+    "synthetic_blob_hashes_checked",
+    "generator_lineage_checked"
+   ],
+   "additionalProperties": false
+  },
+  "field_endpoints": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "arm": {
+      "enum": [
+       "observed",
+       "grid_1",
+       "grid_3",
+       "grid_full"
+      ]
+     },
+     "family": {
+      "enum": [
+       "none",
+       "main",
+       "wide",
+       "near"
+      ]
+     },
+     "stratum": {
+      "type": "string",
+      "minLength": 1
+     },
+     "unit": {
+      "const": "independently_generated_field_block"
+     },
+     "status_counts": {
+      "type": "object",
+      "properties": {
+       "OK": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "SKIPPED": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "INPUT_REJECTED": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "TIMEOUT": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "MEMORY_CAP": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "OUTPUT_CAP": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "BUDGET_EXCEEDED": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "ENGINE_ERROR": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "OK",
+       "SKIPPED",
+       "INPUT_REJECTED",
+       "TIMEOUT",
+       "MEMORY_CAP",
+       "OUTPUT_CAP",
+       "BUDGET_EXCEEDED",
+       "ENGINE_ERROR"
+      ],
+      "additionalProperties": false
+     },
+     "cells": {
+      "type": "object",
+      "properties": {
+       "scheduled": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "attempted": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "complete": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "budget_exceeded": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "timeout": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "error": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "skipped": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "scheduled",
+       "attempted",
+       "complete",
+       "budget_exceeded",
+       "timeout",
+       "error",
+       "skipped"
+      ],
+      "additionalProperties": false
+     },
+     "false_fields": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "false_tracklets": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "complete_fraction": {
+      "type": "object",
+      "properties": {
+       "numerator": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "denominator": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "numerator",
+       "denominator"
+      ],
+      "additionalProperties": false
+     },
+     "censoring_bounds": {
+      "type": "object",
+      "properties": {
+       "numerator_lower": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "numerator_upper": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "denominator": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "numerator_lower",
+       "numerator_upper",
+       "denominator"
+      ],
+      "additionalProperties": false
+     },
+     "value_status": {
+      "enum": [
+       "DEFINED",
+       "UNDEFINED_ZERO_DENOMINATOR"
+      ]
+     },
+     "denominators_declared": {
+      "type": "object",
+      "properties": {
+       "complete_fraction": {
+        "type": "string",
+        "minLength": 1
+       },
+       "censoring_bounds": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "complete_fraction",
+       "censoring_bounds"
+      ],
+      "additionalProperties": false
+     },
+     "interval": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "method": {
+          "const": "clopper_pearson_exact"
+         },
+         "sides": {
+          "const": 2
+         },
+         "level": {
+          "const": 0.95
+         },
+         "lower": {
+          "type": "number"
+         },
+         "upper": {
+          "type": "number"
+         },
+         "scope": {
+          "const": "within_homogeneous_stratum"
+         }
+        },
+        "required": [
+         "method",
+         "sides",
+         "level",
+         "lower",
+         "upper",
+         "scope"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     },
+     "interval_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "descriptive_only": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "arm",
+     "family",
+     "stratum",
+     "unit",
+     "status_counts",
+     "cells",
+     "false_fields",
+     "false_tracklets",
+     "complete_fraction",
+     "censoring_bounds",
+     "value_status",
+     "denominators_declared",
+     "interval",
+     "interval_reason",
+     "descriptive_only"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "paired_contrasts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "family": {
+      "type": "string",
+      "minLength": 1
+     },
+     "left_arm": {
+      "enum": [
+       "observed",
+       "grid_1",
+       "grid_3",
+       "grid_full"
+      ]
+     },
+     "right_arm": {
+      "enum": [
+       "observed",
+       "grid_1",
+       "grid_3",
+       "grid_full"
+      ]
+     },
+     "unit": {
+      "type": "string",
+      "minLength": 1
+     },
+     "scheduled": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "complete_pairs": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "n00": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "n01": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "n10": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "n11": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "difference_count_bounds": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "fields": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "block_id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "left_false_field": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "right_false_field": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "block_id",
+        "left_false_field",
+        "right_false_field"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "uncertainty": {
+      "const": "descriptive_discordant_counts_with_censoring_bounds"
+     }
+    },
+    "required": [
+     "name",
+     "family",
+     "left_arm",
+     "right_arm",
+     "unit",
+     "scheduled",
+     "complete_pairs",
+     "n00",
+     "n01",
+     "n10",
+     "n11",
+     "difference_count_bounds",
+     "fields",
+     "uncertainty"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "recall_estimands": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "snr_band": {
+      "enum": [
+       "bright_60",
+       "faint_8"
+      ]
+     },
+     "unit": {
+      "const": "mover_per_independent_field"
+     },
+     "conditional": {
+      "type": "boolean"
+     },
+     "numerator": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "denominator": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "definition": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "value",
+       "definition"
+      ],
+      "additionalProperties": false
+     },
+     "detection_presence": {
+      "type": "object",
+      "properties": {
+       "numerator": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "denominator": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "numerator",
+       "denominator"
+      ],
+      "additionalProperties": false
+     },
+     "pooled_with": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "required": [
+     "name",
+     "snr_band",
+     "unit",
+     "conditional",
+     "numerator",
+     "denominator",
+     "detection_presence",
+     "pooled_with"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "false_discovery": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "numerator": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "denominator": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "contaminated_majority_one_mover": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "junk": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "value_status": {
+      "enum": [
+       "DEFINED",
+       "UNDEFINED_ZERO_DENOMINATOR"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "numerator",
+     "denominator",
+     "contaminated_majority_one_mover",
+     "junk",
+     "value_status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "candidate_fit_rate": {
+   "type": "object",
+   "properties": {
+    "available": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fit_level_telemetry_complete": {
+     "type": "boolean"
+    },
+    "used_for_field_inference": {
+     "const": false
+    }
+   },
+   "required": [
+    "available",
+    "reason",
+    "fit_level_telemetry_complete",
+    "used_for_field_inference"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "run_id",
+  "partition",
+  "fixture",
+  "raw_results_sha256",
+  "truth_manifest_sha256",
+  "independent_unit",
+  "correlated_subunits",
+  "multiplicity",
+  "scorer",
+  "circularity",
+  "field_independence_evidence",
+  "field_endpoints",
+  "paired_contrasts",
+  "recall_estimands",
+  "false_discovery",
+  "candidate_fit_rate"
+ ],
+ "additionalProperties": false
+}

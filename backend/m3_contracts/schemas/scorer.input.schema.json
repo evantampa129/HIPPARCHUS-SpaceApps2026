@@ -1,0 +1,191 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Independent scorer input",
+ "x-contract": "scorer.input",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/STATISTICS.md": "fc2d71e33d3498f9165480586dd3138d88ddee6f33a71587e8b153c3111b2380",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c",
+   "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4"
+  },
+  "rule_ids": [
+   "SC-01",
+   "SC-02",
+   "SC-03",
+   "SC-04",
+   "SC-05",
+   "SC-06",
+   "SC-07",
+   "SC-08",
+   "SC-09",
+   "SC-10",
+   "SC-11",
+   "SC-12",
+   "SC-13",
+   "SC-14",
+   "SC-15",
+   "SC-16",
+   "SC-17",
+   "SC-18",
+   "SC-19",
+   "SC-20",
+   "SC-21",
+   "SC-22",
+   "SC-23",
+   "SC-24",
+   "SC-25"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "scorer_input"
+  },
+  "schema_version": {
+   "const": "m3.scorer.input/1"
+  },
+  "run_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "partition": {
+   "const": "synthetic-eval"
+  },
+  "raw_results": {
+   "type": "object",
+   "properties": {
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "frozen": {
+     "const": true
+    }
+   },
+   "required": [
+    "sha256",
+    "frozen"
+   ],
+   "additionalProperties": false
+  },
+  "truth": {
+   "type": "object",
+   "properties": {
+    "manifest_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "access_granted_after_freeze": {
+     "const": true
+    }
+   },
+   "required": [
+    "manifest_sha256",
+    "access_granted_after_freeze"
+   ],
+   "additionalProperties": false
+  },
+  "freeze": {
+   "type": "object",
+   "properties": {
+    "raw_results_frozen_at": {
+     "type": "string",
+     "minLength": 1
+    },
+    "truth_opened_at": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "raw_results_frozen_at",
+    "truth_opened_at"
+   ],
+   "additionalProperties": false
+  },
+  "known_object_rows_excluded": {
+   "const": true
+  },
+  "ledger": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "job_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "block_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "family": {
+      "enum": [
+       "none",
+       "main",
+       "wide",
+       "near"
+      ]
+     },
+     "arm": {
+      "enum": [
+       "observed",
+       "grid_1",
+       "grid_3",
+       "grid_full"
+      ]
+     },
+     "status": {
+      "enum": [
+       "OK",
+       "SKIPPED",
+       "INPUT_REJECTED",
+       "TIMEOUT",
+       "MEMORY_CAP",
+       "OUTPUT_CAP",
+       "BUDGET_EXCEEDED",
+       "ENGINE_ERROR"
+      ]
+     },
+     "false_tracklets": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "input_sha256": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "required": [
+     "job_id",
+     "block_id",
+     "family",
+     "arm",
+     "status",
+     "false_tracklets",
+     "input_sha256"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "run_id",
+  "partition",
+  "raw_results",
+  "truth",
+  "freeze",
+  "known_object_rows_excluded",
+  "ledger"
+ ],
+ "additionalProperties": false
+}

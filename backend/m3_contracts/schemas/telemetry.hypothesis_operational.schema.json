@@ -1,0 +1,243 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Per-hypothesis operational record",
+ "x-contract": "telemetry.hypothesis_operational",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+   "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+  },
+  "rule_ids": [
+   "TC-01",
+   "TC-02",
+   "TC-03",
+   "TC-04",
+   "TC-05",
+   "TC-06",
+   "TC-07",
+   "TC-08",
+   "TC-09",
+   "TC-10",
+   "TC-11",
+   "TC-12",
+   "TC-13",
+   "TC-13b",
+   "TC-13c",
+   "TC-14",
+   "TC-15",
+   "TC-19",
+   "TC-20"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "hypothesis_operational"
+  },
+  "schema_version": {
+   "const": "m3.telemetry.hypothesis_operational/1"
+  },
+  "key": {
+   "type": "object",
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "attempt_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "job_id",
+    "attempt_id",
+    "index"
+   ],
+   "additionalProperties": false
+  },
+  "content_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "started_at": {
+   "type": "string",
+   "minLength": 1
+  },
+  "monotonic_wall_s": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "cpu_s": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "peak_rss_bytes": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "peak_rss_missing_reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "cgroup": {
+   "type": "object",
+   "properties": {
+    "memory_peak_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "oom_events": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "oom_kill_events": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "missing_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "memory_peak_bytes",
+    "oom_events",
+    "oom_kill_events",
+    "missing_reason"
+   ],
+   "additionalProperties": false
+  },
+  "process_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "signal": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "exit_code": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "output_bytes": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "limit_guard_hit": {
+   "enum": [
+    "none",
+    "job_wall",
+    "global_wall",
+    "memory_cgroup",
+    "rlimit_as",
+    "output_bytes",
+    "process_count",
+    "engine_budget"
+   ]
+  },
+  "oom_event_observed": {
+   "type": "boolean"
+  },
+  "environment": {
+   "type": "object",
+   "properties": {
+    "python": {
+     "type": "string",
+     "minLength": 1
+    },
+    "numpy": {
+     "type": "string",
+     "minLength": 1
+    },
+    "scipy": {
+     "type": "string",
+     "minLength": 1
+    },
+    "astropy": {
+     "type": "string",
+     "minLength": 1
+    },
+    "blas": {
+     "type": "string",
+     "minLength": 1
+    },
+    "time_tables_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "os": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "python",
+    "numpy",
+    "scipy",
+    "astropy",
+    "blas",
+    "time_tables_sha256",
+    "os"
+   ],
+   "additionalProperties": false
+  },
+  "host_load_1min": {
+   "type": "number",
+   "minimum": 0
+  },
+  "pid": {
+   "type": "integer",
+   "minimum": 0
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "key",
+  "content_sha256",
+  "started_at",
+  "monotonic_wall_s",
+  "cpu_s",
+  "peak_rss_bytes",
+  "peak_rss_missing_reason",
+  "cgroup",
+  "process_count",
+  "signal",
+  "exit_code",
+  "output_bytes",
+  "limit_guard_hit",
+  "oom_event_observed",
+  "environment",
+  "host_load_1min",
+  "pid"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,374 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Generator truth manifest",
+ "x-contract": "generator.truth",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+  },
+  "rule_ids": [
+   "GC-01",
+   "GC-02",
+   "GC-03",
+   "GC-04",
+   "GC-05",
+   "GC-06",
+   "GC-07",
+   "GC-08",
+   "GC-09",
+   "GC-10",
+   "GC-11",
+   "GC-12",
+   "GC-13",
+   "GC-14",
+   "GC-15",
+   "GC-16",
+   "GC-17",
+   "GC-18",
+   "GC-19",
+   "GC-20",
+   "GC-21",
+   "GC-22",
+   "GC-23",
+   "GC-24",
+   "GC-25",
+   "GC-26",
+   "GC-27",
+   "GC-28",
+   "GC-29",
+   "GC-30",
+   "GC-31",
+   "GC-32",
+   "GC-33",
+   "GC-34",
+   "GC-35",
+   "GC-37",
+   "GC-38",
+   "GC-39",
+   "GC-40"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "table_kind": {
+   "const": "truth"
+  },
+  "schema_version": {
+   "const": "m3.generator.truth/1"
+  },
+  "block_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scenario_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "namespace": {
+   "enum": [
+    "fixture",
+    "dev",
+    "evaluation"
+   ]
+  },
+  "scenario_kind": {
+   "enum": [
+    "null",
+    "injection",
+    "gap"
+   ]
+  },
+  "density": {
+   "enum": [
+    "nominal",
+    "crowded"
+   ]
+  },
+  "adapter_mount_allowed": {
+   "const": false
+  },
+  "primary_mover_declared_before_generation": {
+   "const": true
+  },
+  "primary_mover_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "seed_namespace": {
+   "type": "object",
+   "properties": {
+    "root_seed_commitment_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "derivation": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "root_seed_commitment_sha256",
+    "derivation"
+   ],
+   "additionalProperties": false
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "object_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "mover",
+       "static",
+       "clutter"
+      ]
+     },
+     "primary": {
+      "type": "boolean"
+     },
+     "detected": {
+      "type": "boolean"
+     },
+     "family": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "latent_snr": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "object_id",
+     "kind",
+     "primary",
+     "detected",
+     "family",
+     "latent_snr"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "exposures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "exposure_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "epoch_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "visit_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "mjd_utc": {
+      "type": "number"
+     },
+     "retained": {
+      "type": "boolean"
+     },
+     "n_background": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "exposure_id",
+     "epoch_id",
+     "visit_id",
+     "mjd_utc",
+     "retained",
+     "n_background"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "detection_map": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "det_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16,64}$"
+     },
+     "object_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "exposure_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "epoch_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "visit_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "duplicate_of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "true_mjd_utc": {
+      "type": "number"
+     },
+     "true_ra_deg": {
+      "type": "number"
+     },
+     "true_dec_deg": {
+      "type": "number"
+     },
+     "true_sigma_arcsec": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "reported_sigma_arcsec": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     }
+    },
+    "required": [
+     "det_id",
+     "object_id",
+     "exposure_id",
+     "epoch_id",
+     "visit_id",
+     "duplicate_of",
+     "true_mjd_utc",
+     "true_ra_deg",
+     "true_dec_deg",
+     "true_sigma_arcsec",
+     "reported_sigma_arcsec"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "masks": {
+   "type": "object",
+   "properties": {
+    "fov": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "object_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "exposure_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "value": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "object_id",
+       "exposure_id",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "detection": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "object_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "exposure_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "value": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "object_id",
+       "exposure_id",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "dropout": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "object_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "exposure_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "value": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "object_id",
+       "exposure_id",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "fov",
+    "detection",
+    "dropout"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "table_kind",
+  "schema_version",
+  "block_id",
+  "scenario_id",
+  "namespace",
+  "scenario_kind",
+  "density",
+  "adapter_mount_allowed",
+  "primary_mover_declared_before_generation",
+  "primary_mover_id",
+  "seed_namespace",
+  "objects",
+  "exposures",
+  "detection_map",
+  "masks"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,134 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Telemetry run manifest",
+ "x-contract": "telemetry.run_manifest",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+   "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+  },
+  "rule_ids": [
+   "TC-01",
+   "TC-02",
+   "TC-03",
+   "TC-04",
+   "TC-05",
+   "TC-06",
+   "TC-07",
+   "TC-08",
+   "TC-09",
+   "TC-10",
+   "TC-11",
+   "TC-12",
+   "TC-13",
+   "TC-13b",
+   "TC-13c",
+   "TC-14",
+   "TC-15",
+   "TC-19",
+   "TC-20"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "run_manifest"
+  },
+  "schema_version": {
+   "const": "m3.telemetry.run_manifest/1"
+  },
+  "run_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "approval_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "role_partition": {
+   "const": "synthetic-eval"
+  },
+  "sha256": {
+   "type": "object",
+   "properties": {
+    "generator": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "linker": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "adapter": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "scorer": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "tests": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "lockfile": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "required": [
+    "generator",
+    "linker",
+    "adapter",
+    "scorer",
+    "tests",
+    "lockfile"
+   ],
+   "additionalProperties": false
+  },
+  "closure_manifest_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "reviewer_freeze_receipt": {
+   "type": "string",
+   "minLength": 1
+  },
+  "plan_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "schedule_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "seed_commitment_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "effective_config_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "fixture": {
+   "type": "boolean"
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "run_id",
+  "approval_id",
+  "role_partition",
+  "sha256",
+  "closure_manifest_sha256",
+  "reviewer_freeze_receipt",
+  "plan_sha256",
+  "schedule_sha256",
+  "seed_commitment_sha256",
+  "effective_config_sha256",
+  "fixture"
+ ],
+ "additionalProperties": false
+}

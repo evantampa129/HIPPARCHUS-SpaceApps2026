@@ -1,0 +1,286 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Per-hypothesis canonical content",
+ "x-contract": "telemetry.hypothesis_content",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+   "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+  },
+  "rule_ids": [
+   "TC-01",
+   "TC-02",
+   "TC-03",
+   "TC-04",
+   "TC-05",
+   "TC-06",
+   "TC-07",
+   "TC-08",
+   "TC-09",
+   "TC-10",
+   "TC-11",
+   "TC-12",
+   "TC-13",
+   "TC-13b",
+   "TC-13c",
+   "TC-14",
+   "TC-15",
+   "TC-19",
+   "TC-20"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "hypothesis_content"
+  },
+  "schema_version": {
+   "const": "m3.telemetry.hypothesis_content/1"
+  },
+  "run_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "schedule_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "key": {
+   "type": "object",
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "attempt_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "job_id",
+    "attempt_id",
+    "index"
+   ],
+   "additionalProperties": false
+  },
+  "block_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scenario_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "arm": {
+   "enum": [
+    "observed",
+    "grid_1",
+    "grid_3",
+    "grid_full"
+   ]
+  },
+  "family": {
+   "enum": [
+    "none",
+    "main",
+    "wide",
+    "near"
+   ]
+  },
+  "q_inverse_au_exact": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "q_float_hex": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "geometry": {
+   "type": "string",
+   "minLength": 1
+  },
+  "effective_params_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "input_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "status": {
+   "enum": [
+    "OK",
+    "TIMEOUT",
+    "MEMORY_CAP",
+    "OUTPUT_CAP",
+    "BUDGET_EXCEEDED",
+    "ENGINE_ERROR",
+    "NOT_RUN"
+   ]
+  },
+  "counters": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   ]
+  },
+  "counter_null_reasons": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "counters_provenance": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "source": {
+       "enum": [
+        "engine_native",
+        "observer_hook",
+        "fit_hook",
+        "derived"
+       ]
+      },
+      "stage": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "source",
+      "stage"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "outcome_available": {
+   "type": "boolean"
+  },
+  "output_sha256": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "resource_limits": {
+   "type": "object",
+   "properties": {
+    "job_wall_seconds": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "global_wall_seconds": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "memory_hard_limit_mib": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "rlimit_as_mib": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_tasks": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_input_bytes": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_output_bytes_per_job": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_output_bytes_per_run": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_detections_per_field": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_reported_tracklets_per_job": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "blas_threads": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "concurrent_jobs": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "job_wall_seconds",
+    "global_wall_seconds",
+    "memory_hard_limit_mib",
+    "rlimit_as_mib",
+    "max_tasks",
+    "max_input_bytes",
+    "max_output_bytes_per_job",
+    "max_output_bytes_per_run",
+    "max_detections_per_field",
+    "max_reported_tracklets_per_job",
+    "blas_threads",
+    "concurrent_jobs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "run_id",
+  "schedule_sha256",
+  "key",
+  "block_id",
+  "scenario_id",
+  "arm",
+  "family",
+  "q_inverse_au_exact",
+  "q_float_hex",
+  "geometry",
+  "effective_params_sha256",
+  "input_sha256",
+  "status",
+  "counters",
+  "counter_null_reasons",
+  "counters_provenance",
+  "outcome_available",
+  "output_sha256",
+  "resource_limits"
+ ],
+ "additionalProperties": false
+}
