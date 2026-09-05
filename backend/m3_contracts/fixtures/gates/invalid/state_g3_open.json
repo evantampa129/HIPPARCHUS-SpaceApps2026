@@ -1,0 +1,50 @@
+{
+ "fixture_version": 1,
+ "contract": "gates.state",
+ "kind": "invalid",
+ "rule_ids": [
+  "GS-03"
+ ],
+ "spec_sha256": {
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+  "g1-reviewer-handoff/G1_G2_COORDINATION.md": "552df591d65ab5b507505a78655de9ed2e92c3a2fbcdd70c818588ad8152d52e",
+  "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab"
+ },
+ "document": {
+  "record_kind": "gate_state",
+  "schema_version": "m3.gates/1",
+  "m3_status": "EXPERIMENTAL",
+  "gates": {
+   "G1": {
+    "status": "UNVERIFIED",
+    "owner": "independent reviewer",
+    "source": "g1-reviewer-handoff/G1_G2_COORDINATION.md (LIMITS_AND_GATES.md lists it as PENDING)"
+   },
+   "G2": {
+    "status": "NOT AUTHORIZED",
+    "owner": "independent reviewer",
+    "source": "task brief for this preparation; LIMITS_AND_GATES.md lists it as BLOCKED"
+   },
+   "G3": {
+    "status": "OPEN",
+    "owner": "owner",
+    "source": "pre-pilot/LIMITS_AND_GATES.md"
+   }
+  },
+  "out_of_scope_gates": {
+   "G4": {
+    "status": "BLOCKED",
+    "owner": "independent reviewer",
+    "source": "pre-pilot/LIMITS_AND_GATES.md"
+   },
+   "G5": {
+    "status": "PENDING",
+    "owner": "owner and scientific reviewer",
+    "source": "pre-pilot/LIMITS_AND_GATES.md"
+   }
+  },
+  "frozen_handoff_archive_sha256_quoted": "52af288aec01e866b2f27cb8ce53449b270ad905f97cb7401c2d3c8ebcb29302",
+  "note": "Contracts only. Nothing here records any gate as passed; the archive hash is quoted from the coordination document, not recomputed."
+ },
+ "expect_error_substring": "must be"
+}

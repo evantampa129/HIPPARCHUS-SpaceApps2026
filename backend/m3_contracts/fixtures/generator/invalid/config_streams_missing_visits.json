@@ -1,0 +1,374 @@
+{
+ "fixture_version": 1,
+ "contract": "generator.config",
+ "kind": "invalid",
+ "rule_ids": [
+  "GC-19"
+ ],
+ "spec_sha256": {
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+ },
+ "document": {
+  "contract_version": "m3.generator.config/1",
+  "namespace": "fixture",
+  "generator": {
+   "version": "0.0.0-contract-fixture",
+   "sha256": "898b2255ef4e0e30d21ae7c5287d18231b3b59f852ea23ce91eed32d68cb2b43",
+   "code_is_independent_of_engine": true
+  },
+  "seed": {
+   "commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+   "stage": "revealed",
+   "revealed_root_seed": 4242
+  },
+  "stream_derivation": {
+   "hash": "SHA-256",
+   "encoding": "canonical-json",
+   "key_tuple": [
+    "root_seed",
+    "block_id",
+    "component",
+    "item_id"
+   ],
+   "prng": {
+    "name": "placeholder-prng",
+    "library": "placeholder-lib",
+    "version": "pinned-in-lockfile"
+   },
+   "components": [
+    "orbit",
+    "clutter",
+    "centroid",
+    "detection",
+    "dropout"
+   ],
+   "draw_order": "declared-in-manifest",
+   "item_id_stable_pairing": true
+  },
+  "constants": {
+   "gm_sun": {
+    "value": 132712440041.94,
+    "unit": "km^3/s^2"
+   },
+   "au": {
+    "value": 149597870.7,
+    "unit": "km"
+   },
+   "c": {
+    "value": 299792.458,
+    "unit": "km/s"
+   },
+   "ecliptic_rotation": {
+    "value": 23.4392911,
+    "unit": "deg"
+   },
+   "initial_epoch": {
+    "value": 60000.0,
+    "unit": "MJD_TT"
+   }
+  },
+  "frames_and_time": {
+   "observer_frame": "ICRS-aligned",
+   "angle_unit": "deg",
+   "observer_vector_unit": "km",
+   "sigma_unit": "arcsec",
+   "output_time": "MJD_UTC",
+   "internal_time_scale": "TT",
+   "utc_tt_table": {
+    "path": "tables/utc_tt_local.csv",
+    "sha256": "ddb9325a828005d92624cf2fb2d63098fad1ceaa14b904aaa32f15d4f2c4bb95",
+    "reference": "declared-local-reference",
+    "network_updates": false
+   },
+   "parallax_checks": [
+    "q_to_zero_recovers_as_observed_direction",
+    "double_distance_halves_parallax_small_angle",
+    "direction_gives_signed_tangential_shift"
+   ],
+   "grid_q_strictly_positive": true,
+   "q_zero_policy": "analytic_limit_only"
+  },
+  "orbit_model": {
+   "kind": "heliocentric_inertial_elliptic_kepler",
+   "solver": "separate_kepler_solver",
+   "kepler_equation": "M=E-e*sin(E)",
+   "convergence_tolerance_rad": 1e-12,
+   "max_iterations": 50,
+   "analytic_tests": [
+    "circular_case",
+    "orbital_plane_inversion",
+    "symmetries"
+   ],
+   "earth_model": "declared_circular_synthetic_reference_body",
+   "light_time": {
+    "method": "emission_time_fixed_point",
+    "max_iterations": 10,
+    "tolerance_s": 1e-09,
+    "on_nonconvergence": "fail"
+   }
+  },
+  "observer_model": {
+   "kind": "earth_plus_ideal_geocentric_leo",
+   "leo": {
+    "radius_km": 7000.0,
+    "period_min": 95.0,
+    "inclination_deg": 97.6,
+    "phase_sampling": "independent_uniform_per_block",
+    "orientation_sampling": "independent_uniform_per_block"
+   },
+   "uses_archival_pointing": false,
+   "uses_archival_observer_vectors": false
+  },
+  "families": {
+   "hungaria": {
+    "a_au": [
+     1.9,
+     2.0
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "inner_belt": {
+    "a_au": [
+     2.2,
+     2.5
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "mid_belt": {
+    "a_au": [
+     2.5,
+     2.9
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "outer_belt": {
+    "a_au": [
+     2.9,
+     3.3
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "hilda": {
+    "a_au": [
+     3.85,
+     3.95
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "trojan": {
+    "a_au": [
+     5.1,
+     5.3
+    ],
+    "e": [
+     0.03,
+     0.12
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   },
+   "near_earth_proxy": {
+    "a_au": [
+     1.1,
+     1.5
+    ],
+    "e": [
+     0.12,
+     0.3
+    ],
+    "inclination_deg": [
+     0.5,
+     20.0
+    ]
+   }
+  },
+  "geometry_selection": {
+   "max_geometry_draws": 32,
+   "draw_order": "predeclared",
+   "log_failures": true,
+   "elongation_bands_deg": [
+    [
+     85.0,
+     95.0
+    ],
+    [
+     60.0,
+     85.0
+    ]
+   ],
+   "fov_eligibility_rule": "placeholder: reviewer locks the exact FOV rule",
+   "eligibility_depends_on": [
+    "latent_geometry"
+   ],
+   "uses_linker_performance": false,
+   "uses_known_object_tracks": false,
+   "uses_fitted_rate": false,
+   "uses_search_result": false
+  },
+  "cadence": {
+   "dt_max_hours": 48.0,
+   "schedules": {
+    "synthetic_short": {
+     "centers_h": [
+      0.0,
+      8.0,
+      32.0,
+      57.0,
+      64.0
+     ],
+     "visit_offsets_h": [
+      0.0,
+      0.25,
+      0.5
+     ],
+     "declared_nominal_max_gap_h": 24.5,
+     "declared_gap_after_visit_removal_h": 48.5
+    },
+    "synthetic_extended": {
+     "centers_h": [
+      0.0,
+      10.0,
+      35.0,
+      59.0,
+      106.75
+     ],
+     "visit_offsets_h": [
+      0.0,
+      0.25,
+      0.5
+     ],
+     "declared_nominal_max_gap_h": 47.25,
+     "declared_gap_after_visit_removal_h": 48.5
+    }
+   },
+   "random_epoch_drop": {
+    "fraction": 0.15,
+    "epochs_total": 15,
+    "epochs_dropped": 2,
+    "mask_shared_between_movers_and_clutter": true,
+    "resample_on_outcome": false
+   },
+   "visit_gap_variant": {
+    "remove_visit_index": 2
+   },
+   "ids_fixed": true
+  },
+  "background": {
+   "fov_deg2": 0.25,
+   "per_exposure": {
+    "nominal": 5,
+    "crowded": 10
+   },
+   "design": "conditional_density_fixed_count",
+   "includes_static_sources": true,
+   "static_positions_repeat_with_visibility_mask": true,
+   "correlated_stratum": {
+    "equal_total_counts": true,
+    "repeated_pseudo_centroid_fraction": 0.2,
+    "spatial_clustering": "placeholder: reviewer locks",
+    "shared_visit_offset": true
+   },
+   "capacity": {
+    "max_movers": 2,
+    "predeclared_same_epoch_duplicates": 0,
+    "input_cap_detections": 180,
+    "on_overflow": "fail_as_design_input_cap_event",
+    "truncate_rows": false,
+    "resample_for_capacity": false
+   }
+  },
+  "brightness": {
+   "anchors": {
+    "bright": {
+     "latent_snr": 60.0,
+     "sigma_reported_arcsec": 0.12,
+     "sigma_truth_arcsec": 0.17,
+     "detection_probability": 0.95
+    },
+    "faint": {
+     "latent_snr": 8.0,
+     "sigma_reported_arcsec": 0.26,
+     "sigma_truth_arcsec": 0.55,
+     "detection_probability": 0.65
+    }
+   },
+   "shared_uniforms_per_pair": true,
+   "detection_stream_independent_of_centroid_stream": true,
+   "error_construction": {
+    "kind": "gaussian",
+    "dof": null
+   },
+   "systematic_components_logged_separately": true,
+   "faint_anchor_is_stress_hypothesis": true
+  },
+  "block_model": {
+   "one_deterministic_job_per_block": true,
+   "latent_shared_across_variants": true,
+   "variants_are_predeclared_transforms": true
+  },
+  "independence": {
+   "forbidden_primitives": [
+    "two_body_track",
+    "synthetic_field",
+    "geocentric_to_observer",
+    "observer_to_geocentric",
+    "score_against_truth",
+    "brute_force_tracklets"
+   ],
+   "import_audit_required": true,
+   "hash_audit_required": true,
+   "generator_inputs_separate_from_adapter": true,
+   "truth_in_adapter_mount": false,
+   "uses_known_object_tracks_for_selection": false
+  },
+  "reviewer_lock": {
+   "locked": false,
+   "unlocked_parameters": [
+    "inclination_deg_range",
+    "elongation_bands_deg",
+    "fov_eligibility_rule",
+    "correlated_stratum",
+    "prng"
+   ]
+  }
+ },
+ "expect_error_substring": "fewer than 6 items"
+}

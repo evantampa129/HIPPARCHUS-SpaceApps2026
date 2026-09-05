@@ -1,0 +1,34 @@
+{
+ "fixture_version": 1,
+ "contract": "telemetry.run_manifest",
+ "kind": "invalid",
+ "rule_ids": [
+  "TC-14"
+ ],
+ "spec_sha256": {
+  "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+ },
+ "document": {
+  "record_kind": "run_manifest",
+  "schema_version": "m3.telemetry.run_manifest/1",
+  "run_id": "FIXTURE-RUN-0",
+  "approval_id": "FIXTURE-NO-APPROVAL",
+  "sha256": {
+   "generator": "9123dcbb0b42652b0e105956c68d3ca2ff34584f324fa41a29aedd32b883e131",
+   "linker": "dee25048ef11633f847abb7a3bcfdfe43d247d45911f33c4a9bb2b945676c9b3",
+   "adapter": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+   "scorer": "c528cab03ad47ed5fceb01fd4f4557f12d8f2bcb2aa9f6e78087380aab8fde5f",
+   "tests": "59830ebc3a4184110566bf1a290d08473dfdcbd492ce498b14cd1a5e2fa2e441",
+   "lockfile": "d6f5483103ee386e1f3453bff6da949b7d95fe942218d3774a449e38bbd9317f"
+  },
+  "closure_manifest_sha256": "6d4cb937d6d22521566bba561458d0d1952df6df7a80e46ef5dab9014fbc3557",
+  "reviewer_freeze_receipt": "FIXTURE-NO-RECEIPT",
+  "plan_sha256": "64879f7d6b960a01909762d911a32d4582c20010c5641ee90278b644a9e3b525",
+  "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+  "seed_commitment_sha256": "19b25856e1c150ca834cffc8b59b23adbd0ec0389e58eb22b3b64768098d002b",
+  "effective_config_sha256": "e67d23e7820c49a8051dac2831f38290f5e72f66c8db5079eeb60d82f14894c0",
+  "fixture": true
+ },
+ "expect_error_substring": "missing required property 'role_partition'"
+}
