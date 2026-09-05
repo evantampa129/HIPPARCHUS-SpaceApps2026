@@ -1,5 +1,9 @@
 """Calibrated wavelength and bandwidth at a target, from the SPHEREx Spectral WCS product.
 
+Pipeline stage: OBSERVE (calibration of wavelength and bandwidth).
+Inputs : The SPHEREx Spectral WCS calibration product (CWAVE and CBAND maps) and a target position.
+Outputs: Calibrated wavelength and bandwidth at the target.
+
 The WCS-WAVE lookup table inside every spectral image (and cutout) is a 9x9
 grid of control points with bilinear interpolation. IRSA describes it as meant
 for visualization and asks science analyses to use the CWAVE and CBAND images
@@ -126,6 +130,7 @@ def bilinear(img: np.ndarray, x: float, y: float) -> float:
     ny, nx = img.shape
     if not (0 <= x <= nx - 1 and 0 <= y <= ny - 1):
         return float("nan")
+    # We clamp the lower corner to n-2 so a point exactly on the last pixel centre still has a 2x2 neighbourhood.
     x0, y0 = min(int(np.floor(x)), nx - 2), min(int(np.floor(y)), ny - 2)
     fx, fy = x - x0, y - y0
     q = img[y0:y0 + 2, x0:x0 + 2]
@@ -159,6 +164,7 @@ def wcs_wave_table(hdul: fits.HDUList, x: float, y: float) -> tuple[float, float
     gx = np.asarray(t["X"][0], float)
     gy = np.asarray(t["Y"][0], float)
     v = np.asarray(t["VALUES"][0], float)
+    # We add 1 because FITS table coordinates are 1-based while x, y are 0-based numpy pixels.
     u = (x + 1 - float(h["CRPIX1W"])) * float(h.get("CDELT1W", 1)) + float(h.get("CRVAL1W", 1))
     w = (y + 1 - float(h["CRPIX2W"])) * float(h.get("CDELT2W", 1)) + float(h.get("CRVAL2W", 1))
     if not (gx[0] <= u <= gx[-1] and gy[0] <= w <= gy[-1]):
@@ -170,6 +176,7 @@ def wcs_wave_table(hdul: fits.HDUList, x: float, y: float) -> tuple[float, float
     q = v[j:j + 2, i:i + 2, :]
     val = (q[0, 0] * (1 - fx) * (1 - fy) + q[0, 1] * fx * (1 - fy)
            + q[1, 0] * (1 - fx) * fy + q[1, 1] * fx * fy)
+    # We read the component index from PV1_3W / PV2_3W instead of assuming wavelength comes first.
     k_lam, k_band = int(h.get("PV1_3W", 1)) - 1, int(h.get("PV2_3W", 2)) - 1
     return float(val[k_lam]), float(val[k_band])
 
