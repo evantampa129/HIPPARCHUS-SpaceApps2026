@@ -1,5 +1,9 @@
 """Routes for the reproduction bundles and mini reports.
 
+Pipeline stage: EXPLAIN/reproduce (serving).
+Inputs : HTTP requests; published evidence in submission/evidence and prebuilt bundles.
+Outputs: reproduction bundles and mini reports (zip/HTML).
+
 Both are built from the published evidence in submission/evidence and served
 from submission/bundles when already built there; nothing is recomputed from
 the archive on request. Include in api.py with:
@@ -10,6 +14,7 @@ the archive on request. Include in api.py with:
 
 from __future__ import annotations
 
+import tempfile
 import threading
 from pathlib import Path
 
@@ -49,7 +54,10 @@ def reproduce_zip(case: str):
     with _LOCK:
         data = _MEMO.get(("zip", case)) or _prebuilt(bundle.BUNDLE_DIR / f"{case}.zip")
         if data is None:
-            data = bundle.build(case).read_bytes()
+            # We build into a throwaway directory, never into the tracked submission/bundles, so a request can
+            # not modify a version-controlled file.
+            with tempfile.TemporaryDirectory() as tmp:
+                data = bundle.build(case, out_dir=Path(tmp)).read_bytes()
         _MEMO[("zip", case)] = data
     return Response(data, media_type="application/zip",
                     headers=SOURCE_HEADER | {"Content-Disposition": f'attachment; filename="hipparchus_{case}.zip"'})
