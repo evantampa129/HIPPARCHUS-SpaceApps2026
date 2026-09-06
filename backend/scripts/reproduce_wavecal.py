@@ -27,8 +27,8 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-import numpy as np
 import astropy
+import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
 
@@ -36,9 +36,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Importing the robustness script also routes archive.query to the saved
 # manifests, so this audit sees exactly the exposures behind the published results.
-import reproduce_robustness as RR  # noqa: E402
-from hipparchus import api, archive, compare as C, cutouts, pipeline, psf_photometry as P  # noqa: E402
-from hipparchus import quality as Q, spectral_cal as S  # noqa: E402
+import reproduce_robustness as RR
+from hipparchus import api, archive, cutouts, pipeline
+from hipparchus import compare as C
+from hipparchus import psf_photometry as P
+from hipparchus import quality as Q
+from hipparchus import spectral_cal as S
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "evidence" / "wavecal_check.json"
@@ -312,7 +315,9 @@ def audit_target(t):
                 "limit_um": {"production": C.MAX_DLAMBDA_FRACTION * min(a0.bandwidth_um, b0.bandwidth_um),
                              "calibrated": C.MAX_DLAMBDA_FRACTION * min(a1.bandwidth_um, b1.bandwidth_um)}})
     out = {"detector": t["detector"], "n_epochs": len(epochs), "n_usable": len(usable),
-           "calibration": None if cal is None else {k: cal[k] for k in ("path", "sha256", "verified", "version")},
+           # We store the calibration file path relative to the repository so evidence files carry no local home directory.
+           "calibration": None if cal is None else {k: (Path(cal[k]).name if k == "path" else cal[k])
+                                                    for k in ("path", "sha256", "verified", "version")},
            "differences_usable_epochs": diffs, "dlambda_nm_cal_minus_production_all_epochs": diffs_all,
            "per_epoch": per_epoch, "pairs": {k: summary(v) for k, v in rows.items()},
            "changed_pairs_production_vs_calibrated": changed,

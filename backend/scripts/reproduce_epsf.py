@@ -27,8 +27,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from astropy.io import fits  # noqa: E402
-from hipparchus import api, archive, cutouts, psf_photometry as P, quality  # noqa: E402
+from astropy.io import fits
+from hipparchus import api, archive, cutouts, quality
+from hipparchus import psf_photometry as P
 
 warnings.simplefilter("ignore")
 ROOT = Path(__file__).resolve().parents[2]
@@ -274,7 +275,7 @@ def _zones(path, xo, yo):
     iy = int(np.clip(np.searchsorted(ys, yo) - 1, 0, len(ys) - 2))
     fx = float(np.clip((xo - xs[ix]) / (xs[ix + 1] - xs[ix]), 0, 1))
     fy = float(np.clip((yo - ys[iy]) / (ys[iy + 1] - ys[iy]), 0, 1))
-    get = lambda a, b: ps[np.where((X == xs[a]) & (Y == ys[b]))[0][0]]  # noqa: E731
+    get = lambda a, b: ps[np.where((X == xs[a]) & (Y == ys[b]))[0][0]]
     bil = ((1 - fx) * (1 - fy) * get(ix, iy) + fx * (1 - fy) * get(ix + 1, iy)
            + (1 - fx) * fy * get(ix, iy + 1) + fx * fy * get(ix + 1, iy + 1))
     return X, Y, xs, ys, bil / bil.sum()

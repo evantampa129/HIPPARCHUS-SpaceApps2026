@@ -28,15 +28,15 @@ import platform
 import sys
 import time
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hipparchus import archive, cutouts, quality  # noqa: E402
-from hipparchus import motion as M  # noqa: E402
+from hipparchus import archive, cutouts, quality
+from hipparchus import motion as M
 
 warnings.simplefilter("ignore")
 ROOT = Path(__file__).resolve().parents[2]
@@ -389,7 +389,7 @@ def false_positive_tests(epochs, dets, ra0, dec0, rng, kleo_members, n_shuffle=2
 def main():
     t_start = time.time()
     rng = np.random.default_rng(216)
-    log = {"started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    log = {"started_utc": datetime.now(UTC).isoformat(timespec="seconds")}
 
     # 1. Coarse track over the window -> fixed field centre and cutout size.
     ra_c, dec_c, coarse_url = horizons_range(OBJECT["horizons_command"], SPHEREX_CENTER, *WINDOW_MJD, "1h")
@@ -447,7 +447,7 @@ def main():
         kx, ky = kleo_pos(t[tr.members])
         med = float(np.median(np.hypot(tx - kx, ty - ky)))
         vx, vy, evx, evy = tr.fit.rate_arcsec_per_hour
-        row = {"track": k, "n_detections": int(len(tr.members)), "n_visits": tr.n_visits,
+        row = {"track": k, "n_detections": len(tr.members), "n_visits": tr.n_visits,
                "rate_ra_cosdec_arcsec_h": vx, "rate_dec_arcsec_h": vy, "fit_rms_arcsec": tr.fit.rms_arcsec,
                "median_offset_from_horizons_arcsec": med,
                "matches_horizons": med < MATCH_RADIUS}
@@ -594,7 +594,7 @@ def main():
         "simulated_injection_recovery": sim,
         "simulated_false_positive_tests": fp,
         "limitations": [],
-        "run": {"started_utc": log["started_utc"], "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "run": {"started_utc": log["started_utc"], "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                 "runtime_s": round(time.time() - t_start, 1), "python": platform.python_version(),
                 "numpy": np.__version__},
     }
