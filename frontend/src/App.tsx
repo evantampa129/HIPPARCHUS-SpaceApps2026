@@ -1,8 +1,23 @@
+// HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
+// Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { API, Analysis, Epoch, EpochPixels, ExploreMeta, Observations, Pair, PairPixels, Robustness, Target, get } from "./api";
+import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import PixelViewer, { View } from "./PixelViewer";
 import SkyExplorer from "./SkyExplorer";
 import SpectralExplorer from "./SpectralExplorer";
+import CandidateExplorer from "./CandidateExplorer";
+import EpochCompare, { useCompat } from "./EpochCompare";
+import ExposureLinks from "./ExposureLinks";
+import { TargetReport } from "./Reproduction";
+import OfflineDemo from "./OfflineDemo";
+import Provenance from "./Provenance";
+import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
+import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
+import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
+import MotionOverlay, { MotionNotice } from "./MotionOverlay";
+import { overlaysPath } from "./overlays";
+import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
+import { PLAY_ALL_LABEL, PLAY_USABLE_LABEL, SHOW_FLAGGED_LABEL, canPlay, disabledReason, epochDetector, epochStatusText, evidencePresetAt, hasFlagged, isDisplayOnly, playbackEpochs } from "./targetEvidence";
 
 // Plain-language meaning of every refusal code the backend can return. We show
 // it next to the counts, so a refusal is an explanation and not just a number.
@@ -16,17 +31,18 @@ const REFUSAL_TEXT: Record<string, string> = {
   bad_variance: "The noise estimate on the star is missing, so no significance can be computed.",
   bad_wavelength: "The wavelength lookup at the star returned a non-physical value.",
   different_detector: "The two images come from different detectors, which cover different wavelengths.",
+  target_moved: "The target moved too far between the two exposures (its proper motion), so aligning them on the sky as for a static source would measure the wrong place.",
 };
 
 const DETECTORS = ["SPHEREx-D1", "SPHEREx-D2", "SPHEREx-D3", "SPHEREx-D4", "SPHEREx-D5", "SPHEREx-D6"];
 
-// The three views of the page. We keep the choice in the URL hash, so a view can be linked to.
+// The several views of the page. We keep the choice in the URL hash, so a view can be linked to.
 const VIEWS = [
   { id: "analysis", label: "Analysis" },
   { id: "sky", label: "All-Sky Explorer" },
   { id: "spectral", label: "Spectral Explorer" },
+  { id: "candidates", label: "Candidates" },
 ] as const;
-type ViewId = (typeof VIEWS)[number]["id"];
 const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? "analysis");
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 
@@ -35,18 +51,43 @@ const doiUrl = (doi: string) => `https://doi.org/${doi}`;
 
 export default function App() {
   const [targets, setTargets] = useState<Target[]>([]);
-  const [ra, setRa] = useState("76.956");
-  const [dec, setDec] = useState("30.401");
-  const [detector, setDetector] = useState("SPHEREx-D1");
+  const [targetsReady, setTargetsReady] = useState(false);
+  // The address of the page can carry the form (see the URL contract in urlstate.ts). Read once, at load; it never throws.
+  const [fromUrl] = useState(() => parseUrl(window.location.search, window.location.hash));
+  const u = fromUrl.state;
+  const [ra, setRa] = useState(u.ra ?? "76.956");
+  const [dec, setDec] = useState(u.dec ?? "30.401");
+  const [detector, setDetector] = useState(u.detector ?? "SPHEREx-D1");
+  // Optional epoch and proper motion (collapsed by default), and the request we hold back when the target would be outside the cutout.
+  const [epoch, setEpoch] = useState(u.epoch ?? "");
+  const [pmRa, setPmRa] = useState(u.pmRa ?? "");
+  const [pmDec, setPmDec] = useState(u.pmDec ?? "");
+  const [advOpen, setAdvOpen] = useState(!!(u.epoch || u.pmRa || u.pmDec));
+  const [held, setHeld] = useState<"search" | "analyze" | null>(null);
+  // Field of view of the image series (P4). The limits come from the server (/fov); until they arrive, or on a server without that route, we use the
+  // defaults and, without the route, we do not offer the choice (an old server would ignore the parameter and answer at 3 arcmin without saying so).
+  const [fov, setFov] = useState(u.fov ?? String(FOV_LIMITS.default_arcmin));
+  const [limits, setLimits] = useState<FovLimits | null>(null);
+  const [limitsState, setLimitsState] = useState<"loading" | "ok" | "missing">("loading");
+  const lim = limits ?? FOV_LIMITS;
+  const fovParams = limitsState === "ok" ? fovQuery(fov, lim) : {};
+  const embed = u.embed;
+  const [autoNote, setAutoNote] = useState("");
+  const inputs: PositionInputs = { ra, dec, epoch, pmRa, pmDec };
+  const position = usePosition(inputs, fovParams);
   const [obs, setObs] = useState<Observations | null>(null);
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [epochSel, setEpochSel] = useState<string | null>(null);
   const [pairSel, setPairSel] = useState<Pair | null>(null);
-  const [view, setView] = useState<ViewId>(viewFromHash);
+  const [view, setView] = useState<ViewId>(u.view ?? "analysis");
   const [meta, setMeta] = useState<ExploreMeta | null>(null);
   const [frame, setFrame] = useState(26); // D2 channel 10, ~1.32 µm: a bright, clean frame to start on
+  // Which other epochs may be compared with the selected one (the backend decides, see EpochCompare).
+  const compat = useCompat(res, epochSel);
+  const request = useRef<AbortController | null>(null);
+  const autoran = useRef(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
@@ -56,7 +97,11 @@ export default function App() {
   }, []);
   const go = useCallback((v: ViewId) => {
     setView(v);
-    history.replaceState(null, "", v === "analysis" ? window.location.pathname + window.location.search : `#${v}`);
+    // The #hash is the live view. A `view` parameter of the link would contradict it after the first tab change, so it goes; the rest of the query stays.
+    const q = new URLSearchParams(window.location.search);
+    q.delete("view");
+    const search = q.toString() ? `?${q}` : "";
+    history.replaceState(null, "", window.location.pathname + search + (v === "analysis" ? "" : `#${v}`));
   }, []);
   // Tabs follow the WAI-ARIA pattern: arrow keys move between them, Home/End jump.
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -67,36 +112,64 @@ export default function App() {
   };
 
   // We take the presets from the backend, so the list and its explanations live in one place.
-  useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])); }, []);
+  useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])).finally(() => setTargetsReady(true)); }, []);
+  useEffect(() => { get<FovLimits>("/fov", {}).then((l) => { setLimits(l); setLimitsState("ok"); }).catch(() => setLimitsState("missing")); }, []);
   useEffect(() => { get<ExploreMeta>("/explore/meta", {}).then(setMeta).catch(() => setMeta(null)); }, []);
 
   // The stability report exists only for the presets (it is precomputed).
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
+  const evidenceAnalysis = res?.target_evidence !== undefined;
+
+  useEffect(() => () => { request.current?.abort(); autoran.current = false; }, []);
+
+  const cancelRequest = () => {
+    request.current?.abort();
+    request.current = null;
+    setBusy(null);
+  };
 
   const pick = (t: Target) => {
+    cancelRequest();
     setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
+    setEpoch(""); setPmRa(""); setPmDec(""); setHeld(null);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
   };
 
+  const startRequest = () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    return controller.signal;
+  };
+
   const search = async (pos?: { ra: string; dec: string }) => {
+    const signal = startRequest();
     setBusy("Asking the IRSA archive which SPHEREx exposures cover this position..."); setError(null);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null);
-    try { setObs(await get<Observations>("/observations", pos ?? { ra, dec })); }
-    catch (e) { setError(String((e as Error).message)); }
-    finally { setBusy(null); }
+    try {
+      const result = await get<Observations>("/observations", { ...(pos ?? { ra, dec }), ...fovParams }, signal);
+      if (!signal.aborted) setObs(result);
+    } catch (e) { if (!signal.aborted) setError(String((e as Error).message)); }
+    finally { if (!signal.aborted) setBusy(null); }
   };
 
   const analyze = async (args?: { ra: string; dec: string; detector: string }) => {
-    setBusy("Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.");
-    setError(null); setPairSel(null); setEpochSel(null);
+    const signal = startRequest();
+    // The stored-evidence presets are read from the operator's evidence directory (all six detectors together), never downloaded.
+    const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
+    setBusy(ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
+      : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.");
+    setError(null); setRes(null); setPairSel(null); setEpochSel(null);
     try {
-      const r = await get<Analysis>("/analyze", args ?? { ra, dec, detector });
+      const r = ev ? await get<Analysis>(`/target-evidence/${ev.id}/analysis`, {}, signal)
+        : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams }, signal);
+      if (signal.aborted) return;
       setRes(r);
       // We open the strongest comparison first, if there is one.
       const best = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
       setPairSel(best ?? null);
-    } catch (e) { setError(String((e as Error).message)); }
-    finally { setBusy(null); }
+    } catch (e) { if (!signal.aborted) setError(String((e as Error).message)); }
+    finally { if (!signal.aborted) setBusy(null); }
   };
 
   // From the sky map: we hand the position to the same real archive search as the form.
@@ -106,24 +179,101 @@ export default function App() {
     go("analysis");
     search(pos);
   };
+  // The form buttons go through the position service first: it reads sexagesimal text, applies the optional proper motion and tells us when the
+  // target would be outside the cutout. In that case nothing is sent until the person confirms ("anyway"). A server without /position keeps the old behaviour.
+  const submit = async (kind: "search" | "analyze", force = false) => {
+    const signal = startRequest();
+    setError(null); setHeld(null);
+    let coords = { ra, dec };
+    const fc = checkFov(fov, lim);
+    if (!fc.ok) { setError(fc.message); return; }
+    try {
+      const res = await get<PositionResult>("/position", positionParams(inputs, fovParams), signal);
+      if (signal.aborted) return;
+      if (!force && blockingWarnings(res).length > 0) { setHeld(kind); return; }
+      coords = archiveCoords(inputs, res);
+    } catch (e) {
+      if (signal.aborted) return;
+      const msg = String((e as Error).message);
+      const oldServer = /^(404|405|501) /.test(msg) && !epoch.trim() && !pmRa.trim() && !pmDec.trim();
+      if (!oldServer) { setError(msg); return; }
+    }
+    if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
+  };
+  const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
+  // A new field of view makes the shown listing and analysis stale: they belong to the field they were asked for.
+  const onFov = (v: string) => { cancelRequest(); setHeld(null); setFov(v); setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null); };
+  const useOfficial = (u: UseOfficialCoordinates) => {
+    cancelRequest(); setHeld(null);
+    const v = officialInputs(u);
+    setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
+    setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
+  };
   const analyzeTarget = (t: Target) => {
     pick(t);
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
 
-  return (
-    <div className="page">
-      <a className="skip" href="#main">Skip to content</a>
-      <header>
-        {/* Text-only header on purpose: the HIPPARCHUS logo is AI-generated, and at
-            header size its required "AI-generated" watermark would be unreadable. */}
-        <div>
-          <h1>HIPPARCHUS</h1>
-          <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
-          <p className="team">Team AETHENOVA · The universe is never still.</p>
-        </div>
-      </header>
+  // A link that carries a position may start work on load, by the rule written in urlstate.ts (a search for a stored preset or on a live server; an analysis
+  // only for a stored preset on a stored-only server). Once per page load; the page always says what it did.
+  useEffect(() => {
+    if (autoran.current || !targetsReady || limitsState === "loading") return;
+    autoran.current = true;
+    if (limitsState === "missing") { if (fromUrl.hasPosition && u.autorun) setAutoNote("This server does not report its mode, so nothing was started from the link."); return; }
+    const plan = autorunPlan({ hasUrlPosition: fromUrl.hasPosition, autorun: u.autorun, view, storedOnly: !!limits?.stored_only, ra, dec, detector, fov,
+      presets: targets.map((t) => ({ ra: t.ra, dec: t.dec, detector: t.detector })) });
+    if (plan.reason) setAutoNote(plan.reason);
+    if (plan.run === "search") void submit("search");
+    else if (plan.run === "analyze") void submit("analyze");
+  }, [targetsReady, limitsState]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The page keeps its own address in step with the form (replaceState: the Back button is never touched; the #hash view and other keys stay).
+  // Nothing is written before the person changes the form, unless the link already carried a position, so a plain page keeps its plain address and a
+  // reload of it never starts anything. The candidate explorer owns the query while its tab is open.
+  const initialForm = useRef(JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]));
+  // "all" (the stored-evidence presets) is not a detector a link can carry: the link then names the first one and opens on the same position.
+  const shareState = { ra, dec, epoch, pmRa, pmDec, detector: detector === "all" ? "SPHEREx-D1" : detector, fov, view, embed, autorun: u.autorun };
+  useEffect(() => {
+    if (view === "candidates") return;
+    if (!fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
+    const timer = setTimeout(() => {
+      try {
+        const next = buildSearch(window.location.search, shareState, { view: false });
+        if (next !== window.location.search) history.replaceState(history.state, "", window.location.pathname + next + window.location.hash);
+      } catch { /* an address we cannot rewrite is left as it is */ }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  const link = shareLink(`${window.location.origin}${window.location.pathname}`, shareState);
+  const [linkNote, setLinkNote] = useState("");
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setLinkNote("Link copied. Opening it fills the form with this position, detector, field of view and the optional epoch and proper motion.");
+    } catch {
+      setLinkNote("Your browser did not allow copying. The link is in the box: select it and copy it yourself.");
+    }
+  };
+
+  return (
+    <div className={embed ? "page embed" : "page"} data-embed={embed ? "1" : undefined}>
+      <a className="skip" href="#main">Skip to content</a>
+      {embed ? (
+        // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
+        <h1 className="embed-title">hipparchus</h1>
+      ) : (
+        <header>
+          {/* Text-only header on purpose: the hipparchus logo is AI-generated, and at
+              header size its required "AI-generated" watermark would be unreadable. */}
+          <div>
+            <h1>hipparchus</h1>
+            <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
+            <p className="team">Team AETHENOVA · The universe is never still.</p>
+          </div>
+        </header>
+      )}
+
+      <OfflineDemo />
       <nav className="tabs" role="tablist" aria-label="Views">
         {VIEWS.map((v, i) => (
           <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
@@ -132,17 +282,33 @@ export default function App() {
         ))}
       </nav>
 
-      <main id="main" role="tabpanel" aria-labelledby={`tab-${view}`} tabIndex={-1}>
-      {view === "sky" && <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} />}
+      {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
+      <main>
+      <div id="main" role="tabpanel" aria-labelledby={`tab-${view}`} tabIndex={-1}>
+      {view === "sky" && <>
+        <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} embed={embed} />
+        <Provenance dois={meta?.release_dois} note="The map is the official SPHEREx DR1 all-sky HiPS cube from IRSA (a visual mosaic, not a time series); context layers come from 2MASS, AllWISE and DSS2 and are not SPHEREx." />
+      </>}
+      {view === "candidates" && <>
+        <CandidateExplorer />
+        <Provenance dois={meta?.release_dois} note="Candidates are measured on real SPHEREx cutouts from IRSA. They are not confirmed discoveries and their significance is nominal, not calibrated."  showEvidence/>
+      </>}
       {view === "spectral" && (
         <>
           {busy && <div className="card busy" role="status">{busy}</div>}
-          {error && <ErrorCard msg={error} />}
+          {error && <ErrorCard msg={error} embed={embed} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
+          <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
         </>
       )}
       {view === "analysis" && <>
+      {fromUrl.issues.length > 0 && (
+        <div className="card" role="status" data-testid="url-issues">
+          <p className="hint"><b>Some parts of the link were not used.</b></p>
+          <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
+        </div>
+      )}
       <section className="card controls">
         <div className="presets">
           {targets.map((t) => (
@@ -150,59 +316,105 @@ export default function App() {
           ))}
         </div>
         <div className="row">
-          <label>RA (deg)<input value={ra} onChange={(e) => setRa(e.target.value)} inputMode="decimal" /></label>
-          <label>Dec (deg)<input value={dec} onChange={(e) => setDec(e.target.value)} inputMode="decimal" /></label>
+          <label>RA (deg) <span className="lab-sub">or 08h55m10.8s</span><input className="wide" value={ra} onChange={editField(setRa)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
+          <label>Dec (deg) <span className="lab-sub">or -7d14m42.5s</span><input className="wide" value={dec} onChange={editField(setDec)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
           <label>Detector
-            <select value={detector} onChange={(e) => setDetector(e.target.value)}>
+            <select value={detector} onChange={(e) => { cancelRequest(); setDetector(e.target.value); setRes(null); }}>
               {DETECTORS.map((d) => <option key={d}>{d}</option>)}
+              {targets.some((t) => t.evidence && String(t.ra) === ra.trim() && String(t.dec) === dec.trim()) && <option value="all">All six detectors (stored evidence)</option>}
             </select>
           </label>
-          <button onClick={() => search()} disabled={!!busy}>1. Search archive</button>
-          <button onClick={() => analyze()} disabled={!!busy} className="primary">2. Analyze epochs</button>
+          <button onClick={() => submit("search")} disabled={!!busy}>1. Search archive</button>
+          <button onClick={() => submit("analyze")} disabled={!!busy} className="primary">2. Analyze epochs</button>
         </div>
+        <p className="hint" id="coord-help">
+          RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.
+        </p>
+        <details className="adv" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary>Epoch and proper motion (optional)</summary>
+          <p className="hint" id="pm-help">
+            Use these when your coordinates come from a catalogue at an older epoch. We move the position in a straight line to 2026.0, the epoch of the presets and of the SPHEREx
+            observations. The RA motion is the one catalogues print (mu_alpha cos delta), in milliarcseconds per year; give both components and the epoch, or none.
+          </p>
+          <div className="row">
+            <label>Epoch (decimal year)<input value={epoch} onChange={editField(setEpoch)} inputMode="decimal" placeholder="2010.5" aria-describedby="pm-help" /></label>
+            <label>PM RA, mu_alpha cos delta (mas/yr)<input value={pmRa} onChange={editField(setPmRa)} inputMode="decimal" placeholder="-8123.7" aria-describedby="pm-help" /></label>
+            <label>PM Dec (mas/yr)<input value={pmDec} onChange={editField(setPmDec)} inputMode="decimal" placeholder="673.2" aria-describedby="pm-help" /></label>
+          </div>
+        </details>
+        <PositionNotice res={position.res} err={position.err} held={held} onProceed={() => held && submit(held, true)}
+          onPreset={(id) => { const t = targets.find((x) => x.id === id); if (t) pick(t); }} />
         <p className="hint">Preset positions are approximate and only centre the cutout; the star is measured in the images.</p>
+        {limitsState === "ok"
+          ? <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
+          : limitsState === "missing" && <p className="hint" data-testid="fov-missing">This server does not offer a choice of field of view: every cutout is 3 arcmin.</p>}
+        {autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote}</p>}
+        <div className="share">
+          <button type="button" onClick={copyLink} data-testid="copy-link">Copy link</button>
+          <label>Link to this view
+            <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" aria-describedby="share-note" />
+          </label>
+        </div>
+        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "The link reproduces the form below. It never starts a download by itself.")}</p>
       </section>
 
-      {busy && <div className="card busy" role="status">{busy}</div>}
-      {error && <ErrorCard msg={error} />}
+      <OfficialTargetsPanel onUse={useOfficial} />
 
-      {obs && <ObsPanel obs={obs} detector={detector} onDetector={setDetector} />}
+      {busy && <div className="card busy" role="status">{busy}</div>}
+      {error && <ErrorCard msg={error} embed={embed} />}
+
+      {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
       {res && (
         <>
-          <Summary r={res} />
-          <Timeline r={res} selected={epochSel} onSelect={setEpochSel} />
-          <Playback r={res} selected={epochSel} onSelect={setEpochSel} />
-          <Pairs r={res} selected={pairSel} onSelect={setPairSel} />
-          {pairSel && <PairView r={res} p={pairSel} />}
-          {preset && <Stability id={preset.id} />}
+          <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />
+          <EvidenceNotice r={res} />
+          <Timeline r={res} selected={epochSel} onSelect={setEpochSel} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+          {!evidenceAnalysis && <ExposureLinks obsId={epochSel} />}
+          {isDisplayOnly(res)
+            ? <DisabledPanel id="compare" title="Pair comparison, photometry and combination" reason={disabledReason(res, "pair_comparison") ?? "Disabled."} />
+            : <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
+          <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+          {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} />}
+          {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />}
+          {preset && !preset.evidence && <Stability id={preset.id} />}
+          {preset && !preset.evidence && <TargetReport id={preset.id} />}
         </>
       )}
+      <Provenance dois={meta?.release_dois} note={res?.target_evidence
+        ? "Cutouts retrieved earlier from the IRSA SPHEREx collections and read from the operator's evidence directory, each checked against its SHA-256 in the ledger; their redistribution terms are unverified (register L-31)."
+        : res
+        ? `Exposures ${res.epochs.length ? `${res.epochs[0].obs_id} … ${res.epochs[res.epochs.length - 1].obs_id}` : "(none)"} from the IRSA archive (${res.archive_status}); each cutout's URL and sha256 are in the evidence file.`
+        : "Archive listings and cutouts come from the IRSA SPHEREx collections; checksums are kept in the evidence file of each analysis."} />
       </>}
+      </div>
       </main>
 
       <footer>
-        Team AETHENOVA. Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent student project for the NASA Space Apps
-        Challenge 2026; not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps).
+        {embed
+          ? "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
+          : "Team AETHENOVA. Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent student project for the NASA Space Apps Challenge 2026; not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."}
       </footer>
     </div>
   );
 }
 
-function Badge({ status }: { status: string }) {
+function Badge({ status, stored = false }: { status: string; stored?: boolean }) {
   // The badge is how the user knows whether they are looking at a live archive
   // answer or at a listing saved earlier while IRSA was unreachable.
+  if (stored) return <span className="badge partial">STORED evidence (operator directory)</span>;
   return <span className={`badge ${status}`}>{status === "live" ? "LIVE archive" : status === "cached" ? "CACHED listing (archive offline)" : status.toUpperCase()}</span>;
 }
 
 // Errors are shown as the backend wrote them. When the archive is the problem we
 // also point to the static Judge Mode page, which needs neither IRSA nor our server.
-function ErrorCard({ msg }: { msg: string }) {
-  const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg);
+function ErrorCard({ msg, embed = false }: { msg: string; embed?: boolean }) {
+  // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
+  const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
   return (
     <div className="card err" role="alert">
       {msg}
-      {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data. The static{" "}
-        <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</p>}
+      {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
+        <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
     </div>
   );
 }
@@ -210,16 +422,18 @@ function ErrorCard({ msg }: { msg: string }) {
 function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: string; onDetector: (d: string) => void }) {
   return (
     <section className="card">
-      <h2>Archive search <Badge status={obs.archive_status} /></h2>
+      <h2>Archive search <Badge status={obs.archive_status} stored={!!obs.target_evidence} /></h2>
       <p>{obs.observations.length} SPHEREx science exposures cover this position{obs.queried_at ? ` (queried ${obs.queried_at})` : ""}.</p>
       <div className="dets">
-        {Object.entries(obs.per_detector).sort().map(([d, n]) => (
-          <button key={d} className="det" aria-pressed={d === detector} onClick={() => onDetector(d)}>{d}: {n}</button>
-        ))}
+        {Object.entries(obs.per_detector).sort().map(([d, n]) => obs.target_evidence
+          ? <span key={d} className="det">{d}: {n}</span>
+          : <button key={d} className="det" aria-pressed={d === detector} onClick={() => onDetector(d)}>{d}: {n}</button>)}
       </div>
-      <p className="hint">Pick a detector, then “2. Analyze epochs”. Each detector covers its own wavelength range.</p>
+      {obs.target_evidence
+        ? <p className="hint" data-testid="obs-stored">{obs.target_evidence.message}</p>
+        : <p className="hint">Pick a detector, then “2. Analyze epochs”. Each detector covers its own wavelength range.</p>}
       <ul className="src">
-        {obs.sources.map((s) => (
+        {(obs.sources ?? []).map((s) => (
           <li key={s.release}>
             <a href={s.url} target="_blank" rel="noreferrer">{s.release} query</a>{" "}
             <span className="mono">sha256 {s.sha256.slice(0, 12)}…</span>
@@ -227,17 +441,21 @@ function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: 
         ))}
       </ul>
       {obs.errors.length > 0 && <p className="warn">Archive errors: {obs.errors.join("; ")}</p>}
+      {obs.fov && <p className={obs.fov.cutouts_available ? "hint" : "warn"} data-testid="obs-fov">Field of view {fmtArcmin(obs.fov.fov_arcmin)}: {obs.fov.message} The listing above is the same for every field of view.</p>}
     </section>
   );
 }
 
-function Summary({ r }: { r: Analysis }) {
+// The field of view the series was cut at, in words, for headers and captions: the default is named as such.
+const fovWords = (arcmin: number, def: number) => `${fmtArcmin(arcmin)}${arcmin === def ? " (default)" : ""}`;
+
+function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: number; defaultArcmin: number }) {
   const changed = r.comparisons.filter((c) => c.changed).length;
   return (
     <section className="card">
-      <h2>{r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} /></h2>
+      <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
       <div className="stats">
-        <div><b>{r.n_epochs}</b><span>epochs downloaded</span></div>
+        <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
         <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
         <div><b>{changed}</b><span>changes ≥ 5σ</span></div>
@@ -245,7 +463,7 @@ function Summary({ r }: { r: Analysis }) {
       </div>
       {r.comparisons.length === 0 && (
         <p className="refuse">
-          <b>No valid comparison.</b> HIPPARCHUS will not compare these observations, for the reasons below. That is a result, not a failure.
+          <b>No valid comparison.</b> hipparchus will not compare these observations, for the reasons below. That is a result, not a failure.
         </p>
       )}
       <ul className="refusals">
@@ -259,7 +477,12 @@ function Summary({ r }: { r: Analysis }) {
   );
 }
 
-function Timeline({ r, selected, onSelect }: { r: Analysis; selected: string | null; onSelect: (id: string) => void }) {
+function Timeline({ r, selected, onSelect, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; compat: Compat | null; fovArcmin: number }) {
+  // With a first epoch selected, epochs that cannot be compared with it are drawn hollow and say why.
+  const verdict = new Map((compat?.others ?? []).map((c) => [c.obs_id, c]));
+  if (r.epochs.length === 0) {
+    return <section className="card"><h2>Timeline</h2><p className="hint" role="status">No exposures to show: the archive returned no usable epochs for this detector and position.</p></section>;
+  }
   // We place the epochs on a real time axis (MJD), so gaps between visits are visible.
   const W = 900, H = 70, pad = 20;
   const t0 = Math.min(...r.epochs.map((e) => e.mjd)), t1 = Math.max(...r.epochs.map((e) => e.mjd));
@@ -272,47 +495,58 @@ function Timeline({ r, selected, onSelect }: { r: Analysis; selected: string | n
         <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
         {r.epochs.map((e, i) => (
           <circle key={e.obs_id} cx={x(e.mjd)} cy={35 + ((i % 3) - 1) * 8} r={selected === e.obs_id ? 7 : 5}
-            className={e.usable ? "ok" : "bad"} onClick={() => onSelect(e.obs_id)}
-            tabIndex={0} role="button" aria-label={`Epoch ${e.obs_id}, ${e.date_obs}, ${e.usable ? "usable" : "rejected"}`}
+            className={`${e.usable ? "ok" : "bad"} ${selected && verdict.has(e.obs_id) && !verdict.get(e.obs_id)!.comparable ? "dim" : ""}`} onClick={() => onSelect(e.obs_id)}
+            tabIndex={0} role="button" aria-pressed={selected === e.obs_id}
+            aria-label={`Epoch ${e.obs_id}, ${e.date_obs}, ${epochDetector(e, r.detector)}, ${fmt(e.wavelength_um, 3)} micrometres, ${e.usable ? "usable" : "rejected"}${selected && verdict.has(e.obs_id) ? (verdict.get(e.obs_id)!.comparable ? ", comparable with the selected epoch" : ", cannot be compared with the selected epoch") : ""}`}
             onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); onSelect(e.obs_id); } }}>
-            <title>{`${e.obs_id}  ${e.date_obs}  λ=${fmt(e.wavelength_um, 3)} µm  ${e.usable ? "usable" : "rejected"}`}</title>
+            <title>{`${e.obs_id}  ${e.date_obs}  ${epochDetector(e, r.detector)}  λ=${fmt(e.wavelength_um, 3)} µm  ${e.usable ? "usable" : "rejected"}${selected && verdict.has(e.obs_id) && !verdict.get(e.obs_id)!.comparable ? `  not comparable with ${selected}: ${verdict.get(e.obs_id)!.codes.join(", ")}` : ""}`}</title>
           </circle>
         ))}
         <text x={pad} y={H - 4} className="tick">{byDate(t0)}</text>
         <text x={W - pad} y={H - 4} className="tick" textAnchor="end">{byDate(t1)}</text>
       </svg>
-      <p className="hint"><span className="dot ok" /> usable <span className="dot bad" /> rejected by the quality checks. Click an epoch to inspect it.</p>
+      <p className="hint"><span className="dot ok" /> usable <span className="dot bad" /> rejected by the quality checks. <span className="dot dim" /> hollow: cannot be compared with the selected epoch. Click an epoch to inspect it or to use it as the first epoch below. <span data-testid="timeline-fov">Every cutout of this series is {fmtArcmin(fovArcmin)} wide.</span></p>
     </section>
   );
 }
 
-function Playback({ r, selected, onSelect }: { r: Analysis; selected: string | null; onSelect: (id: string) => void }) {
+function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number }) {
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
   const [inspect, setInspect] = useState(false);
+  // An explicit, labelled option: flagged epochs are shown as images (never measured). "Usable" is not relaxed; the default is the usable epochs only.
+  const [showFlagged, setShowFlagged] = useState(false);
+  const [showMotion, setShowMotion] = useState(true);
   const [px, setPx] = useState<EpochPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
+  const sequence = useMemo(() => playbackEpochs(r.epochs, showFlagged), [r, showFlagged]);
+  const flagged = hasFlagged(r.epochs);
   const ep: Epoch | undefined = r.epochs.find((e) => e.obs_id === selected) ?? usable[0] ?? r.epochs[0];
+  const glossary = useFlagGlossary(flagged);
+  const motion = useMotion(r, ep?.obs_id);
+  useEffect(() => { setShowFlagged(false); setPlaying(false); }, [r.analysis_id]);
 
-  // Chronological playback steps through usable epochs only: a rejected frame
-  // would flash a saturated or flagged image and look like a real change.
+  // Chronological playback steps through usable epochs only, unless the flagged option is on: a rejected frame
+  // would flash a saturated or flagged image and look like a real change, so then every flagged frame is labelled as such.
   useEffect(() => {
-    if (!playing || usable.length === 0) return;
+    if (!playing || sequence.length === 0) return;
     const id = setInterval(() => {
-      const i = usable.findIndex((e) => e.obs_id === ep?.obs_id);
-      onSelect(usable[(i + 1) % usable.length].obs_id);
+      const i = sequence.findIndex((e) => e.obs_id === ep?.obs_id);
+      onSelect(sequence[(i + 1) % sequence.length].obs_id);
     }, 700);
     return () => clearInterval(id);
-  }, [playing, usable, ep, onSelect]);
+  }, [playing, sequence, ep, onSelect]);
 
   // Native pixels for the inspector; fetched only when it is open.
   useEffect(() => {
     setPx(null); setPxErr(null);
     if (!inspect || !ep) return;
-    get<EpochPixels>(`/explore/pixels/${r.analysis_id}/epoch/${ep.obs_id}`, {}).then(setPx).catch((e) => setPxErr(String((e as Error).message)));
+    return observe<EpochPixels>(`/explore/pixels/${r.analysis_id}/epoch/${ep.obs_id}`, setPx, setPxErr);
   }, [inspect, ep?.obs_id, r.analysis_id]);
 
   if (!ep) return null;
+  const te = r.target_evidence;
+  const glossaryOf = te ? { ...glossary, ...te.flag_glossary } : glossary;
   return (
     <section className="card epoch">
       <h2>Epoch {ep.obs_id}</h2>
@@ -322,30 +556,44 @@ function Playback({ r, selected, onSelect }: { r: Analysis; selected: string | n
             <PixelViewer key={ep.obs_id} title={`SPHEREx ${px.meta.detector} ${ep.obs_id}`} frames={[{ label: ep.obs_id, data: px.image }]}
               masked={px.masked} kind="flux" unit={px.unit} x={px.x} y={px.y} rAp={px.aperture_radius_px}
               annulus={px.sky_annulus_px} pixelArcsec={px.pixel_arcsec} fileStem={`hipparchus_${ep.obs_id}`}
-              meta={epochMetaLines(px.meta)} />
+              meta={epochMetaLines(px.meta)} overlaysPath={overlaysPath(r.analysis_id, ep.obs_id)} />
           ) : (
             // The PNG keeps one brightness scale for all epochs, which is what playback needs.
-            <img src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : "rejected"}`} className="sky" />
+            <div className="cb-img" data-testid="epoch-frame">
+              <img src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky" />
+              {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
+            </div>
           )}
+          <p className="hint" data-testid="epoch-fov">Field of view {fmtArcmin(fovArcmin)} (the cutout is this wide, centred on the position).</p>
           {inspect && !px && !pxErr && <p className="hint" role="status">Loading native pixels…</p>}
           {pxErr && <p className="err-inline" role="alert">Pixel inspector unavailable ({pxErr}); showing the rendered image.</p>}
+          {te && motion && motion.objects.length > 0 && (
+            <label className="check"><input type="checkbox" checked={showMotion} onChange={(e) => setShowMotion(e.target.checked)} data-testid="show-motion" /> Show the predicted position (stored proper motion)</label>
+          )}
         </div>
         <div>
-          <button onClick={() => { setPlaying(!playing); setInspect(false); }} disabled={usable.length < 2}>{playing ? "Pause" : "Play usable epochs in time order"}</button>{" "}
+          <button onClick={() => { setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>
+          {flagged && (
+            <label className="check show-flagged"><input type="checkbox" checked={showFlagged} onChange={(e) => { setShowFlagged(e.target.checked); setPlaying(false); }} data-testid="show-flagged" /> {SHOW_FLAGGED_LABEL}</label>
+          )}
+          {flagged && usable.length < 2 && !showFlagged && <p className="hint" data-testid="play-hint">Playback of usable epochs needs at least two usable epochs ({usable.length} here). The option above shows the flagged ones as images instead; it never turns them into measurements.</p>}
           <table className="kv"><tbody>
-            <tr><td>Observed (UTC)</td><td>{ep.date_obs}</td></tr>
-            <tr><td>MJD</td><td>{fmt(ep.mjd, 5)}</td></tr>
-            <tr><td>Wavelength at star</td><td>{fmt(ep.wavelength_um, 4)} µm (channel width {fmt(ep.bandwidth_um, 4)} µm)</td></tr>
-            <tr><td>Status</td><td className={ep.usable ? "okt" : "badt"}>{ep.usable ? "usable" : "rejected"}</td></tr>
-            <tr><td>Release</td><td><a href={doiUrl(ep.provenance.obs.doi)} target="_blank" rel="noreferrer">{ep.provenance.obs.release} (doi:{ep.provenance.obs.doi})</a></td></tr>
-            <tr><td>Source file</td><td><a href={ep.provenance.cutout.url} target="_blank" rel="noreferrer">IRSA cutout</a> <span className="mono">sha256 {ep.provenance.cutout.sha256.slice(0, 12)}…</span></td></tr>
+            <tr><th scope="row">Observed (UTC)</th><td>{ep.date_obs}</td></tr>
+            <tr><th scope="row">MJD</th><td>{fmt(ep.mjd, 5)}</td></tr>
+            {ep.detector && <tr><th scope="row">Detector</th><td>{ep.detector}</td></tr>}
+            <tr><th scope="row">Wavelength at star</th><td>{fmt(ep.wavelength_um, 4)} µm (channel width {fmt(ep.bandwidth_um, 4)} µm)</td></tr>
+            <tr><th scope="row">Status</th><td className={ep.usable ? "okt" : "badt"}>{epochStatusText(ep)}</td></tr>
+            <tr><th scope="row">Release</th><td><a href={doiUrl(ep.provenance.obs.doi)} target="_blank" rel="noreferrer">{ep.provenance.obs.release} (doi:{ep.provenance.obs.doi})</a></td></tr>
+            <tr><th scope="row">Source file</th><td>{te ? <span>stored cutout</span> : <a href={ep.provenance.cutout.url} target="_blank" rel="noreferrer">IRSA cutout</a>} <span className="mono">sha256 {ep.provenance.cutout.sha256.slice(0, 12)}…</span></td></tr>
           </tbody></table>
+          <FlagExplainer e={ep} glossary={glossaryOf} stored={!!te} />
           {ep.issues.length > 0 && (
             <ul className="issues">{ep.issues.map((i, k) => <li key={k} className={i.severity}>{i.severity === "reject" ? "✗" : "!"} {i.message}</li>)}</ul>
           )}
         </div>
       </div>
+      {te && motion && showMotion && !inspect && <MotionNotice motion={motion} />}
     </section>
   );
 }
@@ -388,14 +636,14 @@ function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   };
 }
 
-function PairView({ r, p }: { r: Analysis; p: Pair }) {
+function PairView({ r, p, fovArcmin }: { r: Analysis; p: Pair; fovArcmin: number }) {
   const [px, setPx] = useState<PairPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
   // One zoom and pan for the three panels, so the same pixel stays under the eye.
   const [shared, setShared] = useState<View | null>(null);
   useEffect(() => {
     setPx(null); setPxErr(null); setShared(null);
-    get<PairPixels>(`/explore/pixels/${r.analysis_id}/pair/${p.pair_id}`, {}).then(setPx).catch((e) => setPxErr(String((e as Error).message)));
+    return observe<PairPixels>(`/explore/pixels/${r.analysis_id}/pair/${p.pair_id}`, setPx, setPxErr);
   }, [r.analysis_id, p.pair_id]);
   const base = `${API}/analysis/${r.analysis_id}/pair/${p.pair_id}`;
   const h = px?.shape[0] ?? 0, w = px?.shape[1] ?? 0;
@@ -413,6 +661,7 @@ function PairView({ r, p }: { r: Analysis; p: Pair }) {
   return (
     <section className="card">
       <h2>Comparison {p.a} → {p.b}</h2>
+      <p className="hint" data-testid="pair-fov">Field of view {fmtArcmin(fovArcmin)}, the same for both epochs.</p>
       {pxErr && <p className="err-inline" role="alert">Pixel explorer unavailable ({pxErr}); showing the rendered images.</p>}
       <div className="grid4">
         {px && common && pairMeta ? (
@@ -465,7 +714,10 @@ function PairView({ r, p }: { r: Analysis; p: Pair }) {
 // not; grey: some pairs could not be measured with that setting.
 function Stability({ id }: { id: string }) {
   const [d, setD] = useState<Robustness | null>(null);
-  useEffect(() => { setD(null); get<Robustness>(`/robustness/${id}`, {}).then(setD).catch(() => setD(null)); }, [id]);
+  useEffect(() => {
+    setD(null);
+    return observe<Robustness>(`/robustness/${id}`, setD, () => setD(null));
+  }, [id]);
   if (!d) return null;
   const first = d.claims[0]?.claim;
   const cells = d.stability.filter((c) => c.mask === "as_flagged" && c.calibration === "none");
