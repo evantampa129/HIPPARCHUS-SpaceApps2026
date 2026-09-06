@@ -4,7 +4,6 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-
 from hipparchus import compare, quality
 
 FX = Path(__file__).parent / "fixtures"
@@ -68,3 +67,49 @@ def test_control_star_stays_constant_on_the_real_pair():
     c = r["control_star"]
     assert c is not None
     assert abs(c["significance"]) < 5
+
+
+# ---- reproject_epoch: one stacked reprojection must equal the three separate ones, bit for bit ----
+
+from reproject import reproject_interp
+
+
+def _three_calls(b, a):
+    i, f = reproject_interp((b.image, b.wcs), a.wcs, shape_out=a.image.shape)
+    v, _ = reproject_interp((b.variance, b.wcs), a.wcs, shape_out=a.image.shape)
+    m, _ = reproject_interp((b.bad.astype(float), b.wcs), a.wcs, shape_out=a.image.shape)
+    return i, f, v, m
+
+
+def _assert_identical(got, want):
+    for g, w in zip(got, want):
+        assert g.shape == w.shape and g.dtype == w.dtype
+        assert np.array_equal(g, w, equal_nan=True)
+
+
+def test_stacked_reprojection_is_identical_in_both_directions():
+    a, b = _pair()
+    _assert_identical(compare.reproject_epoch(b, a), _three_calls(b, a))
+    _assert_identical(compare.reproject_epoch(a, b), _three_calls(a, b))
+
+
+def test_stacked_reprojection_is_identical_with_nans_flags_and_a_shifted_footprint():
+    a, b = _pair()
+    img, var, bad = b.image.copy(), b.variance.copy(), b.bad.copy()
+    img[3:6, 4:9] = np.nan          # unmeasured pixels
+    var[10, 10] = np.nan
+    bad[12:15, 12:15] = True        # flagged pixels
+    w = b.wcs.deepcopy()
+    w.wcs.crpix = w.wcs.crpix + np.array([9.0, -7.0])  # part of a's grid now lies outside b
+    shifted = replace(b, image=img, variance=var, bad=bad, wcs=w)
+    got = compare.reproject_epoch(shifted, a)
+    _assert_identical(got, _three_calls(shifted, a))
+    assert (got[1] == 0).any() and np.isnan(got[0]).any()  # the case is not trivial
+
+
+def test_compare_numbers_are_unchanged_by_the_stacked_reprojection():
+    a, b = _pair()
+    r = compare.compare(a, b)
+    i, f, v, m = _three_calls(b, a)
+    assert np.array_equal(r["_arrays"]["b"], i, equal_nan=True)
+    assert np.array_equal(r["_arrays"]["b_var"], v, equal_nan=True)

@@ -1,0 +1,140 @@
+{
+ "about": "Shared by backend/tests/test_fov.py and frontend/tests/urlstate.test.mjs: both parsers must give the same verdict and the same words.",
+ "cases": [
+  {
+   "input": "3",
+   "ok": true,
+   "arcmin": 3.0
+  },
+  {
+   "input": "3.0",
+   "ok": true,
+   "arcmin": 3.0
+  },
+  {
+   "input": " 3 ",
+   "ok": true,
+   "arcmin": 3.0
+  },
+  {
+   "input": "3,0",
+   "ok": true,
+   "arcmin": 3.0
+  },
+  {
+   "input": "03",
+   "ok": true,
+   "arcmin": 3.0
+  },
+  {
+   "input": "2",
+   "ok": true,
+   "arcmin": 2.0
+  },
+  {
+   "input": "12",
+   "ok": true,
+   "arcmin": 12.0
+  },
+  {
+   "input": "6.5",
+   "ok": true,
+   "arcmin": 6.5
+  },
+  {
+   "input": "5.1",
+   "ok": true,
+   "arcmin": 5.1
+  },
+  {
+   "input": "4.",
+   "ok": true,
+   "arcmin": 4.0
+  },
+  {
+   "input": "+6",
+   "ok": true,
+   "arcmin": 6.0
+  },
+  {
+   "input": "",
+   "ok": false,
+   "message": "fov_arcmin “” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "abc",
+   "ok": false,
+   "message": "fov_arcmin “abc” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "nan",
+   "ok": false,
+   "message": "fov_arcmin “nan” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "1e1",
+   "ok": false,
+   "message": "fov_arcmin “1e1” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "1_0",
+   "ok": false,
+   "message": "fov_arcmin “1_0” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "３",
+   "ok": false,
+   "message": "fov_arcmin “３” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "3 arcmin",
+   "ok": false,
+   "message": "fov_arcmin “3 arcmin” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "99999999999999999999",
+   "ok": false,
+   "message": "fov_arcmin “9999999999999999…” is not a number of arcminutes (for example 3 or 6.5)."
+  },
+  {
+   "input": "1.9",
+   "ok": false,
+   "message": "fov_arcmin 1.9 is outside the accepted range 2 to 12 arcmin."
+  },
+  {
+   "input": "12.1",
+   "ok": false,
+   "message": "fov_arcmin 12.1 is outside the accepted range 2 to 12 arcmin."
+  },
+  {
+   "input": "0",
+   "ok": false,
+   "message": "fov_arcmin 0 is outside the accepted range 2 to 12 arcmin."
+  },
+  {
+   "input": "-3",
+   "ok": false,
+   "message": "fov_arcmin -3 is outside the accepted range 2 to 12 arcmin."
+  },
+  {
+   "input": "1000",
+   "ok": false,
+   "message": "fov_arcmin 1000 is outside the accepted range 2 to 12 arcmin."
+  },
+  {
+   "input": "3.05",
+   "ok": false,
+   "message": "fov_arcmin 3.05 must be a multiple of 0.1 arcmin."
+  },
+  {
+   "input": "6.123456",
+   "ok": false,
+   "message": "fov_arcmin 6.12346 must be a multiple of 0.1 arcmin."
+  },
+  {
+   "input": "2.0000001",
+   "ok": false,
+   "message": "fov_arcmin 2 must be a multiple of 0.1 arcmin."
+  }
+ ]
+}

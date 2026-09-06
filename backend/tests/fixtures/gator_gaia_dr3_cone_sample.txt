@@ -1,0 +1,42 @@
+\                                                                               
+\fixlen = T
+\RowsRetrieved =                 4
+\ORIGIN  = 'IPAC Infrared Science Archive (IRSA), Caltech/JPL'
+\SIMULATED_TABLE  = 'n'
+\DATETIME= '2026-11-24 00:49:58'
+\DATABASE= 'Gaia Source Catalogue (DR3) (gaia_dr3_source)'
+\EQUINOX = 'J2000'
+\SKYAREA = 'within 60.0 arcsec of  ra=12.08424 dec=+13.49976 Eq J2000 '
+
+
+
+\ 
+\ source_id 
+\ ___ Unique source identifier (unique within a particular Data Release)
+\ ra (deg) 
+\ ___ Right ascension
+\ dec (deg) 
+\ ___ Declination
+\ clon 
+\ ___ Right ascention in Sexagesimal format.
+\ clat 
+\ ___ Declination in Sexagesimal format.
+\ pmra (mas/yr) 
+\ ___ Proper motion in right ascension direction
+\ pmdec (mas/yr) 
+\ ___ Proper motion in declination direction
+\ phot_g_mean_mag (mag) 
+\ ___ G-band mean magnitude
+\ dist (arcsec) 
+\ ___ Distance between the target position and each source in arcsec.
+\ angle (deg) 
+\ ___ Position Angle in degree.
+\ 
+|            source_id|                       ra|                      dec|          clon|          clat|                           pmra|                          pmdec|    phot_g_mean_mag|           dist|       angle|
+|                 long|                   double|                   double|          char|          char|                         double|                         double|             double|         double|      double|
+|                     |                      deg|                      deg|              |              |                         mas/yr|                         mas/yr|                mag|         arcsec|         deg|
+|                 null|                     null|                     null|          null|          null|                           null|                           null|               null|           null|        null|
+   2776162887566514560            12.08295408265            13.49878834067   00h48m19.91s   13d29m55.64s                          -0.592                           2.960           19.731678        5.700745   232.149932 
+   2776162853206776832            12.09035519350            13.50082470250   00h48m21.69s   13d30m02.97s                          19.581                          -9.719           20.126053       21.746848    79.847752 
+   2776162857501967488            12.09210277326            13.49201468857   00h48m22.10s   13d29m31.25s                            null                            null           20.704002       39.179828   135.370064 
+   2776163299883377024            12.09279886524            13.51279207205   00h48m22.27s   13d30m46.05s                          29.811                         -13.634           19.927256       55.665514    32.560937 

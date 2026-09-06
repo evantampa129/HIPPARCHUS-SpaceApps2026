@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
-
-from hipparchus import quality, spectral_cal as S
+from hipparchus import quality
+from hipparchus import spectral_cal as S
 
 FX = Path(__file__).parent / "fixtures"
 BARNARD = (FX / "barnard_d6.fits", "2025W33_2C_0321_1", 269.4463, 4.7667)

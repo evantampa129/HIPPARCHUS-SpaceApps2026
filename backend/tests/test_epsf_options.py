@@ -5,7 +5,6 @@ Every star, background and noise field here is synthetic; no real SPHEREx pixel 
 
 import numpy as np
 from astropy.io import fits
-
 from hipparchus import psf_photometry as P
 
 

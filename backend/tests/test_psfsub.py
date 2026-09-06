@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from hipparchus import compare, psfsub as S, quality
+from hipparchus import compare, quality
+from hipparchus import psfsub as S
 
 FX = Path(__file__).parent / "fixtures"
 RW_AUR = (76.956, 30.401)
