@@ -1,0 +1,25 @@
+{
+ "schema_version": 1,
+ "label": "MEASURED on real SPHEREx cutouts (DR1 and QR3) of at least 60 px, at least 15 px from the target",
+ "seed": 20261123,
+ "n_files": 128,
+ "all_positions": {
+  "n_apertures": 3290,
+  "median_sky_over_variance_term": 0.3997068961612349,
+  "flux_over_error_robust_sd": {
+   "production": 1.1216025055209584,
+   "variance_only": 1.4270212495366208,
+   "variance_plus_mad_sky": 1.3332928952772802
+  }
+ },
+ "no_catalogued_source_in_aperture_or_annulus": {
+  "n_apertures": 127,
+  "median_sky_over_variance_term": 0.3445390346925975,
+  "flux_over_error_robust_sd": {
+   "production": 1.0116355699922577,
+   "variance_only": 1.0680462433009976,
+   "variance_plus_mad_sky": 1.0169950308001958
+  }
+ },
+ "caveat": "Only the larger cutouts qualify, so this covers few fields; the SOURCE plane marks catalogued sources only."
+}

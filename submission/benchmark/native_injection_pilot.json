@@ -1,0 +1,43 @@
+{
+ "experiment": "SIMULATED Gaussian sources injected into the later native SPHEREx cutout",
+ "scope": "Pilot on one RW Aur pair. The production comparison reprojects each injected image.",
+ "limitations": "Off-target apertures can contain field stars. Original masks, wavelengths and variance are retained. Tests calibrated cutout to detection, with no source shot noise.",
+ "inputs": [
+  {
+   "obs_id": "2025W36_1A_0233_3",
+   "source_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W36_1A/l2b-v27-2026-232/1/level2_2025W36_1A_0233_3D1_spx_l2b-v27-2026-232.fits?center=76.956%2C30.401&size=0.05",
+   "source_sha256": "e2c7f211100976db1723eea2d4af7a0fade1af0620a4f5cfa3d109be2ff56c62",
+   "note": "EPSF extension removed to keep the repo small; all other HDUs unchanged",
+   "fixture_sha256": "be66de0b94a175a9b24dcfbfe18ab57d38af4b8a990583df3c5475ada89c080c"
+  },
+  {
+   "obs_id": "2026W37_1A_0234_3",
+   "source_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/qr3/level2/2026W37_1A/l2b-v27-2026-255/1/level2_2026W37_1A_0234_3D1_spx_l2b-v27-2026-255.fits?center=76.956%2C30.401&size=0.05",
+   "source_sha256": "1035648d217eb0f1b42e5c409b3853ee1c87679e7c0f270d93fa874e0ba0d773",
+   "note": "EPSF extension removed to keep the repo small; all other HDUs unchanged",
+   "fixture_sha256": "7fcb554b46a4854b5392bb4a2053fcd371166eb2695d7c3ab6f0675f9364a75f"
+  }
+ ],
+ "recovery": [
+  {
+   "snr_injected": 3,
+   "n": 10,
+   "recovered_fraction": 0.0
+  },
+  {
+   "snr_injected": 5,
+   "n": 10,
+   "recovered_fraction": 0.2
+  },
+  {
+   "snr_injected": 8,
+   "n": 10,
+   "recovered_fraction": 1.0
+  },
+  {
+   "snr_injected": 12,
+   "n": 10,
+   "recovered_fraction": 1.0
+  }
+ ]
+}
