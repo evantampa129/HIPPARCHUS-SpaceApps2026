@@ -169,7 +169,7 @@ export const SceneWindow: React.FC = () => {
 
 // ---------------------------------------------------------------- 3. THE CHALLENGE
 // RW Aur, same detector, one year apart (the pair with the largest |σ|), then the difference.
-export const SceneChallenge: React.FC = () => {
+export const SceneChallenge: React.FC<{ quality?: boolean }> = ({ quality }) => {
   const f = useCurrentFrame();
   const push = interpolate(f, [0, 130], [1, 1.04]);
   const size = 380;
@@ -187,6 +187,8 @@ export const SceneChallenge: React.FC = () => {
       <Tag color={C.warm} style={{ ...qTag, left: panel(0) + 60, top: 250, opacity: q }}>wavelength?</Tag>
       <Tag color={C.warm} style={{ ...qTag, left: panel(2) + 70, top: 250, opacity: ramp(f, 76, 90) }}>uncertainty?</Tag>
       <Headline text="NOT EVERY CHANGE IS REAL" at={52} />
+      {quality ? <Tag color={C.acc} style={{ left: panel(0) + 60, top: 790, fontSize: 22, opacity: ramp(f, 84, 98) }}>quality flags: dark red pixels masked</Tag> : null}
+      {quality ? <Tag color={C.acc} style={{ left: panel(2) + 70, top: 790, fontSize: 22, opacity: ramp(f, 84, 98) }}>same detector D1</Tag> : null}
       <Credit>RW Aurigae, SPHEREx detector D1 · SPHEREx / NASA/IPAC IRSA, processed by HIPPARCHUS</Credit>
     </AbsoluteFill>
   );
@@ -204,10 +206,10 @@ const SEGMENTS = [
 const STEPS = ["Search", "Archive answer", "Quality checks · timeline", "Comparison"];
 const WX = 320, WY = 146, WW = 1280, WH = 720;
 
-export const SceneAction: React.FC = () => {
+export const SceneAction: React.FC<{ lens?: number[] }> = ({ lens }) => {
   const f = useCurrentFrame();
   let start = 0;
-  const seqs = SEGMENTS.map((s) => { const st = start; start += s.len; return { ...s, st }; });
+  const seqs = SEGMENTS.map((s0, k) => { const s = lens ? { ...s0, len: lens[k] } : s0; const st = start; start += s.len; return { ...s, st }; });
   const cur = seqs.findIndex((s) => f >= s.st && f < s.st + s.len);
   const active = cur < 0 ? (f < 0 ? 0 : 3) : seqs[cur].step;
   return (
@@ -358,7 +360,7 @@ export const SceneIdentity: React.FC = () => {
 // frame under a headline. The clip carries its own label (CONCEPTUAL / DATA-DRIVEN) and source
 // line, so nothing is added on top of it; startFrom picks the part of the clip we have room for.
 const MW = 1344, MH = 756;
-export const SceneManim: React.FC<{ src: string; headline: string; startFrom?: number; tag?: string }> = ({ src, headline, startFrom = 0, tag }) => {
+export const SceneManim: React.FC<{ src: string; headline: string; startFrom?: number; tag?: string; note?: string }> = ({ src, headline, startFrom = 0, tag, note }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.bg }}>
@@ -368,6 +370,7 @@ export const SceneManim: React.FC<{ src: string; headline: string; startFrom?: n
         <OffthreadVideo src={staticFile(src)} startFrom={startFrom} muted style={{ width: MW, height: MH }} />
       </div>
       {tag ? <Tag color={C.warm} style={{ left: (1920 - MW) / 2, top: 130 + MH + 12, fontSize: 22 }}>{tag}</Tag> : null}
+      {note ? <Tag color={C.acc} style={{ right: (1920 - MW) / 2, top: 130 + MH + 12, fontSize: 22, opacity: ramp(f, 6, 18) }}>{note}</Tag> : null}
     </AbsoluteFill>
   );
 };
