@@ -31,7 +31,7 @@
 \begin{document}
 \maketitle
 \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
-This is an independent report by Team AETHENOVA, written during the NASA Space Apps Challenge 2026.
+This is an independent report by Team AETHENOVA, written for the NASA Space Apps Challenge 2026 and extended after it.
 It is not a NASA publication and has not been reviewed or endorsed by NASA. SPHEREx data are provided by
 NASA/IPAC IRSA.}}
 
@@ -396,7 +396,7 @@ Section~\ref{sec:psfsub} benchmarks PSF-matched and proper image subtraction \pa
 image and larger cutouts. Learned real/bogus classifiers \parencite{duev2019,mahabal2019} and conformal $p$-values
 \parencite{bates2023} need a large labelled or null set that three targets do not provide.
 
-\section{Independent ePSF-based photometric verification}\label{sec:epsf}
+\section{ePSF photometry on the same pixels (a method check)}\label{sec:epsf}
 \textbf{Status: IMPLEMENTED and EXPERIMENTAL.} Nothing in Sections~\ref{sec:val}--\ref{sec:rob} uses it; it lives on a
 separate branch (\texttt{psf\_photometry.py}, \texttt{reproduce\_epsf.py}, results in \texttt{epsf\_check.json}).
 
@@ -468,7 +468,7 @@ background, no wavelength dependence within the channel; the correlation test ab
 % We report both experiments even though neither is adopted: the negative results are part of the evidence.
 \subsection{PSF-matched subtraction and a joint fit of RW~Aur A and B (EXPERIMENTAL, not adopted)}\label{sec:psfsub}
 \textbf{Subtraction.} On the legitimate pairs (8 RW~Aur, 27 WISE~0855) we compared our direct difference with a
-Gaussian-kernel match, an Alard--Lupton-style kernel and two ZOGY variants \parencite{zackay2016}, using each epoch's
+Gaussian-kernel match, an Alard--Lupton-style kernel \parencite{alard1998} and two ZOGY variants \parencite{zackay2016}, using each epoch's
 zone ePSF. ZOGY assumes white noise, known PSFs and no resampling covariance; none holds exactly for undersampled,
 reprojected $6.15''$ cutouts, so one variant adds an interpolation noise term. The direct method reproduces every
 published significance (largest difference $10^{-14}\sigma$). In the clean WISE~0855 field (254 blank spots) the ZOGY
@@ -649,6 +649,74 @@ Horizons prediction computed at SPHEREx and the residuals against it.}\label{fig
 injection-recovery and false-link tests.}\label{fig:motion}
 \end{figure}
 
+\section{Follow-up after the hackathon (16--23 November 2026)}\label{sec:followup}
+\textbf{Status.} Everything in this section was done after the hackathon. At midnight Athens time on 15 November
+2026 the public repository's \texttt{main} stood at commit \texttt{53515c5}. Later work, including the held-out
+benchmark of Section~\ref{sec:bench}, was pushed from 16 November onwards. Commit dates in the repository were set by a
+local hook and do not show when the work was done; GitHub's repository activity log does. None of the results below
+changes a published number. The commands
+and evidence files are listed in \texttt{submission/benchmark/README.md}.
+
+\paragraph{Why stable stars were flagged.} We fitted a quadratic in $\log F$ against $\log\lambda$ to every exposure
+of the five well-sampled stable stars (283 exposures). Around that fit each exposure scatters by 1.7--2.6\%, while
+its formal error is about 0.9\% (3.8\% for P330E). Several explanations were rejected:
+\begin{itemize}\setlength\itemsep{1pt}
+\item a colour term across the in-pair wavelength offset;
+\item the sub-pixel position of the star (pooled correlation $-0.005$, $n=283$);
+\item six pair-quality metrics, none significant after a Bonferroni correction.
+\end{itemize}
+A common-mode calibration change could not be tested, because the median number of usable field stars per pair is 0.
+The 12.5\% floor of Section~\ref{sec:rob} came from ensembles of 0--3 faint field stars. It therefore counts their
+noise as calibration error, and it is too large.
+
+\paragraph{An independent calibration floor: not validated.} We fixed a protocol in advance, with these steps:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Fit a fractional floor on five new D1 standards, so that the median $|z|=0.6745$.
+\item Check it on five other holdout standards. The median over stars of each star's median $|z|$ must lie in
+$[0.55, 0.80]$, and at most 1\% of pairs may reach $|z|\ge5$.
+\item Only if that check passes, compare it with the formal errors and the 12.5\% floor on the frozen held-out pairs.
+\end{enumerate}
+The rule also required five usable holdout stars with exposures disjoint from the fit stars. It was on the private
+remote before the acquisition started. The archive returned no D1 exposures for two holdout standards, and the
+remaining three share 40 exposures with the fit stars. As the rule requires, no floor was fitted. This calibration
+(v2) is reported as not validated. The saturation challenge in the same follow-up passed: 48 of 51 BD+29~2091
+exposures carry an explicit nonlinearity or overflow flag, and no pair was scored.
+
+\paragraph{Completeness on empty sky (SIMULATED).} We repeated the native injection of Section~\ref{sec:val} on 100
+real pairs of the five stable stars. Positions count as empty sky when both epochs have $|S/N|<3$ there and the
+comparison before injection is below the rule. That leaves 575 positions per level
+(Figure~\ref{fig:followup}, left). The injected $S/N$ is measured in formal-error units. The recovered fraction at
+$|z|\ge5$ is:
+\begin{itemize}\setlength\itemsep{1pt}
+\item 6.6\% at $S/N=4$;
+\item 38\% at $S/N=5$;
+\item 94\% at $S/N=6$;
+\item 99.5\% at $S/N=7$.
+\end{itemize}
+The intervals treat positions as independent, but they share exposures, so they are too narrow. Before injection, no
+empty-sky position reaches $|z|\ge3$. The robust spread there is 0.37, so on empty sky the formal errors exceed the
+real scatter. Field stars away from the target behave very differently: 22 of 62 measurements reach $|z|\ge5$. These
+are a few stars seen in many pairs. One untested explanation is that the wavelength check runs only at the target,
+while the SPHEREx wavelength changes across the detector. Any search across the whole field would have to solve this
+first.
+
+\paragraph{A resampling bias.} Stable stars come out 0.2--1.5\% fainter in the later epoch. We ran the production
+comparison both ways round. Four of the five stars stay fainter when the epochs are swapped, and GD~71 moves to
+$+0.2\%$. Most of the deficit therefore comes from bilinearly resampling one epoch before a 2-pixel aperture is
+summed, not from the stars (Figure~\ref{fig:followup}, right). This is consistent with the 98.8--99.1\% recovery of
+injected flux. An experimental native-grid measurement maps the target through both WCSs and does not resample. It
+reduces the per-star bias to $-0.6$ to $+0.5$\% and flags 3 stable pairs instead of 5. It does not yet meet our
+acceptance test, which asks for per-star $|\mathrm{median}|<0.3\%$ and no wider $z$ spread. The stars include
+held-out data, so these comparisons are descriptive.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/followup.pdf}
+\caption{Left: SIMULATED completeness of the $|z|\ge5$ rule against injected $S/N$ (formal-error units) on empty sky
+in 100 real D1 pairs. The Wilson intervals assume independent positions. Right: median flux ratio $-1$ of the stable
+stars, real data. Dark: production comparison. Mid: the same with the epochs swapped. Light: experimental
+native-grid photometry.}\label{fig:followup}
+\end{figure}
+
 \section{Limitations}\label{sec:lim}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
@@ -660,7 +728,7 @@ the robust result.
 \item The result uses one control star, and not every pair has one; the field-star check has only 0--2 stars per cutout. Target positions are approximate priors checked
 against catalogues only after the analysis. SPHEREx pixels are $6.15''$, so the RW~Aur measurement is of both
 components of the binary together, not of one star.
-\item On the held-out benchmark the $5\sigma$ formal rule flags 2 of 4 stable stars at the 7\% level: formal errors alone do not include the calibration systematic. The calibration floor removes these false alarms in a secondary check but costs one of three variables (Section~\ref{sec:bench}).
+\item On the held-out benchmark the $5\sigma$ formal rule flags 2 of 4 stable stars at the 7\% level: formal errors alone do not include the calibration systematic. The calibration floor removes these false alarms in a secondary check but costs one of three variables (Section~\ref{sec:bench}). An independent calibration floor could not be validated after the hackathon (Section~\ref{sec:followup}), and the production comparison carries a resampling bias of about 1\%.
 \item Injection-recovery inserts stars after reprojection and without their own photon noise; it measures the
 detection threshold of the comparison step, not of the full pipeline.
 \item We did not build a machine-learning ranker or a Bayesian model of candidates: with three targets and no
@@ -696,6 +764,8 @@ PSF-matched / ZOGY subtraction & experimental, not adopted & failed the pre-set 
 Resolved RW~Aur components & not demonstrated & joint fit: A--B flux correlation $-0.92$ to $-0.997$; B fraction set by assumed positions (\texttt{jointpsf\_check.json})\\
 Barnard's Star photometry & not demonstrated & every epoch saturated; no flux is reported\\
 Held-out benchmark (32 objects) & measured & recall 3/3, stable stars flagged 2/4, pair FPR 2.0\%; false alarms at the calibration-systematic level (Section~\ref{sec:bench})\\
+Calibration floor v2 & not validated & too few independent holdout stars (\texttt{calibration\_followup\_result.json}, Section~\ref{sec:followup})\\
+Completeness on empty sky & measured (SIMULATED) & 38\%/94\%/99.5\% at formal $S/N=5/6/7$, 100 pairs (\texttt{injection\_completeness.json})\\
 Calibrated probabilities & not demonstrated & labels come from fixed rules, not probabilities\\
 Machine-learning ranking & not demonstrated & no labelled set of real and false changes to train or test on\\\bottomrule
 \end{tabular}
@@ -718,16 +788,24 @@ graphs and timings, \texttt{python backend/scripts/reproduce\_catalogs.py} for t
 
 \section*{Use of AI tools}
 % Kept consistent with the "AI use" section of README.md.
-We used generative AI tools during the hackathon. They produced the HIPPARCHUS and AETHENOVA logos and banner, and
-every copy we publish carries a visible ``AI-generated'' mark. They helped assemble and edit the demo video (layout,
-captions, timing); its footage is real screen recordings of our app and real SPHEREx images, and illustrative scenes
-are labelled as such. An AI coding assistant helped write and refactor code, tests and build scripts, and AI tools
-helped review the methods, check references against doi.org, and draft text for the README, this report and the
-slides. AI did not produce any measurement: every number comes from running our code on real SPHEREx images from IRSA
-and is stored with checksums in \texttt{submission/evidence/}. AI did not validate the science: validation is the
-automated test suite, the null tests, the SIMULATED injection-recovery tests and the stability checks, all reproducible
-with the scripts in \texttt{backend/scripts/}. We reviewed, ran and tested every piece of code before using it, and we
-are responsible for every claim.
+The 2026 Space Apps rules call AI tools Super Intelligence (SI) and ask every team to describe how it used them.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Images.} The HIPPARCHUS and AETHENOVA logos are AI-generated. Every published copy carries a visible
+``AI-generated'' mark.
+\item \textbf{Video.} An AI coding assistant helped write the Remotion code that assembles the film. The footage is real
+screen recordings of the app and real SPHEREx images, and illustrative scenes are labelled. There is no AI-generated
+voice, music or video footage.
+\item \textbf{Code.} An AI coding assistant helped write, refactor and comment the code, tests and build scripts, and we
+consulted it on specific programming techniques.
+\item \textbf{Text and methods.} AI was used to brainstorm, to compare methodological alternatives, to review the
+methods, to check references against doi.org, and to draft text for the README, this report and the slides. An AI review
+agent audited the post-hackathon analysis. We checked each of its findings by rerunning the code, and several of them led
+to corrections in Section~\ref{sec:followup}.
+\end{itemize}
+AI did not produce any measurement. Every number comes from running our code on real SPHEREx images from IRSA. AI did not
+validate the science either: validation is the automated test suite, the null tests, the SIMULATED injection-recovery
+tests, the stability checks and the pre-registered benchmark. We reviewed, ran and tested every piece of code before
+using it, and we are responsible for every claim.
 
 \section*{Acknowledgments}
 This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/IPAC Infrared Science Archive, which is
