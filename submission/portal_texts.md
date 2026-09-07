@@ -2,6 +2,10 @@
 
 Copy each block into the matching field. Check each field's character limit in the portal.
 
+These are the texts as submitted on 15 Nov 2026 (test counts and the single-pair injection result are from that version).
+After the hackathon we changed only the ePSF wording, the Planet X paragraphs and the AI-use section. Later results are in the README
+section "After the hackathon".
+
 ---
 
 ## Project name
@@ -25,8 +29,9 @@ SPHEREx exposure of a position in the NASA/IPAC IRSA archive, checks each one (w
 quality flags, noise), compares only pairs that are truly comparable, measures the change with formal and systematic
 errors, and then tries to break its own result. When a comparison cannot be trusted, it refuses and says why. On three
 real targets it measured RW Aurigae 2.56× brighter in a year, refused Barnard's Star (saturated in all 58 epochs) and
-found no significant change in WISE 0855−0714. As a first step towards Planet X, we validated a moving-object search on
-three known asteroids, matching JPL Horizons to 0.15–0.18″ for (216) Kleopatra. HIPPARCHUS has not found Planet X.
+found no significant change in WISE 0855−0714. We also validated a moving-object search on three known asteroids, matching JPL Horizons to 0.15–0.18″ for
+(216) Kleopatra. That search looks for main-belt speeds. A distant planet would move far more slowly and leave the
+small cutouts between visits, so it is not tested. HIPPARCHUS has not found Planet X.
 
 ---
 
@@ -60,8 +65,8 @@ only the instrument. HIPPARCHUS checks first, measures second, and then challeng
    variance. Two epochs are compared only if they come from the same detector and differ by at most half a channel in
    wavelength; otherwise the pair is refused with a reason.
 3. *Challenge:* the measurement is repeated with other apertures, sky annuli, masks, calibrations and wavelength rules,
-   and with each pair left out (a "stability fingerprint"). A second, independent measurement fits the SPHEREx
-   effective PSF to the native pixels (experimental).
+   and with each pair left out (a "stability fingerprint"). A second measurement fits the SPHEREx effective PSF
+   to the native pixels (experimental). It uses the same pixels, so it checks the method but is not independent evidence.
 4. *Explain:* each result comes with formal and systematic errors, refusal reasons, and an evidence file that rebuilds
    it and links every number back to its cutout checksum and dataset DOI.
 
@@ -83,14 +88,16 @@ applies the celestial SIP distortion to the spectral lookup table, shifting wave
 cause on 280 cutouts and added a corrected mode; no published conclusion changes. We also found that the SPHEREx
 pipeline flags a moving asteroid as OUTLIER in 35 of 38 exposures, so static-star masks erase it.
 
-**Towards Planet X.** A distant planet would appear as a source that moves between epochs. Before searching for unknown
-movers we validated a blind moving-object search on the known asteroid (216) Kleopatra in 38 real SPHEREx exposures:
+**Moving objects, and what this means for Planet X.** A distant planet would appear as a source that moves between
+epochs. As a first check of the machinery we validated a blind moving-object search on the known asteroid (216) Kleopatra in 38 real SPHEREx exposures:
 it was linked across 7 visits, and its positions match JPL Horizons computed from SPHEREx's own orbit to 0.15″/0.18″
 rms; the fitted rates agree within 0.8σ. The same search, run blind, also found two more known asteroids: the fainter
 (2052) Tamriko (0.54″/0.56″ rms, at the field-star measurement floor) and the fast near-Earth asteroid (433) Eros
 (about 72″/h, 0.15″/0.20″ rms). SIMULATED movers at S/N ≥ 7 are recovered in 75–100% of trials. A second candidate
 track in the Kleopatra field turned out to be two faint static stars and a detector hit, and we added a vetting step
-that catches this. HIPPARCHUS has not found Planet X, and we do not claim it.
+that catches this. The search looks for asteroid speeds (at least 1.5″/h). A planet a few hundred AU away moves far more slowly
+and leaves our small cutouts between visits, so this work does not test the Planet X hypothesis. HIPPARCHUS has not
+found Planet X, and we do not claim it.
 
 **Benefits.** Anyone can ask SPHEREx whether a star changed and get an answer that respects the instrument, or a clear
 refusal with reasons. Every number is reproducible from public data.
@@ -107,13 +114,24 @@ Lite, Manim, LaTeX, python-pptx, Remotion and FFmpeg for the film. MIT licence.
 
 ## Use of Artificial Intelligence (AI)
 
-We used generative AI tools during the hackathon. The HIPPARCHUS and AETHENOVA logos are AI-generated, and every
-published copy carries a visible "AI-generated" mark. An AI coding assistant helped write and refactor code, tests and
-build scripts, and helped assemble the video (whose footage is real screen recordings of our app and real SPHEREx
-images; illustration scenes are labelled). AI also helped review methods, check references and draft text for the
-README, report and slides. AI did not produce any measurement and did not validate the science: every number comes from
-running our code on real SPHEREx images, and validation is our automated tests, null tests, SIMULATED
-injection-recovery tests and stability checks. We reviewed and ran all code and are responsible for every claim.
+We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
+describe how it used them). The use was as follows:
+
+- **Images.** The HIPPARCHUS and AETHENOVA logos are AI-generated. Every published copy carries a visible
+  "AI-generated" mark. No NASA insignia appears with them.
+- **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
+  recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
+  FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
+- **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
+  consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
+- **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
+  references, and to draft text for the README, report and slides.
+
+AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
+SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,
+the stability checks and the pre-registered benchmark, all run on our machines. An AI review agent also audited the
+methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
+reviewed and ran all code before using it, and we are responsible for every claim.
 
 ---
 
