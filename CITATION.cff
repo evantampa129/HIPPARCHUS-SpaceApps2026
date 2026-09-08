@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use HIPPARCHUS, please cite it as below. Fields marked OWNER-TO-FILL are placeholders."
+title: "HIPPARCHUS"
+type: software
+abstract: "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents."
+authors:
+  - family-names: "OWNER-TO-FILL"
+    given-names: "OWNER-TO-FILL"
+    affiliation: "AETHENOVA"
+version: "1.0.0"
+date-released: "OWNER-TO-FILL"
+license: MIT
+repository-code: "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
