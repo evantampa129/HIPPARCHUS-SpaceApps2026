@@ -12,9 +12,9 @@ import math
 
 import numpy as np
 import pytest
-from hypothesis import given, settings, strategies as st
-
 from hipparchus import linking as LK
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 ra_s = st.floats(min_value=0.0, max_value=359.999, allow_nan=False)
 dec_s = st.floats(min_value=-89.0, max_value=89.0, allow_nan=False)

@@ -1,6 +1,5 @@
 """Core behaviour of hipparchus.validation on synthetic pairs (engineering checks only)."""
 import numpy as np
-
 from hipparchus import validation as V
 
 
