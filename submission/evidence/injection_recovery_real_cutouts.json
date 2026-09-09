@@ -1,0 +1,84 @@
+{
+ "caveat": "Injected Gaussian sigma 1.2 px is an assumption, not the ePSF; ratio below 1 mostly reflects the aperture encircled fraction.",
+ "data": {
+  "injection_real": {
+   "1": {
+    "completeness_snr3": 0.14035087719298245,
+    "median_ratio": 0.7301699467788856,
+    "n": 57,
+    "q1": 0.7277975664985091,
+    "q3": 0.7334487993240585
+   },
+   "10": {
+    "completeness_snr3": 1.0,
+    "median_ratio": 0.7304106801017307,
+    "n": 57,
+    "q1": 0.7277975664985068,
+    "q3": 0.732822099813392
+   },
+   "2": {
+    "completeness_snr3": 0.19298245614035087,
+    "median_ratio": 0.730169946778884,
+    "n": 57,
+    "q1": 0.7277975664985071,
+    "q3": 0.7334487993240555
+   },
+   "20": {
+    "completeness_snr3": 1.0,
+    "median_ratio": 0.7301699467788845,
+    "n": 57,
+    "q1": 0.7277949206350258,
+    "q3": 0.7330065161965827
+   },
+   "3": {
+    "completeness_snr3": 0.3333333333333333,
+    "median_ratio": 0.7301699467788847,
+    "n": 57,
+    "q1": 0.727797566498508,
+    "q3": 0.7334487993240559
+   },
+   "5": {
+    "completeness_snr3": 0.7719298245614035,
+    "median_ratio": 0.7309025628410746,
+    "n": 57,
+    "q1": 0.7278101912436686,
+    "q3": 0.7336145635224821
+   }
+  }
+ },
+ "inputs": {
+  "cutout_fits_sha256": {
+   "cutouts/022eb234bf4aa6a15b5bc8d8.fits": "ba550e66caa4dc47f491c911a1bf44ef311328bee4018c684871fd4274e69882",
+   "cutouts/05a83634a192388d10185e01.fits": "1d8b44bd90414480e66ccef75827b82ecf50f3572c7762c458f9df78b5872133",
+   "cutouts/1aec08e9722ad3e5b5fd6521.fits": "74117bc74a3c541dd4c3a86c55a3a8c765ab10624dddc77ad1a820d66d930fbe",
+   "cutouts/1f21044f13e33f6e5ded08d2.fits": "a863744e14e3908e689893928bf447bb6bfce43e0e8f52a0f9e3f04d1e16eec8",
+   "cutouts/27e5a84a29e7eb4d2c970843.fits": "f57ec9660768510cdfe383c3933bc21b1be0066b855a16f0b9df3ffa345f58f0",
+   "cutouts/2cfdf2021f48ca7b67836460.fits": "9e043c59c7f58774b0051053a57b0d58e7a9fee2fff885ff02767c81ca1ba806",
+   "cutouts/3e2673a3a9f10001f1d376c6.fits": "f68bb3ef17d01ccef97b9c97f25610d9d2bd63b45fc783ad1efcfb82c4e8398f",
+   "cutouts/3e2d276e8ac2fff0f4f7c591.fits": "a97549f938eded612b8e0ca30329bb144f6bcd9e6688bb003a56e385c11901b9",
+   "cutouts/427c5a7aa4cb9e0f5f708bd8.fits": "8cf206091f9f8b0ae5ea554bde89a26561e46ff6f8ba64d9b19ef683646877f6",
+   "cutouts/4b79ea1bafe089fcac116f8d.fits": "e553b7201d08bda4d56547979558dc2ab4cf135255857aa1bc752163f1bd77e6",
+   "cutouts/4fdb24fa557afe5a3426859e.fits": "c2d2b9ff7693f5d60922060f26b275c544975747567db5b1abb7c8f372623c59",
+   "cutouts/5ac5f7281d9ba9b59317fe48.fits": "0b5c28b7ec8b2d7aa81096a950d218a11bea1701531b9c4d7e0b8a9fcd968a03",
+   "cutouts/5f781bdd42e7d3e38f2c562a.fits": "4b36840a48440aa94e34a92b933458e908e3695536b9dd2a8191b9579bdf7e20",
+   "cutouts/6824595d0fe753381188cc0f.fits": "23272195aff7ba9ec81a1e0bdc48b276746d06071547f424c9cac9b9daf8bd2d",
+   "cutouts/854f2def4ae84cd82e633240.fits": "8a6ffb739839451d742a3dc451e512897c2fa08f649d37e94a629acc9998462e",
+   "cutouts/89af55c47631a46e3ecf7255.fits": "c927c4500c9e60df7cf4717c697004db5d5e29f32cc3cbaeb80bc64f7301c0da",
+   "cutouts/982fe84ad74faf66d798fb54.fits": "c81e11cec086e2eecd2733ef7fb23e6ad4c8746091566dcd09d6e629ca103ecd",
+   "cutouts/a3524e58635b7ec41e4b9681.fits": "a9271583aec1e21d55a7395c6fc532028c890dee6f376ed7e0406282a835ac33",
+   "cutouts/ac82ecd8862298bbaba89b14.fits": "7f8cf21009aee5c54dd1a94cce675ce9338686ca17e23387e49966bb3a5d14bd",
+   "cutouts/c07eb59c364a63761f80e617.fits": "effb5be979c3617712152f9b5f45617a77eede07cea367ddbb4664eed079bb66",
+   "cutouts/cfbeee0ed63d08c983fdd091.fits": "3b69f3a81424bc51c157ef42827e9c48871cdc04769459faafed8d88de98aaf3",
+   "cutouts/db28f950f4a367d0eff5807a.fits": "aaf5e6e1091edc53f7f194ae4dfd01cdd2f70db76eccdfc0ce7bf1088d026731",
+   "cutouts/fdcfe26457955510a7053276.fits": "a4b589c007d0b2c44257ba5458dee7c05e6652d968bb79f5af0183c2ae9adbb5"
+  },
+  "retrieval_ledger_sha256": "edcac5d0cfa6206a89d65937fe5b60f8438c317be25e48dc3285912809d85c35"
+ },
+ "label": "SIMULATED",
+ "log_sha256": {
+  "injection_real.json": "0ad48a17024b26d845716650f707220a660252b0487a700c6814488c2b5cdfd7"
+ },
+ "name": "injection_recovery_real_cutouts",
+ "script": "scripts/injection_real.py",
+ "source_report": "reports/INJECTION_REAL.txt"
+}

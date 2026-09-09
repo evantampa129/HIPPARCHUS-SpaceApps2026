@@ -717,6 +717,36 @@ stars, real data. Dark: production comparison. Mid: the same with the epochs swa
 native-grid photometry.}\label{fig:followup}
 \end{figure}
 
+\section{Version 1.0 additions (3 December 2026, EXPERIMENTAL)}\label{sec:v1}
+\textbf{Status.} These results use 23 cutouts of $\epsilon$~Indi~B and R~Draconis (about 91\,MB, one bounded download).
+All are EXPERIMENTAL and none has been independently reviewed. Passing tests for this code is engineering verification
+only. Each result has an evidence file under \texttt{submission/evidence/} with the input cutout SHA-256 hashes.
+
+\paragraph{$\epsilon$~Indi~B: cross-identification Bayes factor.}
+For the 8 usable epochs, with the SIMBAD proper motion fixed, the Bayes factor for ``one object moving with the
+catalogue motion'' against ``unrelated sources'' is $\ln B\approx+57$ at an assumed 1\,arcsec systematic term. Against
+``a static object'' it is $\ln B\approx+42$ at 1\,arcsec and falls to $+4.7$ at 3\,arcsec, so this second comparison
+depends on an unknown systematic. A within-cluster bootstrap gives 95\% intervals of $+56.4$ to $+57.0$ and $+35.7$ to
+$+48.9$. These are lower bounds on the real spread, because the epochs share WCS systematics. The cutouts were centred
+on the predicted position and there are only two epoch clusters, so this is not a blind detection
+(\texttt{eps\_ind\_b\_bayes\_factor.json}). R~Draconis remains an explicit abstention.
+
+\paragraph{Forced photometry at Gaia DR3 positions.}
+At Gaia DR3 sources with $G<19$ (proper motion propagated) the repository aperture recovers the expected brightness
+order: the median Spearman $\rho$ between $-G$ and flux is 0.63 over 6 epochs (minimum 0.32). This is a recovery check,
+not a calibration (\texttt{forced\_photometry\_gaia.json}).
+
+\paragraph{Injection and recovery on real cutouts (SIMULATED).}
+We injected an assumed Gaussian source ($\sigma=1.2$\,px, not the ePSF). The measured-to-injected flux ratio is 0.73
+at every amplitude, which mostly reflects the aperture's encircled fraction. The fraction of injected sources with
+$S/N>3$ rises from 0.14 at 1$\times$ the flux error to 1.00 at 10$\times$
+(\texttt{injection\_recovery\_real\_cutouts.json}).
+
+\paragraph{Wide-cutout registration diagnostic.}
+In 7 pairs of $99\times99$\,px cutouts, the residual offset beyond the WCS is 0.08--0.22\,px (median 0.10\,px). With 7 to 49
+matched stars per pair this is a diagnostic and not a correction. It motivates an experimental registration candidate that
+we have not implemented, and it changes no production result (\texttt{registration\_diagnostic\_wide.json}).
+
 \section{Limitations}\label{sec:lim}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
@@ -812,6 +842,16 @@ This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/
 funded by NASA and operated by the California Institute of Technology. It uses Astropy
 \parencite{astropy2013,astropy2018,astropy2022}, NumPy \parencite{numpy2020}, SciPy \parencite{scipy2020}, Matplotlib
 \parencite{matplotlib2007}, and the \texttt{reproject} package of the Astropy project.
+
+This work has made use of data from the European Space Agency (ESA) mission Gaia (\url{https://www.cosmos.esa.int/gaia}),
+processed by the Gaia Data Processing and Analysis Consortium (DPAC,
+\url{https://www.cosmos.esa.int/web/gaia/dpac/consortium}). Funding for the DPAC has been provided by national institutions,
+in particular the institutions participating in the Gaia Multilateral Agreement.
+This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France, and of the VizieR catalogue access
+tool, CDS, Strasbourg, France (DOI: 10.26093/cds/vizier).
+Solar-system ephemerides come from the JPL Horizons on-line system, Solar System Dynamics Group, Jet Propulsion Laboratory
+(credit line written by us, UNVERIFIED against the provider's preferred wording).
+HIPPARCHUS is an independent project of team AETHENOVA and is not an official NASA, IPAC or Caltech product.
 
 \printbibliography
 \end{document}

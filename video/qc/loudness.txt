@@ -1,21 +1,21 @@
 == hipparchus_aethenova_29s.mp4
-[Parsed_ebur128_0 @ 0x5b1b39257640] Summary:
+[Parsed_ebur128_0 @ 0x649a1e0ddc80] Summary:
 
   Integrated loudness:
     I:         -15.7 LUFS
     Threshold: -25.8 LUFS
 
   Loudness range:
-    LRA:         7.8 LU
+    LRA:         7.4 LU
     Threshold: -35.6 LUFS
-    LRA low:   -20.7 LUFS
+    LRA low:   -20.3 LUFS
     LRA high:  -12.9 LUFS
 
   True peak:
-    Peak:       -5.8 dBFS
+    Peak:       -6.6 dBFS
 
 == hipparchus_aethenova_extended.mp4
-[Parsed_ebur128_0 @ 0x5aa77fd637c0] Summary:
+[Parsed_ebur128_0 @ 0x5cc2ac164900] Summary:
 
   Integrated loudness:
     I:         -15.9 LUFS
@@ -28,10 +28,10 @@
     LRA high:  -13.4 LUFS
 
   True peak:
-    Peak:       -6.1 dBFS
+    Peak:       -6.3 dBFS
 
 == hipparchus_aethenova_vertical.mp4
-[Parsed_ebur128_0 @ 0x5dd420fc4100] Summary:
+[Parsed_ebur128_0 @ 0x5dbf01f74240] Summary:
 
   Integrated loudness:
     I:         -16.0 LUFS
