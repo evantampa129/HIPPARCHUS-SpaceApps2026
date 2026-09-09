@@ -742,6 +742,21 @@ at every amplitude, which mostly reflects the aperture's encircled fraction. The
 $S/N>3$ rises from 0.14 at 1$\times$ the flux error to 1.00 at 10$\times$
 (\texttt{injection\_recovery\_real\_cutouts.json}).
 
+\paragraph{Planet X detectability (SIMULATED, feasibility only).}
+Figure~\ref{fig:planetx} restates the injection result in units of the local flux error. A point source is recovered at
+$S/N>3$ half of the time at about $3.8$ times the flux error (interpolated between the stored levels 3 and 5) and always
+from 10 times. We do not convert this to a magnitude, because no calibrated zero point exists, and we make no comparison
+with published brightness estimates: \textcite{batygin2016} give a mass above about 10 Earth masses and no brightness
+that we have verified. The parallax motion of a body 400 to 1000\,AU away, $3548''/d$ per day for $d$ in AU, is about
+0.6 to 1.4 pixels per day, so a fixed-position comparison cannot follow it between visits. A limit would need a
+calibrated zero point and shift-and-stack along trial velocities, neither of which is done.
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{figures/planet_x_detectability.png}
+\caption{Left: SIMULATED recovery against injected flux in units of the local flux error (57 injections, $\epsilon$~Indi~B
+cutouts; \texttt{injection\_recovery\_real\_cutouts.json}). Right: parallax motion against distance; the 400--1000\,AU
+span is illustrative.}\label{fig:planetx}
+\end{figure}
+
 \paragraph{Wide-cutout registration diagnostic.}
 In 7 pairs of $99\times99$\,px cutouts, the residual offset beyond the WCS is 0.08--0.22\,px (median 0.10\,px). With 7 to 49
 matched stars per pair this is a diagnostic and not a correction. It motivates an experimental registration candidate that

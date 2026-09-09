@@ -43,6 +43,18 @@ comparable:
 Subtract two images naively and you get "variability" that is only the instrument. We wanted a tool that checks first,
 measures second, and then tries to break its own result.
 
+**Who this helps.**
+
+- **SPHEREx researchers** avoid reporting false variability. For RW Aur alone, 1,532 of the 1,540 possible epoch pairs
+  were refused, 1,480 of them because the two exposures sampled different wavelengths. Compared naively, those pairs
+  would have shown instrument differences as brightness changes.
+- **Transient and moving-object follow-up teams** learn whether a comparison is valid before spending telescope time on
+  it, with the reason for every refusal and an evidence file that rebuilds the result.
+- **Educators and amateurs** can follow each step and each refusal on real SPHEREx data: Judge Mode runs in the browser,
+  and the offline demo and the notebooks rerun the stored evidence.
+- **Other missions with linear variable filters** could adapt the pair rule (same detector, wavelength within half a
+  channel, clean pixels). We have only tested it on SPHEREx.
+
 ## What it does
 
 **Observe → Verify → Challenge → Explain.**
@@ -79,6 +91,21 @@ measures second, and then tries to break its own result.
 **Tried and not adopted.** PSF-matched and ZOGY image subtraction did not pass the rule we fixed before running them,
 and a joint PSF fit shows SPHEREx cannot separate RW Aur A and B (report Section 8.1). The published numbers use the
 direct comparison.
+
+**Planet X, stated as a limit and not a detection.** In injection-recovery on real ε Indi B cutouts (SIMULATED, 57
+injections), a point source is recovered at S/N > 3 about half the time at 3.8 times the local flux error and every time
+from 10 times (0.14, 0.19, 0.33, 0.77 and 1.00 at 1, 2, 3, 5 and 10 times). We give this in flux-error units and not in
+magnitudes, because SPHEREx photometry here has no calibrated zero point (M2 NOT_CALIBRATED), so we make no limiting
+magnitude and no comparison with published Planet Nine brightness estimates. A body 400 to 1000 AU away moves by
+parallax about 0.6 to 1.4 pixels (6.15″) per day near opposition, so it is fixed within one exposure but travels several
+pixels between visits, which our fixed-position comparison cannot follow. A real limit needs a calibrated zero point and
+shift-and-stack along trial velocities (not done); HIPPARCHUS would then act as the gate that refuses incompatible
+epochs before they are stacked.
+
+<img src="report/figures/planet_x_detectability.png" width="85%" alt="Left: fraction of simulated sources recovered against injected flux in units of the local flux error. Right: parallax motion of a distant body against distance">
+
+*Figure: SIMULATED injection-recovery on real cutouts (left) and the parallax motion of a distant body (right; the
+400–1000 AU span is illustrative). Data: [`injection_recovery_real_cutouts.json`](submission/evidence/injection_recovery_real_cutouts.json); feasibility only.*
 
 RW Aur is a known variable young binary. At 6.15″ pixels both stars (1.6″ apart) fall in our aperture, so this is a
 measurement of the pair, not a discovery. **hipparchus has not found Planet X**, and we don't claim it has.
@@ -156,6 +183,21 @@ wavelength and flux of every exposure.
   variable (secondary check, not the rule). Stable stars show a −1.0% ± 0.2% median offset. No saturated star fell in
   the held-out split; all 5 in the other splits were refused. Details in `submission/benchmark/stats.json` and the
   report.
+
+**Status of each result.** Reasons come from the evidence files and [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+| Result | Status | Reason |
+|---|---|---|
+| Refusal rules and evidence graph | SUPPORTED | Barnard's Star 58/58 refused; no broken evidence link; unit tests. |
+| Aperture photometry and pair rule | SUPPORTED | Null spread 0.91 (n = 93); the rule equals top-hat overlap ≥ 0.5; agrees with IRSA's tools. |
+| RW Aur change (×2.56) | SUPPORTED | Robust in 24/24 settings; the 175σ is formal, ≈12σ with the 12.5% floor. |
+| Known-asteroid linking (3 objects) | SUPPORTED | Matches JPL Horizons; no unknown mover was found. |
+| ePSF photometry, Bayes factor, Gaia forced photometry, registration diagnostic | EXPERIMENTAL | Not independently reviewed; shared pixels; no published number depends on them. |
+| Injection-recovery, Planet X limit | EXPERIMENTAL | SIMULATED; assumed Gaussian source; limit in flux-error units only. |
+| 12.5% systematic floor and floor v2 | NOT CALIBRATED | Too few independent holdout stars; the data do not identify the floor. |
+| Magnitude zero point, calibrated probabilities | NOT CALIBRATED | No calibration established, so none is claimed. |
+| PSF-matched and ZOGY subtraction, joint A/B fit | NOT ADOPTED | Failed the rule fixed before running; SPHEREx cannot separate RW Aur A and B. |
+| Native-grid photometry, Radon streak flag, set-packing selection | NOT ADOPTED | Failed their acceptance checks (LIMITATIONS rows 1, 5, 7). |
 
 What we did not do: no machine-learning ranking. With three targets and no labelled examples there is nothing to train
 or test one on fairly.

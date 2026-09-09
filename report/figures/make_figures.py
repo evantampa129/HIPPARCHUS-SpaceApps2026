@@ -170,3 +170,25 @@ a2.axhline(1, color="0.6", ls=":", lw=0.8); a2.set_xscale("log")
 a2.set_xlabel("injected S/N"); a2.set_ylabel("median recovered / injected flux")
 a2.set_title("Ratio < 1: assumed Gaussian vs aperture", fontsize=8)
 fig.tight_layout(); fig.savefig(OUT / "injection_recovery_real.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+
+# ---- v1.0 figure: what the stored injection-recovery says about Planet X detectability (SIMULATED, feasibility only) ----
+# Left: completeness against injected flux in units of the local flux error. We do not convert to magnitudes,
+# because no calibrated zero point exists (M2 NOT_CALIBRATED). Right: the parallax reflex rate of a distant body,
+# 0.9856 deg/day divided by the distance in AU, in SPHEREx pixels of 6.15 arcsec; the 400-1000 AU span is illustrative only.
+ks = sorted(inj, key=float)
+kx = np.array([float(k) for k in ks]); ky = np.array([inj[k]["completeness_snr3"] for k in ks])
+k50 = float(np.interp(0.5, ky, kx))  # we interpolate the 50% point between the stored levels
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.8, 2.6))
+a1.plot(kx, ky, "o-", color="k", ms=3)
+a1.axhline(0.5, color="0.7", ls=":", lw=0.8); a1.axvline(k50, color="C3", ls="--", lw=0.9)
+a1.text(k50 * 1.06, 0.08, f"50% at about {k50:.1f}" + r"$\times$ flux error", color="C3", fontsize=6.5)
+a1.set_xscale("log"); a1.set_ylim(-0.03, 1.05)
+a1.set_xlabel("injected flux / local flux error (not a magnitude)"); a1.set_ylabel("recovered at S/N $>$ 3")
+a1.set_title("SIMULATED, 57 injections, $\\epsilon$ Indi B cutouts", fontsize=8)
+d = np.linspace(300, 1200, 200); rate = 3548.0 / d
+a2.plot(d, rate / 6.15, color="k"); a2.axvspan(400, 1000, color="0.88")
+a2.set_xlabel("distance (AU)"); a2.set_ylabel("parallax motion (pixels/day)")
+a2.set_title("Reflex motion near opposition", fontsize=8)
+a2.text(700, 1.6, "400-1000 AU\n(illustrative range)", fontsize=6.5, ha="center")
+fig.tight_layout(); fig.savefig(OUT / "planet_x_detectability.png", dpi=200, bbox_inches="tight"); plt.close(fig)
