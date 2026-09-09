@@ -47,7 +47,14 @@ measures second, and then tries to break its own result.
 
 - **SPHEREx researchers** avoid reporting false variability. For RW Aur alone, 1,532 of the 1,540 possible epoch pairs
   were refused, 1,480 of them because the two exposures sampled different wavelengths. Compared naively, those pairs
-  would have shown instrument differences as brightness changes.
+  would have shown instrument differences as brightness changes. We measured this: differencing the 18 clean RW Aur
+  epochs with no pair rule calls 143 of the 153 pairs a change at 5σ, including 13 of the 14 pairs taken within the
+  same visit, minutes apart and up to 52σ, where only the wavelength differs. The rule keeps 8 wavelength-matched
+  pairs ([`naive_baseline.json`](submission/evidence/naive_baseline.json)). On faint WISE 0855 plain differencing raises
+  no false alarm, so there the rule changes nothing.
+- **Anyone checking their own SPHEREx pairs** can download every refused pair of the three stars, 4,148 of 4,183, with
+  its reason codes ([CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot) for
+  TOPCAT), or call `check_pair(a, b)` on two exposures (see [Reproduce the results](#reproduce-the-results)).
 - **Transient and moving-object follow-up teams** learn whether a comparison is valid before spending telescope time on
   it, with the reason for every refusal and an evidence file that rebuilds the result.
 - **Educators and amateurs** can follow each step and each refusal on real SPHEREx data: Judge Mode runs in the browser,
@@ -71,6 +78,28 @@ measures second, and then tries to break its own result.
    variances, so it checks the method rather than giving independent evidence.
 4. **Explain.** Each result comes with formal and systematic errors, the reasons for any refusal, and an evidence file
    that rebuilds it.
+
+## How hipparchus meets the challenge
+
+Each objective and suggested consideration of the
+[*Planet X and SPHEREx* challenge](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/), where
+it lives in the code and the file that shows it working.
+
+| Challenge asks for | In hipparchus | Evidence |
+|---|---|---|
+| A public-facing web tool for SPHEREx images | React app with an offline Judge Mode on GitHub Pages | [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) |
+| Users enter RA and Dec | Position form and `/position`, `/analyze` (`backend/hipparchus/api_position.py`, `api.py`) | [`test_position.py`](backend/tests/test_position.py) |
+| A series of images of the patch, like a little video | Chronological playback of usable epochs, and blink of any valid pair (`frontend/src/App.tsx`, `PixelViewer.tsx`) | [29 s film](video/hipparchus_aethenova_29s.mp4) |
+| Test on Barnard's Star, WISE 0855 and RW Aurigae | Full analyses: refused, no significant change, measured change | [`barnard`](submission/evidence/barnard_spherex-d6.json), [`wise0855`](submission/evidence/wise0855_spherex-d6.json), [`rw_aur`](submission/evidence/rw_aur_spherex-d1.json) |
+| Test on Epsilon Indi B and R Draconis | v1.0 EXPERIMENTAL checks on 23 cutouts (cross-identification, forced photometry, registration) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json), [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
+| Easy to update with new data releases | Live IRSA SIA search over DR1 and QR3, one list of collections (`archive.py`) | `archive_queries` with checksums in [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| Use the 102 bands; add data per detector; spectra on the fly | Per-detector sum and mean, co-added spectrum at the target (`combine_ops.py`, `spectrum_coadd.py`) | per-epoch spectra in [`validation.json`](submission/evidence/validation.json), Combine tab |
+| Add or subtract images taken at different times | Sum, mean, difference and significance maps (`combine_ops.py`) | [`test_api_combine.py`](backend/tests/test_api_combine.py) |
+| Let users choose the field of view | `/fov` limits and the field-of-view control (`fov.py`) | [`test_position.py`](backend/tests/test_position.py) |
+| Overlay data from Gaia or WISE | Aladin Lite with AllWISE, 2MASS and DSS2 context layers; Gaia DR3 cross-match and forced photometry | [`catalog_match.json`](submission/evidence/catalog_match.json) |
+| Coordinates in the URL, embeddable | `?ra=&dec=&fov=&embed=1` (`frontend/src/urlstate.ts`) | [Run it](#run-it) |
+| Display metadata such as contamination flags | 18 flag planes per epoch, flag overlays and glossary (`overlays.py`, `/flag-glossary`) | [`refused_pairs.csv`](submission/evidence/refused_pairs.csv) |
+| Use public tools such as Astropy and Aladin | Astropy for FITS, WCS and VOTable; Aladin Lite 3.8.2 in the sky explorer | [`pyproject.toml`](backend/pyproject.toml) |
 
 ## What we found (three real stars)
 
@@ -296,11 +325,21 @@ python scripts/reproduce_robustness.py   # stability fingerprint (~30 s)
 python scripts/reproduce_epsf.py         # experimental ePSF check (~12 s)
 python scripts/reproduce_wavecal.py      # wavelength audit against CWAVE/CBAND (~70 s)
 python scripts/reproduce_compat.py       # pair rule vs spectral overlap, compatibility graph (~5 s)
+python scripts/reproduce_pair_check.py   # naive-differencing baseline, refused-pair CSV/VOTable (~5 s)
 python scripts/compare_irsa_tools.py    # vs IRSA Source Discovery Tool and MOST (needs network, own venv)
 python scripts/reproduce_motion.py       # Kleopatra vs JPL Horizons + SIMULATED movers (~16 min)
 python scripts/make_judge_site.py        # docs/index.html (Judge Mode)
 cd ../report && ./reproduce_report.sh    # report PDF
 cd .. && backend/.venv/bin/python presentation/build_deck.py   # six-slide deck
+```
+
+To check your own pair of exposures with the same rule (fields as stored in our evidence files):
+
+```python
+from hipparchus.pair_check import check_pair
+a = {"wavelength_um": 0.7454, "bandwidth_um": 0.0175, "mjd": 60920.03}   # two RW Aur exposures
+b = {"wavelength_um": 0.7390, "bandwidth_um": 0.0170, "mjd": 61107.68}
+print(check_pair(a, b)["kind"])   # "comparison", "null_test" (same visit) or "refused", with reasons
 ```
 
 More reproduction tools:
