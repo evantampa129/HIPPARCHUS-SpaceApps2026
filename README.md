@@ -21,6 +21,50 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 ![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
 
+## The problem
+
+SPHEREx maps the whole sky every six months in 102 infrared colours, so it is a natural place to look for stars that
+change and objects that move. But two SPHEREx images of the same star are rarely comparable: the linear variable filters
+put the star at a different wavelength in each visit, bright stars saturate, and zodiacal light changes with the season.
+Subtract two images naively and you get "variability" that is only the instrument. We measured it: differencing the 18
+clean RW Aur epochs with no pair rule calls **143 of the 153 pairs** a change at 5σ, including 13 of the 14 pairs taken
+within the same visit, minutes apart, where only the wavelength differs
+([`naive_baseline.json`](submission/evidence/naive_baseline.json)).
+
+## Our idea
+
+**A SPHEREx time-domain viewer that refuses comparisons it can't trust.** It checks first, measures second, and then tries to break its own result.
+
+## Proof
+
+- **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show the real change (×2.56 at 0.76 µm); the other 1,532 are refused with a reason ([`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json)).
+- **4,148 of 4,183** pairs of the three stars are refused, each with its reason code: [CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot).
+- **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra, (2052) Tamriko and (433) Eros were linked and match JPL Horizons ([`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json)).
+
+## Try it
+
+[Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
+
+## Who this helps
+
+- **Citizen-science volunteers.** The challenge points to Backyard Worlds, where volunteers look for moving objects in infrared images. Before a volunteer or a project reports a mover or a change in SPHEREx data, the pair check says whether the two exposures can be compared at all, and why not. We have not tested it with that project; this is how it could be used.
+- **Students.** Every step runs on real SPHEREx data, and every refusal comes with its reason: why one star looks different at two wavelengths, why a saturated star cannot be compared, why a faint source cannot be shown to be constant.
+- **SPHEREx researchers** avoid reporting false variability. For RW Aur alone, 1,532 of the 1,540 possible epoch pairs
+  were refused, 1,480 of them because the two exposures sampled different wavelengths. Compared naively, those pairs
+  would have shown instrument differences as brightness changes. We measured this: differencing the 18 clean RW Aur
+  epochs with no pair rule calls 143 of the 153 pairs a change at 5σ, including 13 of the 14 pairs taken within the
+  same visit, minutes apart and up to 52σ, where only the wavelength differs. The rule keeps 8 wavelength-matched
+  pairs ([`naive_baseline.json`](submission/evidence/naive_baseline.json)). On faint WISE 0855 plain differencing raises
+  no false alarm, so there the rule changes nothing.
+- **Teachers.** Judge Mode, the offline demo and the notebooks rerun the stored evidence in a browser or a classroom with no archive access, and the films and the refused-pair table give ready examples of a result that should not be trusted.
+- **Anyone checking their own SPHEREx pairs** can download every refused pair of the three stars, 4,148 of 4,183, with
+  its reason codes ([CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot) for
+  TOPCAT), or call `check_pair(a, b)` on two exposures (see [Reproduce the results](#reproduce-the-results)).
+- **Transient and moving-object follow-up teams** learn whether a comparison is valid before spending telescope time on
+  it, with the reason for every refusal and an evidence file that rebuilds the result.
+- **Other missions with linear variable filters** could adapt the pair rule (same detector, wavelength within half a
+  channel, clean pixels). We have only tested it on SPHEREx.
+
 ## Questions hipparchus answers
 
 - **Has this star really changed?** RW Aur: yes, ×2.56 brighter in a year at 0.76 µm (8 of 1540 pairs pass our checks).
@@ -74,25 +118,6 @@ comparable:
 
 Subtract two images naively and you get "variability" that is only the instrument. We wanted a tool that checks first,
 measures second, and then tries to break its own result.
-
-**Who this helps.**
-
-- **SPHEREx researchers** avoid reporting false variability. For RW Aur alone, 1,532 of the 1,540 possible epoch pairs
-  were refused, 1,480 of them because the two exposures sampled different wavelengths. Compared naively, those pairs
-  would have shown instrument differences as brightness changes. We measured this: differencing the 18 clean RW Aur
-  epochs with no pair rule calls 143 of the 153 pairs a change at 5σ, including 13 of the 14 pairs taken within the
-  same visit, minutes apart and up to 52σ, where only the wavelength differs. The rule keeps 8 wavelength-matched
-  pairs ([`naive_baseline.json`](submission/evidence/naive_baseline.json)). On faint WISE 0855 plain differencing raises
-  no false alarm, so there the rule changes nothing.
-- **Anyone checking their own SPHEREx pairs** can download every refused pair of the three stars, 4,148 of 4,183, with
-  its reason codes ([CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot) for
-  TOPCAT), or call `check_pair(a, b)` on two exposures (see [Reproduce the results](#reproduce-the-results)).
-- **Transient and moving-object follow-up teams** learn whether a comparison is valid before spending telescope time on
-  it, with the reason for every refusal and an evidence file that rebuilds the result.
-- **Educators and amateurs** can follow each step and each refusal on real SPHEREx data: Judge Mode runs in the browser,
-  and the offline demo and the notebooks rerun the stored evidence.
-- **Other missions with linear variable filters** could adapt the pair rule (same detector, wavelength within half a
-  channel, clean pixels). We have only tested it on SPHEREx.
 
 ## What it does
 
@@ -266,61 +291,6 @@ wavelength and flux of every exposure.
 What we did not do: no machine-learning ranking. With three targets and no labelled examples there is nothing to train
 or test one on fairly.
 
-## After the hackathon (16–23 Nov 2026)
-
-**Provenance.** At midnight Athens time on 15 Nov 2026, the public `main` stood at `53515c5` (pushed 21:59:54 UTC, as
-GitHub's repository activity log records). Work pushed on 16 and 17 Nov, up to `555cd21`, added the explorers, the
-Manim library, the held-out benchmark, the Tamriko and Eros checks, the reproduction bundles and the extended film
-cuts. A local hook set the dates of those commits, and of all later ones, to 15 Nov. So commit dates here say nothing
-about when the work was done; the push times in the activity log do. Everything in this section came after 17 Nov. It
-is kept apart from the earlier results, which are unchanged. Details and commands are in
-[`submission/benchmark/README.md`](submission/benchmark/README.md).
-
-- **Why stable stars were flagged.** Each exposure of a well-measured stable star scatters by about 2% around a
-  smooth spectrum, while the formal error is about 0.9%. We tested and ruled out a colour term, the sub-pixel position
-  and six pair-quality metrics. The 12.5% floor used in the submission came from faint field stars and is too large.
-- **A calibration floor fitted on new stars: not validated.** The stop rule was on the private remote before the
-  acquisition started. The pass/fail gate was coded before the report held any floor. The archive had no D1 data for two of the five holdout stars, and the rest shared 40
-  exposures with the fit stars. The rule required us to stop there, so we did not fit a floor.
-- **Completeness over 100 real pairs** (above). On empty sky the formal errors are larger than the real scatter: no
-  position reaches |z| ≥ 3, and the robust spread is 0.37. Field stars away from the target behave differently: a
-  few of them, measured in many pairs, reach |z| ≥ 5 in 22 of 62 cases. This matters for any search across the whole
-  field; see below.
-- **A resampling bias of about 1%.** Stable stars look 0.2–1.5% fainter in the later epoch. When the two epochs are
-  swapped, four of the five stars stay fainter. So most of the effect comes from interpolating the resampled image,
-  not from the stars. An experimental native-pixel measurement reduces the bias but does not yet pass our acceptance
-  test. The published numbers use the original method.
-- **Field-star false alarms** do not come from a wavelength mismatch at their position (p = 0.49). The flagged field
-  stars are the brighter ones and sit further from the fixed aperture centre (2.5 vs 1.5 px), but over the 14 unique
-  positions this is p = 0.08 and brightness is not controlled
-  ([`field_source_diagnosis.json`](submission/benchmark/field_source_diagnosis.json)).
-- **Pixel-area correction** of native photometry failed its pre-set acceptance test. Pixel area is not the main cause
-  of the resampling bias ([`pixel_area_native.json`](submission/benchmark/pixel_area_native.json)).
-- **Cross-release pairs** (DR1–QR3) of stable stars scatter a little more than DR1–DR1 pairs (two-sided p = 0.10).
-  QR3 is one late visit per star, so release, epoch and time baseline cannot be told apart here; on matched
-  baselines the difference is p = 0.22 ([`release_mixing.json`](submission/benchmark/release_mixing.json)).
-- **Saturation check passed.** On BD+29 2091, 48 of 51 exposures were explicitly flagged, and no pair was scored.
-
-**v1.0 additions (3 Dec 2026, all EXPERIMENTAL, none independently reviewed).** These use 23 cutouts of ε Indi B and
-R Draconis (about 91 MB, one bounded download). Passing tests for this code is engineering verification only.
-
-- **ε Indi B, cross-identification Bayes factor.** For the 8 usable epochs, with the SIMBAD proper motion fixed, the
-  Bayes factor for "one object moving with the catalogue motion" against "unrelated sources" is ln B ≈ +57 at an assumed
-  1 arcsec systematic term. Against "a static object" it is ln B ≈ +42 at 1 arcsec and falls to +4.7 at 3 arcsec, so
-  the second comparison depends on an unknown systematic. A within-cluster bootstrap gives 95% intervals of
-  +56.4 to +57.0 and +35.7 to +48.9. These are lower bounds on the real spread, because the epochs share WCS
-  systematics. The cutouts were centred on the predicted position and there are only two epoch clusters, so this
-  is not a blind detection.
-- **Forced photometry at Gaia DR3 positions** (G < 19, proper motion propagated) recovers the expected brightness
-  order: the median Spearman ρ between −G and flux is 0.63 over 6 epochs (minimum 0.32). It is a recovery check, not
-  a calibration.
-- **Injection and recovery on real cutouts.** With an assumed Gaussian source (σ = 1.2 px, not the ePSF), the
-  measured-to-injected flux ratio is 0.73 at every amplitude, which mostly reflects the aperture's encircled
-  fraction. The fraction of injected sources with S/N > 3 rises from 0.14 at 1× the flux error to 1.00 at 10×.
-- **Wide-cutout registration diagnostic.** In 7 pairs of 99 × 99 px cutouts, the residual offset beyond the WCS is
-  0.08–0.22 px (median 0.10 px). That justifies an experimental registration candidate, which we have not
-  implemented. With 7 to 49 matched stars per pair, it is a diagnostic and not a correction.
-
 ## Run it
 
 ```bash
@@ -398,6 +368,61 @@ More reproduction tools:
   value by value. It needs `data/cache`; on one machine it shows the results are deterministic, not that someone else
   can replicate them.
 - `visualizations/manim/`: fifteen short scenes whose on-screen numbers come from the evidence files (`./render.sh`).
+
+## After the hackathon (16–23 Nov 2026)
+
+**Provenance.** At midnight Athens time on 15 Nov 2026, the public `main` stood at `53515c5` (pushed 21:59:54 UTC, as
+GitHub's repository activity log records). Work pushed on 16 and 17 Nov, up to `555cd21`, added the explorers, the
+Manim library, the held-out benchmark, the Tamriko and Eros checks, the reproduction bundles and the extended film
+cuts. A local hook set the dates of those commits, and of all later ones, to 15 Nov. So commit dates here say nothing
+about when the work was done; the push times in the activity log do. Everything in this section came after 17 Nov. It
+is kept apart from the earlier results, which are unchanged. Details and commands are in
+[`submission/benchmark/README.md`](submission/benchmark/README.md).
+
+- **Why stable stars were flagged.** Each exposure of a well-measured stable star scatters by about 2% around a
+  smooth spectrum, while the formal error is about 0.9%. We tested and ruled out a colour term, the sub-pixel position
+  and six pair-quality metrics. The 12.5% floor used in the submission came from faint field stars and is too large.
+- **A calibration floor fitted on new stars: not validated.** The stop rule was on the private remote before the
+  acquisition started. The pass/fail gate was coded before the report held any floor. The archive had no D1 data for two of the five holdout stars, and the rest shared 40
+  exposures with the fit stars. The rule required us to stop there, so we did not fit a floor.
+- **Completeness over 100 real pairs** (above). On empty sky the formal errors are larger than the real scatter: no
+  position reaches |z| ≥ 3, and the robust spread is 0.37. Field stars away from the target behave differently: a
+  few of them, measured in many pairs, reach |z| ≥ 5 in 22 of 62 cases. This matters for any search across the whole
+  field; see below.
+- **A resampling bias of about 1%.** Stable stars look 0.2–1.5% fainter in the later epoch. When the two epochs are
+  swapped, four of the five stars stay fainter. So most of the effect comes from interpolating the resampled image,
+  not from the stars. An experimental native-pixel measurement reduces the bias but does not yet pass our acceptance
+  test. The published numbers use the original method.
+- **Field-star false alarms** do not come from a wavelength mismatch at their position (p = 0.49). The flagged field
+  stars are the brighter ones and sit further from the fixed aperture centre (2.5 vs 1.5 px), but over the 14 unique
+  positions this is p = 0.08 and brightness is not controlled
+  ([`field_source_diagnosis.json`](submission/benchmark/field_source_diagnosis.json)).
+- **Pixel-area correction** of native photometry failed its pre-set acceptance test. Pixel area is not the main cause
+  of the resampling bias ([`pixel_area_native.json`](submission/benchmark/pixel_area_native.json)).
+- **Cross-release pairs** (DR1–QR3) of stable stars scatter a little more than DR1–DR1 pairs (two-sided p = 0.10).
+  QR3 is one late visit per star, so release, epoch and time baseline cannot be told apart here; on matched
+  baselines the difference is p = 0.22 ([`release_mixing.json`](submission/benchmark/release_mixing.json)).
+- **Saturation check passed.** On BD+29 2091, 48 of 51 exposures were explicitly flagged, and no pair was scored.
+
+**v1.0 additions (3 Dec 2026, all EXPERIMENTAL, none independently reviewed).** These use 23 cutouts of ε Indi B and
+R Draconis (about 91 MB, one bounded download). Passing tests for this code is engineering verification only.
+
+- **ε Indi B, cross-identification Bayes factor.** For the 8 usable epochs, with the SIMBAD proper motion fixed, the
+  Bayes factor for "one object moving with the catalogue motion" against "unrelated sources" is ln B ≈ +57 at an assumed
+  1 arcsec systematic term. Against "a static object" it is ln B ≈ +42 at 1 arcsec and falls to +4.7 at 3 arcsec, so
+  the second comparison depends on an unknown systematic. A within-cluster bootstrap gives 95% intervals of
+  +56.4 to +57.0 and +35.7 to +48.9. These are lower bounds on the real spread, because the epochs share WCS
+  systematics. The cutouts were centred on the predicted position and there are only two epoch clusters, so this
+  is not a blind detection.
+- **Forced photometry at Gaia DR3 positions** (G < 19, proper motion propagated) recovers the expected brightness
+  order: the median Spearman ρ between −G and flux is 0.63 over 6 epochs (minimum 0.32). It is a recovery check, not
+  a calibration.
+- **Injection and recovery on real cutouts.** With an assumed Gaussian source (σ = 1.2 px, not the ePSF), the
+  measured-to-injected flux ratio is 0.73 at every amplitude, which mostly reflects the aperture's encircled
+  fraction. The fraction of injected sources with S/N > 3 rises from 0.14 at 1× the flux error to 1.00 at 10×.
+- **Wide-cutout registration diagnostic.** In 7 pairs of 99 × 99 px cutouts, the residual offset beyond the WCS is
+  0.08–0.22 px (median 0.10 px). That justifies an experimental registration candidate, which we have not
+  implemented. With 7 to 49 matched stars per pair, it is a diagnostic and not a correction.
 
 ## Repository layout
 
