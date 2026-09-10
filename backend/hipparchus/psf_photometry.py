@@ -12,9 +12,16 @@ different way, so we can check the two against each other:
   weighted least squares (weights 1/variance) to the epoch's own pixels.
   We reproject nothing, so there is no interpolation noise.
 
+Method reference: the effective-PSF idea follows Anderson & King (2000, PASP 112, 1360,
+doi:10.1086/316632; bib key anderson2000). We use the SPHEREx-supplied ePSF tables, not a PSF we derive.
+
 The amplitude is the total flux of the star in the units of the image summed
 over pixels (MJy/sr x pixel), the same units as the aperture sum but without
 the aperture loss. We only compare ratios between epochs.
+
+Pipeline stage: CHALLENGE (independent second flux measurement to cross-check aperture photometry).
+Inputs : a cutout FITS file (IMAGE, VARIANCE, flags, EPSF extension), star position in cutout pixels.
+Outputs: dict with amplitude, amplitude error, background, chi-square, residuals; compare() gives an epoch flux ratio.
 """
 
 from __future__ import annotations
@@ -159,11 +166,14 @@ def fit(image, variance, bad, x0, y0, epsf: dict, fit_position: bool = False, ha
         cols = [P] + [render(psf, ovs, a + px - x0, c + py - y0, xx, yy) for a, c in nbs] + sky_cols
         X = np.stack([c[good] for c in cols], axis=1)
         v = var[good]
+        # We inflate the variance with a model-error term proportional to the fitted flux and refit,
+        # so a bright star with an imperfect ePSF is not over-weighted.
         for _ in range(3 if model_error > 0 else 1):
             beta, cov, chi2, resid = _solve(img[good], v, X)
             v = var[good] + (model_error * beta[0] * P[good]) ** 2
         return beta, cov, chi2, resid, P
 
+    # We only let the position float if asked, and reject moves over 1 px as unphysical for the WCS.
     pos = (x0, y0)
     if fit_position:
         res = minimize(lambda p: run(*p)[2], [x0, y0], method="Nelder-Mead",
@@ -203,6 +213,7 @@ def blank_sky_scale(image, variance, bad, x0, y0, r_min: float = 6.0) -> float:
     RW Aur field, where faint stars and nebulosity add structure that is not noise
     but is not modelled either. We skip pixels within r_min of the target.
     """
+    # We remove the local median first so smooth sky gradients do not inflate the noise scale.
     from scipy.ndimage import median_filter
     z = (image - median_filter(image, size=7, mode="nearest")) / np.sqrt(variance)
     ny, nx = image.shape
