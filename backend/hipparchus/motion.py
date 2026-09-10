@@ -12,11 +12,15 @@ Steps
   flag_static() sources seen at the same place at clearly different times.
   link()        KD-tree pair search with a speed window, extension to the
                 other epochs, robust polynomial fit of position against time.
+
+Stage: Observe, Verify.
+Inputs: SPHEREx cutouts (flux, variance, flags, WCS) of one target.
+Outputs: detections, static flags and linked tracks (EXPERIMENTAL).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 from scipy import ndimage, optimize
@@ -92,7 +96,8 @@ def fit_centroid(image, variance, bad, x0, y0, sigma_px, half=3):
     xi, yi = int(round(x0)), int(round(y0))
     ys, xs = slice(max(0, yi - half), min(ny, yi + half + 1)), slice(max(0, xi - half), min(nx, xi + half + 1))
     yy, xx = np.mgrid[ys, xs]
-    d, v, m = image[ys, xs], variance[ys, xs], ~bad[ys, xs] & np.isfinite(image[ys, xs]) & (variance[ys, xs] > 0)
+    d, v = image[ys, xs], variance[ys, xs]
+    m = ~bad[ys, xs] & np.isfinite(d) & np.isfinite(v) & (v > 0)
     if m.sum() < 8:
         return None
     xx, yy, d, s = xx[m].astype(float), yy[m].astype(float), d[m], np.sqrt(v[m])
@@ -136,9 +141,9 @@ def detect(image, variance, bad, wcs, mjd, epoch=0, fwhm_arcsec=9.0, nsigma=5.0,
     # We drop peaks touching a flagged pixel: a hot pixel or a saturated core
     # next to the peak would bias the centroid in a direction we cannot model.
     peak &= ~ndimage.binary_dilation(bad, iterations=1)
-    ny, nx = img.shape
-    peak[:edge_px, :] = peak[-edge_px:, :] = False
-    peak[:, :edge_px] = peak[:, -edge_px:] = False
+    if edge_px > 0:
+        peak[:edge_px, :] = peak[-edge_px:, :] = False
+        peak[:, :edge_px] = peak[:, -edge_px:] = False
     out = []
     for y0, x0 in zip(*np.nonzero(peak)):
         c = fit_centroid(img, variance * noise_scale ** 2, bad, x0, y0, sigma_px)
@@ -274,6 +279,8 @@ def visits(t, gap_hours=0.5) -> np.ndarray:
     judged by how many separate visits they span.
     """
     t = np.asarray(t, float)
+    if t.size == 0:
+        return np.empty(0, dtype=int)
     order = np.argsort(t)
     lab = np.empty(len(t), int)
     lab[order] = np.concatenate([[0], np.cumsum(np.diff(t[order]) * 24.0 > gap_hours)])
@@ -537,3 +544,26 @@ def peak_sharpness(image, variance, x, y, sigma_px):
     nb = np.nanmean([s[yi_ + 1, xi_], s[yi_ - 1, xi_], s[yi_, xi_ + 1], s[yi_, xi_ - 1]])
     expected = float(np.exp(1.0 / (2.0 * sigma_px ** 2)))
     return float(peak / nb) if nb > 0 else float("inf"), expected
+
+
+def track_false_alarm(tracks: list[Track], controls: list[list[Track]]) -> list[dict]:
+    """Rank tracks against the strongest result in each independently searched control.
+
+    Each control must have comparable cadence, area, and detection density,
+    with the same linker options. The corrected exceedance rate includes
+    field-wide trials; an empty control search counts as a field with no hit.
+    """
+    if not controls:
+        raise ValueError("at least one control search is required")
+
+    def score(track):
+        return track.n_visits, track.n_epochs, -track.fit.rms_arcsec
+
+    maxima = [max(map(score, field), default=(0, 0, float("-inf"))) for field in controls]
+    out = []
+    for track in tracks:
+        exceedances = sum(value >= score(track) for value in maxima)
+        out.append({"n_visits": track.n_visits, "n_epochs": track.n_epochs,
+                    "rms_arcsec": track.fit.rms_arcsec, "control_exceedances": exceedances,
+                    "n_controls": len(maxima), "p_field": (1 + exceedances) / (1 + len(maxima))})
+    return out
