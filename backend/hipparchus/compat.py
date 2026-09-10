@@ -1,5 +1,9 @@
 """Spectral-response overlap and the observation compatibility graph.
 
+Pipeline stage: VERIFY (decides whether two exposures see the same light).
+Inputs : evidence JSON files of per-epoch pairs and detector responses.
+Outputs: per-pair spectral overlap and a per-target compatibility graph with refusal reasons.
+
 Two diagnostics that sit on top of the pairing rule in compare.py, without
 changing it:
 
