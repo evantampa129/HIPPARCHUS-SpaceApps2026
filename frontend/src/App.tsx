@@ -10,6 +10,9 @@ import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
+import TrustMap from "./TrustMap";
+import FirstRun from "./FirstRun";
+import { resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
@@ -304,6 +307,7 @@ export default function App() {
         </>
       )}
       {view === "analysis" && <>
+      {!res && !busy && !error && <FirstRun />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
           <p className="hint"><b>Some parts of the link were not used.</b></p>
@@ -369,6 +373,7 @@ export default function App() {
         <>
           <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />
           <EvidenceNotice r={res} />
+          <TrustMap aid={res.analysis_id} message={resultMessage(res)} />
           <Timeline r={res} selected={epochSel} onSelect={setEpochSel} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!evidenceAnalysis && <ExposureLinks obsId={epochSel} />}
           {isDisplayOnly(res)
