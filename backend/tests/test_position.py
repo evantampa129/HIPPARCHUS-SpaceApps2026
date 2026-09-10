@@ -282,7 +282,7 @@ def test_the_reason_for_the_live_resolve_status_is_in_the_code(client, monkeypat
     # Neither name is a preset or appears in the stored evidence; the only route is the live name resolver, which stored-only/offline mode refuses.
     # The two v1.0 measurement files list the D-31 cutout pairs by target label (r_draconis); they are not presets and do not feed the resolver.
     # target_verdicts.json (one verdict per target) and proper_motion.json (centroid proper motion) also name them: they are measurement files, not presets.
-    d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json"}
+    d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json", "proper_motion.json"}
     for f in EVIDENCE.glob("*.json"):
         if f.name in d31_measurements:
             continue
