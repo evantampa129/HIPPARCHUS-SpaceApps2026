@@ -1,0 +1,16 @@
+{
+ "frozen_root_hint": "$M3_FROZEN_ROOT (set the environment variable; no default: when unset the hash and quote tests skip)",
+ "algorithm": "sha256 of raw file bytes",
+ "files": {
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c",
+  "g1-reviewer-handoff/G1_G2_COORDINATION.md": "552df591d65ab5b507505a78655de9ed2e92c3a2fbcdd70c818588ad8152d52e",
+  "harness.py": "0e72cd8dd5cacfe42694358ad258ccb8c7a11ad05f199d927c968e3fb4a6f0c8",
+  "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+  "pre-pilot/METHODOLOGY.md": "32b549312ca9f7c18d64237f3373c320b49e2144eb28781555aa1017be942964",
+  "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4",
+  "pre-pilot/STATISTICS.md": "fc2d71e33d3498f9165480586dd3138d88ddee6f33a71587e8b153c3111b2380",
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2"
+ }
+}

@@ -1,0 +1,899 @@
+{
+ "spec_sources": {
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c",
+  "g1-reviewer-handoff/G1_G2_COORDINATION.md": "552df591d65ab5b507505a78655de9ed2e92c3a2fbcdd70c818588ad8152d52e",
+  "harness.py": "0e72cd8dd5cacfe42694358ad258ccb8c7a11ad05f199d927c968e3fb4a6f0c8",
+  "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+  "pre-pilot/METHODOLOGY.md": "32b549312ca9f7c18d64237f3373c320b49e2144eb28781555aa1017be942964",
+  "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4",
+  "pre-pilot/STATISTICS.md": "fc2d71e33d3498f9165480586dd3138d88ddee6f33a71587e8b153c3111b2380",
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2"
+ },
+ "rules": [
+  {
+   "id": "GC-01",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 1",
+   "quote": "Απαγορεύεται η χρήση του M3 `two_body_track`, `synthetic_field`, `geocentric_to_observer`, `observer_to_geocentric` ή του scorer του engine.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-02",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 1",
+   "quote": "Μία ντετερμινιστική εργασία ανά `block_id`",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-03",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 2",
+   "quote": "Pin GM, AU, c, εκλειπτική περιστροφή, αρχική εποχή και συμβάσεις με υποχρεωτικές μονάδες στο manifest.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-04",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 2",
+   "quote": "Χρησιμοποιείται χρόνος εκπομπής με ντετερμινιστική επανάληψη light time, γνωστό όριο βημάτων και αποτυχία όταν δεν συγκλίνει.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-05",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 2",
+   "quote": "Οι συνθετικές θέσεις και χρόνοι δεν αντιγράφουν αρχειακό pointing.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-06",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 3",
+   "quote": "Τα inputs του linker είναι MJD UTC, RA/Dec σε deg και γεωκεντρικά observer xyz σε km σε δηλωμένους ICRS-aligned άξονες.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-07",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 3",
+   "quote": "Η είσοδος του grid παραμένει αυστηρά θετική.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-08",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 4",
+   "quote": "Προτείνεται το πολύ 32 αρχικά geometry draws",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-09",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 4",
+   "quote": "Ο κανόνας ελέγχει μόνο latent geometry, με καμία γνώση απόδοσης του linker.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-10",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 4",
+   "quote": "Ο αποκλεισμός δεν χρησιμοποιεί fitted ρυθμό ή το αποτέλεσμα της αναζήτησης.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-11",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 4",
+   "quote": "με μη μηδενική κλίση και προσυμφωνημένο range ανά οικογένεια",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-12",
+   "contract": "GC",
+   "spec_file": "PROTOCOL.md",
+   "section": "4 Περιπτώσεις αξιολόγησης (Έγχυση)",
+   "quote": "Το εύρος ηλιακής αποχής περιλαμβάνει περιοχή 85–95° και ευρύτερες γεωμετρίες.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-13",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Καθορίζονται σταθερά exposure_id/time και epoch/visit IDs.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-14",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Με αφαίρεση της τρίτης επίσκεψης προκύπτει κενό 48.5 h και στα δύο.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-15",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Το τυχαίο 15% αφαιρεί δύο από τις 15 εποχές με κοινό masking για movers και clutter, χωρίς επαναδειγματοληψία λόγω αποτελέσματος.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-16",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "ακριβώς 5 ή 10 background detections ανά exposure",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-17",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Ο υπερβάλλων πίνακας αποτυγχάνει ως design/input-cap event. Καμία περικοπή rows ή επαναδειγματοληψία για χωρητικότητα",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-18",
+   "contract": "GC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές (Faint/S/N)",
+   "quote": "Το πραγματικό και το δηλωμένο σφάλμα έχουν ξεχωριστά πεδία.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-19",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Streams για τροχιά, επισκέψεις, clutter, centroid, detection και dropout χωριστά.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-20",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Namespace derivation ανά `(root_seed, block_id, component, item_id)`, με SHA-256 canonical encoding και pinned PRNG/library και σειρά draws.",
+   "kind": "contract_decision_on_top_of_spec",
+   "note": "Exact canonical encoding of the key tuple is not specified; reference_namespace_digest is an assumption."
+  },
+  {
+   "id": "GC-21",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Η επανεκτέλεση του generator στις ίδιες κλειδωμένες πηγές πρέπει να δίνει ίδια hashes στους πίνακες.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-22",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Detections)",
+   "quote": "Πεδία `det_id`, `exposure_id`, detector, MJD UTC, RA/Dec, δηλωμένο sigma και observer vector.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-23",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Detections)",
+   "quote": "Καμία στήλη `mover_id`, true orbit, latent S/N, mask class ή πληροφορία από το όνομα του στόχου.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-24",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Detections)",
+   "quote": "Opaque τυχαία ή hash-based detection IDs από namespace χωρίς source type.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-25",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Detections)",
+   "quote": "Κάθε exposure έχει έναν μοναδικό timestamp και vector.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-26",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Truth)",
+   "quote": "Το truth αρχείο δεν μπαίνει στο mount του adapter.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-27",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Truth)",
+   "quote": "primary mover ορισμένος εκ των προτέρων",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-28",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Truth)",
+   "quote": "latent objects περιλαμβανομένων όσων δεν ανιχνεύθηκαν",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-29",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Truth)",
+   "quote": "Διατηρούνται ξεχωριστά raw duplicate IDs και ανεξάρτητα epoch IDs.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-30",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Provenance)",
+   "quote": "Περιπτώσεις αποτυχίας up-front καταγράφονται με block status.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-31",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Provenance)",
+   "quote": "seed commitments πριν το reveal",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-32",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Οι seeds και τα known objects δεν χρησιμοποιούνται ως truth μέσα στον linker.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-33",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 2",
+   "quote": "Ηλιακό αδρανειακό ελλειπτικό Kepler μοντέλο με χωριστό επιλυτή",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-34",
+   "contract": "GC",
+   "spec_file": "PROTOCOL.md",
+   "section": "9 Baselines και controls",
+   "quote": "Clean no-mover, brightness-matched null",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-35",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Μοντέλο και γεωμετρία 1",
+   "quote": "Οι παραλλαγές brightness ή cadence προκύπτουν από προκαθορισμένους μετασχηματισμούς αυτού του ίδιου συνόλου.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-37",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Έξοδοι και έλεγχοι (Provenance)",
+   "quote": "Generator hash/versions, signed-off constants",
+   "kind": "contract_decision_on_top_of_spec",
+   "note": "Field layout of provenance is a contract choice; the spec lists contents, not names."
+  },
+  {
+   "id": "GC-38",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Το correlated stratum κρατά ίσα συνολικά counts",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-39",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Η ένταση κοντά στο faint anchor είναι υπόθεση stress της synthetic detection table.",
+   "kind": "spec"
+  },
+  {
+   "id": "GC-40",
+   "contract": "GC",
+   "spec_file": "pre-pilot/SYNTHETIC_GENERATOR.md",
+   "section": "Cadence, θόρυβος και budgets",
+   "quote": "Τα δύο brightness anchors είναι latent S/N 60 και 8",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-01",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 1",
+   "quote": "Απορρίπτονται symlinks, hard links, traversal, URI input και plugins.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-02",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 1",
+   "quote": "Το truth manifest, το primary checkout, τα FITS, οι προστατευμένες ή ιστορικές πηγές, caches και credentials βρίσκονται εκτός mounts.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-03",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 2",
+   "quote": "Απενεργοποιούνται ενημερώσεις time tables και remote ephemerides.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-04",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 2",
+   "quote": "Αδυναμία επιβολής ή fixture επαλήθευσης του offline boundary μπλοκάρει την εκτέλεση.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-05",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 3",
+   "quote": "Ο adapter δέχεται μόνο εγκεκριμένα synthetic generator manifests ακόμα και αν ένα historical αρχείο έχει έγκυρο hash.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-06",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "μη μοναδικά detections, ασυνεπείς timestamps ή vectors ανά exposure, υπέρβαση caps και truth labels",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-07",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Κάθε q=1/D είναι ακριβής ρητή συμβολοσειρά του frozen schedule σε au⁻¹.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-08",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Μετατροπή σε float μια φορά και έλεγχος πεπερασμένων, θετικών, μοναδικών και αυστηρά αύξουσων τιμών μετά τη μετατροπή.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-09",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Το observed arm έχει κενή λίστα q.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-10",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Επαλήθευση manifest/schema/version/plan hash, μονάδων, synthetic evaluation namespace",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-11",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "pinned LinkParams μετά την επίλυση defaults",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-12",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Atomic output σε νέο όνομα, με run/job/attempt/profile hashes.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-13",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Partial tracklets διατίθενται μόνο ως debugging counts εκτός αξιολόγησης.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-14",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Κάθε αναμενόμενη υπόθεση έχει terminal γραμμή.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-15",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Fixture έλεγχοι που εκκρεμούν",
+   "quote": "Η υλοποίηση adapter και οι πραγματικοί έλεγχοι offline/process containment παραμένουν UNVERIFIED.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-16",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 1",
+   "quote": "Χρήση ελεγμένου descriptor ή snapshot και hash στα bytes που πράγματι καταναλώνονται.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-17",
+   "contract": "AC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (Είσοδος και έξοδος)",
+   "quote": "Έως 180 detections/field, 1.000 τελικά tracklets/job, προτεινόμενο 256 KiB canonical input",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-19",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 2",
+   "quote": "Απομόνωση δικτύου σε επίπεδο OS ή ισοδύναμο ελεγμένο boundary για worker και descendants.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-20",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Είσοδος, κλήση και έξοδος",
+   "quote": "Ένα συντακτικά έγκυρο μηδενικό input συνοδεύεται από ρητό generator manifest.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-21",
+   "contract": "AC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Εισαγωγή",
+   "quote": "Ο ιστορικός benchmark driver, το M5 registry και η διαδρομή deployment μένουν εκτός.",
+   "kind": "spec"
+  },
+  {
+   "id": "AC-22",
+   "contract": "AC",
+   "spec_file": "pre-pilot/METHODOLOGY.md",
+   "section": "Διαχωρισμός πηγών και επιλογής",
+   "quote": "Ο generic offline adapter λαμβάνει μόνο IDs/time/coordinates/σφάλμα/vectors, χωριστά από τα labels και το truth manifest.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-01",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "ανεξάρτητα παραγόμενων πεδίων",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-02",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "Κάθε τελικό tracklet σε null είναι false.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-03",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "Κανένα timeout, input rejection ή budget failure δεν γίνεται count μηδέν.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-04",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "Μηδενικός παρονομαστής δίνει μη ορισμένο αποτέλεσμα.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-05",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "bounds k/N έως (k+N−n)/N",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-06",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "Ο complete-only λόγος k/n είναι υπό συνθήκη ολοκλήρωσης.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-07",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Το 95% Clopper–Pearson είναι κατάλληλο για ανεξάρτητες Bernoulli πραγματοποιήσεις με κοινή πιθανότητα",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-08",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Συνολικό κλάσμα οκτώ πεδίων είναι μόνο περιγραφικό για το συγκεκριμένο μείγμα",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-09",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Εντός pilot δεν επιβάλλεται inferential gate βασισμένο σε αδύναμα διαστήματα.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-10",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "Το candidate-fit rate έχει χωριστό denominator, απαιτεί πλήρη fit-level telemetry και δεν χρησιμοποιείται για field inference.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-11",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Nested grid 1 → 3 → full εντός οικογένειας με ίδιο field content.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-12",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "counts 0→1, 1→0, same outcome",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-13",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "κρατώντας κάθε γνωστή μονόπλευρη έκβαση και επιτρέποντας 0 ή 1 στις άγνωστες",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-14",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Το reporting δεν συνενώνει known-object regression, proxy/oracle αποτελέσματα ή άλλο partition με synthetic recall.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-15",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές",
+   "quote": "Κάθε κελί αναφέρει scheduled, attempted, complete, budget-exceeded, timeout, error και skipped.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-16",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές (Faint/S/N)",
+   "quote": "Η καμπύλη χωρίζει ποσοστό παρουσίας detections από conditional linking recall.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-17",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές",
+   "quote": "Αν δεν αναφερθεί tracklet ο λόγος είναι μη ορισμένος.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-18",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "6 Κυκλικότητα",
+   "quote": "Οι υλοποιήσεις αυτές μοιράζονται primitives με τον υπό έλεγχο engine.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-19",
+   "contract": "SC",
+   "spec_file": "pre-pilot/OFFLINE_ADAPTER.md",
+   "section": "Όριο πρόσβασης 3",
+   "quote": "Πρόσβαση scorer σε truth και memberships αφού παγώσουν τα raw αποτελέσματα.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-20",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές",
+   "quote": "καμία εξίσωση με μηδενικό κίνδυνο",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-21",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Συγκρίσεις και αβεβαιότητα",
+   "quote": "Με πολλούς movers, inferential unit παραμένει το πεδίο.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-22",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές",
+   "quote": "Τα ατελή grids εξαιρούνται από τον denominator πλήρων αποτελεσμάτων και εμφανίζονται χωριστά.",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-23",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "5 Μετρικές",
+   "quote": "Αντικείμενα με ένα τελικό tracklet που περιέχει όλα και μόνο τα input detection IDs τους",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-24",
+   "contract": "SC",
+   "spec_file": "pre-pilot/STATISTICS.md",
+   "section": "Τι μετράμε",
+   "quote": "τα hashes των synthetic blobs και το generator lineage",
+   "kind": "spec"
+  },
+  {
+   "id": "SC-25",
+   "contract": "SC",
+   "spec_file": "PROTOCOL.md",
+   "section": "9 Baselines και controls",
+   "quote": "Αυτό είναι το βασικό πείραμα multiplicity.",
+   "kind": "contract_decision_on_top_of_spec",
+   "note": "The spec names the multiplicity experiment but no correction; the contract only forces the output to NAME one (including an explicit 'none_descriptive_only')."
+  },
+  {
+   "id": "TC-01",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Εισαγωγή",
+   "quote": "Όλα τα records παραπέμπουν στο ίδιο immutable run_id, frozen schedule hash και schema version.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-02",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Job ledger)",
+   "quote": "job_id, attempt_id, block_id, scenario_id, profile, arm, family, ordered q, terminal status",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-03",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Job ledger)",
+   "quote": "Διαχωρισμός SKIPPED πριν την έναρξη, INPUT_REJECTED, TIMEOUT, MEMORY_CAP, OUTPUT_CAP, BUDGET_EXCEEDED, ENGINE_ERROR και OK.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-04",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Hypothesis ledger)",
+   "quote": "Κλειδί (job_id, attempt_id, index), exact q και hex IEEE τιμής που χρησιμοποιήθηκε",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-05",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Hypothesis ledger)",
+   "quote": "Observed έχει index 0 και q null.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-06",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Hypothesis ledger)",
+   "quote": "Άγνωστο μετρητικό πεδίο είναι null με reason.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-07",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Preview",
+   "quote": "Οι μη εκτελεσμένες δηλώνονται NOT_RUN, χωρίς counters.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-08",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Preview",
+   "quote": "Ελλιπής ή αποτυχημένη υπόθεση αποκλείει job OK.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-09",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Preview",
+   "quote": "Κάθε αναμενόμενη υπόθεση αντιστοιχεί σε ακριβώς μία γραμμή.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-10",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Πόροι)",
+   "quote": "Monotonic wall/CPU, peak RSS ή reason όταν λείπει, cgroup memory.peak/memory.events, process count, signal/exit code, bytes εξόδου και guard που έκοψε την κλήση.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-11",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Μετά τον πίνακα",
+   "quote": "Χωριστά αρχεία για canonical content με δεσμευμένη σειρά και operational logs με timestamps, PID, χρόνους και φόρτο.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-12",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Μετά τον πίνακα",
+   "quote": "Αμφότερα έχουν checksum, με χωριστό content hash για σύγκριση χωρίς operational metadata.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-13",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (Χρόνος)",
+   "quote": "12 s/job και 600 s συνολικό monotonic deadline",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-13b",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (Μνήμη και διεργασίες)",
+   "quote": "Hard limit 1.024 MiB για ολόκληρο worker subtree",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-13c",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (Προγραμματισμός)",
+   "quote": "Ένα job και ένα BLAS νήμα.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-14",
+   "contract": "TC",
+   "spec_file": "pre-pilot/TELEMETRY.md",
+   "section": "Πίνακας (Run manifest)",
+   "quote": "Approval ID, role/partition, SHA-256 generator/linker/adapter/scorer/tests/lockfile, closure manifest, reviewer freeze receipt, plan/schedule hash, seed commitment, schema και effective config hash.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-15",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (Μνήμη και διεργασίες)",
+   "quote": "Exit χωρίς OOM evidence ταξινομείται ως άλλο failure.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-19",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (μετά τον πίνακα)",
+   "quote": "Πρώτο cap που ενεργοποιείται καταγράφεται με την πραγματική αιτία και κατάσταση.",
+   "kind": "spec"
+  },
+  {
+   "id": "TC-20",
+   "contract": "TC",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Όρια εκτέλεσης (μετά τον πίνακα)",
+   "quote": "Προσωρινό ή ατελές αποτέλεσμα μένει έξω από τους complete denominators.",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-01",
+   "contract": "GS",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Approval gates",
+   "quote": "G1 — Ανεξάρτητος έλεγχος σχεδίου και ετοιμότητα υλοποίησης",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-02",
+   "contract": "GS",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Approval gates",
+   "quote": "G2 — Freeze πριν από τη δημιουργία evaluation inputs",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-03",
+   "contract": "GS",
+   "spec_file": "pre-pilot/LIMITS_AND_GATES.md",
+   "section": "Approval gates",
+   "quote": "G3 — Ρητή έγκριση επιστημονικής εκτέλεσης",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-04",
+   "contract": "GS",
+   "spec_file": "g1-reviewer-handoff/G1_G2_COORDINATION.md",
+   "section": "Επικεφαλίδα",
+   "quote": "G1 UNVERIFIED",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-05",
+   "contract": "GS",
+   "spec_file": "g1-reviewer-handoff/G1_G2_COORDINATION.md",
+   "section": "Εξουσιοδοτήσεις",
+   "quote": "απαιτείται η G1 κρίση",
+   "kind": "spec"
+  },
+  {
+   "id": "GS-06",
+   "contract": "GS",
+   "spec_file": "plan.json",
+   "section": "state",
+   "quote": "PROPOSED_NOT_AUTHORIZED",
+   "kind": "spec"
+  }
+ ]
+}

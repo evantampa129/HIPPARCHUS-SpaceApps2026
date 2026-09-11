@@ -1,0 +1,194 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Gate state",
+ "x-contract": "gates.state",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+   "g1-reviewer-handoff/G1_G2_COORDINATION.md": "552df591d65ab5b507505a78655de9ed2e92c3a2fbcdd70c818588ad8152d52e",
+   "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab"
+  },
+  "rule_ids": [
+   "GS-01",
+   "GS-02",
+   "GS-03",
+   "GS-04",
+   "GS-05",
+   "GS-06"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "gate_state"
+  },
+  "schema_version": {
+   "const": "m3.gates/1"
+  },
+  "m3_status": {
+   "const": "EXPERIMENTAL"
+  },
+  "gates": {
+   "type": "object",
+   "properties": {
+    "G1": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "status",
+      "owner",
+      "source"
+     ],
+     "additionalProperties": false
+    },
+    "G2": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "status",
+      "owner",
+      "source"
+     ],
+     "additionalProperties": false
+    },
+    "G3": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "status",
+      "owner",
+      "source"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "G1",
+    "G2",
+    "G3"
+   ],
+   "additionalProperties": false
+  },
+  "out_of_scope_gates": {
+   "type": "object",
+   "properties": {
+    "G4": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "status",
+      "owner",
+      "source"
+     ],
+     "additionalProperties": false
+    },
+    "G5": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "status",
+      "owner",
+      "source"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "G4",
+    "G5"
+   ],
+   "additionalProperties": false
+  },
+  "frozen_handoff_archive_sha256_quoted": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "note": {
+   "type": "string",
+   "minLength": 1
+  },
+  "spec_sha256": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   }
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "m3_status",
+  "gates",
+  "out_of_scope_gates",
+  "frozen_handoff_archive_sha256_quoted",
+  "note"
+ ],
+ "additionalProperties": false
+}
