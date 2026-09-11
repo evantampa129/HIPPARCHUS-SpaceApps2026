@@ -1,6 +1,6 @@
 # HIPPARCHUS scene library (Manim)
 
-Fifteen short animated scenes (3–9 s each) for the film, the slides and the Judge Mode page. Every number on screen is
+Short animated scenes (3–9 s each) for the film, the slides and the Judge Mode page. Every number on screen is
 read from `submission/evidence/*.json` at render time, and every frame carries a label (DATA-DRIVEN, SIMULATED,
 CONCEPTUAL, HISTORICAL ILLUSTRATION, EXPERIMENTAL) and a source line.
 
@@ -21,6 +21,7 @@ CONCEPTUAL, HISTORICAL ILLUSTRATION, EXPERIMENTAL) and a source line.
 | M13 | 175σ formal → 12.4σ once the 12.5% calibration floor is added | DATA-DRIVEN |
 | M14 | Barnard's Star: 58 exposures, each flagged on the star, comparison refused | DATA-DRIVEN |
 | M15 | identity card: name, line, team, the four steps | CONCEPTUAL |
+| M20 | proper motion of Barnard's Star: 46 per-epoch centroids, weighted line, Gaia DR3 line (`proper_motion.json`) | EXPERIMENTAL |
 
 ## Setup
 
