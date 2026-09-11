@@ -22,6 +22,7 @@ WRITER = {
     "wise0855_spherex-d6.json": "backend/scripts/reproduce_evidence.py",
     "validation.json": "backend/scripts/reproduce_validation.py",
     "graph_": "backend/scripts/reproduce_validation.py",
+    "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",
     "robustness.json": "backend/scripts/reproduce_robustness.py",
     "compat_check.json": "backend/scripts/reproduce_compat.py",
     "catalog_match.json": "backend/scripts/reproduce_catalogs.py",

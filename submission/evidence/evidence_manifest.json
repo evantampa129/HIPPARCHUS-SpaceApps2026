@@ -144,6 +144,12 @@
  ],
  "files": [
   {
+   "file": "submission/evidence/assoc_graph_comparison.json",
+   "sha256": "15b4cc94f71e3288df468862099ae0e28b362fc2cad5acabdd7ef33f995e3fbe",
+   "bytes": 10192,
+   "written_by": "backend/scripts/compare_graph_association.py"
+  },
+  {
    "file": "submission/evidence/barnard_spherex-d6.json",
    "sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
    "bytes": 84274,
