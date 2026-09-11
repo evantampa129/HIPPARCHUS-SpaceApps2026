@@ -554,7 +554,7 @@
    "next_step": ""
   },
   {
-   "feature": "Six-slide deck",
+   "feature": "Seven-slide deck",
    "status": "IMPLEMENTED_AND_VERIFIED",
    "source": [
     "presentation/build_deck.py"

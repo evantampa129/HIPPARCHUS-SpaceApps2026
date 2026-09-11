@@ -38,7 +38,7 @@ small cutouts between visits, so it is not tested. HIPPARCHUS has not found Plan
 ## Link to project demo (video / slides)
 
 - 29-second film: https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film
-- Six-slide presentation (PDF): https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf
+- Seven-slide presentation (PDF): https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf
 
 ## Link to final project
 

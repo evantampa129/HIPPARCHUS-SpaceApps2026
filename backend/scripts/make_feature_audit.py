@@ -129,7 +129,7 @@ FEATURES = [
      "Static and precomputed; the page generator asserts every card against the evidence.", ""),
     ("Research report", "IMPLEMENTED_AND_VERIFIED",
      ["report/HIPPARCHUS_AETHENOVA_FINAL.tex"], ["report/HIPPARCHUS_AETHENOVA_FINAL.pdf"], [], "", "", ""),
-    ("Six-slide deck", "IMPLEMENTED_AND_VERIFIED",
+    ("Seven-slide deck", "IMPLEMENTED_AND_VERIFIED",
      ["presentation/build_deck.py"], ["presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf"], [], "", "", ""),
     ("Public interactive app (hosted)", "PARTIALLY_IMPLEMENTED",
      ["deploy/Dockerfile", "deploy/deploy_space.sh", B + "guard.py"], [], [T + "test_guard.py"], "",
