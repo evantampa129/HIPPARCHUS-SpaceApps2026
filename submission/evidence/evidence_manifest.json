@@ -252,6 +252,12 @@
    "written_by": "backend/scripts/reproduce_pair_check.py"
   },
   {
+   "file": "submission/evidence/naive_baseline_pixels.json",
+   "sha256": "aa0f347fced72a22f8a15f69a2f2a5b4a061f75fe7bd20dd2459c0bf702027bc",
+   "bytes": 2499,
+   "written_by": "backend/scripts/naive_baseline_pixels.py"
+  },
+  {
    "file": "submission/evidence/proper_motion.json",
    "sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf",
    "bytes": 71497,

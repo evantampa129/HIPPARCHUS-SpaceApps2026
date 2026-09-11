@@ -34,6 +34,7 @@ WRITER = {
     "motion_followup.json": "backend/scripts/reproduce_motion_followup.py",
     "linking_observer_vectors.json": "backend/scripts/extract_linking_observer_vectors.py",
     "naive_baseline.json": "backend/scripts/reproduce_pair_check.py",
+    "naive_baseline_pixels.json": "backend/scripts/naive_baseline_pixels.py",
     "refused_pairs.": "backend/scripts/reproduce_pair_check.py",
     "channel_reliability.json": "backend/scripts/make_channel_reliability.py",
     "target_verdicts.json": "backend/scripts/make_target_verdicts.py",
