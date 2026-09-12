@@ -113,7 +113,7 @@ The Space's disk is not persistent, so the first analysis after a restart downlo
 | RW Aurigae | **changed** | 8 of 8 valid pairs differ, up to ×2.56 (175σ formal); 1,532 of 1,540 pairs refused | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | WISE 0855 | **no significant change** | largest 1.93σ in 27 pairs; too faint to prove it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
 | Barnard's Star | **refused** | 0 of 58 epochs usable, flagged pixels on the star in all 58 | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
-| Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; the EXPERIMENTAL motion fit is (3.63, −2.79) ± 0.50 arcsec/yr against SIMBAD (3.98, −2.47), not blind | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
+| Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; motion measured two ways, both EXPERIMENTAL and not blind (see the note under the proper-motion table): Bayes-script free fit (3.63, −2.79) ± 0.50 arcsec/yr, centroid fit (3.65, −2.78) ± 0.11, against Gaia DR3 / SIMBAD (3.98, −2.47) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
 | R Draconis | **not measurable** | all 4 stored cutouts fail the quality loader, so it stays an abstention | [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
 
 **Proper motion (ADV-05, EXPERIMENTAL).** [`proper_motion.py`](backend/scripts/proper_motion.py) fits a Gaussian to each stored cutout, converts the centroid to RA/Dec with that epoch's WCS and fits a straight line in time
@@ -124,6 +124,8 @@ The Space's disk is not persistent, so the first analysis after a restart downlo
 | Barnard's Star | 46 of 58 | (−0.63 ± 0.40, +10.28 ± 0.25) | Gaia DR3 (−0.80, +10.36) | 0.4σ, −0.3σ |
 | WISE 0855 | 21 of 45 | total 10.2 ± 1.1 | 8.1 ± 0.1 (Luhman 2014, [doi:10.1088/2041-8205/786/2/L18](https://doi.org/10.1088/2041-8205/786/2/L18)) | +2.1 (1.9σ) |
 | Epsilon Indi B | 10 of 12 | (+3.65 ± 0.11, −2.78 ± 0.12) | Gaia DR3 (+3.98, −2.47) | −3.1σ, −2.6σ |
+
+*Two different EXPERIMENTAL methods, one object.* The ε Indi B row above is the centroid fit (the method of this section, errors from the epoch scatter). The (3.63, −2.79) ± 0.50 in the verdict table is a by-product of the cross-identification Bayes script ([`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json), `free_motion_fit_sys1`): it fits per-epoch centroids of the same cutouts with a fixed 1 arcsec systematic error per epoch, which is why its error is about 4.5 times larger and its value differs by only 0.02 arcsec/yr. Neither is independent of the other, neither is blind, and both sit about 0.3 arcsec/yr from Gaia DR3 in E.
 
 ![Per-epoch centroids and fitted proper motion for WISE 0855, Barnard's Star and Epsilon Indi B](report/figures/proper_motion.png)
 
