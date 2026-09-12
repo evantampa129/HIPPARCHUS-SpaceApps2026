@@ -1,0 +1,379 @@
+{
+ "fixture_version": 1,
+ "contract": "generator.detections",
+ "kind": "invalid",
+ "rule_ids": [
+  "GC-18"
+ ],
+ "spec_sha256": {
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+ },
+ "document": {
+  "table_kind": "detections",
+  "schema_version": "m3.generator.detections/1",
+  "block_id": "inj-0",
+  "scenario_id": "injection/inj-0",
+  "namespace": "fixture",
+  "generator_manifest_id": "fixture-manifest-0",
+  "units": {
+   "time": "MJD_UTC",
+   "angle": "deg",
+   "observer": "km",
+   "sigma": "arcsec"
+  },
+  "rows": [
+   {
+    "det_id": "803fa207f72d59d036799643c4c60302",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.0,
+    "dec_deg": -5.0,
+    "sigma_arcsec": 0.0,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "d8169a53752bf83b3ddc7dd16fd149be",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.01,
+    "dec_deg": -4.99,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "c0d816708e3d515a2c8e3ab14ba8505b",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.02,
+    "dec_deg": -4.98,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "05843a8a49f5acff25c041ef528eb8c3",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.03,
+    "dec_deg": -4.97,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "084d7b243d3eb731b0a85cd1ecf355ae",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.04,
+    "dec_deg": -4.96,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "4724d707abbc55eb7d8b15a12b1a532e",
+    "exposure_id": "x0",
+    "detector": "D0",
+    "mjd_utc": 60000.0,
+    "ra_deg": 10.05,
+    "dec_deg": -5.0,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     7000.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "a9002e2617ca59de5a1a6b97e2d4a02d",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.0,
+    "dec_deg": -5.0,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "af313771e7fa26f81e15dca209a20bc6",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.01,
+    "dec_deg": -4.99,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "2e58a5786e9c6f06c1649bc03aad1f1a",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.02,
+    "dec_deg": -4.98,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "19fc6d9a75220165243fe62416878891",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.03,
+    "dec_deg": -4.97,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "04cccadddca084404bd60cae29ead0e0",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.04,
+    "dec_deg": -4.96,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "03cf4950edc797c6b17dedf296b592fe",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.050500000000001,
+    "dec_deg": -4.9998,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "e9308be8f187d1f41e7a34272f656b5d",
+    "exposure_id": "x1",
+    "detector": "D0",
+    "mjd_utc": 60000.010416666664,
+    "ra_deg": 10.050510000000001,
+    "dec_deg": -4.9998,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6996.5,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "bb01380cd249ee39987c7ebb0a14e8db",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.0,
+    "dec_deg": -5.0,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "874128383194bbf11bdad426f29bedba",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.01,
+    "dec_deg": -4.99,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "d3a0a0b20f92c93a8a275d677d4c15a7",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.02,
+    "dec_deg": -4.98,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "8ccffc3f84acdc8bd2a80566b9f0c806",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.03,
+    "dec_deg": -4.97,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "3a84bc1ed7de5a8606ccaeca531230d1",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.04,
+    "dec_deg": -4.96,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "3c19d58a36b1e9ec97ceb0e8f903d0c2",
+    "exposure_id": "x2",
+    "detector": "D0",
+    "mjd_utc": 60000.020833333336,
+    "ra_deg": 10.051,
+    "dec_deg": -4.9996,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6993.0,
+     200.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "293bc39f0184b52ce336dfbad2e7ab72",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.0,
+    "dec_deg": -5.0,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "0acdb7f6455e6646232d5eb0ca8e7208",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.01,
+    "dec_deg": -4.99,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "e9d2ca2b069870d41c106fe7594a01a5",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.02,
+    "dec_deg": -4.98,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "12b8d01e250a5505e667908cb05bfc6c",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.03,
+    "dec_deg": -4.97,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "231e6e999233a1aecd88b9040e99ac54",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.04,
+    "dec_deg": -4.96,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "det_id": "d2ebc415e90f98d29aaf6df395b8d1e5",
+    "exposure_id": "x3",
+    "detector": "D0",
+    "mjd_utc": 60000.333333333336,
+    "ra_deg": 10.0515,
+    "dec_deg": -4.9994,
+    "sigma_arcsec": 0.12,
+    "observer_xyz_km": [
+     6989.5,
+     300.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "expect_error_substring": "not above 0"
+}

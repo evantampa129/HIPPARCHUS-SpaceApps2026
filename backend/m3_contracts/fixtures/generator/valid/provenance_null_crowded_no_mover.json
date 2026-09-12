@@ -1,0 +1,60 @@
+{
+ "fixture_version": 1,
+ "contract": "generator.provenance",
+ "kind": "valid",
+ "rule_ids": [
+  "GC-37"
+ ],
+ "spec_sha256": {
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+ },
+ "document": {
+  "table_kind": "provenance",
+  "schema_version": "m3.generator.provenance/1",
+  "generator": {
+   "version": "0.0.0-contract-fixture",
+   "sha256": "898b2255ef4e0e30d21ae7c5287d18231b3b59f852ea23ce91eed32d68cb2b43"
+  },
+  "signed_off_constants_sha256": "8a8172cb1cdb890b30ce1a093168dfdeac3cf9989327a123e106ceeb596fe131",
+  "seed_commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+  "seed_commitment_made_before_reveal": true,
+  "declarations": {
+   "frame": "ICRS-aligned",
+   "time": "MJD_UTC from TT via pinned local table",
+   "units": "deg, km, arcsec"
+  },
+  "error_construction": {
+   "kind": "gaussian",
+   "dof": null
+  },
+  "geometry_draws": {
+   "count": 2,
+   "attempts": [
+    {
+     "draw_index": 0,
+     "accepted": false,
+     "failure_reason": "outside FOV rule"
+    },
+    {
+     "draw_index": 1,
+     "accepted": true,
+     "failure_reason": null
+    }
+   ]
+  },
+  "correlation_files": [],
+  "outputs": {
+   "detections_sha256": "fc9c832bd3c300c7d9aff39016a50bb145a326d0bdb2b3b1b9428c3d17cae48b",
+   "truth_sha256": "17635ff65366a52d65a12861e750d6c276071d4b0d4d3b24535b7246ff425e2a",
+   "hash_algorithm": "SHA-256",
+   "canonicalization": "json sort_keys compact utf-8 no-nan"
+  },
+  "block_status": "OK",
+  "failure_reason": null,
+  "reproduction": {
+   "rerun_hashes_identical": null,
+   "blocks_distinct_streams": true
+  }
+ }
+}
