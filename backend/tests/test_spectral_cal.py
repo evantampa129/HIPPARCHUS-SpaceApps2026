@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 from astropy.io import fits
-
 from hipparchus import psf_photometry as P
 from hipparchus import spectral_cal as S
 

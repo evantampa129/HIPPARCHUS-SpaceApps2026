@@ -32,6 +32,7 @@ def test_partial_answer_does_not_overwrite_saved_listing(tmp_path, monkeypatch):
     import httpx
     from hipparchus import archive
     monkeypatch.setattr(archive, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(archive, "RUNTIME_MANIFEST_DIR", tmp_path)
     body = FIXTURE.read_bytes()
 
     def fake_get(url, params, timeout):

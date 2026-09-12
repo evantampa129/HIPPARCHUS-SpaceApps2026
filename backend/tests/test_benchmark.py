@@ -54,7 +54,7 @@ def test_metrics_on_hand_made_results():
             {"id": "s2", "category": "stable_control", "split": "held_out"},
             {"id": "x1", "category": "saturated", "split": "held_out"},
             {"id": "b1", "category": "stable_control", "split": "held_out"}]
-    p = lambda ratio, sig: {"ratio": ratio, "sig": sig, "changed": abs(sig) >= 5, "control_ratio": 1.0}  # noqa: E731
+    p = lambda ratio, sig: {"ratio": ratio, "sig": sig, "changed": abs(sig) >= 5, "control_ratio": 1.0}
     res = {"v1": _r([p(1.5, 40)]), "v2": _r([p(1.0, 1)]), "s1": _r([p(1.01, 0.5), p(0.99, -0.4)]),
            "s2": _r([p(1.2, 9)]), "x1": _r([]), "b1": {"status": rb.BLOCKED}}
     m = rb.metrics(objs, res)
@@ -90,3 +90,23 @@ def test_unreachable_archive_is_marked_blocked_with_urls_and_times():
 def test_offline_run_never_touches_the_network(tmp_path):
     with pytest.raises(FileNotFoundError):
         rb.sia_query(10.0, 10.0, rb.Budget(1), online=False, cache=tmp_path)
+
+
+def test_subset_rerun_keeps_published_results(monkeypatch, tmp_path):
+    published = rb.MANIFEST.with_name("results.json")
+    before = published.read_bytes()
+    monkeypatch.setattr(rb, "CACHE", tmp_path)
+    rb.main(["--only", "rw_aur"])
+    assert set(json.loads((tmp_path / "results.rerun.json").read_text())["objects"]) == {"rw_aur"}
+    with pytest.raises(SystemExit):
+        rb.main(["--only", "rw_aur", "--output", str(published)])
+    assert published.read_bytes() == before
+
+
+def test_published_secondary_stats_reproduce_without_local_cache(monkeypatch, tmp_path):
+    path = rb.MANIFEST.with_name("stats.json")
+    spec = importlib.util.spec_from_file_location("benchmark_stats", ROOT / "backend" / "scripts" / "benchmark_stats.py")
+    stats = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(stats)
+    monkeypatch.setattr(stats, "CACHE", tmp_path)
+    assert stats.calculate() == json.loads(path.read_text())
