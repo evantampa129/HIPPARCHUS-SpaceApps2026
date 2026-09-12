@@ -28,7 +28,9 @@ class M19RegistrationDiagnostic(HScene):
 
     def construct(self):
         n = numbers()
-        head = T(f'{len(n["rows"])} epoch pairs: residual offset after matching stars (pixels)',
+        offs = sorted(r[3] for r in n["rows"])
+        head = T(f'{len(n["rows"])} epoch pairs: residual offset {offs[0]:.2f}–{offs[-1]:.2f} px '
+                 f'(median {offs[len(offs) // 2]:.2f}) after matching stars',
                  18, TEXT, weight=BOLD)
         head.move_to([0, 2.5, 0])
         self.play(FadeIn(head), run_time=0.6)
