@@ -191,6 +191,20 @@ it lives in the code and the file that shows it working.
 | Display metadata such as contamination flags | 18 flag planes per epoch, flag overlays and glossary (`overlays.py`, `/flag-glossary`) | [`refused_pairs.csv`](submission/evidence/refused_pairs.csv) |
 | Use public tools such as Astropy and Aladin | Astropy for FITS, WCS and VOTable; Aladin Lite 3.8.2 in the sky explorer | [`pyproject.toml`](backend/pyproject.toml) |
 
+## How hipparchus helps the search for Planet X
+
+HIPPARCHUS does not find Planet X and does not claim to. A search for it needs three things, and the table says what the repository already does for each and where it stops. Every number is from a stored evidence file.
+
+| A search needs | What hipparchus already does | Evidence |
+|---|---|---|
+| **A moving point followed across epochs** | A blind search over 38 real exposures linked three known asteroids and matched JPL Horizons: (216) Kleopatra across 7 visits (0.15″ and 0.18″ rms), (2052) Tamriko (0.54″, 0.56″) and the fast (433) Eros (≈72″/h; 0.15″, 0.20″). SIMULATED movers at S/N ≥ 7 are recovered in 75–100% of trials. An EXPERIMENTAL centroid proper motion of Barnard's Star, (−0.63 ± 0.40, +10.28 ± 0.25) arcsec/yr, matches Gaia DR3 within 0.4σ, though that star is saturated and its scatter is larger than the fit errors. | [`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json), [`proper_motion.json`](submission/evidence/proper_motion.json) |
+| **Faint flux** | Injection-recovery on real ε Indi B cutouts (SIMULATED, 57 injections): a point source is recovered at S/N > 3 about half the time at 3.8 times the local flux error and every time from 10 times. A body 400 to 1000 AU away moves by parallax about 0.6 to 1.4 pixels per day, so it is fixed within one exposure and travels several pixels between visits. | [`injection_recovery_real_cutouts.json`](submission/evidence/injection_recovery_real_cutouts.json), [Planet X figure](report/figures/planet_x_detectability.png) |
+| **Comparisons that can be trusted** | The pair check refuses what cannot be compared: 4,148 of 4,183 pairs of the three stars, with a reason code each; for RW Aur 8 of 1,540 pairs pass and show the real change. Plain differencing of the same pixels gives 3,062 detections at 5σ, of which 3,054 fall on refused pairs (unreliable, not false). | [`refused_pairs.csv`](submission/evidence/refused_pairs.csv), [`naive_baseline_pixels.json`](submission/evidence/naive_baseline_pixels.json) |
+
+**What it adds to a Planet X search.** A candidate moving along parallax tracks would be stacked from epochs that the pair check has already accepted, so incompatible epochs (different wavelength, flagged pixels, saturated star) are not mixed in. We have checked the geometry (the motion above, the recovery in flux-error units), but the stacking itself, shift-and-stack along trial velocities, is **not implemented**.
+
+**The honest current limit.** There is no calibrated zero point (M2 stays NOT_CALIBRATED): our 2MASS cross-calibration found no usable star in the 2MASS wavelength range ([`zero_point.json`](submission/evidence/zero_point.json)). So HIPPARCHUS gives no limiting magnitude for Planet X yet, only a limit in units of the local flux error, and no comparison with published brightness estimates.
+
 ## What we found (three real stars)
 
 | Target | Answer | Key numbers |
