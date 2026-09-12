@@ -12,14 +12,14 @@ import hashlib
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from hipparchus.api import TARGETS, _config, _public  # noqa: E402
-from hipparchus.pipeline import analyze  # noqa: E402
+from hipparchus.api import TARGETS, _config, _public
+from hipparchus.pipeline import analyze
 
 OUT = ROOT / "submission" / "evidence"
 
@@ -27,7 +27,7 @@ OUT = ROOT / "submission" / "evidence"
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    manifest = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    manifest = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "code_commit": commit, "config": _config(), "cases": []}
     for t in TARGETS:
         r = analyze(t["ra"], t["dec"], t["detector"])
