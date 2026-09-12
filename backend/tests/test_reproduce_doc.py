@@ -25,9 +25,26 @@ def _commands():
     return [s for s in SPANS if re.match(r"^(?:python|pytest|cd|scripts/|HIPPARCHUS_)", s)]
 
 
+LOCAL_CACHE = "data/cache"
+LOCAL_CACHE_NOTE = "local cache, not in the repository"
+
+
+def _is_local_cache(p: str) -> bool:
+    return p == LOCAL_CACHE or p.startswith(LOCAL_CACHE + "/")
+
+
 def test_every_path_in_the_doc_exists():
-    missing = [p for p in _repo_paths() if not (ROOT / p).exists()]
+    # Every tracked path is checked strictly. The only exception is the git-ignored local cache, which is absent on a fresh clone or on CI.
+    missing = [p for p in _repo_paths() if not _is_local_cache(p) and not (ROOT / p).exists()]
     assert not missing, missing
+
+
+def test_paths_under_the_local_cache_are_marked_as_such_and_ignored_by_git():
+    ignored = [l.strip() for l in (ROOT / ".gitignore").read_text().splitlines()]
+    assert LOCAL_CACHE + "/" in ignored or LOCAL_CACHE in ignored, "data/cache must be in .gitignore"
+    paragraphs = re.split(r"\n\s*\n", DOC)
+    for p in (p for p in _repo_paths() if _is_local_cache(p)):
+        assert any(f"`{p}`" in para and LOCAL_CACHE_NOTE in para for para in paragraphs), f"{p} is not marked '{LOCAL_CACHE_NOTE}'"
 
 
 def test_doc_names_files_and_commands():
