@@ -1545,20 +1545,11 @@ _OPERATOR_COMMANDS = ("snapshot-export", "snapshot-verify", "checkpoint-reseal",
                       "checkpoint-discard")
 
 
-def _operator_main(argv: list[str]) -> int:
-    """snapshot-export SRC DEST_DIR [--name N] [--replace]   publish a verified immutable public snapshot (docs in
-                                                           jobs_snapshot.py);
-    snapshot-verify DB                                      verify a published snapshot offline (writes nothing);
-    checkpoint-verify --db DB [--job ID]                    verify chain, file anchor and database anchor (all jobs when
-                                                           --job is omitted; exit 1 when any fails); writes nothing;
-    checkpoint-reseal --db DB --job ID --operator NAME --reason TEXT   convert one LEGACY checkpoint to format v2 and anchor it;
-    checkpoint-reanchor --db DB (--job ID | --all-unanchored) --operator NAME --reason TEXT [--replace-existing --expect-db-rows N]
-                                                           accept the checkpoint file as it is and write its head into the
-                                                           database anchor (pre-v3 checkpoints, or an explicit decision after
-                                                           a disagreement); refused while a runner owns the database;
-    checkpoint-discard --db DB --job ID --operator NAME --reason TEXT [--expect-db-rows N]
-                                                           set the checkpoint aside (renamed, kept) and drop the database row:
-                                                           the job's work starts over."""
+def _out(o) -> None:
+    print(json.dumps(mf.scrub(o), sort_keys=True))
+
+
+def _operator_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m hipparchus.jobs")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("snapshot-export")
@@ -1580,78 +1571,105 @@ def _operator_main(argv: list[str]) -> int:
         if name == "checkpoint-reanchor":
             p.add_argument("--replace-existing", action="store_true")
             p.add_argument("--all-unanchored", action="store_true")
-    a = ap.parse_args(argv)
-    out = lambda o: print(json.dumps(mf.scrub(o), sort_keys=True))
+    return ap
+
+
+def _checkpoint_verify(store: "JobStore", a) -> int:
+    """checkpoint-verify: one job or all jobs that have a checkpoint file or an anchor; exit 1 when any fails; writes nothing."""
+    ids = [a.job] if a.job else [j.job_id for j in store.list(with_result=False)
+                                 if store.checkpoint_path(j.job_id).exists() or store.anchor_get(j.job_id)]
+    results, bad = [], 0
+    for jid in ids:
+        if store.get(jid, with_result=False) is None:
+            _out({"error": "unknown job"})
+            return 4
+        try:
+            results.append({"job": jid, "verified": True, **store.verify_checkpoint(jid)})
+        except JobCheckpointError as exc:
+            bad += 1
+            results.append({"job": jid, "verified": False, "error": f"{type(exc).__name__}: {exc}",
+                            "kind": getattr(exc, "kind", None)})
+    _out(results[0] if a.job else {"jobs": results, "failed": bad})
+    return 1 if bad else 0
+
+
+def _checkpoint_change(store: "JobStore", log: "JsonLog", a) -> int:
+    """reseal, reanchor and discard: they change a checkpoint or its anchor, so the caller holds the runner ownership."""
+    if a.cmd == "checkpoint-reanchor" and a.all_unanchored:
+        if a.job or a.replace_existing:
+            _out({"error": "--all-unanchored cannot be combined with --job or --replace-existing"})
+            return 2
+        todo = [j for j in store.list(with_result=False) if store.checkpoint_path(j.job_id).exists()
+                and store.anchor_get(j.job_id) is None]
+        done = [reanchor_db(store.checkpoint_path(j.job_id), job_id=j.job_id, attempt_id=j.attempt_id,
+                            db_anchor=store, operator=a.operator, reason=a.reason, log=log.emit)
+                for j in todo]
+        _out({"reanchored": len(done), "jobs": [r["job_id"] for r in done]})
+        return 0
+    if not a.job:
+        _out({"error": "--job is required"})
+        return 2
+    job = store.get(a.job, with_result=False)
+    if job is None:
+        _out({"error": "unknown job"})
+        return 4
+    path = store.checkpoint_path(a.job)
+    if a.cmd == "checkpoint-reseal":
+        rec = reseal_legacy(path, job_id=a.job, attempt_id=job.attempt_id, operator=a.operator, reason=a.reason,
+                            log=log.emit, db_anchor=store)
+        _out({"resealed": True, **rec})
+    elif a.cmd == "checkpoint-reanchor":
+        rec = reanchor_db(path, job_id=a.job, attempt_id=job.attempt_id, db_anchor=store, operator=a.operator,
+                          reason=a.reason, replace_existing=a.replace_existing,
+                          expect_db_rows=a.expect_db_rows, log=log.emit)
+        _out({"reanchored": True, **rec})
+    else:
+        rec = discard_checkpoint(path, job_id=a.job, db_anchor=store, operator=a.operator, reason=a.reason,
+                                 expect_db_rows=a.expect_db_rows, log=log.emit)
+        _out({"discarded": True, **rec})
+    return 0
+
+
+def _operator_main(argv: list[str]) -> int:
+    """snapshot-export SRC DEST_DIR [--name N] [--replace]   publish a verified immutable public snapshot (docs in
+                                                           jobs_snapshot.py);
+    snapshot-verify DB                                      verify a published snapshot offline (writes nothing);
+    checkpoint-verify --db DB [--job ID]                    verify chain, file anchor and database anchor (all jobs when
+                                                           --job is omitted; exit 1 when any fails); writes nothing;
+    checkpoint-reseal --db DB --job ID --operator NAME --reason TEXT   convert one LEGACY checkpoint to format v2 and anchor it;
+    checkpoint-reanchor --db DB (--job ID | --all-unanchored) --operator NAME --reason TEXT [--replace-existing --expect-db-rows N]
+                                                           accept the checkpoint file as it is and write its head into the
+                                                           database anchor (pre-v3 checkpoints, or an explicit decision after
+                                                           a disagreement); refused while a runner owns the database;
+    checkpoint-discard --db DB --job ID --operator NAME --reason TEXT [--expect-db-rows N]
+                                                           set the checkpoint aside (renamed, kept) and drop the database row:
+                                                           the job's work starts over."""
+    a = _operator_parser().parse_args(argv)
     try:
         if a.cmd == "snapshot-export":
             body = jobs_snapshot.export_snapshot(a.src, a.dest_dir, name=a.name, replace=a.replace)
-            out({"published": True, "schema_version": body["schema_version"], "tables": body["tables"],
-                 "db_sha256": body["db_sha256"], "manifest_sha256": body["manifest_sha256"]})
+            _out({"published": True, "schema_version": body["schema_version"], "tables": body["tables"],
+                  "db_sha256": body["db_sha256"], "manifest_sha256": body["manifest_sha256"]})
         elif a.cmd == "snapshot-verify":
             ident = jobs_snapshot.verify_snapshot(a.db)
-            out({"verified": True, "schema_version": ident.schema_version, "tables": ident.tables,
-                 "db_sha256": ident.db_sha256, "warnings": list(ident.warnings)})
+            _out({"verified": True, "schema_version": ident.schema_version, "tables": ident.tables,
+                  "db_sha256": ident.db_sha256, "warnings": list(ident.warnings)})
         else:
             if not Path(a.db).is_file():
-                out({"error": "job database not found"})
+                _out({"error": "job database not found"})
                 return 1
             store = JobStore(a.db)
             log = JsonLog(store.work_dir / "jobs.log.jsonl")
             if a.cmd == "checkpoint-verify":
-                ids = [a.job] if a.job else [j.job_id for j in store.list(with_result=False)
-                                             if store.checkpoint_path(j.job_id).exists() or store.anchor_get(j.job_id)]
-                results, bad = [], 0
-                for jid in ids:
-                    if store.get(jid, with_result=False) is None:
-                        out({"error": "unknown job"})
-                        return 4
-                    try:
-                        results.append({"job": jid, "verified": True, **store.verify_checkpoint(jid)})
-                    except JobCheckpointError as exc:
-                        bad += 1
-                        results.append({"job": jid, "verified": False, "error": f"{type(exc).__name__}: {exc}",
-                                        "kind": getattr(exc, "kind", None)})
-                out(results[0] if a.job else {"jobs": results, "failed": bad})
-                return 1 if bad else 0
+                return _checkpoint_verify(store, a)
             with _runner_ownership(store) as owner:
                 if owner is None:
-                    out({"error": "a runner owns this job database; stop it before changing a checkpoint or its anchor"})
+                    _out({"error": "a runner owns this job database; stop it before changing a checkpoint or its anchor"})
                     return 1
-                if a.cmd == "checkpoint-reanchor" and a.all_unanchored:
-                    if a.job or a.replace_existing:
-                        out({"error": "--all-unanchored cannot be combined with --job or --replace-existing"})
-                        return 2
-                    todo = [j for j in store.list(with_result=False) if store.checkpoint_path(j.job_id).exists()
-                            and store.anchor_get(j.job_id) is None]
-                    done = [reanchor_db(store.checkpoint_path(j.job_id), job_id=j.job_id, attempt_id=j.attempt_id,
-                                        db_anchor=store, operator=a.operator, reason=a.reason, log=log.emit)
-                            for j in todo]
-                    out({"reanchored": len(done), "jobs": [r["job_id"] for r in done]})
-                    return 0
-                if not a.job:
-                    out({"error": "--job is required"})
-                    return 2
-                job = store.get(a.job, with_result=False)
-                if job is None:
-                    out({"error": "unknown job"})
-                    return 4
-                path = store.checkpoint_path(a.job)
-                if a.cmd == "checkpoint-reseal":
-                    rec = reseal_legacy(path, job_id=a.job, attempt_id=job.attempt_id, operator=a.operator, reason=a.reason,
-                                        log=log.emit, db_anchor=store)
-                    out({"resealed": True, **rec})
-                elif a.cmd == "checkpoint-reanchor":
-                    rec = reanchor_db(path, job_id=a.job, attempt_id=job.attempt_id, db_anchor=store, operator=a.operator,
-                                      reason=a.reason, replace_existing=a.replace_existing,
-                                      expect_db_rows=a.expect_db_rows, log=log.emit)
-                    out({"reanchored": True, **rec})
-                else:
-                    rec = discard_checkpoint(path, job_id=a.job, db_anchor=store, operator=a.operator, reason=a.reason,
-                                             expect_db_rows=a.expect_db_rows, log=log.emit)
-                    out({"discarded": True, **rec})
+                return _checkpoint_change(store, log, a)
     except (jobs_snapshot.SnapshotExportError, jobs_snapshot.SnapshotUnavailableError, JobCheckpointError,
             ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
-        out({"error": f"{type(exc).__name__}: {exc}"})
+        _out({"error": f"{type(exc).__name__}: {exc}"})
         return 1
     return 0
 
