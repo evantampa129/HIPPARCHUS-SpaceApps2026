@@ -20,7 +20,7 @@ def _site():
 
 def test_ported_sections_are_in_the_committed_page_verbatim():
     site = _site()
-    for fn in (site.verdicts_section, site.false_colour_section, site.who_helps_section, site.proper_motion_section):
+    for fn in (site.verdicts_section, site.false_colour_section, site.who_helps_section, site.proper_motion_section, site.own_target_section):
         text = fn()
         assert text.strip() and text.strip() in PAGE, fn.__name__
     assert site.planet_x_paragraph().strip() in PAGE
