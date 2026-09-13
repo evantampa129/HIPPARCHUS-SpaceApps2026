@@ -220,6 +220,9 @@ def proper_motion_section() -> str:
             ref = f"Luhman 2014 ({pub['published_mu_total_arcsec_yr']:.1f} ± 0.1)"
             diff = f"{pub['diff_total_sigma']:.1f}σ"
         rows.append(f"<tr><td>{esc(name)}</td><td>{x['n_selected']} of {x['n_epochs_loaded']}</td><td>{esc(meas)}</td><td>{esc(ref)}</td><td>{esc(diff)}</td></tr>")
+    sy = json.loads((EVID / "eps_ind_b_systematics.json").read_text())["data"]["eps_ind_systematics"]["fits"]
+    assert abs(sy["stored"]["diff_E_sigma"]) > 3 and abs(sy["parallax"]["diff_E_sigma"]) < 1 and abs(sy["parallax"]["diff_N_sigma"]) < 1
+    m1 = lambda x: f"{abs(x):.1f}"  # noqa: E731
     # The page text must match the evidence file.
     assert abs(b["published"]["diff_E_sigma"]) < 0.5 and abs(w["published"]["diff_total_sigma"]) < 2 and abs(e["published"]["diff_E_sigma"]) > 3
     shutil.copy(ROOT / "report" / "figures" / "proper_motion.png", OUT / "img" / "proper_motion.png")
@@ -227,9 +230,9 @@ def proper_motion_section() -> str:
 <section id='proper-motion' class='case' aria-label='Proper motion against published values'><h2>Does the centroid move the way Gaia says? · EXPERIMENTAL</h2>
 <p>A Gaussian is fitted to each stored cutout, the centroid is converted to RA/Dec with that epoch's WCS and a straight line is fitted in time (an extra scatter term is added when epochs disagree more than their errors say). Selection rules were fixed before the fits. Arcsec per year; no data were downloaded.</p>
 <table><thead><tr><th>Target</th><th>Epochs used</th><th>Measured (E, N) or total</th><th>Published</th><th>Difference</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
-<p><b>Barnard's Star</b> agrees with Gaia DR3 within 0.4σ (but it is saturated in all 58 epochs, so its brightness stays refused). <b>WISE 0855</b> agrees with Luhman 2014 within 1.9σ, which is not a precise test with 21 epochs. <b>Epsilon Indi B</b> differs from Gaia by about 3σ: <b>not a match</b>, and its quoted errors are probably too small (two epoch groups 533 days apart).</p>
+<p><b>Barnard's Star</b> agrees with Gaia DR3 within 0.4σ (but it is saturated in all 58 epochs, so its brightness stays refused). <b>WISE 0855</b> agrees with Luhman 2014 within 1.9σ, which is not a precise test with 21 epochs. <b>Epsilon Indi B</b> differs from Gaia by about 3σ: <b>not a match</b>, and its quoted errors are probably too small (two epoch groups 533 days apart). A follow-up check (EXPERIMENTAL) finds that most of the offset is parallax, which the straight-line fit ignores: with the Gaia parallax subtracted, the same 10 epochs give {m1(sy['parallax']['diff_E_sigma'])}σ and {m1(sy['parallax']['diff_N_sigma'])}σ from Gaia. A per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not explain it.</p>
 <img src='img/proper_motion.png' alt='Per-epoch centroids and fitted proper motion for WISE 0855, Barnard&#39;s Star and Epsilon Indi B' style='max-width:100%'>
-<p class='muted'>Evidence: <a href='{REPO}/blob/main/submission/evidence/proper_motion.json'>proper_motion.json</a>. The ε Indi B value in the verdict table above comes from a different EXPERIMENTAL method (the Bayes script, with a fixed 1 arcsec systematic per epoch), so its error is larger.</p></section>
+<p class='muted'>Evidence: <a href='{REPO}/blob/main/submission/evidence/proper_motion.json'>proper_motion.json</a>, <a href='{REPO}/blob/main/submission/evidence/eps_ind_b_systematics.json'>eps_ind_b_systematics.json</a>. The ε Indi B value in the verdict table above comes from a different EXPERIMENTAL method (the Bayes script, with a fixed 1 arcsec systematic per epoch), so its error is larger.</p></section>
 """
 
 
@@ -827,7 +830,8 @@ so nothing here waits for a live archive download.</p>
 <a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
 <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a><a href='{REPO}/blob/main/FINAL_IMPLEMENTATION_CHECKLIST.md'>Checklist</a></nav>
 </header>
-{verdicts_section()}{proper_motion_section()}{false_colour_section()}<section id='film' class='case media' aria-label='Film, slides and report'>
+{verdicts_section()}{proper_motion_section()}{false_colour_section()}
+<section id='film' class='case media' aria-label='Film, slides and report'>
  <video controls preload='metadata' poster='img/film_poster.png'><source src='media/{film.name}' type='video/mp4'>
  {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
  <div><h2>See it in 29 seconds</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>

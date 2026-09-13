@@ -1,4 +1,4 @@
-"""The four scripts behind the v1.0 evidence on epsilon Indi B and R Draconis: no local paths, no protected names, a clear
+"""The five scripts behind the v1.0 evidence on epsilon Indi B and R Draconis: no local paths, no protected names, a clear
 failure without data, and (only when the data folder is available) a rerun that reproduces the stored evidence file."""
 
 import json
@@ -19,6 +19,7 @@ PAIRS = {  # script -> (evidence file, key of its log inside "data")
     "forced_phot_gaia.py": ("forced_photometry_gaia", "forced_phot_gaia"),
     "injection_real.py": ("injection_recovery_real_cutouts", "injection_real"),
     "registration_diag_wide.py": ("registration_diagnostic_wide", "registration_diag_wide"),
+    "eps_ind_systematics.py": ("eps_ind_b_systematics", "eps_ind_systematics"),
 }
 FILES = list(PAIRS) + ["v1_inputs.py"]
 
