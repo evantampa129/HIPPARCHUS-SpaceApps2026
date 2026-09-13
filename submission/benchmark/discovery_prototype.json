@@ -1,0 +1,1216 @@
+{
+ "schema_version": 1,
+ "processing_version": "discovery-0.1-experimental",
+ "label": "EXPERIMENTAL; development field; real SPHEREx D1 exposures; candidates are records for human review",
+ "field": {
+  "id": "wd_0947p857_0.1deg",
+  "ra": 149.473645,
+  "dec": 85.494492,
+  "size_deg": 0.1,
+  "manifest": "submission/benchmark/discovery_field_manifest.json",
+  "manifest_sha256": "74f6173ec37b7d9e99a290949272d20e9d469c43a2335031e0157a31ae4c796e",
+  "inputs_sha256_of_sorted": "680b204536e9731119b316ee7d92a23a79698f8a3e015998df7d880752121118"
+ },
+ "settings": {
+  "detection_nsigma": 5.0,
+  "smooth_sigma_px": 1.0,
+  "min_pixels": 3,
+  "edge_px": 9.0,
+  "merge_arcsec": 9.2,
+  "blank_per_pair": 30,
+  "blank_min_sep_px": 6.0,
+  "seed": 20261124,
+  "q": 0.05,
+  "flag_threshold": 5.0
+ },
+ "environment": {
+  "python": "3.12.3",
+  "numpy": "2.5.4"
+ },
+ "counts": {
+  "exposures_listed": 83,
+  "loaded": 83,
+  "load_failures": 0,
+  "usable": 72,
+  "reject_reasons": {
+   "off_edge": 1,
+   "flagged_pixels": 10
+  },
+  "release_mix_usable": {
+   "spherex_dr1": 54,
+   "spherex_qr3": 18
+  },
+  "independent_visits": 18,
+  "compatible_pairs": 117,
+  "pairs_by_kind": {
+   "comparison": 115,
+   "null_test": 2
+  },
+  "measurements_detected_sources": 917,
+  "measurements_valid": 612,
+  "measurements_refused": {
+   "aperture_invalid": 235,
+   "wavelength_mismatch_at_source": 58
+  },
+  "blank_measurements_valid": 1211,
+  "flagged_measurements": 11,
+  "candidate_places": 2,
+  "development_overlap": 0
+ },
+ "diagnostics": {
+  "blank_sky_comparison_pairs": {
+   "exceedance_5sigma": {
+    "threshold": 5.0,
+    "n_measurements": 1187,
+    "n_exceed": 0,
+    "rate": 0.0,
+    "resolution": 0.0008424599831508003,
+    "clopper_pearson_95_if_measurements_were_independent": [
+     0.0,
+     0.0031029093180893943
+    ],
+    "n_groups": 16,
+    "n_groups_with_exceedance": 0,
+    "group_rate": 0.0,
+    "clopper_pearson_95_groups_independent": [
+     0.0,
+     0.2059072142078227
+    ],
+    "cluster_bootstrap_95_rate": [
+     0.0,
+     0.0
+    ],
+    "note": "With zero exceedances the upper limit is what the sample supports; it is not a rate of zero. The per-measurement interval is too narrow when measurements share exposures."
+   },
+   "exceedance_3sigma": {
+    "threshold": 3.0,
+    "n_measurements": 1187,
+    "n_exceed": 9,
+    "rate": 0.007582139848357203,
+    "resolution": 0.0008424599831508003,
+    "clopper_pearson_95_if_measurements_were_independent": [
+     0.0034727277946554683,
+     0.014344271973677766
+    ],
+    "n_groups": 16,
+    "n_groups_with_exceedance": 4,
+    "group_rate": 0.25,
+    "clopper_pearson_95_groups_independent": [
+     0.07266203825288216,
+     0.5237708198961273
+    ],
+    "cluster_bootstrap_95_rate": [
+     0.001394126188795335,
+     0.01767448479720907
+    ],
+    "note": "With zero exceedances the upper limit is what the sample supports; it is not a rate of zero. The per-measurement interval is too narrow when measurements share exposures."
+   },
+   "empirical_null": {
+    "n_measurements": 1187,
+    "n_groups": 16,
+    "n_nonfinite_dropped": 0,
+    "median": 0.011522000839383005,
+    "robust_scale": 0.701236476142603,
+    "degenerate_scale": false,
+    "std": 0.9382754467665358,
+    "gaussian_expectation": {
+     "robust_scale": 1.0,
+     "median": 0.0
+    },
+    "robust_scale_bootstrap_95": [
+     0.6068706851905649,
+     0.7744666886467979
+    ]
+   }
+  },
+  "detected_sources_comparison_pairs": {
+   "exceedance_5sigma": {
+    "threshold": 5.0,
+    "n_measurements": 612,
+    "n_exceed": 11,
+    "rate": 0.017973856209150325,
+    "resolution": 0.0016339869281045752,
+    "clopper_pearson_95_if_measurements_were_independent": [
+     0.00900577453140372,
+     0.03193220457084705
+    ],
+    "n_groups": 16,
+    "n_groups_with_exceedance": 8,
+    "group_rate": 0.5,
+    "clopper_pearson_95_groups_independent": [
+     0.2465101114905753,
+     0.7534898885094247
+    ],
+    "cluster_bootstrap_95_rate": [
+     0.007643230997155926,
+     0.037296037296037296
+    ],
+    "note": "With zero exceedances the upper limit is what the sample supports; it is not a rate of zero. The per-measurement interval is too narrow when measurements share exposures."
+   },
+   "empirical_scale": {
+    "n_measurements": 612,
+    "n_groups": 16,
+    "n_nonfinite_dropped": 0,
+    "median": -0.12811902689040397,
+    "robust_scale": 0.9802537728132354,
+    "degenerate_scale": false,
+    "std": 1.4943149817209038,
+    "gaussian_expectation": {
+     "robust_scale": 1.0,
+     "median": 0.0
+    },
+    "robust_scale_bootstrap_95": [
+     0.8994689388895103,
+     1.0904605121765196
+    ]
+   }
+  },
+  "same_visit_pairs_blank": {
+   "n_pairs": 2,
+   "n_measurements": 24,
+   "exceedance_5sigma": {
+    "threshold": 5.0,
+    "n_measurements": 24,
+    "n_exceed": 0,
+    "rate": 0.0,
+    "resolution": 0.041666666666666664,
+    "clopper_pearson_95_if_measurements_were_independent": [
+     0.0,
+     0.14247359772252563
+    ],
+    "n_groups": 2,
+    "n_groups_with_exceedance": 0,
+    "group_rate": 0.0,
+    "clopper_pearson_95_groups_independent": [
+     0.0,
+     0.841886116991581
+    ],
+    "cluster_bootstrap_95_rate": [
+     0.0,
+     0.0
+    ],
+    "note": "With zero exceedances the upper limit is what the sample supports; it is not a rate of zero. The per-measurement interval is too narrow when measurements share exposures."
+   },
+   "empirical_null": {
+    "n_measurements": 24,
+    "n_groups": 2,
+    "n_nonfinite_dropped": 0,
+    "median": 0.16570013175484133,
+    "robust_scale": 0.3878299829340785,
+    "degenerate_scale": false,
+    "std": 0.6868527286068096,
+    "gaussian_expectation": {
+     "robust_scale": 1.0,
+     "median": 0.0
+    },
+    "robust_scale_bootstrap_95": [
+     0.3499615373958967,
+     0.5468189566225056
+    ]
+   }
+  },
+  "null_evidence_check": {
+   "valid": true,
+   "errors": [],
+   "warnings": [
+    "16 independent units cannot resolve q = 0.05: the smallest p-value is 0.0588"
+   ],
+   "resolves_q": false
+  },
+  "multiplicity_detected_vs_blank": {
+   "family": "all finite-statistic measurements in this run tested against the control sample",
+   "n_tests": 612,
+   "n_untestable": 0,
+   "q": 0.05,
+   "n_null_measurements": 1187,
+   "n_null_independent_units": 16,
+   "smallest_p_the_sample_can_give": 0.058823529411764705,
+   "resolves_a_single_test_at_q": false,
+   "resolves_bonferroni_at_q": false,
+   "rejected": {
+    "bonferroni": 0,
+    "benjamini_hochberg": 0,
+    "benjamini_yekutieli": 0
+   },
+   "validity": "NOT_ESTABLISHED: exchangeability of the controls with the tested measurements has not been verified",
+   "assumptions": [
+    "the controls are exchangeable with the tested measurements under H0 (same detector, wavelength regime, brightness, pair type)",
+    "BH needs independent or positively dependent p-values; measurements sharing exposures are dependent, so BY is the defensible choice",
+    "Bonferroni needs no independence but is conservative",
+    "p-values cannot be smaller than the resolution of the control sample, counted in independent units"
+   ]
+  },
+  "controls_rejected_as_invalid": [
+   {
+    "control": "time shuffling",
+    "why": "a pair has two epochs; shuffling their order only flips the sign of the statistic and keeps the structure, so it cannot test the null"
+   },
+   {
+    "control": "pairs of unrelated sky positions",
+    "why": "epochs of different pointings cannot be compared on one grid"
+   }
+  ],
+  "source_detection": {
+   "epochs": 72,
+   "mean_sources_per_epoch": 7.305555555555555,
+   "reference_method_agreement": {
+    "matched": 526,
+    "only_main": 0,
+    "only_reference": 274
+   }
+  }
+ },
+ "candidate_categories": {
+  "INCONCLUSIVE": 2
+ },
+ "candidate_gaia_associations": {
+  "none_in_answer": 1,
+  "matched": 1
+ },
+ "pairs": [
+  {
+   "a": "2025W37_1A_0541_1",
+   "b": "2025W37_2A_0639_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 2,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2025W37_1A_0541_1",
+   "b": "2025W42_1A_0776_1",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 3,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_1A_0541_1",
+   "b": "2026W12_2A_0223_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 3,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_1A_0541_1",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 2,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2025W42_1A_0776_2",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 3,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2026W13_1A_0347_1",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 4,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2026W13_2A_0435_3",
+   "kind": "comparison",
+   "n_sources": 6,
+   "n_measured": 1,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2026W37_2A_0030_1",
+   "kind": "comparison",
+   "n_sources": 6,
+   "n_measured": 3,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 1,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W37_1A_0541_2",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W37_1A_0541_3",
+   "b": "2025W38_1A_0320_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 14
+  },
+  {
+   "a": "2025W37_1A_0541_3",
+   "b": "2025W42_1A_0776_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_1A_0541_3",
+   "b": "2026W37_2A_0030_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W37_1A_0541_3",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_2A_0639_1",
+   "b": "2026W12_2A_0223_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 9,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_2A_0639_1",
+   "b": "2026W13_2A_0170_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 4,
+   "n_blank_measured": 8
+  },
+  {
+   "a": "2025W37_2A_0639_1",
+   "b": "2026W38_1A_0509_4",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2025W37_2A_0639_3",
+   "b": "2026W12_2A_0223_3",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 9,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0639_3",
+   "b": "2026W13_2A_0170_4",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 4,
+   "n_blank_measured": 4
+  },
+  {
+   "a": "2025W37_2A_0639_3",
+   "b": "2026W38_1A_0590_2",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 7,
+   "n_blank_measured": 8
+  },
+  {
+   "a": "2025W37_2A_0639_4",
+   "b": "2025W42_1A_0776_1",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 3,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2025W37_2A_0639_4",
+   "b": "2026W12_2A_0223_4",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 4,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0657_1",
+   "b": "2026W12_2A_0106_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0657_1",
+   "b": "2026W13_1A_0527_4",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 4,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2025W37_2A_0657_1",
+   "b": "2026W13_1A_0552_4",
+   "kind": "comparison",
+   "n_sources": 11,
+   "n_measured": 3,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2025W37_2A_0657_1",
+   "b": "2026W38_1A_0509_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 18
+  },
+  {
+   "a": "2025W37_2A_0657_2",
+   "b": "2026W12_2A_0106_4",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0657_2",
+   "b": "2026W13_2A_0170_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 4,
+   "n_blank_measured": 4
+  },
+  {
+   "a": "2025W37_2A_0657_2",
+   "b": "2026W38_1A_0509_3",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0677_1",
+   "b": "2026W12_2A_0106_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 19
+  },
+  {
+   "a": "2025W37_2A_0677_1",
+   "b": "2026W13_1A_0091_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2025W37_2A_0677_1",
+   "b": "2026W13_1A_0552_3",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 3,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0677_1",
+   "b": "2026W38_1A_0509_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 7,
+   "n_blank_measured": 17
+  },
+  {
+   "a": "2025W37_2A_0696_1",
+   "b": "2026W13_1A_0091_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 14
+  },
+  {
+   "a": "2025W37_2A_0696_1",
+   "b": "2026W13_1A_0552_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 4,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2025W37_2A_0696_1",
+   "b": "2026W38_1A_0496_4",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2025W37_2A_0719_1",
+   "b": "2026W12_1A_0511_4",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W37_2A_0719_1",
+   "b": "2026W13_1A_0552_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 3,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_2A_0719_1",
+   "b": "2026W38_1A_0496_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_2A_0767_1",
+   "b": "2026W12_1A_0511_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2025W37_2A_0767_1",
+   "b": "2026W13_1A_0079_3",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 2,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2025W37_2A_0767_1",
+   "b": "2026W38_1A_0496_1",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 5,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W37_2A_0789_1",
+   "b": "2026W12_1A_0511_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W37_2A_0789_1",
+   "b": "2026W13_1A_0079_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 5,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2025W37_2A_0789_1",
+   "b": "2026W38_1A_0396_4",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2025W37_2A_0814_1",
+   "b": "2026W12_1A_0189_4",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 5,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2025W37_2A_0814_1",
+   "b": "2026W13_1A_0079_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2025W37_2A_0814_1",
+   "b": "2026W38_1A_0396_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2025W37_2A_0838_1",
+   "b": "2026W12_1A_0189_3",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 6,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W37_2A_0838_1",
+   "b": "2026W38_1A_0396_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2025W38_1A_0050_1",
+   "b": "2026W13_2A_0327_1",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 3,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2025W38_1A_0050_1",
+   "b": "2026W13_2A_0389_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 2,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W38_1A_0050_1",
+   "b": "2026W38_1A_0014_1",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 7,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W38_1A_0320_1",
+   "b": "2025W42_1A_0776_3",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 9,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W38_1A_0320_1",
+   "b": "2026W13_2A_0435_3",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 4,
+   "n_blank_measured": 3
+  },
+  {
+   "a": "2025W38_1A_0320_1",
+   "b": "2026W37_2A_0030_2",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 7,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2025W38_1A_0320_1",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 9,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2025W42_1A_0776_1",
+   "b": "2026W12_2A_0223_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 4,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W42_1A_0776_1",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 2,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2025W42_1A_0776_2",
+   "b": "2026W13_1A_0347_1",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 3,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2025W42_1A_0776_2",
+   "b": "2026W13_2A_0435_3",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 1,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2025W42_1A_0776_2",
+   "b": "2026W37_2A_0030_1",
+   "kind": "comparison",
+   "n_sources": 6,
+   "n_measured": 3,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2025W42_1A_0776_2",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 4,
+   "n_measured": 1,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W42_1A_0776_2",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 17
+  },
+  {
+   "a": "2025W42_1A_0776_3",
+   "b": "2026W37_2A_0030_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2025W42_1A_0776_3",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_1A_0189_3",
+   "b": "2026W38_1A_0396_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 3,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2026W12_1A_0189_4",
+   "b": "2026W13_1A_0079_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 19
+  },
+  {
+   "a": "2026W12_1A_0189_4",
+   "b": "2026W38_1A_0396_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 4,
+   "n_blank_measured": 4
+  },
+  {
+   "a": "2026W12_1A_0511_1",
+   "b": "2026W13_1A_0079_2",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 6,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2026W12_1A_0511_1",
+   "b": "2026W38_1A_0396_4",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 4,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2026W12_1A_0511_2",
+   "b": "2026W13_1A_0079_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 3,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2026W12_1A_0511_2",
+   "b": "2026W38_1A_0496_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2026W12_1A_0511_3",
+   "b": "2026W14_1A_0172_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 4,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_1A_0511_3",
+   "b": "2026W38_1A_0496_2",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 3,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2026W12_1A_0511_4",
+   "b": "2026W13_1A_0552_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 8,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2026W12_1A_0511_4",
+   "b": "2026W38_1A_0496_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 3
+  },
+  {
+   "a": "2026W12_2A_0106_2",
+   "b": "2026W13_1A_0091_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 8,
+   "n_blank_measured": 14
+  },
+  {
+   "a": "2026W12_2A_0106_2",
+   "b": "2026W13_1A_0552_3",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 7,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2026W12_2A_0106_2",
+   "b": "2026W38_1A_0509_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 5,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_2A_0106_3",
+   "b": "2026W13_1A_0527_4",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 7,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2026W12_2A_0106_3",
+   "b": "2026W13_1A_0552_4",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 6,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2026W12_2A_0106_3",
+   "b": "2026W38_1A_0509_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_2A_0106_4",
+   "b": "2026W13_2A_0170_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_2A_0106_4",
+   "b": "2026W38_1A_0509_3",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2026W12_2A_0223_1",
+   "b": "2026W13_2A_0170_2",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 9,
+   "n_blank_measured": 14
+  },
+  {
+   "a": "2026W12_2A_0223_1",
+   "b": "2026W38_1A_0509_4",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 7,
+   "n_blank_measured": 4
+  },
+  {
+   "a": "2026W12_2A_0223_2",
+   "b": "2026W14_2A_0002_1",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 12
+  },
+  {
+   "a": "2026W12_2A_0223_2",
+   "b": "2026W38_1A_0590_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 5,
+   "n_blank_measured": 8
+  },
+  {
+   "a": "2026W12_2A_0223_3",
+   "b": "2026W13_2A_0170_4",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2026W12_2A_0223_3",
+   "b": "2026W38_1A_0590_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2026W13_1A_0079_1",
+   "b": "2026W38_1A_0396_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2026W13_1A_0079_2",
+   "b": "2026W38_1A_0396_4",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 5,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2026W13_1A_0079_3",
+   "b": "2026W38_1A_0496_1",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 3,
+   "n_blank_measured": 8
+  },
+  {
+   "a": "2026W13_1A_0091_1",
+   "b": "2026W13_1A_0552_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2026W13_1A_0091_1",
+   "b": "2026W38_1A_0496_4",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2026W13_1A_0091_2",
+   "b": "2026W13_1A_0552_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2026W13_1A_0091_2",
+   "b": "2026W38_1A_0509_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 5
+  },
+  {
+   "a": "2026W13_1A_0347_1",
+   "b": "2026W37_2A_0030_1",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 5,
+   "n_blank_measured": 3
+  },
+  {
+   "a": "2026W13_1A_0347_1",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 5,
+   "n_measured": 3,
+   "n_blank_measured": 3
+  },
+  {
+   "a": "2026W13_1A_0527_4",
+   "b": "2026W13_1A_0552_4",
+   "kind": "null_test",
+   "n_sources": 10,
+   "n_measured": 7,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2026W13_1A_0527_4",
+   "b": "2026W38_1A_0509_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 7,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2026W13_1A_0552_1",
+   "b": "2026W38_1A_0496_3",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 5,
+   "n_blank_measured": 13
+  },
+  {
+   "a": "2026W13_1A_0552_2",
+   "b": "2026W38_1A_0496_4",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 6,
+   "n_blank_measured": 9
+  },
+  {
+   "a": "2026W13_1A_0552_3",
+   "b": "2026W38_1A_0509_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 4,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2026W13_1A_0552_4",
+   "b": "2026W38_1A_0509_2",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 5,
+   "n_blank_measured": 16
+  },
+  {
+   "a": "2026W13_1A_0636_4",
+   "b": "2026W38_1A_0014_1",
+   "kind": "comparison",
+   "n_sources": 6,
+   "n_measured": 5,
+   "n_blank_measured": 7
+  },
+  {
+   "a": "2026W13_2A_0170_1",
+   "b": "2026W38_1A_0509_3",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 6
+  },
+  {
+   "a": "2026W13_2A_0170_2",
+   "b": "2026W38_1A_0509_4",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 6,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2026W13_2A_0170_4",
+   "b": "2026W38_1A_0590_2",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 7,
+   "n_blank_measured": 3
+  },
+  {
+   "a": "2026W13_2A_0327_1",
+   "b": "2026W13_2A_0389_1",
+   "kind": "null_test",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2026W13_2A_0435_3",
+   "b": "2026W37_2A_0030_2",
+   "kind": "comparison",
+   "n_sources": 7,
+   "n_measured": 6,
+   "n_blank_measured": 15
+  },
+  {
+   "a": "2026W13_2A_0435_3",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 7,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2026W14_1A_0172_1",
+   "b": "2026W38_1A_0496_2",
+   "kind": "comparison",
+   "n_sources": 8,
+   "n_measured": 5,
+   "n_blank_measured": 8
+  },
+  {
+   "a": "2026W14_2A_0002_1",
+   "b": "2026W38_1A_0590_1",
+   "kind": "comparison",
+   "n_sources": 10,
+   "n_measured": 8,
+   "n_blank_measured": 10
+  },
+  {
+   "a": "2026W37_2A_0030_1",
+   "b": "2026W38_1A_0590_4",
+   "kind": "comparison",
+   "n_sources": 6,
+   "n_measured": 2,
+   "n_blank_measured": 11
+  },
+  {
+   "a": "2026W37_2A_0030_2",
+   "b": "2026W38_1A_0673_1",
+   "kind": "comparison",
+   "n_sources": 9,
+   "n_measured": 8,
+   "n_blank_measured": 10
+  }
+ ],
+ "limitations": [
+  "development field: not independent validation",
+  "nominal significance, uncalibrated",
+  "one detector, one field",
+  "no pass/fail criterion for negative controls was fixed in advance",
+  "candidates are not discoveries"
+ ],
+ "runtime_s": 392.79270625499885
+}

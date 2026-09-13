@@ -1,0 +1,359 @@
+{
+ "schema_version": 1,
+ "label": "MEASURED, D4 exposures at the position of candidate hc-6f2e8ca680bf; development field",
+ "position": [
+  149.60782,
+  85.52574
+ ],
+ "d1_exposure_of_interest": "2026W38_1A_0673_1",
+ "rule": "measure the production aperture flux at the candidate position in the D4 exposure of\nthe same instant and in the D4 exposures within one day of it (the archive manifest of the field is the list), with\nthe same photometry as everywhere else. Report each flux, its formal error and S/N, and the flagged pixels in the\naperture. We do not compare spectra or colours: the D4 flux of this position in the other exposures is the reference\nfor \"what this position normally gives in D4\", and the question is only whether the instant of b stands out from it.\nA non-detection says the D4 flux is below what this band can see; its limit says how bright the source could be there.",
+ "n_d4_exposures_listed": 13,
+ "n_valid": 12,
+ "exposures": [
+  {
+   "obs_id": "2026W38_1A_0496_1",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.5668,
+   "dt_hours_from_b": -21.17,
+   "wavelength_um": 2.731,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    40.68,
+    44.03
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.3110654801130295,
+   "flux_err": 0.043591773814233716,
+   "snr": 7.135875714501424,
+   "n_bad_in_aperture": 0,
+   "n_sky": 103,
+   "sha256": "6d60c44981955ffb77bb29e213c1e53fde4abbe7f59831559ac2b77e52c08233",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0496_2",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.5683,
+   "dt_hours_from_b": -21.14,
+   "wavelength_um": 2.805,
+   "usable_epoch": false,
+   "reject_issues": [
+    "flagged_pixels"
+   ],
+   "pixel": [
+    40.8,
+    44.02
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": null,
+   "flux_err": null,
+   "snr": null,
+   "n_bad_in_aperture": 1,
+   "n_sky": 101,
+   "sha256": "fcc6d2760d1a82bfc70011ffc7db0942002b7c186f9e0ff2160bcdf3ff28cf2c",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0496_3",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.5698,
+   "dt_hours_from_b": -21.1,
+   "wavelength_um": 2.885,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    40.96,
+    44.01
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.2360694855451584,
+   "flux_err": 0.038066251800203926,
+   "snr": 6.201542688894149,
+   "n_bad_in_aperture": 0,
+   "n_sky": 97,
+   "sha256": "ef5b0105bdd52f95e988568df7b2fb014ba8c70f529c84678b8dddc37c51b4ba",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0496_4",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.5713,
+   "dt_hours_from_b": -21.06,
+   "wavelength_um": 2.96,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.07,
+    43.92
+   ],
+   "cutout_shape": [
+    59,
+    58
+   ],
+   "flux": 0.25505146011710167,
+   "flux_err": 0.05478208996807001,
+   "snr": 4.655745340598717,
+   "n_bad_in_aperture": 0,
+   "n_sky": 100,
+   "sha256": "ebb9c4d5c4c2ea210fc9dffb5e61a07c048c984a26c3ca534b5028ddd585a2d7",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0509_1",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.6331,
+   "dt_hours_from_b": -19.58,
+   "wavelength_um": 3.045,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.07,
+    43.61
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.3102556522935629,
+   "flux_err": 0.0428043796740897,
+   "snr": 7.248222136515777,
+   "n_bad_in_aperture": 0,
+   "n_sky": 100,
+   "sha256": "cede483d814e4f9dc08d37c94f547446ec17ce403b0cb714fc9d85bbf1f7182e",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0509_2",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.6346,
+   "dt_hours_from_b": -19.54,
+   "wavelength_um": 3.129,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.26,
+    43.38
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.21353702247142792,
+   "flux_err": 0.04177173794309454,
+   "snr": 5.111997560703088,
+   "n_bad_in_aperture": 0,
+   "n_sky": 99,
+   "sha256": "00f391a4420cb77daf0e5c6f3c2e85bd5d0b50eb57b35aa664ecbb5f39061bd0",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0509_3",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.6361,
+   "dt_hours_from_b": -19.51,
+   "wavelength_um": 3.212,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.47,
+    44.19
+   ],
+   "cutout_shape": [
+    59,
+    58
+   ],
+   "flux": 0.2012682519853115,
+   "flux_err": 0.04351662008786625,
+   "snr": 4.625089255069035,
+   "n_bad_in_aperture": 0,
+   "n_sky": 102,
+   "sha256": "c7225c5ae66aaf5a8f7cebb8deb54234f25a0d1d0f6c9b37355b57ae8198733c",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0509_4",
+   "detector": "SPHEREx-D4",
+   "mjd": 61299.6376,
+   "dt_hours_from_b": -19.47,
+   "wavelength_um": 3.302,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    40.73,
+    44.01
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.1882760301232338,
+   "flux_err": 0.05085437961914544,
+   "snr": 3.7022579280930294,
+   "n_bad_in_aperture": 0,
+   "n_sky": 92,
+   "sha256": "e1fd657cefa980a96895429a5fde6d5959f68af5842b70511ce33bd2a2a1d604",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0590_1",
+   "detector": "SPHEREx-D4",
+   "mjd": 61300.0418,
+   "dt_hours_from_b": -9.77,
+   "wavelength_um": 3.393,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.11,
+    43.46
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.22318147122859955,
+   "flux_err": 0.0521492679391984,
+   "snr": 4.279666427701538,
+   "n_bad_in_aperture": 0,
+   "n_sky": 101,
+   "sha256": "6545ec90849967304d9c546d36b0b38618befdf59f6a25de8ec891f176c6406d",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0590_2",
+   "detector": "SPHEREx-D4",
+   "mjd": 61300.0433,
+   "dt_hours_from_b": -9.74,
+   "wavelength_um": 3.484,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.24,
+    43.98
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.18570560216903687,
+   "flux_err": 0.03816365997824716,
+   "snr": 4.866032300751209,
+   "n_bad_in_aperture": 0,
+   "n_sky": 93,
+   "sha256": "92ec1a8193770f7d5b02d6a299a2454e282a16965ecca2e7e61f07e8efbfa73e",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0590_3",
+   "detector": "SPHEREx-D4",
+   "mjd": 61300.0448,
+   "dt_hours_from_b": -9.7,
+   "wavelength_um": 3.577,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    41.4,
+    43.54
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.2721547707915306,
+   "flux_err": 0.04162692802419263,
+   "snr": 6.537949921103004,
+   "n_bad_in_aperture": 0,
+   "n_sky": 98,
+   "sha256": "92b93639805afa64bee421761fabf7e068189f48ee474b934904a88caa124621",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0590_4",
+   "detector": "SPHEREx-D4",
+   "mjd": 61300.0463,
+   "dt_hours_from_b": -9.66,
+   "wavelength_um": 3.674,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    40.58,
+    43.14
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.18217352777719498,
+   "flux_err": 0.045874280413258514,
+   "snr": 3.971147364843318,
+   "n_bad_in_aperture": 0,
+   "n_sky": 98,
+   "sha256": "0b0675c8c631ff1969c043a3f63f647c5087fab97d606693434bd18acd59809d",
+   "release": "spherex_qr3"
+  },
+  {
+   "obs_id": "2026W38_1A_0673_1",
+   "detector": "SPHEREx-D4",
+   "mjd": 61300.4488,
+   "dt_hours_from_b": -0.01,
+   "wavelength_um": 3.773,
+   "usable_epoch": true,
+   "reject_issues": [],
+   "pixel": [
+    40.69,
+    43.44
+   ],
+   "cutout_shape": [
+    58,
+    58
+   ],
+   "flux": 0.1632918193936348,
+   "flux_err": 0.04424805773513546,
+   "snr": 3.6903725892576715,
+   "n_bad_in_aperture": 0,
+   "n_sky": 101,
+   "sha256": "29c934b9e000c2a9a9a9fa013658ce692881d6f59147558a2f757bbb3b5dc89a",
+   "release": "spherex_qr3"
+  }
+ ],
+ "same_instant_d4": {
+  "obs_id": "2026W38_1A_0673_1",
+  "detector": "SPHEREx-D4",
+  "mjd": 61300.4488,
+  "dt_hours_from_b": -0.01,
+  "wavelength_um": 3.773,
+  "usable_epoch": true,
+  "reject_issues": [],
+  "pixel": [
+   40.69,
+   43.44
+  ],
+  "cutout_shape": [
+   58,
+   58
+  ],
+  "flux": 0.1632918193936348,
+  "flux_err": 0.04424805773513546,
+  "snr": 3.6903725892576715,
+  "n_bad_in_aperture": 0,
+  "n_sky": 101,
+  "sha256": "29c934b9e000c2a9a9a9fa013658ce692881d6f59147558a2f757bbb3b5dc89a",
+  "release": "spherex_qr3"
+ },
+ "others_median_flux": 0.22318147122859955,
+ "others_robust_scatter": 0.05175080698281526,
+ "limitations": [
+  "development field",
+  "13 exposures within one day only; the long-term D4 behaviour at this position is not measured here",
+  "a D4 non-detection constrains the 2.4-3.85 micron flux, not the D1 flux"
+ ]
+}

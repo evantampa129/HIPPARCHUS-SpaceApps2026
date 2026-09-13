@@ -1,0 +1,190 @@
+{
+ "schema_version": 1,
+ "label": "REAL data, descriptive (stable stars include held-out objects)",
+ "epochs_by_release": {
+  "spherex_dr1": 1171,
+  "spherex_qr3": 476
+ },
+ "pipeline_versions": {
+  "spherex_dr1:l2b-v27": 1168,
+  "spherex_dr1:l2b_retry-v27": 3,
+  "spherex_qr3:l2b-v27": 468,
+  "spherex_qr3:l2b_retry-v27": 8
+ },
+ "exposures_in_both_releases": 0,
+ "exposures_in_both_releases_examples": [],
+ "comparisons_by_release_class": {
+  "61cyga": {},
+  "aa_tau": {
+   "DR1-QR3": 25,
+   "DR1-DR1": 15,
+   "QR3-QR3": 1
+  },
+  "arcturus": {},
+  "bd17_4708": {},
+  "dg_tau": {
+   "DR1-DR1": 2,
+   "DR1-QR3": 7
+  },
+  "dr_tau": {
+   "DR1-DR1": 1,
+   "DR1-QR3": 5
+  },
+  "ex_lup": {
+   "DR1-DR1": 5,
+   "DR1-QR3": 18,
+   "QR3-QR3": 3
+  },
+  "g191b2b": {
+   "DR1-QR3": 41,
+   "DR1-DR1": 15
+  },
+  "gd153": {
+   "DR1-DR1": 26,
+   "DR1-QR3": 37,
+   "QR3-QR3": 1
+  },
+  "gd71": {
+   "DR1-DR1": 18,
+   "DR1-QR3": 31,
+   "QR3-QR3": 1
+  },
+  "gm_aur": {
+   "DR1-DR1": 1,
+   "DR1-QR3": 5
+  },
+  "hd116405": {},
+  "hd180609": {},
+  "hd37725": {},
+  "hd55677": {},
+  "p177d": {
+   "DR1-DR1": 34,
+   "DR1-QR3": 43,
+   "QR3-QR3": 1
+  },
+  "p330e": {
+   "DR1-DR1": 67,
+   "DR1-QR3": 62,
+   "QR3-QR3": 4
+  },
+  "procyon": {},
+  "tw_hya": {},
+  "v1647_ori": {
+   "DR1-DR1": 38,
+   "DR1-QR3": 45,
+   "QR3-QR3": 1
+  },
+  "v2492_cyg": {
+   "DR1-DR1": 47,
+   "DR1-QR3": 103,
+   "QR3-QR3": 16
+  },
+  "vega": {},
+  "wise0350": {
+   "DR1-DR1": 3
+  },
+  "wise1405": {
+   "DR1-DR1": 44,
+   "DR1-QR3": 75,
+   "QR3-QR3": 9
+  },
+  "wise1828": {
+   "DR1-DR1": 30,
+   "DR1-QR3": 33,
+   "QR3-QR3": 1
+  },
+  "wise2056": {
+   "DR1-DR1": 15,
+   "DR1-QR3": 36
+  }
+ },
+ "stable_star_significance_by_release_class": {
+  "DR1-DR1": {
+   "n_pairs": 160,
+   "median": -0.24267263918767285,
+   "robust_sd": 0.7879240529870123,
+   "sd": 1.161208524203403,
+   "abs_ge_5": 1
+  },
+  "DR1-QR3": {
+   "n_pairs": 214,
+   "median": -0.3331972537338084,
+   "robust_sd": 1.1205408814982238,
+   "sd": 1.7476433585273219,
+   "abs_ge_5": 4
+  },
+  "QR3-QR3": {
+   "n_pairs": 7,
+   "median": -0.1977875665918779,
+   "robust_sd": 0.10899172514397738,
+   "sd": 1.0575096605048266,
+   "abs_ge_5": 0
+  }
+ },
+ "stable_label_source": "submission/benchmark/manifest.json",
+ "within_star_test": {
+  "per_star": {
+   "g191b2b": {
+    "n_cross": 41,
+    "n_same": 15,
+    "median_abs_z_cross": 1.5607998396474325,
+    "median_abs_z_same": 0.9971133763872035,
+    "median_dt_cross": 365.47612180500437,
+    "median_dt_same": 172.0940563769982
+   },
+   "gd153": {
+    "n_cross": 37,
+    "n_same": 27,
+    "median_abs_z_cross": 0.9207833396544631,
+    "median_abs_z_same": 0.9683982811952223,
+    "median_dt_cross": 335.71269783599564,
+    "median_dt_same": 196.88585357699776
+   },
+   "gd71": {
+    "n_cross": 31,
+    "n_same": 19,
+    "median_abs_z_cross": 0.8491789043679818,
+    "median_abs_z_same": 0.5211202060746056,
+    "median_dt_cross": 182.23602625000058,
+    "median_dt_same": 183.9109009370004
+   },
+   "p177d": {
+    "n_cross": 43,
+    "n_same": 35,
+    "median_abs_z_cross": 1.5954661453058303,
+    "median_abs_z_same": 1.3470013684022155,
+    "median_dt_cross": 186.02199381999526,
+    "median_dt_same": 183.02146466400154
+   },
+   "p330e": {
+    "n_cross": 62,
+    "n_same": 71,
+    "median_abs_z_cross": 0.2830848673147961,
+    "median_abs_z_same": 0.23263229209581945,
+    "median_dt_cross": 176.2481358504956,
+    "median_dt_same": 158.26998512700084
+   }
+  },
+  "all_pairs": {
+   "n_pairs": 381,
+   "mean_within_star_diff_median_abs_z": 0.2286095144270875,
+   "p_one_sided": 0.02848575712143928,
+   "p_two_sided": 0.09945027486256872
+  },
+  "baseline_30_to_250_days": {
+   "n_pairs": 231,
+   "mean_within_star_diff_median_abs_z": 0.20002774383691077,
+   "p_one_sided": 0.10044977511244378,
+   "p_two_sided": 0.22038980509745126
+  },
+  "baseline_overlap": {
+   "cross_release_dt_gt_250d": 110,
+   "same_release_dt_gt_250d": 0,
+   "cross_release_dt_lt_30d": 0,
+   "same_release_dt_lt_30d": 40
+  },
+  "n_perm": 2000,
+  "seed": 20261123,
+  "caveat": "Post hoc, on data that include held-out stars. Release is confounded with epoch and time baseline (QR3 is one late visit per star), so a difference here could be release, epoch or baseline. Pairs share exposures, which overstates the effective sample size. The one-sided direction was chosen after seeing the data; read the two-sided p. Hypothesis only."
+ }
+}

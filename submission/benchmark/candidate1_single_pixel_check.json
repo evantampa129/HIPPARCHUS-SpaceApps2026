@@ -1,0 +1,50 @@
+{
+ "label": "MEASURED; candidate 1, exposure 2026W38_1A_0673_1; no classification",
+ "peak_pixel": [
+  41,
+  44
+ ],
+ "peak_value_mjy_sr": 2.476,
+ "candidate_brightest_edge_neighbour_over_peak": 0.0132,
+ "other_detected_sources": [
+  {
+   "peak_snr": 304.5,
+   "brightest_edge_neighbour_over_peak": 0.743
+  },
+  {
+   "peak_snr": 65.8,
+   "brightest_edge_neighbour_over_peak": 0.393
+  },
+  {
+   "peak_snr": 44.8,
+   "brightest_edge_neighbour_over_peak": 0.525
+  },
+  {
+   "peak_snr": 33.7,
+   "brightest_edge_neighbour_over_peak": 0.976
+  },
+  {
+   "peak_snr": 18.3,
+   "brightest_edge_neighbour_over_peak": 0.228
+  },
+  {
+   "peak_snr": 8.6,
+   "brightest_edge_neighbour_over_peak": 0.417
+  },
+  {
+   "peak_snr": 8.6,
+   "brightest_edge_neighbour_over_peak": 0.251
+  },
+  {
+   "peak_snr": 5.6,
+   "brightest_edge_neighbour_over_peak": 0.555
+  }
+ ],
+ "min_edge_ratio_other_sources": 0.228,
+ "variance_at_peak": 0.04943098872900009,
+ "median_variance_of_5x5_neighbours": 0.00024456690152874216,
+ "variance_per_signal_in_exposure": 0.0011914608533224258,
+ "variance_expected_from_signal": 0.003162783976187171,
+ "variance_over_expected": 15.628948768290712,
+ "reading": "A real source with this PSF puts a visible share of its peak into the neighbours; this one puts about 1%, and its variance is far above the exposure's own relation at that pixel only."
+}
