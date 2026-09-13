@@ -281,8 +281,9 @@ def test_official_targets_statuses_and_honesty(client):
 def test_the_reason_for_the_live_resolve_status_is_in_the_code(client, monkeypatch):
     # Neither name is a preset or appears in the stored evidence; the only route is the live name resolver, which stored-only/offline mode refuses.
     # The two v1.0 measurement files list the D-31 cutout pairs by target label (r_draconis); they are not presets and do not feed the resolver.
-    # target_verdicts.json (one verdict per target) and proper_motion.json (centroid proper motion) also name them: they are measurement files, not presets.
-    d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json", "proper_motion.json"}
+    # target_verdicts.json (one verdict per target) and proper_motion.json (centroid proper motion) also name them: they are measurement files, not presets (as is eps_ind_b_systematics.json, the parallax check of the same centroids).
+    d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json", "proper_motion.json",
+                       "eps_ind_b_systematics.json"}
     # The exemption is only safe while the name resolver and the position check never read those files: we assert that instead of trusting the list.
     resolver_code = "".join((Path(m.__file__)).read_text() for m in (position, api_explore))
     assert not [n for n in d31_measurements if n in resolver_code], "an exempt measurement file is read by the resolver code"
