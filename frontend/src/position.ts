@@ -1,0 +1,54 @@
+// Pure helpers for the position form: what we send to /position, which coordinates the archive request gets, and the sentences we show.
+// No runtime imports on purpose (the unit tests transpile this file alone): the fetch itself lives in PositionNotice.tsx.
+import type { PositionResult, PositionWarning, UseOfficialCoordinates } from "./api";
+
+export interface PositionInputs { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string }
+
+export const EMPTY_INPUTS: PositionInputs = { ra: "", dec: "", epoch: "", pmRa: "", pmDec: "" };
+
+// One string per set of inputs, so a late answer for older text is never shown against newer text.
+// The field of view is part of the key only when one is given, so the key of a plain request is what it always was.
+export const inputsKey = (i: PositionInputs, fov = ""): string => JSON.stringify([i.ra.trim(), i.dec.trim(), i.epoch.trim(), i.pmRa.trim(), i.pmDec.trim(), ...(fov ? [fov.trim()] : [])]);
+
+// The optional parameters are sent only when filled in, so a plain RA/Dec request is exactly the request it always was.
+// `fovParams` is what urlstate.fovQuery gives: empty for the default field, so the cutout warnings keep the 3 arcmin they always had.
+export function positionParams(i: PositionInputs, fovParams: Record<string, string> = {}): Record<string, string> {
+  const p: Record<string, string> = { ra: i.ra.trim(), dec: i.dec.trim(), ...fovParams };
+  if (i.epoch.trim()) p.epoch = i.epoch.trim();
+  if (i.pmRa.trim()) p.pm_ra = i.pmRa.trim();
+  if (i.pmDec.trim()) p.pm_dec = i.pmDec.trim();
+  return p;
+}
+
+const PLAIN_DECIMAL = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
+export const isPlainDecimal = (s: string): boolean => PLAIN_DECIMAL.test(s.trim());
+
+const round6 = (x: number): string => String(Number(x.toFixed(6)));
+
+// The coordinates the archive request gets. A plain decimal pair with no epoch or proper motion goes out exactly as typed (that is what presets and
+// the old form did, and the stored listings are keyed on it); anything else goes out as the decimal degrees the server resolved at 2026.0.
+export function archiveCoords(i: PositionInputs, res: PositionResult): { ra: string; dec: string } {
+  const untouched = !i.epoch.trim() && !i.pmRa.trim() && !i.pmDec.trim() && isPlainDecimal(i.ra) && isPlainDecimal(i.dec)
+    && Number(i.ra) === res.ra && Number(i.dec) === res.dec;
+  return untouched ? { ra: i.ra.trim(), dec: i.dec.trim() } : { ra: round6(res.ra), dec: round6(res.dec) };
+}
+
+// A "warning" means the target is outside the cutout: we hold the request until the person confirms. Cautions and notes never block.
+export const blockingWarnings = (res: PositionResult | null): PositionWarning[] => (res?.warnings ?? []).filter((w) => w.severity === "warning");
+
+export function officialInputs(u: UseOfficialCoordinates): PositionInputs {
+  return { ra: u.ra_text, dec: u.dec_text, epoch: String(u.epoch), pmRa: String(u.pm_ra_masyr), pmDec: String(u.pm_dec_masyr) };
+}
+
+export const fmtDeg = (x: number, digits = 7): string => x.toFixed(digits).replace("-", "−");
+
+export const SEVERITY_LABEL: Record<PositionWarning["severity"], string> = { warning: "Warning", caution: "Caution", info: "Note" };
+
+// The sentences of the live region, in reading order: what we understood, what we did to it, then what the person should know.
+export function noticeLines(res: PositionResult): string[] {
+  const i = res.input;
+  const lines = [`Read as RA ${fmtDeg(i.ra)}° (${res.ra_read_as}) and Dec ${fmtDeg(i.dec)}° (${res.dec_read_as}): ${res.ra_sexagesimal}, ${res.dec_sexagesimal}.`];
+  lines.push(res.propagation.note);
+  if (res.propagation.applied) lines.push(`Position used for the archive request: RA ${fmtDeg(res.ra)}°, Dec ${fmtDeg(res.dec)}° (epoch ${res.propagation.to_epoch}).`);
+  return lines;
+}

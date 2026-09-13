@@ -1,3 +1,5 @@
+// HIPPARCHUS: Entry point: mounts the React app.
+// Pipeline stage: Explain. Inputs: none. Outputs: rendered App.
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

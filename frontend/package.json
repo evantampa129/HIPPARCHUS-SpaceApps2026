@@ -5,8 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e:fov": "node --test e2e/fov.e2e.mjs",
+    "test:e2e": "node --test e2e/*.e2e.mjs",
+    "test:e2e:guarded": "node --test e2e/netguard.e2e.mjs e2e/evidence.e2e.mjs e2e/a11y.e2e.mjs e2e/candidates.e2e.mjs e2e/demo.e2e.mjs e2e/position.e2e.mjs e2e/fov.e2e.mjs e2e/combine.e2e.mjs e2e/targets.e2e.mjs e2e/overlays.e2e.mjs",
+    "test:e2e:offline": "node --test e2e/netguard.e2e.mjs e2e/evidence.e2e.mjs e2e/a11y.e2e.mjs e2e/candidates.e2e.mjs e2e/demo.e2e.mjs e2e/position.e2e.mjs e2e/fov.e2e.mjs e2e/combine.e2e.mjs e2e/targets.e2e.mjs e2e/overlays.e2e.mjs",
+    "test:e2e:overlays": "node --test e2e/overlays.e2e.mjs",
+    "test:e2e:a11y": "node --test e2e/a11y.e2e.mjs",
+    "test:e2e:demo": "node --test e2e/demo.e2e.mjs",
+    "test:e2e:position": "node --test e2e/position.e2e.mjs",
+    "test:e2e:targets": "node --test e2e/targets.e2e.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -16,6 +26,7 @@
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.4",
+    "playwright-core": "1.56.1",
     "typescript": "5.6.3",
     "vite": "5.4.11"
   }
