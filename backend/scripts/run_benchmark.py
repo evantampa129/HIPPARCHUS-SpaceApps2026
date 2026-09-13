@@ -22,7 +22,8 @@ import statistics
 import sys
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -30,10 +31,10 @@ import httpx
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from hipparchus import archive, cutouts, pipeline  # noqa: E402
+from hipparchus import archive, cutouts, pipeline
+from hipparchus.cache_io import atomic_write
 
 MANIFEST = ROOT / "submission" / "benchmark" / "manifest.json"
-OUT_DIR = ROOT / "submission" / "benchmark"
 CACHE = archive.DATA_DIR / "cache" / "benchmark"
 BLOCKED = "BLOCKED_BY_EXTERNAL_SERVICE"
 # CDS Sesame and its official Harvard mirror; we try them in order and record which one answered.
@@ -48,7 +49,7 @@ DEFAULT_BUDGET_S = 30 * 60
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------- statistics
@@ -102,7 +103,7 @@ def polite_get(url: str, budget: Budget, timeout: float = 120.0, sleep=time.slee
     while True:
         rec = {"url": url, "utc": now()}
         try:
-            r = get(url, timeout=timeout, follow_redirects=True)
+            r = get(url, timeout=min(timeout, max(0.01, budget.left())), follow_redirects=True)
             rec["status"] = r.status_code
             if r.status_code == 200:
                 return r.content
@@ -140,8 +141,9 @@ def sia_query(ra: float, dec: float, budget: Budget, online: bool, cache: Path =
             raise FileNotFoundError(f"not cached (offline run): {url}")
         else:
             content, status = polite_get(url, budget), "live"
-            path.write_bytes(content)
         obs += archive._parse(content, coll)
+        if status == "live":
+            atomic_write(path, content)
         sources.append({"release": coll, "url": url, "sha256": hashlib.sha256(content).hexdigest(),
                         "status": status})
     seen = {}
@@ -222,43 +224,39 @@ def from_evidence(obj: dict, root: Path = ROOT) -> dict:
 def run_archive_object(obj: dict, budget: Budget, online: bool, refresh: bool = False) -> dict:
     out = CACHE / "results" / f"{obj['id']}.json"
     if out.exists() and not refresh:
-        return {"status": "measured", "source": str(out.relative_to(ROOT))} | summarize(json.loads(out.read_text()))
+        saved = json.loads(out.read_text())
+        if saved.get("archive_status") == "live" and not saved.get("failed_downloads"):
+            return {"status": "measured", "source": str(out.relative_to(ROOT))} | summarize(saved)
     if obj.get("ra") is None:
         return {"status": "no_coordinates", "note": "run `run_benchmark.py resolve` first"}
 
-    orig_query, orig_fetch, orig_dir = archive.query, cutouts.fetch, cutouts.CACHE_DIR
-
-    def offline_fetch(access_url, ra, dec, size=cutouts.DEFAULT_SIZE_DEG, **k):
-        p = cutouts.CACHE_DIR / f"{cutouts._key(access_url, ra, dec, size)}.fits"
-        if not p.exists():
-            raise RuntimeError("cutout not cached (offline run)")
-        return orig_fetch(access_url, ra, dec, size, **k)
-
-    archive.query = lambda ra, dec, **k: sia_query(ra, dec, budget, online)
-    cutouts.CACHE_DIR = CACHE / "cutouts"
-    if not online:
-        cutouts.fetch = offline_fetch
     try:
         t0 = time.monotonic()
-        r = pipeline.analyze(obj["ra"], obj["dec"], obj["detector"])
+        r = pipeline.analyze(
+            obj["ra"], obj["dec"], obj["detector"],
+            query_archive=lambda ra, dec: sia_query(ra, dec, budget, online, cache=CACHE),
+            fetch_cutout=partial(cutouts.fetch, cache_dir=CACHE / "cutouts", offline=not online),
+        )
     except Blocked as e:
         return {"status": BLOCKED, "url": e.url, "attempts": e.attempts}
     except FileNotFoundError as e:
         return {"status": "not_cached_offline", "note": str(e)}
-    finally:
-        archive.query, cutouts.fetch, cutouts.CACHE_DIR = orig_query, orig_fetch, orig_dir
 
     from hipparchus.api import _public
     pub = _public(r)
     pub["run"] = {"utc": now(), "seconds": round(time.monotonic() - t0, 1)}
     s = summarize(pub)
+    if not online and pub["failed_downloads"]:
+        return {"status": "not_cached_offline", "note": "one or more cutouts are missing from the offline cache"} | s
     if pub["n_epochs"] == 0 and s["failed_downloads"]:
         # every cutout failed: the archive listed data we could not fetch
         return {"status": BLOCKED, "url": "IRSA IBE cutouts",
                 "attempts": [{"url": f["obs"]["access_url"], "error": f["error"], "utc": pub["run"]["utc"]}
                              for f in pub["failed_downloads"]]}
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(pub, indent=1))
+    if pub["failed_downloads"]:
+        return {"status": "incomplete", "source": "IRSA IBE cutouts"} | s
+    atomic_write(out, json.dumps(pub, indent=1, allow_nan=False).encode())
     return {"status": "measured", "source": str(out.relative_to(ROOT))} | s
 
 
@@ -285,7 +283,7 @@ def outcome(obj: dict, r: dict) -> str | None:
 def metrics(objects: list[dict], results: dict, splits=("dev", "calibration", "held_out")) -> dict:
     sel = [o for o in objects if o["split"] in splits]
     oc = {o["id"]: outcome(o, results.get(o["id"], {})) for o in sel}
-    by = lambda cat, *v: sum(1 for o in sel if o["category"] == cat and oc[o["id"]] in v)  # noqa: E731
+    by = lambda cat, *v: sum(1 for o in sel if o["category"] == cat and oc[o["id"]] in v)
     tp, fn = by("known_variable", "TP"), by("known_variable", "FN")
     fp_stable, tn_stable = by("stable_control", "FP"), by("stable_control", "TN")
     fp_low, tn_low = by("low_snr", "FP"), by("low_snr", "TN")
@@ -325,7 +323,7 @@ def metrics(objects: list[dict], results: dict, splits=("dev", "calibration", "h
 
 # ---------------------------------------------------------------- main
 
-def cmd_resolve(m: dict) -> None:
+def cmd_resolve(m: dict) -> dict:
     for o in m["objects"]:
         if o["source"] != "archive" or o.get("ra") is not None:
             continue
@@ -335,10 +333,11 @@ def cmd_resolve(m: dict) -> None:
         except Exception as e:  # one bad name must not stop the rest
             o["resolve_error"] = f"{now()} {e}"
             print(o["id"], "FAILED", e)
-    MANIFEST.write_text(json.dumps(m, indent=1))
+    return m
 
 
-def cmd_run(m: dict, online: bool, budget_s: float, only: set[str] | None, refresh: bool) -> dict:
+def cmd_run(m: dict, online: bool, budget_s: float, only: set[str] | None, refresh: bool,
+            manifest_path: Path = MANIFEST) -> dict:
     budget = Budget(budget_s)
     results, log = {}, {"started_utc": now(), "online": online, "budget_s": budget_s}
     for o in m["objects"]:
@@ -354,8 +353,8 @@ def cmd_run(m: dict, online: bool, budget_s: float, only: set[str] | None, refre
     blocked = {k: {"url": v["url"], "attempts": v["attempts"]} for k, v in results.items() if v["status"] == BLOCKED}
     report = {
         "generated_at": now(), "label": "REAL SPHEREx data (no simulations in this benchmark)",
-        "manifest": str(MANIFEST.relative_to(ROOT)),
-        "manifest_sha256": hashlib.sha256(MANIFEST.read_bytes()).hexdigest(),
+        "manifest": str(manifest_path.relative_to(ROOT)) if manifest_path.is_relative_to(ROOT) else str(manifest_path),
+        "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         "run": log,
         "metrics": {"all": metrics(m["objects"], results),
                     "held_out": metrics(m["objects"], results, ("held_out",)),
@@ -374,12 +373,27 @@ def main(argv=None):
     ap.add_argument("--budget-min", type=float, default=DEFAULT_BUDGET_S / 60, help="total retry budget")
     ap.add_argument("--only", help="comma-separated object ids")
     ap.add_argument("--refresh", action="store_true", help="ignore cached results")
+    ap.add_argument("--manifest", type=Path, default=MANIFEST, help="input benchmark manifest")
+    ap.add_argument("--output", type=Path, help="output JSON (defaults to the untracked benchmark cache)")
     a = ap.parse_args(argv)
-    m = json.loads(MANIFEST.read_text())
+    manifest_path = a.manifest.resolve()
+    default_name = "manifest.resolved.json" if a.command == "resolve" else "results.rerun.json"
+    output = (a.output or CACHE / default_name).resolve()
+    if output == manifest_path or output.is_relative_to(MANIFEST.parent):
+        ap.error("choose an output outside the published benchmark directory and distinct from the input manifest")
+    m = json.loads(manifest_path.read_text())
+    only = set(a.only.split(",")) if a.only else None
+    if only and only - {o["id"] for o in m["objects"]}:
+        ap.error("--only contains unknown object IDs")
     if a.command == "resolve":
-        return cmd_resolve(m)
-    rep = cmd_run(m, a.online, a.budget_min * 60, set(a.only.split(",")) if a.only else None, a.refresh)
-    (OUT_DIR / "results.json").write_text(json.dumps(rep, indent=1))
+        rep = cmd_resolve(m)
+    else:
+        rep = cmd_run(m, a.online, a.budget_min * 60, only, a.refresh, manifest_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(output, (json.dumps(rep, indent=1, allow_nan=False) + "\n").encode())
+    print(f"Wrote {output}")
+    if a.command == "resolve":
+        return
     h = rep["metrics"]["all"]
     print("completeness", h["completeness"]["k"], "/", h["completeness"]["n"],
           "FPR(stable)", h["false_positive_rate_objects_stable"]["k"], "/", h["false_positive_rate_objects_stable"]["n"],
