@@ -25,6 +25,7 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
     real_fetch = fetch_cutout is None
     fetch_cutout = fetch_cutout or cutouts.fetch
     obs = [o for o in manifest["observations"] if o["detector"] == detector]
+    n_available = len(obs)
     if limit:
         obs = obs[:limit]
     # We stored cutouts only at the default size. An offline server with no verified cutout of another size answers "unavailable" before any file
@@ -47,7 +48,7 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
     epochs = [ep for ep, _ in results if ep is not None]
     prov = {ep.obs_id: p for ep, p in results if ep is not None}
     failed = [p for ep, p in results if ep is None]
-    return {"manifest": manifest, "epochs": epochs, "provenance": prov, "failed": failed}
+    return {"manifest": manifest, "epochs": epochs, "provenance": prov, "failed": failed, "n_available": n_available, "n_requested": len(obs)}
 
 
 def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
@@ -82,6 +83,9 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
         "wavelength_source": wavelength_source,
         # Only a non-default field is named: the result of a default request keeps exactly the keys it always had.
         **({"fov_arcmin": round(size * 60.0, 1)} if size != cutouts.DEFAULT_SIZE_DEG else {}),
+        # Only a capped analysis names its cap (the first `used` of `available` exposures of this detector), so an uncapped result keeps its keys.
+        **({"epoch_cap": {"used": loaded["n_requested"], "available": loaded["n_available"]}}
+           if loaded.get("n_requested", 0) < loaded.get("n_available", 0) else {}),
         "n_epochs": len(epochs),
         "n_usable": sum(e.usable for e in epochs),
         "epochs": [

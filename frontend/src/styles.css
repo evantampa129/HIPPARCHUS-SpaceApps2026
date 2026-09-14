@@ -345,3 +345,5 @@ label.show-flagged { margin: 8px 0; }
 .tm-sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.5em; border: 1px solid var(--line); vertical-align: -0.1em; }
 .firstrun .steps { margin: 6px 0 10px; padding-left: 1.3em; }
 @media (max-width: 480px) { .tm { max-width: 100%; } }
+
+.notice { border: 1px solid var(--warn, #c99a1c); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
