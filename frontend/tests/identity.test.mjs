@@ -34,3 +34,10 @@ test("the footer names the team and carries the credits line of Judge Mode", () 
     assert.ok(judge.replace(/\s+/g, " ").includes(t), `Judge Mode footer lacks: ${t}`);
   }
 });
+
+test("the page title and the favicon come from index.html", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<title>HIPPARCHUS · AETHENOVA<\/title>/);
+  assert.match(html, /<link rel="icon" type="image\/png" href="\/src\/assets\/favicon\.png" \/>/);
+  await access(new URL("../src/assets/favicon.png", import.meta.url));
+});
