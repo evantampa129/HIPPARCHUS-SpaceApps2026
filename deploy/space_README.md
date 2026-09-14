@@ -24,3 +24,21 @@ see "busy" or "too many requests", wait a minute and try again.
 
 Static results page (no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/
 Source: https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026
+
+
+## Container hosting
+
+The default port is 7860. The image reads the platform's `PORT` and checks
+`/api/health`. On a 512 MiB worker, start with one concurrent analysis and
+two cached results. A persistent volume mounted at `/app/data/cache` keeps
+verified cutouts across restarts.
+
+```bash
+docker run --rm -p 7860:7860 --memory=512m \
+  -e HIPPARCHUS_MAX_ANALYSES=1 -e HIPPARCHUS_MAX_RESULTS=2 \
+  -v hipparchus-cutouts:/app/data/cache hipparchus-space
+```
+
+For direct serving set `HIPPARCHUS_TRUSTED_PROXY_HOPS=0`. With a reverse
+proxy, configure the setting for the actual trusted proxy chain and use an
+ingress that replaces or appends the client address itself.

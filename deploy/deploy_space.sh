@@ -12,8 +12,17 @@
 # and the prebuilt bundles are copied whole: the reproduction and mini-report routes read them.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$ROOT/deploy/.space"
-rm -rf "$OUT" && mkdir -p "$OUT"
+MODE="${1:-}"
+if [[ "$MODE" == --stage ]]; then
+  OUT="${2:?usage: --stage EMPTY_DIRECTORY}"
+  if [[ -e "$OUT" && ( ! -d "$OUT" || -n "$(ls -A -- "$OUT")" ) ]]; then
+    echo "choose an empty staging directory" >&2; exit 1
+  fi
+  mkdir -p -- "$OUT"
+else
+  OUT="$ROOT/deploy/.space"
+  rm -rf "$OUT" && mkdir -p "$OUT"
+fi
 
 copy() { mkdir -p "$OUT/$(dirname "$1")" && cp -r "$ROOT/$1" "$OUT/$1"; }
 for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
@@ -33,7 +42,7 @@ if find "$OUT" \( -name '.env*' -o -name '*.pem' -o -name '*.key' -o -name '*.fi
 fi
 echo "staged $(find "$OUT" -type f | wc -l) files, $(du -sh "$OUT" | cut -f1) in $OUT"
 
-case "${1:-}" in
+case "$MODE" in
   --build)
     docker build -t hipparchus-space "$OUT"
     echo "run: docker run --rm -p 7860:7860 hipparchus-space   then open http://localhost:7860" ;;
