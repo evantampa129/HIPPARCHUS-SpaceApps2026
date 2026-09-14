@@ -13,6 +13,7 @@ different times, and tells you whether the change is real, or why the comparison
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
 [**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
+[**Live app (Hugging Face Space)**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
 [29 s film](video/hipparchus_aethenova_29s.mp4) ([80 s scientific](video/hipparchus_aethenova_extended.mp4), [18 s vertical](video/hipparchus_aethenova_vertical.mp4)) ·
 [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
@@ -51,12 +52,12 @@ within the same visit, minutes apart, where only the wavelength differs
 
 ## Try it
 
-[Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
+[Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [use the live app](https://huggingface.co/spaces/evantampa129/hipparchus) (a Hugging Face Space on the free cpu-basic hardware), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
 
 <details>
-<summary><b>Try it live (not deployed by us)</b></summary>
+<summary><b>Try it live (deployed on Hugging Face)</b></summary>
 
-There is no live server behind the links above: Hugging Face asks for a paid plan for Docker Spaces and we kept the project at zero cost. The repository holds a ready live configuration for anyone with a Space, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. We checked it by starting it locally with its settings (health check 200, POST refused 405, deployment check without errors); we did not build the image or run it on Hugging Face.
+The live app runs as a Docker Space at <https://huggingface.co/spaces/evantampa129/hipparchus> on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. Because the Space's disk is not persistent, the first analysis after a restart downloads its cutouts again (about 7 minutes for RW Aur). Because analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
 
 What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 20 analyses, 100 searches and 1 GiB of downloads, 6 analyses per visitor per hour, 1 analysis at a time, at most 30 epochs per analysis, GET only, and no job API.
 
@@ -229,11 +230,11 @@ deploy/deploy_space.sh --build                    # stages an allowlist of publi
 docker run --rm -p 7860:7860 hipparchus-space     # then open http://localhost:7860
 ```
 
-We do not host it. Hugging Face now asks for a paid plan for Docker Spaces, and we kept the project at zero cost.
+The live Space is [linked above](https://huggingface.co/spaces/evantampa129/hipparchus); the container above is the read-only variant (no live queries).
 We measured the image under a 512 MB limit (Render's and Koyeb's free size): 187 MiB idle, about 350 MiB with two
 analyses done, 17 s to start. It fits, but both free tiers sleep when idle and lose the disk, so the first analysis
-after a pause downloads everything from IRSA again (about 7 minutes for RW Aur). The public results live on the
-Judge Mode page instead, which answers instantly.
+after a pause downloads everything from IRSA again (about 7 minutes for RW Aur). The published results are also on the
+Judge Mode page, which answers instantly.
 
 The app has three explorers besides the comparison view: an **All-Sky Explorer** on the official SPHEREx DR1 HiPS
 (Aladin Lite, loaded from jsDelivr at runtime), a **Spectral Explorer** that shows the wavelength and flux of every
