@@ -24,7 +24,7 @@
   },
   "scripts": {
     "dev": "remotion studio",
-    "render": "remotion render Hipparchus29 out/raw.mp4",
+    "render": "remotion render Hipparchus out/raw.mp4",
     "record": "node scripts/record_app.mjs",
     "build": "./scripts/build.sh",
     "srt": "node scripts/make_srt.mjs ../hipparchus_aethenova_29s.en.srt"
