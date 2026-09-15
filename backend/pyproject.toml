@@ -24,3 +24,8 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["hipparchus*"]
+
+[tool.pytest.ini_options]
+# We put backend/ on sys.path so the tests can import the top-level helper packages (m3_contracts, scripts)
+# that the editable install does not expose; this makes a plain `pytest backend/tests` work from any directory.
+pythonpath = ["."]
