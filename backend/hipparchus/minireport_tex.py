@@ -130,15 +130,20 @@ def _load(name: str, evidence_dir: Path) -> dict | None:
 def _change(case: str, evidence_dir: Path, P: _Paper) -> None:
     spec = CASES[case]
     ev = _load(spec["evidence"], evidence_dir)
-    cfg = ev["config"]
     val = _load("validation.json", evidence_dir) or {}
     vt = next((t for t in val.get("targets", []) if t["id"] == spec["target_id"]), None)
     rob = (_load("robustness.json", evidence_dir) or {}).get("targets", {}).get(spec["target_id"])
+    _change_ev(ev, P, vt, rob, "submission/evidence/" + spec["evidence"])
+
+
+def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: str) -> None:
+    """The sections of a brightness-change report from an evidence dict: a published case, or a live analysis (no target block, no validation)."""
+    cfg = ev["config"]
     comps = ev["comparisons"]
     changed = [c for c in comps if c["changed"]]
     dates = sorted(e["date_obs"] for e in ev["epochs"])
     dois = Counter((e["provenance"]["obs"]["release"], e["provenance"]["obs"]["doi"]) for e in ev["epochs"])
-    t = ev["target"]
+    t = ev.get("target") or {"name": "the position", "ra": ev["ra"], "dec": ev["dec"], "why": "Live analysis of a position chosen by the user."}
 
     P.section("Data")
     P.p(f"{esc(t['why'])} We ask whether {esc(t['name'])} (RA {num(t['ra'], 4)}$^\\circ$, Dec {num(t['dec'], 4)}$^\\circ$) changed brightness "
@@ -211,7 +216,7 @@ def _change(case: str, evidence_dir: Path, P: _Paper) -> None:
     P.section("References")
     refs = [f"\\label{{ref:doi}}{esc(r)}, NASA/IPAC Infrared Science Archive, DOI {url('https://doi.org/' + d)}" for (r, d) in sorted(dois)]
     refs += [f"Archive query, {esc(q['release'])}: {url(q['url'])}; sha256 of the raw answer {mono(q['sha256'])}" for q in ev["archive_queries"]]
-    refs.append(f"{num(len(cut))} cutout URLs and their checksums are listed in the evidence file {mono('submission/evidence/' + spec['evidence'])}.")
+    refs.append(f"{num(len(cut))} cutout URLs and their checksums are listed in the evidence file {mono(source)}.")
     P.parts.append("\\begin{enumerate}\n" + "\n".join(f"\\item {r}" for r in refs) + "\n\\end{enumerate}\n\n")
 
 
@@ -278,10 +283,37 @@ def render_tex(case: str, evidence_dir: Path = EVIDENCE) -> str:
     else:
         _change(case, evidence_dir, P)
     sha = hashlib.sha256((evidence_dir / spec["evidence"]).read_bytes()).hexdigest()
-    head = (PREAMBLE + f"\\title{{{esc(spec['title'])}}}\n\\author{{HIPPARCHUS, Team AETHENOVA}}\n\\date{{}}\n\\begin{{document}}\n\\maketitle\n"
-            f"\\noindent\\textit{{Built from the published evidence (cached, not recomputed). Source: {mono('submission/evidence/' + spec['evidence'])}, "
-            f"sha256 {mono(sha)}.}}\n\n")
-    return head + P.text() + "\\end{document}\n"
+    return _wrap(spec["title"], "Built from the published evidence (cached, not recomputed).", "submission/evidence/" + spec["evidence"], sha, P.text())
+
+
+def _wrap(title: str, note: str, source: str, sha: str, body: str) -> str:
+    head = (PREAMBLE + f"\\title{{{esc(title)}}}\n\\author{{HIPPARCHUS, Team AETHENOVA}}\n\\date{{}}\n\\begin{{document}}\n\\maketitle\n"
+            f"\\noindent\\textit{{{esc(note)} Source: {mono(source)}, sha256 {mono(sha)}.}}\n\n")
+    return head + body + "\\end{document}\n"
+
+
+def render_tex_live(ev: dict) -> str:
+    """The LaTeX source of a live analysis (the JSON of /analysis/<id>/evidence.json). Nothing is recomputed; the text says it is not a published case."""
+    P = _Paper()
+    _change_ev(ev, P, None, None, "evidence.json")
+    sha = hashlib.sha256(json.dumps(ev, indent=1, sort_keys=True).encode()).hexdigest()
+    pos = f"RA {ev['ra']:.4f}, Dec {ev['dec']:.4f}, {ev['detector']}"
+    return _wrap(f"HIPPARCHUS live analysis: {pos}", "Live analysis; not a published result and not recomputed here.", "evidence.json", sha, P.text())
+
+
+def live_source_zip(ev: dict) -> bytes:
+    """A zip with report.tex, its figures, the evidence JSON and a README: compile it with TeX on your own machine (the server has none)."""
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("report.tex", render_tex_live(ev))
+        for name, data in minireport.figures_from_evidence(ev, "change").items():
+            z.writestr(f"figures/{name}.png", data)
+        z.writestr("evidence.json", json.dumps(ev, indent=1, allow_nan=False))
+        z.writestr("README.txt", "Compile with:  latexmk -pdf report.tex\nNeeds a TeX distribution (article class, lmodern, booktabs, xurl, hyperref, microtype).\n"
+                   "The numbers are read from evidence.json at the time of the analysis; this is a live result, not a published case.\n")
+    return buf.getvalue()
 
 
 def figure_files(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, bytes]:
