@@ -41,6 +41,48 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("a running analysis shows its steps and a progress bar, polled from /progress, and both are gone when the result arrives", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    const stages = [
+      { stage: "archive", downloaded: 0, checked: 0, n: 0, pairs_done: 0, pairs_total: 0 },
+      { stage: "download", downloaded: 12, checked: 10, n: 56, pairs_done: 0, pairs_total: 0 },
+      { stage: "pairs", downloaded: 56, checked: 56, n: 56, pairs_done: 700, pairs_total: 1540 },
+    ];
+    let polls = 0, sentId = null, release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route("**/api/progress/*", (route) => route.fulfill({ json: stages[Math.min(polls++, stages.length - 1)] }));
+    await page.route("**/api/analyze?*", async (route) => { sentId = new URL(route.request().url()).searchParams.get("progress_id"); await gate; await route.continue(); });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const step = page.getByTestId("progress-step");
+    await step.waitFor();
+    assert.match(sentId ?? "", /^[0-9a-f]{16}$/);
+    await page.getByText(/Step 4 of 4: comparing pairs, 700 of 1,540\./).waitFor({ timeout: 10000 });
+    assert.match(await page.getByTestId("busy").innerText(), /Step 2 of 4|Step 4 of 4/);
+    const bar = page.getByTestId("progress-bar");
+    assert.equal(await bar.getAttribute("aria-label"), "Analysis progress");
+    assert.ok(Number(await bar.getAttribute("value")) > 75);
+    assert.equal(await page.getByTestId("busy").getAttribute("role"), "status");
+    release();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    assert.equal(await page.getByTestId("busy").count(), 0);
+    await page.close();
+  });
+
+  test("progress card fits at 390 px and 320 px", async () => {
+    for (const w of [390, 320]) {
+      const page = await analyse({ width: w, height: 900 });
+      let release; const gate = new Promise((r) => { release = r; });
+      await page.route("**/api/progress/*", (route) => route.fulfill({ json: { stage: "download", downloaded: 1234, checked: 1000, n: 5678, pairs_done: 0, pairs_total: 0 } }));
+      await page.route("**/api/analyze?*", async (route) => { await gate; await route.continue(); });
+      await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+      await page.getByTestId("progress-step").waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      release();
+      await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+      await page.close();
+    }
+  });
+
   test("the results page offers the LaTeX source as a zip with report.tex and figures", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
