@@ -209,6 +209,34 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
+
+  test("header: both logos load with alt text, the AI-generated line is visible, and nothing in the header overflows at 390 px and 320 px", async () => {
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(`${base}/`);
+      await page.getByRole("heading", { name: "HIPPARCHUS", level: 1 }).waitFor();
+      await page.waitForFunction(() => [...document.querySelectorAll("header img")].every((i) => i.complete), null, { timeout: 15000 });
+      const r = await page.evaluate(() => {
+        const h = document.querySelector("header");
+        const imgs = [...h.querySelectorAll("img")].map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0, right: i.getBoundingClientRect().right }));
+        const text = h.textContent;
+        const wide = [...h.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName);
+        return { imgs, text, wide, title: document.title };
+      });
+      assert.deepEqual(r.imgs.map((i) => i.alt), ["HIPPARCHUS logo", "Team AETHENOVA logo"]);
+      assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
+      for (const t of ["Both logos are AI-generated.", "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."]) assert.ok(r.text.includes(t), t);
+      assert.deepEqual(r.wide, [], `header elements wider than the ${w}px viewport`);
+      assert.equal(r.title, "HIPPARCHUS · AETHENOVA");
+    }
+    await page.setViewportSize({ width: 1300, height: 1000 });
+  });
+
+  test("the embed layout shows no logo", async () => {
+    await page.goto(`${base}/?embed=1`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    assert.equal(await page.locator("img").count(), 0);
+  });
 });
 
 // The stored target views (Epsilon Indi B with its overlay and identification note, R Draconis display-only with flag explanations, the disabled spectral view,
