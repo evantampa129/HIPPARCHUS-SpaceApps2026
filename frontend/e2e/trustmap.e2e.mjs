@@ -181,6 +181,46 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("the guided tour has three steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    const tour = page.getByTestId("first-run");
+    await tour.waitFor();
+    const status = page.getByTestId("tour-status");
+    assert.equal(await status.innerText(), "Step 1 of 3");
+    assert.equal(await page.locator(".presets.tour-focus").count(), 1, "step 1 marks the preset targets");
+    assert.equal(await page.getByTestId("tour-back").isDisabled(), true);
+    assert.equal(await tour.locator("li[aria-current=step]").count(), 1);
+    await page.getByTestId("tour-next").click();
+    assert.equal(await status.innerText(), "Step 2 of 3");
+    await page.locator("button.tour-focus").waitFor();   // the page marks the part a step is about one render after the step changes
+    assert.equal(await page.locator("button.tour-focus").innerText(), "2. Analyze epochs");
+    assert.equal(await page.locator(".presets.tour-focus").count(), 0);
+    await page.getByTestId("tour-next").click();
+    assert.equal(await status.innerText(), "Step 3 of 3");
+    await page.locator(".tour-focus").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".tour-focus").count(), 0, "step 3 is about the result, which does not exist yet");
+    assert.equal(await page.getByTestId("tour-next").count(), 0);
+    await page.getByTestId("tour-back").click();
+    assert.equal(await status.innerText(), "Step 2 of 3");
+    await page.getByTestId("tour-next").click();
+    await page.getByTestId("first-run-close").click();
+    assert.equal(await tour.count(), 0);
+    assert.equal(await page.locator(".tour-focus").count(), 0, "the outlines go with the tour");
+    await page.reload();
+    await page.getByRole("tab", { selected: true }).waitFor();
+    assert.equal(await page.getByTestId("first-run").count(), 0, "a dismissed tour stays dismissed");
+    await page.close();
+  });
+
+  test("the tour card fits at 390 px and 320 px", async () => {
+    for (const w of [390, 320]) {
+      const page = await analyse({ width: w, height: 900 });
+      await page.getByTestId("first-run").waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      await page.close();
+    }
+  });
+
   test("the trust map lists every kind in its legend, has a text title per square, and a summary sentence", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
