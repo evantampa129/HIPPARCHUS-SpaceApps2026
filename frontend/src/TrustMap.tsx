@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
 
-export default function TrustMap({ aid, message }: { aid: string; message: ResultMessage | null }) {
+export default function TrustMap({ aid, message, onHover }: { aid: string; message: ResultMessage | null; onHover?: (obsIds: string[]) => void }) {
   const [d, setD] = useState<TrustMapData | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -18,11 +18,12 @@ export default function TrustMap({ aid, message }: { aid: string; message: Resul
       {err && <p className="hint" role="status">The trust map could not be loaded: {err}</p>}
       {d && d.n_epochs > 1 && (
         <>
-          <p className="hint">Every pair of exposures, earlier on the left to later at the bottom. Hover or focus a square for the reason. {countsSentence(d)}</p>
+          <p className="hint">Every pair of exposures, earlier on the left to later at the bottom. Hover a square for the reason; the two exposures of that pair are then marked in the timeline and the charts below. {countsSentence(d)}</p>
           <svg className="tm" viewBox={`0 0 ${d.n_epochs} ${d.n_epochs}`} role="img" aria-label={`Trust map. ${countsSentence(d)}`} data-testid="trust-map-svg"
             preserveAspectRatio="xMidYMid meet" shapeRendering="crispEdges">
             {d.cells.map((c) => (
-              <rect key={`${c.i}-${c.j}`} className={`tm-${c.kind}`} x={c.i} y={c.j} width={0.94} height={0.94}><title>{cellTitle(d, c)}</title></rect>
+              <rect key={`${c.i}-${c.j}`} className={`tm-${c.kind}`} x={c.i} y={c.j} width={0.94} height={0.94} data-testid="tm-cell"
+              onMouseEnter={() => onHover?.([d.epochs[c.i].obs_id, d.epochs[c.j].obs_id])} onMouseLeave={() => onHover?.([])}><title>{cellTitle(d, c)}</title></rect>
             ))}
           </svg>
           <ul className="tm-legend" aria-label="Trust map legend">
