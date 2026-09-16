@@ -1,5 +1,4 @@
 import pytest
-
 from hipparchus import provenance as p
 
 SHA = "a" * 64

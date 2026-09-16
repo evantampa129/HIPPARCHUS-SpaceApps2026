@@ -3,7 +3,6 @@ import json
 
 import numpy as np
 import pytest
-
 from scripts import analyze_calibration_fit as A
 
 

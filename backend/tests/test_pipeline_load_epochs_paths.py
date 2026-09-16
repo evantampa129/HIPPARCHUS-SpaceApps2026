@@ -1,6 +1,5 @@
 """Offline tests for pipeline.load_epochs: limit, per-file failure isolation and the offline field-of-view refusal."""
 import pytest
-
 from hipparchus import cutouts, pipeline
 
 

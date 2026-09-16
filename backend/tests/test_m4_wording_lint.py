@@ -7,7 +7,6 @@ claim: M4 scores are log Bayes factors under stated priors, not calibrated proba
 import re
 
 import numpy as np
-
 from hipparchus import bayes_baseline as bb
 from hipparchus import m4_validation_fixtures as V
 
