@@ -10,7 +10,7 @@ otherwise). All clients share one allowance, so a forged X-Forwarded-For cannot 
 
 Environment (all optional; an unreadable or negative number means 0 = refuse, never "unlimited"):
   HIPPARCHUS_LIVE_BUDGET=1                       switch
-  HIPPARCHUS_LIVE_MAX_ANALYSES_PER_DAY   (20)    live /analyze requests per UTC day, all clients
+  HIPPARCHUS_LIVE_MAX_ANALYSES_PER_DAY   (60)    live /analyze requests per UTC day, all clients
   HIPPARCHUS_LIVE_MAX_SEARCHES_PER_DAY   (100)   live /observations requests per UTC day
   HIPPARCHUS_LIVE_MAX_DOWNLOAD_MB_PER_DAY (1024) cutout bytes downloaded per UTC day
   HIPPARCHUS_LIVE_MAX_EXPLORE_FETCHES_PER_DAY (2000) outbound GETs of /explore/resolve and /explore/hips (CDS Sesame, HiPS probes) per UTC day
@@ -88,7 +88,7 @@ class LiveBudget:
     @classmethod
     def from_env(cls, env, default_dir: Path) -> LiveBudget:
         return cls(Path(env.get("HIPPARCHUS_LIVE_BUDGET_FILE") or Path(default_dir) / "live_budget.json"),
-                   max_analyses=_limit(env, "HIPPARCHUS_LIVE_MAX_ANALYSES_PER_DAY", 20),
+                   max_analyses=_limit(env, "HIPPARCHUS_LIVE_MAX_ANALYSES_PER_DAY", 60),
                    max_searches=_limit(env, "HIPPARCHUS_LIVE_MAX_SEARCHES_PER_DAY", 100),
                    max_bytes=_limit(env, "HIPPARCHUS_LIVE_MAX_DOWNLOAD_MB_PER_DAY", 1024) * 1024**2,
                    live_limit=max(2, _limit(env, "HIPPARCHUS_LIVE_ANALYSIS_LIMIT", 8)),

@@ -86,9 +86,16 @@ export async function get<T>(path: string, params: Record<string, string | numbe
   if (!r.ok) {
     let msg = `${r.status} ${r.statusText}`;
     try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch { /* not JSON */ }
-    throw new Error(msg);
+    throw new ApiError(msg, r.status, r.headers.get("retry-after"));
   }
   return r.json();
+}
+
+/** An answer with an error status; `retryAfter` is the server's Retry-After header as sent (read with retrySeconds in rateWait.ts). */
+export class ApiError extends Error {
+  status: number;
+  retryAfter: string | null;
+  constructor(message: string, status: number, retryAfter: string | null = null) { super(message); this.status = status; this.retryAfter = retryAfter; }
 }
 
 export interface StabilityCell {

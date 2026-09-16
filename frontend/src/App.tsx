@@ -25,6 +25,8 @@ import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
 import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
+import { ApiError } from "./api";
+import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { STABILITY_LABEL, STABILITY_NOTE, capNotice } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
@@ -96,6 +98,7 @@ export default function App() {
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
+  const [waitUntil, setWaitUntil] = useState<number | null>(null);  // clock time at which the server will accept a live analysis again (after an HTTP 429)
   const [epochSel, setEpochSel] = useState<string | null>(null);
   const [pairSel, setPairSel] = useState<Pair | null>(null);
   const [view, setView] = useState<ViewId>(u.view ?? "analysis");
@@ -177,7 +180,8 @@ export default function App() {
     const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
     setBusy(ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
       : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.");
-    setError(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
+    const previous = { res, pairSel, epochSel };
+    setError(null); setWaitUntil(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
     // A live analysis reports how far it is: the page makes up an id, sends it with the request and polls /progress/<id> until the answer arrives.
     const pid = ev ? null : newProgressId();
     const poll = pid ? window.setInterval(() => {
@@ -191,7 +195,16 @@ export default function App() {
       // We open the strongest comparison first, if there is one.
       const best = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
       setPairSel(best ?? null);
-    } catch (e) { if (!signal.aborted) setError(String((e as Error).message)); }
+    } catch (e) {
+      if (signal.aborted) return;
+      setError(String((e as Error).message));
+      // A refusal for too many live analyses must not cost the visitor what is already on screen: the previous result stays, with a countdown.
+      if (e instanceof ApiError && e.status === 429) {
+        const wait = retrySeconds(e.retryAfter);
+        if (wait) setWaitUntil(Date.now() + wait * 1000);
+        if (previous.res) { setRes(previous.res); setPairSel(previous.pairSel); setEpochSel(previous.epochSel); }
+      }
+    }
     finally { if (poll !== null) window.clearInterval(poll); if (!signal.aborted) { setBusy(null); setProgress(null); } }
   };
 
@@ -325,7 +338,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} />}
-          {error && <ErrorCard msg={error} embed={embed} />}
+          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
@@ -391,7 +404,7 @@ export default function App() {
       <OfficialTargetsPanel onUse={useOfficial} />
 
       {busy && <BusyCard text={busy} progress={progress} />}
-      {error && <ErrorCard msg={error} embed={embed} />}
+      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} />}
 
       {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
       {res && (
@@ -457,12 +470,25 @@ function Badge({ status, stored = false }: { status: string; stored?: boolean })
 
 // Errors are shown as the backend wrote them. When the archive is the problem we
 // also point to the static Judge Mode page, which needs neither IRSA nor our server.
-function ErrorCard({ msg, embed = false }: { msg: string; embed?: boolean }) {
+function RateCountdown({ until }: { until: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, [until]);
+  const left = secondsLeft(until, now);
+  return (
+    <p className="hint" data-testid="rate-wait">
+      {left > 0 ? <>You can run another live analysis in <strong role="timer" data-testid="rate-wait-left">{waitText(left)}</strong>. The result on screen is kept; stored targets are not limited.</>
+        : <>You can run another live analysis now.</>}
+    </p>
+  );
+}
+
+function ErrorCard({ msg, embed = false, waitUntil = null }: { msg: string; embed?: boolean; waitUntil?: number | null }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
   return (
     <div className="card err" role="alert">
-      {msg}
+      {waitUntil ? withoutWait(msg) : msg}
+      {waitUntil && <RateCountdown until={waitUntil} />}
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
         <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
     </div>
