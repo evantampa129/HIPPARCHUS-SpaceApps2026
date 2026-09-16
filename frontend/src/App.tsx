@@ -180,7 +180,7 @@ export default function App() {
     const pid = ev ? null : newProgressId();
     const poll = pid ? window.setInterval(() => {
       get<Progress>(`/progress/${pid}`, {}, signal).then((p) => { if (!signal.aborted) setProgress(p); }).catch(() => { /* progress is optional: a missed poll changes nothing */ });
-    }, 700) : null;
+    }, 1500) : null;
     try {
       const r = ev ? await get<Analysis>(`/target-evidence/${ev.id}/analysis`, {}, signal)
         : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams, progress_id: pid! }, signal);
