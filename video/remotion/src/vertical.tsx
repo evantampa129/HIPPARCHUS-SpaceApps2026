@@ -76,7 +76,7 @@ export const Vertical: React.FC = () => (
       <SceneFade><AppCut from={24.6} len={90} step="QUALITY CHECKS · TIMELINE" cx={740} cy={540} /></SceneFade>
     </Sequence>
     <Sequence from={210} durationInFrames={90 + OV}>
-      <SceneFade><AppCut from={30.4} len={90} step="COMPARISON" cx={1200} cy={600} /></SceneFade>
+      <SceneFade><Panel src="manim/m19_registration_diagnostic.mp4" startFrom={60} title="ARE THE EPOCHS ALIGNED?" sub="Registration residuals, 7 epoch pairs · EXPERIMENTAL" titleColor={C.warm} /></SceneFade>
     </Sequence>
     <Sequence from={300} durationInFrames={135 + OV}>
       <SceneFade><Panel src="manim/m13_uncertainty.mp4" startFrom={102} title="BIGGER THAN THE ERRORS?" sub="175σ formal → 12.4σ with a 12.5% calibration floor" /></SceneFade>
