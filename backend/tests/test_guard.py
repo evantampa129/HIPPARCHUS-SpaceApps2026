@@ -177,3 +177,15 @@ def test_public_analysis_supports_the_api_wavelength_sources():
         error, forwarded = validate_query("analyze", f"{query}&wavelength_source={source}", 60)
         assert error is None and f"wavelength_source={source}" in forwarded
     assert validate_query("analyze", f"{query}&wavelength_source=invalid", 60)[0]
+
+
+def test_progress_id_is_an_allowed_analyze_parameter_and_must_be_hex():
+    """The page sends progress_id with /analyze; the public guard must not refuse it, and must refuse a malformed one."""
+    from hipparchus import guard
+    base = "ra=76.956&dec=30.401&detector=SPHEREx-D1"
+    err, q = guard.validate_query("analyze", f"{base}&progress_id=0123456789abcdef", 30)
+    assert err is None and "progress_id=0123456789abcdef" in q
+    for bad in ("zz", "../x", "a" * 40, ""):
+        err, _ = guard.validate_query("analyze", f"{base}&progress_id={bad}", 30)
+        assert err and "progress_id" in err, bad
+    assert guard.validate_query("search", f"ra=1&dec=2&progress_id=0123456789abcdef", 30)[0] == "Unknown parameter 'progress_id'."
