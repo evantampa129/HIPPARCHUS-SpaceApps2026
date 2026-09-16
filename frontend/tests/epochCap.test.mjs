@@ -8,8 +8,10 @@ const { outputText } = ts.transpileModule(source, { compilerOptions: { target: t
 const C = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
 
 test("a capped analysis says how many of how many epochs it used and points to the published result", () => {
-  assert.equal(C.capNotice({ used: 30, available: 56 }),
-    "This live analysis used the first 30 of 56 epochs; the published result uses all 56: see");
+  assert.equal(C.capNotice({ used: 30, available: 56, first_date: "2025-05-01", last_date: "2026-09-12" }),
+    "30 of 56 epochs used, spread over 2025-05-01\u20132026-09-12 (the first and the last epoch and an even spread between them); the published result uses all 56: see");
+  assert.match(C.capNotice({ used: 30, available: 56 }), /^30 of 56 epochs used \(/, "without dates the span is left out, nothing is invented");
+  assert.doesNotMatch(C.capNotice({ used: 30, available: 56 }), /the first 30/, "the old wording said the first epochs were kept");
 });
 
 test("no notice when nothing was capped or the cap is absent", () => {
@@ -29,5 +31,5 @@ test("the page wires both: the notice from the analysis cap and the label on the
   assert.match(app, /data-testid="epoch-cap-notice"/);
   assert.match(app, /\{STABILITY_LABEL\}/);
   const api = await readFile(new URL("../src/api.ts", import.meta.url), "utf8");
-  assert.match(api, /epoch_cap\?: \{ used: number; available: number \}/);
+  assert.match(api, /epoch_cap\?: \{ used: number; available: number; first_date\?: string; last_date\?: string \}/);
 });
