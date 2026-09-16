@@ -21,6 +21,7 @@ import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
 import aethenovaLogo from "./assets/aethenova-logo_ai.png";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
+import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
 import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
@@ -91,6 +92,7 @@ export default function App() {
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
@@ -284,6 +286,8 @@ export default function App() {
         <h1 className="embed-title">HIPPARCHUS</h1>
       ) : (
         <header>
+          <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
+            onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
           {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
               at this size that mark is hard to read, so the line below them states it as text. */}
           <div className="brand">

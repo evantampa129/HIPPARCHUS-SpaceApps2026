@@ -4,7 +4,11 @@ import { test } from "node:test";
 
 // WCAG 2.x contrast of the CSS colour tokens that carry text and focus indication (the palette is the one of Judge Mode: bg, card, line, accent).
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
-const tok = Object.fromEntries([...css.slice(0, css.indexOf("}")).matchAll(/--([a-z]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+const block = (start) => css.slice(start, css.indexOf("}", start));
+const read = (b) => Object.fromEntries([...b.matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+const dark = read(block(0));                                        // the first :root block is the dark theme
+const light = { ...dark, ...read(block(css.indexOf(':root[data-theme="light"]'))) };
+const tok = dark;
 const lum = (hex) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -26,8 +30,26 @@ test("the focus outline (warn colour) reaches 3:1 against both backgrounds, and 
   assert.match(css, /:focus-visible\s*\{\s*outline:\s*3px solid var\(--warn\)/);
 });
 
-test("the input and button backgrounds keep AA contrast with the text colour", () => {
-  for (const bg of ["#0e1426", "#1d2742", "#1f5f8b"]) assert.ok(ratio(tok.text, bg) >= 4.5, `text on ${bg}: ${ratio(tok.text, bg).toFixed(2)}`);
+test("the input and button backgrounds keep AA contrast with their text colour, in both themes", () => {
+  for (const [name, t] of [["dark", dark], ["light", light]]) {
+    for (const bg of ["field", "btn"]) assert.ok(ratio(t.text, t[bg]) >= 4.5, `${name}: text on ${bg}: ${ratio(t.text, t[bg]).toFixed(2)}`);
+    assert.ok(ratio(t["btn-hi-text"], t["btn-hi"]) >= 4.5, `${name}: text on the highlighted button: ${ratio(t["btn-hi-text"], t["btn-hi"]).toFixed(2)}`);
+    assert.ok(ratio(t.muted, t.field) >= 4.5, `${name}: muted on field`);
+  }
+});
+
+test("the light theme reaches AA for every text token on the page and card backgrounds, and 3:1 for the focus outline", () => {
+  for (const fg of ["text", "muted", "accent", "ok", "bad", "warn"]) {
+    for (const bg of ["bg", "card"]) assert.ok(ratio(light[fg], light[bg]) >= 4.5, `light: ${fg} on ${bg}: ${ratio(light[fg], light[bg]).toFixed(2)}`);
+  }
+  for (const bg of ["bg", "card"]) assert.ok(ratio(light.warn, light[bg]) >= 3, `light focus on ${bg}`);
+  assert.ok(ratio(light["heat-na-text"], light["heat-na"]) >= 4.5, "light: text on the not-compared cell");
+  assert.ok(ratio(dark["heat-na-text"], dark["heat-na"]) >= 4.5, "dark: text on the not-compared cell");
+});
+
+test("the light theme is a different palette and sets color-scheme light", () => {
+  assert.notEqual(light.bg, dark.bg);
+  assert.match(css, /:root\[data-theme="light"\][^}]*color-scheme: light/);
 });
 
 test("the core tokens equal the Judge Mode palette (docs/index.html), so both pages look like one product", async () => {
