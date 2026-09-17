@@ -262,7 +262,7 @@ def test_position_warnings_use_the_chosen_field(client):
 # ---------------------------------------------------------------- the public guard
 
 def test_the_allow_list_gained_exactly_the_field_and_unknown_parameters_are_still_refused():
-    assert ALLOWED_PARAMS == {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin"}, "search": {"ra", "dec", "fov_arcmin"}}
+    assert ALLOWED_PARAMS == {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
     base = "ra=1&dec=2&detector=SPHEREx-D1"
     for unknown in ("fov=6", "size=0.1", "fov_arcmin2=6", "FOV_ARCMIN=6", "fov_arcmin_=6", "cutout_size_deg=0.1", "fov-arcmin=6", "view=analysis", "embed=1", "pm_ra=1"):
         err, _ = validate_query("analyze", f"{base}&{unknown}", 8)
