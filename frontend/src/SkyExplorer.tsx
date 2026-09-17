@@ -1,6 +1,7 @@
 // HIPPARCHUS: All-sky view with name resolution (Aladin Lite, HiPS surveys).
 // Pipeline stage: Observe. Inputs: /explore/hips and /explore/resolve. Outputs: sky view and chosen position.
 import { useEffect, useRef, useState } from "react";
+import { Motion, motionForCentre } from "./handoff";
 import { ExploreMeta, HipsLayer, HipsStatus, Resolved, get } from "./api";
 import { ALADIN_VERSION, AladinNS, loadAladin } from "./aladin";
 
@@ -43,7 +44,7 @@ interface Props {
   meta: ExploreMeta | null;
   frame: number;
   onFrame: (f: number) => void;
-  onExplore: (ra: number, dec: number) => void;
+  onExplore: (ra: number, dec: number, motion?: Motion | null) => void;
   embed?: boolean;   // the embedded layout carries no link to the static Judge Mode page
 }
 
@@ -233,7 +234,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = f
             <p className="hint">Names go through our backend to CDS Sesame (SIMBAD first), with a 6 s timeout and a cache.</p>
           </form>
 
-          <button className="primary wide" onClick={() => onExplore(Number(centre.ra.toFixed(6)), Number(centre.dec.toFixed(6)))}>
+          <button className="primary wide" onClick={() => onExplore(Number(centre.ra.toFixed(6)), Number(centre.dec.toFixed(6)), motionForCentre(lookup.res, centre))}>
             Explore this position →
           </button>
           <p className="hint">Runs the real IRSA SPHEREx search for the map centre in the Analysis view. Nothing is simulated.</p>
@@ -280,7 +281,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = f
             two stars that are separate here (for example RW Aur A and B, 1.6″ apart) fall in the same 6.15″ SPHEREx pixel.</li>
           <li><span className="sw tgt" aria-hidden="true" /> Cyan circle: a demonstration target and our photometry aperture (2 px = 12.3″ radius).
             <span className="sw cut" aria-hidden="true" /> Yellow square: the 0.05° (3′) cutout we download for each epoch.</li>
-          <li>Positions are ICRS degrees. Preset positions are approximate (epoch ~2025.9) and only centre the cutout.</li>
+          <li>Positions are ICRS degrees. Preset positions are approximate (epoch 2026.0) and only centre the cutout.</li>
         </ul>
         <p className="hint credit">
           {layer ? `Layer credit: ${layer.credit}.` : ""} Viewer: Aladin Lite {ALADIN_VERSION} © CDS, Université de Strasbourg (GPL-3.0), loaded from jsDelivr and checked against a pinned hash.

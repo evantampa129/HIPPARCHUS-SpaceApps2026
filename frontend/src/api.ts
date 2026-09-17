@@ -38,6 +38,7 @@ export interface Pair {
   significance_with_floor?: number | null; calibration_floor?: number | null;
   control_check?: "within_floor" | "outside_floor" | "no_control_star" | "floor_unknown";
   snr_a?: number | null; snr_b?: number | null; barely_detected?: boolean;
+  sr_per_pixel?: number | null;
 }
 
 export interface Identification {
