@@ -134,6 +134,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
     <>
     <section className="card" aria-labelledby="spec-h">
       <h2 id="spec-h">Spectral Explorer · {spec?.detector ?? res.detector} at RA {res.ra}, Dec {res.dec}</h2>
+      <div className="presets" data-testid="spec-presets" aria-label="Analyse another target">{targets.map((t) => <button key={t.id} className="preset" disabled={busy} onClick={() => onAnalyzeTarget(t)}>{t.name}</button>)}</div>
       {err && <p className="err-inline" role="alert">Could not load the per-epoch measurements: {err}</p>}
       {!spec && !err && <p role="status">Measuring each epoch…</p>}
       {spec && (

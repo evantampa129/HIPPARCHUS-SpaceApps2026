@@ -38,9 +38,14 @@ def ev(tmp_path, monkeypatch):
     te.reset_for_tests()
 
 
+def _plain(targets):
+    """The list without the has_motion_track field the page uses to skip a request that would 404; everything else must equal the preset table."""
+    return [{k: v for k, v in t.items() if k != "has_motion_track"} for t in targets]
+
+
 def test_default_targets_are_exactly_the_three_presets_and_the_stored_targets_are_refused_with_a_reason(client):
     assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855"]
-    assert client.get("/targets").json() == api.TARGETS
+    assert _plain(client.get("/targets").json()) == api.TARGETS
     r = client.get("/target-evidence/eps_indi_b/analysis")
     assert r.status_code == 503 and r.json()["detail"] == "No stored cutouts of this target are available on this server."
     assert client.get("/target-evidence/nope/analysis").status_code == 404
@@ -60,7 +65,7 @@ def test_official_targets_default_levels_say_nothing_is_stored(client):
 
 def test_with_evidence_the_presets_are_appended_and_the_levels_are_separate(client, ev):
     t = client.get("/targets").json()
-    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and t[:3] == api.TARGETS
+    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and _plain(t[:3]) == api.TARGETS
     assert all(set(("id", "name", "ra", "dec", "detector", "why")) <= set(x) for x in t)
     by = {x["id"]: x for x in client.get("/official-targets").json()["targets"]}
     assert by["eps_indi_b"]["preset_id"] == "eps_indi_b" and by["eps_indi_b"]["levels"]["TEMPORAL_VIEW_VERIFIED"]["value"] is False       # a synthetic directory is not the ledger the browser suite exercised

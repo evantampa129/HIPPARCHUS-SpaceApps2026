@@ -45,10 +45,11 @@ interface Props {
   frame: number;
   onFrame: (f: number) => void;
   onExplore: (ra: number, dec: number, motion?: Motion | null) => void;
+  follow?: { ra: number; dec: number } | null;   // the position in the Analysis form: the map opens on it and moves when it changes
   embed?: boolean;   // the embedded layout carries no link to the static Judge Mode page
 }
 
-export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = false }: Props) {
+export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = null, embed = false }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const al = useRef<AladinNS>(null);
   const A = useRef<AladinNS>(null);
@@ -58,7 +59,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = f
   const [layerId, setLayerId] = useState<string>("spherex");
   const [viewer, setViewer] = useState<"loading" | "ready" | "error">("loading");
   const [viewerErr, setViewerErr] = useState("");
-  const [centre, setCentre] = useState({ ra: 76.956, dec: 30.401 });
+  const [centre, setCentre] = useState(follow ?? { ra: 76.956, dec: 30.401 });
   const [cursor, setCursor] = useState<{ ra: number; dec: number } | null>(null);
   const [fov, setFov] = useState(1.5);
   const [query, setQuery] = useState("");
@@ -87,7 +88,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = f
         // No usage logging to CDS, and an IRSA-hosted start layer instead of the CDS default,
         // so the page talks only to IRSA (and jsDelivr once).
         log: false, survey: "https://irsa.ipac.caltech.edu/data/hips/CDS/2MASS/Color",
-        fov: 1.5, target: "76.956 30.401", cooFrame: "ICRSd", projection: "SIN",
+        fov: 1.5, target: `${(follow ?? { ra: 76.956, dec: 30.401 }).ra} ${(follow ?? { ra: 76.956, dec: 30.401 }).dec}`, cooFrame: "ICRSd", projection: "SIN",
         showReticle: true, showZoomControl: false, showFullscreenControl: false, showLayersControl: false,
         showGotoControl: false, showSimbadPointerControl: false, showCooGridControl: false, showSettingsControl: false,
         showShareControl: false, showProjectionControl: false, showFrame: false, showCooLocation: false,
@@ -150,6 +151,12 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = f
     setCentre({ ra, dec });
     al.current?.gotoRaDec(ra, dec);
   };
+  // When the position in the Analysis form changes (typed, a preset, or "Explore here"), the map centre follows it.
+  useEffect(() => {
+    if (!follow || !Number.isFinite(follow.ra) || !Number.isFinite(follow.dec)) return;
+    setCentre({ ra: follow.ra, dec: follow.dec });
+    if (viewer === "ready") al.current?.gotoRaDec(follow.ra, follow.dec);
+  }, [follow?.ra, follow?.dec, viewer]);
   const pan = (dRa: number, dDec: number) => {
     const step = fov / 4;
     const dec = Math.max(-90, Math.min(90, centre.dec + dDec * step));
