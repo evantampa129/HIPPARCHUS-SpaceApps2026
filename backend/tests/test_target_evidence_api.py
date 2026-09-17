@@ -42,7 +42,7 @@ def test_default_targets_are_exactly_the_three_presets_and_the_stored_targets_ar
     assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855"]
     assert client.get("/targets").json() == api.TARGETS
     r = client.get("/target-evidence/eps_indi_b/analysis")
-    assert r.status_code == 503 and "HIPPARCHUS_TARGET_EVIDENCE_DIR is not set" in r.json()["detail"]
+    assert r.status_code == 503 and r.json()["detail"] == "No stored cutouts of this target are available on this server."
     assert client.get("/target-evidence/nope/analysis").status_code == 404
     assert client.get("/target-evidence/status").json()["directory_configured"] is False
     g = client.get("/target-evidence/flag-glossary").json()
@@ -54,7 +54,7 @@ def test_official_targets_default_levels_say_nothing_is_stored(client):
     for k in ("eps_indi_b", "r_dra"):
         assert by[k]["status"] == "SEE_LEVELS" and by[k]["preset_id"] is None
         assert by[k]["levels"]["OBSERVATIONS_AVAILABLE"]["value"] is False and by[k]["levels"]["TEMPORAL_VIEW_VERIFIED"]["value"] is False
-        assert by[k]["levels"]["SCIENTIFIC_MEASUREMENT_VALIDATED"]["value"] is False and "not set" in by[k]["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"]
+        assert by[k]["levels"]["SCIENTIFIC_MEASUREMENT_VALIDATED"]["value"] is False and "No stored cutouts of this target are available" in by[k]["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"]
     assert all(by[k]["levels"] is None for k in ("barnard", "wise0855", "rw_aur"))
 
 
