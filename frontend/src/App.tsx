@@ -27,7 +27,7 @@ import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
-import { STABILITY_LABEL, STABILITY_NOTE, capNotice } from "./epochCap";
+import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import { overlaysPath } from "./overlays";
@@ -425,7 +425,7 @@ export default function App() {
           <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} />}
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />}
-          {preset && !preset.evidence && <Stability id={preset.id} />}
+          {preset && !preset.evidence && <Stability id={preset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
           {preset && !preset.evidence && <TargetReport id={preset.id} />}
           {preset && <MotionTrackPanel id={preset.id} />}
         </>
@@ -804,7 +804,7 @@ function PairView({ r, p, fovArcmin }: { r: Analysis; p: Pair; fovArcmin: number
 // Heatmap of the result under other reasonable analysis settings (mask as
 // flagged, no extra calibration). Green: the claim still holds; red: it does
 // not; grey: some pairs could not be measured with that setting.
-function Stability({ id }: { id: string }) {
+function Stability({ id, live }: { id: string; live: { used: number; available: number } | null }) {
   const [d, setD] = useState<Robustness | null>(null);
   useEffect(() => {
     setD(null);
@@ -817,8 +817,8 @@ function Stability({ id }: { id: string }) {
     cells.find((c) => c.r_ap === r && c.annulus[0] === an[0] && c.annulus[1] === an[1]);
   return (
     <section className="card">
-      <h2>How stable is the conclusion? <span className="tag" data-testid="stability-label">{STABILITY_LABEL}</span></h2>
-      <p className="hint" data-testid="stability-note">{STABILITY_NOTE}</p>
+      <h2>How stable is the conclusion? <span className="tag" data-testid="stability-label">{stabilityLabel(d.run?.n_epochs)}</span></h2>
+      <p className="hint" data-testid="stability-note">{stabilityNote(d.run?.n_epochs, live)}</p>
       <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
       <ul>
         {d.claims.map((c) => (

@@ -106,6 +106,7 @@ export interface StabilityCell {
 
 export interface Robustness {
   source: string; verdict: string; systematic_floor: number | null;
+  run?: { kind: "stored"; n_epochs: number; n_usable: number; detector: string; file: string } | null;
   settings: { apertures_px: number[]; annuli_px: [number, number][]; rule: string };
   claims: { claim: string; verdict: string; n_checks: number; n_holding: number }[];
   stability: StabilityCell[];

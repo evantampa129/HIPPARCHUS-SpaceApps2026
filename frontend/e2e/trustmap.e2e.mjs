@@ -93,6 +93,16 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("the stability table is labelled with the stored run it was computed on", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const label = page.getByTestId("stability-label");
+    await label.waitFor({ timeout: 60000 });
+    assert.equal(await label.innerText(), "Stored run, all 56 epochs");
+    assert.match(await page.getByTestId("stability-note").innerText(), /stored evidence file for the whole series/);
+    await page.close();
+  });
+
   test("progress card fits at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });

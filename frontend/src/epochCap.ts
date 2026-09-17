@@ -9,6 +9,16 @@ export function capNotice(cap: EpochCap | undefined | null): string | null {
   return `${cap.used} of ${cap.available} epochs used${span} (the first and the last epoch and an even spread between them); the published result uses all ${cap.available}: see`;
 }
 
-/** Shown above the stability table: it comes from the stored robustness file, not from the analysis on this page. */
-export const STABILITY_LABEL = "Stored result, all epochs";
-export const STABILITY_NOTE = "This table is read from the stored evidence file for the whole series. It does not change with the number of epochs of the live analysis above.";
+/** What the stability table is: the stored run (all epochs of the stored evidence), never the live analysis shown above it. */
+export function stabilityLabel(storedEpochs: number | null | undefined): string {
+  return storedEpochs ? `Stored run, all ${storedEpochs} epochs` : "Stored run, all epochs";
+}
+
+/** The sentence under the label. `live` is the analysis on the page: when it used fewer epochs, its pairs are not the pairs of the table. */
+export function stabilityNote(storedEpochs: number | null | undefined, live: { used: number; available: number } | null | undefined): string {
+  const base = "This table was computed on the stored run, from the stored evidence file for the whole series. It does not change with the analysis above";
+  if (live && storedEpochs && live.used < storedEpochs) {
+    return `${base}: that live analysis used ${live.used} of ${live.available} epochs, so its strongest pair and the pair behind this table can differ.`;
+  }
+  return `${base}.`;
+}
