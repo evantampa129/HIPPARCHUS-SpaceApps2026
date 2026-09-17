@@ -33,6 +33,7 @@ from hipparchus import (
     target_evidence,
 )
 from hipparchus import fov as fovmod
+from hipparchus import calibration_floor
 from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
 from hipparchus.pipeline import analyze
@@ -290,8 +291,13 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
         r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
         r["config"] = _config(choice.size_deg)
         # We number the pairs so the UI can ask for their images.
+        floor = calibration_floor.load()
         for i, c in enumerate(r["comparisons"] + r["null_tests"]):
             c["pair_id"] = i
+            # Next to the statistical significance, never instead of it: the floor measured from the stored control stars, the control-star check against it,
+            # and whether the source is barely detected (S/N < 3) in either epoch.
+            calibration_floor.annotate(c, floor)
+        r["calibration_floor"] = ({k: floor[k] for k in ("floor", "interval_68", "upper_95", "n_ratios", "method", "label", "caveats")} if floor else None)
         pub = _public(r)
         complete = r["archive_status"] == "live" and not r["failed_downloads"]
         ttl = _COMPLETE_TTL if complete else _INCOMPLETE_TTL

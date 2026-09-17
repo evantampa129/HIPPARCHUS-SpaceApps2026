@@ -156,6 +156,12 @@
    "written_by": "backend/scripts/reproduce_evidence.py"
   },
   {
+   "file": "submission/evidence/calibration_floor.json",
+   "sha256": "55cc31cf569dd5caa08f2b12faa2a507bc69ac81e9fc7e827e4aefe0ff03bc78",
+   "bytes": 3024,
+   "written_by": "backend/scripts/make_calibration_floor.py"
+  },
+  {
    "file": "submission/evidence/catalog_match.json",
    "sha256": "5a7ed659dbba0bfcdae9e74981d56b62eecca6b25a39b604e0051aa1f27e35bb",
    "bytes": 7453,
