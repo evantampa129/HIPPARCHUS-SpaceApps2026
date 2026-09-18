@@ -364,7 +364,7 @@ wavelength and flux of every exposure.
   running it, and changed nothing afterwards. On the 15 held-out objects: 3/3 known variables detected, 2/2 asteroids
   recovered, 0/3 faint Y dwarfs flagged, but **2 of 4 stable stars flagged** (5 of 248 pairs, 2.0%; 95% 0–4.1% when
   we resample whole objects). Those false alarms are 6.5–8.7% changes at 5–7σ, the size of the calibration
-  systematic the formal errors leave out; with the 12.5% floor chosen earlier (a conservative choice, not a calibrated value) they vanish, at the cost of one
+  systematic the formal errors leave out; with the retired 12.5% field-star floor chosen earlier (a conservative choice, not a calibrated value) they vanish, at the cost of one
   variable (secondary check, not the rule). Stable stars show a −1.0% ± 0.2% median offset. No saturated star fell in
   the held-out split; all 5 in the other splits were refused. Details in `submission/benchmark/stats.json` and the
   report.
@@ -377,11 +377,11 @@ wavelength and flux of every exposure.
 |---|---|---|
 | Refusal rules and evidence graph | SUPPORTED | Barnard's Star 58/58 refused; no broken evidence link; unit tests. |
 | Aperture photometry and pair rule | SUPPORTED | Null spread 0.91 (n = 93); the rule equals top-hat overlap ≥ 0.5; agrees with IRSA's tools. |
-| RW Aur change (×2.56) | SUPPORTED | Robust in 24/24 settings; the 175σ is formal, ≈12σ with the 12.5% floor. |
+| RW Aur change (×2.56) | SUPPORTED | Robust in 24/24 settings; the 175σ is statistical only; 25.7σ with the central floor (2.3%) and 6.1σ with the conservative floor (10.0%), which rests on N=6 control ratios and is poorly constrained. |
 | Known-asteroid linking (3 objects) | SUPPORTED | Matches JPL Horizons; no unknown mover was found. |
 | ePSF photometry, Bayes factor, Gaia forced photometry, registration diagnostic | EXPERIMENTAL | Not independently reviewed; shared pixels; no published number depends on them. |
 | Injection-recovery, Planet X limit | EXPERIMENTAL | SIMULATED; assumed Gaussian source; limit in flux-error units only. |
-| 12.5% systematic floor and floor v2 | NOT CALIBRATED | Too few independent holdout stars; the data do not identify the floor. |
+| Retired 12.5% field-star floor and floor v2 | NOT CALIBRATED | Too few independent holdout stars; the data do not identify the floor. |
 | Magnitude zero point, calibrated probabilities | NOT CALIBRATED | No calibration established, so none is claimed. |
 | PSF-matched and ZOGY subtraction, joint A/B fit | NOT ADOPTED | Failed the rule fixed before running. |
 | Native-grid photometry, Radon streak flag, set-packing selection | NOT ADOPTED | Failed their acceptance checks (LIMITATIONS rows 1, 5, 7). |
@@ -457,7 +457,7 @@ is kept apart from the earlier results, which are unchanged. Details and command
 
 - **Why stable stars were flagged.** Each exposure of a well-measured stable star scatters by about 2% around a
   smooth spectrum, while the formal error is about 0.9%. We tested and ruled out a colour term, the sub-pixel position
-  and six pair-quality metrics. The 12.5% floor used in the submission came from faint field stars and is too large.
+  and six pair-quality metrics. The 12.5% field-star floor of the first submission (from `robustness.systematic_floor()`, faint field stars of the RW Aur cutouts) is too large and is retired: the only floor now is the control-star floor, central 2.3% and conservative 10.0%, N=6.
 - **A calibration floor fitted on new stars: not validated.** The stop rule was on the private remote before the
   acquisition started. The pass/fail gate was coded before the report held any floor. The archive had no D1 data for two of the five holdout stars, and the rest shared 40
   exposures with the fit stars. The rule required us to stop there, so we did not fit a floor.
