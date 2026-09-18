@@ -5,6 +5,7 @@
 export interface PairNumbers {
   significance: number | null; changed: boolean;
   significance_with_floor?: number | null; calibration_floor?: number | null;
+  significance_with_floor_conservative?: number | null; calibration_floor_conservative?: number | null;
   control_star: { ratio: number; significance: number | null } | null;
   control_check?: "within_floor" | "outside_floor" | "no_control_star" | "floor_unknown";
   snr_a?: number | null; snr_b?: number | null; barely_detected?: boolean;
@@ -22,10 +23,22 @@ export function verdictLine(p: PairNumbers): { tone: "bad" | "ok" | "warn"; text
   return { tone: "ok", text: `No significant change (${f1(p.significance)}σ)` };
 }
 
-/** The significance with the calibration floor, written next to the statistical one; null when no floor was measured. */
+/** The significance with the calibration floor, written next to the statistical one. The conservative floor (the 95% upper limit) decides; the central value is shown beside it.
+ *  Null when no floor was measured. Older servers send only the central value: then that is all that is shown. */
 export function floorLine(p: PairNumbers): string | null {
+  const cons = p.significance_with_floor_conservative, fc = p.calibration_floor_conservative;
+  if (cons != null && fc != null) {
+    const central = p.significance_with_floor != null && p.calibration_floor != null ? `; central floor ${pct(p.calibration_floor)}: ${f1(p.significance_with_floor)}σ` : "";
+    return `With the conservative calibration floor of ${pct(fc)} (95% upper limit): ${f1(cons)}σ${central}; statistical only: ${f1(p.significance)}σ`;
+  }
   if (p.significance_with_floor == null || p.calibration_floor == null) return null;
   return `With the calibration floor of ${pct(p.calibration_floor)}: ${f1(p.significance_with_floor)}σ (statistical only: ${f1(p.significance)}σ)`;
+}
+
+/** Whether a change stays significant (at least 5σ) once the conservative floor is included; null when no floor is known. */
+export function significantWithFloor(p: PairNumbers): boolean | null {
+  const s = p.significance_with_floor_conservative ?? p.significance_with_floor;
+  return s == null || !Number.isFinite(s) ? null : Math.abs(s) >= 5;
 }
 
 export function controlLine(p: PairNumbers, x?: number, y?: number): { tone: "ok" | "bad" | "warn"; text: string } {
