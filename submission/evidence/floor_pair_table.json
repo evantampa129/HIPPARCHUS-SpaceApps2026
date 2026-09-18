@@ -1,0 +1,80 @@
+{
+ "label": "EXPERIMENTAL",
+ "rule_sigma": 5.0,
+ "floor_central": 0.0234,
+ "floor_conservative": 0.1003,
+ "n_control_ratios": 6,
+ "n_pairs": 8,
+ "n_at_or_above_rule": {
+  "stat": 8,
+  "central": 7,
+  "conservative": 2
+ },
+ "pairs": [
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W10_2B_0591_3",
+   "ratio": 1.6206894504563238,
+   "sigma_stat": 80.27,
+   "sigma_central": 16.04,
+   "sigma_conservative": 3.81
+  },
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W37_1A_0234_2",
+   "ratio": 2.5035813894696424,
+   "sigma_stat": 173.48,
+   "sigma_central": 25.39,
+   "sigma_conservative": 5.98
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W10_2B_0591_4",
+   "ratio": 1.6676714402661559,
+   "sigma_stat": 84.38,
+   "sigma_central": 16.77,
+   "sigma_conservative": 3.99
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W37_1A_0234_3",
+   "ratio": 2.558575455811674,
+   "sigma_stat": 175.08,
+   "sigma_central": 25.75,
+   "sigma_conservative": 6.07
+  },
+  {
+   "a": "2025W36_1A_0446_1",
+   "b": "2026W11_1A_0285_1",
+   "ratio": 1.4051471427144122,
+   "sigma_stat": 54.99,
+   "sigma_central": 12.02,
+   "sigma_conservative": 2.87
+  },
+  {
+   "a": "2025W36_1A_0606_2",
+   "b": "2026W10_1A_0445_2",
+   "ratio": 1.085057760865031,
+   "sigma_stat": 18.51,
+   "sigma_central": 3.3,
+   "sigma_conservative": 0.78
+  },
+  {
+   "a": "2026W10_2B_0591_4",
+   "b": "2026W37_1A_0234_2",
+   "ratio": 1.4245489774802604,
+   "sigma_stat": 80.27,
+   "sigma_central": 12.58,
+   "sigma_conservative": 2.97
+  },
+  {
+   "a": "2026W11_1A_0285_1",
+   "b": "2026W37_1A_0234_3",
+   "ratio": 1.5001748173862999,
+   "sigma_stat": 84.76,
+   "sigma_central": 14.05,
+   "sigma_conservative": 3.32
+  }
+ ],
+ "note": "The floor rests on N=6 control ratios, all from RW Aur, and is poorly constrained. The 5 sigma rule and the stored evidence are unchanged."
+}
