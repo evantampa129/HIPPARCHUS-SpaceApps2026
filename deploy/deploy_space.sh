@@ -30,7 +30,7 @@ for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
          submission/evidence submission/bundles submission/benchmark \
          frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
          frontend/tsconfig.json frontend/vite.config.ts frontend/src \
-         deploy/constraints.txt; do
+         deploy/constraints.txt deploy/cutouts_manifest.json backend/scripts/fetch_cutouts.py; do
   copy "$f"
 done
 # data/targets is read through HIPPARCHUS_TARGET_EVIDENCE_DIR (Dockerfile.live). It is always created, so the image builds either way, and it holds the
