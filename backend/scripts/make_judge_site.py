@@ -19,6 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from hipparchus import api, archive
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_design_tokens as design_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
@@ -798,12 +800,12 @@ def main():
    <a href='{REPO}/blob/main/submission/evidence/{tid}_{det.lower()}.json'>full evidence file</a></li></ul>
 </section>""")
 
+    TOKENS_CSS = design_tokens.judge_css()
     page = f"""<!doctype html><html lang='en'><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1'><title>HIPPARCHUS Judge Mode</title>
 <style>
-:root{{--bg:#0d1220;--card:#151c2e;--fg:#e6e9f0;--muted:#9aa3b5;--line:#2a3550;--ok:#1f6b40;--no:#7a2633;--na:#3a3f4b;--acc:#7cc4ff;--warn:#8a6d1a}}
-@media (prefers-color-scheme: light){{:root{{--bg:#f6f7fb;--card:#fff;--fg:#141824;--muted:#5a6375;--line:#d5dae5;--ok:#bfe5cc;--no:#f2c4cb;--na:#e3e5ea;--acc:#0b5cad;--warn:#f3e0a6}}}}
-body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}}
+{TOKENS_CSS}
+body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}}
 main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
@@ -826,13 +828,13 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .cards{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}}
 @media (max-width:820px){{.cards{{grid-template-columns:1fr}}}}
 .rc{{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--na);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}}
-.rc.ok{{border-top-color:#2e9e5e}} .rc.warn{{border-top-color:#c99a1c}} .rc.neutral{{border-top-color:#7d8697}}
+.rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
 .brand{{display:flex;gap:14px;flex-wrap:wrap;align-items:center}} .brand img{{height:96px;width:auto;border-radius:6px}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
-.media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:#000}}
+.media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
 @media (max-width:820px){{.media{{grid-template-columns:1fr}} .brand img{{height:64px}}}}
 .verdict{{font-weight:700;letter-spacing:.06em;font-size:13px}} .key{{font-weight:600}} .lim{{font-size:14px;color:var(--muted)}}
 .flowd{{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}}
