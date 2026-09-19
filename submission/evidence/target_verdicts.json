@@ -1,0 +1,134 @@
+{
+ "label": "derived from stored evidence only; no new measurement",
+ "verdict_labels": [
+  "changed",
+  "no significant change",
+  "refused",
+  "not measurable"
+ ],
+ "targets": [
+  {
+   "id": "rw_aur",
+   "name": "RW Aurigae",
+   "verdict": "changed",
+   "reasons": [
+    "8 of 8 wavelength-matched, same-detector pairs differ; largest flux ratio x2.56, largest formal significance 175 sigma.",
+    "Only 8 of 1540 possible epoch pairs passed the checks; the rest were refused (a pair can carry both reasons: wavelength mismatch, flagged pixels).",
+    "Formal significance excludes the 12.5% calibration floor (see README); the star is a known variable."
+   ],
+   "numbers": {
+    "n_epochs": 56,
+    "n_usable": 18,
+    "n_comparisons": 8,
+    "n_changed": 8,
+    "max_abs_significance": 175.07751792388433,
+    "refused_pairs_by_reason": {
+     "wavelength_mismatch": 1480,
+     "flagged_pixels": 1387
+    },
+    "max_flux_ratio": 2.558575455811674
+   },
+   "label": "measured",
+   "evidence": [
+    "rw_aur_spherex-d1.json"
+   ]
+  },
+  {
+   "id": "wise0855",
+   "name": "WISE 0855",
+   "verdict": "no significant change",
+   "reasons": [
+    "Largest |significance| is 1.93 sigma over 27 valid pairs; none flagged changed.",
+    "The source is faint, so this does not prove it is constant."
+   ],
+   "numbers": {
+    "n_epochs": 45,
+    "n_usable": 37,
+    "n_comparisons": 27,
+    "n_changed": 0,
+    "max_abs_significance": 1.930004820195549,
+    "refused_pairs_by_reason": {
+     "wavelength_mismatch": 952,
+     "flagged_pixels": 324
+    }
+   },
+   "label": "measured",
+   "evidence": [
+    "wise0855_spherex-d6.json"
+   ]
+  },
+  {
+   "id": "barnard",
+   "name": "Barnard's Star",
+   "verdict": "refused",
+   "reasons": [
+    "0 of 58 epochs are usable; every epoch has flagged pixels on the star (for example BLOOM and OVERFLOW).",
+    "No comparison is attempted, so no brightness statement is made either way."
+   ],
+   "numbers": {
+    "n_epochs": 58,
+    "n_usable": 0,
+    "n_comparisons": 0,
+    "n_changed": 0,
+    "max_abs_significance": null,
+    "refused_pairs_by_reason": {
+     "wavelength_mismatch": 1579,
+     "flagged_pixels": 1653,
+     "bad_variance": 57,
+     "nan_pixels": 57
+    }
+   },
+   "label": "measured",
+   "evidence": [
+    "barnard_spherex-d6.json"
+   ]
+  },
+  {
+   "id": "eps_ind_b",
+   "name": "Epsilon Indi B",
+   "verdict": "not measurable",
+   "reasons": [
+    "The stored evidence has no wavelength-matched, same-detector pair comparison for this target, so no brightness verdict exists.",
+    "Forced photometry is a recovery check only: 6 of 10 cutouts usable.",
+    "Position (EXPERIMENTAL): a free proper-motion fit gives (3.63 +/- 0.50, -2.79 +/- 0.50) arcsec/yr (E, N) against SIMBAD (3.98, -2.47); lnB(proper motion vs static) = 41.7 at a 1 arcsec floor. Cutouts were centred on the predicted position, so the test is not blind and is not a calibrated significance."
+   ],
+   "numbers": {
+    "n_epochs_bayes": 8,
+    "lnB_pm_vs_static_reference": 41.72543986781902,
+    "mu_fit_arcsec_per_yr": {
+     "E": 3.627383192877744,
+     "N": -2.786714653875503
+    },
+    "mu_err_arcsec_per_yr": 0.497993668310633,
+    "mu_simbad_arcsec_per_yr": [
+     3.9819769999999997,
+     -2.4668319999999997
+    ],
+    "forced_photometry_usable": 6,
+    "forced_photometry_cutouts": 10
+   },
+   "label": "EXPERIMENTAL",
+   "evidence": [
+    "eps_ind_b_bayes_factor.json",
+    "forced_photometry_gaia.json"
+   ]
+  },
+  {
+   "id": "r_dra",
+   "name": "R Draconis",
+   "verdict": "not measurable",
+   "reasons": [
+    "All 4 stored cutouts fail the quality loader (usable = false), so there is no photometry to compare.",
+    "R Draconis stays an abstention; the cause of the loader failure is not diagnosed here."
+   ],
+   "numbers": {
+    "forced_photometry_cutouts": 4,
+    "forced_photometry_usable": 0
+   },
+   "label": "EXPERIMENTAL",
+   "evidence": [
+    "forced_photometry_gaia.json"
+   ]
+  }
+ ]
+}

@@ -33,6 +33,16 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
   formal, ≈12σ with the floor). Methods that failed our pre-set rules are listed under "Tried and not adopted".
 - **Did it find Planet X?** No, and we do not claim it did.
 
+**One verdict per target** (computed from the stored evidence by [`make_target_verdicts.py`](backend/scripts/make_target_verdicts.py), written to [`target_verdicts.json`](submission/evidence/target_verdicts.json)):
+
+| Target | Verdict | Why (numbers) | Evidence |
+|---|---|---|---|
+| RW Aurigae | **changed** | 8 of 8 valid pairs differ, up to ×2.56 (175σ formal); 1,532 of 1,540 pairs refused | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| WISE 0855 | **no significant change** | largest 1.93σ in 27 pairs; too faint to prove it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
+| Barnard's Star | **refused** | 0 of 58 epochs usable, flagged pixels on the star in all 58 | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
+| Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; the EXPERIMENTAL motion fit is (3.63, −2.79) ± 0.50 arcsec/yr against SIMBAD (3.98, −2.47), not blind | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
+| R Draconis | **not measurable** | all 4 stored cutouts fail the quality loader, so it stays an abstention | [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
+
 The pipeline behind these answers, stage by stage:
 
 ![hipparchus pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](docs/img/pipeline.png)
