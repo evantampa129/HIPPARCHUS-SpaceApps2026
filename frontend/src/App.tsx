@@ -9,6 +9,7 @@ import CandidateExplorer from "./CandidateExplorer";
 import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
+import MotionTrackPanel from "./MotionTrack";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
@@ -378,6 +379,7 @@ export default function App() {
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />}
           {preset && !preset.evidence && <Stability id={preset.id} />}
           {preset && !preset.evidence && <TargetReport id={preset.id} />}
+          {preset && <MotionTrackPanel id={preset.id} />}
         </>
       )}
       <Provenance dois={meta?.release_dois} note={res?.target_evidence

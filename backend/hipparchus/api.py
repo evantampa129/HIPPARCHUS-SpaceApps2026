@@ -21,6 +21,7 @@ import reproject
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from pydantic import BaseModel
 
 from hipparchus import (
     __version__,
@@ -139,6 +140,47 @@ def robustness(target_id: str) -> dict:
             "settings": d["settings"], "verdict": e["verdict"], "claims": e.get("claims", []),
             "stability": e.get("stability", []), "systematic_floor": e.get("systematic_floor"),
             "trials": e.get("trials")}
+
+
+PROPER_MOTION = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_motion.json"
+PROPER_MOTION_IDS = {"wise0855": "wise0855", "barnard": "barnard", "eps_ind_b": "eps_ind_b"}
+
+
+class TrackEpoch(BaseModel):
+    obs_id: str
+    mjd: float
+    ra: float
+    dec: float
+    sx_px: float
+    sy_px: float
+    pix_arcsec: float
+    selected: bool
+
+
+class MotionTrackResponse(BaseModel):
+    label: str
+    name: str
+    fit: dict[str, float | int | str]
+    published: dict[str, float | str] | None
+    epochs: list[TrackEpoch]
+
+
+@app.get("/motion_track/{target_id}", response_model=MotionTrackResponse)
+def motion_track(target_id: str) -> dict:
+    """The measured per-epoch positions and the fitted proper motion of a target (EXPERIMENTAL), from the stored evidence file.
+
+    Display data only: positions are the stored centroids in RA/Dec, and nothing is measured here. 404 when no proper-motion evidence exists for the target
+    or the target could not be measured (the page then draws nothing).
+    """
+    key = PROPER_MOTION_IDS.get(target_id)
+    if key is None or not PROPER_MOTION.exists():
+        raise HTTPException(404, f"No proper-motion evidence for {target_id}.")
+    t = json.loads(PROPER_MOTION.read_text())["targets"].get(key)
+    if not t or t["fit"].get("status") != "measured":
+        raise HTTPException(404, f"No proper-motion measurement for {target_id}.")
+    keep = ("obs_id", "mjd", "ra", "dec", "sx_px", "sy_px", "pix_arcsec", "selected")
+    return {"label": "EXPERIMENTAL", "name": t["name"], "fit": t["fit"], "published": t.get("published"),
+            "epochs": [{k: r[k] for k in keep} for r in t["epochs"] if r.get("fit")]}
 
 
 @app.get("/observations")
