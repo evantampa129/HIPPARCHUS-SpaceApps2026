@@ -23,7 +23,7 @@ MUST_SHOW = {
     "M11ChangeReal": ["IS THIS CHANGE REAL?", "difference: later − earlier", "ratio ×2.56", "83.22 → 212.93",
                       "flagged pixels: INVALID"],
     "M12WCS": ["RA 76.956°, Dec +30.401°", "RA---TAN-SIP", "(x, y) → (RA, Dec)", "RA (°, east ←)"],
-    "M13Uncertainty": ["12.4σ", "floor 12.5%", "formal σ = √(0.47² + 0.58²) = 0.74", "175σ formal"],
+    "M13Uncertainty": ["6.1σ", "floor 10.0%", "statistical σ = √(0.47² + 0.58²) = 0.74", "175σ statistical"],
     "M14BarnardRefusal": ["COMPARISON REFUSED", "usable: 0/58", "OVERFLOW", "56/58", "INVALID", "saturates"],
     "M16EpsIndBayes": ["EXPERIMENTAL", "ln B = 56.7", "ln B = 41.7", "ln B = 15.0"],
     "M17InjectionRecovery": ["SIMULATED", "S/N 1", "S/N 20", "14%", "100%"],

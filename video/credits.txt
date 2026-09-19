@@ -52,8 +52,8 @@ Font
   fonts-inter. SIL Open Font License 1.1, (c) The Inter Project Authors.
 
 On-screen claims
-  Every number comes from the project's results: RW Aur x2.56 (pair A+B, unresolved), 175σ formal / 12.4σ with the
-  12.5% calibration floor, 24/24 robustness, Barnard's Star 0/58 usable exposures (refused), Kleopatra 31 detections
+  Every number comes from the project's results: RW Aur x2.56 (pair A+B, unresolved), 175σ statistical / 6.1σ with the
+  conservative 10% calibration floor (central 2.3%), 24/24 robustness, Barnard's Star 0/58 usable exposures (refused), Kleopatra 31 detections
   in 7 visits vs JPL Horizons at 0.15–0.18″ rms. No cut claims a detection of Planet X: HIPPARCHUS has not found it.
 
 Audio
