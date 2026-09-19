@@ -164,6 +164,9 @@ def motion_section() -> str:
     assert d["object"] == "(216) Kleopatra" and k["n_visits"] == 7
     assert res["rms_ra_cosdec"] < 0.2 and res["rms_dec"] < 0.2 and abs(sg["sigma_dec"]) < 1 and abs(sg["sigma_ra_cosdec"]) < 1
     assert noise["runs_with_any_track"] == 0 and ts["runs_with_track_ge_5_visits"] == 0
+    (OUT / "fonts").mkdir(exist_ok=True)
+    for f in (ROOT / "design" / "fonts").glob("*"):
+        shutil.copy(f, OUT / "fonts" / f.name)
     shutil.copy(ROOT / "report" / "figures" / "motion_check.png", OUT / "img" / "motion_check.png")
     return f"""
 <section class='case' id='motion'>
@@ -808,7 +811,7 @@ def main():
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}}
 main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
-header h1{{margin:8px 0 4px}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
+header h1{{margin:8px 0 4px;font-family:var(--font-serif);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}

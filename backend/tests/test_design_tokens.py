@@ -68,3 +68,20 @@ def test_no_font_outside_the_tokens():
             if "var(--font" not in m.group(0):
                 bad.append((f.name, m.group(0)))
     assert not bad, bad
+
+
+def test_fonts_are_bundled_and_nothing_loads_a_font_from_the_network():
+    for d in (ROOT / "docs" / "fonts", ROOT / "frontend" / "src" / "assets" / "fonts", ROOT / "design" / "fonts"):
+        for n, _, _ in mdt.FACES:
+            assert (d / f"{n}.woff").read_bytes() == (ROOT / "backend" / "hipparchus" / "fonts" / f"{n}.woff").read_bytes()
+        assert (d / "GUST-FONT-LICENSE.TXT").exists()
+    for f in _used_files() + [ROOT / "frontend" / "src" / "tokens.css"]:
+        text = f.read_text()
+        assert "fonts.googleapis" not in text and "fonts.gstatic" not in text and "use.typekit" not in text, f.name
+        for m in re.finditer(r"@font-face\{[^}]*src:url\(\"([^\"]+)\"", text):
+            assert not m.group(1).startswith(("http:", "https:", "//")), (f.name, m.group(1))
+
+
+def test_both_pages_set_the_title_in_the_report_serif():
+    assert "font-family: var(--font-serif)" in (ROOT / "frontend" / "src" / "styles.css").read_text()
+    assert "font-family:var(--font-serif)" in (ROOT / "docs" / "index.html").read_text()
