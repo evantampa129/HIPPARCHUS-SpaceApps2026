@@ -42,3 +42,7 @@ docker run --rm -p 7860:7860 --memory=512m \
 For direct serving set `HIPPARCHUS_TRUSTED_PROXY_HOPS=0`. With a reverse
 proxy, configure the setting for the actual trusted proxy chain and use an
 ingress that replaces or appends the client address itself.
+
+## Acknowledgement
+
+This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. HIPPARCHUS is an independent project and not an official NASA, IPAC or Caltech product.
