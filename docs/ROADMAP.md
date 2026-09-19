@@ -12,7 +12,7 @@ Passing tests is engineering verification, not independent scientific acceptance
 | Registration comparison (A4) | planned | The current method compared with triangle-invariant RANSAC on the wide cutouts |
 | PSF-aware deblending (ADV-08) | planned, experimental | A simultaneous linear PSF fit of Gaia sources at fixed positions, compared with single-source forced photometry |
 | Shift-and-stack slice (ADV-17) | planned | A velocity-grid stack on simulated movers injected into real cutouts |
-| Proper-motion astrometry (ADV-05) | partial | The proper-motion part is planned; the parallax term needs a new Gaia query, because the stored cones carry no parallax (D-39) |
+| Proper-motion astrometry (ADV-05) | partial | The proper-motion part is done as an EXPERIMENTAL centroid fit (`proper_motion.json`); the parallax term needs a new Gaia query, because the stored cones carry no parallax (D-39) |
 | Graph association (ADV-16) | partial | The synthetic comparison exists; the real-field comparison needs stored detections and Horizons ephemerides (D-41) |
 | Provenance chain (ADV-03) | partial | The chain exists; wiring it into every new evidence file needs a safe call site (D-40) |
 | Baselines for ADV-11 and ADV-14 | blocked | A definition of the minimal baseline from the owner (D-36) |

@@ -43,6 +43,21 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 | Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; the EXPERIMENTAL motion fit is (3.63, −2.79) ± 0.50 arcsec/yr against SIMBAD (3.98, −2.47), not blind | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
 | R Draconis | **not measurable** | all 4 stored cutouts fail the quality loader, so it stays an abstention | [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
 
+**Proper motion (ADV-05, EXPERIMENTAL).** [`proper_motion.py`](backend/scripts/proper_motion.py) fits a Gaussian to each stored cutout, converts the centroid to RA/Dec with that epoch's WCS and fits a straight line in time
+(an extra scatter term is added when the epochs disagree more than their errors say). Selection rules were fixed before the fits: amplitude S/N ≥ 5, centroid error ≤ 0.8 px. No data were downloaded.
+
+| Target | Epochs used | Measured (E, N) or total, arcsec/yr | Published | Difference |
+|---|---|---|---|---|
+| Barnard's Star | 46 of 58 | (−0.63 ± 0.40, +10.28 ± 0.25) | Gaia DR3 (−0.80, +10.36) | 0.4σ, −0.3σ |
+| WISE 0855 | 21 of 45 | total 10.2 ± 1.1 | 8.1 ± 0.1 (Luhman 2014, [doi:10.1088/2041-8205/786/2/L18](https://doi.org/10.1088/2041-8205/786/2/L18)) | +2.1 (1.9σ) |
+| Epsilon Indi B | 10 of 12 | (+3.65 ± 0.11, −2.78 ± 0.12) | Gaia DR3 (+3.98, −2.47) | −3.1σ, −2.6σ |
+
+![Per-epoch centroids and fitted proper motion for WISE 0855, Barnard's Star and Epsilon Indi B](report/figures/proper_motion.png)
+
+*Read with care.* Barnard's Star is flagged as saturated in all 58 epochs, so its brightness comparison stays refused; the astrometry uses the unflagged pixels of the wings and its epochs scatter about the line far more than their fit errors allow (reduced χ² of 17 north and 41 east), which is why the quoted error is 0.25 to 0.40 arcsec/yr and not milliarcseconds.
+WISE 0855 is faint (21 epochs, a 180-day baseline in two groups): it agrees with the published motion at 1.9σ, which is not a precise test. Epsilon Indi B has only two epoch groups, 533 days apart, and its quoted errors are probably too small (its result differs from Gaia by 3σ); its cutouts were centred on the predicted position, so this is not a blind detection.
+The injection test redraws noise from each epoch's own variance and flags around a synthetic source with a known motion (zero, and (−4, +6) arcsec/yr), 200 trials per target: the bias is below 0.1 arcsec/yr everywhere (0.05 to 0.1 for WISE 0855, whose scatter is 0.8 to 0.9) and 89 to 96% of trials fall within 2σ. That checks the estimator under the cutouts' formal noise; it does not include the real between-epoch systematics, which the scatter term handles.
+
 The pipeline behind these answers, stage by stage:
 
 ![hipparchus pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](docs/img/pipeline.png)
@@ -109,6 +124,7 @@ it lives in the code and the file that shows it working.
 | A series of images of the patch, like a little video | Chronological playback of usable epochs, and blink of any valid pair (`frontend/src/App.tsx`, `PixelViewer.tsx`) | [29 s film](video/hipparchus_aethenova_29s.mp4) |
 | Test on Barnard's Star, WISE 0855 and RW Aurigae | Full analyses: refused, no significant change, measured change | [`barnard`](submission/evidence/barnard_spherex-d6.json), [`wise0855`](submission/evidence/wise0855_spherex-d6.json), [`rw_aur`](submission/evidence/rw_aur_spherex-d1.json) |
 | Test on Epsilon Indi B and R Draconis | v1.0 EXPERIMENTAL checks on 23 cutouts (cross-identification, forced photometry, registration) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json), [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
+| Proper motion from centroids (ADV-05, EXPERIMENTAL) | per-epoch PSF centroids in world coordinates, weighted line fit, injection test, comparison with Gaia DR3 or a DOI-checked paper | [`proper_motion.json`](submission/evidence/proper_motion.json), [`proper_motion.png`](report/figures/proper_motion.png) |
 | Easy to update with new data releases | Live IRSA SIA search over DR1 and QR3, one list of collections (`archive.py`) | `archive_queries` with checksums in [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | Use the 102 bands; add data per detector; spectra on the fly | Per-detector sum and mean, co-added spectrum at the target (`combine_ops.py`, `spectrum_coadd.py`) | per-epoch spectra in [`validation.json`](submission/evidence/validation.json), Combine tab |
 | Add or subtract images taken at different times | Sum, mean, difference and significance maps (`combine_ops.py`) | [`test_api_combine.py`](backend/tests/test_api_combine.py) |
