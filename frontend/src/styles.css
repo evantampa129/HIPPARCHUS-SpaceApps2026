@@ -329,3 +329,13 @@ label.show-flagged { margin: 8px 0; }
 .mt .pt { fill: var(--accent, #7cc4ff); fill-opacity: 0.55; } .mt .pt.cur { fill-opacity: 1; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .mt .fit { stroke: #e0a030; stroke-dasharray: 0.6 0.4; } .mt .arrow { fill: #e0a030; }
 .mt-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 6px; }
+
+/* Trust map (TrustMap.tsx) and first-run hint (FirstRun.tsx). Colour is never the only cue: the legend names every kind and each square has a text title. */
+.tm { display: block; width: 100%; max-width: 460px; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.tm-comparison { fill: var(--ok); background: var(--ok); } .tm-null_test { fill: #5aa0ff; background: #5aa0ff; }
+.tm-refused { fill: #3a2f3d; background: #3a2f3d; } .tm-not_measured { fill: var(--warn); background: var(--warn); }
+.tm rect:hover, .tm rect:focus { stroke: #fff; stroke-width: 0.15; }
+.tm-legend { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.tm-sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.5em; border: 1px solid var(--line); vertical-align: -0.1em; }
+.firstrun .steps { margin: 6px 0 10px; padding-left: 1.3em; }
+@media (max-width: 480px) { .tm { max-width: 100%; } }

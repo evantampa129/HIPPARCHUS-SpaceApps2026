@@ -57,3 +57,22 @@ def test_compat_inputs(analysis):
 def test_meta_carries_the_release_dois():
     d = client.get("/explore/meta").json()
     assert d["release_dois"] == archive.RELEASE_DOI and d["release_dois"]["spherex_dr1"].startswith("10.26131/")
+
+
+def test_trust_map_classifies_every_pair_with_the_production_rule(analysis):
+    a, b = analysis
+    d = client.get(f"/explore/trust_map/{AID}").json()
+    assert d["n_epochs"] == 4 and len(d["cells"]) == 6 and sum(d["counts"].values()) == 6
+    order = [e["obs_id"] for e in d["epochs"]]
+    assert order == sorted(order, key=lambda o: {e["obs_id"]: e["mjd"] for e in d["epochs"]}[o])
+    kinds = {frozenset((order[c["i"]], order[c["j"]])): c for c in d["cells"]}
+    ok = kinds[frozenset((a.obs_id, b.obs_id))]
+    assert ok["kind"] == "comparison" and ok["codes"] == []
+    far = kinds[frozenset((a.obs_id, "far_in_lambda"))]
+    assert far["kind"] == "refused" and "wavelength_mismatch" in far["codes"] and far["reasons"]
+    assert "different_detector" in kinds[frozenset((a.obs_id, "other_detector"))]["codes"]
+    assert d["counts"]["comparison"] == 1
+
+
+def test_trust_map_inputs():
+    assert client.get("/explore/trust_map/zz").status_code == 422

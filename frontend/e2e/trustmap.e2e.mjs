@@ -1,0 +1,71 @@
+// Browser test of the trust map, the first-run hint and the empty-result messages, OFFLINE on the SYNTHETIC dataset (generated pixels, never data).
+// The trust map itself is served by the real backend (GET /explore/trust_map/{aid}); the layout is also checked at 390 px.
+//   npm run build && node --test e2e/trustmap.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
+
+describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  const analyse = async (viewport) => {
+    const page = await suite.newPage(viewport);
+    await page.goto(`${base}/?${PRESET}&autorun=0`);
+    await page.getByRole("tab", { selected: true }).waitFor();
+    return page;
+  };
+
+  test("the first-run hint shows three steps before any analysis, can be closed, and is gone once an analysis exists", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    const hint = page.getByTestId("first-run");
+    await hint.waitFor();
+    assert.equal(await hint.locator("ol li").count(), 3);
+    assert.match(await hint.innerText(), /Pick a target[\s\S]*Analyze epochs[\s\S]*Read the trust map/);
+    await page.getByTestId("first-run-close").click();
+    assert.equal(await hint.count(), 0);
+    await page.reload();
+    await page.getByRole("tab", { selected: true }).waitFor();
+    assert.equal(await page.getByTestId("first-run").count(), 0, "a closed hint stays closed");
+    await page.close();
+  });
+
+  test("the trust map lists every kind in its legend, has a text title per square, and a summary sentence", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    assert.equal(await page.getByTestId("first-run").count(), 0, "no first-run hint once there is a result");
+    const label = await page.getByTestId("trust-map-svg").getAttribute("aria-label");
+    assert.match(label, /^Trust map\. [\d,]+ pairs? of [\d,]+ epochs?: /);
+    const rects = await page.locator("[data-testid=trust-map-svg] rect").count();
+    assert.ok(rects >= 1);
+    const titles = await page.locator("[data-testid=trust-map-svg] rect title").allTextContents();
+    assert.equal(titles.length, rects);
+    assert.ok(titles.every((t) => /\d{4}-\d\d-\d\d \(.*\) and \d{4}-\d\d-\d\d \(.*\): (Comparison|Null test|Refused|Not measured)/.test(t)), titles[0]);
+    const legend = await page.getByRole("list", { name: "Trust map legend" }).innerText();
+    for (const w of ["Comparison", "Null test", "Refused", "Not measured"]) assert.match(legend, new RegExp(w));
+    await page.close();
+  });
+
+  test("at 390 px the trust map fits the screen and nothing scrolls sideways", async () => {
+    const page = await analyse({ width: 390, height: 900 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 1, `horizontal overflow of ${over}px`);
+    const box = await page.getByTestId("trust-map-svg").boundingBox();
+    assert.ok(box.width <= 390 && box.width > 200, `map width ${box.width}`);
+    await page.close();
+  });
+});
