@@ -171,7 +171,7 @@
    "file": "submission/evidence/eps_ind_b_bayes_factor.json",
    "sha256": "b474898da3e9d569ba7fbe317f49a7638e2736a02b2a9d5688ae97cbd23d66cc",
    "bytes": 12928,
-   "written_by": null
+   "written_by": "backend/scripts/eps_ind_bayes.py"
   },
   {
    "file": "submission/evidence/epsf_check.json",
@@ -189,7 +189,7 @@
    "file": "submission/evidence/forced_photometry_gaia.json",
    "sha256": "a35bba7bf4158c204b42289c5084be783df511015c4fc63be3eb8439a7fb2775",
    "bytes": 103148,
-   "written_by": null
+   "written_by": "backend/scripts/forced_phot_gaia.py"
   },
   {
    "file": "submission/evidence/graph_barnard_spherex-d6.json",
@@ -213,7 +213,7 @@
    "file": "submission/evidence/injection_recovery_real_cutouts.json",
    "sha256": "98cc5221351dbcb07ff15df9c3722ed50eca0b806e4fd30474c905a194c0fb04",
    "bytes": 4179,
-   "written_by": null
+   "written_by": "backend/scripts/injection_real.py"
   },
   {
    "file": "submission/evidence/irsa_tools_check.json",
@@ -285,7 +285,7 @@
    "file": "submission/evidence/registration_diagnostic_wide.json",
    "sha256": "274a53e01667bef5ea5df7c91b3bb1ed85abbb3d8dd0fd4846082878488aafdc",
    "bytes": 7066,
-   "written_by": null
+   "written_by": "backend/scripts/registration_diag_wide.py"
   },
   {
    "file": "submission/evidence/robustness.json",

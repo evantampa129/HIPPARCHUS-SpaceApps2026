@@ -58,6 +58,22 @@ The other benchmark files and their commands are listed in [`submission/benchmar
 | `check_pair` example: wavelength mismatch, 0.91 of a channel | none (computed from `rw_aur_spherex-d1.json`) | `pytest tests/test_pair_check.py` | Offline |
 | Every evidence file and its SHA-256 | `submission/evidence/evidence_manifest.json` (key `files`) | `python scripts/index_evidence.py` | Offline |
 
+## The v1.0 measurements on ε Indi B and R Draconis
+
+These four scripts read 51 cutouts and two retrieval ledgers that are not in the repository (about 90 MB). Give the folder
+that holds `targets/` and `targets_d31/` with `--data DIR` or `HIPPARCHUS_V1_DATA=DIR`. Each script first checks the
+SHA-256 of every cutout against the one its evidence file recorded, writes its log to `--out` (default
+`data/cache/v1_rerun`, never into `submission/evidence/`) and, with `--check`, compares the log with the stored file.
+We reran all four on the author's machine: each log has exactly the SHA-256 recorded in its evidence file.
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| ε Indi B: ln B ≈ +57 for the SIMBAD motion against independent sources (1″ systematic, 180″ window) and the free-motion fit | `submission/evidence/eps_ind_b_bayes_factor.json` (part `eps_ind_bayes`) | `python scripts/eps_ind_bayes.py --data DIR --check` (about 3 s) | The v1.0 cutouts |
+| Forced photometry at Gaia DR3 positions, rank correlation of −G with flux | `submission/evidence/forced_photometry_gaia.json` | `python scripts/forced_phot_gaia.py --data DIR --check` (about 5 s) | The v1.0 cutouts |
+| SIMULATED injection-recovery on the real wide cutouts | `submission/evidence/injection_recovery_real_cutouts.json` | `python scripts/injection_real.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
+| Registration offsets beyond the WCS, 0.08–0.22 px | `submission/evidence/registration_diagnostic_wide.json` | `python scripts/registration_diag_wide.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
+| The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all four) | none | `pytest tests/test_v1_scripts.py` | Offline |
+
 ## Figures and pages
 
 | What | Command | Needs |
@@ -70,12 +86,8 @@ The other benchmark files and their commands are listed in [`submission/benchmar
 
 ## Not reproducible from this repository alone
 
-- **The v1.0 measurements on ε Indi B and R Draconis** (Bayes factor, Gaia forced photometry, wide-cutout
-  registration diagnostic, injection-recovery on real cutouts). The evidence files
-  (`eps_ind_b_bayes_factor.json`, `forced_photometry_gaia.json`, `registration_diagnostic_wide.json`,
-  `injection_recovery_real_cutouts.json`) name the scripts that wrote them, which are not in this repository yet.
-  Each file records the SHA-256 of every cutout it used, so a rerun can be checked against it. Until the scripts are
-  added, these numbers can be read and checked but not regenerated here.
+- **The bootstrap variant on ε Indi B** (`eps_ind_bayes_robust`, the second part of `eps_ind_b_bayes_factor.json`) is written
+  by a script that is not in this repository, so that part can be read and checked against its SHA-256 but not regenerated here.
 - **Timings and memory** of the container: measured once by hand on the author's machine; `python -m hipparchus.deploycheck`
   checks the settings, not these numbers.
 - **Anything that needs a live archive** can change when IRSA reprocesses its data; the evidence files record the
