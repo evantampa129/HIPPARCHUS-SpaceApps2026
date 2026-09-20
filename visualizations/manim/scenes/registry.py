@@ -21,4 +21,5 @@ SCENES = [
     ("m17_injection_recovery", "M17InjectionRecovery"),
     ("m18_forced_photometry", "M18ForcedPhotometry"),
     ("m19_registration_diagnostic", "M19RegistrationDiagnostic"),
+    ("m20_proper_motion", "M20ProperMotion"),
 ]
