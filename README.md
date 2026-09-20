@@ -330,6 +330,8 @@ exposure (never a coadd), and a **native-pixel viewer** for each epoch and pair.
 
 ## Reproduce the results
 
+[`REPRODUCE.md`](REPRODUCE.md) maps each group of numbers in this README to its evidence file, the command that writes it and what the command needs (offline, cache or network); a test checks that every file and command it names exists.
+
 ```bash
 cd backend
 python scripts/reproduce_evidence.py     # submission/evidence/*.json

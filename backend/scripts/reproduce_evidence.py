@@ -50,6 +50,8 @@ def main():
         })
         print(t["name"], manifest["cases"][-1]["usable_epochs"], len(pub["comparisons"]), len(changed))
     (OUT / "evidence_manifest.json").write_text(json.dumps(manifest, indent=1))
+    import index_evidence  # adds the "files" list (checksum of every evidence file) to the manifest just written
+    index_evidence.main()
 
 
 if __name__ == "__main__":

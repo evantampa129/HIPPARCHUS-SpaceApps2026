@@ -1,0 +1,81 @@
+# Reproducing the numbers in the README
+
+Every number in the README comes from a file in this repository. This page lists, for each group of numbers, the
+file that holds it and the command that writes that file again. Run the commands from `backend/` after
+`pip install -e ".[dev]"`. Passing a command is engineering verification, not independent scientific acceptance.
+
+**What each command needs.** *Offline*: only files in this repository. *Cache*: the SPHEREx cutouts in `data/cache/`,
+which are not in the repository; a missing cutout is downloaded again from IRSA (about 7 minutes for RW Aur), and with
+`HIPPARCHUS_OFFLINE=1` nothing is downloaded and a missing cutout is an error. *Network*: a live query of IRSA, SIMBAD,
+Gaia or JPL. Times are the ones the scripts or the README state on the machine that built them.
+
+## Results of the three target stars
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| RW Aur ×2.56, 175σ, 8 of 1540 pairs; WISE 0855 27 pairs, largest 1.9σ; Barnard's Star 58 of 58 epochs flagged | `submission/evidence/rw_aur_spherex-d1.json`, `wise0855_spherex-d6.json`, `barnard_spherex-d6.json`, `evidence_manifest.json` | `python scripts/reproduce_evidence.py` | Cache or network |
+| Null spread 0.91 (n = 93); SIMULATED recovery 44% at S/N 5 and 99% at S/N 7 on one pair; evidence graphs | `submission/evidence/validation.json`, `graph_*.json` | `python scripts/reproduce_validation.py` | Cache |
+| ≈12σ with the 12.5% floor; 24/24, 18/24 and 34/34 stability settings; control stars ×0.86–1.07 | `submission/evidence/robustness.json` | `python scripts/reproduce_robustness.py` (about 30 s) | Cache |
+| Pair rule equals top-hat overlap ≥ 0.5; no refused usable pair reaches 70% overlap; 1,532 of 1,540 refused, 1,480 for wavelength | `submission/evidence/compat_check.json` | `python scripts/reproduce_compat.py` (about 5 s) | Offline |
+| SIMBAD and Gaia DR3 match of the three targets | `submission/evidence/catalog_match.json` | `python scripts/reproduce_catalogs.py` | Network |
+| Same answer as IRSA's Source Discovery Tool (0.02%, 0.4%) and the 36 Kleopatra images of the Moving Object Search Tool | `submission/evidence/irsa_tools_check.json` | `python scripts/compare_irsa_tools.py` | Network, own virtualenv |
+| Wavelength audit against CWAVE and CBAND | `submission/evidence/wavecal_check.json`, `wavecal_robustness_*.json` | `python scripts/reproduce_wavecal.py` (about 70 s) | Cache |
+| ePSF reproduces all 8 RW Aur ratios within 2% (EXPERIMENTAL) | `submission/evidence/epsf_check.json` | `python scripts/reproduce_epsf.py` (about 12 s) | Cache |
+| PSF-matched and ZOGY subtraction failed the pre-set rule (NOT ADOPTED) | `submission/evidence/psfsub_check.json` | `python scripts/reproduce_psfsub.py` | Cache |
+| Joint fit cannot separate RW Aur A and B (NOT ADOPTED) | `submission/evidence/jointpsf_check.json` | `python scripts/reproduce_jointpsf.py` | Cache |
+
+## Moving objects
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| Kleopatra across 7 visits, 0.15″ and 0.18″ rms against JPL Horizons, rates within 0.8σ; SIMULATED movers recovered in 75–100% | `submission/evidence/motion_check.json` | `python scripts/reproduce_motion.py` (about 16 min) | Cache and network (Horizons) |
+| Tamriko (0.54″/0.56″), Eros (≈72″/h, 0.15″/0.20″) and the second-track vetting | `submission/evidence/motion_followup.json` | `python scripts/reproduce_motion_followup.py` (about 1 h) | Cache and network |
+
+## The held-out benchmark and the follow-up experiments
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| 32 objects, 15 held-out: 3/3 variables, 2/2 asteroids, 0/3 Y dwarfs; 2 of 4 stable stars flagged; 5 of 248 pairs (2.0%) | `submission/benchmark/results.json`, `stats.json`, `pairs.json` | `python scripts/benchmark_stats.py` rebuilds the statistics; `python scripts/run_benchmark.py --online` reruns the survey | Offline for the statistics; network for the survey |
+| 38% at S/N 5, 94% at S/N 6, 99.5% at S/N 7 over 100 real pairs (SIMULATED) | `submission/benchmark/injection_completeness.json` | `python scripts/run_injection_completeness.py` | Cache |
+| Blank-sky robust spread 1.12 | `submission/benchmark/aperture_error_blank_sky.json` | `python scripts/diagnose_aperture_errors.py` | Cache |
+| Field stars reaching \|z\| ≥ 5 in 22 of 62 cases; p = 0.49 and p = 0.08 | `submission/benchmark/field_source_diagnosis.json` | `python scripts/diagnose_field_sources.py` | Cache |
+| Pixel-area correction failed its test | `submission/benchmark/pixel_area_native.json` | `python scripts/diagnose_pixel_area.py` | Cache |
+| Cross-release pairs, p = 0.10 and p = 0.22 | `submission/benchmark/release_mixing.json` | `python scripts/audit_release_mixing.py` | Cache |
+
+The other benchmark files and their commands are listed in [`submission/benchmark/README.md`](submission/benchmark/README.md).
+
+## Added after the submission
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| Plain differencing calls 143 of 153 clean RW Aur pairs a change at 5σ, 13 of 14 within one visit (up to 52σ); the rule keeps 8; 4,183 pairs, 35 admitted, 4,148 refused | `submission/evidence/naive_baseline.json` | `python scripts/reproduce_pair_check.py` (about 5 s) | Offline |
+| 4,148 refused pairs in the CSV and VOTable downloads | `submission/evidence/refused_pairs.csv`, `submission/evidence/refused_pairs.vot` | `python scripts/reproduce_pair_check.py` | Offline |
+| Per-channel counts: Barnard 0 of 58, WISE 0855 37 of 45, RW Aur 18 of 56 usable | `submission/evidence/channel_reliability.json`, `report/figures/channel_reliability.png` | `python scripts/make_channel_reliability.py` | Offline |
+| One verdict per target (changed, no significant change, refused, not measurable) | `submission/evidence/target_verdicts.json` | `python scripts/make_target_verdicts.py` | Offline |
+| Proper motion from centroids (EXPERIMENTAL): Barnard 46 of 58 epochs, WISE 0855 21 of 45, Epsilon Indi B 10 of 12; injection test; comparison with Gaia DR3 and Luhman 2014 | `submission/evidence/proper_motion.json`, `report/figures/proper_motion.png` | `python scripts/proper_motion.py --cache DIR --eps-cutouts DIR` | Cache (the larger cache; the repository's own `data/cache` holds only RW Aur and part of Barnard) |
+| False-colour image of RW Aur (display only; three stated wavelength ranges) | `submission/evidence/false_colour.json`, `report/figures/false_colour_rw_aur.png` | `python scripts/make_false_colour.py --cache DIR` | Cache |
+| `check_pair` example: wavelength mismatch, 0.91 of a channel | none (computed from `rw_aur_spherex-d1.json`) | `pytest tests/test_pair_check.py` | Offline |
+| Every evidence file and its SHA-256 | `submission/evidence/evidence_manifest.json` (key `files`) | `python scripts/index_evidence.py` | Offline |
+
+## Figures and pages
+
+| What | Command | Needs |
+|---|---|---|
+| Report figures, including the Planet X panel and the parallax curve (3548 / distance in AU) | `python ../report/figures/make_figures.py` | Offline |
+| Judge Mode page | `python scripts/make_judge_site.py` (it rewrites `docs/img` and `docs/media`, so check `git status` after) | Offline, and `ffmpeg` |
+| Report PDF | `cd ../report && ./reproduce_report.sh` | LaTeX |
+| Six-slide deck | `python ../presentation/build_deck.py` | Offline |
+| A fresh virtualenv, the tests, and a value-by-value comparison with the published files | `scripts/reproduce_clean_env.sh [WORKDIR]` | Cache; it shows determinism on one machine, not replication by someone else |
+
+## Not reproducible from this repository alone
+
+- **The v1.0 measurements on ε Indi B and R Draconis** (Bayes factor, Gaia forced photometry, wide-cutout
+  registration diagnostic, injection-recovery on real cutouts). The evidence files
+  (`eps_ind_b_bayes_factor.json`, `forced_photometry_gaia.json`, `registration_diagnostic_wide.json`,
+  `injection_recovery_real_cutouts.json`) name the scripts that wrote them, which are not in this repository yet.
+  Each file records the SHA-256 of every cutout it used, so a rerun can be checked against it. Until the scripts are
+  added, these numbers can be read and checked but not regenerated here.
+- **Timings and memory** of the container: measured once by hand on the author's machine; `python -m hipparchus.deploycheck`
+  checks the settings, not these numbers.
+- **Anything that needs a live archive** can change when IRSA reprocesses its data; the evidence files record the
+  release, the DOI and the checksum of each cutout so a change can be seen.
