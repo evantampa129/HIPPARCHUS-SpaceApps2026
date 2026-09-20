@@ -54,6 +54,9 @@ def environment_flag(env, name: str) -> bool:
 
 
 MAX_FORWARDED_BYTES = 4096
+# Who may embed the app in a frame: itself, the Hugging Face Space page and its *.hf.space host. X-Frame-Options is not sent (it cannot name two sites).
+FRAME_ANCESTORS = ("'self'", "https://huggingface.co", "https://*.hf.space")
+FRAME_ANCESTORS_POLICY = "frame-ancestors " + " ".join(FRAME_ANCESTORS)
 
 
 def _parse_ip(text: str):
@@ -386,7 +389,7 @@ class PublicGuard:
                            if allowed or not k.lower().startswith(b"access-control-")]
                 headers += [(b"x-content-type-options", b"nosniff"),
                             (b"referrer-policy", b"no-referrer"),
-                            (b"x-frame-options", b"SAMEORIGIN")]
+                            (b"content-security-policy", FRAME_ANCESTORS_POLICY.encode())]
                 msg = {**msg, "headers": headers}
             await send(msg)
         return wrapped
