@@ -64,6 +64,10 @@ within the same visit, minutes apart, where only the wavelength differs
   same visit, minutes apart and up to 52σ, where only the wavelength differs. The rule keeps 8 wavelength-matched
   pairs ([`naive_baseline.json`](submission/evidence/naive_baseline.json)). On faint WISE 0855 plain differencing raises
   no false alarm, so there the rule changes nothing.
+- **On the cutout pixels themselves**, plain differencing (no flags, no wavelength rule) of all 4,183 pairs of the three stars gives
+  3,062 detections at 5σ, and 3,054 of them fall on pairs the rule refused. We call those detections unreliable, not false:
+  a refused pair cannot show whether the star changed. The pairs share exposures, so they are not independent
+  ([`naive_baseline_pixels.json`](submission/evidence/naive_baseline_pixels.json)).
 - **Teachers.** Judge Mode, the offline demo and the notebooks rerun the stored evidence in a browser or a classroom with no archive access, and the films and the refused-pair table give ready examples of a result that should not be trusted.
 - **Anyone checking their own SPHEREx pairs** can download every refused pair of the three stars, 4,148 of 4,183, with
   its reason codes ([CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot) for
