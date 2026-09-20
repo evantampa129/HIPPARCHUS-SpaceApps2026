@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HIPPARCHUS · AETHENOVA</title>
+    <!-- The theme is chosen before the first paint (the same rule as loadTheme in src/theme.ts): the saved choice, else the system setting, else dark.
+         Without this the page paints dark and fades to light once React has started. -->
+    <script>
+      (function () {
+        var t = "dark";
+        try {
+          var s = window.localStorage.getItem("hipparchus.theme");
+          t = s === "light" || s === "dark" ? s : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        } catch (e) { /* storage blocked: dark, or the system setting when it can be read */ }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
   </head>
   <body>
