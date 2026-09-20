@@ -101,3 +101,10 @@ def test_push_target_is_a_parameter_with_the_public_space_as_default():
     assert "would push to evantampa129/hipparchus\n" in run().stdout or run().stdout.strip().endswith("evantampa129/hipparchus")
     assert run("evantampa129/hipparchus-staging").stdout.strip().endswith("evantampa129/hipparchus-staging")
     assert run(e={**env, "HIPPARCHUS_SPACE": "someone/else"}).stdout.strip().endswith("someone/else")
+
+
+def test_the_deploy_parity_check_builds_from_files_only_and_runs_in_ci():
+    script = (ROOT / "deploy" / "parity_check.sh").read_text()
+    assert "find . -type f" in script and "/api/health" in script and "docker build" in script
+    ci = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+    assert "deploy/parity_check.sh" in ci and "stored, live" in ci
