@@ -804,6 +804,8 @@ def main():
 </section>""")
 
     TOKENS_CSS = design_tokens.judge_css()
+    HERO_CSS = (ROOT / "frontend" / "src" / "hero.css").read_text()   # the same file the app imports
+    HERO_ART = (ROOT / "frontend" / "src" / "assets" / "hero_art.svg").read_text()
     page = f"""<!doctype html><html lang='en'><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1'><title>HIPPARCHUS Judge Mode</title>
 <style>
@@ -811,7 +813,7 @@ def main():
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}}
 main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
-header h1{{margin:8px 0 4px;font-family:var(--font-serif);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
+header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
@@ -844,13 +846,21 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 @media (max-width:820px){{.flowd{{grid-template-columns:1fr}}}}
 .flowd li{{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
+{HERO_CSS}
 </style></head><body><main>
 <p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
-<header><div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
-<p class='ai'>Both logos are AI-generated.</p>
-<h1>HIPPARCHUS · Judge Mode</h1>
-<p class='team'>Team AETHENOVA · The universe is never still.</p>
+<header><div class='hero'>
+<div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
+<div class='hero-inner'>
+<div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
+<p class='ai'>Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
+<div class='hero-scrim'>
+<h1>HIPPARCHUS</h1>
+<p class='tagline'>Ancient curiosity. Infinite discovery.</p>
+<p class='sub'>Judge Mode · precomputed evidence, nothing waits for a live archive download.</p>
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
+<p class='team'>Team AETHENOVA · The universe is never still.</p>
+</div></div></div>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
