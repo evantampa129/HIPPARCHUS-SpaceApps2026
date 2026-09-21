@@ -6,6 +6,7 @@ We read every number on the slides from submission/evidence/*.json at build
 time, so the deck cannot drift from the report and the Judge Mode page.
 """
 
+import csv
 import json
 import subprocess
 from pathlib import Path
@@ -138,13 +139,18 @@ def pic(s, path, x, y, w=None, h=None):
 
 
 best = max(rw["comparisons"], key=lambda c: c["significance"])
-floor = rob["rw_aur"]["systematic_floor"]
-sig_floor = max(p["sig_with_systematics"] for p in rob["rw_aur"]["pairs"])
+# The one floor definition (submission/evidence/floor_pair_table.json): control-star floor, central and conservative; the retired 12.5% field-star floor is not used.
+ft = ev["floor_pair_table"]
+fcount = ft["n_at_or_above_rule"]
+floor_line = (f"RW Aur, {ft['n_pairs']} valid pairs at ≥{ft['rule_sigma']:.0f}σ: {fcount['stat']}/{ft['n_pairs']} statistical · "
+              f"{fcount['central']}/{ft['n_pairs']} with the central floor ({100 * ft['floor_central']:.1f}%) · "
+              f"{fcount['conservative']}/{ft['n_pairs']} with the conservative floor ({100 * ft['floor_conservative']:.1f}%)")
+n_pairs_rw = rw["n_epochs"] * (rw["n_epochs"] - 1) // 2   # every epoch pair; the refusal reasons overlap, so they are not summed
+n_refused_all = sum(1 for _ in csv.DictReader((EVID / "refused_pairs.csv").open()))
 claims = {c["claim"]: c for c in rob["rw_aur"]["claims"]}
 c15 = next(v for k, v in claims.items() if "1.5" in k)
 call = next(v for k, v in claims.items() if "every" in k)
 cw = rob["wise0855"]["claims"][0]
-n_tests = 194  # 159 backend + 35 Manim (pytest, 17 Nov 2026)
 
 naive = ev["naive_baseline"]["targets"]["rw_aur"]["naive_on_clean_epochs"]
 pix = ev["naive_baseline_pixels"]["totals"]
@@ -174,19 +180,19 @@ text(s, "Barnard's Star: saturated, refused", 8.9, 6.75, 3, 0.3, 10, color=WARN)
 # 2. Our idea
 s = slide("Check first, then compare", "2 · OUR IDEA · OBSERVE → VERIFY → CHALLENGE → EXPLAIN")
 steps = [("OBSERVE", "Live IRSA search of SPHEREx DR1 + QR3; server-side FITS cutouts with SHA-256 checksums.",
-          "RW Aur: 56 epochs on detector 1"),
+          f"RW Aur: {rw['n_epochs']} epochs on detector 1"),
          ("VERIFY", "Zodiacal light removed, wavelength read at the star, 18 flag planes, variance. Pair only same "
-                    "detector and |Δλ| ≤ ½ channel.", f"RW Aur: 8 of 1540 pairs pass · Barnard: 0 of {bar['n_epochs']} epochs"),
+                    "detector and |Δλ| ≤ ½ channel.", f"RW Aur: {len(rw['comparisons'])} of {n_pairs_rw:,} pairs pass · Barnard: 0 of {bar['n_epochs']} epochs"),
          ("CHALLENGE", "Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair; "
                        "fit the SPHEREx ePSF as a second measurement.", f'"×1.5 at ≥5σ": {c15["n_holding"]}/{c15["n_checks"]} checks hold'),
          ("EXPLAIN", "Result with formal and systematic error, refusal reasons and an evidence file that rebuilds it.",
-          f"{best['significance']:.0f}σ formal → {sig_floor:.0f}σ with a {100 * floor:.1f}% floor")]
+          floor_line)]
 for i, (h, body, ex) in enumerate(steps):
     x = 0.6 + i * 3.08
     panel(s, x, 1.7, 2.9, 4.6)
     text(s, h, x + 0.2, 1.85, 2.5, 0.5, 18, bold=True, color=ACC)
     text(s, body, x + 0.2, 2.45, 2.55, 2.7, 14)
-    text(s, ex, x + 0.2, 5.25, 2.55, 1.0, 12, color=OK)
+    text(s, ex, x + 0.2, 4.9, 2.55, 1.35, 11, color=OK)
 text(s, "A refusal is a result: every pair that fails a check comes back with its reason, never as a silent gap.",
      0.6, 6.5, 12.1, 0.4, 14, color=ACC, bold=True)
 
@@ -203,7 +209,7 @@ lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_hol
          (f"Against plain differencing: on the cutout pixels it gives {pix['naive_detections']:,} detections at 5σ in "
           f"{pix['pairs']:,} pairs, {pix['naive_detections_on_refused_pairs']:,} of them on pairs the rule refused "
           "(unreliable, not false).", TXT, 14),
-         (f"SIMULATED stars injected into 100 real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 14),
+         (f"SIMULATED stars injected into {c6['n_pairs']} real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 14),
          (f"Held-out benchmark (fixed in advance): {bm['completeness']['k']}/{bm['completeness']['n']} variables found, but "
           f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 14),
          ("Experimental checks stay labelled EXPERIMENTAL. What is ours: the refusal rules, the self-challenge and an "
@@ -256,7 +262,7 @@ text(s, [(f"Proper motion (EXPERIMENTAL): Barnard {b['fit']['mu_N_arcsec_yr']:+.
 s = slide("Who it helps", "6 · WHO IT HELPS")
 who = [("SPHEREx researchers", f"Avoid false variability: {pix['naive_detections_on_refused_pairs']:,} of {pix['naive_detections']:,} naive "
         "detections fall on pairs the rule refuses."),
-       ("Anyone checking their own pairs", "Download all 4,148 refused pairs of the three stars with reason codes (CSV, VOTable), "
+       ("Anyone checking their own pairs", f"Download all {n_refused_all:,} refused pairs of the three stars with reason codes (CSV, VOTable), "
         "or call check_pair(a, b)."),
        ("Citizen-science volunteers", "A pair check says whether two exposures can be compared at all, and why not. "
         "Not yet tested with a volunteer project."),
