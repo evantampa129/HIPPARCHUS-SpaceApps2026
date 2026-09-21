@@ -195,7 +195,12 @@ direct comparison.
 **Planet X, stated as a limit and not a detection.** In injection-recovery on real ε Indi B cutouts (SIMULATED, 57
 injections), a point source is recovered at S/N > 3 about half the time at 3.8 times the local flux error and every time
 from 10 times (0.14, 0.19, 0.33, 0.77 and 1.00 at 1, 2, 3, 5 and 10 times). We give this in flux-error units and not in
-magnitudes, because SPHEREx photometry here has no calibrated zero point (M2 NOT_CALIBRATED), so we make no limiting
+magnitudes, because SPHEREx photometry here has no calibrated zero point (M2 NOT_CALIBRATED). We tried to cross-calibrate
+against 2MASS (`submission/evidence/zero_point.json`, EXPERIMENTAL): of 3,612 2MASS sources in the 71 cached cutouts, 269 have
+clean photometry, 112 are isolated and 18 sit in a usable cutout, but all 18 are at 0.74 to 1.09 µm, outside the 1.15 to 2.30 µm
+where 2MASS J, H and Ks can be interpolated. So no zero point was derived and the figure is not converted to Planet X magnitudes
+(Linder & Mordasini 2016, doi:10.1051/0004-6361/201628350; SPHEREx mission paper, doi:10.3847/1538-4357/ae2be2). It would need
+cutouts of bright isolated stars at 1.2 to 2.3 µm, or a Gaia-based scale at 0.75 to 0.9 µm, neither done. So we make no limiting
 magnitude and no comparison with published Planet Nine brightness estimates. A body 400 to 1000 AU away moves by
 parallax about 0.6 to 1.4 pixels (6.15″) per day near opposition, so it is fixed within one exposure but travels several
 pixels between visits, which our fixed-position comparison cannot follow. A real limit needs a calibrated zero point and
