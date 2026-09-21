@@ -2,7 +2,7 @@
    After the AI-generated AETHENOVA banner: deep space, an Earth limb with a blue glow and an orange sunrise, an orbit swoosh ending in a four-point star.
    Every colour is a design token; the art is CSS gradients and one inline SVG (no raster), static, so reduced motion needs nothing extra.
    The text sits on a scrim over an opaque space-black base, so its contrast can be measured. */
-.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; min-height: 372px; }  /* the height is reserved, so a late font or logo cannot push the page down */
 .hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hero-stars { position: absolute; inset: 0;
   background-image:
@@ -32,4 +32,4 @@
 .hero .sub { margin: 10px auto 0; max-width: 62ch; }
 .hero .flow { color: var(--hero-accent); }
 .hero .team { margin-top: 6px; }
-@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; } .hero-scrim { padding: 12px 12px 14px; } }
+@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; min-height: 400px; } .hero-scrim { padding: 12px 12px 14px; } }

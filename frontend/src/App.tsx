@@ -18,8 +18,8 @@ import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
-import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
-import aethenovaLogo from "./assets/aethenova-logo_ai.png";
+import hipparchusLogo from "./assets/hipparchus-logo_ai_192.webp";   // 192 px high copy of presentation/assets/hipparchus-logo_ai.png (shown at most 96 px high)
+import aethenovaLogo from "./assets/aethenova-logo_ai_192.webp";
 import heroArt from "./assets/hero_art.svg?raw";
 import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
@@ -324,8 +324,8 @@ export default function App() {
             {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
                 at this size that mark is hard to read, so the line below them states it as text. */}
             <div className="brand">
-              <img src={hipparchusLogo} alt="HIPPARCHUS logo" />
-              <img src={aethenovaLogo} alt="Team AETHENOVA logo" />
+              <img src={hipparchusLogo} alt="HIPPARCHUS logo" width="384" height="192" />
+              <img src={aethenovaLogo} alt="Team AETHENOVA logo" width="288" height="192" />
             </div>
             <p className="ai">Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
             <div className="hero-scrim">

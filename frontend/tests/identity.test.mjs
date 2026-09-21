@@ -6,24 +6,24 @@ import { test } from "node:test";
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const judge = await readFile(new URL("../../docs/index.html", import.meta.url), "utf8");
 
-test("both logos are files in frontend/src/assets, imported by the app and shown with alt text", async () => {
-  for (const f of ["hipparchus-logo_ai.png", "aethenova-logo_ai.png"]) await access(new URL(`../src/assets/${f}`, import.meta.url));
-  assert.match(app, /import hipparchusLogo from "\.\/assets\/hipparchus-logo_ai\.png"/);
-  assert.match(app, /import aethenovaLogo from "\.\/assets\/aethenova-logo_ai\.png"/);
-  assert.match(app, /<img src=\{hipparchusLogo\} alt="HIPPARCHUS logo" \/>/);
-  assert.match(app, /<img src=\{aethenovaLogo\} alt="Team AETHENOVA logo" \/>/);
+test("both logos are files in frontend/src/assets (the full PNGs and the 192 px copies the page shows), imported by the app and shown with alt text", async () => {
+  for (const f of ["hipparchus-logo_ai.png", "aethenova-logo_ai.png", "hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp"]) await access(new URL(`../src/assets/${f}`, import.meta.url));
+  assert.match(app, /import hipparchusLogo from "\.\/assets\/hipparchus-logo_ai_192\.webp"/);
+  assert.match(app, /import aethenovaLogo from "\.\/assets\/aethenova-logo_ai_192\.webp"/);
+  assert.match(app, /<img src=\{hipparchusLogo\} alt="HIPPARCHUS logo"/);
+  assert.match(app, /<img src=\{aethenovaLogo\} alt="Team AETHENOVA logo"/);
 });
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
-  const header = app.slice(app.indexOf("<header>"), app.indexOf("</header>"));
-  const order = ["Both logos are AI-generated.", "<h1>HIPPARCHUS</h1>", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."];
+  const header = app.slice(app.indexOf('<header className="hero">'), app.indexOf("</header>"));
+  const order = ["Both logos are AI-generated.", "<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."];
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   for (const t of ["Both logos are AI-generated.", "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."]) assert.ok(judge.includes(t), `Judge Mode lacks: ${t}`);
 });
 
 test("the embed layout stays text-only", () => {
-  const embed = app.slice(app.indexOf("{embed ? ("), app.indexOf("<header>"));
+  const embed = app.slice(app.indexOf("{embed ? ("), app.indexOf('<header className="hero">'));
   assert.ok(embed.includes('<h1 className="embed-title">'));
   assert.ok(!/<img|logo/i.test(embed.replace(/\/\/.*$/gm, "")), "the embed branch must not show images");
 });
