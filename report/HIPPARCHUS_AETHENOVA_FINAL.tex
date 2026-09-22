@@ -762,6 +762,57 @@ In 7 pairs of $99\times99$\,px cutouts, the residual offset beyond the WCS is 0.
 matched stars per pair this is a diagnostic and not a correction. It motivates an experimental registration candidate that
 we have not implemented, and it changes no production result (\texttt{registration\_diagnostic\_wide.json}).
 
+\section{Version 1.1 additions (5 December 2026, EXPERIMENTAL)}\label{sec:v11}
+\textbf{Status.} Everything here uses stored cutouts and evidence only (no new image downloads) and is EXPERIMENTAL; the
+scripts and evidence files are listed in \texttt{REPRODUCE.md}.
+
+\paragraph{Proper motion from centroids (\texttt{proper\_motion.json}).}
+A Gaussian is fitted to each stored cutout, the centroid is converted to RA/Dec with that epoch's WCS, and a weighted
+straight line plus an epoch-scatter term is fitted in time. The rules were fixed before the fits (amplitude $S/N\ge5$,
+centroid error $\le0.8$\,px). Table~\ref{tab:pm} compares the result with Gaia~DR3 \parencite{gaiadr3} or, for WISE~0855,
+with \textcite{luhman2014}. An injection test with known motion shows a bias below 0.1\,arcsec\,yr$^{-1}$, but Barnard's Star
+is saturated in all 58 epochs and its epochs scatter far more than their fit errors, and $\epsilon$~Indi~B differs from
+Gaia by about $3\sigma$ with only two epoch groups, so its quoted errors are probably too small.
+\begin{table}[h]\centering\small
+\begin{tabular}{lrll}
+\hline
+Target & Epochs & Measured (arcsec\,yr$^{-1}$) & Published \\
+\hline
+Barnard's Star & 46 of 58 & $(-0.63\pm0.40,\ +10.28\pm0.25)$ & $(-0.80,\ +10.36)$ (0.4$\sigma$, $-0.3\sigma$) \\
+WISE 0855 & 21 of 45 & total $10.2\pm1.1$ & $8.1\pm0.1$ (1.9$\sigma$) \\
+$\epsilon$~Indi~B & 10 of 12 & $(+3.65\pm0.11,\ -2.78\pm0.12)$ & $(+3.98,\ -2.47)$ ($-3.1\sigma$, $-2.6\sigma$) \\
+\hline
+\end{tabular}
+\caption{Centroid proper motion against published values (\texttt{proper\_motion.json}).}\label{tab:pm}
+\end{table}
+
+\paragraph{One verdict per target (\texttt{target\_verdicts.json}).}
+A script derives one verdict per target from the stored evidence only. RW~Aur: \emph{changed} (8 of 8 valid pairs differ, up
+to $\times2.56$, 175$\sigma$ formal; 1532 of 1540 pairs refused). WISE~0855: \emph{no significant change} (largest
+1.93$\sigma$ in 27 pairs; too faint to prove it constant). Barnard's Star: \emph{refused} (0 of 58 epochs usable).
+$\epsilon$~Indi~B and R~Draconis: \emph{not measurable} for brightness (no valid pair, and all 4 stored R~Dra cutouts fail
+the quality loader).
+
+\paragraph{Plain differencing on the pixels (\texttt{naive\_baseline\_pixels.json}).}
+Differencing all 4183 pairs of the three stars with no flags and no wavelength rule gives 3062 detections at
+$5\sigma$; 3054 fall on pairs the rules refuse (4148 refused in all, 8 accepted). We call these detections
+\emph{unreliable}, not false: for a real variable such as RW~Aur a refused pair cannot show the change, but that does not
+mean the star did not change. Pairs of one target share exposures and are not independent.
+
+\paragraph{Zero-point attempt (\texttt{zero\_point.json}, M2 stays NOT\_CALIBRATED).}
+We tried to cross-calibrate our aperture photometry against 2MASS \parencite{skrutskie2006}, with the zero-magnitude flux
+densities of \textcite{cohen2003}, interpolating J, H and K$_s$ between 1.15 and 2.30\,$\mu$m. Of 3612 2MASS sources in the 71
+cached cutouts, 269 have clean photometry, 112 are isolated and 18 lie in a usable cutout, but all 18 are at 0.74 to
+1.09\,$\mu$m, outside the interpolation range. No zero point was derived, so the Planet X figure stays in units of the local
+flux error and is not converted to magnitudes with the brightness model of \textcite{linder2016} or the survey depths of the
+mission paper \parencite{bock2026}.
+
+\paragraph{Graph association (\texttt{assoc\_graph\_comparison.json}, SIMULATED).}
+An alternative association step assigns, at every detection, one incoming to one outgoing link at minimum cost and keeps
+only the links so chosen before the usual grow search. On 15 simulated fields (45 movers) the default linking completes
+43 of 45 and the pruned variant 43 of 45, about 30\% faster; using the chains of chosen links alone completes none.
+No variant produced a false tracklet. No real-field comparison was made, and the default linking remains the default.
+
 \section{Limitations}\label{sec:lim}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
