@@ -402,7 +402,7 @@ export default function App() {
         <p className="hint" id="coord-help">
           RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.
         </p>
-        <details className="adv" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
+        <details className="adv" data-testid="advanced" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
           <summary>Epoch and proper motion (optional)</summary>
           <p className="hint" id="pm-help">
             Use these when your coordinates come from a catalogue at an older epoch. We move the position in a straight line to 2026.0, the epoch of the presets and of the SPHEREx
@@ -569,7 +569,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
     <section className="card">
       <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
       <p className="hint"><RunTag info={runInfo(r)} /></p>
-      <div className="stats">
+      <div className="stats" data-testid="run-stats">
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
         <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
@@ -610,7 +610,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   return (
     <section className="card">
       <h2>Timeline <RunTag info={runInfo(r)} /></h2>
-      <svg viewBox={`0 0 ${W} ${H}`} className="timeline" role="img" aria-label="Epochs over time">
+      <svg viewBox={`0 0 ${W} ${H}`} className="timeline" data-testid="timeline" role="img" aria-label="Epochs over time">
         <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
         {r.epochs.map((e, i) => (
           <circle key={e.obs_id} cx={x(e.mjd)} cy={35 + ((i % 3) - 1) * 8} r={selected === e.obs_id || highlighted.includes(e.obs_id) ? 7 : 5}
@@ -674,7 +674,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const te = r.target_evidence;
   const glossaryOf = te ? { ...glossary, ...te.flag_glossary } : glossary;
   return (
-    <section className="card epoch">
+    <section className="card epoch" data-testid="epoch-section">
       <h2>Epoch {ep.obs_id} <RunTag info={runInfo(r)} /></h2>
       <div className="split">
         <div>
@@ -742,7 +742,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
       </fieldset>
-      <table className="pairs">
+      <table className="pairs" data-testid="pairs-table">
         <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change ({unitShort(unit)})</th><th>Significance (statistical)</th><th>With floor (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (

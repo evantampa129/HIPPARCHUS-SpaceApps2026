@@ -137,7 +137,7 @@ export default function CandidateExplorer() {
         {list && list.candidates.length > 0 && rows.length === 0 && <p role="status">No candidate matches these filters.</p>}
         {list && rows.length > 0 && (
           <div className="cx-scroll" role="region" aria-label="Candidates table, scrolls sideways" tabIndex={0}>
-            <table className="pairs cx-table">
+            <table className="pairs cx-table" data-testid="candidate-table">
               <caption className="sub" style={{ textAlign: "left" }}>Select a row to open its evidence.</caption>
               <thead><tr><th aria-sort={ariaSort("id")}><SortBtn k="id">Candidate</SortBtn></th><th>Status</th><th>RA (deg)</th><th>Dec (deg)</th><th>Field</th><th aria-sort={ariaSort("measurements")}><SortBtn k="measurements">Measurements</SortBtn></th><th aria-sort={ariaSort("significance")}><SortBtn k="significance">Max |nominal significance| (uncalibrated)</SortBtn></th><th>Main limitation</th></tr></thead>
               <tbody>

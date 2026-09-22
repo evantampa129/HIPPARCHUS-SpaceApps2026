@@ -77,7 +77,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
           <p>{nOk} of {rows.length} other epochs can be compared with {refId}. Rule: same detector, wavelength at the star within {compat.data.max_dlambda_fraction} of a channel width, no rejected pixels.</p>
           {nOk === 0 && <p className="refuse"><b>No valid comparison exists for this epoch.</b> That is a result, not a failure.</p>}
           <div className="scroll cmp-scroll" tabIndex={0} role="region" aria-label="Epochs that can or cannot be compared with the first epoch">
-            <table className="pairs cmp-table">
+            <table className="pairs cmp-table" data-testid="cmp-table">
               <caption className="sr-only">Epochs compared with {refId}. Greyed rows cannot be compared; select one to see why.</caption>
               <thead><tr><th>Epoch</th><th>Date (UTC)</th><th>Detector</th><th>λ at star (µm)</th><th>Δλ / limit (µm)</th><th>Status</th></tr></thead>
               <tbody>
@@ -97,7 +97,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
               </tbody>
             </table>
           </div>
-          <div id="cmp-refusal" aria-live="polite">
+          <div id="cmp-refusal" data-testid="cmp-refusal" aria-live="polite">
             {refusal && (
               <div className="err-inline" role="alert">
                 <b>{refId} and {refusal.obs_id} cannot be compared.</b>
@@ -111,7 +111,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
       )}
 
       {pair && chosen && refId && (
-        <div className="cmp-view">
+        <div className="cmp-view" data-testid="cmp-view">
           <fieldset className="modes"><legend>View mode</legend>
             {MODES.map((m) => (
               <label key={m.id} className="check"><input type="radio" name="cmp-mode" checked={mode === m.id} onChange={() => setMode(m.id)} /> {m.label}</label>
@@ -183,7 +183,7 @@ function Slider({ a, b, la, lb, alt, onErr }: ImgProps) {
   const [v, setV] = useState(50);
   return (
     <figure className="slider">
-      <div className="slide-box">
+      <div className="slide-box" data-testid="slide-box">
         <img src={b} alt={alt("later", lb)} className="sky" onError={onErr} />
         <img src={a} alt={alt("earlier", la)} className="sky top" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }} onError={onErr} />
         <span className="divider" style={{ left: `${v}%` }} aria-hidden="true" />
