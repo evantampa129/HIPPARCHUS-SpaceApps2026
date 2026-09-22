@@ -220,7 +220,9 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
         const h = document.querySelector("header");
         const imgs = [...h.querySelectorAll("img")].map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0, right: i.getBoundingClientRect().right }));
         const text = h.textContent;
-        const wide = [...h.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName);
+        // The hero artwork (aria-hidden, clipped by the hero's overflow:hidden) is wider than the screen by design; the hero itself and everything with content must fit.
+        const wide = [...h.querySelectorAll("*")].filter((e) => !e.closest(".hero-art") && e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName);
+        if (h.getBoundingClientRect().right > window.innerWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1) wide.push("HEADER-OR-PAGE");
         return { imgs, text, wide, title: document.title };
       });
       assert.deepEqual(r.imgs.map((i) => i.alt), ["HIPPARCHUS logo", "Team AETHENOVA logo"]);
