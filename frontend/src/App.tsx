@@ -32,6 +32,8 @@ import { ApiError } from "./api";
 import { Motion } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
+import { PRIVACY_NOTE } from "./privacy";
+import { Capacity, describeCapacity } from "./capacity";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
@@ -111,6 +113,7 @@ export default function App() {
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
+  const [capacity, setCapacity] = useState<Capacity | null>(null);   // which limit the last refusal was, when it resets, what still works
   const [waitUntil, setWaitUntil] = useState<number | null>(null);  // clock time at which the server will accept a live analysis again (after an HTTP 429)
   const [epochSel, setEpochSel] = useState<string | null>(null);
   const [pairSel, setPairSel] = useState<Pair | null>(null);
@@ -123,6 +126,7 @@ export default function App() {
   const autoran = useRef(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  useEffect(() => { if (!error) setCapacity(null); }, [error]);
   useEffect(() => {
     const on = () => setView(viewFromHash());
     window.addEventListener("hashchange", on);
@@ -183,7 +187,7 @@ export default function App() {
     try {
       const result = await get<Observations>("/observations", { ...(pos ?? { ra, dec }), ...fovParams }, signal);
       if (!signal.aborted) setObs(result);
-    } catch (e) { if (!signal.aborted) setError(String((e as Error).message)); }
+    } catch (e) { if (!signal.aborted) { setError(String((e as Error).message)); setCapacity(capacityOf(e)); } }
     finally { if (!signal.aborted) setBusy(null); }
   };
 
@@ -210,7 +214,7 @@ export default function App() {
       setPairSel(best ?? null);
     } catch (e) {
       if (signal.aborted) return;
-      setError(String((e as Error).message));
+      setError(String((e as Error).message)); setCapacity(capacityOf(e));
       // A refusal for too many live analyses must not cost the visitor what is already on screen: the previous result stays, with a countdown.
       if (e instanceof ApiError && e.status === 429) {
         const wait = retrySeconds(e.retryAfter);
@@ -362,7 +366,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} />}
-          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} />}
+          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
@@ -428,7 +432,7 @@ export default function App() {
       <OfficialTargetsPanel onUse={useOfficial} />
 
       {busy && <BusyCard text={busy} progress={progress} />}
-      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} />}
+      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} />}
 
       {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
       {res && (
@@ -467,6 +471,7 @@ export default function App() {
         {embed
           ? "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
           : "Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent project, not endorsed by NASA. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science. Simulated values are labelled SIMULATED wherever they appear. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."}
+        {!embed && <p className="privacy" data-testid="privacy-note">{PRIVACY_NOTE}</p>}
       </footer>
     </div>
   );
@@ -506,13 +511,16 @@ function RateCountdown({ until }: { until: number }) {
   );
 }
 
-function ErrorCard({ msg, embed = false, waitUntil = null }: { msg: string; embed?: boolean; waitUntil?: number | null }) {
+const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? describeCapacity(e.status, e.message, retrySeconds(e.retryAfter), Date.now()) : null);
+
+function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null }: { msg: string; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
   return (
     <div className="card err" role="alert">
       {waitUntil ? withoutWait(msg) : msg}
       {waitUntil && <RateCountdown until={waitUntil} />}
+      {capacity && <p className="capacity" data-testid="capacity" data-kind={capacity.kind}><strong>Capacity:</strong> {capacity.limit} {capacity.resets} {capacity.works}</p>}
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
         <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
     </div>
