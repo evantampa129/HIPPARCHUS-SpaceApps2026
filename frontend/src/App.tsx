@@ -34,6 +34,7 @@ import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE } from "./privacy";
 import { Capacity, describeCapacity } from "./capacity";
+import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
@@ -490,6 +491,11 @@ function BusyCard({ text, progress }: { text: string; progress: Progress | null 
   );
 }
 
+/** The label that says which run a section's numbers come from: the run id, stored or live, the date and the epoch count. */
+function RunTag({ info }: { info: RunInfo }) {
+  return <span className="runtag" data-testid="run-tag" data-run={info.id} data-source={info.source}>{describeRun(info)}</span>;
+}
+
 function Badge({ status, stored = false }: { status: string; stored?: boolean }) {
   // The badge is how the user knows whether they are looking at a live archive
   // answer or at a listing saved earlier while IRSA was unreachable.
@@ -562,6 +568,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
   return (
     <section className="card">
       <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
+      <p className="hint"><RunTag info={runInfo(r)} /></p>
       <div className="stats">
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
@@ -602,7 +609,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   const byDate = (m: number) => new Date((m - 40587) * 86400000).toISOString().slice(0, 10);
   return (
     <section className="card">
-      <h2>Timeline</h2>
+      <h2>Timeline <RunTag info={runInfo(r)} /></h2>
       <svg viewBox={`0 0 ${W} ${H}`} className="timeline" role="img" aria-label="Epochs over time">
         <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
         {r.epochs.map((e, i) => (
@@ -668,7 +675,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const glossaryOf = te ? { ...glossary, ...te.flag_glossary } : glossary;
   return (
     <section className="card epoch">
-      <h2>Epoch {ep.obs_id}</h2>
+      <h2>Epoch {ep.obs_id} <RunTag info={runInfo(r)} /></h2>
       <div className="split">
         <div>
           {inspect && px ? (
@@ -729,7 +736,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
   if (rows.length === 0 && r.null_tests.length === 0) return null;
   return (
     <section className="card">
-      <h2>Valid comparisons</h2>
+      <h2>Valid comparisons <RunTag info={runInfo(r)} /></h2>
       <fieldset className="unit-choice" data-testid="flux-unit">
         <legend>Unit of the flux columns</legend>
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
@@ -800,7 +807,7 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
   };
   return (
     <section className="card">
-      <h2>Comparison {p.a} → {p.b}</h2>
+      <h2>Comparison {p.a} → {p.b} <RunTag info={runInfo(r)} /></h2>
       <p className="hint" data-testid="pair-fov">Field of view {fmtArcmin(fovArcmin)}, the same for both epochs.</p>
       {pxErr && <p className="err-inline" role="alert">Pixel explorer unavailable ({pxErr}); showing the rendered images.</p>}
       <div className="grid4">
@@ -864,6 +871,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
   return (
     <section className="card">
       <h2>How stable is the conclusion? <span className="tag" data-testid="stability-label">{stabilityLabel(d.run?.n_epochs)}</span></h2>
+      {d.run && <p className="hint"><RunTag info={{ id: d.run.file.split("/").pop() ?? d.run.file, source: "stored", date: "", epochs: d.run.n_epochs }} /></p>}
       <p className="hint" data-testid="stability-note">{stabilityNote(d.run?.n_epochs, live)}</p>
       <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
       <ul>
