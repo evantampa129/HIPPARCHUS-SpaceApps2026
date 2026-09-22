@@ -10,9 +10,9 @@ license: mit
 short_description: SPHEREx epoch-to-epoch change checks, live from IRSA
 ---
 
-![Team AETHENOVA banner. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/presentation/assets/aethenova-banner_ai.png)
+![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)
 
-*The banner and both team logos are AI-generated.*
+*Both team logos are AI-generated.*
 
 Interactive version of HIPPARCHUS: search any position in the SPHEREx DR1/QR3
 archive at IRSA, download the cutouts, run the quality checks and compare

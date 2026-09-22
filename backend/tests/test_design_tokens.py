@@ -101,7 +101,7 @@ def test_the_display_font_is_bundled_with_its_licence_and_the_identity_colours_a
         assert "--id-sunrise:" in text and "--font-display:" in text and 'font-family:"Jost"' in text
 
 
-def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_banner_is_on_both_space_readmes():
+def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_aethenova_logo_is_on_both_space_readmes():
     css = (ROOT / "frontend" / "src" / "hero.css").read_text()
     html = (ROOT / "docs" / "index.html").read_text()
     assert css.strip() in html, "Judge Mode does not carry the hero stylesheet of the app"
@@ -112,4 +112,4 @@ def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_banner_is_on_
     assert "url(" not in css and "<image" not in svg, "the hero must not use a raster image"
     for name in ("space_README.md", "space_README_live.md"):
         text = (ROOT / "deploy" / name).read_text()
-        assert "aethenova-banner_ai.png" in text and "AI-generated" in text.split("**HIPPARCHUS**")[0] + text[:900], name
+        assert "docs/img/aethenova-logo_ai.png" in text and "banner" not in text.lower() and "AI-generated" in text.split("**HIPPARCHUS**")[0] + text[:900], name
