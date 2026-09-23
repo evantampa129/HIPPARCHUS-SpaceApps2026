@@ -269,7 +269,7 @@ label.range input { width: 320px; max-width: 100%; padding: 0; }
 .fov .fov-range { width: 220px; max-width: 100%; padding: 0; accent-color: var(--accent); }
 .fov input:not([type="range"]) { width: 90px; }
 .fov-tag { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; font-weight: normal; }
-.runtag { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; font-weight: normal; white-space: nowrap; }
+.runtag { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; font-weight: normal; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .share { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .share input { width: min(520px, 100%); font-family: var(--font-mono); font-size: 0.78rem; }
 .linknote { margin: 6px 0; }
