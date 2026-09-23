@@ -526,7 +526,7 @@ R Draconis (about 91 MB, one bounded download). Passing tests for this code is e
 - **Injection and recovery on real cutouts.** With an assumed Gaussian source (σ = 1.2 px, not the ePSF), the
   measured-to-injected flux ratio is 0.73 at every amplitude, which mostly reflects the aperture's encircled
   fraction. The fraction of injected sources with S/N > 3 rises from 0.14 at 1× the flux error to 1.00 at 10×.
-- **Wide-cutout registration diagnostic.** In 7 pairs of 99 × 99 px cutouts, the residual offset beyond the WCS is
+- **Wide-cutout registration diagnostic (an independent check of the WCS, EXPERIMENTAL).** On the stored wide cutouts only, stars are matched between the two epochs (nearest neighbours on the WCS sky positions, because the pairs are already registered to well under a pixel, instead of triangle matching, which is needed only for a blind start) and a robust RANSAC affine map is fitted. In 7 pairs of 99 × 99 px cutouts, the residual offset beyond the WCS is
   0.07–0.22 px (median 0.10 px). That justifies an experimental registration candidate, which we have not
   implemented. With 7 to 49 matched stars per pair, it is a diagnostic and not a correction.
 
