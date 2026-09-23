@@ -6,11 +6,11 @@
   "publication_date": "OWNER-TO-FILL",
   "license": "MIT",
   "creators": [
-    {"name": "OWNER-TO-FILL", "affiliation": "AETHENOVA", "orcid": "OWNER-TO-FILL"}
+    {"name": "Tampachaniotis, Evangelos", "affiliation": "AETHENOVA"}
   ],
   "keywords": ["SPHEREx", "Planet X", "multi-epoch photometry", "reproducibility", "NASA Space Apps 2026"],
   "related_identifiers": [
     {"identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026", "relation": "isSupplementTo", "scheme": "url"}
   ],
-  "notes": "OWNER-TO-FILL: authors, ORCID, release date and the decision to publish on Zenodo. Not uploaded."
+  "notes": "OWNER-TO-FILL: the release date and the decision to publish on Zenodo. Not uploaded."
 }
