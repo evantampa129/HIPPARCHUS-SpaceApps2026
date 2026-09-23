@@ -532,6 +532,74 @@
    ]
   },
   {
+   "id": "external.change_mar",
+   "status": "experimental_real_observation",
+   "claim": "ASAS-SN Sky Patrol V3 g band: RW Aur brighter from September 2025 to March 2026.",
+   "caveat": "Another band; the 8 arcsec aperture holds both stars; direction and order of magnitude only.",
+   "value": 0.3182,
+   "display": "0.32 mag (about ×1.34)",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "external.change_sep",
+   "status": "experimental_real_observation",
+   "claim": "ASAS-SN Sky Patrol V3 g band: RW Aur brighter from September 2025 to September 2026.",
+   "caveat": "Another band; the 8 arcsec aperture holds both stars; direction and order of magnitude only.",
+   "value": 0.7441,
+   "display": "0.74 mag (about ×1.98)",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "external.window_days",
+   "status": "experimental_real_observation",
+   "claim": "Window around each SPHEREx epoch group for the ground-based points (fixed before the data were seen).",
+   "caveat": "",
+   "value": 10.0,
+   "display": "±10 days",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "external.neighbour_percent",
+   "status": "experimental_real_observation",
+   "claim": "Share of the ASAS-SN aperture flux that comes from neighbours (the service's own estimate).",
+   "caveat": "",
+   "value": 57,
+   "display": "57%",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
    "id": "followup.empty_sky_snr5",
    "status": "synthetic_test",
    "claim": "SIMULATED completeness on empty sky at formal S/N 5, 100 real pairs.",
