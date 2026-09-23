@@ -11,7 +11,7 @@ captions: 5 cues
 == hipparchus_aethenova_extended.mp4
 stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1
 stream|codec_name=aac|sample_rate=48000|channels=2|r_frame_rate=0/0
-format|duration=80.810000|size=20274230
+format|duration=80.810000|size=13551266
 black segments (blackdetect d=0.3 pix_th=0.05):
 black_start:77.5667 black_end:77.8667
 captions: 12 cues

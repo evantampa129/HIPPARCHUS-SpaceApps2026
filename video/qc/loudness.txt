@@ -22,13 +22,13 @@
     Threshold: -26.0 LUFS
 
   Loudness range:
-    LRA:         7.0 LU
+    LRA:         7.1 LU
     Threshold: -35.9 LUFS
     LRA low:   -20.5 LUFS
     LRA high:  -13.4 LUFS
 
   True peak:
-    Peak:       -6.3 dBFS
+    Peak:       -6.2 dBFS
 
 == hipparchus_aethenova_vertical.mp4
 [Parsed_ebur128_0 @ 0x5cd5d648e540] Summary:
