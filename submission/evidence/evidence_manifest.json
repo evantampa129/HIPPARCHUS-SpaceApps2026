@@ -180,6 +180,12 @@
    "written_by": "backend/scripts/reproduce_compat.py"
   },
   {
+   "file": "submission/evidence/ensemble_star_count.json",
+   "sha256": "4164d480f77d0b8d0744ffec6a787f2adb21aecef08f20baa2563100ec4684be",
+   "bytes": 1201,
+   "written_by": "backend/scripts/make_ensemble_star_count.py"
+  },
+  {
    "file": "submission/evidence/eps_ind_b_bayes_factor.json",
    "sha256": "b474898da3e9d569ba7fbe317f49a7638e2736a02b2a9d5688ae97cbd23d66cc",
    "bytes": 12928,

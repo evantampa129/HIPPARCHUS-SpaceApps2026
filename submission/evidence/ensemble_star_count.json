@@ -1,0 +1,57 @@
+{
+ "label": "EXPERIMENTAL",
+ "plan": "docs/ENSEMBLE_PHOTOMETRY_PLAN.md",
+ "step": "1: count the stars per valid pair",
+ "criteria": {
+  "min_stars": 10,
+  "snr_min": 10.0,
+  "rule": "local maximum, clean pixels, outside the target aperture plus sky ring, away from the edge, detected in epoch a, finite in epoch b"
+ },
+ "pairs": [
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W10_2B_0591_3",
+   "n_stars": 1
+  },
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W37_1A_0234_2",
+   "n_stars": 2
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W10_2B_0591_4",
+   "n_stars": 1
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W37_1A_0234_3",
+   "n_stars": 1
+  },
+  {
+   "a": "2025W36_1A_0446_1",
+   "b": "2026W11_1A_0285_1",
+   "n_stars": 0
+  },
+  {
+   "a": "2025W36_1A_0606_2",
+   "b": "2026W10_1A_0445_2",
+   "n_stars": 0
+  },
+  {
+   "a": "2026W10_2B_0591_4",
+   "b": "2026W37_1A_0234_2",
+   "n_stars": 2
+  },
+  {
+   "a": "2026W11_1A_0285_1",
+   "b": "2026W37_1A_0234_3",
+   "n_stars": 1
+  }
+ ],
+ "n_pairs": 8,
+ "n_pairs_with_enough": 0,
+ "continue": false,
+ "verdict": "not useful: fewer than half of the valid pairs have 10 or more reference stars, so the plan stops here",
+ "no_download": true
+}
