@@ -1,0 +1,74 @@
+{
+ "label": "EXPERIMENTAL, M2 (empirical scale of OUR 2-pixel-radius aperture photometry against Gaia DR3 XP synthetic photometry, 0.75-0.90 micron)",
+ "method_fixed_in_advance": {
+  "min_n": 20,
+  "max_relative_scatter": 0.15,
+  "snr_min": 10,
+  "wavelength_range_um": [
+   0.75,
+   0.9
+  ],
+  "g_max": 17.0,
+  "isolation_arcsec": 20.0,
+  "isolation_g_limit": 20.5,
+  "expected_flux": "mean of the XP sampled mean spectrum over the channel (top hat), at the channel centre"
+ },
+ "funnel": {
+  "gaia_sources": 1832,
+  "xp_G17_not_variable": 70,
+  "isolated": 1,
+  "cutout_usable": 0,
+  "wavelength_0.75_0.90": 0,
+  "measured": 0,
+  "snr_ge_10": 0,
+  "distinct_stars_by_detector": {
+   "1": {
+    "xp_G17_not_variable": 5,
+    "isolated": 1
+   },
+   "6": {
+    "xp_G17_not_variable": 8,
+    "isolated": 0
+   }
+  }
+ },
+ "wavelength_of_usable_stars_um": null,
+ "n_stars_measured": 0,
+ "per_detector": {},
+ "n_measurements": 0,
+ "any_reliable": false,
+ "rows": [],
+ "exploratory_variant_added_after_the_first_run": {
+  "status": "EXPLORATORY: the strict 20 arcsec rule above left one isolated star, so this variant relaxes isolation to a contrast rule; it was not fixed in advance",
+  "isolation": "a Gaia source within 20.0 arcsec counts only if it is brighter than the star's G + 3.0",
+  "funnel": {
+   "gaia_sources": 1832,
+   "xp_G17_not_variable": 70,
+   "isolated": 7,
+   "cutout_usable": 14,
+   "wavelength_0.75_0.90": 0,
+   "measured": 0,
+   "snr_ge_10": 0,
+   "distinct_stars_by_detector": {
+    "1": {
+     "xp_G17_not_variable": 5,
+     "isolated": 2
+    },
+    "6": {
+     "xp_G17_not_variable": 8,
+     "isolated": 5
+    }
+   }
+  },
+  "n_stars_measured": 0,
+  "wavelength_of_usable_stars_um": {
+   "min": 4.417,
+   "median": 4.734,
+   "max": 4.999
+  },
+  "per_detector": {},
+  "n_measurements": 0,
+  "any_reliable": false,
+  "rows": []
+ }
+}
