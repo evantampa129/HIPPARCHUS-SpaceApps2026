@@ -325,7 +325,8 @@ so nothing here waits for a live archive download.</p>
    <li>Calibrating against many field stars with larger cutouts</li></ul>
    <p class='muted'>HIPPARCHUS has not found Planet X or any new object.</p></div>
  </div>
- <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point source is recovered at S/N &gt; 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists. A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax, so a deeper limit needs a zero point and shift-and-stack, not yet done.</p>
+ <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point source is recovered at S/N &gt; 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.</p>
+ <p class='small'><b>Shift-and-stack (EXPERIMENTAL, SIMULATED movers).</b> The 8 pairs the pair check accepts are 182–371 days apart, but such a body leaves the 29-pixel cutout in 21–48 days, so no accepted pair can test those rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at 3.0–4.6 single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in 100 of 100 and 100 of 100 searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/shift_stack_real.json'>shift_stack_real.json</a>).</p>
 </section>
 
 <section class='case' id='rw_aur'>
@@ -389,5 +390,5 @@ so nothing here waits for a live archive download.</p>
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear.
 AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). Built by <code>backend/scripts/make_judge_site.py</code> at commit 21faba5.</footer>
+validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). Built by <code>backend/scripts/make_judge_site.py</code> at commit 0f7efce.</footer>
 </main></body></html>

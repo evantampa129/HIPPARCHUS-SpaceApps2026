@@ -312,6 +312,12 @@
    "written_by": "backend/scripts/reproduce_evidence.py"
   },
   {
+   "file": "submission/evidence/shift_stack_real.json",
+   "sha256": "a3bd6da35d5bb967e830a7405e527cb2c0969193efad76ad7e801b8116dd5143",
+   "bytes": 39172,
+   "written_by": "backend/scripts/shift_stack_real.py"
+  },
+  {
    "file": "submission/evidence/target_verdicts.json",
    "sha256": "3b09bdfa92c296f044de04224899c36279d326c3e8db456f482e7421848d0c21",
    "bytes": 3939,
