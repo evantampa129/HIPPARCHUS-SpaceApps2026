@@ -69,6 +69,30 @@ figcaption { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
 .verdict p { margin: 4px 0; }
 .big { font-size: 1.15rem; font-weight: 600; }
 footer { color: var(--muted); font-size: 0.78rem; margin: 24px 0; }
+/* U1: the brand hierarchy of docs/design/BRAND.md. HIPPARCHUS is the product; AETHENOVA is secondary and muted. */
+.logo { mix-blend-mode: screen; }
+:root[data-theme="light"] .logo { mix-blend-mode: normal; background: #000; border-radius: 6px; }   /* a dark tile in the light theme, never inverted */
+.topbar { display: flex; align-items: center; gap: var(--sp-2); padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.topbar .mark { height: 35px; width: auto; }
+.wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.12em; font-size: 1.05rem; }
+.byline { color: var(--muted); font-size: 12px; }
+@media (max-width: 479px) { .byline { display: none; } }
+.site-footer { border-top: 1px solid var(--line); padding-top: var(--sp-4); }
+.foot-brand { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.foot-brand img { height: 64px; width: auto; max-width: 100%; }
+.foot-brand p, .foot-cols p { margin: 2px 0; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-3); }
+.foot-cols section { border-left: 1px solid var(--line); padding-left: var(--sp-3); min-width: 0; overflow-wrap: anywhere; }
+.foot-h { color: var(--text); font-weight: 600; letter-spacing: 0.04em; }
+@media (max-width: 820px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479px) { .foot-cols { grid-template-columns: minmax(0, 1fr); } }
+.site-footer details.credits summary { cursor: pointer; color: var(--accent); }
+.site-footer details.credits p { max-width: 90ch; }
+/* One chip for CHANGED / REFUSED / NOT SIGNIFICANT: a symbol and a word, coloured by token. */
+.chip { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid currentColor; white-space: nowrap; }
+.chip-changed { color: var(--warn); } .chip-refused { color: var(--bad); } .chip-notsig { color: var(--muted); }
+/* Figures: JetBrains Mono with tabular numbers, so columns line up. */
+.mono, .runtag, .pairs td, .cmp-table td, .heat td, .stats b, .fov-tag { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .heat { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
 .heat th, .heat td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
