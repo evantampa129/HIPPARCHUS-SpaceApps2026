@@ -411,3 +411,16 @@ body, .card, input, select, button, .btn { transition: background-color .2s, col
 
 .capacity { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; background: var(--field); color: var(--text); }
 footer .privacy { margin: 10px 0 0; max-width: 90ch; }
+
+/* R1: the challenge panel. Hairlines, no extra boxes. */
+.challenge summary { cursor: pointer; }
+.challenge-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.challenge-table th, .challenge-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.challenge-table thead th { color: var(--muted); font-weight: 600; border-top: 0; }
+.challenge-table tbody th { font-weight: 600; width: 24%; }
+@media (max-width: 640px) {
+  .challenge-table thead { display: none; }
+  .challenge-table, .challenge-table tbody, .challenge-table tr, .challenge-table th, .challenge-table td { display: block; width: auto !important; }
+  .challenge-table tr { border-top: 1px solid var(--line); padding: 6px 0; }
+  .challenge-table th, .challenge-table td { border-top: 0; padding: 2px 0; }
+}
