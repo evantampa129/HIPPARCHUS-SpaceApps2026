@@ -17,6 +17,7 @@ import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
+import { STABILITY_LABEL, STABILITY_NOTE, capNotice } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import { overlaysPath } from "./overlays";
@@ -373,6 +374,11 @@ export default function App() {
         <>
           <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />
           <EvidenceNotice r={res} />
+          {capNotice(res.epoch_cap) && (
+            <p className="notice" role="note" data-testid="epoch-cap-notice">
+              {capNotice(res.epoch_cap)} <a href={`${JUDGE_MODE}${preset ? `#${preset.id}` : ""}`}>Judge Mode{preset ? `, ${preset.name}` : ""}</a>.
+            </p>
+          )}
           <TrustMap aid={res.analysis_id} message={resultMessage(res)} />
           <Timeline r={res} selected={epochSel} onSelect={setEpochSel} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!evidenceAnalysis && <ExposureLinks obsId={epochSel} />}
@@ -732,7 +738,8 @@ function Stability({ id }: { id: string }) {
     cells.find((c) => c.r_ap === r && c.annulus[0] === an[0] && c.annulus[1] === an[1]);
   return (
     <section className="card">
-      <h2>How stable is the conclusion?</h2>
+      <h2>How stable is the conclusion? <span className="tag" data-testid="stability-label">{STABILITY_LABEL}</span></h2>
+      <p className="hint" data-testid="stability-note">{STABILITY_NOTE}</p>
       <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
       <ul>
         {d.claims.map((c) => (
