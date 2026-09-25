@@ -351,6 +351,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const panel = page.getByTestId("why-not");
     await panel.waitFor();
     assert.match(await panel.getByRole("heading").innerText(), /^Why not\? \d{4}-\d\d-\d\d and \d{4}-\d\d-\d\d$/);
+    assert.match(await panel.getByTestId("why-meaning").innerText(), /What does this mean\?[\s\S]*not compared[\s\S]*not a result about the star/);
     await panel.locator("figure").first().waitFor({ timeout: 15000 });
     const captions = await panel.locator("figcaption").allInnerTexts();
     assert.ok(captions.length >= 1 && captions.every((c) => c.length > 20), captions.join(" | "));
@@ -384,6 +385,20 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     assert.ok(box.x >= 0 && box.x + box.width <= 390, "the explanation stays on the screen");
     await page.mouse.click(5, 5);
     assert.equal(await page.getByTestId("term-tip").count(), 0, "a tap elsewhere closes it");
+    await page.close();
+  });
+
+  test("a valid comparison shows two plain sentences under its verdict", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const row = page.locator("[data-testid=pairs-table] tbody tr").first();
+    await row.waitFor();
+    await row.click();
+    const m = page.getByTestId("pair-meaning");
+    await m.waitFor();
+    assert.equal(await m.locator("p").count(), 2);
+    assert.match(await m.innerText(), /^What does this mean\?/);
     await page.close();
   });
 
