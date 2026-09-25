@@ -54,9 +54,10 @@ export const FIRST_RUN_STEPS = [
   { n: 1, title: "Pick a target", body: "Press one of the preset targets, or enter coordinates and a detector." },
   { n: 2, title: "Analyze epochs", body: "hipparchus checks every pair of exposures before it measures anything." },
   { n: 3, title: "Read the trust map", body: "Green pairs can be compared; refused pairs say why. Then open a comparison." },
+  { n: 4, title: "Ask Why not?", body: "Click a refused square, or pick a pair from the list, to see a drawing of why it was refused." },
 ];
 
 /** The step of the first-visit tour after moving by `d` (1 next, -1 back): always one of 0, 1, 2. */
 export const tourMove = (i: number, d: number): number => Math.min(FIRST_RUN_STEPS.length - 1, Math.max(0, i + d));
-/** Which part of the page a step points at; the third step is about the result, which does not exist yet. */
-export const TOUR_TARGET: ("presets" | "analyze" | null)[] = ["presets", "analyze", null];
+/** Which part of the page a step points at; the last two steps are about the result, which does not exist yet. */
+export const TOUR_TARGET: ("presets" | "analyze" | null)[] = ["presets", "analyze", null, null];

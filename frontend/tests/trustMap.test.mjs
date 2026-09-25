@@ -51,16 +51,16 @@ test("no exposures, no usable epoch and every pair refused each get their own pl
   assert.match(T.resultMessage(res({ comparisons: [], null_tests: [{}], refused_pairs: {} })).body, /null tests exist/);
 });
 
-test("the first-run hint has exactly three numbered steps", () => {
-  assert.deepEqual(T.FIRST_RUN_STEPS.map((s) => s.n), [1, 2, 3]);
+test("the first-run hint has exactly four numbered steps", () => {
+  assert.deepEqual(T.FIRST_RUN_STEPS.map((s) => s.n), [1, 2, 3, 4]);
   for (const s of T.FIRST_RUN_STEPS) assert.ok(s.title && s.body);
 });
 
-test("the tour moves one step at a time and never leaves the three steps", () => {
+test("the tour moves one step at a time and never leaves the four steps", () => {
   assert.equal(T.tourMove(0, 1), 1);
-  assert.equal(T.tourMove(2, 1), 2);
+  assert.equal(T.tourMove(3, 1), 3);
   assert.equal(T.tourMove(0, -1), 0);
   assert.equal(T.tourMove(2, -1), 1);
   assert.equal(T.TOUR_TARGET.length, T.FIRST_RUN_STEPS.length);
-  assert.deepEqual(T.TOUR_TARGET, ["presets", "analyze", null]);
+  assert.deepEqual(T.TOUR_TARGET, ["presets", "analyze", null, null]);
 });
