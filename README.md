@@ -239,6 +239,35 @@ The app has three explorers besides the comparison view: an **All-Sky Explorer**
 (Aladin Lite, loaded from jsDelivr at runtime), a **Spectral Explorer** that shows the wavelength and flux of every
 exposure (never a coadd), and a **native-pixel viewer** for each epoch and pair.
 
+## Check your own target in 5 minutes
+
+Nothing here downloads data or needs an account. Step 1 uses a SYNTHETIC demonstration dataset (generated pixels, not SPHEREx data, not evidence) so you can see the whole journey offline; step 2 applies the real pair rule to your own exposures.
+
+1. **See the journey offline** (about 2 minutes, after the `pip install` and `npm run build` of [Run it](#run-it)):
+
+```bash
+cd backend
+D=/tmp/hipparchus-demo
+python scripts/synthetic_cutouts.py --out $D          # 11 generated cutouts, 0.8 MB, nothing downloaded
+python scripts/synthetic_cutouts.py --check $D        # every file matches its recorded hash
+HIPPARCHUS_OFFLINE=1 HIPPARCHUS_SYNTHETIC_CUTOUTS=1 HIPPARCHUS_CACHE_DIR=$D/cache \
+  HIPPARCHUS_RUNTIME_MANIFEST_DIR=$D/manifests HIPPARCHUS_DEMO_DIR=$D uvicorn hipparchus.serve:app --port 8080
+```
+
+   Open http://localhost:8080. The banner says the data are synthetic. Pick a target, look at which exposure pairs are compared and which are refused, and read the reason beside each refusal.
+
+2. **Ask whether two of your own exposures can be compared.** You need, for each exposure, the wavelength at your target's pixel, the channel width and the mid-exposure time (MJD), as in the `*.json` files of [`submission/evidence`](submission/evidence). The detector is optional.
+
+```python
+from hipparchus.pair_check import check_pair
+a = {"wavelength_um": 0.7454, "bandwidth_um": 0.0175, "mjd": 60920.03, "detector": "SPHEREx-D1"}
+b = {"wavelength_um": 0.7390, "bandwidth_um": 0.0170, "mjd": 61107.68, "detector": "SPHEREx-D1"}
+print(check_pair(a, b)["kind"])                          # "comparison": 0.0064 um apart is within half a channel (0.0085 um)
+print(check_pair(a, {**b, "wavelength_um": 0.7630})["reasons"])   # refused: the wavelengths differ by more than half a channel
+```
+
+3. **Read the answer.** `comparison` means the two exposures may be differenced; `null_test` means they are minutes apart in one visit and only measure the noise; `refused` comes with its reason codes (`wavelength_mismatch`, `different_detector`, flagged pixels). A refusal is not a result about the star: it says the pair cannot show whether the star changed. [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#own-target) shows the same journey on the three real stars.
+
 ## What we found, in pictures
 
 <details>
