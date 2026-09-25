@@ -364,6 +364,29 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("a term explains itself on hover, tap and keyboard, closes with Escape, and fits at 390 px", async () => {
+    const page = await analyse({ width: 390, height: 900 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const term = page.getByTestId("term-refused");
+    await term.click();
+    const tip = page.getByTestId("term-tip");
+    await tip.waitFor();
+    assert.match(await tip.innerText(), /will not compare/);
+    assert.equal(await term.getAttribute("aria-expanded"), "true");
+    assert.equal(await term.getAttribute("aria-describedby"), await tip.getAttribute("id"));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getByTestId("term-tip").count(), 0);
+    await term.focus();
+    await page.keyboard.press("Enter");
+    await tip.waitFor();
+    const box = await tip.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 390, "the explanation stays on the screen");
+    await page.mouse.click(5, 5);
+    assert.equal(await page.getByTestId("term-tip").count(), 0, "a tap elsewhere closes it");
+    await page.close();
+  });
+
   test("at 390 px the trust map fits the screen and nothing scrolls sideways", async () => {
     const page = await analyse({ width: 390, height: 900 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();

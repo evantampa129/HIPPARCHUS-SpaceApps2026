@@ -12,6 +12,7 @@ import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import { maskNote } from "./maskNote";
 import { STORY } from "./story";
+import Term from "./Term";
 import TrustMap from "./TrustMap";
 import FirstRun from "./FirstRun";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -687,7 +688,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
         <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
-        <div><b>{changed}</b><span>changes ≥ 5σ</span></div>
+        <div><b>{changed}</b><span>changes ≥ 5<Term k="sigma">σ</Term></span></div>
         <div><b>{nullTestText(r).ran ? r.null_tests.length : "none"}</b><span>{nullTestText(r).ran ? "same-visit null tests" : "null test not possible"}</span></div>
       </div>
       {!nullTestText(r).ran && <p className="hint" data-testid="null-test-status">{nullTestText(r).detail}</p>}
@@ -789,7 +790,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const glossaryOf = te ? { ...glossary, ...te.flag_glossary } : glossary;
   return (
     <section className="card epoch" data-testid="epoch-section">
-      <h2>Epoch {ep.obs_id} <RunTag info={runInfo(r)} /></h2>
+      <h2><Term k="epoch">Epoch</Term> {ep.obs_id} <RunTag info={runInfo(r)} /></h2>
       <div className="split">
         <div>
           {inspect && px ? (
@@ -857,7 +858,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
       </fieldset>
       <table className="pairs" data-testid="pairs-table">
-        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change ({unitShort(unit)})</th><th>Significance (statistical)</th><th>With floor (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
+        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th><Term k="wavelength">λ</Term> (µm)</th><th>Flux change ({unitShort(unit)})</th><th><Term k="sigma">Significance</Term> (statistical)</th><th>With <Term k="floor">floor</Term> (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (
             <tr key={p.pair_id} onClick={() => onSelect(p)} className={selected?.pair_id === p.pair_id ? "sel" : ""}
