@@ -21,7 +21,7 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
   return (
     <section className="card" aria-labelledby="trust-h" data-testid="trust-map">
       <h2 id="trust-h">{tr("Trust map")}</h2>
-      {message && <p className={message.tone === "empty" ? "hint" : "refuse"} role="status" data-testid="result-message"><b>{message.title}</b> {message.body}</p>}
+      {message && <p className={message.tone === "empty" ? "hint" : "refuse"} role="status" data-testid="result-message"><b>{tr(message.title)}</b> {tr(message.body)}</p>}
       {err && <p className="hint" role="status">The trust map could not be loaded: {err}</p>}
       {d && d.n_epochs > 1 && (
         <>
