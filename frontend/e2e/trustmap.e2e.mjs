@@ -336,6 +336,32 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("a refused pair opens a Why not? drawing, from the picker (keyboard) or by clicking its square, and it fits at 390 px", async () => {
+    const page = await analyse({ width: 390, height: 900 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const refused = await page.locator("[data-testid=trust-map-svg] rect.tm-refused").count();
+    assert.ok(refused >= 1, "the synthetic dataset has at least one refused pair");
+    const pick = page.getByTestId("why-select");
+    await pick.waitFor();
+    assert.equal(await page.getByTestId("why-not").count(), 0, "nothing is drawn until a pair is chosen");
+    await pick.selectOption({ index: 1 });
+    const panel = page.getByTestId("why-not");
+    await panel.waitFor();
+    assert.match(await panel.getByRole("heading").innerText(), /^Why not\? \d{4}-\d\d-\d\d and \d{4}-\d\d-\d\d$/);
+    await panel.locator("figure").first().waitFor({ timeout: 15000 });
+    const captions = await panel.locator("figcaption").allInnerTexts();
+    assert.ok(captions.length >= 1 && captions.every((c) => c.length > 20), captions.join(" | "));
+    for (const svg of await panel.locator("svg[role=img]").all()) assert.ok((await svg.getAttribute("aria-label")).length > 20);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 1, `horizontal overflow of ${over}px`);
+    await pick.selectOption("");
+    assert.equal(await page.getByTestId("why-not").count(), 0);
+    await page.locator("[data-testid=trust-map-svg] rect.tm-refused").first().click({ force: true });
+    await page.getByTestId("why-not").waitFor();
+    await page.close();
+  });
+
   test("at 390 px the trust map fits the screen and nothing scrolls sideways", async () => {
     const page = await analyse({ width: 390, height: 900 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
