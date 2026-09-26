@@ -90,7 +90,7 @@ describe("Challenge views", { skip: missing ?? false }, () => {
       const t = await prov.innerText();
       assert.match(t, /NASA\/IPAC Infrared Science Archive \(IRSA\), SPHEREx/, tab);
       assert.match(t, /doi:10\.26131\/IRSA678/, tab);
-      assert.match(t, /not an official NASA product/, tab);
+      assert.match(await page.locator("footer").innerText(), /not endorsed by NASA/, tab);   // U2: the disclaimer lives in the footer only
     }
   });
 
