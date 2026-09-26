@@ -125,7 +125,18 @@ The injection test redraws noise from each epoch's own variance and flags around
 
 ## Why the name Hipparchus?
 
-Hipparchus of Nicaea (190 to 120 BC) was a Greek astronomer who discovered the precession of the equinoxes, a slow shift in where the stars appear on the sky. His value was 46 arcseconds a year; the modern value is 50.26. He also compiled a star catalogue, which we believe held about 850 stars and was probably finished in 129 BC. This tool asks a question in the same spirit with infrared images: has a star changed between two looks? It first says whether the two looks can be compared at all. Source: [MacTutor History of Mathematics, Hipparchus](https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/).
+Hipparchus of Nicaea (190 to 120 BC) discovered the precession of the equinoxes: 46 arcseconds a year by his value, 50.26 today.
+
+Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BCE; whether it was a nova or a comet is uncertain). Historians read the story with caution.
+
+Precession only shows when looks are compared on equal terms; HIPPARCHUS likewise first checks that two looks match in wavelength.
+
+Sources (also in [`report/story_references.bib`](report/story_references.bib)):
+
+- [MacTutor History of Mathematics, Hipparchus](https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/).
+- Pliny the Elder, *Naturalis Historia* 2.95, Loeb Classical Library, translated by H. Rackham, 1938.
+- F. Schironi, "Hipparchus' Star Catalogues", [arXiv:2410.19228](https://arxiv.org/abs/2410.19228) (2024).
+- V. Gysembergh, P. J. Williams and E. Zingg, "New Evidence for Hipparchus' Star Catalogue Revealed by Multispectral Imaging", *Journal for the History of Astronomy* 53(4), 383–393 (2022), [doi:10.1177/00218286221128289](https://doi.org/10.1177/00218286221128289).
 
 ## How HIPPARCHUS answers the Planet X and SPHEREx challenge
 
