@@ -7,3 +7,6 @@ export const PRIVACY_NOTE = [
   "Positions you search and the public NASA cutouts downloaded for them are cached on the server with no link to you.",
   "The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does; Hugging Face, which hosts the Space, keeps its own server logs under its own policy.",
 ].join(" ");
+
+// The one-line summary shown in the footer; the full text above sits under it. Each claim is in guard.py (salted in-memory hash, one-hour window) and in the sentences above.
+export const PRIVACY_SUMMARY = "Privacy: no cookies, no accounts, no analytics. To apply its rate limits the server keeps a salted hash of your address, in memory only, for at most one hour.";

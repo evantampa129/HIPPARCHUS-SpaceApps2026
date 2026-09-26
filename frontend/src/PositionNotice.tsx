@@ -69,7 +69,7 @@ export function OfficialTargetsPanel({ onUse }: { onUse: (u: UseOfficialCoordina
   return (
     <section className="card" aria-labelledby="official-heading" data-testid="official-targets">
       <h2 id="official-heading">Official test targets</h2>
-      <p className="hint">The five targets the challenge asks us to test, and what this tool actually has for each. It is a coverage list, not a claim that the challenge is met.</p>
+      {data && <p className="hint">The {data.targets.length} challenge targets and what this tool has for each.</p>}
       {err && <p className="warn">The list is unavailable: {err}</p>}
       {data && (
         <details className="official-details">
@@ -132,12 +132,9 @@ export function FovControl({ value, onChange, limits, storedOnly, disabled }: Fo
         </label>
         <button type="button" onClick={() => onChange(String(limits.default_arcmin))} disabled={check.ok && check.isDefault}>Use the default ({limits.default_arcmin} arcmin)</button>
       </div>
-      <p className="hint" id="fov-help">
-        Default {limits.default_arcmin} arcmin (marked on the slider); choose {limits.min_arcmin} to {limits.max_arcmin}, in steps of {limits.step_arcmin}. A larger field lets you follow faster-moving
-        sources, but means more data to transfer. A field other than the default is never stored here: it needs a live archive request.
-      </p>
+      <p className="hint" id="fov-help">{limits.min_arcmin}–{limits.max_arcmin} arcmin. Larger fields follow faster sources but need a live archive request.</p>
       <div className="posinfo" id="fov-status" role="status" aria-live="polite" data-testid="fov-status">
-        <p className={notice.kind === "error" || notice.kind === "stored-only" ? "warn" : "hint"} data-kind={notice.kind}>{notice.text}</p>
+        {notice.kind !== "default" && <p className={notice.kind === "error" || notice.kind === "stored-only" ? "warn" : "hint"} data-kind={notice.kind}>{notice.text}</p>}
       </div>
     </fieldset>
   );

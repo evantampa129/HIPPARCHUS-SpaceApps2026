@@ -2,6 +2,7 @@
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
+import Info from "./Info";
 import PixelViewer, { View } from "./PixelViewer";
 import SkyExplorer from "./SkyExplorer";
 import SpectralExplorer from "./SpectralExplorer";
@@ -35,7 +36,7 @@ import { ApiError } from "./api";
 import { Motion } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
-import { PRIVACY_NOTE } from "./privacy";
+import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
 import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_ROWS, CHALLENGE_TITLE } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
@@ -74,6 +75,7 @@ const VIEWS = [
 ] as const;
 const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? "analysis");
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
+const BUILT_LINK = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#how-it-was-built";
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 const doiUrl = (doi: string) => `https://doi.org/${doi}`;
@@ -345,13 +347,12 @@ export default function App() {
               <img src={hipparchusLogo} alt="HIPPARCHUS logo (AI-generated)" width="377" height="192" />
               <img src={aethenovaLogo} alt="Team AETHENOVA logo (AI-generated)" width="259" height="192" />
             </div>
-            <p className="ai">Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
+            <p className="ai">Logos are AI-generated.</p>
             <div className="hero-scrim">
               <h1>HIPPARCHUS</h1>
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
               <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
               <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
-              <p className="team">Team AETHENOVA · The universe is never still.</p>
             </div>
           </div>
         </header>
@@ -402,9 +403,11 @@ export default function App() {
           {targets.map((t) => (
             <button key={t.id} className="preset" onClick={() => pick(t)} title={t.why}>{t.name}</button>
           ))}
+          <Info label="About the preset positions" text="Preset positions are approximate and only centre the cutout; the star is measured in the images." />
         </div>
         <div className="row">
           <label>RA (deg) <span className="lab-sub">or 08h55m10.8s</span><input className="wide" value={ra} onChange={editField(setRa)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
+          <Info label="Coordinate formats" id="coord-help" text="RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53." />
           <label>Dec (deg) <span className="lab-sub">or -7d14m42.5s</span><input className="wide" value={dec} onChange={editField(setDec)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
           <label>Detector
             <select value={detector} onChange={(e) => { cancelRequest(); setDetector(e.target.value); setRes(null); }}>
@@ -415,9 +418,6 @@ export default function App() {
           <button onClick={() => submit("search")} disabled={!!busy}>1. Search archive</button>
           <button onClick={() => submit("analyze")} disabled={!!busy} className={`primary${tourStep !== null && TOUR_TARGET[tourStep] === "analyze" ? " tour-focus" : ""}`}>2. Analyze epochs</button>
         </div>
-        <p className="hint" id="coord-help">
-          RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.
-        </p>
         <details className="adv" data-testid="advanced" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
           <summary>Epoch and proper motion (optional)</summary>
           <p className="hint" id="pm-help">
@@ -432,7 +432,6 @@ export default function App() {
         </details>
         <PositionNotice res={position.res} err={position.err} held={held} onProceed={() => held && submit(held, true)}
           onPreset={(id) => { const t = targets.find((x) => x.id === id); if (t) pick(t); }} />
-        <p className="hint">Preset positions are approximate and only centre the cutout; the star is measured in the images.</p>
         {limitsState === "ok"
           ? <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
           : limitsState === "missing" && <p className="hint" data-testid="fov-missing">This server does not offer a choice of field of view: every cutout is 3 arcmin.</p>}
@@ -443,7 +442,7 @@ export default function App() {
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" aria-describedby="share-note" />
           </label>
         </div>
-        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "The link reproduces the form above. It never starts a download by itself.")}</p>
+        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "")}</p>
       </section>
 
       <OfficialTargetsPanel onUse={useOfficial} />
@@ -489,24 +488,13 @@ export default function App() {
           "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
         ) : (
           <>
-            <div className="foot-brand">
-              <img className="logo" src={aethenovaLogo} alt="Team AETHENOVA logo (AI-generated)" width="86" height="64" />
-              <div>
-                <p><b>Built by team AETHENOVA · NASA Space Apps Challenge 2026</b></p>
-                <p>Both logos are AI-generated. Independent project, not endorsed by NASA.</p>
-              </div>
-            </div>
-            <div className="foot-cols">
-              <section aria-label="Data"><p className="foot-h">Data</p><p>NASA SPHEREx via the NASA/IPAC Infrared Science Archive (IRSA). Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps). Simulated values are labelled SIMULATED.</p></section>
-              <section aria-label="Credits"><p className="foot-h">Credits</p><p>AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science.</p></section>
-              <section aria-label="Privacy"><p className="foot-h">Privacy</p><p data-testid="privacy-note">{PRIVACY_NOTE}</p></section>
-              <section aria-label="Not NASA"><p className="foot-h">Not NASA</p><p>Independent project, not endorsed by NASA. No NASA logos or insignia are used.</p></section>
-            </div>
-            {/* The earlier footer text, in full: nothing was deleted, only moved under this switch. */}
-            <details className="credits" id="credits">
-              <summary>About and credits (full text)</summary>
-              <p>{FULL_CREDITS}</p>
+            <p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p>
+            <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
+            <details className="privacy" data-testid="privacy-details">
+              <summary>Privacy</summary>
+              <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
             </details>
+            <p className="foot-line"><a href={BUILT_LINK} target="_blank" rel="noopener noreferrer" data-testid="how-built">How it was built (including AI use) →</a></p>
           </>
         )}
       </footer>
@@ -514,7 +502,6 @@ export default function App() {
   );
 }
 
-const FULL_CREDITS = "Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent project, not endorsed by NASA. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science. Simulated values are labelled SIMULATED wherever they appear. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps).";
 
 // U1.5: one chip for the three verdict words. The label is text (and a symbol), so colour is never the only signal.
 type ChipKind = "changed" | "refused" | "notsig";
