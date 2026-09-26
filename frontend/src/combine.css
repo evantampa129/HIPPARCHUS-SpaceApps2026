@@ -24,5 +24,5 @@
 .cb-spec text.lab { fill: var(--text); font-size: 12px; }
 .cb-spec line.grid { stroke: #1d2742; }
 .cb-spec line.eb { stroke: var(--text); stroke-width: 1.4; }
-.cb-spec circle { fill: var(--accent); stroke: #0b1020; }
+.cb-spec circle { fill: var(--accent); stroke: var(--bg); }
 .cb-spec .bwl { stroke: #8b96b3; stroke-dasharray: 3 2; stroke-width: 1.2; }

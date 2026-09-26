@@ -310,7 +310,7 @@ export default function PixelViewer(p: PixelViewerProps) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#0d1220"; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.translate((W - imgW) / 2, pad);
     draw(ctx, imgW, imgH, S, (w - 1) / 2, (h - 1) / 2, opts);
     ctx.restore();
