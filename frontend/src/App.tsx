@@ -2,6 +2,7 @@
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
+import { Chip } from "./Chip";
 import Info from "./Info";
 import PixelViewer, { View } from "./PixelViewer";
 import SkyExplorer from "./SkyExplorer";
@@ -15,7 +16,10 @@ import { maskNote } from "./maskNote";
 import { STORY } from "./story";
 import Term from "./Term";
 import TrustMap from "./TrustMap";
+import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
+import ResultView, { headlinePair } from "./ResultView";
+import { Mode, applyPaper, loadPaper, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
@@ -117,6 +121,10 @@ export default function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const mode: Mode = useMode();
+  const science = mode === "science";
+  const [paper, setPaper] = useState<boolean>(loadPaper);
+  const [tourOpen, setTourOpen] = useState(false);
   const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
@@ -318,29 +326,60 @@ export default function App() {
     }
   };
 
+  // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
+  const isHome = !embed && view === "analysis" && !res && !busy && !error;
+  const tabsNav = (
+    <nav className="tabs" role="tablist" aria-label="Views">
+      {VIEWS.map((v, i) => (
+        <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
+          tabIndex={view === v.id ? 0 : -1} ref={(el) => { tabs.current[i] = el; }}
+          onClick={() => go(v.id)} onKeyDown={(e) => onTabKey(e, i)}>{v.label}</button>
+      ))}
+    </nav>
+  );
+  const goScience = (anchor?: string) => {
+    setMode("science");
+    if (anchor) window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 80);
+  };
+  const clearResult = () => { cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
+
   return (
     <div className={embed ? "page embed" : "page"} data-embed={embed ? "1" : undefined}>
       <a className="skip" href="#main">Skip to content</a>
       {!embed && (
-        // U1.1: the product first (mark and wordmark), the team second and muted; under 480 px the byline moves to the footer.
-        <div className="topbar" data-testid="topbar">
-          <img className="logo mark" src={hipparchusMark} alt="HIPPARCHUS logo mark (AI-generated)" width="53" height="35" />
-          <span className="wordmark">HIPPARCHUS</span>
-          <span className="byline">by AETHENOVA</span>
+        // U1.1/D5: the product first (mark and wordmark), the team second and muted; the pill tabs, the Explore/Science switch, the theme and the paper type are in the same bar.
+        <div className="topbar" data-testid="topbar" role={isHome ? undefined : "banner"}>
+          <div className="top-brand">
+            <img className="logo mark" src={hipparchusMark} alt="HIPPARCHUS logo mark (AI-generated)" width="53" height="35" />
+            {isHome ? <span className="wordmark">HIPPARCHUS</span> : <h1 className="wordmark">HIPPARCHUS</h1>}
+            <span className="byline">by AETHENOVA</span>
+          </div>
+          {tabsNav}
+          <div className="top-tools">
+            <div role="group" aria-label="Level of detail" className="seg">
+              <button type="button" aria-pressed={!science} onClick={() => setMode("explore")} data-testid="mode-explore">Explore</button>
+              <button type="button" aria-pressed={science} onClick={() => setMode("science")} data-testid="mode-science">Science</button>
+            </div>
+            <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
+              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+            <button type="button" className="theme-toggle" data-testid="paper-toggle" aria-pressed={paper} title="Set the page in the report typeface"
+              onClick={() => { setPaper(!paper); applyPaper(!paper); }}>Aa Paper</button>
+          </div>
         </div>
       )}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
-        <h1 className="embed-title">HIPPARCHUS</h1>
-      ) : (
+        <>
+          <h1 className="embed-title">HIPPARCHUS</h1>
+          {tabsNav}
+        </>
+      ) : isHome && (
         <header className="hero">
           <div className="hero-art" aria-hidden="true">
             <div className="hero-stars" /><div className="hero-limb" /><div className="hero-sun" />
             <span dangerouslySetInnerHTML={{ __html: heroArt }} />
           </div>
           <div className="hero-inner">
-            <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
-              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
             {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
                 at this size that mark is hard to read, so the line below them states it as text. */}
             <div className="brand">
@@ -353,22 +392,20 @@ export default function App() {
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
               <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
               <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
+              <div className="hero-actions">
+                <button type="button" className="primary" data-testid="start-rw" disabled={!targets.some((t) => t.id === "rw_aur")}
+                  onClick={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }}>Start with RW Aur</button>
+                <button type="button" className="hero-btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button>
+              </div>
             </div>
           </div>
         </header>
       )}
 
-      <OfflineDemo />
-      {!embed && <ChallengePanel />}
-      {!embed && <FeasibilityPanel />}
-      {!embed && <NameStory />}
-      <nav className="tabs" role="tablist" aria-label="Views">
-        {VIEWS.map((v, i) => (
-          <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
-            tabIndex={view === v.id ? 0 : -1} ref={(el) => { tabs.current[i] = el; }}
-            onClick={() => go(v.id)} onKeyDown={(e) => onTabKey(e, i)}>{v.label}</button>
-        ))}
-      </nav>
+      {science && <OfflineDemo />}
+      {science && !embed && <ChallengePanel />}
+      {science && !embed && <FeasibilityPanel />}
+      {!embed && (science || isHome) && <NameStory collapsed={!science} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
       <main>
@@ -391,20 +428,23 @@ export default function App() {
         </>
       )}
       {view === "analysis" && <>
-      {!res && !busy && !error && <FirstRun onStep={setTourStep} />}
+      {isHome && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
           <p className="hint"><b>Some parts of the link were not used.</b></p>
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      <section className="card controls">
-        <div className={`presets${tourStep !== null && TOUR_TARGET[tourStep] === "presets" ? " tour-focus" : ""}`}>
+      {!science && !res && !embed && <CaseCards targets={targets} onOpen={analyzeTarget} focus={tourStep !== null && TOUR_TARGET[tourStep] === "presets"} />}
+      {(science || !res) && (
+      <section className={`card controls${science ? "" : " own-target"}`}>
+        {!science && <h2 className="eyebrow">Your own target</h2>}
+        {science && <div className={`presets${tourStep !== null && TOUR_TARGET[tourStep] === "presets" ? " tour-focus" : ""}`}>
           {targets.map((t) => (
             <button key={t.id} className="preset" onClick={() => pick(t)} title={t.why}>{t.name}</button>
           ))}
           <Info label="About the preset positions" text="Preset positions are approximate and only centre the cutout; the star is measured in the images." />
-        </div>
+        </div>}
         <div className="row">
           <label>RA (deg) <span className="lab-sub">or 08h55m10.8s</span><input className="wide" value={ra} onChange={editField(setRa)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
           <Info label="Coordinate formats" id="coord-help" text="RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53." />
@@ -418,7 +458,7 @@ export default function App() {
           <button onClick={() => submit("search")} disabled={!!busy}>1. Search archive</button>
           <button onClick={() => submit("analyze")} disabled={!!busy} className={`primary${tourStep !== null && TOUR_TARGET[tourStep] === "analyze" ? " tour-focus" : ""}`}>2. Analyze epochs</button>
         </div>
-        <details className="adv" data-testid="advanced" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
+        {science && <details className="adv" data-testid="advanced" open={advOpen} onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}>
           <summary>Epoch and proper motion (optional)</summary>
           <p className="hint" id="pm-help">
             Use these when your coordinates come from a catalogue at an older epoch. We move the position in a straight line to 2026.0, the epoch of the presets and of the SPHEREx
@@ -429,23 +469,24 @@ export default function App() {
             <label>PM RA, mu_alpha cos delta (mas/yr)<input value={pmRa} onChange={editField(setPmRa)} inputMode="decimal" placeholder="-8123.7" aria-describedby="pm-help" /></label>
             <label>PM Dec (mas/yr)<input value={pmDec} onChange={editField(setPmDec)} inputMode="decimal" placeholder="673.2" aria-describedby="pm-help" /></label>
           </div>
-        </details>
+        </details>}
         <PositionNotice res={position.res} err={position.err} held={held} onProceed={() => held && submit(held, true)}
           onPreset={(id) => { const t = targets.find((x) => x.id === id); if (t) pick(t); }} />
-        {limitsState === "ok"
+        {science && (limitsState === "ok"
           ? <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
-          : limitsState === "missing" && <p className="hint" data-testid="fov-missing">This server does not offer a choice of field of view: every cutout is 3 arcmin.</p>}
+          : limitsState === "missing" && <p className="hint" data-testid="fov-missing">This server does not offer a choice of field of view: every cutout is 3 arcmin.</p>)}
         {autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote}</p>}
-        <div className="share">
+        {science && <div className="share">
           <button type="button" onClick={copyLink} data-testid="copy-link">Copy link</button>
           <label>Link to this view
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" aria-describedby="share-note" />
           </label>
-        </div>
-        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "")}</p>
+        </div>}
+        {science && <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "")}</p>}
       </section>
+      )}
 
-      <OfficialTargetsPanel onUse={useOfficial} />
+      {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
       {busy && <BusyCard text={busy} progress={progress} />}
       {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} />}
@@ -453,13 +494,16 @@ export default function App() {
       {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
       {res && (
         <>
-          <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />
+          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? "This position"} mode={mode} pair={pairSel} onPair={setPairSel}
+            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} />
+          {science && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           {capNotice(res.epoch_cap) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
               {capNotice(res.epoch_cap)} <a href={`${JUDGE_MODE}${preset ? `#${preset.id}` : ""}`}>Judge Mode{preset ? `, ${preset.name}` : ""}</a>.
             </p>
           )}
+          {science && <>
           <TrustMap aid={res.analysis_id} message={resultMessage(res)} onHover={setHoverEpochs} />
           <Timeline r={res} selected={epochSel} onSelect={setEpochSel} highlighted={hoverEpochs} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!evidenceAnalysis && <ExposureLinks obsId={epochSel} />}
@@ -472,6 +516,7 @@ export default function App() {
           {preset && !preset.evidence && <Stability id={preset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
           {preset && !preset.evidence && <TargetReport id={preset.id} />}
           {preset && preset.has_motion_track !== false && <MotionTrackPanel id={preset.id} />}
+          </>}
         </>
       )}
       <Provenance dois={meta?.release_dois} note={res?.target_evidence
@@ -503,25 +548,20 @@ export default function App() {
 }
 
 
-// U1.5: one chip for the three verdict words. The label is text (and a symbol), so colour is never the only signal.
-type ChipKind = "changed" | "refused" | "notsig";
-const CHIPS: Record<ChipKind, { text: string; mark: string }> = {
-  changed: { text: "CHANGED", mark: "▲" },
-  refused: { text: "REFUSED", mark: "✕" },
-  notsig: { text: "NOT SIGNIFICANT", mark: "–" },
-};
-function Chip({ kind }: { kind: ChipKind }) {
-  const c = CHIPS[kind];
-  return <span className={`chip chip-${kind}`} data-testid={`chip-${kind}`}><span aria-hidden="true">{c.mark}</span> {c.text}</span>;
-}
-
 // R1: the challenge, objective by objective, in plain words (rows in challenge.ts, checked against the stored evidence by a test).
-function NameStory() {
+function NameStory({ collapsed = false }: { collapsed?: boolean }) {
+  const body = (
+    <>
+      {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
+      <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.href ? <a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a> : x.label}</span>)}.</p>
+    </>
+  );
+  // Explore keeps the story one click away; Science shows it as before.
+  if (collapsed) return <details className="story-d" data-testid="name-story"><summary>{STORY.title}</summary>{body}</details>;
   return (
     <aside className="card story" aria-labelledby="story-h" data-testid="name-story">
       <h2 id="story-h">{STORY.title}</h2>
-      {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
-      <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.href ? <a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a> : x.label}</span>)}.</p>
+      {body}
     </aside>
   );
 }

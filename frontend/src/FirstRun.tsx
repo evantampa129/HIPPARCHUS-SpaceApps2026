@@ -5,13 +5,13 @@ import { FIRST_RUN_STEPS, tourMove } from "./trustMap";
 
 const KEY = "hipparchus.firstrun.closed";
 
-export default function FirstRun({ onStep }: { onStep?: (step: number | null) => void }) {
-  const [closed, setClosed] = useState(true);   // collapsed by default (U2); closing writes KEY as before
+export default function FirstRun({ open, onOpenChange, onStep }: { open: boolean; onOpenChange: (open: boolean) => void; onStep?: (step: number | null) => void }) {
   const [step, setStep] = useState(0);
-  useEffect(() => { onStep?.(closed ? null : step); return () => onStep?.(null); }, [closed, step, onStep]);
-  if (closed) return <p className="how"><button type="button" className="howlink" aria-expanded={false} onClick={() => { setStep(0); setClosed(false); }} data-testid="how-it-works">How it works?</button></p>;
+  useEffect(() => { if (open) setStep(0); }, [open]);
+  useEffect(() => { onStep?.(open ? step : null); return () => onStep?.(null); }, [open, step, onStep]);
+  if (!open) return null;
   const last = step === FIRST_RUN_STEPS.length - 1;
-  const close = () => { try { window.localStorage.setItem(KEY, "1"); } catch { /* private mode: closing still works for this visit */ } setClosed(true); };
+  const close = () => { try { window.localStorage.setItem(KEY, "1"); } catch { /* private mode: closing still works for this visit */ } onOpenChange(false); };
   return (
     <section className="card firstrun" id="firstrun" aria-labelledby="firstrun-h" data-testid="first-run">
       <h2 id="firstrun-h">First time here? Four steps</h2>

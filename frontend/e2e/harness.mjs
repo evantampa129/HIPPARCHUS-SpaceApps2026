@@ -122,9 +122,12 @@ export async function startSuite({ probePath, cacheDir, synthetic = false, env =
   const external = [];
   const contexts = [];
   const isLocal = (u) => u.startsWith(base + "/") || u === base || u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("about:");
-  const newPage = async (viewport = { width: 1300, height: 1000 }) => {
+  // mode: the Explore/Science choice a new visitor has. The suites written before the redesign test the Science layout (nothing was removed from it), so "science" is
+  // their default; a suite of the Explore layout asks for { mode: "explore" }. A choice the page itself stored (a click, then a reload) is never overwritten.
+  const newPage = async (viewport = { width: 1300, height: 1000 }, { mode = "science" } = {}) => {
     const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
     contexts.push(ctx);
+    await ctx.addInitScript((m) => { try { if (!window.localStorage.getItem("hipparchus.mode")) window.localStorage.setItem("hipparchus.mode", m); } catch { /* storage blocked */ } }, mode);
     await ctx.route("**/*", (route) => { const u = route.request().url(); if (isLocal(u)) return route.continue(); external.push(u); return route.abort(); });
     return ctx.newPage();
   };
