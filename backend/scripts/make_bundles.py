@@ -1,7 +1,7 @@
 """Build the mini reports and reproduction bundles from the published evidence.
 
     cd backend
-    python scripts/make_bundles.py                 # reports (HTML, + PDF if Chrome is installed) and zips
+    python scripts/make_bundles.py                 # reports (HTML; PDF from LaTeX with latexmk, else headless Chrome) and zips
     python scripts/make_bundles.py --verify        # then replay each bundle against data/cache
     python scripts/make_bundles.py --verify --network   # replay against IRSA itself (slow, opt-in)
 
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hipparchus import bundle, minireport
+from hipparchus import bundle, minireport, minireport_tex
 
 
 def main(argv=None):
@@ -26,8 +26,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     # reports first: the bundles copy the same HTML
-    for c, v in minireport.export(a.cases, pdf=not a.no_pdf).items():
-        print(c, v["html"], v["pdf"] or "(HTML only: no headless Chrome/Chromium found)")
+    tex = minireport_tex.latexmk_tool() is not None
+    for c, v in minireport.export(a.cases, pdf=not a.no_pdf and not tex).items():
+        pdf = v["pdf"]
+        if tex and not a.no_pdf:
+            pdf = minireport_tex.export([c])[c]   # the paper version (LaTeX) replaces the Chrome-printed PDF
+        print(c, v["html"], pdf or "(HTML only: no latexmk and no headless Chrome/Chromium found)")
     for c in a.cases:
         print(bundle.build(c))
     if a.verify:
