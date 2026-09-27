@@ -191,13 +191,13 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
 
       {hipsErr && (
         <p className="err-inline" role="alert">Could not ask the backend which sky layers are available ({hipsErr}).
-          {!embed && <>The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result without the live services.</>}</p>
+          {!embed && <>The static Judge Mode page shows every result without the live services.</>}</p>
       )}
       {sxDown && sx && (
         <p className="err-inline" role="alert">
           <b>The SPHEREx sky layer is unavailable right now.</b> {sx.status.message} We are not showing a substitute for it.
           {layer && layer.kind === "context" ? <> The view below is a <b>context layer, not SPHEREx</b>.</> : null}{" "}
-          {!embed && <>The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page has all results and images without needing IRSA.</>}
+          {!embed && <>The static Judge Mode page has all results and images without needing IRSA.</>}
         </p>
       )}
 
@@ -208,7 +208,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
           {viewer === "error" && (
             <div className="sky-overlay err-inline" role="alert">
               The sky viewer could not be loaded ({viewerErr}). The coordinate and name tools on the right still work.
-              {!embed && <>Results without any live service: <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a>.</>}
+              {!embed && <>Results without any live service: Judge Mode.</>}
             </div>
           )}
           <div className="sky-nav" role="group" aria-label="Pan and zoom">
