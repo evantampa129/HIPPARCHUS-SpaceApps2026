@@ -57,3 +57,15 @@ def test_routes_serve_cached_artifacts():
     assert c.get("/reproduce/nope.zip").status_code == 404
     assert c.get("/report/nope.html").status_code == 404
     assert {x["case"] for x in c.get("/reproduce").json()} == set(bundle.CASES)
+
+
+def test_html_report_is_a_paper_page_without_external_requests():
+    import re
+    for case in bundle.CASES:
+        h = minireport.render_html(case)
+        assert "@font-face" in h and "LM Roman" in h and "data:font/woff;base64," in h
+        assert "counter-increment:sec" in h and "counter(fig)" in h and "@media print" in h
+        assert "<figcaption>" in h and '<ol class="notes">' in h and "<h2" in h and ">Notes</h2>" in h
+        # nothing is loaded from the network: no stylesheet, script, font or image URL (links to sources are plain anchors)
+        assert not re.search(r'(?:src|href)=["\']https?://[^"\']*\.(?:css|js|woff2?|ttf|png|jpg)', h, re.I)
+        assert "@import" not in h and "<link " not in h and "<script" not in h

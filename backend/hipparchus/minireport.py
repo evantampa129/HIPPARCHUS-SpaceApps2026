@@ -278,29 +278,80 @@ def _motion_sections(evidence_dir: Path) -> list[tuple[str, str]]:
     return s
 
 
-CSS = """body{font:15px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem;color:#1b1b1b;background:#fff}
-h1{font-size:1.4rem}h2{font-size:1.1rem;border-bottom:1px solid #ccc;margin-top:1.6rem}
-.banner{background:#eef4fb;border:1px solid #b6cde6;padding:.5rem .8rem;border-radius:4px}
-table{border-collapse:collapse;margin:.5rem 0;font-size:.85rem;display:block;overflow-x:auto}
-td,th{border:1px solid #ddd;padding:.2rem .45rem;text-align:left;white-space:nowrap}th{background:#f4f4f4}
-code{font-size:.8rem;word-break:break-all}img{max-width:100%}footer{margin-top:2rem;font-size:.8rem;color:#555}
-@media print{details{display:none}table{display:table;font-size:.68rem}td,th{white-space:normal}}"""
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+_FONTS = (("regular", "normal", "normal"), ("bold", "normal", "bold"), ("italic", "italic", "normal"))
+
+
+def _font_css() -> str:
+    """The serif face as base64 @font-face rules: the report stays one self-contained file and loads nothing from the network."""
+    out = []
+    for name, style, weight in _FONTS:
+        f = FONT_DIR / f"lmroman10-{name}.woff"
+        if f.exists():
+            out.append("@font-face{font-family:'LM Roman';font-style:%s;font-weight:%s;src:url(data:font/woff;base64,%s) format('woff')}"
+                       % (style, weight, base64.b64encode(f.read_bytes()).decode()))
+    return "".join(out)
+
+
+CSS = """body{font:17px/1.55 'LM Roman','Latin Modern Roman','Times New Roman',Georgia,serif;max-width:46rem;margin:0 auto;padding:1.2rem;color:#111;background:#fff;counter-reset:sec fig}
+h1{font-size:1.7rem;font-weight:normal;text-align:center;margin:1.2rem 0 .3rem}
+h2{font-size:1.2rem;margin:1.8rem 0 .4rem;counter-increment:sec}h2::before{content:counter(sec) "\\2002"}
+.banner{font-style:italic;font-size:.9rem;text-align:center;color:#333;margin:.2rem 0 1.2rem}
+table{border-collapse:collapse;margin:.6rem auto;font-size:.82rem;display:block;overflow-x:auto;border-top:1.5px solid #111;border-bottom:1.5px solid #111}
+th{border-bottom:1px solid #111;text-align:left;padding:.2rem .5rem;font-weight:bold}td{padding:.15rem .5rem;text-align:left;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;word-break:break-all}a{color:#0b4f8a}
+figure{margin:1rem 0;text-align:center;counter-increment:fig}img{max-width:100%}
+figcaption{font-size:.88rem;text-align:left;color:#222}figcaption::before{content:"Figure " counter(fig) ". ";font-weight:bold}
+sup a{text-decoration:none}ol.notes{font-size:.82rem;padding-left:1.4rem}ol.notes li{margin:.2rem 0;word-break:break-word}
+footer{margin-top:2rem;font-size:.8rem;color:#444;border-top:1px solid #bbb;padding-top:.4rem}
+@page{margin:2cm}
+@media print{body{font-size:11pt;max-width:none;padding:0}details{display:none}table{display:table;font-size:.7rem;overflow:visible}td,th{white-space:normal}
+a{color:#111;text-decoration:none}h2,figure{break-inside:avoid}h2{break-after:avoid}}"""
+
+_CAPTIONS = {
+    "epochs": "Position of every exposure in time and wavelength at the target, and whether it passed the quality checks.",
+    "pairs": "Flux difference of every valid pair with its propagated error, and the same quantity for a field star measured the same way.",
+    "residuals": "Measured position minus the Horizons position at SPHEREx, in arcseconds, against time since the first detection.",
+}
+
+
+def _notes(evidence_file: str, sha: str, secs: list[tuple[str, str]]) -> str:
+    """Numbered notes for the sources: the evidence file with its hash, then every DOI and archive query found in the sections."""
+    import re
+    notes = [f"Evidence file <code>submission/evidence/{_e(evidence_file)}</code>, sha256 <code>{sha}</code>."]
+    seen = set()
+    for _, c in secs:
+        for m in re.finditer(r'<a href="(https://doi\.org/[^"]+)">', c):
+            u = html.unescape(m.group(1))
+            if u not in seen:
+                seen.add(u)
+                notes.append(f"Dataset DOI: {_link(u)}.")
+    for _, c in secs:
+        for m in re.finditer(r'<a href="(https?://[^"]+(?:SIA|TAP|sync|query|api)[^"]*)">', c):
+            u = html.unescape(m.group(1))
+            if u not in seen and "doi.org" not in u:
+                seen.add(u)
+                notes.append(f"Archive source: {_link(u)}.")
+    return '<h2 id="notes-title" style="counter-increment:none"></h2><ol class="notes">' + "".join(f'<li id="fn{i}">{n}</li>' for i, n in enumerate(notes, 1)) + "</ol>"
 
 
 def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
     spec = CASES[case]
     secs = _motion_sections(evidence_dir) if spec["kind"] == "motion" else _change_sections(case, evidence_dir)
     figs = figures(case, evidence_dir)
-    imgs = "".join(f'<figure><img alt="{_e(n)}" src="data:image/png;base64,{base64.b64encode(b).decode()}"></figure>'
-                   for n, b in figs.items())
+    imgs = "".join(f'<figure><img alt="{_e(_CAPTIONS.get(n, n))}" src="data:image/png;base64,{base64.b64encode(b).decode()}">'
+                   f'<figcaption>{_e(_CAPTIONS.get(n, n))}</figcaption></figure>' for n, b in figs.items())
     body = "".join(f"<h2>{_e(t)}</h2>{c}" + (imgs if t == "Measurement" else "") for t, c in secs)
     src = evidence_dir / spec["evidence"]
     sha = hashlib.sha256(src.read_bytes()).hexdigest()
     gen = datetime.now(UTC).isoformat(timespec="seconds")
+    notes = _notes(spec["evidence"], sha, secs).replace('<h2 id="notes-title" style="counter-increment:none"></h2>',
+                                                        '<h2 id="notes-title" style="counter-increment:none">Notes</h2>')
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
-            f"content=\"width=device-width,initial-scale=1\"><title>{_e(spec['title'])}</title><style>{CSS}</style></head>"
+            f"content=\"width=device-width,initial-scale=1\"><title>{_e(spec['title'])}</title><style>{_font_css()}{CSS}</style></head>"
             f"<body><h1>{_e(spec['title'])}</h1><p class=\"banner\">{_e(BANNER)} Source: "
-            f"<code>submission/evidence/{_e(spec['evidence'])}</code>, sha256 <code>{sha}</code>.</p>{body}"
+            f"<code>submission/evidence/{_e(spec['evidence'])}</code>, sha256 <code>{sha}</code>"
+            f"<sup><a href=\"#fn1\">1</a></sup>.</p>{body}{notes}"
             f"<footer>HIPPARCHUS mini report, generated {gen} from the evidence file above.</footer></body></html>")
 
 
