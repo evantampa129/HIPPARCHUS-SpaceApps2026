@@ -14,7 +14,7 @@
    "reasons": [
     "8 of 8 wavelength-matched, same-detector pairs differ; largest flux ratio x2.56, largest formal significance 175 sigma.",
     "Only 8 of 1540 possible epoch pairs passed the checks; the rest were refused (a pair can carry both reasons: wavelength mismatch, flagged pixels).",
-    "Formal significance excludes the 12.5% calibration floor (see README); the star is a known variable."
+    "Formal significance excludes the calibration floor (2.3% central, 10% conservative; see README); the star is a known variable."
    ],
    "numbers": {
     "n_epochs": 56,
