@@ -82,7 +82,7 @@ footer { color: var(--muted); font-size: 0.78rem; margin: 24px 0; }
 .foot-brand p, .foot-cols p { margin: 2px 0; }
 .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-3); }
 .foot-cols section { border-left: 1px solid var(--line); padding-left: var(--sp-3); min-width: 0; overflow-wrap: anywhere; }
-.foot-h { color: var(--text); font-weight: 600; letter-spacing: 0.04em; }
+.foot-h { color: var(--accent); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 4px; }
 @media (max-width: 820px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 479px) { .foot-cols { grid-template-columns: minmax(0, 1fr); } }
 .site-footer details.credits summary { cursor: pointer; color: var(--accent); }
@@ -466,6 +466,7 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; }
 .seg button[aria-pressed="true"] { background: var(--btn-hi); color: var(--btn-hi-text); }
+.nu { text-transform: none; }   /* the unit µm must not be upper-cased: that gives the Greek capital Mu */
 .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-tiny, 12px); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
 
 /* Hero actions on the dark hero */
