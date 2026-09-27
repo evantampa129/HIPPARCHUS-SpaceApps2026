@@ -1,8 +1,14 @@
 # hipparchus
 
-**Has this star really changed?** hipparchus compares real NASA SPHEREx infrared images of the same star taken at
-different times, and tells you whether the change is real, or why the comparison can't be trusted.
+**Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
+![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
+
+[**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (three finished results at the top, the evidence one click away) ·
+[**Live app**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
+[**Research report**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf)
+
+## At a glance
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
 > 2. Play the [29 s film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
@@ -19,8 +25,6 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Reproduce](#reproduce-the-results) ·
 [Data, credits & AI use](#data-credits-and-ai-use)
-
-![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
 
 <p>
 <img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">
@@ -614,15 +618,13 @@ licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs
 **AI use.** We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
 describe how it used them). The use was as follows:
 
-- **Images.** The hipparchus and AETHENOVA logos are AI-generated. Every published copy carries a visible
-  "AI-generated" mark. No NASA insignia appears with them.
-- **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
-  recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
-  FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
-- **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
-  consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
-- **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
-  references, and to draft text for the README, report and slides.
+- **Images.** The hipparchus and AETHENOVA logos are AI-generated. Every published copy carries a visible "AI-generated" mark. No NASA insignia appears with them.
+
+- **Video.** AI was used to help with understanding manim library, remotion (that assembles the videos) and respective functions. The footage is real screen recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
+
+- **Code.** AI helped with parts of brainstorming, better understanding of unknown functions, styling some comments and helped us build some scripts for running the tests.
+
+- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were hardr to understand at first.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,

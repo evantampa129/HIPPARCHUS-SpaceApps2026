@@ -533,3 +533,4 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 /* "Aa Paper": the report typeface (Latin Modern) for the body text only; figures stay in JetBrains Mono. */
 html.paper body { font-family: var(--font-serif); }
 @media (prefers-reduced-motion: reduce) { .stage-range, .divider { transition: none; } }
+@media (max-width: 480px) { .stage-tag { max-width: 46%; font-size: 11px; padding: 1px 5px; line-height: 1.3; overflow-wrap: anywhere; } }

@@ -86,6 +86,8 @@ def test_both_pages_set_the_title_in_the_display_sans_and_the_serif_stays_in_the
     app = (ROOT / "frontend" / "src" / "styles.css").read_text() + (ROOT / "frontend" / "src" / "hero.css").read_text()
     judge = (ROOT / "docs" / "index.html").read_text()
     assert "font-family: var(--font-display)" in app and "font-family:var(--font-display)" in judge
+    # D6 (owner): Latin Modern is used in the app only under "Aa Paper" (html.paper); no other rule may use the serif.
+    app = app.replace("html.paper body { font-family: var(--font-serif); }", "")
     assert "var(--font-serif)" not in app and "var(--font-serif)" not in judge.split("</style>")[0].replace("--font-serif:", ""), "the serif is for the PDF/LaTeX reports only"
 
 
