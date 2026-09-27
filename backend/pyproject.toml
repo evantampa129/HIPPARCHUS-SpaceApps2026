@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Test-only tools, installed with: pip install -e ".[dev]"
-dev = ["pytest>=8", "hypothesis>=6"]
+dev = ["pytest>=8", "pytest-xdist>=3", "hypothesis>=6"]
 
 [build-system]
 requires = ["setuptools>=68"]
