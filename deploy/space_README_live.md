@@ -10,6 +10,12 @@ license: mit
 short_description: SPHEREx epoch-to-epoch change checks, live from IRSA
 ---
 
+![Team AETHENOVA banner. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/presentation/assets/aethenova-banner_ai.png)
+
+*The banner and both team logos are AI-generated.*
+
+**HIPPARCHUS** by Team AETHENOVA (NASA Space Apps Challenge 2026, Planet X and SPHEREx) compares real SPHEREx observations of the same star across time and refuses the comparison when it is not valid: a different detector, a different wavelength, flagged or saturated pixels. It does not find Planet X and does not claim to; on a valid pair it measures a change and reports how stable that change is under other reasonable analysis choices. The published results (RW Aur changed, Barnard's Star refused, WISE 0855 no significant change) come from stored evidence files and are described in the repository README.
+
 Interactive version of HIPPARCHUS: search any position in the SPHEREx DR1/QR3
 archive at IRSA, download the cutouts, run the quality checks and compare
 epochs. Everything is read-only and uses public NASA data.
@@ -19,7 +25,7 @@ after that it is cached. If IRSA is slow or returns errors, the saved listing
 for the preset targets is used and labelled as cached.
 
 This is a shared free server, so it has limits: a few analyses per visitor per
-hour, at most two running at once, and at most 60 epochs per analysis. If you
+hour, at most two running at once, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
 see "busy" or "too many requests", wait a minute and try again.
 
 Static results page (no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/
