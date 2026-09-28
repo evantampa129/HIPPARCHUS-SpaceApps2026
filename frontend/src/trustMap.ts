@@ -55,3 +55,8 @@ export const FIRST_RUN_STEPS = [
   { n: 2, title: "Analyze epochs", body: "hipparchus checks every pair of exposures before it measures anything." },
   { n: 3, title: "Read the trust map", body: "Green pairs can be compared; refused pairs say why. Then open a comparison." },
 ];
+
+/** The step of the first-visit tour after moving by `d` (1 next, -1 back): always one of 0, 1, 2. */
+export const tourMove = (i: number, d: number): number => Math.min(FIRST_RUN_STEPS.length - 1, Math.max(0, i + d));
+/** Which part of the page a step points at; the third step is about the result, which does not exist yet. */
+export const TOUR_TARGET: ("presets" | "analyze" | null)[] = ["presets", "analyze", null];
