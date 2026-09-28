@@ -138,7 +138,7 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
             # on wavelength and how many on flagged pixels (a pair can have both).
             refusals.update(set(v.codes))
             continue
-        c = compare(a, b)
+        c = compare(a, b, v)
         if not c["verdict"]["comparable"]:
             # We can only refuse these after aligning the pixels (bad aperture or no sky).
             refusals.update(set(c["verdict"]["codes"]))
