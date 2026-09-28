@@ -316,6 +316,18 @@ def evidence(aid: str) -> Response:
     return Response(body, media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.json"'})
 
+@app.get("/analysis/{aid}/report.tex.zip")
+def report_tex_zip(aid: str) -> Response:
+    """The LaTeX source of this analysis as a zip (report.tex, figures, evidence.json). The server compiles nothing; TeX is not installed in the image."""
+    from hipparchus import minireport_tex
+    r = _get(aid)
+    pub = json.loads(json.dumps(_public(r), allow_nan=False))
+    if not pub.get("comparisons") and not pub.get("epochs"):
+        raise HTTPException(404, "This analysis has no epochs to report.")
+    return Response(minireport_tex.live_source_zip(pub), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}_latex.zip"'})
+
+
 # We keep the explorer endpoints (sky, spectrum, native pixels) in their own router.
 from hipparchus.api_explore import router as explore_router
 

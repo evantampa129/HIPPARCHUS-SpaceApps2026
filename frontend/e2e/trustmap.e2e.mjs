@@ -41,6 +41,25 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("the results page offers the LaTeX source as a zip with report.tex and figures", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const link = page.getByTestId("latex-download");
+    await link.waitFor();
+    assert.equal(await link.innerText(), "Download LaTeX source");
+    const href = await link.getAttribute("href");
+    assert.match(href, /\/analysis\/[0-9a-f]+\/report\.tex\.zip$/);
+    const res = await page.request.get(new URL(href, base).toString());
+    assert.equal(res.status(), 200);
+    assert.equal(res.headers()["content-type"], "application/zip");
+    const body = await res.body();
+    assert.equal(body.subarray(0, 2).toString(), "PK");
+    const names = body.toString("latin1");
+    for (const n of ["report.tex", "evidence.json", "figures/epochs.png"]) assert.ok(names.includes(n), n);
+    await page.close();
+  });
+
   test("the trust map lists every kind in its legend, has a text title per square, and a summary sentence", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
