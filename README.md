@@ -618,7 +618,7 @@ licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs
 **AI use.** We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
 describe how it used them). The use was as follows:
 
-- **Images.** The hipparchus and AETHENOVA logos are AI-generated. Every published copy carries a visible "AI-generated" mark. No NASA insignia appears with them.
+- **Images.** The hipparchus and AETHENOVA logos are AI-generated. The app and Judge Mode say so once, in the footer credits ("Logos are AI-generated."). No NASA insignia appears with them.
 
 - **Video.** AI was used to help with understanding manim library, remotion (that assembles the videos) and respective functions. The footage is real screen recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
 
