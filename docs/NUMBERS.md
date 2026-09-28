@@ -113,4 +113,4 @@ Each line's evidence field is in [`docs/design/CARD_SOURCES.md`](design/CARD_SOU
 | wise0855 | eyebrow | WISE 0855-0714 · D6 · 4.7 µm |
 | wise0855 | title | Our coldest neighbour |
 | wise0855 | key | 27 valid pairs, no change ≥5σ |
-| wise0855 | detail | Largest change 1.9σ; median S/N 2.8 in the 54 aperture sums, so faint; measured motion 10.2 ± 1.1″ per year (experimental) |
+| wise0855 | detail | Largest change 1.9σ; median S/N 2.8 in the 54 aperture sums, so faint; measured motion 10.2 ± 1.1″ per year (experimental), published 8.1″ per year (Luhman 2014) |

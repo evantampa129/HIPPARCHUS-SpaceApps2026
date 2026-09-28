@@ -1,7 +1,7 @@
 {
   "title": "HIPPARCHUS",
   "upload_type": "software",
-  "description": "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents. DRAFT: local only, not submitted.",
+  "description": "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents.",
   "version": "1.1.0",
   "publication_date": "OWNER-TO-FILL",
   "license": "MIT",

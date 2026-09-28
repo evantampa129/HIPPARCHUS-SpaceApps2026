@@ -57,3 +57,8 @@ If something is wrong after step 4, redeploy the previous commit the same way. K
 ## What to tell people when it is busy
 
 "The free server has a daily limit. The three preset targets always work, and the static Judge Mode page is always available: <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>."
+
+## Security notes
+
+- **Dependency audit (2026-12-09).** `pip-audit` on `backend/requirements-lock.txt` and `deploy/constraints.txt`: no known vulnerabilities. `npm audit --omit=dev` (what the shipped build contains): 0. `npm audit` on the full tree reports two findings, esbuild <= 0.24.2 (moderate, GHSA-67mh-4wv8-2f99) and Vite <= 6.4.3 (high, through esbuild). Both concern the Vite **development server** (a web page can send requests to it while `npm run dev` runs); neither is in the built static files or in the Space image. The fix needs Vite 8, a major upgrade; a patch bump (5.4.11 to 5.4.21) does not clear them. Decision (owner, 2026-12-09): no major upgrade now; do not expose `npm run dev` to an untrusted network or browser session.
+- **Links checked by hand (2026-12-09).** 49 of 56 external links answer 200. Verified-pending, to be opened by the owner: the two spaceappschallenge.org links (README, `docs/RESOURCES_AND_ATTRIBUTIONS.md`; this machine cannot verify that site's TLS chain) and five DOIs whose publishers answer 403 to scripts (10.1177/00218286221128289, 10.1051/aas:2000332, 10.1051/0004-6361/202243940, 10.1051/0004-6361/201628350, 10.1109/MCSE.2007.55). All 48 DOIs in the repository resolve in the DOI system, and the 87 bibliography titles match the registry titles.
