@@ -365,3 +365,16 @@ label.show-flagged { margin: 8px 0; }
 .series .pt { cursor: pointer; stroke: var(--bg); stroke-width: 1; }
 .series .pt.ok { fill: var(--ok); } .series .pt.bad { fill: var(--bad); }
 .series .pt.sel { stroke: var(--text); stroke-width: 2.5; } .series .pt.hl, .timeline circle.hl { stroke: var(--warn); stroke-width: 3; }
+
+/* Epoch player: speed and crossfade. The global prefers-reduced-motion rule above switches the animations off. */
+.player-opts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 8px 0; }
+.player-opts label { flex-direction: row; align-items: center; gap: 6px; font-size: 0.85rem; }
+.player-opts select { width: auto; }
+.xf { display: inline-grid; max-width: 100%; }
+.xf > * { grid-area: 1 / 1; }
+.xf-prev { background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; border-radius: 6px; }
+.xf-in { animation-name: xf-in; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+@keyframes xf-in { from { opacity: 0; } to { opacity: 1; } }
+.mt .trail { stroke: var(--accent); stroke-opacity: .5; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.mt .pt-new circle { animation: pt-in .4s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes pt-in { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
