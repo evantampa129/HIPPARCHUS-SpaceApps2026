@@ -19,3 +19,5 @@ What the project ships or loads, under which licence, and what is not settled. C
 
 1. The README carries the standard acknowledgement sentences of IRSA, SIMBAD, VizieR, Gaia, 2MASS and Astropy next to the SPHEREx and ASAS-SN ones, checked against the providers' standard acknowledgement texts on 2026-12-09. In that check the IRSA sentence matched the provider's page (irsa.ipac.caltech.edu/ack.html) word for word; the Astropy sentence is the project's full recommended sentence as set by the owner (the page's own snippet begins "This work made use of Astropy"); the SIMBAD and VizieR pages could not be read from the checking machine, so those two were not compared again.
 2. Aladin Lite is GPL-3.0 and loaded from a CDN: fine as a separate script, but a full source offer would be needed if it were ever bundled.
+
+The original first-generation logo files (kept at their original paths as the original artwork, see docs/design/BRAND.md) are AI-generated and released under the same MIT licence as the repository.
