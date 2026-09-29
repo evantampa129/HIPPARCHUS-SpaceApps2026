@@ -3,6 +3,7 @@
 Derived from the original logos (same artwork), with the black background removed so they sit
 directly on the page background. No box, no tile, no per-image "AI-generated" strip.
 Disclosure: the logos are AI-generated; the page states this ONCE, in the footer ("Logos are AI-generated.").
+Licence: the logos are released under the same MIT licence as the repository (owner decision, 2026-12-09).
 
 | File | Use |
 |---|---|
