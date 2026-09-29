@@ -85,6 +85,26 @@ def main():
               {"status": st, "seconds": round(dt, 2), "n_epochs": r.get("n_epochs"), "n_usable": r.get("n_usable"), "n_comparisons": len(r.get("comparisons", [])),
                "n_changed": sum(1 for c in r.get("comparisons", []) if c.get("changed")), "max_abs_significance": round(max(sig, default=0), 3),
                "stored": {"n_epochs": ev["n_epochs"], "n_usable": ev["n_usable"], "n_comparisons": len(ev["comparisons"]), "max_abs_significance": round(max(sig0, default=0), 3)}})
+
+    # Every number the live preset returns against the public numbers table (docs/NUMBERS.md, section 2).
+    names = {"rw_aur": "RW Aurigae", "barnard": "Barnard's Star", "wise0855": "WISE 0855"}
+    rows = {}
+    for line in (ROOT / "docs" / "NUMBERS.md").read_text().splitlines():
+        c = [x.strip() for x in line.strip("|").split("|")]
+        if len(c) >= 3 and c[0] in names.values():
+            rows[(c[0], c[1])] = c[2]
+    for tid, r in seen.items():
+        n = names[tid]
+        sig = max((abs(c["significance"]) for c in r.get("comparisons", []) if c.get("significance") is not None), default=None)
+        want = {"epochs": str(r.get("n_epochs")), "usable epochs": str(r.get("n_usable")), "pairs compared": str(len(r.get("comparisons", []))),
+                "pairs flagged changed": str(sum(1 for c in r.get("comparisons", []) if c.get("changed")))}
+        bad = {k: (rows.get((n, k)), v) for k, v in want.items() if rows.get((n, k)) != v}
+        if sig is not None:
+            shown = rows.get((n, "largest significance"), "")
+            digits = 0 if shown.rstrip("σ").replace(".", "").isdigit() and "." not in shown else 2
+            if shown != f"{sig:.{digits}f}σ":
+                bad["largest significance"] = (shown, f"{sig:.{digits}f}σ")
+        check(f"TC-numbers-{tid}", "the live preset equals the numbers table (docs/NUMBERS.md)", not bad, bad or want)
     rw = seen["rw_aur"]
     ratio = max((c.get("flux_ratio") or 0) for c in rw.get("comparisons", []))
     ref = max((c.get("flux_ratio") or 0) for c in stored("rw_aur_spherex-d1.json")["comparisons"])

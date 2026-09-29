@@ -42,7 +42,7 @@ Distribution & Public, no restrictions \\
 
 \begin{abstract}
 We repeated on the redeployed Space those checks of AETHENOVA-TR-2026-03 that can be repeated through the public API and a short browser session,
-and compared what the Space returns with the stored evidence files of the repository. Of 25 automated checks, 24 passed and one failed. The
+and compared what the Space returns with the stored evidence files of the repository. Of 27 automated checks, 26 passed and one failed. The
 three preset targets reproduce the stored evidence exactly: RW~Aurigae 56 epochs, 18 usable, 8 valid pairs, all 8 changed, largest significance
 $175.08\sigma$ and largest flux ratio $\times2.559$; WISE~0855$-$0714 45, 37, 27, none changed, largest $1.93\sigma$; Barnard's Star 58, 0, 0, refused.
 Twelve repeated preset requests in a row were never refused, one small non-preset live analysis (8 epochs, detector D2) ran in 9.8~s, the Candidates and
@@ -79,6 +79,7 @@ TC-00, 00b & Health, and the three presets listed first & status ok; rw\_aur, ba
 TC-rw\_aur & Preset equals stored evidence & 56 / 18 / 8 valid, 8 changed, $175.08\sigma$; 1.2~s \\
 TC-barnard & Preset equals stored evidence & 58 / 0 / 0, refused; 6.1~s \\
 TC-wise0855 & Preset equals stored evidence & 45 / 37 / 27, 0 changed, $1.93\sigma$; 5.3~s \\
+TC-numbers & The three presets against the public numbers table \texttt{docs/NUMBERS.md} (epochs, usable epochs, valid pairs, pairs changed, largest significance) & equal for RW Aur, Barnard's Star and WISE 0855 \\
 TC-03b, 04b & RW Aur largest flux ratio; Barnard refused end to end & $\times2.559$ in both; 0 usable epochs \\
 TC-18 & Null test reported as not possible, with a reason (AN-06) & possible = false, ran = 0 on all three targets \\
 TC-17 & Twelve identical preset requests in a row (AN-03) & twelve $\times$ HTTP 200, none refused \\
@@ -111,7 +112,7 @@ WISE 0855$-$0714 (D6) & 45 / 37 / 27 / 0 / 1.93 & 45 / 37 / 27 / 0 / 1.93 & yes 
 \end{tabular}
 \end{table}
 In TR-2026-03 the live RW Aurigae run used 30 of 56 epochs and found 3 valid pairs against the published 8; the preset now runs on all stored epochs and
-gives the published 8. The comparison covers the counts and the largest significance and flux ratio; it does not repeat the photometry.
+gives the published 8. The same numbers equal the rows of \texttt{docs/NUMBERS.md}. The comparison covers the counts and the largest significance and flux ratio; it does not repeat the photometry. A live analysis of a position that is not a preset is capped by the server (default 60 epochs; the 30-epoch cap of TR-2026-03 was replaced by a cap that keeps the first and the last epoch), so it may show fewer valid pairs than the published all-epoch preset; the one live analysis here asked for 8 epochs and so is not comparable with a preset.
 
 \subsection{Browser session}
 On the Home page both colour schemes showed three cards with three buttons ``Open the case'', the footer line ``Logos are AI-generated.'', and the
