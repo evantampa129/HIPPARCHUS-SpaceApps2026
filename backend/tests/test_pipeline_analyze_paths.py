@@ -24,7 +24,7 @@ def test_analyze_sorts_pairs_and_counts_refusals(monkeypatch):
         return NS(comparable=True, kind="comparison", codes=[])  # o2-o3 is refused only after alignment
 
     monkeypatch.setattr(pipeline, "compatibility", fake_compat)
-    monkeypatch.setattr(pipeline, "compare", lambda a, b: {"verdict": {"comparable": False, "codes": ["NO_SKY"]}}
+    monkeypatch.setattr(pipeline, "compare", lambda a, b, v=None: {"verdict": {"comparable": False, "codes": ["NO_SKY"]}}
                         if (a.obs_id, b.obs_id) == ("o2", "o3") else {"verdict": {"comparable": True}, "pair": (a.obs_id, b.obs_id)})
     out = pipeline.analyze(10.0, 20.0, "D1")
     assert [e["obs_id"] for e in out["epochs"]] == ["o1", "o2", "o3"]
