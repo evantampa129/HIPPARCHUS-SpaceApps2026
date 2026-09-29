@@ -1,0 +1,176 @@
+% Re-test report for the public HIPPARCHUS demonstration (Hugging Face Space), AETHENOVA-TR-2026-04.
+% It repeats, on the redeployed Space, the checks of AETHENOVA-TR-2026-03 that can be repeated without a browser session of 20 minutes,
+% using backend/scripts/live_qa.py (public HTTP API, preset targets, one small non-preset analysis) and a short browser check.
+% Earlier reports are not edited. Every observed number comes from the printed output and JSON result of the script, kept by the team.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,booktabs,hyperref,xcolor,caption,longtable,array}
+\hypersetup{colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\captionsetup{font=small}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Re-test Report: the Redeployed HIPPARCHUS Demonstration\\
+\large Independent Technical Report AETHENOVA-TR-2026-04}
+\author{Team AETHENOVA \\ NASA Space Apps Challenge 2026 \\ \small Challenge: Planet X and SPHEREx}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+This is an independent report by Team AETHENOVA. It is not a NASA publication and has not been reviewed or endorsed by NASA. SPHEREx data are
+provided by NASA/IPAC IRSA. The report records the behaviour of our own software; it does not evaluate SPHEREx data or the SPHEREx pipeline.}}
+
+\vspace{1em}
+\begin{center}\small
+\begin{tabular}{@{}P{4.2cm}P{10.8cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Report documentation}}\\
+\midrule
+Report number & AETHENOVA-TR-2026-04 \\
+Report type & Re-test report \\
+Date and period & 9 December 2026, about 20:20--21:00 UTC (one session) \\
+Test item & HIPPARCHUS live demonstration, Hugging Face Space \texttt{evantampa129/hipparchus}, Space commit \texttt{df951121}, stage \texttt{RUNNING}, free CPU hardware \\
+Built from & GitHub commit \texttt{25b9dfc} (the Space commit and the staging commit \texttt{361be1ab} were built from it, as recorded by the owner at deployment; the Space history was not inspected) \\
+Earlier reports & AETHENOVA-TR-2026-01 (scientific), -02 (final project report), -03 (the first live test of 6 December 2026, 14 anomaly reports); none is edited here \\
+Degree of independence & Tested by the developer, as a black box, through the public HTTP API and a short browser session \\
+Distribution & Public, no restrictions \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{abstract}
+We repeated on the redeployed Space those checks of AETHENOVA-TR-2026-03 that can be repeated through the public API and a short browser session,
+and compared what the Space returns with the stored evidence files of the repository. Of 25 automated checks, 24 passed and one failed. The
+three preset targets reproduce the stored evidence exactly: RW~Aurigae 56 epochs, 18 usable, 8 valid pairs, all 8 changed, largest significance
+$175.08\sigma$ and largest flux ratio $\times2.559$; WISE~0855$-$0714 45, 37, 27, none changed, largest $1.93\sigma$; Barnard's Star 58, 0, 0, refused.
+Twelve repeated preset requests in a row were never refused, one small non-preset live analysis (8 epochs, detector D2) ran in 9.8~s, the Candidates and
+Evidence endpoints answer, and the refusal text of Barnard's Star now has a contrast of $16.9{:}1$ and $7.7{:}1$ in both themes. The one failed check is a
+real finding: the Science-mode robustness panel still reports the retired 12.5\% field-star floor, while the analysis itself reports the current
+floor of 2.3\%. The continuous-integration run on the deployed commit is not green: the job \texttt{e2e-offline} failed on one test of ours
+that needed stored cutouts; its repair is committed locally and not yet pushed. All other jobs, including the Lighthouse job, passed.
+\end{abstract}
+
+\section{Test item and method}
+\paragraph{Items.} Space \texttt{evantampa129/hipparchus} at Space commit \texttt{df951121} (read from the public Hugging Face model-info interface: stage
+\texttt{RUNNING}, domain \texttt{READY}, hardware \texttt{cpu-basic}, one replica). The API reports version \texttt{0.1.0}.
+
+\paragraph{Method.} \texttt{backend/scripts/live\_qa.py} (committed with this report) calls only the public HTTP API: the three preset targets (never
+charged against the live budget), invalid inputs, the position parser, the name resolver, the data endpoints, the reports and one reproduction bundle,
+and, with \texttt{--live-analysis}, exactly one small non-preset analysis (\texttt{limit=8}). It compares the presets with the stored evidence in
+\texttt{submission/evidence/} and exits with an error if any check fails. A short browser session (Chrome, 1300 by 900 pixels, dark and light colour scheme)
+opened the Home page, the Barnard refusal and the RW Aurigae result. No protected holdout target name was used, and nothing was downloaded to the repository.
+
+\section{Results}
+\subsection{Automated checks}
+\small
+\begin{longtable}{@{}lP{6.4cm}P{6.2cm}@{}}
+\caption{Checks of \texttt{live\_qa.py} on the redeployed Space.}\label{tab:tc}\\
+\toprule
+Check & What it tests & Observed \\
+\midrule
+\endfirsthead
+\toprule
+Check & What it tests & Observed \\
+\midrule
+\endhead
+TC-00, 00b & Health, and the three presets listed first & status ok; rw\_aur, barnard, wise0855 first \\
+TC-rw\_aur & Preset equals stored evidence & 56 / 18 / 8 valid, 8 changed, $175.08\sigma$; 1.2~s \\
+TC-barnard & Preset equals stored evidence & 58 / 0 / 0, refused; 6.1~s \\
+TC-wise0855 & Preset equals stored evidence & 45 / 37 / 27, 0 changed, $1.93\sigma$; 5.3~s \\
+TC-03b, 04b & RW Aur largest flux ratio; Barnard refused end to end & $\times2.559$ in both; 0 usable epochs \\
+TC-18 & Null test reported as not possible, with a reason (AN-06) & possible = false, ran = 0 on all three targets \\
+TC-17 & Twelve identical preset requests in a row (AN-03) & twelve $\times$ HTTP 200, none refused \\
+TC-07 & Invalid coordinates (RA 400, $-5$, Dec 95, text) & HTTP 422 for all four \\
+TC-06, 09 & Sexagesimal input; Read-as line with both positions & parsed to 133.7951, $-7.2451$; input and propagation blocks present \\
+TC-10 & Name resolver carries proper motion (AN-08) & Vega: $\mu_\alpha=200.94$, $\mu_\delta=286.23$ mas/yr, epoch 2026.0 \\
+TC-13, 14, 15 & Candidates, Evidence, evidence JSON, three HTML reports, one reproduction bundle (AN-01) & all HTTP 200; the bundle is a zip file \\
+TC-02 & Trust map of the RW Aur analysis & HTTP 200 \\
+TC-04c & Robustness table names the run it was computed on (AN-04) & stored run, 56 epochs, 18 usable, D1, file named \\
+TC-20 & Motion track only where evidence exists (AN-13) & false for RW Aur; true for Barnard and WISE 0855 \\
+TC-live & One small non-preset analysis, \texttt{limit=8}, Vega position, detector D2 & HTTP 200 in 9.8~s, 8 epochs, no valid pair \\
+\textbf{TC-05} & One floor definition: the robustness panel must not show the retired 12.5\% floor & \textbf{Fail:} \texttt{systematic\_floor} = 0.1252 on \texttt{/api/robustness/rw\_aur}; the analysis reports 0.0234 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Comparison with the stored evidence}
+\begin{table}[ht]
+\centering\small
+\caption{Live preset output against the stored evidence files (epochs / usable / valid pairs / changed / largest $|$significance$|$).}
+\label{tab:results}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Target (detector) & Live & Stored & Equal \\
+\midrule
+RW Aurigae (D1) & 56 / 18 / 8 / 8 / 175.078 & 56 / 18 / 8 / 8 / 175.078 & yes \\
+Barnard's Star (D6) & 58 / 0 / 0 / 0 / --- & 58 / 0 / 0 / 0 / --- & yes \\
+WISE 0855$-$0714 (D6) & 45 / 37 / 27 / 0 / 1.93 & 45 / 37 / 27 / 0 / 1.93 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+In TR-2026-03 the live RW Aurigae run used 30 of 56 epochs and found 3 valid pairs against the published 8; the preset now runs on all stored epochs and
+gives the published 8. The comparison covers the counts and the largest significance and flux ratio; it does not repeat the photometry.
+
+\subsection{Browser session}
+On the Home page both colour schemes showed three cards with three buttons ``Open the case'', the footer line ``Logos are AI-generated.'', and the
+privacy sentence on what the browser keeps. The WISE~0855 card carries, as a tooltip, ``measured motion $10.2\pm1.1''$ per year (experimental), published
+$8.1''$ per year (Luhman 2014)''. The Barnard refusal appeared in both schemes with text contrast $16.85{:}1$ (statement) and $7.68{:}1$ (epoch count); in
+TR-2026-03 this view was not checked. The RW Aurigae result showed $\times2.56$ ``brighter in 371 d'' and ``8 of 8 comparable pairs''. No console error was logged.
+
+\section{Status of the anomaly reports of TR-2026-03}
+``Verified'' means observed on this Space in this session. ``API only'' means the data behind the interface behaves as the fix intends, but the interface text was
+not read in this session. ``Not re-tested'' means this report makes no statement.
+\small
+\begin{longtable}{@{}lP{3.2cm}P{8.8cm}@{}}
+\toprule
+ID & Status & Basis \\
+\midrule
+AN-01 & Verified & Candidates and Evidence answer HTTP 200 with data; evidence JSON, reports and a bundle load. \\
+AN-02 & Partly verified & Presets use all stored epochs (56, 58, 45). The live cap that keeps the first and last epoch was not exercised: the one live analysis asked for 8 epochs. \\
+AN-03 & Partly verified & Twelve cached preset requests were never refused. The limit of about 10 live analyses per hour, the kept result and the countdown were not exercised. \\
+AN-04 & Verified & The robustness response names its run (stored, 56 epochs, 18 usable). \\
+AN-05 & \textbf{Not closed} & The analysis reports the floor of 2.3\%, but the robustness panel states 12.5\% (Section~\ref{sec:new}). \\
+AN-06 & API only & The null-test status says not possible, ran 0, with a reason, on all three targets. \\
+AN-07 & Partly verified, as before & Target-evidence status answers; the stored cutouts of $\varepsilon$~Indi~B and R~Dra are not redistributed, so those two stay without data and say so. \\
+AN-08 & API only & The resolver returns the proper motion and the 2026.0 position. \\
+AN-09 & API only & The position response carries input, propagation and both sexagesimal forms. \\
+AN-10, 11, 12, 14 & Not re-tested & Interface texts, units, bandpass edge and the small interface faults need a longer browser session. \\
+AN-13 & API only & \texttt{has\_motion\_track} is false for RW Aur. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{New finding}\label{sec:new}
+\paragraph{NF-01 (medium): a retired floor value is still shown.} The Science-mode stability panel reads ``Field stars scatter by 12.5\% between epochs; this is
+added as a calibration error in the stability checks''. The value comes from the stored robustness run, which was computed before the 12.5\% floor was
+retired (the retired value and the reasons are listed in \texttt{docs/LIMITATIONS.md}). The sentence therefore describes that stored run correctly, but a reader
+meets two floors: 12.5\% there and 2.3\% (central) and 10.0\% (conservative) everywhere else. We did \emph{not} change the stored evidence or the text.
+Options for the owner: recompute the robustness run with the current floor, or label the sentence as a property of the stored run, or remove it.
+
+\section{Continuous integration}
+The latest ``Verify HIPPARCHUS'' run on commit \texttt{25b9dfc} did not pass. Jobs \texttt{backend}, \texttt{frontend}, \texttt{lighthouse}, \texttt{deploy-parity-stored} and
+\texttt{deploy-parity-live} succeeded; \texttt{e2e-offline} failed on one test, the new check that the refusal text meets AA contrast. That test opened the
+Barnard case, which needs stored cutouts that the runner does not have, so it timed out. The same failure occurred on the run of the previous push. The
+test now renders the refusal stage with the application's own style rules and needs no data; it still fails (contrast 1.14) when the colour fix is removed and passes
+with it, also with the local cutout cache moved away. That repair is a local commit and has not been pushed, so there is no green run to report yet; the
+pages build and deployment job succeeded.
+
+\section{Limits of this re-test}
+One session, one machine, about 20 minutes. The Space commit was taken from the public model-info interface; that it was built from \texttt{25b9dfc} is the owner's statement. The
+preset comparison covers counts and extreme values, not every pair. The rate limit, the epoch cap on live requests, the progress indicator and the
+interface texts of AN-10 to AN-14 were not exercised. The live budget was used once, for one analysis of 8 epochs.
+
+\section{Conclusions}
+The comparison logic and the stored results on the redeployed Space are the ones in the repository, and the faults of the first test that we could repeat through the API are
+gone. Two things are open: the stability panel shows the retired 12.5\% floor beside the current one, and the continuous-integration run on the deployed commit is red
+because of a test of ours that depended on local data. Neither changes a frozen threshold or a published number.
+
+\section*{Data and software availability}
+The script \texttt{backend/scripts/live\_qa.py}, this report and its source are in the project repository under \texttt{backend/scripts/} and \texttt{report/}. The live demonstration is at
+\url{https://huggingface.co/spaces/evantampa129/hipparchus}.
+
+\section*{Acknowledgments}
+This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, funded by the National Aeronautics and Space Administration. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology. HIPPARCHUS is an independent project of team AETHENOVA and is not an official NASA, IPAC or Caltech product.
+\end{document}
