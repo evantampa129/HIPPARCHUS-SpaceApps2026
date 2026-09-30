@@ -134,7 +134,7 @@ def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
 @dataclass
 class Settings:
     rates: dict[str, tuple[int, int]] = field(default_factory=lambda: {
-        "analyze": (12, 3600), "search": (30, 600), "other": (600, 60)})
+        "analyze": (10, 3600), "search": (30, 600), "other": (600, 60)})
     max_analyses: int = 2          # free CPU Spaces have 2 vCPU / 16 GB
     max_searches: int = 4
     analyze_timeout_s: float = 420.0
@@ -437,6 +437,20 @@ class PublicGuard:
                 return False
         return any(ra == a and dec == b and (kind == "search" or p.get("detector") == d) for a, b, d in self.presets)
 
+    @staticmethod
+    def _result_cached(query: str) -> bool:
+        try:
+            from hipparchus import api
+            return api.result_is_cached(query)
+        except Exception:  # the check only ever saves a visitor a count; on any doubt the request is counted
+            return False
+
+    async def _rate_refused(self, send, wait: float, live: bool = False):
+        seconds = math.ceil(wait)
+        what = ("You have reached the limit of live analyses for your address; results already on screen are kept, and stored targets and results already computed do not count. "
+                if live else "Too many requests from your address. ")
+        return await self._send_json(send, 429, f"{what}Try again in {seconds} s.", [(b"retry-after", str(seconds).encode())])
+
     def _live_limit(self, kind: str, original: str, query: str):
         """Bounded-live: a non-preset analysis may ask for at most budget.live_limit epochs. Returns (error, query)."""
         cap = self.budget.live_limit
@@ -464,17 +478,27 @@ class PublicGuard:
         path = scope["path"]
         kind = SLOW_ROUTES.get(path.rstrip("/"))
         client = self.client_ip(scope)
-        wait = self.limiter.check(client, kind or "other")
-        if wait:
-            return await self._send_json(
-                send, 429, f"Too many requests from your address; try again in {math.ceil(wait)} s.",
-                [(b"retry-after", str(math.ceil(wait)).encode())])
         if kind is None:
+            wait = self.limiter.check(client, "other")
+            if wait:
+                return await self._rate_refused(send, wait)
             return await self.app(scope, receive, send)
 
         err, query = validate_query(kind, scope.get("query_string", b"").decode("latin-1"), self.s.max_epochs)
         if err:
-            return await self._send_json(send, 422, err)
+            wait = self.limiter.check(client, "other")
+            return await (self._rate_refused(send, wait) if wait else self._send_json(send, 422, err))
+        # A stored target (preset) and an analysis that is already answered from memory cost no archive request: neither counts toward the
+        # per-visitor limit of live analyses or toward the daily allowance. Only a live analysis does.
+        preset = self._is_preset(kind, query)
+        if self.budget is not None and kind == "analyze" and not preset:
+            err, query = self._live_limit(kind, scope.get("query_string", b"").decode("latin-1"), query)
+            if err:
+                return await self._send_json(send, 422, err)
+        free = kind == "analyze" and (preset or self._result_cached(query))
+        wait = self.limiter.check(client, "other" if free else kind)
+        if wait:
+            return await self._rate_refused(send, wait, live=not free)
         if self.active_by_client.get(client):
             return await self._send_json(send, 429, "You already have a request running; wait for it to finish.",
                                          [(b"retry-after", b"30")])
@@ -483,11 +507,7 @@ class PublicGuard:
                 send, 503, "The server is busy with other analyses; please try again in a minute.",
                 [(b"retry-after", b"60")])
 
-        if self.budget is not None and not self._is_preset(kind, query):
-            if kind == "analyze":
-                err, query = self._live_limit(kind, scope.get("query_string", b"").decode("latin-1"), query)
-                if err:
-                    return await self._send_json(send, 422, err)
+        if self.budget is not None and not preset and not free:
             # charged last, so a request refused above (429/503/422) costs nothing
             d = self.budget.reserve("analyses" if kind == "analyze" else "searches")
             if not d.ok:

@@ -206,6 +206,23 @@ def observations(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
     return out
 
 
+def result_is_cached(query: str) -> bool:
+    """True when this exact /analyze request (as the application will see it, after the guard rewrote it) is already answered from memory.
+    The guard uses it so that showing a result again does not count against the rate limit or the daily live allowance."""
+    from urllib.parse import parse_qsl
+    p = dict(parse_qsl(query))
+    try:
+        ra, dec, detector = float(p["ra"]), float(p["dec"]), p["detector"]
+        limit = int(p["limit"]) if "limit" in p else None
+        choice = _fov(p.get("fov_arcmin"))
+    except (KeyError, ValueError, HTTPException):
+        return False
+    src = p.get("wavelength_source") or quality.DEFAULT_WAVELENGTH_SOURCE
+    key = (ra, dec, detector, limit, src) if choice.is_default else (ra, dec, detector, limit, src, choice.arcmin)
+    with _LOCK:
+        return any(item.get("request") == key and item["expires_at"] > time.monotonic() for item in _RESULTS.values())
+
+
 @app.get("/analyze")
 def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  detector: str = Query(..., pattern=r"^SPHEREx-D[1-6]$"),

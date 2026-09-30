@@ -68,6 +68,30 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("a 429 on a second live analysis keeps the first result and shows a countdown that ticks", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const before = await page.getByTestId("epoch-cap-notice").count();
+    await page.route("**/api/analyze?*", (route) => route.fulfill({
+      status: 429, headers: { "retry-after": "5" }, contentType: "application/json",
+      body: JSON.stringify({ detail: "You have reached the limit of live analyses for your address; results already on screen are kept. Try again in 5 s." }),
+    }));
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const left = page.getByTestId("rate-wait-left");
+    await left.waitFor({ timeout: 15000 });
+    assert.equal(await page.getByTestId("trust-map-svg").count(), 1, "the previous result is still on screen");
+    assert.equal(await page.getByTestId("epoch-cap-notice").count(), before);
+    const first = await left.innerText();
+    assert.match(first, /^[1-5] s$/);
+    await page.waitForFunction((t) => document.querySelector('[data-testid="rate-wait"]')?.textContent !== t || !document.querySelector('[data-testid="rate-wait-left"]'), `You can run another live analysis in ${first}. The result on screen is kept; stored targets are not limited.`, { timeout: 5000 });
+    const text = await page.getByTestId("rate-wait").innerText();
+    assert.doesNotMatch(await page.getByRole("alert").first().innerText(), /Try again in 5 s/, "the static server sentence is replaced by the countdown");
+    await page.waitForFunction(() => /now\./.test(document.querySelector('[data-testid="rate-wait"]')?.textContent ?? ""), null, { timeout: 15000 });
+    assert.ok(text.length > 0);
+    await page.close();
+  });
+
   test("progress card fits at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });
