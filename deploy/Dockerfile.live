@@ -67,6 +67,9 @@ COPY --from=web /src/frontend/dist frontend/dist
 # every file is checked against the SHA-256 pinned in deploy/cutouts_manifest.json and the build stops on any difference, so the presets run on all epochs at start.
 COPY deploy/cutouts_manifest.json /tmp/cutouts_manifest.json
 COPY backend/scripts/fetch_cutouts.py /tmp/fetch_cutouts.py
+# data/baked holds the 159 preset cutouts when the operator baked them in at staging (HIPPARCHUS_BAKE_CACHE_DIR, register L-31); the script keeps every verified file and
+# downloads only what is missing, so a fully baked image needs no network at build time and the presets open with no download.
+COPY data/baked data/cache
 RUN mkdir -p data/cache data/runtime && python /tmp/fetch_cutouts.py /tmp/cutouts_manifest.json data/cache && rm /tmp/fetch_cutouts.py && chown -R app:app data
 USER app
 ENV PORT=7860

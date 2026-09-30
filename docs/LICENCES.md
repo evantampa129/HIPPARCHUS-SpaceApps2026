@@ -21,3 +21,9 @@ What the project ships or loads, under which licence, and what is not settled. C
 2. Aladin Lite is GPL-3.0 and loaded from a CDN: fine as a separate script, but a full source offer would be needed if it were ever bundled.
 
 The original first-generation logo files (kept at their original paths as the original artwork, see docs/design/BRAND.md) are AI-generated and released under the same MIT licence as the repository.
+
+## Redistribution register
+
+| ID | Item | Decision | Notes |
+|---|---|---|---|
+| L-31 | The 159 stored SPHEREx cutouts of the three preset targets (RW Aurigae 56, Barnard's Star 58, WISE 0855 45), baked into the Space image | **Approved by the owner, 2026-12-09** | Small cutouts of public SPHEREx DR1/QR3 data from NASA/IPAC IRSA, credited as on every page ("SPHEREx / NASA/IPAC IRSA"). Baked only at staging with `HIPPARCHUS_BAKE_CACHE_DIR=data/cache deploy/deploy_space.sh`; every file is checked against the SHA-256 in `deploy/cutouts_manifest.json`. The cutouts are not committed to git. The redistribution terms of IRSA data were not re-read in this run; the credit line stays. |
