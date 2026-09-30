@@ -1,0 +1,354 @@
+{
+ "label": "SIMULATED",
+ "what_it_is": "A map of the recovered fraction of SIMULATED slow movers injected into the real stored RW Aur cutouts, over brightness and motion, from the existing shift-and-stack run.",
+ "source": {
+  "file": "submission/evidence/shift_stack_real.json",
+  "sha256": "a3bd6da35d5bb967e830a7405e527cb2c0969193efad76ad7e801b8116dd5143"
+ },
+ "rule": "best stacked S/N >= 6.0 and start and end of the recovered track within 2.0 px of the true track",
+ "flux_unit": "single-frame matched-filter flux error at the injection position (median over frames); the median ratio of the aperture flux error (compare.photometry_v2, the unit of injection_recovery_real_cutouts.json) to this unit is 0.65 (n=21)",
+ "motion_range": {
+  "px_per_day": [
+   0.6,
+   1.4
+  ],
+  "distance_au_approx": [
+   400,
+   1000
+  ],
+  "basis": "parallax reflex motion, 6.15 arcsec pixels; the published Planet Nine distance range is of this order (Batygin et al. 2019)"
+ },
+ "sets": {
+  "U1": {
+   "frames": 11,
+   "baseline_days": 2.65,
+   "masked_fraction_mean": 0.421,
+   "flux_levels": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0,
+    8.0,
+    12.0
+   ],
+   "recovered_fraction_by_speed": {
+    "0.0": [
+     0.0,
+     0.0,
+     0.05,
+     0.05,
+     0.3,
+     0.45,
+     0.95,
+     1.0,
+     1.0
+    ],
+    "0.3": [
+     0.0,
+     0.05,
+     0.05,
+     0.05,
+     0.5,
+     0.7,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "0.6": [
+     0.0,
+     0.0,
+     0.0,
+     0.1,
+     0.3,
+     0.5,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "1.0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.15,
+     0.65,
+     0.95,
+     1.0,
+     1.0
+    ],
+    "1.4": [
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.25,
+     0.7,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "tracks_per_cell": {
+    "0.0": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "0.3": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "0.6": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "1.0": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "1.4": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ]
+   },
+   "false_positive_controls": {
+    "real": [
+     1,
+     [
+      0.207,
+      1
+     ]
+    ],
+    "noise": [
+     0,
+     [
+      0,
+      0.037
+     ]
+    ],
+    "shuffled": [
+     100,
+     [
+      0.963,
+      1.0
+     ]
+    ]
+   }
+  },
+  "U2": {
+   "frames": 5,
+   "baseline_days": 6.11,
+   "masked_fraction_mean": 0.419,
+   "flux_levels": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0,
+    8.0,
+    12.0
+   ],
+   "recovered_fraction_by_speed": {
+    "0.0": [
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.25,
+     0.45,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "0.3": [
+     0.0,
+     0.0,
+     0.05,
+     0.05,
+     0.2,
+     0.6,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "0.6": [
+     0.0,
+     0.0,
+     0.05,
+     0.05,
+     0.1,
+     0.35,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "1.0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.05,
+     0.25,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "1.4": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.1,
+     0.7,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "tracks_per_cell": {
+    "0.0": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "0.3": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "0.6": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "1.0": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "1.4": [
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
+    ]
+   },
+   "false_positive_controls": {
+    "real": [
+     1,
+     [
+      0.207,
+      1
+     ]
+    ],
+    "noise": [
+     0,
+     [
+      0,
+      0.037
+     ]
+    ],
+    "shuffled": [
+     100,
+     [
+      0.963,
+      1.0
+     ]
+    ]
+   }
+  }
+ },
+ "blind_spots": {
+  "cutout_size_px": 29,
+  "days_to_cross_cutout_at_0.6_to_1.4_px_per_day": [
+   20.7,
+   48.3
+  ],
+  "accepted_pair_baselines_days": [
+   181.6,
+   371.2
+  ],
+  "largest_mutually_accepted_group_epochs": 2,
+  "masked_fraction_mean_by_set": {
+   "G": 0.412,
+   "U1": 0.421,
+   "U2": 0.419
+  },
+  "reading": "The accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU leaves the 29 px cutout in 21 to 48 days, so no accepted pair can test it. The epochs that are close enough in time (one visit window of 2.6 or 6.1 days) are refused as a pair because their wavelengths differ. About 42% of the pixels are flagged or masked in every set."
+ },
+ "does_not_claim": [
+  "It does not say how bright Planet Nine is: flux is in units of the single-frame flux error, and the project has no calibrated photometry (M2 is NOT_CALIBRATED), so no magnitude or mass limit follows.",
+  "It does not say a Planet X could be found: the false-alarm rate is not controlled (the static residual of RW Aur gives a high stacked S/N in the shuffled-time control), so a recovered fraction is not a detection probability.",
+  "It does not cover other fields: one star field (RW Aur, detector 1), 29 x 29 px cutouts, an assumed Gaussian PSF of sigma 1.2 px.",
+  "It is not a detection and not a limit on any real object. HIPPARCHUS has not found Planet X."
+ ],
+ "label_note": "Every number and figure here is SIMULATED."
+}
