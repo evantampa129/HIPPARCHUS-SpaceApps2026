@@ -30,3 +30,63 @@ def test_every_rollup_input_is_staged_by_the_script(tmp_path):
         assert r.returncode == 0, r.stderr[-500:]
         missing = [f for f in _rollup_inputs() if not (target / "frontend" / f).is_file()]
         assert not missing, f"{mode}: not staged: {missing}"
+
+
+def _stage(tmp_path, mode="live", extra_env=None):
+    target = tmp_path / f"stage_{mode}"
+    target.mkdir()
+    env = {"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": mode, **(extra_env or {})}
+    r = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(target)], capture_output=True, text=True, env=env, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    return target
+
+
+def _files_the_api_reads():
+    """Every file /api/candidates and /api/evidence read: the module constants plus every artifact the registry names."""
+    import json
+
+    from hipparchus import candidates_api, evidence_api
+
+    names = [candidates_api.CANDIDATES_FILE, candidates_api.INVESTIGATION_FILE, candidates_api.SINGLE_PIXEL_FILE,
+             candidates_api.SIMULTANEOUS_D4_FILE, candidates_api.MANIFEST_FILE, evidence_api.REGISTRY_FILE]
+    files = [f"submission/benchmark/{n}" for n in names]
+    registry = json.loads((ROOT / "submission" / "benchmark" / evidence_api.REGISTRY_FILE).read_text())
+    for art in registry["artifacts"].values() if isinstance(registry["artifacts"], dict) else registry["artifacts"]:
+        path = art.get("path") if isinstance(art, dict) else None
+        if path:
+            files.append(path)
+    return sorted(set(files))
+
+
+def test_every_file_the_candidates_and_evidence_routes_read_is_staged(tmp_path):
+    files = _files_the_api_reads()
+    assert len(files) >= 8, files
+    for mode in ("stored", "live"):
+        target = _stage(tmp_path, mode)
+        missing = [f for f in files if not (target / f).is_file()]
+        assert not missing, f"{mode}: not staged: {missing}"
+
+
+def test_the_live_image_copies_what_the_routes_read_and_names_the_target_directory():
+    docker = (ROOT / "deploy" / "Dockerfile.live").read_text()
+    assert "COPY submission/benchmark submission/benchmark" in docker
+    assert "COPY data/targets data/targets" in docker
+    assert "HIPPARCHUS_TARGET_EVIDENCE_DIR=/app/data/targets" in docker
+
+
+def test_the_target_directory_is_always_staged_and_cutouts_only_when_the_operator_names_them(tmp_path):
+    plain = _stage(tmp_path)
+    assert (plain / "data" / "targets").is_dir() and not any((plain / "data" / "targets").iterdir())
+    src = tmp_path / "src"
+    (src / "cutouts").mkdir(parents=True)
+    (src / "retrieval_ledger.json").write_text("{}")
+    (src / "cutouts" / "a.fits").write_bytes(b"x")
+    baked = tmp_path / "baked"
+    baked.mkdir()
+    r = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(baked / "o")], capture_output=True, text=True,
+                       env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": "live", "HIPPARCHUS_BAKE_TARGET_DIR": str(src)}, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    assert (baked / "o" / "data" / "targets" / "cutouts" / "a.fits").is_file()
+    bad = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(baked / "p")], capture_output=True, text=True,
+                         env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_BAKE_TARGET_DIR": str(tmp_path)}, timeout=300)
+    assert bad.returncode != 0

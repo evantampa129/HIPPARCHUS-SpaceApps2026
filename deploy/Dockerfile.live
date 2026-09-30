@@ -36,6 +36,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     HIPPARCHUS_TRUSTED_PROXY_HOPS=1 \
     HIPPARCHUS_PROXY_DECLARED=1 \
     HIPPARCHUS_CACHE_DIR=/app/data/cache \
+    HIPPARCHUS_TARGET_EVIDENCE_DIR=/app/data/targets \
+    HIPPARCHUS_TARGET_EVIDENCE_ALLOW_PUBLIC=1 \
     HIPPARCHUS_RUNTIME_MANIFEST_DIR=/app/data/runtime/manifests \
     HIPPARCHUS_RATE_ANALYZE=6/3600 \
     HIPPARCHUS_RATE_SEARCH=20/600 \
@@ -55,6 +57,10 @@ COPY data/manifests data/manifests
 # The evidence and prebuilt bundles: read by the reproduction and mini-report routes.
 COPY submission/evidence submission/evidence
 COPY submission/bundles submission/bundles
+# Read by /api/candidates and /api/evidence (the candidates file, the evidence registry and the artifacts it names, checked by SHA-256).
+COPY submission/benchmark submission/benchmark
+# Stored cutouts of Epsilon Indi B and R Draconis, present only when they were baked in at staging (HIPPARCHUS_BAKE_TARGET_DIR); empty otherwise.
+COPY data/targets data/targets
 COPY --from=web /src/frontend/dist frontend/dist
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
 RUN mkdir -p data/cache data/runtime && chown -R app:app data
