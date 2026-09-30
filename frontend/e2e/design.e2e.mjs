@@ -50,6 +50,17 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     await page.close();
   });
 
+  test("every top-bar tab is fully inside the screen at 390 and 320 px (none cut off at the edge)", async () => {
+    for (const width of [390, 320]) {
+      const page = await home({ width, height: 900 });
+      const cut = await page.evaluate(() => [...document.querySelectorAll(".topbar .tabs [role=tab]")]
+        .map((t) => ({ name: t.textContent.trim(), right: Math.round(t.getBoundingClientRect().right), left: Math.round(t.getBoundingClientRect().left) }))
+        .filter((t) => t.right > innerWidth || t.left < 0));
+      assert.deepEqual(cut, [], `tabs cut off at ${width} px: ${JSON.stringify(cut)}`);
+      await page.close();
+    }
+  });
+
   test("Explore home fits at 390 and 320 px", async () => {
     for (const width of [390, 320]) {
       const page = await home({ width, height: 900 });

@@ -2,7 +2,9 @@
 
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
-![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
+SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X.
+
+![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
 [**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (three finished results at the top, the evidence one click away) ·
 [**Live app**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
@@ -11,7 +13,7 @@
 ## At a glance
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
-> 2. Play the [29 s film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
+> 2. Play the [29.4 s film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
 > 3. Three results: **RW Aur changed**, ×2.56 brighter at 0.76 µm, 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
 >    **Barnard's Star refused**, saturation flags in all 58 epochs ([evidence](submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](submission/evidence/naive_baseline.json)).
@@ -20,7 +22,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 [**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [**Live app (Hugging Face Space)**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
-[29 s film](video/hipparchus_aethenova_29s.mp4) ([80 s scientific](video/hipparchus_aethenova_extended.mp4), [18 s vertical](video/hipparchus_aethenova_vertical.mp4)) ·
+[29.4 s film](video/hipparchus_aethenova_29s.mp4) ([80.8 s scientific](video/hipparchus_aethenova_extended.mp4), [18 s vertical](video/hipparchus_aethenova_vertical.mp4)) ·
 [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Reproduce](#reproduce-the-results) ·
