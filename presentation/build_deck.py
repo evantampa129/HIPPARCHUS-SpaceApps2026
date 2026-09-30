@@ -1,4 +1,5 @@
-"""Build the final 7-slide deck (editable PPTX) and its PDF.
+"""Build the final 7-slide deck (editable PPTX) and its PDF: the problem, the idea, then one slide per judging
+criterion (Impact, Creativity, Validity, Relevance, Presentation) answered with evidence.
 
     backend/.venv/bin/python presentation/build_deck.py
 
@@ -29,8 +30,13 @@ ASSETS = HERE / "assets"
 OUT = HERE / "HIPPARCHUS_AETHENOVA_FINAL.pptx"
 DEMO = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
-BG, PANEL, TXT, MUTED, ACC, OK, WARN, BAD = ("070B16", "111830", "E9EDF6", "8E9AB8", "7FD4FF",
-                                             "4FD18B", "FFC857", "FF6B6B")
+# Colours and type come from design/tokens.json (dark theme), the same file the app and Judge Mode use.
+_tok = json.loads((ROOT / "design" / "tokens.json").read_text())["colors"]["dark"]
+_h = lambda k: _tok[k].lstrip("#").upper()  # noqa: E731
+BG, PANEL, TXT, MUTED, ACC, OK, WARN, BAD = (_h("bg"), _h("card"), _h("text"), _h("muted"), _h("accent"), _h("ok"), _h("warn"), _h("bad"))
+FONT = "Inter"
+TESTER = ROOT / "docs" / "img" / "tester"
+LOGOS = ROOT / "docs" / "design" / "HIPPARCHUS_logos_cutout" / "logos"
 MEMBERS = "Evangelos Tampachaniotis"  # we add team members ourselves; the script never invents them
 
 ev = {p.stem: json.loads(p.read_text()) for p in EVID.glob("*.json")}
@@ -120,7 +126,7 @@ def text(s, body, x, y, w, h, size=18, bold=False, color=TXT):
         r.font.size = Pt(sz or size)
         r.font.bold = bold if b is None else b
         r.font.color.rgb = RGBColor.from_string(c or color)
-        r.font.name = "DejaVu Sans"
+        r.font.name = FONT
         p.space_after = Pt(6)
     return tb
 
@@ -161,21 +167,22 @@ wi = ev["wise0855_spherex-d6"]
 
 # 1. The problem
 s = slide("A difference is not always a discovery", "1 · THE PROBLEM · HIPPARCHUS · PLANET X AND SPHEREx")
-text(s, [("SPHEREx maps the whole sky every six months in 102 infrared colours (0.75–5 µm). Anything that moves or "
-          "changes, from variable stars to a distant planet, shows up only by comparing epochs. But most differences are "
-          "the instrument, not the sky:", TXT, 17),
-         ("•  Each visit sees the star at a different wavelength (linear variable filters).", TXT, 16),
-         (f"•  Bright stars saturate: Barnard's Star is flagged in all {bar['n_epochs']} of its epochs.", TXT, 16),
-         ("•  Zodiacal light changes with the season.", TXT, 16),
+text(s, [("SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. "
+          "HIPPARCHUS refuses those and shows the few it can trust.", ACC, 18, True),
+         ("Most differences are the instrument, not the sky:", TXT, 16),
+         ("•  Each visit sees the star at a different wavelength (linear variable filters).", TXT, 15),
+         (f"•  Bright stars saturate: Barnard's Star is flagged in all {bar['n_epochs']} of its epochs.", TXT, 15),
+         ("•  Zodiacal light changes with the season.", TXT, 15),
          (f"Subtracting naively calls {naive['naive_changes']} of {naive['clean_pairs']} clean RW Aur pairs a change at 5σ, "
-          f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 16, True),
-         (f"Team AETHENOVA · {MEMBERS} · Athens", MUTED, 12)], 0.6, 1.55, 6.7, 5.3, 17)
-pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.9, w=2.55)
-pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.25, 1.9, w=2.55)
-pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.9, 4.5, w=2.55)
+          f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 15, True)],
+     0.6, 1.55, 6.7, 4.6, 16)
+pic(s, LOGOS / "hipparchus_lockup_light.png", 0.6, 5.9, w=2.6)
+pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.6, w=2.2)
+pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.3, 1.6, w=2.2)
+pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.95, 4.4, w=2.2)
 dates = {e["obs_id"]: e["date_obs"][:10] for e in rw["epochs"]}
-text(s, f'RW Aur, {dates[best["a"]]} vs {dates[best["b"]]} (real SPHEREx cutouts)', 7.6, 4.2, 5.2, 0.3, 10, color=MUTED)
-text(s, "Barnard's Star: saturated, refused", 8.9, 6.75, 3, 0.3, 10, color=WARN)
+text(s, f'RW Aur, {dates[best["a"]]} vs {dates[best["b"]]} (real SPHEREx cutouts)', 7.6, 3.85, 5.2, 0.3, 10, color=MUTED)
+text(s, "Barnard's Star: saturated, refused", 8.95, 6.65, 3, 0.3, 10, color=WARN)
 
 # 2. Our idea
 s = slide("Check first, then compare", "2 · OUR IDEA · OBSERVE → VERIFY → CHALLENGE → EXPLAIN")
@@ -196,8 +203,36 @@ for i, (h, body, ex) in enumerate(steps):
 text(s, "A refusal is a result: every pair that fails a check comes back with its reason, never as a silent gap.",
      0.6, 6.5, 12.1, 0.4, 14, color=ACC, bold=True)
 
-# 3. Proof
-s = slide("We try to break our own result", "3 · PROOF")
+# 3. IMPACT
+s = slide("Impact: who it helps, and what is already in their hands", "3 · IMPACT")
+who = [("SPHEREx researchers", f"Avoid false variability: {pix['naive_detections_on_refused_pairs']:,} of {pix['naive_detections']:,} naive "
+        "detections fall on pairs the rule refuses."),
+       ("Anyone checking their own pairs", f"Download all {n_refused_all:,} refused pairs of the three stars with reason codes (CSV, VOTable), "
+        "or call check_pair(a, b)."),
+       ("Students and teachers", "A 25-minute classroom worksheet and a tester kit, on real data, in Judge Mode or live."),
+       ("Astronomers", "A one-page expert pack states the method, the limits and three open questions.")]
+for i, (h, body) in enumerate(who):
+    x, y = 0.6 + (i % 2) * 3.55, 1.6 + (i // 2) * 2.2
+    panel(s, x, y, 3.4, 2.05)
+    text(s, [(h, ACC, 14, True), (body, TXT, 11)], x + 0.15, y + 0.08, 3.1, 1.9, 11)
+pic(s, TESTER / "01_home.png", 7.9, 1.6, w=4.6)
+text(s, "The Home page of the new interface: three cases, each with its evidence.", 7.9, 4.85, 4.9, 0.4, 10, color=MUTED)
+text(s, [("Not yet proven: feedback from testers, an astronomer and a classroom is being collected; we report no tester numbers until they exist.", WARN, 12, True),
+         ("Evidence: docs/TESTER_KIT.md, docs/CLASSROOM_WORKSHEET.md, docs/EXPERT_PACK.md, the refused-pairs download in the app.", MUTED, 11)],
+     0.6, 6.05, 12.1, 0.9, 12)
+
+# 4. CREATIVITY
+s = slide("Creativity: the refusal is the result", "4 · CREATIVITY")
+pic(s, TESTER / "04_trust_map.png", 0.6, 1.5, w=4.7)
+pic(s, TESTER / "03_barnard_refusal.png", 6.6, 1.5, w=5.0)
+text(s, [("Most tools hide the pairs they cannot use. HIPPARCHUS draws them.", ACC, 15, True),
+         (f"•  The trust map shows all {n_pairs_rw:,} RW Aur pairs: {len(rw['comparisons'])} compared, the rest refused, each with its reason on hover.", TXT, 13),
+         ("•  A Why not? drawing explains every refusal, and the Planet X slider shows what a distant planet would need to be caught or refused.", TXT, 13),
+         ("•  Self-challenge: the result is repeated under other analysis choices before it is shown.", TXT, 13)],
+     0.6, 5.35, 12.2, 1.6, 13)
+
+# 5. VALIDITY
+s = slide("Validity: we try to break our own result", "5 · VALIDITY")
 pic(s, stability_png(), 0.6, 1.55, w=5.6)
 bm = json.loads((ROOT / "submission" / "benchmark" / "results.json").read_text())["metrics"]["held_out"]
 fs, fp = bm["false_positive_rate_objects_stable"], bm["false_positive_rate_pairs_stable"]
@@ -205,92 +240,63 @@ comp = json.loads((ROOT / "submission" / "benchmark" / "injection_completeness.j
 c6 = next(c for c in comp["completeness_vs_snr"] if c["formal_snr_injected"] == 6)
 lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_holding"]}/{c15["n_checks"]} settings; '
           f'"WISE 0855 no ≥5σ change" in {cw["n_holding"]}/{cw["n_checks"]}. "Brighter in every pair" is sensitive '
-          f'({call["n_holding"]}/{call["n_checks"]}), and we say so.', OK, 14),
+          f'({call["n_holding"]}/{call["n_checks"]}), and we say so.', OK, 13),
          (f"Against plain differencing: on the cutout pixels it gives {pix['naive_detections']:,} detections at 5σ in "
           f"{pix['pairs']:,} pairs, {pix['naive_detections_on_refused_pairs']:,} of them on pairs the rule refused "
-          "(unreliable, not false).", TXT, 14),
-         (f"SIMULATED stars injected into {c6['n_pairs']} real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 14),
+          "(unreliable, not false).", TXT, 13),
+         (f"SIMULATED stars injected into {c6['n_pairs']} real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 13),
          (f"Held-out benchmark (fixed in advance): {bm['completeness']['k']}/{bm['completeness']['n']} variables found, but "
-          f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 14),
-         ("Experimental checks stay labelled EXPERIMENTAL. What is ours: the refusal rules, the self-challenge and an "
-          "evidence file for every number.", ACC, 14, True)]
-text(s, lines, 6.5, 1.55, 6.3, 5.3, 14)
+          f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 13),
+         ("One floor definition everywhere; the floor rests on N = 6 control ratios and is poorly constrained. Experimental "
+          "checks stay labelled EXPERIMENTAL; HIPPARCHUS has not found Planet X.", ACC, 13, True)]
+text(s, lines, 6.5, 1.55, 6.3, 5.3, 13)
 text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness.json).",
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
 
-# 4. NASA data
-s = slide("Real NASA SPHEREx images", "4 · NASA DATA · NOTHING SIMULATED IN THE RESULTS")
+# 6. RELEVANCE
+s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · NOTHING SIMULATED IN THE RESULTS")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
         ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: a measured change"),
         ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no significant change"),
         ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
 for r, row in enumerate(rows):
     y = 1.65 + r * 0.62
-    panel(s, 0.6, y, 7.6, 0.54, PANEL if r else "1B2547")
+    panel(s, 0.6, y, 7.6, 0.54, PANEL if r else _h("row"))
     for c, (v, x, w) in enumerate(zip(row, (0.75, 3.1, 4.2, 5.2), (2.3, 1.0, 1.0, 3.0))):
-        text(s, str(v), x, y + 0.06, w, 0.4, 14, bold=(r == 0), color=ACC if r == 0 else TXT)
-text(s, [("SPHEREx: all-sky survey, 102 colours from 0.75 to 5 µm, every six months. Linear variable filters mean each "
-          "pixel sees a different wavelength at each visit.", TXT, 14),
-         ("Retrieval: NASA/IPAC IRSA search of the archive, then small FITS cutouts cut on the server; every cutout is "
-          "stored with its SHA-256 checksum, so a result can be rebuilt from the same pixels.", TXT, 14),
+        text(s, str(v), x, y + 0.06, w, 0.4, 13, bold=(r == 0), color=ACC if r == 0 else TXT)
+text(s, [("The challenge asks how SPHEREx's repeated observations can help find a distant planet. HIPPARCHUS shows which "
+          "comparisons are valid and how a distant mover would need to behave; it does not claim a find.", TXT, 13),
+         ("Objective by objective: each challenge objective maps to a feature or to an honest \"not done\" in the README table.", TXT, 13),
          ("Credit: SPHEREx DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), NASA/IPAC IRSA. Independent "
-          "project, not endorsed by NASA.", MUTED, 12)], 0.6, 4.35, 7.6, 2.6, 14)
-pic(s, ROOT / "docs" / "img" / "false_colour_rw_aur.png", 8.9, 1.65, w=3.6)
-text(s, "RW Aur in false colour from three wavelength ranges (display only, not a measurement).", 8.9, 6.2, 3.8, 0.6, 10, color=MUTED)
-
-# 5. Results
-s = slide("Five targets, five honest answers", "5 · RESULTS")
-pic(s, png("rwaur_pair"), 0.6, 1.55, w=6.4)
+          "project, not endorsed by NASA.", MUTED, 11)], 0.6, 4.3, 7.6, 2.6, 13)
+pic(s, TESTER / "02_rw_aur_result.png", 8.5, 1.65, w=4.3)
+text(s, f"RW Aurigae in the app: ×{best['flux_ratio']:.2f}, with its sentence and its limits." if "flux_ratio" in best else "RW Aurigae in the app.", 8.5, 4.6, 4.3, 0.6, 10, color=MUTED)
 vcol = {"changed": OK, "no significant change": MUTED, "refused": WARN, "not measurable": WARN}
-vy = 1.55
-for tid in ("rw_aur", "wise0855", "barnard", "eps_ind_b", "r_dra"):
+vy = 5.2
+for tid in ("rw_aur", "wise0855", "barnard"):
     v = verdict.get(tid)
-    if not v:
-        continue
-    panel(s, 7.25, vy, 5.55, 0.82)
-    text(s, [(f'{v["name"]}: {v["verdict"]}', vcol.get(v["verdict"], TXT), 14, True), (v["reasons"][0][:118], TXT, 10)],
-         7.4, vy + 0.03, 5.3, 0.8, 12)
-    vy += 0.9
-b, w_, e = pm["barnard"], pm["wise0855"], pm["eps_ind_b"]
-text(s, [(f"Proper motion (EXPERIMENTAL): Barnard {b['fit']['mu_N_arcsec_yr']:+.2f} ± {b['fit']['mu_N_err']:.2f} arcsec/yr north "
-          f"against Gaia DR3 {b['published']['published_mu_N_arcsec_yr']:+.2f}; WISE 0855 {w_['fit']['mu_total_arcsec_yr']:.1f} ± "
-          f"{w_['fit']['mu_total_err']:.1f} against a published {w_['published']['published_mu_total_arcsec_yr']:.1f}; "
-          f"Epsilon Indi B is {abs(e['published']['diff_E_sigma']):.1f}σ from Gaia in east, so we do not call it a match.", TXT, 12)],
-     0.6, 5.0, 6.4, 1.9, 12)
+    if v:
+        text(s, f'{v["name"]}: {v["verdict"]}', 8.5, vy, 4.3, 0.3, 11, bold=True, color=vcol.get(v["verdict"], TXT))
+        vy += 0.32
 
-# 6. Who it helps
-s = slide("Who it helps", "6 · WHO IT HELPS")
-who = [("SPHEREx researchers", f"Avoid false variability: {pix['naive_detections_on_refused_pairs']:,} of {pix['naive_detections']:,} naive "
-        "detections fall on pairs the rule refuses."),
-       ("Anyone checking their own pairs", f"Download all {n_refused_all:,} refused pairs of the three stars with reason codes (CSV, VOTable), "
-        "or call check_pair(a, b)."),
-       ("Citizen-science volunteers", "A pair check says whether two exposures can be compared at all, and why not. "
-        "Not yet tested with a volunteer project."),
-       ("Students and teachers", "Every step runs on real data in Judge Mode or offline; every refusal explains itself."),
-       ("Follow-up teams", "Learn whether a comparison is valid before spending telescope time."),
-       ("Other missions with linear variable filters", "The pair rule could be adapted; we have only tested it on SPHEREx.")]
-for i, (h, body) in enumerate(who):
-    x, y = 0.6 + (i % 2) * 6.15, 1.6 + (i // 2) * 1.75
-    panel(s, x, y, 5.95, 1.6)
-    text(s, [(h, ACC, 16, True), (body, TXT, 13)], x + 0.2, y + 0.1, 5.55, 1.45, 13)
-
-# 7. Try it
-s = slide("Try it", "7 · TRY IT")
-pic(s, ASSETS / "hipparchus-logo_ai.png", 0.6, 1.5, w=4.4)
+# 7. PRESENTATION and try it
+s = slide("Presentation: films, Judge Mode, pages for every reader", "7 · PRESENTATION · TRY IT")
+pic(s, LOGOS / "hipparchus_lockup_light.png", 0.6, 1.5, w=3.4)
+pic(s, LOGOS / "aethenova_wordmark_light.png", 0.6, 3.3, w=3.4)
+text(s, "Logos are AI-generated.", 0.6, 3.75, 3.4, 0.3, 10, color=MUTED)
 text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
-         ("Judge Mode opens the stored evidence in a browser, with no archive access needed. Start from the Judge path box "
-          "at the top of the README.", TXT, 14),
-         ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 14),
-         ("Planet X: a distant planet would move only arcseconds per day and be faint. HIPPARCHUS has not found Planet X; "
-          "not seeing one does not rule it out.", TXT, 14),
-         ("AI use: logos (watermarked, AI-generated), video assembly, and help with coding, method review and literature. "
-          "All measurements come from real NASA SPHEREx images and are checked by reproducible tests.", MUTED, 11)],
-     5.3, 1.5, 3.9, 5.4, 14)
+         ("Films with English subtitles: 29.4 s (the idea in 10 s), 80.8 s (the science) and 18.0 s (vertical).", TXT, 13),
+         ("Judge Mode opens the stored evidence in a browser, no archive access needed. The app shows the same numbers.", TXT, 13),
+         ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 13),
+         ("HIPPARCHUS has not found Planet X; not seeing one does not rule it out.", TXT, 13),
+         ("AI use: logos (AI-generated), video assembly, and help with coding, method review and literature. "
+          "All measurements come from real NASA SPHEREx images and are checked by reproducible tests.", MUTED, 10)],
+     4.3, 1.5, 4.8, 5.4, 13)
 panel(s, 9.35, 1.55, 3.4, 5.1)
 pic(s, qr_png(), 9.75, 1.75, w=2.6)
-text(s, [("Live demo", ACC, 16, True), ("evantampa129.github.io/\nHIPPARCHUS-SpaceApps2026", TXT, 12),
+text(s, [("Live demo (Judge Mode)", ACC, 14, True), ("evantampa129.github.io/\nHIPPARCHUS-SpaceApps2026", TXT, 12),
          ("Code: github.com/evantampa129/\nHIPPARCHUS-SpaceApps2026", MUTED, 11)], 9.55, 4.45, 3.1, 2.1, 12)
-pic(s, ASSETS / "aethenova-logo_ai.png", 0.9, 4.7, w=3.2)
+text(s, "Team AETHENOVA · " + MEMBERS, 0.6, 6.5, 3.6, 0.3, 11, color=MUTED)
 
 cp = prs.core_properties
 cp.author = cp.last_modified_by = MEMBERS
