@@ -10,13 +10,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 
-from hipparchus import archive, cutouts, quality
+from hipparchus import archive, cutouts, epoch_select, quality
 from hipparchus.compare import compare, compatibility
 
 
 def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
                 size: float = cutouts.DEFAULT_SIZE_DEG, wavelength_source: str | None = None, *,
-                query_archive=None, fetch_cutout=None, progress=None) -> dict:
+                query_archive=None, fetch_cutout=None, progress=None, all_if_cached: bool = False) -> dict:
     """Download and check every exposure of one detector that covers (ra, dec).
 
     wavelength_source: one of quality.WAVELENGTH_SOURCES; None = quality's default.
@@ -28,8 +28,13 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
     fetch_cutout = fetch_cutout or cutouts.fetch
     obs = [o for o in manifest["observations"] if o["detector"] == detector]
     n_available = len(obs)
-    if limit:
-        obs = obs[:limit]
+    chosen = obs
+    if limit and len(obs) > limit:
+        # Cutouts that are already stored cost no download, so a result built from stored cutouts uses every epoch (presets with baked cutouts).
+        # Otherwise the first and last epochs are kept and the rest spread over the visits and releases (hipparchus.epoch_select).
+        if not (all_if_cached and all(cutouts.is_cached(o["access_url"], ra, dec, size) for o in obs)):
+            chosen = epoch_select.select(obs, limit)
+    obs = chosen
     # We stored cutouts only at the default size. An offline server with no verified cutout of another size answers "unavailable" before any file
     # is looked up one by one, so a field of view is never answered with an empty result or with the default size's data.
     if (size != cutouts.DEFAULT_SIZE_DEG and real_fetch and cutouts.OFFLINE and obs
@@ -63,14 +68,17 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
     epochs = [ep for ep, _ in results if ep is not None]
     prov = {ep.obs_id: p for ep, p in results if ep is not None}
     failed = [p for ep, p in results if ep is None]
-    return {"manifest": manifest, "epochs": epochs, "provenance": prov, "failed": failed, "n_available": n_available, "n_requested": len(obs)}
+    rng = epoch_select.date_range(obs) if len(obs) < n_available else None
+    return {"manifest": manifest, "epochs": epochs, "provenance": prov, "failed": failed, "n_available": n_available, "n_requested": len(obs),
+            "cap_dates": {"first_date": rng[0], "last_date": rng[1]} if rng else {}}
 
 
 def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
-            wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None, progress=None) -> dict:
+            wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None, progress=None,
+            all_if_cached: bool = False) -> dict:
     wavelength_source = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
     loaded = load_epochs(ra, dec, detector, limit, size=size, wavelength_source=wavelength_source,
-                         query_archive=query_archive, fetch_cutout=fetch_cutout, progress=progress)
+                         query_archive=query_archive, fetch_cutout=fetch_cutout, progress=progress, all_if_cached=all_if_cached)
     epochs = sorted(loaded["epochs"], key=lambda e: e.mjd)
     if progress:
         n = len(epochs)
@@ -104,7 +112,7 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
         # Only a non-default field is named: the result of a default request keeps exactly the keys it always had.
         **({"fov_arcmin": round(size * 60.0, 1)} if size != cutouts.DEFAULT_SIZE_DEG else {}),
         # Only a capped analysis names its cap (the first `used` of `available` exposures of this detector), so an uncapped result keeps its keys.
-        **({"epoch_cap": {"used": loaded["n_requested"], "available": loaded["n_available"]}}
+        **({"epoch_cap": {"used": loaded["n_requested"], "available": loaded["n_available"], **loaded.get("cap_dates", {})}}
            if loaded.get("n_requested", 0) < loaded.get("n_available", 0) else {}),
         "n_epochs": len(epochs),
         "n_usable": sum(e.usable for e in epochs),

@@ -60,7 +60,7 @@ export interface Analysis {
   archive_status: "live" | "partial" | "cached"; archive_errors?: string[]; generated_at: string;
   n_epochs: number; n_usable: number;
   // Present only when the server capped the analysis to the first `used` of the `available` exposures of this detector.
-  epoch_cap?: { used: number; available: number };
+  epoch_cap?: { used: number; available: number; first_date?: string; last_date?: string };
   // Present only when the analysis was asked for a non-default field of view (arcmin); absent means the default 3 arcmin.
   fov_arcmin?: number;
   epochs: Epoch[]; failed_downloads: unknown[];

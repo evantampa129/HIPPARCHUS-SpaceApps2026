@@ -1,11 +1,12 @@
 // The notice for a capped live analysis, and the label of the stored stability table. No imports, so the tests load it on its own.
 
-export interface EpochCap { used: number; available: number }
+export interface EpochCap { used: number; available: number; first_date?: string; last_date?: string }
 
 /** The sentence to show when the server capped the analysis, else null. `published` is where the all-epoch result is. */
 export function capNotice(cap: EpochCap | undefined | null): string | null {
   if (!cap || !(cap.used < cap.available)) return null;
-  return `This live analysis used the first ${cap.used} of ${cap.available} epochs; the published result uses all ${cap.available}: see`;
+  const span = cap.first_date && cap.last_date ? `, spread over ${cap.first_date}\u2013${cap.last_date}` : "";
+  return `${cap.used} of ${cap.available} epochs used${span} (the first and the last epoch and an even spread between them); the published result uses all ${cap.available}: see`;
 }
 
 /** Shown above the stability table: it comes from the stored robustness file, not from the analysis on this page. */
