@@ -1,12 +1,17 @@
 // The narration text. There is no voice recording: these lines are burned into the picture
-// and written to ../hipparchus_aethenova_29s.en.srt by scripts/make_srt.mjs (same source,
-// so the two never drift). Times in ms on the 29.4 s timeline; each line stays up 3.4 s or more.
+// and written to ../hipparchus_aethenova_29s.en.srt and .vtt by scripts/make_srt.mjs (same source,
+// so the two never drift). Times in ms on the 29.4 s timeline; each line stays up 2.0 s or more.
+// The first three lines (the first 10 s) state the idea; every number comes from docs/NUMBERS.md.
 export type Cue = { text: string; startMs: number; endMs: number };
 
 export const CUES: Cue[] = [
-  { startMs: 300, endMs: 3900, text: "Since antiquity, we’ve watched the stars for change." },
-  { startMs: 4200, endMs: 7900, text: "Now SPHEREx observes the infrared sky." },
-  { startMs: 8200, endMs: 12900, text: "But apparent changes can deceive us." },
-  { startMs: 13200, endMs: 19900, text: "HIPPARCHUS tests the evidence before drawing conclusions." },
-  { startMs: 20200, endMs: 25900, text: "From changing stars to moving objects, every result must stand up to scrutiny." },
+  { startMs: 300, endMs: 3500, text: "SPHEREx photographs the same star many times." },
+  { startMs: 3800, endMs: 6900, text: "Most comparisons between those photographs are unfair." },
+  { startMs: 7000, endMs: 10000, text: "HIPPARCHUS refuses them and shows the few it can trust." },
+  { startMs: 10300, endMs: 12900, text: "Two dates, two wavelengths: not proof of real change." },
+  { startMs: 13200, endMs: 17600, text: "RW Aurigae: only 8 of 1,540 pairs pass the checks." },
+  { startMs: 17900, endMs: 20300, text: "Experimental: Barnard’s Star motion against Gaia." },
+  { startMs: 20600, endMs: 23600, text: "RW Aurigae: ×2.56 brighter. Barnard’s Star: refused." },
+  { startMs: 23900, endMs: 25900, text: "A known asteroid, not Planet X." },
+  { startMs: 26200, endMs: 29200, text: "HIPPARCHUS has not found Planet X; it shows what can be trusted." },
 ];

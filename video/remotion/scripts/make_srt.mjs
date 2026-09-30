@@ -15,4 +15,8 @@ const ts = (ms) => {
 };
 const out = cues.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join("\n");
 fs.writeFileSync(process.argv[2] || "captions.en.srt", out);
+// WebVTT beside it (same cues): the page of the films uses the .vtt
+const vts = (ms) => ts(ms).replace(",", ".");
+const vtt = "WEBVTT\n\n" + cues.map((c, i) => `${i + 1}\n${vts(c.start)} --> ${vts(c.end)}\n${c.text}\n`).join("\n");
+fs.writeFileSync((process.argv[2] || "captions.en.srt").replace(/\.srt$/, ".vtt"), vtt);
 console.log(`${cues.length} cues -> ${process.argv[2]}`);

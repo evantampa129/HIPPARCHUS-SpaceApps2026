@@ -557,38 +557,38 @@
    "labels": [
     "DATA-DRIVEN"
    ],
-   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · robustness.json · HIPPARCHUS",
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · calibration_floor.json · HIPPARCHUS",
    "evidence": [
     {
      "file": "submission/evidence/rw_aur_spherex-d1.json",
      "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
     },
     {
-     "file": "submission/evidence/robustness.json",
-     "sha256": "499f7bf3383668ea162ed4f61df20e5fce470f421d990b33c36c76498c6df0f2"
+     "file": "submission/evidence/calibration_floor.json",
+     "sha256": "55cc31cf569dd5caa08f2b12faa2a507bc69ac81e9fc7e827e4aefe0ff03bc78"
     }
    ],
    "derived_inputs": [],
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m13_uncertainty.mp4",
-     "bytes": 514948,
-     "sha256": "033ddc3a557a89cdff222bca449db238d0c6914907c29ea67383bbbd994dfafa"
+     "bytes": 523212,
+     "sha256": "d60f17e69044d10275dfce104f70f6cfe3d4667f4bd27b09ea0f7af292aa524d"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m13_uncertainty.png",
-     "bytes": 544498,
-     "sha256": "3ee89eaeb069c8e9527052935ef8233a2ed6820abd507205fe7d3472653e466c"
+     "bytes": 566214,
+     "sha256": "8fc3101110f315f45d3174f0a306f669f4327fe8e595069824cc77fa8f23595a"
     },
     "web_mp4": {
      "path": "docs/media/manim/m13_uncertainty.mp4",
-     "bytes": 167346,
-     "sha256": "4896361a72ccf126ad6dc1376059f7df3813857cbff7a487bd628287aa58e9b3"
+     "bytes": 170493,
+     "sha256": "ceacd42a01f88bf69a0e3a5cd3c92717a4670f731b8f732d9354a7061ed62a03"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m13_uncertainty_poster.png",
-     "bytes": 285710,
-     "sha256": "e8a0ec6ac7e3a20fe8e47c2253009156b1d9755daa0e144fd3b3064de2b0732c"
+     "bytes": 293900,
+     "sha256": "efe8b6bf37583945f4523ab2d0dabfd7c42d12b801b87df1cfbea4e9ca01e78e"
     }
    },
    "duration_s": 7.9,
@@ -690,23 +690,23 @@
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m16_eps_ind_bayes.mp4",
-     "bytes": 188621,
-     "sha256": "69fabd0cd203982958aceca1f0848bc124b850cd88dbda629eaa06fae5c31662"
+     "bytes": 184049,
+     "sha256": "7b9529cd11d2cb9677407471f973735baaea5df418988d18cef9e81ad9129310"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m16_eps_ind_bayes.png",
-     "bytes": 298518,
-     "sha256": "bfdcf3fa3c0b43ad79f56d316d398de0cd993e953fae4b7780e46917b4eba4b0"
+     "bytes": 298226,
+     "sha256": "e360aa42c6df805f0763e2d371f1bc7a6eae32ad2f1e2ea523b2282c7f8faaea"
     },
     "web_mp4": {
      "path": "docs/media/manim/m16_eps_ind_bayes.mp4",
-     "bytes": 73818,
-     "sha256": "9e8a338ffe3240767a9d59c1438ab52089a77aebeb33c4800d3dafb984de10a9"
+     "bytes": 73124,
+     "sha256": "fe2504dd8a3c35227fdf776c47c75061bff80e46edefaedacee6b38bf3b02f2a"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m16_eps_ind_bayes_poster.png",
-     "bytes": 166088,
-     "sha256": "e014665e50618b215d27d963fdd4aa8151fc946a4a977ba4171a21be4b11c01a"
+     "bytes": 165570,
+     "sha256": "fead9eee7cda74df366fd2ed9f881df86253329e7387b674930d4a0caa3359c7"
     }
    },
    "duration_s": 4.7,
@@ -731,23 +731,23 @@
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m17_injection_recovery.mp4",
-     "bytes": 209867,
-     "sha256": "0bb4b65cdeedfe4b85bf89316b1acc7333d3e9dd6ae3752326a7b9b1f6775bd6"
+     "bytes": 209999,
+     "sha256": "1b943b1d81abe6f14e9151c03f6a19c90237cdefa1d9f6102189a802fab618fc"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m17_injection_recovery.png",
-     "bytes": 320976,
-     "sha256": "ca55435247c7116b3923ebe94db75e23a406f9c35e4e6a5851d6b89b4e48284f"
+     "bytes": 321928,
+     "sha256": "6c2cc53f55f76b3aff9408bd0a416b13f40f26d3659c29d0161ed083f5162902"
     },
     "web_mp4": {
      "path": "docs/media/manim/m17_injection_recovery.mp4",
-     "bytes": 79433,
-     "sha256": "ff27e63d55e78cd4f74b612c0d70e4e0c67b71f53c28c3948bb851623fbd16c2"
+     "bytes": 79216,
+     "sha256": "71cf84ea1c2aed91783b2a8a2187ec006cf95f13174dc61780667cf44cddd69d"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m17_injection_recovery_poster.png",
-     "bytes": 174871,
-     "sha256": "dd5cbdeb70def512ec5b5c36f69e388fb9a21c0fea5b063cc5d3b0aff4bcf454"
+     "bytes": 176234,
+     "sha256": "07ad7bd98c9d1253700b704cf916563ea252304e9c671ae7675dfee4f3de2e9a"
     }
    },
    "duration_s": 5.4,

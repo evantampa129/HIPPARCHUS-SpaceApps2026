@@ -196,14 +196,15 @@ export const SceneChallenge: React.FC<{ quality?: boolean }> = ({ quality }) => 
 
 // ---------------------------------------------------------------- 4. HIPPARCHUS IN ACTION
 // Real screen recording of the app (public/rec/app.mp4, made by scripts/record_app.mjs).
-// Four cuts at 1× speed; times in seconds of the recording (see public/rec/marks.json).
+// Four cuts at 1× speed; times in seconds of the recording (see public/rec/marks.json, written by scripts/record_app.mjs).
+// The recording is the real app (Explore mode, local build of the deployed commit, stored presets with real cutouts); the waiting for the analysis is cut out.
 const SEGMENTS = [
-  { from: 1.2, len: 63, step: 0, ox: 420, oy: 180, z0: 1.0, z1: 1.18 }, // pick RW Aurigae, "1. Search archive"
-  { from: 19.0, len: 52, step: 1, ox: 900, oy: 420, z0: 1.08, z1: 1.16 }, // archive answer
-  { from: 24.6, len: 70, step: 2, ox: 960, oy: 520, z0: 1.0, z1: 1.1 }, // quality checks + timeline playback
-  { from: 30.4, len: 55, step: 3, ox: 640, oy: 640, z0: 1.12, z1: 1.2 }, // comparison: blink, difference, significance
+  { from: 2.3, len: 63, step: 0, ox: 960, oy: 760, z0: 1.0, z1: 1.12 }, // Home: the three cases
+  { from: 15.4, len: 52, step: 1, ox: 700, oy: 420, z0: 1.0, z1: 1.1 }, // RW Aurigae result: split view, one number
+  { from: 24.9, len: 70, step: 2, ox: 640, oy: 560, z0: 1.0, z1: 1.1 }, // Science view: the trust map
+  { from: 39.3, len: 55, step: 3, ox: 700, oy: 420, z0: 1.0, z1: 1.08 }, // Barnard's Star: a refusal is a result
 ];
-const STEPS = ["Search", "Archive answer", "Quality checks · timeline", "Comparison"];
+const STEPS = ["Cases", "Result", "Trust map", "Refusal"];
 const WX = 320, WY = 146, WW = 1280, WH = 720;
 
 export const SceneAction: React.FC<{ lens?: number[] }> = ({ lens }) => {
@@ -231,7 +232,7 @@ export const SceneAction: React.FC<{ lens?: number[] }> = ({ lens }) => {
         ))}
       </div>
       <Credit style={{ left: WX }}>
-        Real screen recording of the app (2026-11-15 UTC) · IRSA returned HTTP 502, so the app used its cached listing, as labelled
+        Real screen recording of the app (local build of the deployed commit, stored presets, real SPHEREx cutouts, 2026-12-09)
       </Credit>
     </AbsoluteFill>
   );
@@ -341,14 +342,14 @@ export const SceneIdentity: React.FC = () => {
   const f = useCurrentFrame();
   const a = ramp(f, 0, 14), b = ramp(f, 12, 26), out = 1 - ramp(f, 86, 102);
   const line: React.CSSProperties = { position: "absolute", left: 0, right: 0, textAlign: "center", fontFamily: FONT, letterSpacing: "0.14em", color: C.fg };
+  // The cut-out logos (docs/design/HIPPARCHUS_logos_cutout), light versions on the black end card.
   return (
     <AbsoluteFill style={{ background: "#000", opacity: out }}>
-      <Img src={img("brand/hipparchus-logo_ai.png")} style={{ position: "absolute", left: 510, top: 6, width: 900, opacity: a }} />
-      <div style={{ ...line, top: 452, fontSize: 40, fontWeight: 600, opacity: a }}>HIPPARCHUS — THE UNIVERSE IS NEVER STILL.</div>
-      <Img src={img("brand/aethenova-logo_ai.png")} style={{ position: "absolute", left: 660, top: 512, width: 600, opacity: b }} />
-      <div style={{ position: "absolute", left: 1272, top: 868, fontFamily: FONT, fontSize: 20, color: "#cfd6e4", opacity: b }}>AI-generated logo</div>
-      <div style={{ ...line, top: 920, fontSize: 32, fontWeight: 500, opacity: b }}>ANCIENT CURIOSITY. INFINITE DISCOVERY.</div>
-      <div style={{ ...line, top: 1000, fontSize: 20, letterSpacing: "0.04em", color: C.muted, opacity: b }}>
+      <Img src={img("brand/hipparchus_lockup_light.png")} style={{ position: "absolute", left: 710, top: 70, width: 500, opacity: a }} />
+      <div style={{ ...line, top: 320, fontSize: 40, fontWeight: 600, opacity: a }}>THE UNIVERSE IS NEVER STILL.</div>
+      <Img src={img("brand/aethenova_wordmark_light.png")} style={{ position: "absolute", left: 560, top: 430, width: 800, opacity: b }} />
+      <div style={{ ...line, top: 720, fontSize: 28, fontWeight: 500, letterSpacing: "0.04em", opacity: b }}>Logos are AI-generated.</div>
+      <div style={{ ...line, top: 800, fontSize: 20, letterSpacing: "0.04em", color: C.muted, opacity: b }}>
         Team AETHENOVA · NASA Space Apps Challenge 2026 · “Planet X and SPHEREx” · independent project, not endorsed by NASA
       </div>
     </AbsoluteFill>
@@ -371,6 +372,22 @@ export const SceneManim: React.FC<{ src: string; headline: string; startFrom?: n
       </div>
       {tag ? <Tag color={C.warm} style={{ left: (1920 - MW) / 2, top: 130 + MH + 12, fontSize: 22 }}>{tag}</Tag> : null}
       {note ? <Tag color={C.acc} style={{ right: (1920 - MW) / 2, top: 130 + MH + 12, fontSize: 22, opacity: ramp(f, 6, 18) }}>{note}</Tag> : null}
+    </AbsoluteFill>
+  );
+};
+
+// The opening slot of the extended film (3.5 s): reserved for an optional illustration; for now the hero of the app (a still of the real recording) and the title.
+// An illustration placed here must carry "AI-generated illustration" (video/credits.txt).
+export const SceneSlot: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <div style={{ position: "absolute", left: 240, top: 40, width: 1440, height: 810, overflow: "hidden", borderRadius: 14, border: `1.5px solid ${C.line}`, opacity: ramp(f, 0, 12) }}>
+        <OffthreadVideo src={img("rec/app.mp4")} trimBefore={Math.round(2.6 * 30)} muted style={{ width: 1440, height: 810 }} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 862, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 36, letterSpacing: "0.2em", color: C.fg, opacity: ramp(f, 6, 20) }}>
+        HIPPARCHUS · THE UNIVERSE IS NEVER STILL.
+      </div>
     </AbsoluteFill>
   );
 };

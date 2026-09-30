@@ -44,7 +44,7 @@ def numbers():
         f'ratio b / a = ×{n["ratio"]:.2f}',
         f'Δ = b − a = {n["delta"]:.2f} MJy/sr',
         f'statistical σ = √({n["err_a"]:.2f}² + {n["err_b"]:.2f}²) = {n["delta_err"]:.2f}',
-        f'+ conservative calibration floor {100 * floor:.1f}% (95% upper limit, N={n["n_ratios"]} control ratios)',
+        f'+ conservative floor {100 * floor:.1f}% (95% upper limit, N={n["n_ratios"]})',
         f'σ_cal = {floor:.3f} × b = {floor * n["fb"]:.2f}, carried by epoch b',
         f'σ = √({n["delta_err"]:.2f}² + {floor * n["fa"]:.2f}²) = {s_tot:.2f}',
     ]
