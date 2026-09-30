@@ -1,0 +1,60 @@
+{
+ "label": "EDUCATION ONLY, not a result of HIPPARCHUS",
+ "baseline_years": 1853.7,
+ "epoch_ptolemy": 137.55,
+ "epoch_hipparcos": 1991.25,
+ "ptolemy_sigma_arcmin": {
+  "longitude": 27,
+  "latitude": 23
+ },
+ "stars": [
+  {
+   "name": "Arcturus",
+   "hip": 69673,
+   "constellation": "Boo",
+   "ptolemy_number": 110,
+   "ptolemy_longitude": "177:00.0",
+   "ptolemy_latitude": "+31:30",
+   "pm_total_arcsec_per_year": 2.279,
+   "expected_total_motion_arcmin": 70.4,
+   "expected_latitude_change_arcmin": -70.0,
+   "ptolemy_error_after_correcting_for_motion_arcmin": 44.6,
+   "motion_over_ptolemy_sigma_lat": 3.04,
+   "motion_over_ptolemy_sigma_total": 1.99
+  },
+  {
+   "name": "Sirius",
+   "hip": 32349,
+   "constellation": "CMa",
+   "ptolemy_number": 818,
+   "ptolemy_longitude": "077:40.0",
+   "ptolemy_latitude": "-39:10",
+   "pm_total_arcsec_per_year": 1.339,
+   "expected_total_motion_arcmin": 41.4,
+   "expected_latitude_change_arcmin": -39.3,
+   "ptolemy_error_after_correcting_for_motion_arcmin": 6.0,
+   "motion_over_ptolemy_sigma_lat": 1.71,
+   "motion_over_ptolemy_sigma_total": 1.17
+  },
+  {
+   "name": "Aldebaran",
+   "hip": 21421,
+   "constellation": "Tau",
+   "ptolemy_number": 393,
+   "ptolemy_longitude": "042:40.0",
+   "ptolemy_latitude": "-05:10",
+   "pm_total_arcsec_per_year": 0.199,
+   "expected_total_motion_arcmin": 6.2,
+   "expected_latitude_change_arcmin": -6.1,
+   "ptolemy_error_after_correcting_for_motion_arcmin": 29.1,
+   "motion_over_ptolemy_sigma_lat": 0.26,
+   "motion_over_ptolemy_sigma_total": 0.17
+  }
+ ],
+ "sources": {
+  "ptolemy": "Verbunt, F. & van Gent, R. H. 2012, A&A 544, A31, 'The star catalogues of Ptolemaios and Ulugh Beg: machine-readable versions and comparison with the modern Hipparcos Catalogue' (editions of Toomer 1998 and Knobel 1917)",
+  "hipparcos": "van Leeuwen, F. 2007, A&A 474, 653 (Hipparcos, the New Reduction)",
+  "halley": "Halley, E. 1718, 'Considerations on the change of the latitudes of some of the principal fixed stars', Philosophical Transactions 30, 736-738 (volume 30 covers 1717-1719)",
+  "halley_assessment": "'Why Halley did not discover proper motion and why Cassini did', arXiv:1909.13636 (2019): argues that Halley's data hold no significant evidence for proper motion (the differences are mostly measurement errors of the old catalogues) and that Cassini's Arcturus measurement was the first significant evidence."
+ }
+}

@@ -27,6 +27,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import Logo from "./Logos";
 import heroArt from "./assets/hero_art.svg?raw";
+import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
@@ -550,6 +551,7 @@ function NameStory({ collapsed = false }: { collapsed?: boolean }) {
   const body = (
     <>
       {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
+      <AncientPmPanel />
       <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.label}</span>)}.</p>
     </>
   );
@@ -560,6 +562,32 @@ function NameStory({ collapsed = false }: { collapsed?: boolean }) {
       <h2 id="story-h">{STORY.title}</h2>
       {body}
     </aside>
+  );
+}
+
+// D4 (education): two thousand years of proper motion. Data: docs/data/ancient_proper_motion_sources.json via backend/scripts/make_ancient_pm.py. Never used in any HIPPARCHUS result.
+function AncientPmPanel() {
+  const a = ancientPm;
+  return (
+    <details className="story-d" data-testid="ancient-pm-panel">
+      <summary>Two thousand years of proper motion (education only)</summary>
+      <p className="hint"><b>Education only: this is not a result of HIPPARCHUS and is used in no measurement.</b> In 1718 Edmond Halley compared the positions of Aldebaran, Sirius and Arcturus in the old catalogue of Ptolemy (epoch 137 AD) with his own and suspected that the stars move. Today we know the motions precisely from Hipparcos. The table gives, for each star, the catalogue position, the motion expected over {Math.round(a.baseline_years)} years, and the size of the catalogue's own errors.</p>
+      <table className="challenge-table">
+        <thead><tr><th scope="col">Star</th><th scope="col">Ptolemy 137 AD (ecliptic longitude, latitude)</th><th scope="col">Proper motion today</th><th scope="col">Expected motion since then</th></tr></thead>
+        <tbody>
+          {a.stars.map((s) => (
+            <tr key={s.hip}>
+              <th scope="row">{s.name}</th>
+              <td className="mono">{s.ptolemy_longitude}, {s.ptolemy_latitude}</td>
+              <td className="mono">{s.pm_total_arcsec_per_year.toFixed(2)} arcsec/yr</td>
+              <td className="mono">{s.expected_total_motion_arcmin} arcmin ({s.motion_over_ptolemy_sigma_total.toFixed(1)} times the catalogue error width)</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">Known errors: Ptolemy's positions scatter by about {a.ptolemy_sigma_arcmin.longitude} arcmin in longitude and {a.ptolemy_sigma_arcmin.latitude} arcmin in latitude (Gaussian widths), and his longitudes are on average about 1 degree too small. So only the largest motion, Arcturus, stands clearly above the catalogue noise for a single star; Sirius is marginal and Aldebaran is hidden. The catalogue's epoch is also debated (137 AD is the one used by the cited authors; some argue for earlier). The motions are Hipparcos 1991.25 values applied unchanged over the whole baseline, a straight-line approximation. A 2019 paper argues that Halley's own data held no significant evidence of motion.</p>
+      <p className="hint">Sources: {a.sources.halley}; {a.sources.ptolemy}; {a.sources.hipparcos}.</p>
+    </details>
   );
 }
 

@@ -240,10 +240,31 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       assert.match(t, /not a detection limit/);
       assert.match(t, /What the map does not claim/);
       assert.match(t, /has not found Planet X/);
+      await panel.locator("img").scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => { const i = document.querySelector('[data-testid="planetx-map-panel"] img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
       const ok = await panel.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0 && i.alt.includes("SIMULATED"));
       assert.ok(ok, "the figure loads and its alt text says SIMULATED");
       const o = await page.evaluate(overflowProbe);
       assert.ok(o.over <= 1, overflowMessage(o, `planet x map panel at ${w} px`));
+    }
+    await page.setViewportSize({ width: 1300, height: 1000 });
+  });
+
+  test("the two-thousand-years panel is collapsed in the name story, labelled education only, and does not overflow at 390 px", async () => {
+    for (const w of [1300, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(`${base}/`);
+      const panel = page.getByTestId("ancient-pm-panel");
+      if (!(await panel.isVisible())) await page.getByTestId("name-story").locator("summary").first().click();
+      assert.equal(await panel.evaluate((d) => d.open), false, "collapsed by default");
+      await panel.locator("summary").click();
+      const t = await panel.innerText();
+      assert.match(t, /Education only: this is not a result of HIPPARCHUS/);
+      assert.match(t, /Halley/);
+      assert.match(t, /Verbunt/);
+      assert.match(t, /Arcturus/);
+      const o = await page.evaluate(overflowProbe);
+      assert.ok(o.over <= 1, overflowMessage(o, `ancient proper motion panel at ${w} px`));
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
