@@ -150,10 +150,12 @@ def main():
     rb = js(bb) or {}
     run = rb.get("run")
     check("TC-04c", "the robustness table names the run it was computed on (AN-04)", s == 200 and bool(run) and "precomputed" in (rb.get("source") or ""), {"source": rb.get("source"), "run": run})
-    fl = rb.get("systematic_floor")
+    fl = rb.get("floors") or {}
     cf = (rw.get("calibration_floor") or {}).get("floor")
-    check("TC-05", "one floor definition: the floor on the robustness panel is not the retired 12.5% value", fl is None or abs(fl - 0.125) > 0.005,
-          {"robustness_systematic_floor": fl, "calibration_floor_of_the_analysis": cf})
+    check("TC-05", "one floor definition (NF-01): the robustness panel shows the current floors (2.3% central, 10.0% conservative) and not the retired 12.5% field-star floor",
+          "systematic_floor" not in rb and abs((fl.get("central") or 0) - 0.023) < 0.001 and abs((fl.get("conservative") or 0) - 0.10) < 0.002
+          and (cf is None or abs(fl.get("central", 0) - cf) < 1e-9),
+          {"robustness_floors": fl, "calibration_floor_of_the_analysis": cf})
 
     # TC-20 (AN-13): no motion track is requested without evidence; the target list says so
     nm = {x["id"]: x.get("has_motion_track") for x in t}

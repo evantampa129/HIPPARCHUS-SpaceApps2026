@@ -728,8 +728,8 @@
    {
     "claim": "no pair changes by >= 5 sigma",
     "verdict": "robust",
-    "n_checks": 34,
-    "n_holding": 34,
+    "n_checks": 36,
+    "n_holding": 36,
     "settings_grid": [
      4,
      4
@@ -738,7 +738,10 @@
      27,
      27
     ],
-    "with_systematic_floor": null,
+    "with_current_floors": {
+     "central": true,
+     "conservative": true
+    },
     "wavelength_rule": [
      3,
      3
@@ -746,7 +749,10 @@
     "failing_settings": []
    }
   ],
-  "systematic_floor": null,
+  "floors": {
+   "central": 0.0234,
+   "conservative": 0.1003
+  },
   "trials": {
    "n_tests": 27,
    "p_single": 5.733031437583866e-07,

@@ -126,6 +126,8 @@ def targets() -> list[dict]:
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"
+# NF-01: the same checks recomputed with the current control-star floors. The frozen file above keeps the retired 12.5% floor and is not served as a current value.
+ROBUSTNESS_CURRENT = ROBUSTNESS.with_name("robustness_current_floor.json")
 
 
 def _stored_run(target_id: str) -> dict | None:
@@ -148,14 +150,15 @@ def robustness(target_id: str) -> dict:
     """
     if not ROBUSTNESS.exists():
         raise HTTPException(404, "No stability report has been computed yet.")
-    d = json.loads(ROBUSTNESS.read_text())
+    d = json.loads((ROBUSTNESS_CURRENT if ROBUSTNESS_CURRENT.exists() else ROBUSTNESS).read_text())
     if target_id not in d["targets"]:
         raise HTTPException(404, f"No stability report for {target_id}.")
     e = d["targets"][target_id]
     return {"source": "precomputed from cached real SPHEREx cutouts (not a live archive query)",
             "run": _stored_run(target_id),
             "settings": d["settings"], "verdict": e["verdict"], "claims": e.get("claims", []),
-            "stability": e.get("stability", []), "systematic_floor": e.get("systematic_floor"),
+            "stability": e.get("stability", []), "floors": e.get("floors"),
+            "floor_note": d.get("floors", {}).get("note"),
             "trials": e.get("trials")}
 
 

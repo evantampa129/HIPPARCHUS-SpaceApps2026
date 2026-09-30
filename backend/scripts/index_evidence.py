@@ -30,6 +30,7 @@ WRITER = {
     "planetx_sensitivity_map.json": "backend/scripts/make_planetx_map.py",
     "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",
     "robustness.json": "backend/scripts/reproduce_robustness.py",
+    "robustness_current_floor.json": "backend/scripts/reproduce_robustness.py --current-floor",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",
     "external_check_rw_aur.json": "backend/scripts/make_external_check.py",
     "ensemble_star_count.json": "backend/scripts/make_ensemble_star_count.py",

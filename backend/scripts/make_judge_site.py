@@ -58,7 +58,7 @@ LIMITS = {
                + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.5″ apart; Rodriguez et al. 2018, ApJ 859, 150) and a "
                "faint G = 18.8 star: this is the combined light of the system.",
-               "An earlier 12.5% field-star floor (0–2 reference stars per cutout) is retired; the floor above is the only one.",
+               "Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.",
                "“Brighter in every pair” is sensitive: it fails with a 1.5 px aperture. “At least ×1.5 at ≥5σ” holds in every check.",
                "RW Aur is a known variable young star: a measurement, not a discovery."],
     "barnard": ["Refused because every epoch is saturated or flagged at the star in detector 6; this is a property of "
@@ -148,7 +148,7 @@ def capsule(d: dict, rob: dict, cat: dict, graph: dict) -> dict:
         "measurements": [{k: c[k] for k in ("a", "b", "dt_days", "lambda_a_um", "lambda_b_um", "flux_ratio",
                                             "delta_flux", "delta_flux_err", "significance", "control_star")}
                          for c in d["comparisons"]],
-        "robustness": {k: rob.get(k) for k in ("verdict", "claims", "systematic_floor", "trials")},
+        "robustness": {k: rob.get(k) for k in ("verdict", "claims", "floors", "trials")},
         "catalogue_match": cat,
         "evidence_graph": {"nodes": len(graph["nodes"]), "edges": len(graph["edges"]),
                            "file": f"submission/evidence/graph_{t['id']}_{d['detector'].lower()}.json"},
@@ -393,7 +393,7 @@ def bench_paragraph(b: dict, st: dict | None) -> str:
                    "the size of the calibration systematic.")
     if sec:
         out.append(
-                   f"<i>Secondary check, not the benchmark rule:</i> with the 12.5% calibration floor measured earlier on RW Aur "
+                   f"<i>Historical secondary check, not the benchmark rule:</i> with the retired 12.5% field-star floor of the first submission (not a current value) "
                    f"field stars, {len(sec.get('stable_objects_flagged', []))} stable stars are flagged and "
                    f"{len(sec.get('variable_objects_detected', []))} of {len(sec.get('variable_objects_with_pairs', []))} variables are still detected.")
     nb = len(b.get("blocked", []))
@@ -473,11 +473,11 @@ def heatmap(rob: dict, settings: dict, show_ratio: bool = True) -> str:
 
 
 def pair_table(d: dict, rob: dict) -> str:
-    sys_sig = {(p["a"], p["b"]): p.get("sig_with_systematics") for p in rob.get("pairs", [])}
+    sys_sig = {(p["a"], p["b"]): (p.get("sig_with_floor_central"), p.get("sig_with_floor_conservative")) for p in rob.get("pairs", [])}
     date = {e["obs_id"]: e["date_obs"][:10] for e in d["epochs"]}
     rows = []
     for c in sorted(d["comparisons"], key=lambda c: -abs(c["significance"])):
-        s2 = sys_sig.get((c["a"], c["b"]))
+        s2, s3 = sys_sig.get((c["a"], c["b"]), (None, None))
         cs = c["control_star"]["ratio"] if c["control_star"] else None
         sa, sb = (c[k]["flux"] / c[k]["flux_err"] for k in ("flux_a", "flux_b"))
         # A ratio of two fluxes measured at S/N < 5 is dominated by noise (×0.5 or ×2.9 for a constant
@@ -485,10 +485,10 @@ def pair_table(d: dict, rob: dict) -> str:
         ratio = f"×{c['flux_ratio']:.2f}" if min(sa, sb) >= 5 else "<span class='muted'>n/a (S/N&lt;5)</span>"
         rows.append(f"<tr><td>{date[c['a']]} → {date[c['b']]}</td><td>{c['lambda_a_um']:.3f}/{c['lambda_b_um']:.3f}</td>"
                     f"<td>{sa:.0f} / {sb:.0f}</td><td>{ratio}</td><td>{c['significance']:+.1f}</td>"
-                    f"<td>{'' if s2 is None else f'{s2:+.1f}'}</td><td>{'' if cs is None else f'×{cs:.2f}'}</td></tr>")
+                    f"<td>{'' if s2 is None else f'{s2:+.1f}'}</td><td>{'' if s3 is None else f'{s3:+.1f}'}</td><td>{'' if cs is None else f'×{cs:.2f}'}</td></tr>")
     return ("<div class='scroll'><table class='pairs'><tr><th>dates (a → b)</th><th>λ µm</th><th>S/N a / b</th><th>flux ratio</th>"
-            "<th>σ formal</th><th>σ with calibration floor*</th><th>control star</th></tr>" + "".join(rows) + "</table></div><p class='muted'>* Formal error plus the field-star calibration floor; blank where no "
-            "floor could be measured (fewer than 3 pairs with reference stars). Blank control star: none passed the "
+            "<th>σ formal</th><th>σ, central floor 2.3%*</th><th>σ, conservative floor 10.0%*</th><th>control star</th></tr>" + "".join(rows) + "</table></div><p class='muted'>* Formal error plus the control-star calibration floor (central 2.3%, conservative 10.0%; N=6 control ratios, poorly constrained); blank where the pair has no usable flux. "
+            "Blank control star: none passed the "
             "criteria in that pair.</p>")
 
 
@@ -753,7 +753,7 @@ def main():
                 if f.exists())
     (OUT / "media").mkdir(exist_ok=True)
     # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
-    # published 12.4σ with the 12.5% floor (earlier frames of M13 show the floor still growing).
+    # settled value of the film (earlier frames of M13 show the floor still growing).
     # The committed poster is kept as it is, so a rebuild does not change it; it is cut only when missing.
     if not (OUT / "img" / "film_poster.png").exists():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
@@ -771,7 +771,7 @@ def main():
     srt = film.with_suffix(".en.srt")
     other = " · ".join(f"<a href='media/{v.name}'>{'80-second scientific cut' if 'extended' in v.name else '18-second vertical cut'}</a>"
                        for v in cuts[1:])
-    rob_all = json.loads((EVID / "robustness.json").read_text())
+    rob_all = json.loads((EVID / "robustness_current_floor.json").read_text())  # NF-01: the checks with the CURRENT floors; robustness.json is the frozen first-submission run
     cat_all = json.loads((EVID / "catalog_match.json").read_text())
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     client = TestClient(api.app)
@@ -820,10 +820,10 @@ def main():
         unc = ""
         if d["comparisons"]:
             tr = rob.get("trials") or {}
-            fl = rob.get("systematic_floor")
+            fl = rob.get("floors")
             unc = (f"<p>Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction "
                    f"and reprojection (checked: blank-sky null test spread 0.91, ideal 1). "
-                   f"{'A calibration floor of ' + format(100 * fl, '.1f') + '% from field stars is shown separately. ' if fl else ''}"
+                   f"{'The calibration floors (central ' + format(100 * fl['central'], '.1f') + '%, conservative ' + format(100 * fl['conservative'], '.1f') + '%, from control stars) are shown separately. ' if fl else ''}"
                    f"With {tr.get('n_tests')} pairs tested, the chance of any false 5σ event is "
                    f"{tr.get('p_any_false_alarm', 0):.1e} if the tests were independent with Gaussian errors. They "
                    f"are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also "
@@ -943,7 +943,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>VERIFY</b><span>Compare only same detector, |Δλ| ≤ half a channel, no flagged pixel on the star.</span>
    <em>Barnard: 0 of 58 epochs usable (OVERFLOW/BLOOM flags) → rejected · RW Aur: 8 of 1540 pairs pass</em></li>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
-   <em>RW Aur “×1.5 at ≥5σ”: holds 24/24 → robust · “brighter in every pair”: 18/24 → sensitive</em></li>
+   <em>RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
    <em>175σ statistical → 25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); binary unresolved</em></li>
  </ol>

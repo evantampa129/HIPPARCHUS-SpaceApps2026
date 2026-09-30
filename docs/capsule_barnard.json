@@ -1030,7 +1030,7 @@
  "robustness": {
   "verdict": "refused (no usable epoch; not a choice of analysis settings)",
   "claims": null,
-  "systematic_floor": null,
+  "floors": null,
   "trials": null
  },
  "catalogue_match": {

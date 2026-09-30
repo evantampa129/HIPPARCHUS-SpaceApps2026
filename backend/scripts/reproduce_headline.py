@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 
 FRESH = {"rw_aur_spherex-d1.json", "barnard_spherex-d6.json", "wise0855_spherex-d6.json", "floor_pair_table.json"}
-HOW = {"validation.json": "scripts/reproduce_validation.py", "robustness.json": "scripts/reproduce_robustness.py", "motion_check.json": "scripts/reproduce_motion.py",
+HOW = {"validation.json": "scripts/reproduce_validation.py", "robustness.json": "scripts/reproduce_robustness.py", "robustness_current_floor.json": "scripts/reproduce_robustness.py --current-floor", "motion_check.json": "scripts/reproduce_motion.py",
        "wise0855_position_check.json": "scripts/reproduce_evidence.py (position check)", "refused_pairs.csv": "scripts/reproduce_evidence.py",
        "external_check_rw_aur.json": "scripts/make_external_check.py (network)", "injection_completeness.json": "scripts/reproduce_native_injections.py",
        "calibration_followup_result.json": "see docs/BLIND_TEST.md / follow-up scripts"}
