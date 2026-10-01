@@ -61,6 +61,7 @@ for name, info in m["files"].items():
     shutil.copyfile(src / name, dst / name)
 print(f"baked {len(m['files'])} preset cutouts")
 PY
+  cp "$ROOT/deploy/CUTOUTS_ACKNOWLEDGEMENTS.txt" "$OUT/data/baked/ACKNOWLEDGEMENTS.txt"
 fi
 # HIPPARCHUS_SPACE_MODE=live stages the live variant (Dockerfile.live: bounded live access to IRSA); the default stays stored-only.
 if [[ "${HIPPARCHUS_SPACE_MODE:-stored}" == live ]]; then
