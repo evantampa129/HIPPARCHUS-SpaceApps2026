@@ -20,7 +20,8 @@ Interactive version of HIPPARCHUS: search any position in the SPHEREx DR1/QR3
 archive at IRSA, download the cutouts, run the quality checks and compare
 epochs. Everything is read-only and uses public NASA data.
 
-The first analysis of a position downloads its cutouts and takes 1-4 minutes;
+The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image.
+The first analysis of any other position downloads its cutouts (1-4 minutes, about 7 for a large one);
 after that it is cached. If IRSA is slow or returns errors, the saved listing
 for the preset targets is used and labelled as cached.
 

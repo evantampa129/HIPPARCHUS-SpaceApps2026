@@ -30,7 +30,7 @@ RW Aurigae, the 8 valid pairs at 5σ: 8 of 8 on the statistical error, 7 of 8 wi
 - On a held-out benchmark fixed in advance, 3 of 3 known variables were found, but 2 of 4 stable stars were also flagged: the formal errors miss a calibration systematic.
 - RW Aurigae is a multiple system; the brightening cannot be assigned to one component.
 - One independent check exists and is EXPERIMENTAL: ASAS-SN g-band photometry within ±10 days of the three SPHEREx epoch groups also brightens (about ×1.34, then about ×1.98), and the rule fixed before the data were seen calls this consistent. It confirms direction and order of magnitude only (another band, an 8″ pixel with both stars and 57% neighbour light) and does not test the 5σ rule.
-- A live analysis on the free server is capped at 30 epochs, so it can show fewer valid pairs than the published all-epoch result.
+- The three cases open at once from the baked image; any other target downloads its cutouts (about 7 minutes for a large one) and its live analysis is capped at 30 epochs, so it can show fewer valid pairs than the published all-epoch result.
 - Everything here is described in `docs/LIMITATIONS.md` and in the technical report AETHENOVA-TR-2026-01.
 
 ## Three questions we would like you to answer

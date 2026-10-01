@@ -73,7 +73,7 @@ Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the
 <details>
 <summary><b>Try it live (deployed on Hugging Face)</b></summary>
 
-The live app runs as a Docker Space at <https://huggingface.co/spaces/evantampa129/hipparchus> on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. Because the Space's disk is not persistent, the first analysis after a restart downloads its cutouts again (about 7 minutes for RW Aur). Because analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
+The live app runs as a Docker Space at <https://huggingface.co/spaces/evantampa129/hipparchus> on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their 159 stored cutouts (register L-31); any other target still downloads its cutouts (about 7 minutes for a large one) and is capped at 30 epochs. Because live analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
 
 What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 20 analyses, 100 searches and 1 GiB of downloads, 6 analyses per visitor per hour, 1 analysis at a time, at most 30 epochs per analysis, GET only, and no job API.
 
@@ -86,7 +86,7 @@ hf repos create YOUR_NAME/hipparchus --type space --sdk docker --public --exist-
 hf upload YOUR_NAME/hipparchus /tmp/hipparchus-live . --repo-type space --commit-message "Deploy live demo"
 ```
 
-The Space's disk is not persistent, so the first analysis after a restart downloads its cutouts again (about 7 minutes for RW Aur). `HIPPARCHUS_PROXY_DECLARED=1` is our attestation that the container is reachable only through the Space's proxy; check that before you rely on the per-visitor limits.
+The Space's disk is not persistent. The three cases open at once from the baked image; any other target downloads its cutouts again after a restart (about 7 minutes for a large one, capped at 30 epochs). `HIPPARCHUS_PROXY_DECLARED=1` is our attestation that the container is reachable only through the Space's proxy; check that before you rely on the per-visitor limits.
 
 </details>
 
@@ -318,7 +318,7 @@ docker run --rm -p 7860:7860 hipparchus-space     # then open http://localhost:7
 The live Space is [linked above](https://huggingface.co/spaces/evantampa129/hipparchus); the container above is the read-only variant (no live queries).
 We measured the image under a 512 MB limit (Render's and Koyeb's free size): 187 MiB idle, about 350 MiB with two
 analyses done, 17 s to start. It fits, but both free tiers sleep when idle and lose the disk, so the first analysis
-after a pause downloads everything from IRSA again (about 7 minutes for RW Aur). The published results are also on the
+after a pause downloads everything from IRSA again (about 7 minutes for a large target such as RW Aur; the three cases are baked into the Space image and open at once there). The published results are also on the
 Judge Mode page, which answers instantly.
 
 The app has three explorers besides the comparison view: an **All-Sky Explorer** on the official SPHEREx DR1 HiPS
