@@ -87,6 +87,7 @@ def test_m06_kleopatra(raw):
     assert n["n"] == res["n"] == len(n["t"]) == 31
     assert f'{res["rms_ra_cosdec"]:.2f}″' in n["lines"][1] and f'{res["rms_dec"]:.2f}″' in n["lines"][1]
     assert n["visits"] == 7
+    assert "rates agree within 0.74σ" in n["lines"][2]
 
 
 def test_m07_is_simulated_only():
