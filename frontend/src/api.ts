@@ -34,6 +34,10 @@ export interface Pair {
   max_abs_z: number | null;
   flux_ratio: number | null;
   control_star: { x: number; y: number; flux_a: number; flux_b: number; ratio: number; significance: number | null } | null;
+  // Added by the server next to the statistical numbers (absent in stored evidence).
+  significance_with_floor?: number | null; calibration_floor?: number | null;
+  control_check?: "within_floor" | "outside_floor" | "no_control_star" | "floor_unknown";
+  snr_a?: number | null; snr_b?: number | null; barely_detected?: boolean;
 }
 
 export interface Identification {
@@ -59,10 +63,12 @@ export interface Analysis {
   target_evidence?: TargetEvidence; ra: number; dec: number; detector: string;
   archive_status: "live" | "partial" | "cached"; archive_errors?: string[]; generated_at: string;
   n_epochs: number; n_usable: number;
-  // Present only when the server capped the analysis to the first `used` of the `available` exposures of this detector.
+  // Present only when the server capped the analysis: `used` of the `available` exposures of this detector (first, last and an even spread), over first_date to last_date.
   epoch_cap?: { used: number; available: number; first_date?: string; last_date?: string };
   // Present only when the analysis was asked for a non-default field of view (arcmin); absent means the default 3 arcmin.
   fov_arcmin?: number;
+  // The calibration floor measured from the stored control stars (EXPERIMENTAL), with its interval and method; null when none is stored.
+  calibration_floor?: { floor: number; interval_68: [number, number]; upper_95: number; n_ratios: number; method: string; label: string; caveats: string[] } | null;
   epochs: Epoch[]; failed_downloads: unknown[];
   refused_pairs: Record<string, number>;
   comparisons: Pair[]; null_tests: Pair[];

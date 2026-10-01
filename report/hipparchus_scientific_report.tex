@@ -336,6 +336,21 @@ $5\sigma$ threshold with a control star is the baseline any such model would hav
 discovery, and should be confirmed independently, for example against other surveys.
 \end{itemize}
 
+\section*{Version 1.1 note}
+\paragraph{Calibration floor (\texttt{calibration\_floor.json}, EXPERIMENTAL).}
+The significances above use statistical errors only. We added, beside them and replacing nothing, a fractional floor $f$
+measured from the control stars of the stored comparisons: for each comparison with a control star, $d=R-1$ is the
+deviation of its flux ratio from unity and $\sigma=|d/S|$ its statistical error recovered from the stored values; we
+maximise the likelihood of $d_i\sim\mathcal N(0,\sigma_i^2+f^2)$ over $f$ and take the interval from the profile
+likelihood. The six ratios of the stored RW~Aur evidence (seven distinct epochs; the pairs share epochs, so they are not
+independent) give $f=2.3\%$ with a 68\% interval of 0.9--5.9\% and a one-sided 95\% upper limit of 10.0\%. The floor is
+therefore poorly constrained, and only RW~Aur has control stars. With it, a change of ratio $R$ and statistical error
+$\sigma_R$ has $S_f=(R-1)/\sqrt{\sigma_R^2+(fR)^2}$; the live application shows $S$ and $S_f$ side by side, calls a
+control star stable only within the floor, says ``no control star, calibration not checked'' for changes without one, and
+words a source detected at S/N below 3 as ``barely detected''. The frozen thresholds and the frozen evidence files are
+unchanged. The motivation was a test of the live demonstration (AETHENOVA-TR-2026-02, Section~6.2), which found that a
+control star at $\times0.90$ had been called stable.
+
 \section{Conclusions}
 HIPPARCHUS turns ``compare these two SPHEREx images'' into a checked procedure: it matches wavelength across LVF
 epochs, removes zodiacal light, honours pipeline flags, quantifies uncertainty, checks calibration on a control star,
