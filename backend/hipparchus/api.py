@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import astropy
+import astropy.units as u
 import numpy as np
 import reproject
 from fastapi import FastAPI, HTTPException, Query
@@ -44,7 +45,7 @@ app = FastAPI(title="HIPPARCHUS", version=__version__)
 # We only serve GETs and nothing here is private, so a permissive policy is fine.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
-# Preset targets. We use these APPROXIMATE coordinates (epoch ~2025.9) only to
+# Preset targets. We use these APPROXIMATE coordinates (epoch 2026.0) only to
 # centre the cutout. The external catalogues were unreachable when we set them,
 # so we don't claim catalogue precision here; we measure the star's position in
 # the images themselves.
@@ -297,6 +298,10 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             # Next to the statistical significance, never instead of it: the floor measured from the stored control stars, the control-star check against it,
             # and whether the source is barely detected (S/N < 3) in either epoch.
             calibration_floor.annotate(c, floor)
+            # The pixel solid angle of the grid the pair was measured on (epoch a's), so the page can offer mJy in the aperture as the Spectral Explorer does.
+            ep_a = next((e for e in r["_epochs"] if e.obs_id == c["a"]), None)
+            if ep_a is not None:
+                c["sr_per_pixel"] = float(u.Quantity(ep_a.wcs.proj_plane_pixel_area(), u.deg ** 2).to_value(u.sr))
         r["calibration_floor"] = ({k: floor[k] for k in ("floor", "interval_68", "upper_95", "n_ratios", "method", "label", "caveats")} if floor else None)
         pub = _public(r)
         complete = r["archive_status"] == "live" and not r["failed_downloads"]
