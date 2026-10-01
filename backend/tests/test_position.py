@@ -238,7 +238,7 @@ def test_existing_endpoints_keep_their_signature_and_defaults(client):
     names = lambda path: {p["name"] for p in spec[path]["get"]["parameters"]}
     # The only addition is the optional field of view (hipparchus/fov.py; backend/tests/test_fov.py): absent, every one of these answers as it always did.
     assert names("/observations") == {"ra", "dec", "fov_arcmin"}
-    assert names("/analyze") == {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin"}
+    assert names("/analyze") == {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}
     t = client.get("/targets").json()
     assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855"] and (t[2]["ra"], t[2]["dec"]) == (133.76, -7.2424)
     assert client.get("/observations", params={"ra": 400, "dec": 0}).status_code == 422        # decimal validation untouched

@@ -51,7 +51,7 @@ def test_the_limits_the_page_assumes_until_the_server_answers_are_the_servers():
 
 def test_the_parameter_the_page_sends_is_the_one_the_guard_allows_and_nothing_else_was_added():
     assert re.search(r'fov_arcmin: String\(c\.arcmin\)', (SRC / "urlstate.ts").read_text())
-    assert guard.ALLOWED_PARAMS["analyze"] - {"ra", "dec", "detector", "limit", "wavelength_source"} == {"fov_arcmin"}
+    assert guard.ALLOWED_PARAMS["analyze"] - {"ra", "dec", "detector", "limit", "wavelength_source", "progress_id"} == {"fov_arcmin"}
     assert guard.ALLOWED_PARAMS["search"] - {"ra", "dec"} == {"fov_arcmin"}
     # the page's own query keys (the URL contract) are never forwarded to the API: only the field of view is
     keys = set(re.search(r"const OWN_KEYS = \[(.*?)\] as const", (SRC / "urlstate.ts").read_text(), re.DOTALL).group(1).replace('"', "").replace(" ", "").split(","))
