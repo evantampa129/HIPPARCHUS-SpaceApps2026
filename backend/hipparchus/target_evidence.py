@@ -136,10 +136,10 @@ def evidence_dir() -> tuple[Path | None, str | None]:
     """(directory, None) when one is configured and allowed; (None, reason) otherwise."""
     raw = os.environ.get(ENV_DIR, "").strip()
     if not raw:
-        return None, f"{ENV_DIR} is not set (the default): no stored cutouts of this target are available on this server."
+        return None, "No stored cutouts of this target are available on this server."
     if environment_flag(os.environ, "HIPPARCHUS_PUBLIC") and not environment_flag(os.environ, ENV_ALLOW_PUBLIC):
-        return None, (f"{ENV_DIR} is ignored in public mode: the redistribution terms of these cutouts are unverified (register L-31). "
-                      f"The operator can accept that explicitly with {ENV_ALLOW_PUBLIC}=1.")
+        return None, ("Stored cutouts of this target are not offered on a public server: the redistribution terms of these cutouts are unverified. "
+                      "The person who runs the server can enable them deliberately.")
     d = Path(raw).expanduser()
     try:
         ok = d.is_dir()
@@ -283,7 +283,7 @@ def _verify(target_id: str) -> dict:
 def status() -> dict:
     """What this server holds, target by target (no path is returned: it belongs to the operator)."""
     d, reason = evidence_dir()
-    out = {"env_var": ENV_DIR, "directory_configured": d is not None, "reason": reason, "licence_note": LICENCE_NOTE, "targets": {}}
+    out = {"directory_configured": d is not None, "reason": reason, "licence_note": LICENCE_NOTE, "targets": {}}
     for tid in target_ids():
         v = verify(tid)
         out["targets"][tid] = {"name": _record(tid)["name"], "available": v["available"], "reason": v["reason"], "n_files": len(v["files"]),
@@ -660,12 +660,12 @@ def support_levels(target_id: str) -> dict[str, dict]:
     cat = "backend/hipparchus/target_catalog.json"
     lv = {}
     sl = stored_listing(*preset_position(target_id)) if avail else None
-    ident = (f"SIMBAD identity, J2000 position and proper motion are stored ({cat}). The coordinator's Sesame query found the name (sesame_*.xml); "
-             "this tool did not run the live name resolver in this task (no network).")
+    ident = (f"SIMBAD identity, J2000 position and proper motion are stored ({cat}). The name was found with the CDS Sesame resolver when the evidence was collected; "
+             "the live name resolver was not run for this target here.")
     if sl is not None:
         lv["SEARCH_SUPPORTED"] = {"value": True, "evidence": f"{ident} The coordinate search at the 2026.0 position {preset_position(target_id)} is answered from the verified stored listing."}
     elif not archive.OFFLINE:
-        lv["SEARCH_SUPPORTED"] = {"value": True, "evidence": f"{ident} This server is live: the position search is sent to the IRSA archive (not run for this target in this task)."}
+        lv["SEARCH_SUPPORTED"] = {"value": True, "evidence": f"{ident} This server is live: the position search is sent to the IRSA archive (not run for this target here)."}
     else:
         lv["SEARCH_SUPPORTED"] = {"value": False, "evidence": (f"{ident} But this server is in stored-only/offline mode and holds no verified stored listing of the target, so a search at its "
                                                               "position answers 'archive unavailable'.")}
@@ -681,7 +681,7 @@ def support_levels(target_id: str) -> dict[str, dict]:
         if not avail:
             lv[lvl] = {"value": False, "evidence": f"Cannot be shown on this server: {v['reason']}"}
         elif ok and not tested:
-            lv[lvl] = {"value": False, "evidence": "Not established for this directory: the browser suite exercised a different ledger (the coordinator's 23 retrieved cutouts), and this series was never seen in a browser."}
+            lv[lvl] = {"value": False, "evidence": "Not established for this directory: the browser suite exercised a different ledger (the 23 cutouts retrieved for the browser test), and this series was never seen in a browser."}
         elif ok:
             lv[lvl] = {"value": True, "evidence": (f"The {what} was exercised end to end in the browser (frontend/e2e/targets.e2e.mjs) on the real stored cutouts"
                        + (": images with flags, labelled as not measurements." if lvl.startswith("TEMPORAL") and target_id == "r_dra" else

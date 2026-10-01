@@ -59,9 +59,9 @@ def test_unset_directory_changes_nothing_and_says_why(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", False)
     assert te.presets() == []
     s = te.status()
-    assert s["directory_configured"] is False and "HIPPARCHUS_TARGET_EVIDENCE_DIR is not set" in s["reason"]
+    assert s["directory_configured"] is False and s["reason"] == "No stored cutouts of this target are available on this server." and "HIPPARCHUS_" not in s["reason"]
     assert {t["available"] for t in s["targets"].values()} == {False}
-    with pytest.raises(te.Unavailable, match="is not set"):
+    with pytest.raises(te.Unavailable, match="No stored cutouts of this target are available"):
         te.get_analysis("eps_indi_b")
     assert te.stored_listing(*te.preset_position("eps_indi_b")) is None and te.match_position(*te.preset_position("r_dra")) is None
     lv = te.support_levels("eps_indi_b")
@@ -153,7 +153,7 @@ def test_public_mode_ignores_the_directory_unless_the_operator_accepts_it(evdir,
     monkeypatch.setenv("HIPPARCHUS_PUBLIC", "1")
     te.reset_for_tests()
     s = te.status()
-    assert s["directory_configured"] is False and "L-31" in s["reason"] and te.presets() == []
+    assert s["directory_configured"] is False and "redistribution terms of these cutouts are unverified" in s["reason"] and "HIPPARCHUS_" not in s["reason"] and te.presets() == []
     monkeypatch.setenv(te.ENV_ALLOW_PUBLIC, "1")
     te.reset_for_tests()
     assert te.status()["directory_configured"] is True and len(te.presets()) == 2

@@ -299,6 +299,6 @@ def test_the_reason_for_the_live_resolve_status_is_in_the_code(client, monkeypat
         r = client.get("/explore/resolve", params={"name": name})
         assert r.status_code == 503 and "disabled" in r.json()["detail"]
     t = client.get("/official-targets").json()["targets"][1]
-    assert "not set" in t["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"]
+    assert "No stored cutouts of this target are available" in t["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"] and "HIPPARCHUS_" not in t["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"]
     assert "stored-only/offline mode" in t["note"] and "cannot be tried on this server" in t["note"]
     assert t["levels"]["SEARCH_SUPPORTED"]["value"] is False and "stored-only/offline mode" in t["levels"]["SEARCH_SUPPORTED"]["evidence"]

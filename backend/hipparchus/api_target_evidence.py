@@ -33,7 +33,6 @@ class TargetStatus(BaseModel):
 
 
 class EvidenceStatus(BaseModel):
-    env_var: str
     directory_configured: bool
     reason: str | None
     licence_note: str
