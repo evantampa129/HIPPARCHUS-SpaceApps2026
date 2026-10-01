@@ -100,6 +100,12 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await label.waitFor({ timeout: 60000 });
     assert.equal(await label.innerText(), "Stored run, all 56 epochs");
     assert.match(await page.getByTestId("stability-note").innerText(), /stored evidence file for the whole series/);
+    const stats = await page.locator(".stats").first().innerText();
+    if (/null test not possible/.test(stats)) {
+      assert.match(await page.getByTestId("null-test-status").innerText(), /^Null test not possible for this target, because .*not a pass/s);
+    } else {
+      assert.match(stats, /same-visit null tests?/);
+    }
     await page.close();
   });
 

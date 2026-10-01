@@ -26,7 +26,7 @@ import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
-import { controlCell, controlLine, floorLine, verdictLine } from "./calibration";
+import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
@@ -536,8 +536,9 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
         <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
         <div><b>{changed}</b><span>changes ≥ 5σ</span></div>
-        <div><b>{r.null_tests.length}</b><span>same-visit null tests</span></div>
+        <div><b>{nullTestText(r).ran ? r.null_tests.length : "none"}</b><span>{nullTestText(r).ran ? "same-visit null tests" : "null test not possible"}</span></div>
       </div>
+      {!nullTestText(r).ran && <p className="hint" data-testid="null-test-status">{nullTestText(r).detail}</p>}
       {r.comparisons.length === 0 && (
         <p className="refuse">
           <b>No valid comparison.</b> hipparchus will not compare these observations, for the reasons below. That is a result, not a failure.

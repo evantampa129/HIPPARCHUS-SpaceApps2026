@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 
 from hipparchus import archive, cutouts, epoch_select, quality
-from hipparchus.compare import compare, compatibility
+from hipparchus.compare import SAME_VISIT_DAYS, compare, compatibility
 
 
 def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
@@ -73,6 +73,28 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
             "cap_dates": {"first_date": rng[0], "last_date": rng[1]} if rng else {}}
 
 
+def null_test_status(n_run: int, same_visit: Counter) -> dict:
+    """What happened to the same-visit null test, so that zero runs is never shown as a pass.
+
+    The null test compares two exposures of one visit, which should show no change. With linear variable filters the star falls at a different wavelength
+    in every exposure of a visit, so such a pair normally fails the half-channel wavelength rule and cannot be compared. We keep that rule and say so."""
+    n_pairs = same_visit.get("pairs", 0)
+    if n_run:
+        return {"possible": True, "ran": n_run, "same_visit_pairs": n_pairs, "reason": None}
+    if n_pairs == 0:
+        reason = "no two exposures of this target come from the same visit (closer than 0.5 days)"
+    else:
+        wave = same_visit.get("wavelength_mismatch", 0)
+        parts = []
+        if wave:
+            parts.append(f"{wave} fall at wavelengths further apart than half a channel")
+        other = n_pairs - wave
+        if other:
+            parts.append(f"{other} have flagged pixels or another refusal")
+        reason = f"of {n_pairs} same-visit pairs, " + " and ".join(parts) + "; exposures of one visit see the star at different wavelengths, so none could be compared"
+    return {"possible": False, "ran": 0, "same_visit_pairs": n_pairs, "reason": reason}
+
+
 def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
             wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None, progress=None,
             all_if_cached: bool = False) -> dict:
@@ -86,11 +108,17 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
 
     refusals: Counter = Counter()
     nulls, comparisons = [], []
+    same_visit = Counter()   # pairs of one visit (closer than SAME_VISIT_DAYS): how many there were and why they could not be compared
     for a, b in combinations(epochs, 2):
         if progress:
             progress.bump("pairs_done")
         v = compatibility(a, b)
+        is_same_visit = abs(b.mjd - a.mjd) < SAME_VISIT_DAYS
+        if is_same_visit:
+            same_visit["pairs"] += 1
         if not v.comparable:
+            if is_same_visit:
+                same_visit.update(set(v.codes))
             # We count every cause, so the summary can say how many pairs failed
             # on wavelength and how many on flagged pixels (a pair can have both).
             refusals.update(set(v.codes))
@@ -127,6 +155,7 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
         "failed_downloads": loaded["failed"],
         "refused_pairs": dict(refusals),
         "null_tests": nulls,
+        "null_test_status": null_test_status(len(nulls), same_visit),
         "comparisons": comparisons,
         "_epochs": epochs,  # kept in memory for image rendering; not serialised
     }
