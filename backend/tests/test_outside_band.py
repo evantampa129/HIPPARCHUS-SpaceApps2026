@@ -38,3 +38,12 @@ def test_pixel_solid_angle_conversion_matches_six_arcsec_pixels():
     import astropy.units as u
     sr = float(u.Quantity((6.15 / 3600) ** 2, u.deg ** 2).to_value(u.sr))
     assert 8.5e-10 < sr < 9.3e-10
+
+
+def test_targets_say_whether_a_motion_track_exists():
+    from fastapi.testclient import TestClient
+    from hipparchus import api
+    t = {x["id"]: x for x in TestClient(api.app).get("/targets").json()}
+    assert t["rw_aur"]["has_motion_track"] is False          # no proper-motion evidence: the page must not ask
+    for tid, x in t.items():
+        assert x["has_motion_track"] == (TestClient(api.app).get(f"/motion_track/{tid}").status_code == 200)
