@@ -86,7 +86,7 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | Report figures, including the Planet X panel and the parallax curve (3548 / distance in AU) | `python ../report/figures/make_figures.py` | Offline |
 | Judge Mode page | `python scripts/make_judge_site.py` (it rewrites `docs/img` and `docs/media`, so check `git status` after) | Offline, and `ffmpeg` |
 | Report PDF | `cd ../report && ./reproduce_report.sh` | LaTeX |
-| Live QA report, AETHENOVA-TR-2026-02 (test completion report of the live Space; its tables quote the stored evidence and the raw test observations) | `report/hipparchus_live_qa_report.tex`, `report/live_qa_references.bib`; built to `report/hipparchus_live_qa_report.pdf` by the same script | LaTeX |
+| Live QA report, AETHENOVA-TR-2026-03 (test completion report of the live Space; its tables quote the stored evidence and the raw test observations) | `report/hipparchus_live_qa_report.tex`, `report/live_qa_references.bib`; built to `report/hipparchus_live_qa_report.pdf` by the same script | LaTeX |
 | Seven-slide deck | `python ../presentation/build_deck.py` | Offline |
 | A fresh virtualenv, the tests, and a value-by-value comparison with the published files | `scripts/reproduce_clean_env.sh [WORKDIR]` | Cache; it shows determinism on one machine, not replication by someone else |
 

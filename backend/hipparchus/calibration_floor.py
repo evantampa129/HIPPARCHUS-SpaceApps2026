@@ -13,7 +13,7 @@ control stars the interval is wide and says so. The pairs share epochs, so the r
 
 With the floor, the significance of a change with ratio R and statistical error sigma_R = delta_flux_err / flux_a is
     S_f = (R - 1) / sqrt(sigma_R^2 + (f R)^2),
-the formula of the live QA report (AETHENOVA-TR-2026-02, Section 6.2) with the measured f. It never replaces the statistical significance.
+the formula of the live QA report (AETHENOVA-TR-2026-03, Section 6.2) with the measured f. It never replaces the statistical significance.
 """
 
 from __future__ import annotations
