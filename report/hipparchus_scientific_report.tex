@@ -344,7 +344,7 @@ deviation of its flux ratio from unity and $\sigma=|d/S|$ its statistical error 
 maximise the likelihood of $d_i\sim\mathcal N(0,\sigma_i^2+f^2)$ over $f$ and take the interval from the profile
 likelihood. The six ratios of the stored RW~Aur evidence (seven distinct epochs; the pairs share epochs, so they are not
 independent) give $f=2.3\%$ with a 68\% interval of 0.9--5.9\% and a one-sided 95\% upper limit of 10.0\%. The floor is
-therefore poorly constrained, and only RW~Aur has control stars. With it, a change of ratio $R$ and statistical error
+therefore poorly constrained: the data allow anything from 0 to the upper limit, and only RW~Aur has control stars (the control ratios that other stored files repeat, such as \texttt{robustness.json}, are re-analyses of the same RW~Aur pairs and carry no independent error, so they were not added). The application therefore decides ``significant with the floor'' with the conservative value, the 95\% upper limit of 10.0\%, and shows the central 2.3\% beside it. With the conservative floor the published $\times2.56$ change falls from 175$\sigma$ (statistical only) to $6.1\sigma$ and stays above $5\sigma$; the $\times1.085$ change is $0.8\sigma$ and is not significant at any realistic floor. With it, a change of ratio $R$ and statistical error
 $\sigma_R$ has $S_f=(R-1)/\sqrt{\sigma_R^2+(fR)^2}$; the live application shows $S$ and $S_f$ side by side, calls a
 control star stable only within the floor, says ``no control star, calibration not checked'' for changes without one, and
 words a source detected at S/N below 3 as ``barely detected''. The frozen thresholds and the frozen evidence files are

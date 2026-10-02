@@ -99,3 +99,16 @@ def test_the_live_answer_carries_the_floor(monkeypatch):
     assert r.status_code == 200, r.text
     j = r.json()
     assert j["calibration_floor"]["floor"] == 0.0234 and j["comparisons"][0]["control_check"] == "outside_floor"
+
+
+def test_the_conservative_floor_is_the_95_percent_upper_limit_and_sits_beside_the_central_one():
+    p = {"flux_ratio": 1.085, "delta_flux_err": 1.0, "flux_a": {"flux": 100.0, "flux_err": 1.0}, "flux_b": {"flux": 108.5, "flux_err": 1.0},
+         "significance": 8.5, "control_star": None}
+    cf.annotate(p, {"floor": 0.0234, "upper_95": 0.1003})
+    assert p["calibration_floor"] == 0.0234 and p["calibration_floor_conservative"] == 0.1003
+    assert p["significance_with_floor_conservative"] < p["significance_with_floor"] < p["significance"]
+    assert p["significance_with_floor_conservative"] < 5      # x1.085 is not significant at the conservative floor
+    q = {"flux_ratio": 2.56, "delta_flux_err": 1.0, "flux_a": {"flux": 100.0, "flux_err": 1.0}, "flux_b": {"flux": 256.0, "flux_err": 1.0}, "control_star": None}
+    q["significance"] = 156.0
+    cf.annotate(q, {"floor": 0.0234, "upper_95": 0.1003})
+    assert q["significance_with_floor_conservative"] > 5     # the x2.56 change stays above 5 sigma even at the 95 % upper limit

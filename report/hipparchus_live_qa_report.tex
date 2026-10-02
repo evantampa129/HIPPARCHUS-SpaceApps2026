@@ -18,6 +18,8 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\high}{\textbf{High}}
 \newcommand{\open}{\textit{open}}
+\newcommand{\fixedv}{\textit{fixed in v1.2, awaiting live re-test}}
+\newcommand{\openbecause}[1]{\textit{open, because #1}}
 % Identifier of the Space revision that was live during the test (last Space commit before 15:38 UTC).
 \newcommand{\spacebuild}{\texttt{2ada7a0} (committed 2026-12-06 14:23 UTC)}
 
@@ -228,8 +230,8 @@ $(2.0767,\,4.3102)\,''\,\mathrm{h^{-1}}$ and the JPL Horizons rate $(2.0771,\,4.
 $-0.12\sigma$ and $+0.74\sigma$, with a median astrometric residual of $0.21''$.
 
 \section{Anomaly reports}\label{sec:an}
-Each report gives the observation, the expected behaviour and the evidence. The Status column records whether a fix
-has been published and verified on the live Space; the observations are kept as recorded.
+Each report gives the observation, the expected behaviour and the evidence. The Status column records where each fix stands: ``fixed in v1.2, awaiting live re-test'' means the change is in the repository and
+tested there, not yet deployed or re-tested on the live Space; nothing is marked verified until QA is repeated on the redeployed build. The observations are kept as recorded.
 
 \small
 \begin{longtable}{@{}lP{1.3cm}P{8.6cm}P{1.4cm}P{1.6cm}@{}}
@@ -242,20 +244,20 @@ ID & Severity & Observation, expected behaviour, evidence & Basis & Status \\
 ID & Severity & Observation, expected behaviour, evidence & Basis & Status \\
 \midrule
 \endhead
-AN-01 & \high & The Candidates tab shows ``evidence file \texttt{discovery\_candidates.json} not found'' and the module status is unavailable. Expected: candidates and evidence registry shown. Evidence: \texttt{/api/candidates} 404, \texttt{/api/evidence} 503. The files are missing from the image. & R7 & \open \\
-AN-02 & \high & Each live analysis keeps the first 30 epochs in date order and drops the rest without saying so; the latest release (QR3, September 2026) and the longest baselines are never measured. Expected: all epochs, or a stated and baseline-preserving selection. Evidence: \texttt{n\_epochs: 30}; RW~Aur 30 of 56 (last 2026-03-08), Barnard's Star 30 of 58, WISE~0855 30 of 45. A notice of the cap was committed but not deployed. & R3, R6 & \open \\
-AN-03 & \high & About two analyses per 12 minutes per address, cached targets included; the third returns HTTP 429 with \texttt{retry-after: 698}, clears the previous results, and the countdown does not tick. Expected: a normal session is possible. & R8 & \open \\
-AN-04 & Medium & The robustness grid of the stored 56-epoch run ($\times2.56$, $202\sigma$) is shown directly under a live result ($\times1.67$, $84\sigma$) for a different pair, with no explanation. Expected: each result labelled with the run it belongs to. A label was committed but not deployed. & R5, R6 & \open \\
-AN-05 & Medium & ``Control star $\times0.90$, $-1.1\sigma$: stable'' although the ratio is 10\% from unity; significances use statistical errors only; the $\times1.085$ change has no control star; at $\mathrm{S/N}\approx1$--3 ``no change'' is a near non-detection. Expected: a systematic floor, and wording that matches the data (Section~\ref{sec:floor}). & R5 & \open \\
-AN-06 & Medium & Zero same-visit null tests ran on all targets, because exposures of one visit always fall at different wavelengths and are refused; the interface still presents the test. Expected: the outcome of every presented check is stated. & R5 & \open \\
-AN-07 & Medium & Developer text reaches users: an environment-variable name, ``the coordinator'', ``in this task (no network)''; Epsilon~Indi~B and R~Draconis show no stored data. Expected: plain user-facing language and the stored data present. & R7, R9 & \open \\
-AN-08 & Medium & After the resolver moves Vega to 2026.0, the Analysis form says ``we have no proper motion for it''. Expected: the proper motion is carried over. & R4 & \open \\
-AN-09 & Low & The ``Read as'' line shows input degrees beside the propagated sexagesimal position without saying which epoch each refers to (Section~\ref{sec:indep}). & R4, R9 & \open \\
-AN-10 & Low & The preset epoch is given as ``$\sim$2025.9'' in one place and ``2026.0'' in others. & R9 & \open \\
-AN-11 & Low & ``Flux'' is given in MJy\,sr$^{-1}$ summed over aperture pixels, which is a surface brightness sum, not a flux; mJy is offered in the Spectral Explorer only. & R9 & \open \\
-AN-12 & Low & Wavelengths of \SI{0.739}{\micro\meter} and \SI{1.120}{\micro\meter} lie outside the archive D1 bandpass of 0.7455--\SI{1.1167}{\micro\meter} (epochs \texttt{2026W10\_2B\_0591\_3}, \texttt{2025W36\_1A\_0155\_1}); the edge extrapolation needs checking. & R1, R2 & \open \\
-AN-13 & Low & Every analysis requests \texttt{/api/motion\_track/<target>} and receives 404 when no proper-motion evidence exists. & R9 & \open \\
-AN-14 & Low & (a) No progress indicator during the 20--30~s analysis; (b) Spectral Explorer presets vanish after a run; (c) the All-Sky centre does not follow the form; (d) ``the form below'' refers to a form above; (e) saturated cores appear black in the sky map. & R9 & \open \\
+AN-01 & \high & The Candidates tab shows ``evidence file \texttt{discovery\_candidates.json} not found'' and the module status is unavailable. Expected: candidates and evidence registry shown. Evidence: \texttt{/api/candidates} 404, \texttt{/api/evidence} 503. The files are missing from the image. & R7 & \fixedv \\
+AN-02 & \high & Each live analysis keeps the first 30 epochs in date order and drops the rest without saying so; the latest release (QR3, September 2026) and the longest baselines are never measured. Expected: all epochs, or a stated and baseline-preserving selection. Evidence: \texttt{n\_epochs: 30}; RW~Aur 30 of 56 (last 2026-03-08), Barnard's Star 30 of 58, WISE~0855 30 of 45. A notice of the cap was committed but not deployed. & R3, R6 & \fixedv \\
+AN-03 & \high & About two analyses per 12 minutes per address, cached targets included; the third returns HTTP 429 with \texttt{retry-after: 698}, clears the previous results, and the countdown does not tick. Expected: a normal session is possible. & R8 & \fixedv \\
+AN-04 & Medium & The robustness grid of the stored 56-epoch run ($\times2.56$, $202\sigma$) is shown directly under a live result ($\times1.67$, $84\sigma$) for a different pair, with no explanation. Expected: each result labelled with the run it belongs to. A label was committed but not deployed. & R5, R6 & \fixedv \\
+AN-05 & Medium & ``Control star $\times0.90$, $-1.1\sigma$: stable'' although the ratio is 10\% from unity; significances use statistical errors only; the $\times1.085$ change has no control star; at $\mathrm{S/N}\approx1$--3 ``no change'' is a near non-detection. Expected: a systematic floor, and wording that matches the data (Section~\ref{sec:floor}). & R5 & \fixedv \\
+AN-06 & Medium & Zero same-visit null tests ran on all targets, because exposures of one visit always fall at different wavelengths and are refused; the interface still presents the test. Expected: the outcome of every presented check is stated. & R5 & \fixedv \\
+AN-07 & Medium & Developer text reaches users: an environment-variable name, ``the coordinator'', ``in this task (no network)''; Epsilon~Indi~B and R~Draconis show no stored data. Expected: plain user-facing language and the stored data present. & R7, R9 & \openbecause{the stored cutouts of Epsilon~Indi~B and R~Draconis are not redistributed (register L-31) and none are baked into the image; the developer wording and the file staging are fixed in v1.2} \\
+AN-08 & Medium & After the resolver moves Vega to 2026.0, the Analysis form says ``we have no proper motion for it''. Expected: the proper motion is carried over. & R4 & \fixedv \\
+AN-09 & Low & The ``Read as'' line shows input degrees beside the propagated sexagesimal position without saying which epoch each refers to (Section~\ref{sec:indep}). & R4, R9 & \fixedv \\
+AN-10 & Low & The preset epoch is given as ``$\sim$2025.9'' in one place and ``2026.0'' in others. & R9 & \fixedv \\
+AN-11 & Low & ``Flux'' is given in MJy\,sr$^{-1}$ summed over aperture pixels, which is a surface brightness sum, not a flux; mJy is offered in the Spectral Explorer only. & R9 & \fixedv \\
+AN-12 & Low & Wavelengths of \SI{0.739}{\micro\meter} and \SI{1.120}{\micro\meter} lie outside the archive D1 bandpass of 0.7455--\SI{1.1167}{\micro\meter} (epochs \texttt{2026W10\_2B\_0591\_3}, \texttt{2025W36\_1A\_0155\_1}); the edge extrapolation needs checking. & R1, R2 & \fixedv \\
+AN-13 & Low & Every analysis requests \texttt{/api/motion\_track/<target>} and receives 404 when no proper-motion evidence exists. & R9 & \fixedv \\
+AN-14 & Low & (a) No progress indicator during the 20--30~s analysis; (b) Spectral Explorer presets vanish after a run; (c) the All-Sky centre does not follow the form; (d) ``the form below'' refers to a form above; (e) saturated cores appear black in the sky map. & R9 & \fixedv \\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -293,7 +295,7 @@ Ratio $R$ & Reported $S$ & $\sigma_{R,\mathrm{stat}}$ & $S_f$ for $f=5\%$ & $S_f
 \end{table}
 
 The two large brightenings stay significant at a 5\% floor; the $\times1.085$ change, which also has no control star,
-does not. The floor must be measured from the control stars already stored in the evidence, not assumed, and
+does not. The floor measured later (v1.2) is 2.3\% with a 95\% upper limit of 10.0\%, from only six ratios that all belong to RW~Aur; it is poorly constrained, so the application decides with the conservative 10.0\% and shows the central value beside it. At 10\% the two live brightenings fall to $3.8\sigma$ and $4.0\sigma$, below the $5\sigma$ rule, so they are not claimed as significant changes under the conservative floor. The published $\times2.56$ change (175$\sigma$ statistical) stays at $6.1\sigma$ even then. The floor must be measured from the control stars already stored in the evidence, not assumed, and
 reported beside the statistical significance rather than replacing it. A control star should be called stable only
 within the floor, and a change without a control star should say that its calibration was not checked.
 
@@ -344,14 +346,14 @@ Anomaly & Corrective action & Verification & Status \\
 Anomaly & Corrective action & Verification & Status \\
 \midrule
 \endhead
-AN-01, AN-07 & Ship the candidates file and the evidence registry in the image; set the evidence directory in the image itself. & Staging test fails if any file the API reads is missing; TC-13, TC-14 & \open \\
-AN-02 & Keep the first and last epochs and spread the rest across visits and releases; run presets on all stored epochs; show ``$n$ of $N$ epochs used''. & Unit test of the selection; TC-03 & \open \\
-AN-03 & Exclude cached analyses from the limit; allow about 10 live analyses per hour; keep results on HTTP 429; live countdown. & API tests; TC-17 & \open \\
-AN-04 & Label the robustness grid with the run it was computed on. & Interface test; TC-03 & \open \\
-AN-05 & Measure a calibration floor from the stored control stars; report it beside the statistical significance; reword stability and low-S/N cases. & Unit tests; TC-03, TC-05 & \open \\
-AN-06 & Redefine the null test within the half-channel rule, or state that it was not possible. & Unit test; TC-18 & \open \\
-AN-08--AN-12 & Carry the resolver's proper motion over; label both positions and their epoch; one preset epoch; honest unit label and mJy; investigate the out-of-band wavelengths. & Unit and interface tests; TC-09, TC-10, TC-12, TC-19 & \open \\
-AN-13, AN-14 & Skip the request without evidence; progress indicator; keep presets; centre follows form; correct wording; mask saturated cores. & Interface tests; TC-11, TC-12, TC-19, TC-20 & \open \\
+AN-01, AN-07 & Ship the candidates file and the evidence registry in the image; set the evidence directory in the image itself. & Staging test fails if any file the API reads is missing; TC-13, TC-14 & \openbecause{the AN-07 half (stored cutouts of Epsilon~Indi~B and R~Draconis) is open: they are not redistributed (register L-31) and none are baked into the image; the file staging for AN-01 is fixed in v1.2} \\
+AN-02 & Keep the first and last epochs and spread the rest across visits and releases; run presets on all stored epochs; show ``$n$ of $N$ epochs used''. & Unit test of the selection; TC-03 & \fixedv \\
+AN-03 & Exclude cached analyses from the limit; allow about 10 live analyses per hour; keep results on HTTP 429; live countdown. & API tests; TC-17 & \fixedv \\
+AN-04 & Label the robustness grid with the run it was computed on. & Interface test; TC-03 & \fixedv \\
+AN-05 & Measure a calibration floor from the stored control stars; report it beside the statistical significance; reword stability and low-S/N cases. & Unit tests; TC-03, TC-05 & \fixedv \\
+AN-06 & Redefine the null test within the half-channel rule, or state that it was not possible. & Unit test; TC-18 & \fixedv \\
+AN-08--AN-12 & Carry the resolver's proper motion over; label both positions and their epoch; one preset epoch; honest unit label and mJy; investigate the out-of-band wavelengths. & Unit and interface tests; TC-09, TC-10, TC-12, TC-19 & \fixedv \\
+AN-13, AN-14 & Skip the request without evidence; progress indicator; keep presets; centre follows form; correct wording; mask saturated cores. & Interface tests; TC-11, TC-12, TC-19, TC-20 & \fixedv \\
 \bottomrule
 \end{longtable}
 \normalsize

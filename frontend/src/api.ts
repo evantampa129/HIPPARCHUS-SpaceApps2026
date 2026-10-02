@@ -7,6 +7,8 @@ export interface Target {
   id: string; name: string; ra: number; dec: number; detector: string; why: string;
   // Present only on the presets of the stored target evidence (Epsilon Indi B, R Draconis): their cutouts come from an operator-supplied directory, all six detectors together.
   evidence?: { kind: string; n_cutouts: number; ledger_sha256: string | null };
+  // False when no measured proper-motion fit is stored for this preset, so the page does not ask for it. Absent on older servers (then it asks, as before).
+  has_motion_track?: boolean;
 }
 
 export interface Issue { code: string; severity: "reject" | "warn"; message: string }
@@ -36,6 +38,7 @@ export interface Pair {
   control_star: { x: number; y: number; flux_a: number; flux_b: number; ratio: number; significance: number | null } | null;
   // Added by the server next to the statistical numbers (absent in stored evidence).
   significance_with_floor?: number | null; calibration_floor?: number | null;
+  significance_with_floor_conservative?: number | null; calibration_floor_conservative?: number | null;
   control_check?: "within_floor" | "outside_floor" | "no_control_star" | "floor_unknown";
   snr_a?: number | null; snr_b?: number | null; barely_detected?: boolean;
   sr_per_pixel?: number | null;
