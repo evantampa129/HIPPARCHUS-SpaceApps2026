@@ -13,7 +13,7 @@ CONCEPTUAL, HISTORICAL ILLUSTRATION, EXPERIMENTAL) and a source line.
 | M05 | Stability Fingerprint 25/25, 19/25, 36/36 (current floors) | DATA-DRIVEN |
 | M06 | (216) Kleopatra: observed vs JPL Horizons (from SPHEREx) vs fitted, residuals ×60 | DATA-DRIVEN |
 | M07 | shift-and-stack over a velocity grid | CONCEPTUAL + SIMULATED |
-| M08 | Observe → Verify → Challenge → Explain: Barnard refused, RW Aur supported | DATA-DRIVEN |
+| M08 | Observe → Verify → Challenge → Explain: Barnard refused, RW Aur supported (current floors) | DATA-DRIVEN |
 | M09 | observation compatibility graph for the three targets | DATA-DRIVEN |
 | M10 | RW Aur wavelength and flux per exposure (never a coadd) | DATA-DRIVEN |
 | M11 | RW Aur largest-ratio pair: two real exposures, their difference, "is this change real?" | DATA-DRIVEN |

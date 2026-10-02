@@ -105,7 +105,7 @@ def test_m08_flow(raw):
     assert "0/58" in n["barnard"]["cells"][3]
     rw = n["rw_aur"]
     assert round(rw["ratio"], 2) == 2.56 and rw["pairs"] == 8 and rw["n_pairs"] == 1540
-    assert round(rw["sig"]) == 175 and round(rw["sig_floor"]) == 12
+    assert round(rw["sig"]) == 175 and (round(rw["sig_central"], 1), round(rw["sig_conservative"], 1)) == (25.7, 6.1)
     assert "×2.56" in rw["cells"][3] and "8/1540" in rw["cells"][1]
 
 
@@ -210,3 +210,13 @@ def test_m20_proper_motion(raw):
     import m20_proper_motion as m
     assert all(m.T_RANGE[0] <= t <= m.T_RANGE[1] and m.Y_RANGE[0] <= y <= m.Y_RANGE[1] for t, y in n["pts"])
     assert raw("proper_motion.json")["label"] == "EXPERIMENTAL" == m.M20ProperMotion.LABELS[0]
+
+
+def test_m08_uses_the_current_floors_not_the_retired_one(raw):
+    from m08_falsification import numbers
+    n = numbers()["rw_aur"]
+    cur = raw("robustness_current_floor.json")
+    assert n["floor_central"] == cur["floors"]["central"] and n["floor_conservative"] == cur["floors"]["conservative"]
+    assert (round(n["sig_central"], 1), round(n["sig_conservative"], 1)) == (25.7, 6.1)
+    assert "12.5" not in "".join(numbers()["rw_aur"]["cells"])
+    assert "25/25 checks hold" in n["cells"][2]

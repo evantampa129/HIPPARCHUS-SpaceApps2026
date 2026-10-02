@@ -322,7 +322,7 @@
    "labels": [
     "DATA-DRIVEN"
    ],
-   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · Barnard + RW Aur evidence, robustness, ePSF · HIPPARCHUS",
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · Barnard, RW Aur, robustness (current floors) · HIPPARCHUS",
    "evidence": [
     {
      "file": "submission/evidence/barnard_spherex-d6.json",
@@ -333,8 +333,8 @@
      "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
     },
     {
-     "file": "submission/evidence/robustness.json",
-     "sha256": "499f7bf3383668ea162ed4f61df20e5fce470f421d990b33c36c76498c6df0f2"
+     "file": "submission/evidence/robustness_current_floor.json",
+     "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f"
     },
     {
      "file": "submission/evidence/epsf_check.json",
@@ -349,23 +349,23 @@
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m08_falsification.mp4",
-     "bytes": 399371,
-     "sha256": "97f62fc77d7656fb5aae816decb1735e2c74d5fe4b42bfcca0f23ed99db991e6"
+     "bytes": 405575,
+     "sha256": "f48ffc88f6c302c65561423d3eb16bd39d00f25052f63de31d9485bf8f6650a0"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m08_falsification.png",
-     "bytes": 550724,
-     "sha256": "73c2573360f63371fb6818693345d21cea53d7a5d3889247f876820d8e65677b"
+     "bytes": 559541,
+     "sha256": "225ba190f5516adc8f330f90d3bf78cd50f4954f16097b398bb5126dc9621059"
     },
     "web_mp4": {
      "path": "docs/media/manim/m08_falsification.mp4",
-     "bytes": 141337,
-     "sha256": "c6dc80a12f1c5da8a313692aa6c5fad08f0ca3f9d9e271a030a6d2ffd83fc3f0"
+     "bytes": 143404,
+     "sha256": "8249f5ab6ee758ace931963ffa7e4002a77947cad3888cf1fe4875e893502c47"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m08_falsification_poster.png",
-     "bytes": 289643,
-     "sha256": "d439a887c896f10bdbda8d51e9939772da0dad3f56894df068392c183aa02916"
+     "bytes": 293708,
+     "sha256": "2a83ef9dbe1dc2fc2d522b0ea12a496671b197a898e892a5d86edcb950e54977"
     }
    },
    "duration_s": 6.967,

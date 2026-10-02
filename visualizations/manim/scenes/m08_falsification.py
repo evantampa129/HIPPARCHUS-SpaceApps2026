@@ -7,14 +7,15 @@ import _path  # noqa: F401
 from hviz import data as D
 from hviz.style import BLUE, GOLD, GREY, INVALID, MUTED, PANEL, TEXT, HScene, T
 
-EVIDENCE = ["barnard_spherex-d6.json", "rw_aur_spherex-d1.json", "robustness.json", "epsf_check.json",
+EVIDENCE = ["barnard_spherex-d6.json", "rw_aur_spherex-d1.json", "robustness_current_floor.json", "epsf_check.json",
             "compat_check.json"]
 STAGES = ("OBSERVE", "VERIFY", "CHALLENGE", "EXPLAIN")
 
 
 def numbers():
     b, r = D.target("barnard"), D.target("rw_aur")
-    rob = D.robustness()["targets"]["rw_aur"]
+    rob_all = D.robustness(current_floor=True)  # NF-01: the CURRENT floors; the frozen file used the retired 12.5% field-star floor
+    rob = rob_all["targets"]["rw_aur"]
     eps = D.epsf()["diagnostics"]["variants"]["published"]["rw_aur"]
     npairs = D.compat()["targets"]["rw_aur"]["graph_summary"]["n_pairs"]
     flagged_b = sum(any(i["code"] == "flagged_pixels" for i in e["issues"]) for e in b["epochs"])
@@ -28,14 +29,15 @@ def numbers():
                               "not run:\nnothing left to test",
                               f'COMPARISON REFUSED\n{b["n_usable"]}/{b["n_epochs"]} usable epochs']},
         "rw_aur": {"n": r["n_epochs"], "usable": r["n_usable"], "pairs": len(r["comparisons"]), "n_pairs": npairs,
-                   "ratio": top["flux_ratio"], "sig": top["significance"], "sig_floor": rp["sig_with_systematics"],
-                   "floor": rob["systematic_floor"], "lambda": top["lambda_a_um"],
+                   "ratio": top["flux_ratio"], "sig": top["significance"], "sig_central": rp["sig_with_floor_central"], "sig_conservative": rp["sig_with_floor_conservative"],
+                   "floor_central": rob_all["floors"]["central"], "floor_conservative": rob_all["floors"]["conservative"], "lambda": top["lambda_a_um"],
                    "cells": [f'{r["n_epochs"]} epochs\n(detector D1)',
                              f'{r["n_usable"]} usable epochs\n{len(r["comparisons"])}/{npairs} pairs pass',
-                             f'{c1["n_holding"]}/{c1["n_checks"]} settings hold\nePSF: {eps["within_2pct"]}/{eps["n_ratios"]} within 2%',
+                             f'{c1["n_holding"]}/{c1["n_checks"]} checks hold\nePSF: {eps["within_2pct"]}/{eps["n_ratios"]} within 2%',
                              f'SUPPORTED CHANGE\n×{top["flux_ratio"]:.2f} at {top["lambda_a_um"]:.2f} µm\n'
-                             f'{top["significance"]:.0f}σ formal · ≈{rp["sig_with_systematics"]:.0f}σ with\n'
-                             f'{100*rob["systematic_floor"]:.1f}% calibration floor']},
+                             f'{top["significance"]:.0f}σ formal\n'
+                             f'{rp["sig_with_floor_central"]:.1f}σ with {100*rob_all["floors"]["central"]:.1f}% floor\n'
+                             f'{rp["sig_with_floor_conservative"]:.1f}σ with {100*rob_all["floors"]["conservative"]:.1f}% floor']},
     }
 
 
@@ -52,7 +54,7 @@ class M08Falsification(HScene):
     SCENE_ID = "M08"
     TITLE = "Observe → Verify → Challenge → Explain"
     LABELS = ("DATA-DRIVEN",)
-    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · Barnard + RW Aur evidence, robustness, ePSF · HIPPARCHUS"
+    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · Barnard, RW Aur, robustness (current floors) · HIPPARCHUS"
 
     def construct(self):
         n = numbers()
@@ -64,7 +66,7 @@ class M08Falsification(HScene):
 
         for key, y, name, colours in (("barnard", 1.0, "Barnard's Star", [BLUE, INVALID, GREY, INVALID]),
                                       ("rw_aur", -1.55, "RW Aur", [BLUE, BLUE, BLUE, BLUE])):
-            hh = 1.55 if key == "barnard" else 1.75
+            hh = 1.55 if key == "barnard" else 1.95
             lab = T(name, 18, TEXT, weight=BOLD).move_to([-6.45, y + hh / 2 + 0.22, 0]).align_to([-6.0, 0, 0], LEFT)
             self.play(FadeIn(lab), run_time=0.25)
             prev = None
