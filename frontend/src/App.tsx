@@ -42,7 +42,7 @@ import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
 import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
-import { CHALLENGE_NOT_FOUND, CHALLENGE_ROWS, CHALLENGE_TITLE } from "./challenge";
+import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
@@ -596,6 +596,7 @@ function ChallengePanel() {
     <details className="card challenge" data-testid="challenge-panel">
       <summary><b>{CHALLENGE_TITLE}</b></summary>
       <p className="hint">{CHALLENGE_NOT_FOUND}</p>
+      <p className="hint" data-testid="challenge-paraphrase">{CHALLENGE_PARAPHRASE} <a href={CHALLENGE_URL} target="_blank" rel="noreferrer">Official challenge page</a>.</p>
       <table className="challenge-table">
         <thead><tr><th scope="col">The challenge asks</th><th scope="col">What HIPPARCHUS does</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
