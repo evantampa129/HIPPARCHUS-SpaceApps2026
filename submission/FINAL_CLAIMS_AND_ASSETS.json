@@ -604,6 +604,69 @@
    ]
   },
   {
+   "id": "planetx.sim_half_recovery",
+   "status": "synthetic_test",
+   "claim": "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors at which at least half of the tracks are recovered (speeds 0.6 to 1.4 px/day, two visit windows).",
+   "caveat": "SIMULATED, one field, false alarms not controlled; no calibrated magnitude.",
+   "value": [
+    4.0,
+    6.0
+   ],
+   "display": "4 to 6",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "planetx.sim_full_recovery",
+   "status": "synthetic_test",
+   "claim": "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors from which every injected track is recovered.",
+   "caveat": "SIMULATED, one field, false alarms not controlled; no calibrated magnitude.",
+   "value": [
+    6.0,
+    8.0
+   ],
+   "display": "6 to 8",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "planetx.sim_motion",
+   "status": "synthetic_test",
+   "claim": "SIMULATED motion range in pixels per day (parallax of a body at about 400 to 1000 AU).",
+   "caveat": "SIMULATED; an assumption about where such a body would be, not a measurement.",
+   "value": [
+    0.6,
+    1.4
+   ],
+   "display": "0.6 to 1.4",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "refused.total",
    "status": "validated_real_observation",
    "claim": "Pairs of the three stars refused, each with its reason code.",

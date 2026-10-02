@@ -38,6 +38,9 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | rw_aur.sigma_central | 25.7σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | rw_aur.sigma_conservative | 6.1σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | wise0855.max_sigma_2dp | 1.93σ | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode |
+| planetx.sim_half_recovery | 4 to 6 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
+| planetx.sim_full_recovery | 6 to 8 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
+| planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, report, app |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
 | external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README |
