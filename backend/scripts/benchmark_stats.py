@@ -8,7 +8,7 @@ the cached per-object results and adds what the Wilson intervals there cannot gi
   objects (cluster bootstrap) instead of pairs to get honest intervals.
 * For every false-positive pair we list the exposures involved, to see whether one bad
   exposure explains several flagged pairs.
-* A SECONDARY, clearly labelled check: the same pairs judged with the 12.5% calibration
+* A SECONDARY, clearly labelled check: the same pairs judged with the retired 12.5% calibration
   floor that robustness.json measured on RW Aur field stars before this benchmark existed.
   It is reported next to the primary result, never instead of it.
 

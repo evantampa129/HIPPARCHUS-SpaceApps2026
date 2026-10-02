@@ -201,7 +201,7 @@
    ]
   },
   {
-   "id": "robustness.rw_aur_settings",
+   "id": "robustness.rw_aur_settings_frozen",
    "status": "validated_real_observation",
    "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (24/24) in the FROZEN first-submission run, which used the retired 12.5% field-star floor (historical).",
    "caveat": "Rule-based stability labels, not probabilities. Superseded by robustness.rw_aur_settings_current.",

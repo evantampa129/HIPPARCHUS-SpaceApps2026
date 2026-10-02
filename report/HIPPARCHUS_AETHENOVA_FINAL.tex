@@ -532,8 +532,8 @@ WCS, and the archive documentation recommends \texttt{CWAVE}/\texttt{CBAND} for 
 \textbf{Corrected mode.} The pipeline now takes a wavelength source: \texttt{wcs} (legacy, the published numbers,
 reproduced bit for bit), \texttt{wcs\_nosip} (table without SIP; median 0.2--0.7\,nm from \texttt{CWAVE}) and
 \texttt{cwave} (official maps at the parent pixel, with \texttt{CBAND} for the half-channel rule), which is the
-scientifically correct choice. In \texttt{cwave} mode the stability audit gives RW~Aur 24/24 and 18/24, as published,
-and WISE~0855 35/35. Details:
+scientifically correct choice. In \texttt{cwave} mode the stability audit of the frozen first-submission run (retired 12.5\% floor, historical) gives RW~Aur 24/24 and 18/24, as published,
+and WISE~0855 35/35; the current-floor counts are in Table~\ref{tab:rob}. Details:
 \path{submission/evidence/wavecal_check.json}, \path{backend/scripts/reproduce_wavecal.py}.
 
 The same audit checked the ePSF tables in all 204 cached cutouts: detectors 1, 2, 4, 5 and 6 use a $21\times21$ zone

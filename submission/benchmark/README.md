@@ -43,7 +43,7 @@ for all three sampled targets, so it provides no science score.
 
 Diagnostics on the frozen benchmark, descriptive only:
 
-- The 12.5% floor comes from `robustness.systematic_floor()` on the RW Aur
+- The retired 12.5% field-star floor (historical, not a current value) comes from `robustness.systematic_floor()` on the RW Aur
   field. Many of its per-pair ensemble medians rest on a single field star,
   so the noise of faint field stars is counted as calibration error.
 - After a smooth quadratic fit of log flux against log wavelength, each
@@ -77,7 +77,7 @@ Rule fixed in advance:
    if their median |z| lies between 0.55 and 0.80 and at most 1% of their
    pairs reach |z| >= 5.
 3. Only then is the floor applied to the frozen held-out pairs, as method C
-   next to A (formal errors) and B (the 12.5% floor). The detection threshold
+   next to A (formal errors) and B (the retired 12.5% floor of the first submission, historical). The detection threshold
    stays |significance| >= 5. The published results stay unchanged and the
    comparison is reported as secondary.
 4. If acquisition fails or the coverage check fails, v2 is reported as not
