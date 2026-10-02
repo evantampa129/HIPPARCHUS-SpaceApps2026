@@ -111,8 +111,9 @@ def compat():
     return d
 
 
-def robustness():
-    d = load("robustness.json")
+def robustness(current_floor=False):
+    # current_floor=True (NF-01): the checks with the CURRENT floors (robustness_current_floor.json); the frozen robustness.json used the retired 12.5% floor.
+    d = load("robustness_current_floor.json" if current_floor else "robustness.json")
     for tid in ("rw_aur", "wise0855"):
         for c in get(d, f"targets.{tid}.claims"):
             require(c, ["claim", "verdict", "n_checks", "n_holding", "settings_grid",

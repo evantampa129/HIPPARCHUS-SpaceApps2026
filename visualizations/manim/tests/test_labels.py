@@ -14,7 +14,7 @@ MUST_SHOW = {
     "M02Filters": ["MODEL (top-hat / Gaussian surrogate)", "COMPATIBLE: compared", "INCOMPATIBLE: refused", "55.6%"],
     "M03Aperture": ["80.33 ± 0.40", "aperture r = 2 px", "4–7 px"],
     "M04EPSF": ["χ²_red = 12.9", "8/8 within 2%"],
-    "M05Fingerprint": ["24/24", "18/24", "34/34", "rule-based labels, not probabilities"],
+    "M05Fingerprint": ["25/25", "19/25", "36/36", "rule-based labels, not probabilities"],
     "M06Kleopatra": ["residuals ×60 for display", "observed", "predicted", "fitted"],
     "M07ShiftStack": ["SIMULATED", "HIPPARCHUS has not found Planet X."],
     "M08Falsification": ["COMPARISON REFUSED", "SUPPORTED CHANGE", "0/58", "×2.56"],
