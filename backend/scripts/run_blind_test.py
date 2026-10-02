@@ -72,7 +72,11 @@ ADQL_STABLE = ("SELECT TOP 3000 g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.pho
                "FROM gaiadr3.gaia_source AS g LEFT OUTER JOIN gaiadr3.vari_classifier_result AS c ON g.source_id = c.source_id "
                f"WHERE c.source_id IS NULL AND g.phot_variable_flag <> 'VARIABLE' AND g.ruwe < {RUWE_MAX} "
                f"AND g.phot_rp_mean_mag BETWEEN {RP_RANGE[0]} AND {RP_RANGE[1]} AND ABS(g.b) >= {B_MIN} "
-               "ORDER BY g.source_id")
+               "AND g.source_id >= {lo} AND g.source_id < {hi} ORDER BY g.source_id")
+# The stable query over the whole catalogue timed out on the TAP service (technical; see "Deviations" in the pre-registration): the same query is run
+# in consecutive source_id windows, in ascending order, until enough rows are in hand. The rows and their order are exactly those of the single query.
+WINDOW = 300_000_000_000_000
+MIN_STABLE_ROWS = 400
 
 
 def now() -> str:
@@ -246,7 +250,12 @@ def cmd_select() -> None:
     excl = measured_positions()
     budget = rb.Budget(60 * 60)
     var_rows, var_sha = tap(ADQL_VAR)
-    stable_rows, st_sha = tap(ADQL_STABLE)
+    stable_rows, st_sha, lo = [], [], 0
+    while len(stable_rows) < MIN_STABLE_ROWS and lo < 7_000_000_000_000_000_000:
+        rows, sha = tap(ADQL_STABLE.format(lo=lo, hi=lo + WINDOW))
+        stable_rows += rows
+        st_sha.append(sha)
+        lo += WINDOW
     cv = {"near_a_position_already_in_the_repository": 0, "near_the_protected_set": 0, "archive_listing_unavailable": 0,
           "fewer_than_20_exposures_on_one_detector": 0, "not_isolated": 0}
     cs = dict(cv)
@@ -285,7 +294,7 @@ def cmd_select() -> None:
         "title": "Blind test target list (drawn once; see docs/BLIND_TEST_PREREGISTRATION.md)",
         "drawn_utc": now(), "code": code_hash(),
         "prereg_sha256": sha256_file(PREREG),
-        "selection": {"gaia_tap": TAP, "adql_variables": ADQL_VAR, "adql_stable": ADQL_STABLE,
+        "selection": {"gaia_tap": TAP, "adql_variables": ADQL_VAR, "adql_stable_template": ADQL_STABLE, "stable_windows_queried": len(st_sha),
                       "tap_answer_sha256": {"variables": var_sha, "stable": st_sha},
                       "n_candidates_returned": {"variables": len(var_rows), "stable": len(stable_rows)},
                       "n_positions_excluded_against": len(excl),

@@ -53,6 +53,21 @@ def _empty_sky(c, snr):
     return next(r["completeness"] for r in c["completeness_vs_snr"] if r["formal_snr_injected"] == snr)
 
 
+def _px_recovery(d, kind):
+    """Range over both visit windows and the speeds 0.6, 1.0 and 1.4 px/day of the single-frame flux error at which injected movers
+    are recovered in at least half of the tracks (kind='half') or in all of them from there upward (kind='all'). SIMULATED."""
+    vals = []
+    for st in ("U1", "U2"):
+        fl = d["sets"][st]["flux_levels"]
+        for sp in ("0.6", "1.0", "1.4"):
+            g = d["sets"][st]["recovered_fraction_by_speed"][sp]
+            if kind == "half":
+                vals.append(next(f for f, x in zip(fl, g) if x >= 0.5))
+            else:
+                vals.append(next(f for i, f in enumerate(fl) if all(x == 1.0 for x in g[i:])))
+    return min(vals), max(vals)
+
+
 def _rw_floor(ev, key):
     """The best pair's significance with the stored floor, computed the way the application does (calibration_floor.annotate), not from a rounded table."""
     from hipparchus import calibration_floor
@@ -191,6 +206,19 @@ SPEC = [
     ("wise0855.max_sigma_2dp", "validated_real_observation", "wise0855_spherex-d6.json",
      lambda e: max(abs(c["significance"]) for c in e["comparisons"]), lambda x: f"{x:.2f}σ", ["readme"],
      "Largest WISE 0855 change in sigma (two decimals, as in the verdict table).", "Low sensitivity: cannot prove constancy."),
+    # The Planet X sensitivity map (D3, SIMULATED): one quantitative sentence for the stated assumptions. Never a limit on the real sky.
+    ("planetx.sim_half_recovery", "synthetic_test", "planetx_sensitivity_map.json",
+     lambda d: _px_recovery(d, "half"), lambda x: f"{x[0]:g} to {x[1]:g}", ["readme", "site"],
+     "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors at which at least half of the tracks are recovered (speeds 0.6 to 1.4 px/day, two visit windows).",
+     "SIMULATED, one field, false alarms not controlled; no calibrated magnitude."),
+    ("planetx.sim_full_recovery", "synthetic_test", "planetx_sensitivity_map.json",
+     lambda d: _px_recovery(d, "all"), lambda x: f"{x[0]:g} to {x[1]:g}", ["readme", "site"],
+     "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors from which every injected track is recovered.",
+     "SIMULATED, one field, false alarms not controlled; no calibrated magnitude."),
+    ("planetx.sim_motion", "synthetic_test", "planetx_sensitivity_map.json",
+     lambda d: tuple(d["motion_range"]["px_per_day"]), lambda x: f"{x[0]:g} to {x[1]:g}", ["readme", "site"],
+     "SIMULATED motion range in pixels per day (parallax of a body at about 400 to 1000 AU).",
+     "SIMULATED; an assumption about where such a body would be, not a measurement."),
     ("refused.total", "validated_real_observation", "refused_pairs.csv",
      lambda rows: (rows - 1, 1540 + 1653 + 990), lambda x: f"{x[0]:,} of {x[1]:,}", ["readme"],
      "Pairs of the three stars refused, each with its reason code.", "One line per refused pair of the stored runs."),
@@ -270,6 +298,9 @@ FIELDS = {
     "floor.pairs_central": "n_at_or_above_rule.central / n_pairs",
     "floor.pairs_conservative": "n_at_or_above_rule.conservative / n_pairs",
     "floor.n_control": "n_control_ratios",
+    "planetx.sim_half_recovery": "min..max over U1,U2 and speeds 0.6, 1.0, 1.4 of the first flux level with recovered fraction >= 0.5",
+    "planetx.sim_full_recovery": "min..max over U1,U2 and speeds 0.6, 1.0, 1.4 of the first flux level from which every level has recovered fraction 1.0",
+    "planetx.sim_motion": "motion_range.px_per_day",
     "rw_aur.sigma_central": "significance_with_floor of the largest pair, from calibration_floor.annotate (unrounded)",
     "rw_aur.sigma_conservative": "significance_with_floor_conservative of the largest pair, from calibration_floor.annotate (unrounded)",
     "wise0855.max_sigma_2dp": "max |comparisons[].significance|, two decimals",

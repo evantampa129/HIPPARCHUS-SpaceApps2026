@@ -87,4 +87,4 @@ Before writing this file the feasibility of the rule was checked with catalogue 
 
 ## Deviations
 
-(none yet)
+1. *Technical, before any target was drawn.* The single ADQL query for the stable candidates over the whole catalogue did not return within the TAP service's time limit. The same query, with the same conditions and the same ascending `source_id` order, is run in consecutive `source_id` windows of 3e14 until at least 400 rows are in hand. The rows and their order are those of the single query; no condition, threshold or quota changed. No SPHEREx data and no target list had been read.
