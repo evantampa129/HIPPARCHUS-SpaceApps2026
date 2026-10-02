@@ -204,6 +204,12 @@
    "written_by": "backend/scripts/make_false_colour.py"
   },
   {
+   "file": "submission/evidence/floor_pair_table.json",
+   "sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "bytes": 1827,
+   "written_by": null
+  },
+  {
    "file": "submission/evidence/forced_photometry_gaia.json",
    "sha256": "a35bba7bf4158c204b42289c5084be783df511015c4fc63be3eb8439a7fb2775",
    "bytes": 103148,
