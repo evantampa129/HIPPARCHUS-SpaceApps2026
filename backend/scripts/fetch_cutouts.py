@@ -1,0 +1,31 @@
+"""Download the preset cutouts at image build time and verify every file against the manifest pinned in this repository.
+
+    python fetch_cutouts.py MANIFEST.json DEST_DIR [BASE_URL]
+
+BASE_URL defaults to https://huggingface.co/datasets/<dataset>/resolve/main/cutouts. Any missing file, size or SHA-256 mismatch stops the build (exit 1).
+Each file's sidecar (<key>.json: url, sha256, bytes) is written beside it, which is what the application's cache reads."""
+import hashlib
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+
+def fetch_all(manifest_path: Path, dest: Path, base: str | None = None, opener=urllib.request.urlopen) -> int:
+    m = json.loads(Path(manifest_path).read_text())
+    base = (base or f"https://huggingface.co/datasets/{m['dataset']}/resolve/main/cutouts").rstrip("/")
+    dest = Path(dest); dest.mkdir(parents=True, exist_ok=True)
+    for name, info in sorted(m["files"].items()):
+        with opener(f"{base}/{name}", timeout=120) as r:
+            data = r.read()
+        got = hashlib.sha256(data).hexdigest()
+        if len(data) != info["bytes"] or got != info["sha256"]:
+            raise SystemExit(f"{name}: checksum or size differs from the pinned manifest (got {got}, {len(data)} bytes)")
+        (dest / name).write_bytes(data)
+        (dest / name.replace(".fits", ".json")).write_text(json.dumps({"url": info["url"], "sha256": info["sha256"], "bytes": info["bytes"]}))
+    return len(m["files"])
+
+
+if __name__ == "__main__":
+    n = fetch_all(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
+    print(f"verified {n} cutouts")
