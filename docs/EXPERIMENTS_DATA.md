@@ -67,3 +67,12 @@ New evidence in the manifest, NUMBERS.md, claims and drift tests; full suites; b
 - Local commits only. Frozen evidence, thresholds, the protected holdout and method v2.1 are untouched.
 - No parameter is tuned on the deep-field data; the deep-field run is a validation of the frozen method.
 - A negative result is published as a negative result.
+
+## Amendment 1 (2026-12-13): the owner's refined decision rules
+
+Made after the first phase-1 listing (`submission/experiments/coverage_check.json`, 12 positions, exposures on the best detector: deep median 286.5, all-sky median 87, ratio 3.29) had already been run and read. The rules below are the owner's and were not derived from that result. They apply to everything from here on, and the earlier "phase 1" rule above is superseded by them.
+
+- **Coverage rule (on same-wavelength epochs per star).** Deep-field median at least 3× the all-sky median: run phase 3 and consider deep fields for round 2. 2× to 3×: run phase 3 only to measure the calibration floor from more stars; round-2 targets stay all-sky. Below 2×: skip phase 3 and record the result.
+- **What a listing can and cannot give.** The SIA listing carries only the wavelength range of the whole detector, so the same-wavelength group at a star cannot be computed from listings. The listing-level report (`coverage_check_detail.json`) gives exposures per position, per detector, DR1 and QR3 separately, the time span, and the fraction of epochs within 1 day of another. The same-wavelength group size is measured in phase 3 on real cutouts. The proxy used for the first decision (exposures on the best detector) is recorded as a proxy, and the baseline group-to-exposure ratio (4–5 of 64–86) is the only link between the two. If phase 3 finds a group-size ratio in a lower band than the proxy suggested, the lower band applies to the round-2 decision.
+- **Phase 3 additions.** The same-visit null test on clustered epochs (stated as partly correlated, because close epochs share systematics), and source confusion reported as stars with a neighbour within 2 pixels. Cap 3 GB and 3 hours.
+- **Round-2 design.** If the coverage rule does not select deep fields, round 2 stays all-sky.
