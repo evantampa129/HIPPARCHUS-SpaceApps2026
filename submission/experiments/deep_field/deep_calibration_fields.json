@@ -1,0 +1,78 @@
+{
+ "title": "Deep-field calibration positions (development data, NOT blind)",
+ "chosen_utc": "2026-12-13T19:41:40+00:00",
+ "rule": "from the 6 deep-field listing positions: at least 55 non-variable Gaia DR3 stars with RP 11-16 in the 0.10 degree cutout, none within 1 degree of a repository position; one NEP and one SEP position, the one with most Gaia stars (ties: more exposures); chosen before any cutout was downloaded",
+ "cutout_deg": 0.1,
+ "epoch_cap": 250,
+ "caps": {
+  "bytes": 3000000000.0,
+  "seconds": 10800
+ },
+ "candidates": [
+  {
+   "name": "NEP-1",
+   "ra": 270.0,
+   "dec": 66.6,
+   "gaia_stars_rp11_16": 9,
+   "n_best_detector": 355,
+   "detector": "SPHEREx-D5",
+   "near_repository_position": true
+  },
+  {
+   "name": "NEP-2",
+   "ra": 264.0,
+   "dec": 66.0,
+   "gaia_stars_rp11_16": 10,
+   "n_best_detector": 283,
+   "detector": "SPHEREx-D2",
+   "near_repository_position": false
+  },
+  {
+   "name": "NEP-3",
+   "ra": 276.0,
+   "dec": 67.2,
+   "gaia_stars_rp11_16": 18,
+   "n_best_detector": 312,
+   "detector": "SPHEREx-D5",
+   "near_repository_position": false
+  },
+  {
+   "name": "SEP-1",
+   "ra": 90.0,
+   "dec": -71.4,
+   "gaia_stars_rp11_16": 31,
+   "n_best_detector": 265,
+   "detector": "SPHEREx-D3",
+   "near_repository_position": false
+  },
+  {
+   "name": "SEP-2",
+   "ra": 84.0,
+   "dec": -70.8,
+   "gaia_stars_rp11_16": 104,
+   "n_best_detector": 290,
+   "detector": "SPHEREx-D3",
+   "near_repository_position": false
+  },
+  {
+   "name": "SEP-3",
+   "ra": 96.0,
+   "dec": -72.0,
+   "gaia_stars_rp11_16": 15,
+   "n_best_detector": 242,
+   "detector": "SPHEREx-D3",
+   "near_repository_position": false
+  }
+ ],
+ "fields": [
+  {
+   "name": "SEP-2",
+   "ra": 84.0,
+   "dec": -70.8,
+   "gaia_stars_rp11_16": 104,
+   "n_best_detector": 290,
+   "detector": "SPHEREx-D3",
+   "near_repository_position": false
+  }
+ ]
+}
