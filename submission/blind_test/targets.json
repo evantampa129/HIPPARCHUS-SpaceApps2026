@@ -1,0 +1,781 @@
+{
+ "title": "Blind test target list (drawn once; see docs/BLIND_TEST_PREREGISTRATION.md)",
+ "drawn_utc": "2026-12-13T16:55:46+00:00",
+ "code": {
+  "pipeline_sha256": "426314274147d12de4df7fc04530416cd3a553e0840429cec9ce8e334bed9d97",
+  "git_head": "44902f4a0c6af4996c4cf3d6ba0e7545144bd31a"
+ },
+ "prereg_sha256": "5f39dae7a676524782191812b268e296110e80bd245be16dfe2ba29b06ed6403",
+ "selection": {
+  "gaia_tap": "https://gea.esac.esa.int/tap-server/tap/sync",
+  "adql_variables": "SELECT TOP 600 g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.phot_g_mean_mag, g.phot_rp_mean_mag, g.b, v.amplitude FROM gaiadr3.vari_long_period_variable AS v JOIN gaiadr3.gaia_source AS g ON v.source_id = g.source_id WHERE v.amplitude >= 1.0 AND g.phot_rp_mean_mag BETWEEN 9.0 AND 13.0 AND ABS(g.b) >= 10.0 ORDER BY g.source_id",
+  "adql_stable_template": "SELECT TOP 3000 g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.phot_g_mean_mag, g.phot_rp_mean_mag, g.b, g.ruwe FROM gaiadr3.gaia_source AS g LEFT OUTER JOIN gaiadr3.vari_classifier_result AS c ON g.source_id = c.source_id WHERE c.source_id IS NULL AND g.phot_variable_flag <> 'VARIABLE' AND g.ruwe < 1.4 AND g.phot_rp_mean_mag BETWEEN 9.0 AND 13.0 AND ABS(g.b) >= 10.0 AND g.source_id >= {lo} AND g.source_id < {hi} ORDER BY g.source_id",
+  "stable_windows_queried": 3,
+  "tap_answer_sha256": {
+   "variables": "8f0328223e771a17fb70bccdfd9e49751cf13966a6c81825ee94a608c12e9bbf",
+   "stable": [
+    "0025d600c92d51565716876e2fbd150956e7c646a6f9674c89d12ee8f840c6db",
+    "0b7d1e995485db20aaf85ee36276ea914701c11a7f95d9bb7b0bb85d22117427",
+    "dbfa8261689a2e469c2ba92ea9dc05e6f1374341aa9f641d730c8a2959241dff"
+   ]
+  },
+  "n_candidates_returned": {
+   "variables": 600,
+   "stable": 422
+  },
+  "n_positions_excluded_against": 5955,
+  "evaluated": {
+   "variables": 10,
+   "stable": 10
+  },
+  "rejected_by_reason": {
+   "variables": {
+    "near_a_position_already_in_the_repository": 0,
+    "near_the_protected_set": 0,
+    "archive_listing_unavailable": 0,
+    "fewer_than_20_exposures_on_one_detector": 0,
+    "not_isolated": 0
+   },
+   "stable": {
+    "near_a_position_already_in_the_repository": 0,
+    "near_the_protected_set": 0,
+    "archive_listing_unavailable": 0,
+    "fewer_than_20_exposures_on_one_detector": 0,
+    "not_isolated": 0
+   }
+  }
+ },
+ "private_set_check": "not performed on this machine (private list absent); run `run_blind_test.py check-private` where it exists",
+ "targets": [
+  {
+   "class": "known_variable",
+   "gaia_source_id": 27439175960164352,
+   "ra_gaia_2016": 44.36453265621601,
+   "dec_gaia_2016": 11.301540024581062,
+   "ra": 44.364545,
+   "dec": 11.30152,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 4.485165069215617,
+   "pmdec_mas_yr": -7.363926500831112,
+   "phot_g_mean_mag": 14.612259,
+   "phot_rp_mean_mag": 12.630578,
+   "b_deg": -40.89878089119717,
+   "gaia_amplitude_mag": 1.5392556,
+   "detector": "SPHEREx-D5",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 55,
+    "SPHEREx-D4": 56,
+    "SPHEREx-D2": 63,
+    "SPHEREx-D5": 65,
+    "SPHEREx-D6": 55,
+    "SPHEREx-D3": 56
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "36836636268dac00ec30848bfdc93456830ae1c5f6d45a8e12a8bc9dc2535da0"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "468ccf400a64f0abf1ef522c67c80b4d67766ed3e65caf62032aa5509515ca44"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 40368711150420096,
+   "ra_gaia_2016": 58.59830139521983,
+   "dec_gaia_2016": 16.01725266258168,
+   "ra": 58.598317,
+   "dec": 16.01725,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 5.431224654756577,
+   "pmdec_mas_yr": -0.8188545842918492,
+   "phot_g_mean_mag": 11.426683,
+   "phot_rp_mean_mag": 9.685487,
+   "b_deg": -28.1133600172548,
+   "gaia_amplitude_mag": 1.2658558,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 57,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 57,
+    "SPHEREx-D4": 57,
+    "SPHEREx-D5": 55,
+    "SPHEREx-D2": 55,
+    "SPHEREx-D6": 57,
+    "SPHEREx-D3": 56
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "8b5c0bd26bed5586b72cf781547efdda36a79885810574c1b586300845e824b4"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "c9302cfc8ee47c6153f69e97656b10dc6baa5a5d4dc0c465cb79d5e5826b9800"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 49122537397324032,
+   "ra_gaia_2016": 65.35582357621276,
+   "dec_gaia_2016": 20.26636696095214,
+   "ra": 65.355838,
+   "dec": 20.266331,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 5.01578345885407,
+   "pmdec_mas_yr": -12.783624884852827,
+   "phot_g_mean_mag": 11.083699,
+   "phot_rp_mean_mag": 9.097567,
+   "b_deg": -20.508467127354976,
+   "gaia_amplitude_mag": 1.1852676,
+   "detector": "SPHEREx-D6",
+   "n_exposures_listed": 55,
+   "exposures_per_detector": {
+    "SPHEREx-D4": 53,
+    "SPHEREx-D1": 52,
+    "SPHEREx-D2": 52,
+    "SPHEREx-D5": 53,
+    "SPHEREx-D3": 54,
+    "SPHEREx-D6": 55
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "4de221b7fb9589f1a15010b3cdde0062e5c66d2d6c1a43c17c81a948a29407ac"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "25d0cada5f7e985dad3caccbff70788cae89269680e04cb0a14adc270052b880"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 57252158869025792,
+   "ra_gaia_2016": 54.201138806403826,
+   "dec_gaia_2016": 19.688719116876637,
+   "ra": 54.201138,
+   "dec": 19.688717,
+   "epoch": 2026.0,
+   "pmra_mas_yr": -0.3563877894842144,
+   "pmdec_mas_yr": -0.6751827299868799,
+   "phot_g_mean_mag": 11.865913,
+   "phot_rp_mean_mag": 10.1996155,
+   "b_deg": -28.391846871634293,
+   "gaia_amplitude_mag": 1.0287241,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 56,
+   "exposures_per_detector": {
+    "SPHEREx-D4": 55,
+    "SPHEREx-D1": 56,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D2": 56,
+    "SPHEREx-D6": 55,
+    "SPHEREx-D3": 55
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "91f97d4daf7ca3a24d489bfbe4e66583f74b82d5699585070038d0b699955b51"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "401b3b666a3fb494268a479afda474cda2d95ac30ffee24f3bbe49dce9406abd"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 60096075758908288,
+   "ra_gaia_2016": 46.34964907464739,
+   "dec_gaia_2016": 19.53047794109007,
+   "ra": 46.349655,
+   "dec": 19.530461,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 2.0774388469309026,
+   "pmdec_mas_yr": -6.036100326212293,
+   "phot_g_mean_mag": 11.47183,
+   "phot_rp_mean_mag": 9.415781,
+   "b_deg": -33.167488709084964,
+   "gaia_amplitude_mag": 1.1503948,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 56,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 56,
+    "SPHEREx-D4": 56,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D2": 55,
+    "SPHEREx-D6": 55,
+    "SPHEREx-D3": 55
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "6e9b2a3e03a32ea0c51fc2f9918a8ac2003547dfa89560b3ca360434f0e8417b"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "6f170011bc43ae8fe4438b08cf5cc284ff1a345d2a09b3286dbfe7c1eab0c291"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 67292314941931520,
+   "ra_gaia_2016": 58.26783525645327,
+   "dec_gaia_2016": 25.544551579708106,
+   "ra": 58.267844,
+   "dec": 25.54455,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 2.7778279204302554,
+   "pmdec_mas_yr": -0.5485526367960734,
+   "phot_g_mean_mag": 11.802689,
+   "phot_rp_mean_mag": 9.796081,
+   "b_deg": -21.53773079716371,
+   "gaia_amplitude_mag": 1.0214586,
+   "detector": "SPHEREx-D5",
+   "n_exposures_listed": 63,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 56,
+    "SPHEREx-D4": 56,
+    "SPHEREx-D5": 63,
+    "SPHEREx-D2": 62,
+    "SPHEREx-D6": 56,
+    "SPHEREx-D3": 56
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "d2abeb2003982dcbae548bed8d6249b464fccf50899e4384e3f0b103e2971d07"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "b0fddaa6473defcfdee40176c9f2371f18fbe3d16df4b30d95755aee4e993e45"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 107473451979882496,
+   "ra_gaia_2016": 31.962257334914256,
+   "dec_gaia_2016": 27.93750020558927,
+   "ra": 31.962258,
+   "dec": 27.937488,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 0.13382835185634323,
+   "pmdec_mas_yr": -4.535098930848978,
+   "phot_g_mean_mag": 10.81205,
+   "phot_rp_mean_mag": 9.106265,
+   "b_deg": -31.960780671864153,
+   "gaia_amplitude_mag": 1.096933,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 78,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 78,
+    "SPHEREx-D4": 76,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D6": 66,
+    "SPHEREx-D3": 66
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "c3bcd0f213d5f500cf33c2b4cc4e3996cd8d4068a0ba5beb2322c952ee28e898"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "1b1f2c86fde2db3dab20624f10067b78359c78a1cfa9be89390dec317423aee0"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 115567094512098688,
+   "ra_gaia_2016": 47.049073826184014,
+   "dec_gaia_2016": 26.987729966764803,
+   "ra": 47.049084,
+   "dec": 26.987725,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 3.216798784358377,
+   "pmdec_mas_yr": -1.8911881783541586,
+   "phot_g_mean_mag": 11.009846,
+   "phot_rp_mean_mag": 9.237478,
+   "b_deg": -26.6853052245473,
+   "gaia_amplitude_mag": 1.3058186,
+   "detector": "SPHEREx-D4",
+   "n_exposures_listed": 59,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 57,
+    "SPHEREx-D4": 59,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D2": 55,
+    "SPHEREx-D3": 56,
+    "SPHEREx-D6": 56
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "3321856ca27c448c031f5a542dd0b54b86ab22be625bbbf96d7d262030d1295b"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "92229cac5f798da9b30714e81644aaa4dfc5b8825ca11d2e6eeb9ec04e8718b5"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 144334338784885120,
+   "ra_gaia_2016": 67.77116916924858,
+   "dec_gaia_2016": 20.668212903052005,
+   "ra": 67.771185,
+   "dec": 20.6682,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 5.476749467071018,
+   "pmdec_mas_yr": -4.792782898233429,
+   "phot_g_mean_mag": 11.682897,
+   "phot_rp_mean_mag": 10.069104,
+   "b_deg": -18.525736799659242,
+   "gaia_amplitude_mag": 1.0206906,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 54,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 54,
+    "SPHEREx-D4": 53,
+    "SPHEREx-D5": 53,
+    "SPHEREx-D2": 52,
+    "SPHEREx-D6": 54,
+    "SPHEREx-D3": 54
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "55c01b49785e1e35b922283b704d9e5a246076520c0687c72480aaf3fea52ce2"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "5ac4fbbcf359c4667c795abf4a42e5917fb86f3c4d99de025e8d0a7df2ba6392"
+    }
+   ]
+  },
+  {
+   "class": "known_variable",
+   "gaia_source_id": 155119310903557760,
+   "ra_gaia_2016": 72.43583580926446,
+   "dec_gaia_2016": 28.34142474577717,
+   "ra": 72.435848,
+   "dec": 28.341415,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 3.9795723475192295,
+   "pmdec_mas_yr": -3.389888369268724,
+   "phot_g_mean_mag": 11.694498,
+   "phot_rp_mean_mag": 9.7491255,
+   "b_deg": -10.380994368264897,
+   "gaia_amplitude_mag": 1.2169441,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 75,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 75,
+    "SPHEREx-D4": 74,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D2": 56,
+    "SPHEREx-D6": 75,
+    "SPHEREx-D3": 74
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "57d4d4d642fdeb084c8e4da2423ce3c2c0c48db2b91b8ea9f8f6690f8cb9fccf"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "7ffda2d33416156722aefaf308d786964c150199c50ef45b6c57ef8c12aa0900"
+    }
+   ]
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 15637976759168,
+   "ra_gaia_2016": 45.194622238199536,
+   "dec_gaia_2016": 0.34414946992382933,
+   "ra": 45.194628,
+   "dec": 0.344149,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 1.9417025500512048,
+   "pmdec_mas_yr": -0.18180544958719086,
+   "phot_g_mean_mag": 13.135885,
+   "phot_rp_mean_mag": 12.597779,
+   "b_deg": -48.52360949670391,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 65,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 61,
+    "SPHEREx-D5": 62,
+    "SPHEREx-D3": 60,
+    "SPHEREx-D6": 60
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "efb7f7de28f5643b41aa921f02f563967e7122d22e0ca7e5a268857eab322892"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "5494124aa911d2d6f52aac77582bc04c1270a2628c8b8bedbd4bf53444d50212"
+    }
+   ],
+   "matched_to_variable": 27439175960164352
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 9281425163264,
+   "ra_gaia_2016": 45.16500904505109,
+   "dec_gaia_2016": 0.20005260394026367,
+   "ra": 45.165027,
+   "dec": 0.199904,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 6.625745516204781,
+   "pmdec_mas_yr": -53.31897375082107,
+   "phot_g_mean_mag": 10.64289,
+   "phot_rp_mean_mag": 10.176743,
+   "b_deg": -48.6450130920384,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D4",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 64,
+    "SPHEREx-D4": 65,
+    "SPHEREx-D2": 62,
+    "SPHEREx-D5": 63,
+    "SPHEREx-D6": 58,
+    "SPHEREx-D3": 58
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "3e0cae54e073a3796e3e87a8b2a4ff22add9b7454df4d6701d1c4e013f5ee8cf"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "02525c5f07fc7acb98a5c654254de4d772d0933c2c19a832ca986e2f374354dd"
+    }
+   ],
+   "matched_to_variable": 40368711150420096
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 15741055975040,
+   "ra_gaia_2016": 45.13603797419482,
+   "dec_gaia_2016": 0.3350430956016859,
+   "ra": 45.136036,
+   "dec": 0.335039,
+   "epoch": 2026.0,
+   "pmra_mas_yr": -0.7112795435300391,
+   "pmdec_mas_yr": -1.4120979387124977,
+   "phot_g_mean_mag": 10.253987,
+   "phot_rp_mean_mag": 9.595743,
+   "b_deg": -48.572035341294786,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 65,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 61,
+    "SPHEREx-D5": 62,
+    "SPHEREx-D3": 61,
+    "SPHEREx-D6": 60
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "8627620656ddca231a3fbfeafb26fabcd5b3eb5a3aa8ca59d0deb5f732bc2f3f"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "5494124aa911d2d6f52aac77582bc04c1270a2628c8b8bedbd4bf53444d50212"
+    }
+   ],
+   "matched_to_variable": 49122537397324032
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 13301514552192,
+   "ra_gaia_2016": 45.08615561700056,
+   "dec_gaia_2016": 0.24882491792948355,
+   "ra": 45.086164,
+   "dec": 0.248821,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 2.8969868206939418,
+   "pmdec_mas_yr": -1.3845498238466767,
+   "phot_g_mean_mag": 10.789548,
+   "phot_rp_mean_mag": 10.404718,
+   "b_deg": -48.667844372799266,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D2",
+   "n_exposures_listed": 79,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 65,
+    "SPHEREx-D4": 65,
+    "SPHEREx-D2": 79,
+    "SPHEREx-D5": 79,
+    "SPHEREx-D3": 59,
+    "SPHEREx-D6": 60
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "771c520f1a06e8404c1b41abddba7a969de9da900d3b7945edcca64fc0c09ec3"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "6af7105fdbd247abebdf5e66833565c237f5894bc655adb97485aa314722baf9"
+    }
+   ],
+   "matched_to_variable": 57252158869025792
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 16531329957376,
+   "ra_gaia_2016": 45.14136310917188,
+   "dec_gaia_2016": 0.359598094469785,
+   "ra": 45.141214,
+   "dec": 0.359398,
+   "epoch": 2026.0,
+   "pmra_mas_yr": -53.789714149645775,
+   "pmdec_mas_yr": -72.07632991575034,
+   "phot_g_mean_mag": 10.0337925,
+   "phot_rp_mean_mag": 9.538733,
+   "b_deg": -48.55112399590814,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 65,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 61,
+    "SPHEREx-D5": 60,
+    "SPHEREx-D3": 62,
+    "SPHEREx-D6": 61
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "4441f86ee0e9a8b7a314d41005d47f5ba2238e1a3fbd451be87fd4670a42409d"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "061f69bc8383c5d07f1605060f9415ec9b449ff05a8ec8c90c1f70e1481e1a0c"
+    }
+   ],
+   "matched_to_variable": 60096075758908288
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 16733192740608,
+   "ra_gaia_2016": 45.152965337754885,
+   "dec_gaia_2016": 0.3863421150872851,
+   "ra": 45.15303,
+   "dec": 0.386335,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 23.34281992989694,
+   "pmdec_mas_yr": -2.4197870162677186,
+   "phot_g_mean_mag": 9.925234,
+   "phot_rp_mean_mag": 9.4804735,
+   "b_deg": -48.52417872844145,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D4",
+   "n_exposures_listed": 65,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 64,
+    "SPHEREx-D4": 65,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D5": 60,
+    "SPHEREx-D3": 62,
+    "SPHEREx-D6": 62
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "0a907a3dbe8d898c0d44db9723a3e9672e7f27a16ba212cd6f8e31a8aed18ed0"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "a1920293171112032b468cb32d1f26137c59aa07ceae6358ad9a4238e3ca6ece"
+    }
+   ],
+   "matched_to_variable": 67292314941931520
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 26834955821312,
+   "ra_gaia_2016": 45.010276577015645,
+   "dec_gaia_2016": 0.3511012847339119,
+   "ra": 45.010348,
+   "dec": 0.351128,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 25.55086196930684,
+   "pmdec_mas_yr": 9.449655995652698,
+   "phot_g_mean_mag": 10.0179405,
+   "phot_rp_mean_mag": 9.595257,
+   "b_deg": -48.651092963011365,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D5",
+   "n_exposures_listed": 79,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 65,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 76,
+    "SPHEREx-D5": 79,
+    "SPHEREx-D3": 62,
+    "SPHEREx-D6": 62
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "621d6a936b6eeed30a26d0ac95822b0fde09c081f7b850ef990112aaa6818f00"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "d8215be3cd43f694220e57313b810c6e8068af6cd0cb6c2dc3c9219887a8981a"
+    }
+   ],
+   "matched_to_variable": 107473451979882496
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 33264522507136,
+   "ra_gaia_2016": 44.97466211975327,
+   "dec_gaia_2016": 0.4734652233431856,
+   "ra": 44.974691,
+   "dec": 0.473396,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 10.42019956762403,
+   "pmdec_mas_yr": -24.870877096086232,
+   "phot_g_mean_mag": 9.887423,
+   "phot_rp_mean_mag": 9.194562,
+   "b_deg": -48.5911874471876,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D2",
+   "n_exposures_listed": 75,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 64,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 75,
+    "SPHEREx-D5": 75,
+    "SPHEREx-D3": 62,
+    "SPHEREx-D6": 63
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "e971848638a9ef45cbf995898340fb7dc117c700c1ff7529b2d426dc22b37953"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "ed9a32cbc6a666b76b1f2e65ecedf089e2fc38d8b259f8f47d91f7cc91da7be1"
+    }
+   ],
+   "matched_to_variable": 115567094512098688
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 16870631694208,
+   "ra_gaia_2016": 45.11277842681158,
+   "dec_gaia_2016": 0.3808400749444696,
+   "ra": 45.112776,
+   "dec": 0.380806,
+   "epoch": 2026.0,
+   "pmra_mas_yr": -0.9694212744716542,
+   "pmdec_mas_yr": -12.268805117194699,
+   "phot_g_mean_mag": 10.629925,
+   "phot_rp_mean_mag": 10.127127,
+   "b_deg": -48.55685344431787,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 64,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 64,
+    "SPHEREx-D4": 64,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D5": 63,
+    "SPHEREx-D3": 62,
+    "SPHEREx-D6": 62
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "a164fbc9c3fbed52ad3b13800f8a515637533b0163799dd005d63c122546a3df"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "b1fba2a63a2dc2a4655c16aa29e86b75e18ae6cfc7a20e324be63aa02614c9f9"
+    }
+   ],
+   "matched_to_variable": 144334338784885120
+  },
+  {
+   "class": "stable_control",
+   "gaia_source_id": 66627828480768,
+   "ra_gaia_2016": 45.30505296766807,
+   "dec_gaia_2016": 0.7360934510158884,
+   "ra": 45.305062,
+   "dec": 0.736098,
+   "epoch": 2026.0,
+   "pmra_mas_yr": 3.3098324377370645,
+   "pmdec_mas_yr": 1.5943562628571881,
+   "phot_g_mean_mag": 10.508797,
+   "phot_rp_mean_mag": 9.741704,
+   "b_deg": -48.17132194402099,
+   "gaia_amplitude_mag": null,
+   "detector": "SPHEREx-D1",
+   "n_exposures_listed": 74,
+   "exposures_per_detector": {
+    "SPHEREx-D1": 74,
+    "SPHEREx-D4": 73,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D5": 58,
+    "SPHEREx-D3": 71,
+    "SPHEREx-D6": 73
+   },
+   "private_set_check": "not_performed",
+   "listing_sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "1a92bceb5ab1468fe1523d12cec10e90cf847a9d08092d84e14781bad47dca6a"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "8afbe576cf2ddeaad1a0d76e638358ca1cedc3c8aa620c0de61c09c42f0d2810"
+    }
+   ],
+   "matched_to_variable": 155119310903557760
+  }
+ ]
+}
