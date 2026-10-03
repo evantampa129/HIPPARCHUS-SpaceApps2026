@@ -28,6 +28,16 @@ Passing tests is engineering verification, not independent scientific acceptance
 | M3 and M1 review fixes | open | The remaining review items, in a dedicated run that does not touch frozen evidence, holdouts or thresholds (D-42) |
 | Frozen-profile proposals | open | A decision on each proposed threshold or prior change; a changed threshold is a proposal, never a silent edit (D-04) |
 
+## Future validation and methods (planned, not implemented)
+
+None of these is started. Each would be a new pre-registered study; none changes a frozen threshold.
+
+| Item | Status | What it needs |
+|---|---|---|
+| Spectral-model comparison across wavelengths | planned, experimental | Predict each epoch of a star from its own SPHEREx spectrum (or its Gaia XP spectrum) instead of comparing only epochs at the same wavelength. This would use all epochs, not only the 4–5 in one wavelength group, and so could lower the sensitivity limit. It needs a calibration-field validation with injected steps before any verdict is shown |
+| Gaia DR4 epoch photometry as ground-truth labels | planned | Checked on 2026-12-13: the Gaia archive TAP service already lists 113 `gaiadr4` tables (including `gaiadr4.gaia_source` and the `vari_*` tables), and a one-row query of `gaiadr4.gaia_source` returned a row. ESA's schedule gave 2 December 2026 as the planned date. DR4 is NOT used anywhere in this repository yet: the calibration and round-1 labels use DR3 only. Plan: a pre-registered, larger validation in which each SPHEREx star is labelled stable or variable from DR4 epoch photometry (66 months, mid 2014 to early 2020; the baseline predates SPHEREx, so a label is evidence of long-term variability, not of change during the SPHEREx epochs), with the label rule and the star list fixed before any SPHEREx cutout is read |
+| ZTF, ASAS-SN and NEOWISE as external checks | planned | For the same stars, compare a SPHEREx verdict with a light curve that overlaps the SPHEREx dates (ZTF optical, ASAS-SN optical, NEOWISE mid-infrared). Needs a star list with overlapping coverage and a fixed agreement rule written first |
+
 ## Data and reproducibility
 
 | Item | Status | What it needs |
