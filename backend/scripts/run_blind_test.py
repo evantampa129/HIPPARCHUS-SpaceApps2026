@@ -97,6 +97,11 @@ def code_hash() -> dict:
     return {"pipeline_sha256": h.hexdigest(), "git_head": head}
 
 
+def file_hashes() -> dict:
+    """SHA-256 of every file under backend/hipparchus, so that later commits that add a module can be told apart from a change to the pipeline."""
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "backend" / "hipparchus").rglob("*.py"))}
+
+
 def tree_clean() -> bool:
     out = subprocess.run(["git", "status", "--porcelain", "--", "backend/hipparchus"], cwd=ROOT, capture_output=True, text=True).stdout
     return not out.strip()
@@ -357,6 +362,7 @@ def cmd_run() -> None:
     if code_hash()["pipeline_sha256"] != doc["code"]["pipeline_sha256"] or not tree_clean():
         sys.exit("the pipeline code is not the code the list was drawn with (or the tree is dirty): refusing to run")
     CACHE.mkdir(parents=True, exist_ok=True)
+    started = now()
     budget = rb.Budget(MAX_DOWNLOAD_S)
     deadline = time.monotonic() + MAX_DOWNLOAD_S
     stop = None
@@ -376,7 +382,8 @@ def cmd_run() -> None:
         r = measure(t, budget, deadline)
         n += 1
         print(t["class"], t["gaia_source_id"], r["status"], r.get("n_valid_pairs"), f"{used_bytes() / 1e9:.2f} GB", flush=True)
-    (CACHE / "run_state.json").write_text(json.dumps({"stopped": stop, "finished_utc": now(), "bytes": used_bytes()}))
+    (CACHE / "run_state.json").write_text(json.dumps({"stopped": stop, "started_utc": started, "finished_utc": now(), "bytes": used_bytes(),
+                                                      "code_at_run": code_hash(), "file_hashes_at_run": file_hashes()}))
 
 
 # ---------------------------------------------------------------- report
@@ -451,7 +458,8 @@ def cmd_report() -> None:
         "target_list": {"file": "submission/blind_test/targets.json", "sha256": sha256_file(TARGETS), "drawn_utc": doc["drawn_utc"],
                         "selection": doc["selection"], "private_set_check": doc["private_set_check"]},
         "code": doc["code"],
-        "run": {"stopped_early": state.get("stopped"), "finished_utc": state.get("finished_utc"), "cutout_bytes": state.get("bytes"),
+        "run": {"stopped_early": state.get("stopped"), "started_utc": state.get("started_utc"), "finished_utc": state.get("finished_utc"),
+                "code_at_run": state.get("code_at_run"), "pipeline_file_hashes_at_run": state.get("file_hashes_at_run"), "cutout_bytes": state.get("bytes"),
                 "limits": {"epoch_cap": EPOCH_CAP, "max_targets": MAX_TARGETS_DOWNLOADED, "max_bytes": MAX_BYTES, "max_seconds": MAX_DOWNLOAD_S}},
         "criteria": {"S1": f"variables detected >= {S1_MIN:.0%} of those with a valid pair", "S2": f"stable stars detected <= {S2_MAX:.0%} of those with a valid pair",
                      "min_class_n": MIN_CLASS_N},
