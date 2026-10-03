@@ -399,6 +399,20 @@ def evidence(aid: str) -> Response:
     return Response(body, media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.json"'})
 
+@app.get("/analysis/{aid}/checks")
+def analysis_checks(aid: str, target: str | None = Query(None, max_length=64)) -> dict:
+    """The "Why not?" checklist: every check this analysis has to survive, from outputs it already has (no new measurement)."""
+    from hipparchus import target_checks
+    analysis = _get(aid)
+    rob = None
+    if target:
+        try:
+            rob = robustness(target)
+        except HTTPException:
+            rob = None
+    return _public(target_checks.build(analysis, rob))
+
+
 @app.get("/analysis/{aid}/report.tex.zip")
 def report_tex_zip(aid: str) -> Response:
     """The LaTeX source of this analysis as a zip (report.tex, figures, evidence.json). The server compiles nothing; TeX is not installed in the image."""

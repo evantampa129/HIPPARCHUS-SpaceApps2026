@@ -161,6 +161,8 @@ HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: 
 
 **Feasibility illustration (EXPERIMENTAL).** Under that table the app has three sliders (distance, time between two exposures, source strength) that show whether a distant body would stay in the cutout and be caught by a static pair, or move too far and be refused. It uses only the parallax motion formula of the report figure, the 6.15″ pixel, the stored SIMULATED injection test in flux-error units, and an assumed inverse-fourth-power fall of reflected light. It is not a detection limit and there are no magnitudes ([`feasibility.ts`](frontend/src/feasibility.ts)).
 
+**Why not? for a whole target.** Under every result the app (and each case in Judge Mode) shows one checklist of every check a claimed change has to survive: quality flags, the wavelength rule, pair compatibility, the same-visit null test, statistical significance, the two calibration floors, the control star and the stored stability run. Each row says PASSED, PARTLY, REFUSED or NOT AVAILABLE, why, and the evidence value next to it. A check that cannot run says NOT AVAILABLE and is never counted as a pass. It only re-reads outputs the analysis already has ([`target_checks.py`](backend/hipparchus/target_checks.py), served at `/api/analysis/{id}/checks`) and is EXPERIMENTAL like the numbers it shows.
+
 The longer objective-by-objective table is under [How hipparchus meets the challenge](#how-hipparchus-meets-the-challenge-objective-by-objective), and the limits are in [Known limits](#known-limits).
 
 ## How hipparchus helps the search for Planet X
@@ -412,6 +414,15 @@ wavelength and flux of every exposure.
 </p>
 
 *All images are SPHEREx data from NASA/IPAC IRSA, processed by hipparchus, or screenshots of the app.*
+
+## New blind test: it did not pass (REAL data, pre-registered)
+
+We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_TEST_PREREGISTRATION.md`](docs/BLIND_TEST_PREREGISTRATION.md)), committed the SHA-256 of the 20-target list before downloading anything ([`submission/blind_test/targets.json`](submission/blind_test/targets.json)), and then ran the unchanged pipeline once ([`blind_test.json`](submission/evidence/blind_test.json)). The targets are 10 Gaia DR3 long-period variables with amplitude of at least 1 mag and 10 unflagged stars of similar brightness. This is not the protected held-out set, and the check against that private list could not be run on the machine that made the draw (`check-private` is provided for the owner).
+
+- **Variables (S1): inconclusive.** Variables with a valid pair that the pipeline flagged: 1 of 1. Variables refused: 9 of 10 (almost all are bright red giants that saturate or have flagged pixels in SPHEREx). The pre-registration needs at least 5 variables with a valid pair, so S1 cannot be judged.
+- **Stable stars (S2): not met.** Unflagged stars with a valid pair that the pipeline flagged as changed without a calibration floor: 3 of 5 (the criterion allowed at most 25%). Stable stars refused: 5 of 10.
+- **With the calibration floor** (pre-registered secondary analysis, not the pass criterion): stable stars flagged: 0 of 5 at the central floor and also at the conservative floor.
+- **Overall: failed, as pre-registered.** The three flagged stable stars have large statistical significance (12 to 24σ) that disappears once the floor is applied, so this is further evidence that the statistical significance alone must not be used as a verdict. The sample is small, the stable controls come from one sky patch, and nothing here changes the frozen thresholds. A second round with fainter variables would need a new pre-registration.
 
 ## How we know it works
 

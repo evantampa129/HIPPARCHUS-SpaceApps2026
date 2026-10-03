@@ -639,6 +639,33 @@ def false_colour_section() -> str:
 
 
 @_lazy
+def blind_test_section() -> str:
+    """The pre-registered blind test, shown whatever the outcome: score, refusals and the per-target table."""
+    from hipparchus import claims
+    d = json.loads((EVID / "blind_test.json").read_text())
+    c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].startswith("blind.")}
+    rows = []
+    for t in d["targets"]:
+        sig = "" if t["max_abs_significance"] is None else f"{t['max_abs_significance']:.1f}"
+        rows.append(f"<tr><td>{'variable' if t['class'] == 'known_variable' else 'unflagged'}</td><td><code>{t['gaia_source_id']}</code></td>"
+                    f"<td>{t['phot_rp_mean_mag']:.1f}</td><td>{t['n_valid_pairs']}</td><td>{esc(t['outcome'])}</td><td>{sig}</td>"
+                    f"<td>{esc(str(t['outcome_central_floor'] or '-'))}</td></tr>")
+    return ("<section class='case' id='blind-test'><h2>New blind test: it did not pass</h2>"
+            "<p class='small'><b>REAL data, pre-registered, not the protected held-out set.</b> The rule and the pass criteria were committed "
+            "before any target was drawn; the SHA-256 of the 20-target list was committed before any download "
+            f"(<code>{esc(d['target_list']['sha256'][:16])}…</code>). The unchanged pipeline was run once. Details: "
+            f"<a href='{REPO}/blob/main/docs/BLIND_TEST_PREREGISTRATION.md'>pre-registration</a>.</p>"
+            "<ul class='small'>"
+            f"<li><b>S1, variables: inconclusive.</b> Variables with a valid pair flagged as changed: {c['blind.var_detected']}. "
+            f"Variables refused: {c['blind.var_refused']} (mostly saturated bright red giants). At least 5 with a valid pair were needed.</li>"
+            f"<li><b>S2, unflagged stars: not met.</b> Flagged without a floor: {c['blind.stable_flagged']} (at most 25% allowed). "
+            f"Refused: {c['blind.stable_refused']}.</li>"
+            f"<li><b>With the calibration floor</b> (secondary): flagged {c['blind.stable_floor_flagged']}. The three flagged stars had 12 to 24σ before the floor.</li>"
+            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; a second round needs a new pre-registration.</li></ul>"
+            "<table class='small'><tr><th>Class</th><th>Gaia DR3 source_id</th><th>RP mag</th><th>Valid pairs</th><th>Outcome</th><th>Max σ</th><th>Central floor</th></tr>"
+            + "".join(rows) + "</table></section>")
+
+
 def who_helps_section() -> str:
     """Who the pair rule helps, with every count read from the baseline and refused-pair evidence."""
     nb = json.loads((EVID / "naive_baseline.json").read_text())
@@ -691,6 +718,20 @@ def challenge_section() -> str:
             f" <p class='small'>The left column is our paraphrase of what the challenge asks, not a quotation. The official text is on the <a href='{url}'>challenge page</a>. "
             f"HIPPARCHUS has not found Planet X and does not claim to.</p>\n"
             f" <table><thead><tr><th scope='col'>The challenge asks (paraphrase)</th><th scope='col'>What HIPPARCHUS does</th><th scope='col'>Evidence</th></tr></thead><tbody>{body}</tbody></table></section>\n")
+
+
+def checks_html(ans: dict) -> str:
+    """The per-target "Why not?" picture, from the same server answer the app shows (GET /analysis/{id}/checks)."""
+    marks = {"passed": ("✓", "PASSED"), "refused": ("✕", "REFUSED"), "caution": ("!", "PARTLY"), "na": ("–", "NOT AVAILABLE")}
+    items = []
+    for r in ans["rows"]:
+        mk, word = marks[r["state"]]
+        pct = None if r["fraction"] is None else round(100 * min(1.0, max(0.0, r["fraction"])))
+        bar = "" if pct is None else f"<div class='check-bar' role='img' aria-label='{pct}% of the pairs or exposures pass this check'><span style='width:{pct}%'></span></div>"
+        items.append(f"<li class='check check-{r['state']}' id='check-{esc(r['id'])}'><span class='check-mark' aria-hidden='true'>{mk}</span><div class='check-body'>"
+                     f"<div class='check-head'><b>{esc(r['title'])}</b> <span class='chip chip-{r['state']}'>{word}</span></div>{bar}"
+                     f"<div class='check-value'><code>{esc(r['value'])}</code></div><div class='check-why'>{esc(r['why'])}</div></div></li>")
+    return f"<p class='small'>{esc(ans['headline'])}</p><ul class='check-list'>{''.join(items)}</ul><p class='muted'>{esc(ans['label'])}</p>"
 
 
 @_lazy
@@ -861,6 +902,7 @@ def main():
  {pair_table(d, rob) if d['comparisons'] else ''}
  <h3>Uncertainty</h3>{unc or "<p>No measurement, so no uncertainty: the comparison is refused.</p>"}
  <h3>Challenged: stability fingerprint</h3>{heatmap(rob, rob_all['settings'], show_ratio=low_snr is False)}
+ <h3>Why not? Every check for this case</h3>{checks_html(client.get(f"/analysis/{aid}/checks", params={"target": tid}).json())}
  <h3>Limitations</h3><ul>{''.join(f'<li>{esc(x)}</li>' for x in LIMITS[tid])}</ul>
  <h3>Provenance</h3><ul>{q}<li>Datasets: SPHEREx DR1 <a href='https://doi.org/10.26131/IRSA678'>doi:10.26131/IRSA678</a>,
    QR3 <a href='https://doi.org/10.26131/IRSA662'>doi:10.26131/IRSA662</a> (NASA/IPAC IRSA)</li>
@@ -912,6 +954,11 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .flowd li{{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
 {HERO_CSS}
+.check-list{{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}} .check{{display:flex;gap:10px;align-items:flex-start;border-left:4px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:6px}}
+.check-passed{{border-left-color:var(--ok)}} .check-refused{{border-left-color:var(--bad,#b3261e)}} .check-caution{{border-left-color:var(--warn)}} .check-na{{border-left-color:var(--muted)}}
+.check-mark{{font-weight:700;width:1.2em;text-align:center}} .check-body{{min-width:0;flex:1;overflow-wrap:anywhere}} .check-head{{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}}
+.check .chip{{font-size:11px;font-weight:600;letter-spacing:.05em;padding:1px 7px;border-radius:12px;border:1px solid var(--line)}}
+.check-bar{{height:8px;margin:4px 0;background:var(--line);border-radius:10px;overflow:hidden}} .check-bar span{{display:block;height:100%;background:var(--acc)}} .check-value,.check-why{{font-size:14px}}
 </style></head><body><main>
 <p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29.4 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the three cases open at once from the baked image; other targets still download their cutouts, about 7 minutes for a large one, capped at 30 epochs).</p>
 <header><div class='hero'>
@@ -977,7 +1024,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{live_qa_findings.html(esc)}{challenge_section()}{who_helps_section()}{own_target_section()}<section class='case'>
+{live_qa_findings.html(esc)}{challenge_section()}{blind_test_section()}{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength

@@ -41,6 +41,11 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | planetx.sim_half_recovery | 4 to 6 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
 | planetx.sim_full_recovery | 6 to 8 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
 | planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, report, app |
+| blind.var_detected | 1 of 1 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
+| blind.var_refused | 9 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
+| blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
+| blind.stable_floor_flagged | 0 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
+| blind.stable_refused | 5 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
 | external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README |

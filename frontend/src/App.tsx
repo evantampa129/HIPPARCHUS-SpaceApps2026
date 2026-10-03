@@ -42,6 +42,7 @@ import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
 import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
+import TargetChecks from "./TargetChecks";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
@@ -494,6 +495,7 @@ export default function App() {
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} />
           {science && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
+          <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={science} />
           {capNotice(res.epoch_cap) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
               {capNotice(res.epoch_cap)} Judge Mode{preset ? `, ${preset.name}` : ""} shows the full run.
