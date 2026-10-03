@@ -156,6 +156,12 @@
    "written_by": "backend/scripts/reproduce_evidence.py"
   },
   {
+   "file": "submission/evidence/blind_test.json",
+   "sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "bytes": 27275,
+   "written_by": "backend/scripts/run_blind_test.py"
+  },
+  {
    "file": "submission/evidence/calibration_floor.json",
    "sha256": "55cc31cf569dd5caa08f2b12faa2a507bc69ac81e9fc7e827e4aefe0ff03bc78",
    "bytes": 3024,

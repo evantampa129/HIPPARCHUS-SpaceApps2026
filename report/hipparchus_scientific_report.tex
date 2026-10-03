@@ -318,6 +318,15 @@ background, no wavelength dependence within the channel; the correlation test ab
 \caption{ePSF fit to two RW~Aur epochs on the native pixels (EXPERIMENTAL): data, model, residual/rms.}\label{fig:epsf}
 \end{figure}
 
+\section{A pre-registered blind test}\label{sec:blind}
+After the main analysis we ran a new blind test on data we had not measured. The rule, the pass criteria and the frozen thresholds were committed in \texttt{docs/BLIND\_TEST\_PREREGISTRATION.md} before any target was drawn, and the SHA-256 of the 20-target list was committed before any download. The targets are 10 Gaia DR3 long-period variables (amplitude at least 1 mag) and 10 unflagged stars of similar brightness, each with at least 20 exposures on one detector. The unchanged pipeline was run once. The protected held-out set was not used; the check against its private position list could not be run on the machine that made the draw, so we excluded every position found in the repository's evidence files and provide a \texttt{check-private} command for the owner.
+
+\textbf{Variables (S1) are inconclusive.} Variables with a valid pair flagged as changed: 1 of 1. Variables refused: 9 of 10, almost all bright red giants with saturated or flagged pixels. The pre-registration requires at least five variables with a valid pair, so S1 cannot be judged.
+
+\textbf{Unflagged stars (S2) are not met.} Stars with a valid pair flagged as changed without a calibration floor: 3 of 5, against a criterion of at most 25\%. Stars refused: 5 of 10. With the 2.3\% central floor, and with the 10\% conservative floor, the flagged stars are 0 of 5 (pre-registered secondary analysis, not the pass criterion). The three flagged stars had statistical significance of 12 to 24$\sigma$ before the floor.
+
+The overall verdict, as pre-registered, is \emph{failed}. The sample is small, the unflagged stars come from one sky patch, and the brightness window made most variables unusable. We changed nothing after seeing the results. A second round with fainter variables would need a new pre-registration. Per-target results: \texttt{submission/evidence/blind\_test.json}.
+
 \section{Limitations}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
