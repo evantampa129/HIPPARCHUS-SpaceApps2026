@@ -76,7 +76,7 @@ SPEC = [
      lambda e: _rw_best(e)["significance"], lambda x: f"{x:.0f}",
      ["readme", "site", "report", "portal"],
      "Formal significance of the largest change.",
-     "Formal only; about 12σ once a 12.5% calibration floor is added."),
+     "Statistical only; 25.7σ with the central calibration floor (2.3%) and 6.1σ with the conservative one (10.0%); the floor rests on N=6 control ratios and is poorly constrained."),
     ("rw_aur.valid_pairs", "validated_real_observation", "rw_aur_spherex-d1.json",
      lambda e: len(e["comparisons"]), lambda x: f"{x}",
      ["readme", "site", "report", "portal"],
