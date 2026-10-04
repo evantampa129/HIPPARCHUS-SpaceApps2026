@@ -6,6 +6,8 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
+**New here? Start with [`SUBMISSION.md`](SUBMISSION.md): everything a judge needs, one line each.**
+
 [**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (three finished results at the top, the evidence one click away) ·
 [**Live app**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
 [**Research report**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf)
@@ -423,6 +425,18 @@ We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_
 - **Stable stars (S2): not met.** Unflagged stars with a valid pair that the pipeline flagged as changed without a calibration floor: 3 of 5 (the criterion allowed at most 25%). Stable stars refused: 5 of 10.
 - **With the calibration floor** (pre-registered secondary analysis, not the pass criterion): stable stars flagged: 0 of 5 at the central floor and also at the conservative floor.
 - **Overall: failed, as pre-registered.** The three flagged stable stars have large statistical significance (12 to 24σ) that disappears once the floor is applied, so this is further evidence that the statistical significance alone must not be used as a verdict. The sample is small, the stable controls come from one sky patch, and nothing here changes the frozen thresholds. A second round with fainter variables would need a new pre-registration.
+
+## Lessons from blind test round 1 (calibration data, NOT blind)
+
+After round 1 we tested the floor and a new experimental method on data that are not blind ([`docs/METHOD_V2.md`](docs/METHOD_V2.md), [`docs/EXPERIMENTS_DATA.md`](docs/EXPERIMENTS_DATA.md)). The numbers below are REAL SPHEREx data, except the steps, which are SIMULATED. Labels are Gaia DR3 stable stars.
+
+- **The 2.3% central floor holds on 4 other fields.** It was set on RW Aur only. On Gaia-stable stars in 4 other fields it flagged 2 of 85 stars as changed, and it recovered 40 of 43 SIMULATED x2 steps ([`method_v2_validation.json`](submission/evidence/method_v2_validation.json)).
+- **The new experimental verdict (ensemble-v2.1) does not beat the floor.** It called 2 of 43 stable stars changed and recovered 16 of 43 SIMULATED x2 steps, and it refused 48 of 91 stars. It stays EXPERIMENTAL and is never the primary verdict.
+- **A sensitivity limit.** With 4 to 5 same-wavelength epochs per star, changes below about x1.5 are not reliably detectable by any of these verdicts: even the best, the central floor, recovered 15 of 43 SIMULATED x1.5 steps.
+- **Deep fields give more epochs, but not a better floor.** Two positions in the SPHEREx deep fields give 12 same-wavelength epochs per star (the four fields above have 4 or 5), but the central floor flagged 5 of 32 stable stars there. The interval overlaps the baseline, so this is "not shown to hold", not a failure ([`deep_field_validation.json`](submission/evidence/deep_field_validation.json)). One position is crowded (near the Large Magellanic Cloud) and the other left almost no usable stars.
+- **RW Aur in Gaia DR4 agrees.** Gaia DR4 (released 2 December 2026) flags 2 of 2 bright Gaia sources at RW Aur as variable and classifies both as young stellar objects ([`rw_aur_dr4.json`](submission/evidence/rw_aur_dr4.json)). DR4 epochs run from 2014 to 2020, before SPHEREx, so this shows that RW Aur is a strongly variable star, not that the SPHEREx change is real.
+
+Round 2 will be pre-registered before any draw and stays all-sky.
 
 ## How we know it works
 

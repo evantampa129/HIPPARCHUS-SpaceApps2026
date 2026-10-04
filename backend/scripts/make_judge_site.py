@@ -666,6 +666,20 @@ def blind_test_section() -> str:
             + "".join(rows) + "</table></section>")
 
 
+def lessons_section() -> str:
+    """What the calibration fields, the deep fields and Gaia DR4 showed after blind round 1 (all numbers from the claims registry)."""
+    from hipparchus import claims
+    c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur")}
+    return ("<section class='case' id='lessons'><h2>Lessons from blind test round 1</h2>"
+            "<p class='small'><b>REAL data, not blind; the steps are SIMULATED.</b> Labels are Gaia DR3 stable stars.</p><ul class='small'>"
+            f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED x2 steps.</li>"
+            f"<li><b>The experimental ensemble-v2.1 verdict does not beat the floor.</b> It called {c['calib.v2_false']} stable stars changed, recovered {c['calib.v2_x2']} SIMULATED x2 steps and refused {c['calib.v2_refused']} stars. It stays EXPERIMENTAL.</li>"
+            f"<li><b>A sensitivity limit.</b> With 4 to 5 same-wavelength epochs per star, changes below about x1.5 are not reliably detectable by any of these verdicts; the central floor recovered {c['calib.central_x15']} SIMULATED x1.5 steps.</li>"
+            f"<li><b>Deep fields give more epochs, not a better floor.</b> {c['deep.epochs'].capitalize()} per star at the deep-field position SEP-2 (4 or 5 elsewhere), but the central floor flagged {c['deep.central_false']} stable stars there. Not shown to hold; the position is crowded.</li>"
+            f"<li><b>RW Aur in Gaia DR4 agrees:</b> {c['rwaur.dr4']} bright Gaia sources flagged variable, both classified YSO. DR4 epochs (2014 to 2020) predate SPHEREx, so this shows that the star is strongly variable, not that the SPHEREx change is real.</li>"
+            "</ul></section>")
+
+
 def who_helps_section() -> str:
     """Who the pair rule helps, with every count read from the baseline and refused-pair evidence."""
     nb = json.loads((EVID / "naive_baseline.json").read_text())
@@ -1024,7 +1038,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{live_qa_findings.html(esc)}{challenge_section()}{blind_test_section()}{who_helps_section()}{own_target_section()}<section class='case'>
+{live_qa_findings.html(esc)}{challenge_section()}{blind_test_section()}{lessons_section()}{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
