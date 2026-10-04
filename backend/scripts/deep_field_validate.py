@@ -75,4 +75,53 @@ def measure():
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    {"select": select, "measure": measure}[cmd]()
+    {"select": select, "measure": measure, "validate": lambda: None}[cmd]()
+
+
+def validate():
+    """The calibration script's own validate (frozen v2.1, statistical, floors, injection-recovery) on the deep-field tables, with paths redirected so that
+    submission/evidence/method_v2_validation.json is not touched; then the extra items of the plan (visits, same-visit null, source confusion, comparison table)."""
+    import numpy as np
+    import dr4_relabel as d4
+    from hipparchus import ensemble_v2 as ev
+    d4.sysrem_off()
+    spec = json.loads(FIELDS.read_text())
+    add = OUT / "selection_addendum.json"
+    fields = spec["fields"] + ([json.loads(add.read_text())["field"]] if add.exists() else [])
+    tmp = Path(tempfile.mkdtemp())
+    (tmp / "backend").symlink_to(ROOT / "backend")
+    (tmp / "submission" / "evidence").mkdir(parents=True)
+    ftmp = tmp / "fields.json"
+    ftmp.write_text(json.dumps({"fields": fields}))
+    mc.ROOT, mc.FIELDS, mc.CACHE = tmp, ftmp, OUT
+    mc.cmd_validate()
+    res = json.loads((tmp / "submission" / "evidence" / "method_v2_validation.json").read_text())
+    res["title"] = "Ensemble v2.1 on two deep-field calibration positions: false-change rate and injection-recovery (calibration data, NOT blind)"
+    res["calibration_fields"] = "submission/experiments/deep_field/deep_calibration_fields.json + selection_addendum.json"
+    res["sysrem"] = "switched off for these runs (frozen v2.1 has a shape defect in its SysRem branch, reached only with 10 or more epochs and 20 or more stars; the frozen file is not edited)"
+    extra = []
+    for k, f in enumerate(fields):
+        t = np.load(OUT / "tables" / f"field_{k}.npz")
+        mjd = np.sort(t["mjd"])
+        visits = int(1 + sum(b - a > 1.0 for a, b in zip(mjd, mjd[1:])))
+        same_visit = [(i, j) for i in range(len(mjd)) for j in range(i + 1, len(mjd)) if mjd[j] - mjd[i] <= 0.5]
+        rows = d4.dr4_rows(f["ra"], f["dec"], mc.SIZE_DEG * 0.9)
+        pos = [(float(r["ra"]), float(r["dec"]), bt.f(r["phot_rp_mean_mag"], 99.0)) for r in rows]
+        conf = 0
+        for a, d in t["sky"]:
+            dist = sorted(bt.sep_deg(a, d, p[0], p[1]) * 3600 for p in pos if p[2] < 18.0)
+            conf += int(len(dist) >= 2 and dist[0] <= 3.0 and dist[1] <= 2 * 6.15)     # nearest = the star itself; the next one within 2 pixels is a neighbour
+        extra.append({"position": f["name"], "n_epochs_same_wavelength_group": int(len(mjd)), "n_independent_visits_in_group": visits,
+                      "mjd_span_days": round(float(mjd[-1] - mjd[0]), 1), "pairs_within_0.5_day": len(same_visit),
+                      "same_visit_null_test": ("not possible: the group has no two epochs from one visit (a visit's exposures sit at different wavelengths)" if not same_visit else "possible"),
+                      "stars_measured": int(t["flux"].shape[1]), "stars_with_a_gaia_neighbour_within_2_pixels_rp_lt_18": conf,
+                      "neighbour_note": "the star detector itself keeps only stars at least 4 pixels apart, so closer pairs are not measured at all; this counts measured stars that have a Gaia source (RP < 18) within 2 pixels"})
+    res["deep_field_extras"] = extra
+    res["generated_utc"] = mc.now()
+    (ROOT / "submission" / "evidence" / "deep_field_validation.json").write_text(json.dumps(res, indent=1))
+    shutil.rmtree(tmp)
+    print(json.dumps({"false_change": res["false_change"]}, indent=1)[:1500]); print(json.dumps(extra, indent=1))
+
+
+if __name__ == "__main__" and sys.argv[1] == "validate":
+    validate()

@@ -12,5 +12,6 @@
   "n_best_detector": 312,
   "detector": "SPHEREx-D5",
   "near_repository_position": false
- }
+ },
+ "correction_2026-12-13": "The caveat above says about 3 degrees from the LMC bar; the separation from the LMC centre (RA 80.894, Dec -69.756) is 1.5 degrees. The selection itself is unchanged."
 }
