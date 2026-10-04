@@ -1,0 +1,189 @@
+{
+ "title": "False-change rate of the central-floor any-pair rule against the number of pairs per star (calibration data, NOT blind; existing tables only)",
+ "label": "EXPERIMENTAL",
+ "rule": "any pair with |S_f| >= 5 (DETECTION_SIGMA, unchanged) with the central floor 0.0234; stars: Gaia DR3 not-variable stars of the calibration tables",
+ "bh": "secondary: Benjamini-Hochberg over each star's own pairs, q = 0.05, p from the two-sided normal tail of S_f (Benjamini and Hochberg 1995)",
+ "as_measured": {
+  "6": {
+   "pairs_per_star": 6,
+   "stars": 27,
+   "any_pair_flagged": 0,
+   "any_pair_rate": [
+    0.0,
+    0.1246
+   ],
+   "bh_flagged": 3,
+   "bh_rate": [
+    0.0385,
+    0.2806
+   ],
+   "bh_5sigma_level_flagged": 0,
+   "bh_5sigma_level_rate": [
+    0.0,
+    0.1246
+   ],
+   "from": [
+    "all-sky"
+   ]
+  },
+  "10": {
+   "pairs_per_star": 10,
+   "stars": 58,
+   "any_pair_flagged": 2,
+   "any_pair_rate": [
+    0.0095,
+    0.1173
+   ],
+   "bh_flagged": 8,
+   "bh_rate": [
+    0.0716,
+    0.2493
+   ],
+   "bh_5sigma_level_flagged": 2,
+   "bh_5sigma_level_rate": [
+    0.0095,
+    0.1173
+   ],
+   "from": [
+    "all-sky"
+   ]
+  },
+  "66": {
+   "pairs_per_star": 66,
+   "stars": 32,
+   "any_pair_flagged": 5,
+   "any_pair_rate": [
+    0.0686,
+    0.3175
+   ],
+   "bh_flagged": 9,
+   "bh_rate": [
+    0.1556,
+    0.4537
+   ],
+   "bh_5sigma_level_flagged": 3,
+   "bh_5sigma_level_rate": [
+    0.0324,
+    0.2422
+   ],
+   "from": [
+    "deep"
+   ]
+  }
+ },
+ "bh_5sigma_level": "variant: the same Benjamini-Hochberg step with q = 5.73e-07, the two-sided tail probability of 5 sigma, so that a one-pair star is flagged exactly when the single-pair rule flags it",
+ "subsampled_deep_fields": {
+  "3": {
+   "epochs": 3,
+   "pairs": 3,
+   "star_draws": 5085,
+   "any_pair": 268,
+   "bh": 954,
+   "bh5": 247,
+   "any_pair_rate": 0.0527,
+   "bh_rate": 0.1876,
+   "bh_5sigma_level_rate": 0.0486
+  },
+  "4": {
+   "epochs": 4,
+   "pairs": 6,
+   "star_draws": 5417,
+   "any_pair": 395,
+   "bh": 1088,
+   "bh5": 343,
+   "any_pair_rate": 0.0729,
+   "bh_rate": 0.2008,
+   "bh_5sigma_level_rate": 0.0633
+  },
+  "5": {
+   "epochs": 5,
+   "pairs": 10,
+   "star_draws": 5637,
+   "any_pair": 537,
+   "bh": 1257,
+   "bh5": 465,
+   "any_pair_rate": 0.0953,
+   "bh_rate": 0.223,
+   "bh_5sigma_level_rate": 0.0825
+  },
+  "6": {
+   "epochs": 6,
+   "pairs": 15,
+   "star_draws": 5788,
+   "any_pair": 609,
+   "bh": 1395,
+   "bh5": 540,
+   "any_pair_rate": 0.1052,
+   "bh_rate": 0.241,
+   "bh_5sigma_level_rate": 0.0933
+  },
+  "7": {
+   "epochs": 7,
+   "pairs": 21,
+   "star_draws": 5938,
+   "any_pair": 693,
+   "bh": 1486,
+   "bh5": 590,
+   "any_pair_rate": 0.1167,
+   "bh_rate": 0.2503,
+   "bh_5sigma_level_rate": 0.0994
+  },
+  "8": {
+   "epochs": 8,
+   "pairs": 28,
+   "star_draws": 6062,
+   "any_pair": 778,
+   "bh": 1548,
+   "bh5": 655,
+   "any_pair_rate": 0.1283,
+   "bh_rate": 0.2554,
+   "bh_5sigma_level_rate": 0.1081
+  },
+  "9": {
+   "epochs": 9,
+   "pairs": 36,
+   "star_draws": 6145,
+   "any_pair": 828,
+   "bh": 1605,
+   "bh5": 686,
+   "any_pair_rate": 0.1347,
+   "bh_rate": 0.2612,
+   "bh_5sigma_level_rate": 0.1116
+  },
+  "10": {
+   "epochs": 10,
+   "pairs": 45,
+   "star_draws": 6242,
+   "any_pair": 898,
+   "bh": 1673,
+   "bh5": 728,
+   "any_pair_rate": 0.1439,
+   "bh_rate": 0.268,
+   "bh_5sigma_level_rate": 0.1166
+  },
+  "11": {
+   "epochs": 11,
+   "pairs": 55,
+   "star_draws": 6324,
+   "any_pair": 953,
+   "bh": 1720,
+   "bh5": 725,
+   "any_pair_rate": 0.1507,
+   "bh_rate": 0.272,
+   "bh_5sigma_level_rate": 0.1146
+  },
+  "12": {
+   "epochs": 12,
+   "pairs": 66,
+   "star_draws": 32,
+   "any_pair": 5,
+   "bh": 9,
+   "bh5": 3,
+   "any_pair_rate": 0.1562,
+   "bh_rate": 0.2812,
+   "bh_5sigma_level_rate": 0.0938
+  }
+ },
+ "subsample_note": "200 random k-epoch subsets per deep field and k, seed 20261214; the same stars recur in every subset, so the draws are not independent and the rates are indicative, not an interval.",
+ "caveat": "the 12-epoch deep-field tables carry a Gaia-neighbour confusion (about half the stars have a neighbour within 2 pixels), so part of the rise with the number of pairs may be confusion and not multiplicity alone; the two cannot be separated with these data."
+}

@@ -834,8 +834,31 @@ only the links so chosen before the usual grow search. On 15 simulated fields (4
 43 of 45 and the pruned variant 43 of 45, about 30\% faster; using the chains of chosen links alone completes none.
 No variant produced a false tracklet. No real-field comparison was made, and the default linking remains the default.
 
+\section{Version 1.2 additions (13--14 December 2026, EXPERIMENTAL)}\label{sec:v12}
+These results come after the first pre-registered blind test (round 1). That test did \emph{not} pass: only one of its ten variables had a valid pair (so the
+sensitivity criterion was inconclusive), and the stable stars were flagged 3 of 5 times by the statistical rule (the criterion allowed 25\,\%); with the
+2.3\,\% central floor the same stars were flagged 0 of 5 times, a pre-registered secondary analysis. The calibration data below are \emph{not} blind: they
+were used to tune the experimental method, which is why round 2 is pre-registered before any draw.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{The central floor on four other fields.} On Gaia-stable stars in four all-sky calibration fields the 2.3\,\% central floor flagged 2 of 85 stars as
+changed and recovered 40 of 43 \emph{simulated} $\times 2$ steps (15 of 43 at $\times 1.5$): with 4 or 5 same-wavelength epochs per star a change below about
+$\times 1.5$ is not reliably detectable.
+\item \textbf{The experimental ensemble verdict (v2.1) does not beat the floor.} It called 2 of 43 stable stars changed, recovered 16 of 43 simulated $\times 2$ steps
+and refused 48 of 91 stars. It is frozen, additional, and never the primary verdict.
+\item \textbf{Deep fields.} Two deep-field positions give 12 same-wavelength epochs per star, but the central floor flagged 5 of 32 stable stars there. The interval
+overlaps the baseline, so the floor is reported as ``not shown to hold'' with 12-epoch groups, not as failed; about half of the measured stars have a Gaia neighbour within two pixels.
+\item \textbf{Gaia DR4 agrees for RW~Aur.} Gaia DR4 (released 2 December 2026) flags 2 of 2 bright Gaia sources at RW~Aur as variable and classifies both as young
+stellar objects. DR4 epochs (2014 to 2020) predate SPHEREx, so this shows that the star is strongly variable, not that the SPHEREx change is the same change.
+\item \textbf{Multiple comparisons.} The rule ``any pair $\geq 5\sigma$'' gives a larger false-change rate when a star has more pairs. On the deep-field stars, random subsets of 3 to 12
+epochs (3 to 66 pairs) give a central-floor rate of 5.3 to 15.6 per cent. A Benjamini--Hochberg step at $q=0.05$ over each star's pairs flags 28.1 per cent
+at 66 pairs, so at that level it is more liberal than the $5\sigma$ rule and is not a correction; the same step at the $5\sigma$ tail probability flags 9.4 per cent. Round 2 reports both as secondary
+verdicts. The thresholds are unchanged. The three cases are not affected: RW~Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE~0855$-$0714 27.
+The subsets are not independent and the neighbour confusion above may add to the rise (\texttt{submission/evidence/multiplicity\_by\_pairs.json}).
+\end{itemize}
+
 \section{Limitations}\label{sec:lim}
 \begin{itemize}\setlength\itemsep{1pt}
+\item With many epochs the any-pair rule needs a multiplicity correction (Section~\ref{sec:v12}); the three cases have 8, 0 and 27 pairs and are not affected.
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
 but are not calibrated flux densities.
 \item The SPHEREx PSF is undersampled; aperture photometry after bilinear reprojection carries a systematic error that

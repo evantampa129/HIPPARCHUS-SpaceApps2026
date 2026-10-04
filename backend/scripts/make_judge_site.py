@@ -669,7 +669,7 @@ def blind_test_section() -> str:
 def lessons_section() -> str:
     """What the calibration fields, the deep fields and Gaia DR4 showed after blind round 1 (all numbers from the claims registry)."""
     from hipparchus import claims
-    c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur")}
+    c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur", "multi")}
     return ("<section class='case' id='lessons'><h2>Lessons from blind test round 1</h2>"
             "<p class='small'><b>REAL data, not blind; the steps are SIMULATED.</b> Labels are Gaia DR3 stable stars.</p><ul class='small'>"
             f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED x2 steps.</li>"
@@ -677,6 +677,7 @@ def lessons_section() -> str:
             f"<li><b>A sensitivity limit.</b> With 4 to 5 same-wavelength epochs per star, changes below about x1.5 are not reliably detectable by any of these verdicts; the central floor recovered {c['calib.central_x15']} SIMULATED x1.5 steps.</li>"
             f"<li><b>Deep fields give more epochs, not a better floor.</b> {c['deep.epochs'].capitalize()} per star at the deep-field position SEP-2 (4 or 5 elsewhere), but the central floor flagged {c['deep.central_false']} stable stars there. Not shown to hold; the position is crowded.</li>"
             f"<li><b>RW Aur in Gaia DR4 agrees:</b> {c['rwaur.dr4']} bright Gaia sources flagged variable, both classified YSO. DR4 epochs (2014 to 2020) predate SPHEREx, so this shows that the star is strongly variable, not that the SPHEREx change is real.</li>"
+            f"<li><b>More epochs need a multiplicity correction.</b> On the deep-field stars, random subsets of 3 to 12 epochs (3 to 66 pairs) give a central-floor false-change rate of {c['multi.any_pair_rate']}. A Benjamini-Hochberg step at q = 0.05 flags {c['multi.bh_q05_rate']} of the same stars with 66 pairs (more liberal than the 5&sigma; rule, so not a correction); at the 5&sigma; tail probability it flags {c['multi.bh_5sigma_rate']}. Round 2 reports both as secondary verdicts; no threshold changed. The three cases are not affected: RW Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE 0855 27.</li>"
             "</ul></section>")
 
 
