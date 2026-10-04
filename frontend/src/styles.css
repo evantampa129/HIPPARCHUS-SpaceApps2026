@@ -71,6 +71,11 @@ footer { color: var(--muted); font-size: 0.78rem; margin: 24px 0; }
 .top-logos h1, .top-logos .wordmark-wrap, .top-logos .by-wrap { margin: 0; display: flex; align-items: center; letter-spacing: 0; }
 .logo { display: block; width: auto; max-width: 100%; }
 .logo-mark { height: 30px; } .logo-wordmark { height: 15px; } .logo-aethenova { height: 11px; opacity: .7; }
+/* The wordmarks are typeset SVG text (Jost): they take the text colour of the theme, so one file serves both themes. */
+svg.wordmark { width: auto; aspect-ratio: 215 / 22; color: var(--text, currentColor); overflow: visible; }
+/* The AI-generated symbol always carries a small readable watermark (NASA Space Apps Submission Guide). */
+.logo-mark-wrap { position: relative; display: inline-flex; flex: none; }
+.ai-watermark { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); white-space: nowrap; font: 600 8px/1.1 var(--font-display, system-ui); letter-spacing: .02em; padding: 1px 3px; border-radius: 3px; color: var(--text, #fff); background: color-mix(in srgb, var(--bg, #000) 82%, transparent); pointer-events: none; }
 .by-wrap { margin-left: var(--sp-1); }
 .logo.on-light { display: none; }
 :root[data-theme="light"] .logo.on-light { display: block; }

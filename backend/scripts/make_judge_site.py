@@ -819,7 +819,7 @@ def main():
         shutil.copy(ROOT / "presentation" / "assets" / logo, OUT / "img" / logo)
     # owner 2026-12-08: the page shows the cut-out logos (same files as the app); the dark theme takes the *_light files, the light theme the *_dark files
     (OUT / "img" / "logos").mkdir(exist_ok=True)
-    for k in ("hipparchus_mark", "hipparchus_wordmark", "aethenova_name"):
+    for k in ("hipparchus_mark",):
         for v in ("light", "dark"):
             shutil.copy(ROOT / "frontend" / "src" / "assets" / "logos" / f"{k}_{v}.webp", OUT / "img" / "logos" / f"{k}_{v}.webp")
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
@@ -956,7 +956,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
-.brand{{display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand .bw img{{height:15px}} .brand>picture img{{height:30px}} .brand .bn img{{height:11px;opacity:.7}}
+.brand{{display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-11px;font-size:9px;line-height:1;letter-spacing:.02em;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff;white-space:nowrap}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
 .media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
@@ -977,7 +977,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<div class='brand'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='bw'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_wordmark_dark.webp'><img src='img/logos/hipparchus_wordmark_light.webp' alt='HIPPARCHUS' width='1162' height='81'></picture></span><span class='bn'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/aethenova_name_dark.webp'><img src='img/logos/aethenova_name_light.webp' alt='by AETHENOVA' width='1151' height='87'></picture></span></div>
+<div class='brand'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 215 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>AETHENOVA</text></svg></span></div>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
 <p class='tagline'>Ancient curiosity. Infinite discovery.</p>

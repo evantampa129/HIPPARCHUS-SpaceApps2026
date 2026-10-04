@@ -59,10 +59,11 @@ const Identity: React.FC = () => {
   // The cut-out logos (docs/design/HIPPARCHUS_logos_cutout), light versions on black.
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Img src={staticFile("brand/hipparchus_lockup_light.png")} style={{ position: "absolute", left: 290, top: 330, width: 500, opacity: a }} />
+      <Img src={staticFile("brand/hipparchus_mark_light_watermarked.png")} style={{ position: "absolute", left: 340, top: 300, width: 400, opacity: a }} />
+      <Img src={staticFile("brand/hipparchus_wordmark_light.png")} style={{ position: "absolute", left: 290, top: 600, width: 500, opacity: a }} />
       <div style={{ ...line, top: 840, fontSize: 52, fontWeight: 600, letterSpacing: "0.08em", opacity: a }}>THE UNIVERSE IS NEVER STILL.</div>
       <Img src={staticFile("brand/aethenova_wordmark_light.png")} style={{ position: "absolute", left: 140, top: 1000, width: 800, opacity: b }} />
-      <div style={{ ...line, top: 1500, fontSize: 30, color: C.fg, opacity: b }}>Logos are AI-generated.</div>
+      <div style={{ ...line, top: 1500, fontSize: 30, color: C.fg, opacity: b }}>The symbol is AI-generated (watermarked). The wordmarks are typeset text.</div>
       <div style={{ ...line, top: 1560, fontSize: 26, color: C.muted, opacity: b }}>Team AETHENOVA · NASA Space Apps Challenge 2026</div>
       <div style={{ ...line, top: 1600, fontSize: 26, color: C.muted, opacity: b }}>independent project, not endorsed by NASA</div>
     </AbsoluteFill>

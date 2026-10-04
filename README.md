@@ -629,7 +629,7 @@ video/         the 29.4 s film (MP4 + captions), Remotion source, credits and QC
 
 ## How it was built
 
-- **Logos.** The HIPPARCHUS and AETHENOVA logos are AI-generated, and the app says so ("Logos are AI-generated.").
+- **Logos.** The HIPPARCHUS symbol (the H with its orbit) is AI-generated and is always shown with a visible "AI-generated" watermark (app, Judge Mode, deck, film end card). The wordmarks are typeset text, not images. The app footer says "Logos are AI-generated." once.
 - **Hero.** The top of the page is drawn in CSS and SVG after the AI-generated AETHENOVA banner.
 - **AI assistance.** AI tools helped with the logos, the video edit, code, method review and writing. They produced no measurement and did not validate the science; the details are under [Data, credits and AI use](#data-credits-and-ai-use).
 - **Pixel flags.** Flagged pixels are drawn in dark red, and in grey on difference maps. Images are shown as measured; a flagged pixel is never turned into a measurement.
@@ -663,7 +663,7 @@ licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs
 **AI use.** We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
 describe how it used them). The use was as follows:
 
-- **Images.** The hipparchus and AETHENOVA logos are AI-generated. The app and Judge Mode say so once, in the footer credits ("Logos are AI-generated."). No NASA insignia appears with them.
+- **Images.** The HIPPARCHUS symbol is AI-generated and carries a visible "AI-generated" watermark wherever it is shown (favicon under 64 px excepted); the wordmarks are typeset text. The footer credits also say "Logos are AI-generated." once. Each AI image is listed with its hash and review in [`docs/design/AI_ASSETS.json`](docs/design/AI_ASSETS.json). No NASA insignia appears with them.
 
 - **Video.** AI was used to help with understanding manim library, remotion (that assembles the videos) and respective functions. The footage is real screen recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
 

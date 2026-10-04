@@ -9,7 +9,7 @@ const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8"
 
 test("the top bar has the mark, the wordmark and a muted 12 px byline that hides under 480 px", () => {
   assert.match(app, /className="topbar"/);
-// owner 2026-12-08: cut-out logos, one footer disclosure
+// owner 2026-12-13: the symbol carries a visible AI-generated watermark (rule change from 2026-12-08)
   assert.match(app, /<Logo kind="mark" alt=""/);
   assert.match(app, /<Logo kind="wordmark" alt="HIPPARCHUS" \/>/);
   assert.match(app, /<Logo kind="aethenova" alt="by AETHENOVA" \/>/);
@@ -31,9 +31,12 @@ test("U2: the footer is two lines: disclaimers, and a privacy summary with the f
   assert.ok(!app.includes("#how-it-was-built"));
 });
 
-test("every logo is a cut-out WebP of the original artwork, in a light and a dark variant", async () => {
-  // owner 2026-12-08: cut-out logos, one footer disclosure
-  for (const k of ["hipparchus_mark", "hipparchus_wordmark", "aethenova_name"]) for (const v of ["light", "dark"]) await access(new URL(`../src/assets/logos/${k}_${v}.webp`, import.meta.url));
+test("the symbol is a cut-out WebP of the original artwork in a light and a dark variant; the wordmarks are typeset SVG text", async () => {
+  // RULE CHANGE (owner 2026-12-13): the wordmarks are typeset SVG text (Jost), no longer the AI-generated WebP images; only the symbol is an AI image.
+  for (const v of ["light", "dark"]) await access(new URL(`../src/assets/logos/hipparchus_mark_${v}.webp`, import.meta.url));
+  const logos = await readFile(new URL("../src/Logos.tsx", import.meta.url), "utf8");
+  assert.match(logos, /<text [^>]*fontFamily="Jost/);
+  assert.ok(!/wordmark_(light|dark)\.webp|aethenova_name_(light|dark)\.webp/.test(logos), "the wordmarks must not use the AI images");
   await access(new URL("../src/assets/favicon.png", import.meta.url));
   for (const m of app.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt=/, m[0]);
   assert.ok(!/AITHENOVA/i.test(app + css), "the older spelling is not used in the UI");
