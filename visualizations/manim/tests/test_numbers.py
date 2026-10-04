@@ -162,17 +162,19 @@ def test_m13_uncertainty(raw):
     from m13_uncertainty import numbers, sigma_parts
     n = numbers()
     top = _top(raw)
-    rob = raw("robustness.json")["targets"]["rw_aur"]
-    rp = next(p for p in rob["pairs"] if (p["a"], p["b"]) == (top["a"], top["b"]))
-    assert n["floor"] == rob["systematic_floor"] and round(100 * n["floor"], 1) == 12.5
+    cf = raw("calibration_floor.json")
+    assert n["floor"] == cf["upper_95"] and round(100 * n["floor"], 1) == 10.0
+    assert n["floor_central"] == cf["floor"] and round(100 * n["floor_central"], 1) == 2.3 and n["n_ratios"] == cf["n_ratios"] == 6
     assert n["sig"] == top["significance"] and round(n["sig"]) == 175
-    assert n["sig_sys"] == rp["sig_with_systematics"] and round(n["sig_sys"]) == 12
-    # The animation ends exactly on the published values: formal at floor 0, systematic at the floor.
+    assert round(n["sig_sys"], 1) == 6.1 and round(n["sig_central"], 1) == 25.7
+    # The animation ends exactly on the published values: statistical at floor 0, conservative at the floor.
     assert close(sigma_parts(n, 0.0)[1], top["delta_flux_err"], rel=1e-9)
     assert close(sigma_parts(n, 0.0)[2], top["significance"], rel=1e-9)
-    assert close(sigma_parts(n, n["floor"])[2], rp["sig_with_systematics"], rel=1e-9)
-    assert f'{top["delta_flux"]:.2f}' in n["lines"][1] and f'{100*rob["systematic_floor"]:.1f}%' in n["lines"][3]
-    assert f'{rp["sig_with_systematics"]:.1f}σ' in n["final"][0]
+    # S_f = (R - 1) / sqrt(sigma_R^2 + (f R)^2), the formula of the application and the reports.
+    ratio, sigma_r = top["flux_ratio"], top["delta_flux_err"] / top["flux_a"]["flux"]
+    assert close(sigma_parts(n, n["floor"])[2], (ratio - 1) / math.hypot(sigma_r, n["floor"] * ratio), rel=1e-9)
+    assert f'{top["delta_flux"]:.2f}' in n["lines"][1] and f'{100*n["floor"]:.1f}%' in n["lines"][3]
+    assert f'{n["sig_sys"]:.1f}σ' in n["final"][0]
 
 
 def test_m14_barnard(raw):
