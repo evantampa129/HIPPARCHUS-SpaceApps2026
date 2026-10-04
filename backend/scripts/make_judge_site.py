@@ -834,8 +834,7 @@ def main():
                         str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
-    cuts = [film] + [f for f in (ROOT / "video" / "hipparchus_aethenova_extended.mp4",
-                                 ROOT / "video" / "hipparchus_aethenova_vertical.mp4") if f.exists()]
+    cuts = [film]  # only the 29.4 s film is public (owner, 2026-12-13); the longer cuts are local
     for v in cuts:
         shutil.copy(v, OUT / "media" / v.name)
         if v.with_suffix(".en.srt").exists():
@@ -994,7 +993,7 @@ so nothing here waits for a live archive download.</p>
 <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report (PDF)</a>
 <a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides (PDF)</a>
 <a href='{LIVE_APP}'>Live app</a><a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
-<a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a><a href='{REPO}/blob/main/FINAL_IMPLEMENTATION_CHECKLIST.md'>Checklist</a></nav>
+<a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a></nav>
 </header>
 {verdicts_section()}{proper_motion_section()}{false_colour_section()}
 <section id='film' class='case media' aria-label='Film, slides and report'>

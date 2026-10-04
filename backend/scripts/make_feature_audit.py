@@ -119,9 +119,9 @@ FEATURES = [
     ("Manim scene library (M01–M15)", "IMPLEMENTED_AND_VERIFIED",
      ["visualizations/manim/scenes/", "visualizations/manim/hviz/"], ["visualizations/manim/MANIFEST.json", "docs/media/manim/"],
      ["visualizations/manim/tests/"], "#scenes", "Full render takes about 40 min. M15 (identity card) is labelled CONCEPTUAL.", ""),
-    ("Three film cuts: 29.4 s official, 80.8 s scientific, 18 s vertical (Manim scenes + real app recording, Remotion)", "IMPLEMENTED_AND_VERIFIED",
+    ("Film: 29.4 s official cut (Manim scenes + real app recording, Remotion); two longer cuts are local only", "IMPLEMENTED_AND_VERIFIED",
      ["video/remotion/src/", "video/remotion/scripts/build.sh"],
-     ["video/hipparchus_aethenova_29s.mp4", "video/hipparchus_aethenova_extended.mp4", "video/hipparchus_aethenova_vertical.mp4",
+     ["video/hipparchus_aethenova_29s.mp4",
       "video/qc/ffprobe.txt"], [], "#film",
      "Captions only, no voice; IRSA returned 502 during the screen recording, the cached listing is shown and labelled.", ""),
     ("Judge Mode page", "IMPLEMENTED_AND_VERIFIED",
@@ -190,7 +190,8 @@ def main() -> None:
         md.append(f"| {r['feature']} | {r['status']} | {cell(r['source'])} | {cell(r['evidence'])} | {t} | {u} | "
                   f"{r['limitations'] or '—'} | {r['next_step'] or '—'} |")
     md += ["", "HIPPARCHUS has not found Planet X. A push to GitHub is not a Space Apps portal submission."]
-    (ROOT / "FINAL_IMPLEMENTATION_CHECKLIST.md").write_text("\n".join(md) + "\n")
+    (ROOT / "local" / "scope_audit").mkdir(parents=True, exist_ok=True)
+    (ROOT / "local" / "scope_audit" / "FINAL_IMPLEMENTATION_CHECKLIST.md").write_text("\n".join(md) + "\n")
     print(audit["test_totals"], audit["status_counts"])
 
 
