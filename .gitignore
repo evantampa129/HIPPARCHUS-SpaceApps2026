@@ -122,3 +122,28 @@ backend/tests/protected_names.local.txt
 
 # Local-only material (public-scope rule): drafts, outreach, posters, longer films, papers, plans and notes
 local/
+
+# Out of public scope (2026-12-13 audit): kept on disk, copy in local/scope_audit/
+video/qc/contact_extended.png
+video/qc/contact_vertical.png
+video/qc/loudness.txt
+docs/design/0_brand_hierarchy.png
+docs/design/A_desktop_home_explore.png
+docs/design/B_desktop_result_science.png
+docs/design/C_mobile_390_result.png
+docs/design/implemented/A2_result_explore.png
+docs/design/implemented/A_home_explore.png
+docs/design/implemented/A_vs_implemented.png
+docs/design/implemented/B_result_science.png
+docs/design/implemented/B_vs_implemented.png
+docs/design/implemented/C_result_explore_390.png
+docs/design/implemented/C_vs_implemented.png
+docs/design/HIPPARCHUS_logos_cutout/previews/preview_dark.png
+docs/design/HIPPARCHUS_logos_cutout/previews/preview_light.png
+notebooks/reproduce_v1_evidence.ipynb
+docs/OPERATIONS.md
+presentation/screens/explorer_epoch_desktop.png
+presentation/screens/explorer_epoch_phone.png
+presentation/screens/explorer_pair_phone.png
+presentation/screens/explorer_sky_phone.png
+presentation/screens/explorer_spectral_phone.png
