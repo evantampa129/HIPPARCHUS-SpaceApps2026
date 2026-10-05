@@ -995,6 +995,26 @@
    ]
   },
   {
+   "id": "distant.feasible",
+   "status": "experimental_real_observation",
+   "claim": "Feasibility only (SIA listings, Horizons ephemerides, a pre-launch SPHEREx depth): Makemake and Haumea are plausibly detectable in a single exposure, Eris marginal, Sedna not. No cutout was downloaded and nothing was detected.",
+   "caveat": "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size source (Alvarez-Candal et al. 2020, arXiv:2008.01472) was not re-verified.",
+   "value": [
+    2,
+    4
+   ],
+   "display": "2 of 4 distant bodies",
+   "evidence": "submission/evidence/distant_bodies_feasibility.json",
+   "evidence_sha256": "d91d885357bf53a85aea78d973733e02c7fb61c3349217efa3c5b59a532d0ba3",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
    "id": "rwaur.dr4",
    "status": "experimental_real_observation",
    "claim": "Gaia DR4 (released 2 December 2026): bright Gaia sources at RW Aur flagged variable (both classified YSO). DR4 epochs predate SPHEREx.",

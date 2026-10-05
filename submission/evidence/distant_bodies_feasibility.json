@@ -1,0 +1,1363 @@
+{
+ "title": "Distant solar-system bodies (Makemake, Eris, Haumea, Sedna) in single SPHEREx exposures: a feasibility study",
+ "label": "EXPERIMENTAL / feasibility, listings and ephemerides only",
+ "no_cutouts_downloaded": true,
+ "no_cutouts_note": "No SPHEREx cutout, image or FITS file was downloaded or opened. Only IRSA SIA listings (VOTable, positions/footprints/times) and JPL Horizons ephemeris tables were requested.",
+ "question": "Can single SPHEREx exposures detect Makemake, Eris, Haumea and Sedna (Planet X relevance)?",
+ "method": {
+  "ephemeris": "JPL Horizons OBSERVER table, CENTER 500@-163182 (SPHEREx; the same observer code used for Kleopatra/Tamriko/Eros in backend/scripts/compare_irsa_tools.py), 1-day step, astrometric RA/Dec.",
+  "span_utc": [
+   "2025-05-01",
+   "2026-12-13"
+  ],
+  "span_mjd": [
+   60796.0,
+   61387.0
+  ],
+  "span_note": "Mission-so-far: survey start 2025-05-01 (Crill et al. 2025) to 2026-12-13. The DR1 listings used by the repository start at MJD 60800.7 and the QR3 listings end near MJD 61306; exposures outside the DR1/QR3 listings are simply not in the counts.",
+  "listing": "IRSA SIA v2 cone queries (radius 1.0 deg) at the Horizons position every 30 days, collections ['spherex_dr1', 'spherex_qr3']. Each listed exposure is kept if its mid-time lies in the span and the Horizons position at that mid-time (linear interpolation of the 1-day table) lies inside the exposure's s_region polygon (ray casting in a tangent plane). DR1 wins when an exposure is in both collections. One 'image' = one detector of one exposure (obs_id, detector).",
+  "limits": [
+   "Footprint test only: the polygon edge is taken at face value (no margin for vignetting, bad columns or the 6.15 arcsec pixel/PSF at the edge); the body may still fall on a masked pixel.",
+   "The listing says an exposure covers the position, not that the pixel is usable; no pixel was inspected.",
+   "Linear interpolation of a 1-day table between table points; the apparent motion is a few arcsec per hour at most, far below the footprint size.",
+   "A cone of 1 deg around the 30-day-step position catches every exposure that can contain the body within +/-15 days (max_sky_drift_from_cone_centre_deg is reported per body)."
+  ]
+ },
+ "bodies": {
+  "Makemake": {
+   "horizons_id": "136472",
+   "position_summary": {
+    "ra_deg_range": [
+     199.81838,
+     202.86653
+    ],
+    "dec_deg_range": [
+     19.53403,
+     21.57333
+    ],
+    "ra_dec_first_row_deg": [
+     200.42465,
+     21.56692
+    ],
+    "ra_dec_last_row_deg": [
+     202.86653,
+     19.55726
+    ],
+    "apparent_V_mag_horizons_model_range": [
+     17.034,
+     17.142
+    ],
+    "delta_au_range": [
+     51.8382609384636,
+     53.6267342868055
+    ],
+    "max_sky_drift_from_cone_centre_deg": 0.174
+   },
+   "geometry_mid_span": {
+    "epoch": "2026-01-15",
+    "H_jpl": -0.25,
+    "apmag_v": 17.121,
+    "r_au": 52.72070382043,
+    "delta_au": 52.5283754388174,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27136472%3B%27&EPHEM_TYPE=OBSERVER&CENTER=%27500%40-163182%27&START_TIME=%272026-01-15%27&STOP_TIME=%272026-01-16%27&STEP_SIZE=%271+d%27&QUANTITIES=%279%2C19%2C20%27&CSV_FORMAT=YES&OBJ_DATA=YES",
+    "sha256": "1d0e1796dc6f8c5359fa197ba45a01e5321f5b1405c0190e40cabae1f4c72a63"
+   },
+   "exposure_counts_per_release": {
+    "spherex_dr1": {
+     "images_covering_body": 236,
+     "distinct_exposures_obs_id": 119,
+     "by_detector": {
+      "SPHEREx-D1": 39,
+      "SPHEREx-D2": 43,
+      "SPHEREx-D3": 36,
+      "SPHEREx-D4": 38,
+      "SPHEREx-D5": 43,
+      "SPHEREx-D6": 37
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 60825.9641185,
+     "last_mjd": 61049.2593265,
+     "first_utc_date": "2025-05-30",
+     "last_utc_date": "2026-01-09",
+     "candidates_listed_in_cones": 1058
+    },
+    "spherex_qr3": {
+     "images_covering_body": 127,
+     "distinct_exposures_obs_id": 65,
+     "by_detector": {
+      "SPHEREx-D1": 27,
+      "SPHEREx-D2": 19,
+      "SPHEREx-D3": 18,
+      "SPHEREx-D4": 28,
+      "SPHEREx-D5": 19,
+      "SPHEREx-D6": 16
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 61190.766127,
+     "last_mjd": 61204.479471,
+     "first_utc_date": "2026-05-30",
+     "last_utc_date": "2026-06-13",
+     "candidates_listed_in_cones": 531
+    }
+   },
+   "listing_span_utc": [
+    "2025-05-27",
+    "2026-07-09"
+   ],
+   "n_sia_queries": 40,
+   "brightness": {
+    "v_mag_median_horizons_model": 17.09,
+    "v_mag_range_horizons_model": [
+     17.03,
+     17.14
+    ],
+    "v_source": "JPL Horizons observer table (APmag column, H,G model from the JPL small-body orbit solution; header H = -0.25), retrieved 2026-12-13, see horizons.url/sha256 in the cache",
+    "v_cross_check_from_published_values": {
+     "V": 17.34,
+     "how": "V = V_sun - 2.5 log10[p R^2 /(r^2 Delta^2)], V_sun = -26.76 (Willmer 2018, Johnson_V Vega), p=0.77, D=1430 km, r=52.72 AU, Delta=52.53 AU",
+     "source": "Ortiz et al. 2012 as quoted in Alvarez-Candal et al. 2020, arXiv:2008.01472, Introduction: 'an equivalent diameter of (1,430 +/- 9) km and a visible albedo of (0.77 +/- 0.03) (Ortiz et al., 2012)'",
+     "url": "https://arxiv.org/abs/2008.01472",
+     "difference_to_horizons_mag": 0.25
+    },
+    "v_ab_used": 17.08,
+    "bands": {
+     "Cousins_I": {
+      "lambda_um": 0.8034,
+      "sun_ab": -27.06,
+      "grey_ab_mag": 16.79,
+      "grey_flux_ujy": 699.56,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 16.79,
+        "snr_conservative_depth": 24.2,
+        "snr_optimistic_depth": 38.4
+       },
+       "half_x0.5": {
+        "m_ab": 17.54,
+        "snr_conservative_depth": 12.1,
+        "snr_optimistic_depth": 19.2
+       },
+       "double_x2": {
+        "m_ab": 16.04,
+        "snr_conservative_depth": 48.4,
+        "snr_optimistic_depth": 76.7
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[Cousins_I] - Sun_AB[V]) = 17.08 + (-27.06 - (-26.77)) = 16.79; F = 3631 Jy x 10^(-0.4 x 16.79) = 699.56 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_J": {
+      "lambda_um": 1.2393,
+      "sun_ab": -27.03,
+      "grey_ab_mag": 16.82,
+      "grey_flux_ujy": 680.5,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 16.82,
+        "snr_conservative_depth": 23.5,
+        "snr_optimistic_depth": 37.3
+       },
+       "half_x0.5": {
+        "m_ab": 17.57,
+        "snr_conservative_depth": 11.8,
+        "snr_optimistic_depth": 18.7
+       },
+       "double_x2": {
+        "m_ab": 16.07,
+        "snr_conservative_depth": 47.1,
+        "snr_optimistic_depth": 74.6
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_J] - Sun_AB[V]) = 17.08 + (-27.03 - (-26.77)) = 16.82; F = 3631 Jy x 10^(-0.4 x 16.82) = 680.50 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_H": {
+      "lambda_um": 1.6495,
+      "sun_ab": -26.91,
+      "grey_ab_mag": 16.94,
+      "grey_flux_ujy": 609.29,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 16.94,
+        "snr_conservative_depth": 21.1,
+        "snr_optimistic_depth": 33.4
+       },
+       "half_x0.5": {
+        "m_ab": 17.69,
+        "snr_conservative_depth": 10.5,
+        "snr_optimistic_depth": 16.7
+       },
+       "double_x2": {
+        "m_ab": 16.19,
+        "snr_conservative_depth": 42.2,
+        "snr_optimistic_depth": 66.8
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_H] - Sun_AB[V]) = 17.08 + (-26.91 - (-26.77)) = 16.94; F = 3631 Jy x 10^(-0.4 x 16.94) = 609.29 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_Ks": {
+      "lambda_um": 2.1638,
+      "sun_ab": -26.49,
+      "grey_ab_mag": 17.36,
+      "grey_flux_ujy": 413.83,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 17.36,
+        "snr_conservative_depth": 14.3,
+        "snr_optimistic_depth": 22.7
+       },
+       "half_x0.5": {
+        "m_ab": 18.11,
+        "snr_conservative_depth": 7.2,
+        "snr_optimistic_depth": 11.3
+       },
+       "double_x2": {
+        "m_ab": 16.61,
+        "snr_conservative_depth": 28.6,
+        "snr_optimistic_depth": 45.4
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_Ks] - Sun_AB[V]) = 17.08 + (-26.49 - (-26.77)) = 17.36; F = 3631 Jy x 10^(-0.4 x 17.36) = 413.83 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_1": {
+      "lambda_um": 3.3897,
+      "sun_ab": -25.66,
+      "grey_ab_mag": 18.19,
+      "grey_flux_ujy": 192.68,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.19,
+        "snr_conservative_depth": 6.7,
+        "snr_optimistic_depth": 10.6
+       },
+       "half_x0.5": {
+        "m_ab": 18.94,
+        "snr_conservative_depth": 3.3,
+        "snr_optimistic_depth": 5.3
+       },
+       "double_x2": {
+        "m_ab": 17.44,
+        "snr_conservative_depth": 13.3,
+        "snr_optimistic_depth": 21.1
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_1] - Sun_AB[V]) = 17.08 + (-25.66 - (-26.77)) = 18.19; F = 3631 Jy x 10^(-0.4 x 18.19) = 192.68 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_2": {
+      "lambda_um": 4.6406,
+      "sun_ab": -25.0,
+      "grey_ab_mag": 18.85,
+      "grey_flux_ujy": 104.91,
+      "depth_5sigma_ab": [
+       16.6,
+       18.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.85,
+        "snr_conservative_depth": 0.6,
+        "snr_optimistic_depth": 2.3
+       },
+       "half_x0.5": {
+        "m_ab": 19.6,
+        "snr_conservative_depth": 0.3,
+        "snr_optimistic_depth": 1.1
+       },
+       "double_x2": {
+        "m_ab": 18.1,
+        "snr_conservative_depth": 1.3,
+        "snr_optimistic_depth": 4.6
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_2] - Sun_AB[V]) = 17.08 + (-25.0 - (-26.77)) = 18.85; F = 3631 Jy x 10^(-0.4 x 18.85) = 104.91 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     }
+    }
+   },
+   "verdict": "yes",
+   "verdict_reason": "S/N >= 5 at 0.80 um even with half the assumed reflectance and the conservative depth",
+   "best_case_snr_0p80um_nominal": 24.2
+  },
+  "Eris": {
+   "horizons_id": "136199",
+   "position_summary": {
+    "ra_deg_range": [
+     26.32037,
+     27.507680000000004
+    ],
+    "dec_deg_range": [
+     -0.46345,
+     0.15463
+    ],
+    "ra_dec_first_row_deg": [
+     26.89321,
+     -0.23307
+    ],
+    "ra_dec_last_row_deg": [
+     26.55162,
+     -0.19899
+    ],
+    "apparent_V_mag_horizons_model_range": [
+     18.554,
+     18.66
+    ],
+    "delta_au_range": [
+     94.4739037085106,
+     96.5376366094458
+    ],
+    "max_sky_drift_from_cone_centre_deg": 0.07
+   },
+   "geometry_mid_span": {
+    "epoch": "2026-01-15",
+    "H_jpl": -1.26,
+    "apmag_v": 18.652,
+    "r_au": 95.521844454,
+    "delta_au": 95.5203676775712,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27136199%3B%27&EPHEM_TYPE=OBSERVER&CENTER=%27500%40-163182%27&START_TIME=%272026-01-15%27&STOP_TIME=%272026-01-16%27&STEP_SIZE=%271+d%27&QUANTITIES=%279%2C19%2C20%27&CSV_FORMAT=YES&OBJ_DATA=YES",
+    "sha256": "c77f46e8db7c6860daa861eea8c09111efb05f7c7e0a0777992a9e05c16eae0e"
+   },
+   "exposure_counts_per_release": {
+    "spherex_dr1": {
+     "images_covering_body": 224,
+     "distinct_exposures_obs_id": 112,
+     "by_detector": {
+      "SPHEREx-D1": 37,
+      "SPHEREx-D2": 38,
+      "SPHEREx-D3": 37,
+      "SPHEREx-D4": 37,
+      "SPHEREx-D5": 38,
+      "SPHEREx-D6": 37
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 60866.086487,
+     "last_mjd": 61056.558709,
+     "first_utc_date": "2025-07-10",
+     "last_utc_date": "2026-01-16",
+     "candidates_listed_in_cones": 744
+    },
+    "spherex_qr3": {
+     "images_covering_body": 112,
+     "distinct_exposures_obs_id": 56,
+     "by_detector": {
+      "SPHEREx-D1": 18,
+      "SPHEREx-D2": 18,
+      "SPHEREx-D3": 20,
+      "SPHEREx-D4": 18,
+      "SPHEREx-D5": 18,
+      "SPHEREx-D6": 20
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 61232.827662,
+     "last_mjd": 61243.34973,
+     "first_utc_date": "2026-07-11",
+     "last_utc_date": "2026-07-22",
+     "candidates_listed_in_cones": 377
+    }
+   },
+   "listing_span_utc": [
+    "2025-07-08",
+    "2026-08-07"
+   ],
+   "n_sia_queries": 40,
+   "brightness": {
+    "v_mag_median_horizons_model": 18.61,
+    "v_mag_range_horizons_model": [
+     18.55,
+     18.66
+    ],
+    "v_source": "JPL Horizons observer table (APmag column, H,G model from the JPL small-body orbit solution; header H = -1.26), retrieved 2026-12-13, see horizons.url/sha256 in the cache",
+    "v_cross_check_from_published_values": {
+     "V": 18.68,
+     "how": "V = H_V + 5 log10(r Delta) = -1.12 + 5 log10(95.52 x 95.52) (phase term ignored, < 0.1 mag)",
+     "source": "Santos-Sanz, P. et al. 2012, arXiv:1202.1481, Table 1 row '(2003 UB313) Eris': H_V = -1.12 +/- 0.03 (its diameter and albedo were not retrieved: 'not found')",
+     "url": "https://arxiv.org/abs/1202.1481",
+     "difference_to_horizons_mag": 0.07
+    },
+    "v_ab_used": 18.6,
+    "bands": {
+     "Cousins_I": {
+      "lambda_um": 0.8034,
+      "sun_ab": -27.06,
+      "grey_ab_mag": 18.31,
+      "grey_flux_ujy": 172.67,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.31,
+        "snr_conservative_depth": 6.0,
+        "snr_optimistic_depth": 9.5
+       },
+       "half_x0.5": {
+        "m_ab": 19.06,
+        "snr_conservative_depth": 3.0,
+        "snr_optimistic_depth": 4.7
+       },
+       "double_x2": {
+        "m_ab": 17.55,
+        "snr_conservative_depth": 11.9,
+        "snr_optimistic_depth": 18.9
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[Cousins_I] - Sun_AB[V]) = 18.60 + (-27.06 - (-26.77)) = 18.31; F = 3631 Jy x 10^(-0.4 x 18.31) = 172.67 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_J": {
+      "lambda_um": 1.2393,
+      "sun_ab": -27.03,
+      "grey_ab_mag": 18.34,
+      "grey_flux_ujy": 167.97,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.34,
+        "snr_conservative_depth": 5.8,
+        "snr_optimistic_depth": 9.2
+       },
+       "half_x0.5": {
+        "m_ab": 19.09,
+        "snr_conservative_depth": 2.9,
+        "snr_optimistic_depth": 4.6
+       },
+       "double_x2": {
+        "m_ab": 17.58,
+        "snr_conservative_depth": 11.6,
+        "snr_optimistic_depth": 18.4
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_J] - Sun_AB[V]) = 18.60 + (-27.03 - (-26.77)) = 18.34; F = 3631 Jy x 10^(-0.4 x 18.34) = 167.97 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_H": {
+      "lambda_um": 1.6495,
+      "sun_ab": -26.91,
+      "grey_ab_mag": 18.46,
+      "grey_flux_ujy": 150.39,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.46,
+        "snr_conservative_depth": 5.2,
+        "snr_optimistic_depth": 8.2
+       },
+       "half_x0.5": {
+        "m_ab": 19.21,
+        "snr_conservative_depth": 2.6,
+        "snr_optimistic_depth": 4.1
+       },
+       "double_x2": {
+        "m_ab": 17.7,
+        "snr_conservative_depth": 10.4,
+        "snr_optimistic_depth": 16.5
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_H] - Sun_AB[V]) = 18.60 + (-26.91 - (-26.77)) = 18.46; F = 3631 Jy x 10^(-0.4 x 18.46) = 150.39 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_Ks": {
+      "lambda_um": 2.1638,
+      "sun_ab": -26.49,
+      "grey_ab_mag": 18.88,
+      "grey_flux_ujy": 102.15,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.88,
+        "snr_conservative_depth": 3.5,
+        "snr_optimistic_depth": 5.6
+       },
+       "half_x0.5": {
+        "m_ab": 19.63,
+        "snr_conservative_depth": 1.8,
+        "snr_optimistic_depth": 2.8
+       },
+       "double_x2": {
+        "m_ab": 18.12,
+        "snr_conservative_depth": 7.1,
+        "snr_optimistic_depth": 11.2
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_Ks] - Sun_AB[V]) = 18.60 + (-26.49 - (-26.77)) = 18.88; F = 3631 Jy x 10^(-0.4 x 18.88) = 102.15 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_1": {
+      "lambda_um": 3.3897,
+      "sun_ab": -25.66,
+      "grey_ab_mag": 19.71,
+      "grey_flux_ujy": 47.56,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 19.71,
+        "snr_conservative_depth": 1.6,
+        "snr_optimistic_depth": 2.6
+       },
+       "half_x0.5": {
+        "m_ab": 20.46,
+        "snr_conservative_depth": 0.8,
+        "snr_optimistic_depth": 1.3
+       },
+       "double_x2": {
+        "m_ab": 18.95,
+        "snr_conservative_depth": 3.3,
+        "snr_optimistic_depth": 5.2
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_1] - Sun_AB[V]) = 18.60 + (-25.66 - (-26.77)) = 19.71; F = 3631 Jy x 10^(-0.4 x 19.71) = 47.56 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_2": {
+      "lambda_um": 4.6406,
+      "sun_ab": -25.0,
+      "grey_ab_mag": 20.37,
+      "grey_flux_ujy": 25.9,
+      "depth_5sigma_ab": [
+       16.6,
+       18.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 20.37,
+        "snr_conservative_depth": 0.2,
+        "snr_optimistic_depth": 0.6
+       },
+       "half_x0.5": {
+        "m_ab": 21.12,
+        "snr_conservative_depth": 0.1,
+        "snr_optimistic_depth": 0.3
+       },
+       "double_x2": {
+        "m_ab": 19.61,
+        "snr_conservative_depth": 0.3,
+        "snr_optimistic_depth": 1.1
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_2] - Sun_AB[V]) = 18.60 + (-25.0 - (-26.77)) = 20.37; F = 3631 Jy x 10^(-0.4 x 20.37) = 25.90 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     }
+    }
+   },
+   "verdict": "marginal",
+   "verdict_reason": "S/N is about 3-6 at 0.80 um in the nominal case and depends on the unknown reflectance and the true depth",
+   "best_case_snr_0p80um_nominal": 6.0
+  },
+  "Haumea": {
+   "horizons_id": "136108",
+   "position_summary": {
+    "ra_deg_range": [
+     218.43893,
+     221.48448
+    ],
+    "dec_deg_range": [
+     13.25783,
+     15.05175
+    ],
+    "ra_dec_first_row_deg": [
+     219.38647,
+     14.98934
+    ],
+    "ra_dec_last_row_deg": [
+     221.48448,
+     13.25958
+    ],
+    "apparent_V_mag_horizons_model_range": [
+     17.18,
+     17.295
+    ],
+    "delta_au_range": [
+     48.9126132350828,
+     50.7223840661027
+    ],
+    "max_sky_drift_from_cone_centre_deg": 0.176
+   },
+   "geometry_mid_span": {
+    "epoch": "2026-01-15",
+    "H_jpl": 0.14,
+    "apmag_v": 17.285,
+    "r_au": 49.82247177076,
+    "delta_au": 49.9540754016961,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27136108%3B%27&EPHEM_TYPE=OBSERVER&CENTER=%27500%40-163182%27&START_TIME=%272026-01-15%27&STOP_TIME=%272026-01-16%27&STEP_SIZE=%271+d%27&QUANTITIES=%279%2C19%2C20%27&CSV_FORMAT=YES&OBJ_DATA=YES",
+    "sha256": "130243dbd7b846d521b58542864fa912e8e9d297dc4e41ba0c689549c0eb3596"
+   },
+   "exposure_counts_per_release": {
+    "spherex_dr1": {
+     "images_covering_body": 222,
+     "distinct_exposures_obs_id": 112,
+     "by_detector": {
+      "SPHEREx-D1": 37,
+      "SPHEREx-D2": 37,
+      "SPHEREx-D3": 37,
+      "SPHEREx-D4": 37,
+      "SPHEREx-D5": 37,
+      "SPHEREx-D6": 37
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 60846.617083499994,
+     "last_mjd": 61070.6509945,
+     "first_utc_date": "2025-06-20",
+     "last_utc_date": "2026-01-30",
+     "candidates_listed_in_cones": 1035
+    },
+    "spherex_qr3": {
+     "images_covering_body": 126,
+     "distinct_exposures_obs_id": 63,
+     "by_detector": {
+      "SPHEREx-D1": 19,
+      "SPHEREx-D2": 19,
+      "SPHEREx-D3": 25,
+      "SPHEREx-D4": 19,
+      "SPHEREx-D5": 19,
+      "SPHEREx-D6": 25
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 61212.42397,
+     "last_mjd": 61246.711407,
+     "first_utc_date": "2026-06-21",
+     "last_utc_date": "2026-07-25",
+     "candidates_listed_in_cones": 514
+    }
+   },
+   "listing_span_utc": [
+    "2025-06-17",
+    "2026-08-06"
+   ],
+   "n_sia_queries": 40,
+   "brightness": {
+    "v_mag_median_horizons_model": 17.24,
+    "v_mag_range_horizons_model": [
+     17.18,
+     17.3
+    ],
+    "v_source": "JPL Horizons observer table (APmag column, H,G model from the JPL small-body orbit solution; header H = 0.14), retrieved 2026-12-13, see horizons.url/sha256 in the cache",
+    "v_cross_check_from_published_values": {
+     "V": 17.61,
+     "how": "V = V_sun - 2.5 log10[p R^2 /(r^2 Delta^2)], V_sun = -26.76 (Willmer 2018, Johnson_V Vega), p=0.51, D=1393 km, r=49.82 AU, Delta=49.95 AU",
+     "source": "Ortiz, J. L. et al. 2017, arXiv:2006.03113, abstract: 'instantaneous elliptical limb with axes 1,704 +/- 4 km x 1,138 +/- 26 km ... a geometric albedo of 0.51 +/- 0.02'. The diameter used here is the area-equivalent of that instantaneous ellipse, sqrt(1704 x 1138) km, which is only the cross-section at one rotation phase (Haumea rotates in 3.9 h).",
+     "url": "https://arxiv.org/abs/2006.03113",
+     "difference_to_horizons_mag": 0.37
+    },
+    "v_ab_used": 17.23,
+    "bands": {
+     "Cousins_I": {
+      "lambda_um": 0.8034,
+      "sun_ab": -27.06,
+      "grey_ab_mag": 16.94,
+      "grey_flux_ujy": 609.57,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 16.94,
+        "snr_conservative_depth": 21.1,
+        "snr_optimistic_depth": 33.4
+       },
+       "half_x0.5": {
+        "m_ab": 17.69,
+        "snr_conservative_depth": 10.5,
+        "snr_optimistic_depth": 16.7
+       },
+       "double_x2": {
+        "m_ab": 16.18,
+        "snr_conservative_depth": 42.2,
+        "snr_optimistic_depth": 66.8
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[Cousins_I] - Sun_AB[V]) = 17.23 + (-27.06 - (-26.77)) = 16.94; F = 3631 Jy x 10^(-0.4 x 16.94) = 609.57 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_J": {
+      "lambda_um": 1.2393,
+      "sun_ab": -27.03,
+      "grey_ab_mag": 16.97,
+      "grey_flux_ujy": 592.96,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 16.97,
+        "snr_conservative_depth": 20.5,
+        "snr_optimistic_depth": 32.5
+       },
+       "half_x0.5": {
+        "m_ab": 17.72,
+        "snr_conservative_depth": 10.3,
+        "snr_optimistic_depth": 16.3
+       },
+       "double_x2": {
+        "m_ab": 16.21,
+        "snr_conservative_depth": 41.0,
+        "snr_optimistic_depth": 65.0
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_J] - Sun_AB[V]) = 17.23 + (-27.03 - (-26.77)) = 16.97; F = 3631 Jy x 10^(-0.4 x 16.97) = 592.96 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_H": {
+      "lambda_um": 1.6495,
+      "sun_ab": -26.91,
+      "grey_ab_mag": 17.09,
+      "grey_flux_ujy": 530.92,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 17.09,
+        "snr_conservative_depth": 18.4,
+        "snr_optimistic_depth": 29.1
+       },
+       "half_x0.5": {
+        "m_ab": 17.84,
+        "snr_conservative_depth": 9.2,
+        "snr_optimistic_depth": 14.6
+       },
+       "double_x2": {
+        "m_ab": 16.33,
+        "snr_conservative_depth": 36.7,
+        "snr_optimistic_depth": 58.2
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_H] - Sun_AB[V]) = 17.23 + (-26.91 - (-26.77)) = 17.09; F = 3631 Jy x 10^(-0.4 x 17.09) = 530.92 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_Ks": {
+      "lambda_um": 2.1638,
+      "sun_ab": -26.49,
+      "grey_ab_mag": 17.51,
+      "grey_flux_ujy": 360.6,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 17.51,
+        "snr_conservative_depth": 12.5,
+        "snr_optimistic_depth": 19.8
+       },
+       "half_x0.5": {
+        "m_ab": 18.26,
+        "snr_conservative_depth": 6.2,
+        "snr_optimistic_depth": 9.9
+       },
+       "double_x2": {
+        "m_ab": 16.75,
+        "snr_conservative_depth": 24.9,
+        "snr_optimistic_depth": 39.5
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_Ks] - Sun_AB[V]) = 17.23 + (-26.49 - (-26.77)) = 17.51; F = 3631 Jy x 10^(-0.4 x 17.51) = 360.60 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_1": {
+      "lambda_um": 3.3897,
+      "sun_ab": -25.66,
+      "grey_ab_mag": 18.34,
+      "grey_flux_ujy": 167.89,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 18.34,
+        "snr_conservative_depth": 5.8,
+        "snr_optimistic_depth": 9.2
+       },
+       "half_x0.5": {
+        "m_ab": 19.09,
+        "snr_conservative_depth": 2.9,
+        "snr_optimistic_depth": 4.6
+       },
+       "double_x2": {
+        "m_ab": 17.58,
+        "snr_conservative_depth": 11.6,
+        "snr_optimistic_depth": 18.4
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_1] - Sun_AB[V]) = 17.23 + (-25.66 - (-26.77)) = 18.34; F = 3631 Jy x 10^(-0.4 x 18.34) = 167.89 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_2": {
+      "lambda_um": 4.6406,
+      "sun_ab": -25.0,
+      "grey_ab_mag": 19.0,
+      "grey_flux_ujy": 91.42,
+      "depth_5sigma_ab": [
+       16.6,
+       18.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 19.0,
+        "snr_conservative_depth": 0.5,
+        "snr_optimistic_depth": 2.0
+       },
+       "half_x0.5": {
+        "m_ab": 19.75,
+        "snr_conservative_depth": 0.3,
+        "snr_optimistic_depth": 1.0
+       },
+       "double_x2": {
+        "m_ab": 18.24,
+        "snr_conservative_depth": 1.1,
+        "snr_optimistic_depth": 4.0
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_2] - Sun_AB[V]) = 17.23 + (-25.0 - (-26.77)) = 19.00; F = 3631 Jy x 10^(-0.4 x 19.00) = 91.42 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     }
+    }
+   },
+   "verdict": "yes",
+   "verdict_reason": "S/N >= 5 at 0.80 um even with half the assumed reflectance and the conservative depth",
+   "best_case_snr_0p80um_nominal": 21.1
+  },
+  "Sedna": {
+   "horizons_id": "90377",
+   "position_summary": {
+    "ra_deg_range": [
+     60.63703,
+     62.41125
+    ],
+    "dec_deg_range": [
+     8.55459,
+     9.0112
+    ],
+    "ra_dec_first_row_deg": [
+     60.63703,
+     8.73835
+    ],
+    "ra_dec_last_row_deg": [
+     61.69431,
+     8.70033
+    ],
+    "apparent_V_mag_horizons_model_range": [
+     20.7,
+     20.825
+    ],
+    "delta_au_range": [
+     81.8331764117114,
+     84.1802982418619
+    ],
+    "max_sky_drift_from_cone_centre_deg": 0.079
+   },
+   "geometry_mid_span": {
+    "epoch": "2026-01-15",
+    "H_jpl": 1.5,
+    "apmag_v": 20.783,
+    "r_au": 83.01995164888,
+    "delta_au": 82.4504927781514,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2790377%3B%27&EPHEM_TYPE=OBSERVER&CENTER=%27500%40-163182%27&START_TIME=%272026-01-15%27&STOP_TIME=%272026-01-16%27&STEP_SIZE=%271+d%27&QUANTITIES=%279%2C19%2C20%27&CSV_FORMAT=YES&OBJ_DATA=YES",
+    "sha256": "493142cacd0204d329241c4177f6d0c3b97910e13144ff23b7ce3d20f1f90b97"
+   },
+   "exposure_counts_per_release": {
+    "spherex_dr1": {
+     "images_covering_body": 226,
+     "distinct_exposures_obs_id": 114,
+     "by_detector": {
+      "SPHEREx-D1": 39,
+      "SPHEREx-D2": 37,
+      "SPHEREx-D3": 37,
+      "SPHEREx-D4": 39,
+      "SPHEREx-D5": 37,
+      "SPHEREx-D6": 37
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 60905.55604,
+     "last_mjd": 61092.541324,
+     "first_utc_date": "2025-08-18",
+     "last_utc_date": "2026-02-21",
+     "candidates_listed_in_cones": 803
+    },
+    "spherex_qr3": {
+     "images_covering_body": 116,
+     "distinct_exposures_obs_id": 58,
+     "by_detector": {
+      "SPHEREx-D1": 21,
+      "SPHEREx-D2": 19,
+      "SPHEREx-D3": 18,
+      "SPHEREx-D4": 21,
+      "SPHEREx-D5": 19,
+      "SPHEREx-D6": 18
+     },
+     "wavelength_range_um_by_detector": {
+      "SPHEREx-D1": [
+       0.746,
+       1.117
+      ],
+      "SPHEREx-D2": [
+       1.103,
+       1.65
+      ],
+      "SPHEREx-D3": [
+       1.63,
+       2.435
+      ],
+      "SPHEREx-D4": [
+       2.403,
+       3.847
+      ],
+      "SPHEREx-D5": [
+       3.811,
+       4.43
+      ],
+      "SPHEREx-D6": [
+       4.412,
+       5.01
+      ]
+     },
+     "first_mjd": 61267.78258,
+     "last_mjd": 61284.421027,
+     "first_utc_date": "2026-08-15",
+     "last_utc_date": "2026-09-01",
+     "candidates_listed_in_cones": 418
+    }
+   },
+   "listing_span_utc": [
+    "2025-08-12",
+    "2026-10-03"
+   ],
+   "n_sia_queries": 40,
+   "brightness": {
+    "v_mag_median_horizons_model": 20.76,
+    "v_mag_range_horizons_model": [
+     20.7,
+     20.82
+    ],
+    "v_source": "JPL Horizons observer table (APmag column, H,G model from the JPL small-body orbit solution; header H = 1.5), retrieved 2026-12-13, see horizons.url/sha256 in the cache",
+    "v_cross_check_from_published_values": {
+     "V": 21.04,
+     "how": "V = V_sun - 2.5 log10[p R^2 /(r^2 Delta^2)], V_sun = -26.76 (Willmer 2018, Johnson_V Vega), p=0.32, D=995 km, r=83.02 AU, Delta=82.45 AU",
+     "source": "Pal, A. et al. 2012, arXiv:1204.0899, abstract: 'diameter of Sedna ... 995 +/- 80 km ... geometric albedos pV 0.32 +/- 0.06'",
+     "url": "https://arxiv.org/abs/1204.0899",
+     "difference_to_horizons_mag": 0.28
+    },
+    "v_ab_used": 20.75,
+    "bands": {
+     "Cousins_I": {
+      "lambda_um": 0.8034,
+      "sun_ab": -27.06,
+      "grey_ab_mag": 20.46,
+      "grey_flux_ujy": 23.72,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 20.46,
+        "snr_conservative_depth": 0.8,
+        "snr_optimistic_depth": 1.3
+       },
+       "half_x0.5": {
+        "m_ab": 21.22,
+        "snr_conservative_depth": 0.4,
+        "snr_optimistic_depth": 0.7
+       },
+       "double_x2": {
+        "m_ab": 19.71,
+        "snr_conservative_depth": 1.6,
+        "snr_optimistic_depth": 2.6
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[Cousins_I] - Sun_AB[V]) = 20.75 + (-27.06 - (-26.77)) = 20.46; F = 3631 Jy x 10^(-0.4 x 20.46) = 23.72 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_J": {
+      "lambda_um": 1.2393,
+      "sun_ab": -27.03,
+      "grey_ab_mag": 20.49,
+      "grey_flux_ujy": 23.07,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 20.49,
+        "snr_conservative_depth": 0.8,
+        "snr_optimistic_depth": 1.3
+       },
+       "half_x0.5": {
+        "m_ab": 21.25,
+        "snr_conservative_depth": 0.4,
+        "snr_optimistic_depth": 0.6
+       },
+       "double_x2": {
+        "m_ab": 19.74,
+        "snr_conservative_depth": 1.6,
+        "snr_optimistic_depth": 2.5
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_J] - Sun_AB[V]) = 20.75 + (-27.03 - (-26.77)) = 20.49; F = 3631 Jy x 10^(-0.4 x 20.49) = 23.07 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_H": {
+      "lambda_um": 1.6495,
+      "sun_ab": -26.91,
+      "grey_ab_mag": 20.61,
+      "grey_flux_ujy": 20.66,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 20.61,
+        "snr_conservative_depth": 0.7,
+        "snr_optimistic_depth": 1.1
+       },
+       "half_x0.5": {
+        "m_ab": 21.37,
+        "snr_conservative_depth": 0.4,
+        "snr_optimistic_depth": 0.6
+       },
+       "double_x2": {
+        "m_ab": 19.86,
+        "snr_conservative_depth": 1.4,
+        "snr_optimistic_depth": 2.3
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_H] - Sun_AB[V]) = 20.75 + (-26.91 - (-26.77)) = 20.61; F = 3631 Jy x 10^(-0.4 x 20.61) = 20.66 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "2MASS_Ks": {
+      "lambda_um": 2.1638,
+      "sun_ab": -26.49,
+      "grey_ab_mag": 21.03,
+      "grey_flux_ujy": 14.03,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 21.03,
+        "snr_conservative_depth": 0.5,
+        "snr_optimistic_depth": 0.8
+       },
+       "half_x0.5": {
+        "m_ab": 21.79,
+        "snr_conservative_depth": 0.2,
+        "snr_optimistic_depth": 0.4
+       },
+       "double_x2": {
+        "m_ab": 20.28,
+        "snr_conservative_depth": 1.0,
+        "snr_optimistic_depth": 1.5
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[2MASS_Ks] - Sun_AB[V]) = 20.75 + (-26.49 - (-26.77)) = 21.03; F = 3631 Jy x 10^(-0.4 x 21.03) = 14.03 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_1": {
+      "lambda_um": 3.3897,
+      "sun_ab": -25.66,
+      "grey_ab_mag": 21.86,
+      "grey_flux_ujy": 6.53,
+      "depth_5sigma_ab": [
+       18.5,
+       19.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 21.86,
+        "snr_conservative_depth": 0.2,
+        "snr_optimistic_depth": 0.4
+       },
+       "half_x0.5": {
+        "m_ab": 22.62,
+        "snr_conservative_depth": 0.1,
+        "snr_optimistic_depth": 0.2
+       },
+       "double_x2": {
+        "m_ab": 21.11,
+        "snr_conservative_depth": 0.5,
+        "snr_optimistic_depth": 0.7
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_1] - Sun_AB[V]) = 20.75 + (-25.66 - (-26.77)) = 21.86; F = 3631 Jy x 10^(-0.4 x 21.86) = 6.53 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     },
+     "WISE_2": {
+      "lambda_um": 4.6406,
+      "sun_ab": -25.0,
+      "grey_ab_mag": 22.52,
+      "grey_flux_ujy": 3.56,
+      "depth_5sigma_ab": [
+       16.6,
+       18.0
+      ],
+      "cases": {
+       "grey_x1": {
+        "m_ab": 22.52,
+        "snr_conservative_depth": 0.0,
+        "snr_optimistic_depth": 0.1
+       },
+       "half_x0.5": {
+        "m_ab": 23.28,
+        "snr_conservative_depth": 0.0,
+        "snr_optimistic_depth": 0.0
+       },
+       "double_x2": {
+        "m_ab": 21.77,
+        "snr_conservative_depth": 0.0,
+        "snr_optimistic_depth": 0.2
+       }
+      },
+      "arithmetic": "m_AB = V_AB + (Sun_AB[WISE_2] - Sun_AB[V]) = 20.75 + (-25.0 - (-26.77)) = 22.52; F = 3631 Jy x 10^(-0.4 x 22.52) = 3.56 uJy; S/N = 5 x 10^(0.4 (m_lim - m))"
+     }
+    }
+   },
+   "verdict": "no",
+   "verdict_reason": "S/N < 5 at 0.80 um even with twice the assumed reflectance and the optimistic depth",
+   "best_case_snr_0p80um_nominal": 0.8
+  }
+ },
+ "spherex_depth": {
+  "quantity": "5-sigma point-source sensitivity of ONE visit (one spectral image) per spectral channel, pre-launch simulator prediction",
+  "ab_0.75_to_3.8_um": [
+   18.5,
+   19.0
+  ],
+  "ab_3.8_to_5_um": [
+   16.6,
+   18.0
+  ],
+  "citation": "Crill, B. P. et al. 2025, 'The SPHEREx Sky Simulator: Science Data Modeling for the First All-Sky Near-Infrared Spectral Survey', arXiv:2505.24856",
+  "url": "https://arxiv.org/abs/2505.24856",
+  "where": "Abstract: 'a pre-launch prediction for the 5 sigma point source sensitivity of SPHEREx, which we estimate to be m_AB 18.5-19 from 0.75 to 3.8 um and m_AB 16.6-18 from 3.8 to 5 um, with the sensitivity limited by the zodiacal light background'. Section VII (Results and Sensitivity Predictions), text under Fig. 17: 'The sensitivities shown in Fig. 17 are estimates for a single visit observation of a source in each spectral channel ... (with the pre-launch integration time 112.5 s)'; the all-sky survey is 'exactly a factor 2 deeper due to the four visits per spectral channel'.",
+  "caveat": "A pre-launch simulation, not an on-orbit measurement; it depends on the zodiacal background (ecliptic latitude). The abstract does not say which curve of Fig. 17 the range comes from; the lower end of each range is used as the conservative case.",
+  "not_used": "Bock et al. 2025 (arXiv:2511.02985), abstract: 5-sigma depth 19.5-19.9 AB (0.75-3.8 um) and 17.8-18.8 AB (3.8-5 um) AFTER mapping the full sky four times; that is the 4-visit all-sky depth, not a single exposure, so it is not used here."
+ },
+ "solar_reference": {
+  "citation": "Willmer, C. N. A. 2018, 'The Absolute Magnitude of the Sun in Several Filters'",
+  "url": "https://arxiv.org/abs/1804.07788",
+  "where": "Table 3 'Magnitudes of the Sun', column 'App (AB)' (apparent AB magnitude of the Sun); rows Johnson_V, Cousins_I, 2MASS_J/H/Ks, WISE_1, WISE_2. Johnson_V Vega-to-AB offset is -0.013 mag (same table)."
+ },
+ "assumptions": [
+  "Brightness anchor: V magnitude from the JPL Horizons H,G model (median over the span), cross-checked against published size/albedo or published H_V.",
+  "Near-infrared reflectance relative to V is NOT known from a retrieved table: three cases are carried (equal to V, half, double). Grundy et al. 2023 (arXiv:2309.05085) abstract: JWST/NIRSpec 1-5 um spectra show Eris and Makemake 'have high albedo surfaces that are rich in methane ice'; Protopapa et al. 2025 (arXiv:2509.06772) Fig. 1c shows the reflectance spectrum only as a figure. The strong CH4 bands at 1.1-1.4, 1.7, 2.2-2.4, 3.3 um etc. make the true reflectance in those channels LOWER than the continuum; numbers not found.",
+  "The S/N formula is S/N = 5 x 10^(0.4 (m_lim - m)); it treats the source as flat in f_nu within the channel and assumes the depth applies to a point source at the zodiacal background of the pre-launch simulation.",
+  "Verdict is read at 0.80 um (Cousins I): the shortest-wavelength SPHEREx channels (detector D1, 0.75-1.1 um) have the best depth and the weakest methane absorption. At 1.1-5 um the strong CH4/C2H6 bands of Makemake and Eris lower the signal by amounts not retrieved.",
+  "Haumea rotates in 3.9 h with a visible light-curve amplitude; its single-exposure brightness varies from exposure to exposure (amplitude not retrieved here)."
+ ],
+ "not_used": {
+  "repository_noise_evidence": "submission/evidence/wise0855_spherex-d6.json has per-aperture flux and flux_err for a faint 4.7 um target (median S/N about 2.8 in 54 aperture sums, docs/NUMBERS.md). It is NOT used: it applies to detector D6 only and the AB magnitude of WISE 0855 at 4.7 um was not retrieved, so it cannot be turned into a depth in magnitudes.",
+  "bock_2025_depth": "Bock et al. 2025 (arXiv:2511.02985), abstract: 5-sigma depth 19.5-19.9 AB (0.75-3.8 um) and 17.8-18.8 AB (3.8-5 um) AFTER mapping the full sky four times; that is the 4-visit all-sky depth, not a single exposure, so it is not used here."
+ },
+ "verdicts": {
+  "Makemake": "yes",
+  "Eris": "marginal",
+  "Haumea": "yes",
+  "Sedna": "no"
+ },
+ "at_least_one_plausibly_detectable": true,
+ "plausibly_detectable_bodies": [
+  "Makemake",
+  "Haumea"
+ ],
+ "interpretation": "A detection of Makemake, Eris or Haumea would only be a validation on a known body, not a discovery. Their positions are known from the Horizons ephemerides to far better than a SPHEREx pixel.",
+ "unverified": [
+  "On-orbit single-exposure depth (only a pre-launch simulation was found).",
+  "Near-infrared reflectance of each body at the SPHEREx channel wavelengths (only figures in the JWST papers).",
+  "The Makemake size and albedo were read second-hand from Alvarez-Candal et al. 2020 (quoting Ortiz et al. 2012).",
+  "Eris diameter and geometric albedo (only H_V from Santos-Sanz et al. 2012 Table 1 was retrieved)."
+ ],
+ "generated_utc": "2026-12-14T07:12:45+00:00"
+}

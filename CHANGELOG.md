@@ -25,6 +25,7 @@ number in CITATION.cff and .zenodo.json changes only on release day, together wi
 - Multiple comparisons: the false-change rate of the central floor rises from 5.3% (3 pairs per star) to 15.6% (66 pairs) from existing calibration tables (backend/scripts/multiplicity_by_pairs.py). Benjamini-Hochberg at q = 0.05 is more liberal than the 5-sigma rule, so it is reported as a secondary verdict, not as a correction.
 - Gaia DR4 recorded as a stored comparison for RW Aurigae; the DR4 DOI is noted as resolving through the Gaia@AIP mirror.
 - A planned, unreleased fix note for the SysRem shape defect in the frozen ensemble v2.1 (docs/METHOD_V2_2_PLAN.md); v2.1 itself is unchanged.
+- Distant-body feasibility (Makemake, Haumea plausibly detectable in one exposure; Eris marginal; Sedna not): listings and ephemerides only, no download, EXPERIMENTAL (docs/DISTANT_BODIES_FEASIBILITY.md).
 - SUBMISSION.md with a test that every statement in it is true.
 
 ## [1.1.0] - OWNER-TO-FILL (not released)
