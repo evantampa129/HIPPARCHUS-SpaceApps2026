@@ -10,7 +10,8 @@
   ],
   "keywords": ["SPHEREx", "Planet X", "multi-epoch photometry", "reproducibility", "NASA Space Apps 2026"],
   "related_identifiers": [
-    {"identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026", "relation": "isSupplementTo", "scheme": "url"}
+    {"identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "https://evantampa129-hipparchus.hf.space", "relation": "isSupplementedBy", "scheme": "url"}
   ],
   "notes": "The owner has decided to publish on Zenodo. Nothing has been uploaded. The publication date stays OWNER-TO-FILL until the release day, when the version, the dates and the git tag change together."
 }

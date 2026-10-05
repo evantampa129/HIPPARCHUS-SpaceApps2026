@@ -1,5 +1,7 @@
 # hipparchus
 
+[**▶ Open the app**](https://evantampa129-hipparchus.hf.space) · [**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) · [**SUBMISSION.md**](SUBMISSION.md)
+
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
 SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X.
@@ -22,13 +24,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
-[**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
-[**Live app (Hugging Face Space)**](https://evantampa129-hipparchus.hf.space) ·
-[29.4 s film](video/hipparchus_aethenova_29s.mp4) ·
-[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[Reproduce](#reproduce-the-results) ·
-[Data, credits & AI use](#data-credits-and-ai-use)
+[29.4 s film](video/hipparchus_aethenova_29s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
 
 <p>
 <img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">

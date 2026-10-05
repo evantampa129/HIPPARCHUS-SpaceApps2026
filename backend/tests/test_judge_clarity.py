@@ -1,4 +1,4 @@
-"""Judge Mode clarity rules (owner, 2026-12-14): at most five nav items, three large buttons, floor-aware wording first."""
+"""Judge Mode clarity rules (owner, 2026-12-14): at most five nav items, large buttons, floor-aware wording first."""
 import re
 from pathlib import Path
 
@@ -9,7 +9,7 @@ def test_five_nav_items_and_three_big_buttons_in_order():
     nav = re.search(r"<nav[^>]*>(.*?)</nav>", PAGE, re.S).group(1)
     assert re.findall(r"<a [^>]*>([^<]+)</a>", nav) == ["Cases", "Film", "Report", "Slides", "Reproduce"]
     btn = re.search(r"class='bigbuttons'.*?</div>", PAGE, re.S).group(0)
-    assert re.findall(r"<b>([^<]+)</b>", btn) == ["Watch the 29 s film", "See the three cases", "Reproduce"]
+    assert re.findall(r"<b>([^<]+)</b>", btn) == ["Open the app", "Watch the 29 s film", "See the three cases", "Reproduce"]  # RULE CHANGE (owner 2026-12-14): the app is the first button
     assert PAGE.index("class='bigbuttons'") < PAGE.index("id='cases'")
     assert "Checklist" not in nav
 

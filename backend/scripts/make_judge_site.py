@@ -936,7 +936,7 @@ main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
-.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
+.bigbuttons{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
 .tag{{font-size:13px;padding:2px 8px;border-radius:12px;vertical-align:middle}} .tag.ok{{background:var(--ok)}} .tag.warn{{background:var(--warn)}} .tag.neutral{{background:var(--na)}}
@@ -988,6 +988,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <p class='team'>Team AETHENOVA · The universe is never still.</p>
 </div></div></div>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
+<a class='bigbtn' href='{LIVE_APP}'><b>Open the app</b><span>the live HIPPARCHUS app</span></a>
 <a class='bigbtn' href='#film'><b>Watch the 29 s film</b><span>real screen recordings, English captions</span></a>
 <a class='bigbtn' href='#cases'><b>See the three cases</b><span>RW Aur, Barnard's Star, WISE 0855</span></a>
 <a class='bigbtn' href='#reproduce'><b>Reproduce</b><span>every number, one command</span></a>

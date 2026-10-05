@@ -29,8 +29,8 @@ This is a shared free server, so it has limits: a few analyses per visitor per
 hour, at most two running at once, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
 see "busy" or "too many requests", wait a minute and try again.
 
-Static results page (no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/
-Source: https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026
+Judge Mode (static results page, no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/
+Source (GitHub repository): https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026
 
 
 ## Container hosting

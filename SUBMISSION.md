@@ -1,3 +1,5 @@
+**Open the app: https://evantampa129-hipparchus.hf.space**
+
 # Submission: HIPPARCHUS (team AETHENOVA)
 
 NASA Space Apps Challenge 2026, "Planet X and SPHEREx". One line per item a judge needs. HIPPARCHUS is an independent project, not a NASA product. It has not found Planet X.

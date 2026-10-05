@@ -130,12 +130,12 @@ Each line's evidence field is in [`docs/design/CARD_SOURCES.md`](design/CARD_SOU
 |---|---|---|
 | rw_aur | eyebrow | RW AURIGAE · D1 · 0.76 µm |
 | rw_aur | title | A young star that brightened |
-| rw_aur | key | ×2.56 brighter over 371 days |
-| rw_aur | detail | 8/8 pairs ≥5σ statistical · 7/8 central floor · 2/8 conservative |
+| rw_aur | key | Change supported ×2.56 at 0.76 µm |
+| rw_aur | detail | 371 days apart · 7/8 pairs ≥5σ with the central floor · 2/8 with the conservative floor · 8/8 statistical only |
 | barnard | eyebrow | BARNARD'S STAR · D6 · 4.7 µm |
 | barnard | title | Why we say no |
-| barnard | key | Flagged pixels on the star in all 58 epochs |
-| barnard | detail | 0 of 1,653 possible pairs can be compared; the reason is shown for each |
+| barnard | key | Comparison refused, 0/58 usable |
+| barnard | detail | Flagged pixels on the star in all 58 epochs (saturation and related flags); 0 of 1,653 possible pairs can be compared; the reason is shown for each |
 | wise0855 | eyebrow | WISE 0855-0714 · D6 · 4.7 µm |
 | wise0855 | title | Our coldest neighbour |
 | wise0855 | key | 27 valid pairs, no change ≥5σ |

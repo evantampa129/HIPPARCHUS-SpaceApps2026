@@ -177,6 +177,7 @@ text(s, [("SPHEREx photographs the same star many times. Most comparisons betwee
          (f"Subtracting naively calls {naive['naive_changes']} of {naive['clean_pairs']} clean RW Aur pairs a change at 5σ, "
           f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 15, True)],
      0.6, 1.55, 6.7, 4.6, 16)
+text(s, [("Open the app: evantampa129-hipparchus.hf.space", ACC, 13, True)], 0.6, 6.55, 7.5, 0.4, 13)
 pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 5.45, w=1.6)
 pic(s, BRAND / "hipparchus_wordmark_light.png", 2.4, 5.95, w=2.0)
 pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.6, w=2.2)
@@ -296,7 +297,7 @@ text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
      4.3, 1.5, 4.8, 5.4, 13)
 panel(s, 9.35, 1.55, 3.4, 5.1)
 pic(s, qr_png(), 9.75, 1.75, w=2.6)
-text(s, [("Live demo (Judge Mode)", ACC, 14, True), ("evantampa129.github.io/\nHIPPARCHUS-SpaceApps2026", TXT, 12),
+text(s, [("Open the app", ACC, 14, True), ("evantampa129-hipparchus.hf.space", TXT, 12), ("Judge Mode", ACC, 14, True), ("evantampa129.github.io/\nHIPPARCHUS-SpaceApps2026", TXT, 12),
          ("Code: github.com/evantampa129/\nHIPPARCHUS-SpaceApps2026", MUTED, 11)], 9.55, 4.45, 3.1, 2.1, 12)
 text(s, "Team AETHENOVA · " + MEMBERS, 0.6, 6.5, 3.6, 0.3, 11, color=MUTED)
 
