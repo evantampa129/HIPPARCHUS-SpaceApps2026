@@ -15,7 +15,7 @@ Gaia or JPL. Times are the ones the scripts or the README state on the machine t
 
 | README numbers | File | Command | Needs |
 |---|---|---|---|
-| RW Aur ×2.56, 175σ, 8 of 1540 pairs; WISE 0855 27 pairs, largest 1.9σ; Barnard's Star 58 of 58 epochs flagged | `submission/evidence/rw_aur_spherex-d1.json`, `wise0855_spherex-d6.json`, `barnard_spherex-d6.json`, `evidence_manifest.json` | `python scripts/reproduce_evidence.py` | Cache or network |
+| RW Aur ×2.56, 175σ, 8 of 1540 pairs; WISE 0855 27 pairs, largest 1.9σ; Barnard's Star: flagged pixels on the star in all 58 epochs (saturation and related flags) | `submission/evidence/rw_aur_spherex-d1.json`, `wise0855_spherex-d6.json`, `barnard_spherex-d6.json`, `evidence_manifest.json` | `python scripts/reproduce_evidence.py` | Cache or network |
 | Null spread 0.91 (n = 93); SIMULATED recovery 44% at S/N 5 and 99% at S/N 7 on one pair; evidence graphs | `submission/evidence/validation.json`, `graph_*.json` | `python scripts/reproduce_validation.py` | Cache |
 | 12.4σ with the retired 12.5% field-star floor stored in this frozen file (the current floors, 2.3% central and 10.0% conservative, are in `calibration_floor.json`); 24/24, 18/24 and 34/34 stability settings; control stars ×0.86–1.07 | `submission/evidence/robustness.json` | `python scripts/reproduce_robustness.py` (about 30 s) | Cache |
 | NF-01: the same stability checks with the CURRENT floors (2.3% central, 10.0% conservative): RW Aur 25/25 and 19/25, WISE 0855 36/36, same labels as the frozen run; this is what the app panel and Judge Mode show | `submission/evidence/robustness_current_floor.json` | `python scripts/reproduce_robustness.py --current-floor` (about 30 s; never writes `robustness.json`) | Cache |

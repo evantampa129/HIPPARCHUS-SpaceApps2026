@@ -9,7 +9,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 **New here? Start with [`SUBMISSION.md`](SUBMISSION.md): everything a judge needs, one line each.**
 
 [**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (three finished results at the top, the evidence one click away) ·
-[**Live app**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
+[**Live app**](https://evantampa129-hipparchus.hf.space) ·
 [**Research report**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf)
 
 ## At a glance
@@ -17,13 +17,13 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
 > 2. Play the [29.4 s film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
 > 3. Three results: **RW Aur changed**, ×2.56 brighter at 0.76 µm, 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
->    **Barnard's Star refused**, saturation flags in all 58 epochs ([evidence](submission/evidence/barnard_spherex-d6.json));
+>    **Barnard's Star refused**, flagged pixels on the star in all 58 epochs (saturation and related flags) ([evidence](submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](submission/evidence/naive_baseline.json)).
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
 [**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
-[**Live app (Hugging Face Space)**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
+[**Live app (Hugging Face Space)**](https://evantampa129-hipparchus.hf.space) ·
 [29.4 s film](video/hipparchus_aethenova_29s.mp4) ·
 [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
@@ -70,12 +70,12 @@ Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the
 
 ## Try it
 
-[Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [use the live app](https://huggingface.co/spaces/evantampa129/hipparchus) (a Hugging Face Space on the free cpu-basic hardware), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
+[Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [use the live app](https://evantampa129-hipparchus.hf.space) (a Hugging Face Space on the free cpu-basic hardware), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
 
 <details>
 <summary><b>Try it live (deployed on Hugging Face)</b></summary>
 
-The live app runs as a Docker Space at <https://huggingface.co/spaces/evantampa129/hipparchus> on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their 159 stored cutouts (register L-31); any other target still downloads its cutouts (about 7 minutes for a large one) and is capped at 30 epochs. Because live analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
+The live app runs as a Docker Space at <https://evantampa129-hipparchus.hf.space> (the Hugging Face [Space page](https://huggingface.co/spaces/evantampa129/hipparchus) shows its build and logs). If the app shows "waking up", wait about a minute; Judge Mode opens at once. It runs on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their 159 stored cutouts (register L-31); any other target still downloads its cutouts (about 7 minutes for a large one) and is capped at 30 epochs. Because live analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
 
 What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 20 analyses, 100 searches and 1 GiB of downloads, 6 analyses per visitor per hour, 1 analysis at a time, at most 30 epochs per analysis, GET only, and no job API.
 
@@ -100,7 +100,7 @@ The Space's disk is not persistent. The three cases open at once from the baked 
 |---|---|---|---|
 | RW Aurigae | **changed** | 8 of 1540 pairs pass; 8 of 8 reach 5σ on statistical errors, 7 of 8 with the central calibration floor (2.3%) and 2 of 8 with the conservative floor (10.0%), up to ×2.56 (175σ statistical, 6.1σ conservative). The floor rests on N=6 control ratios and is poorly constrained | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | WISE 0855 | **no significant change** | largest 1.93σ in 27 pairs; too faint to prove it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
-| Barnard's Star | **refused** | 0 of 58 epochs usable, flagged pixels on the star in all 58 | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
+| Barnard's Star | **refused** | 0 of 58 epochs usable; flagged pixels on the star in all 58 epochs (saturation and related flags) | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
 | Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; its motion is in the proper-motion table below (EXPERIMENTAL, not blind) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
 | R Draconis | **not measurable** | all 4 stored cutouts fail the quality loader, so it stays an abstention | [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
 
@@ -124,7 +124,7 @@ The Space's disk is not persistent. The three cases open at once from the baked 
 
 *Two different EXPERIMENTAL methods, one object.* The ε Indi B row above is the centroid fit (errors from the epoch scatter). The free fit in [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) (`free_motion_fit_sys1`), a by-product of the cross-identification Bayes script, gives (3.63, −2.79) ± 0.50 arcsec/yr on the same cutouts with a fixed 1 arcsec systematic error per epoch. Its error is about 4.5 times larger and its value differs by only 0.02 arcsec/yr. Neither is independent of the other, neither is blind, and both sit about 0.3 arcsec/yr from Gaia DR3 (3.98, −2.47) in E.
 
-*Read with care.* Barnard's Star is flagged as saturated in all 58 epochs, so its brightness comparison stays refused; the astrometry uses the unflagged pixels of the wings and its epochs scatter about the line far more than their fit errors allow (reduced χ² of 17 north and 41 east), which is why the quoted error is 0.25 to 0.40 arcsec/yr and not milliarcseconds.
+*Read with care.* Barnard's Star has flagged pixels on the star in all 58 epochs (saturation and related flags), so its brightness comparison stays refused; the astrometry uses the unflagged pixels of the wings and its epochs scatter about the line far more than their fit errors allow (reduced χ² of 17 north and 41 east), which is why the quoted error is 0.25 to 0.40 arcsec/yr and not milliarcseconds.
 WISE 0855 is faint (21 epochs, a 180-day baseline in two groups): it agrees with the published motion at 1.9σ, which is not a precise test. Epsilon Indi B has only two epoch groups, 533 days apart; its cutouts were centred on the predicted position, so this is not a blind detection (see Known limits).
 *Why ε Indi B is 3σ off (EXPERIMENTAL, [`eps_ind_b_systematics.json`](submission/evidence/eps_ind_b_systematics.json)).* The straight-line fit ignores parallax, and at 3.7 pc the two epoch groups sit at opposite phases of it (about ±0.2 arcsec). Subtracting the Gaia DR3 parallax of the same source (270.66 mas, an independent quantity from the proper motion) from the same 10 centroids moves the fit to (3.93 ± 0.11, −2.55 ± 0.12) arcsec/yr, 0.5σ and 0.7σ from Gaia DR3, with the same 10 epochs; the reduced χ² (7 and 9) is unchanged, so the quoted errors stay too small. A per-detector WCS offset measured from isolated Gaia field stars could be made for only 6 of the 10 wide cutouts (they cover 4 of the 10 epochs) and does not remove the offset: on those 4 epochs the fit stays 2.5σ off in E with it, and with parallax and offsets together it is −1.1σ in E but +2.7σ in N, so the 4-epoch check is mixed and we do not claim it confirms the 10-epoch result. The two-group geometry was checked by a bootstrap within each group and by leaving each exposure out; the parallax-corrected leave-one-out values stay within 1.7σ of Gaia. Nothing was tuned to reproduce Gaia, and the frozen [`proper_motion.json`](submission/evidence/proper_motion.json) is unchanged.
 The injection test redraws noise from each epoch's own variance and flags around a synthetic source with a known motion (zero, and (−4, +6) arcsec/yr), 200 trials per target: the bias is below 0.1 arcsec/yr everywhere (0.05 to 0.1 for WISE 0855, whose scatter is 0.8 to 0.9) and 89 to 96% of trials fall within 2σ. That checks the estimator under the cutouts' formal noise; it does not include the real between-epoch systematics, which the scatter term handles.
@@ -325,7 +325,7 @@ deploy/deploy_space.sh --build                    # stages an allowlist of publi
 docker run --rm -p 7860:7860 hipparchus-space     # then open http://localhost:7860
 ```
 
-The live Space is [linked above](https://huggingface.co/spaces/evantampa129/hipparchus); the container above is the read-only variant (no live queries).
+The live Space is [linked above](https://evantampa129-hipparchus.hf.space); the container above is the read-only variant (no live queries).
 We measured the image under a 512 MB limit (Render's and Koyeb's free size): 187 MiB idle, about 350 MiB with two
 analyses done, 17 s to start. It fits, but both free tiers sleep when idle and lose the disk, so the first analysis
 after a pause downloads everything from IRSA again (about 7 minutes for a large target such as RW Aur; the three cases are baked into the Space image and open at once there). The published results are also on the

@@ -8,7 +8,7 @@ Placeholders to fill before sending: **[FORM LINK]** (the feedback form) and **[
 
 | What | Where |
 |---|---|
-| The live app (Hugging Face Space) | <https://huggingface.co/spaces/evantampa129/hipparchus> |
+| The live app (Hugging Face Space) | <https://evantampa129-hipparchus.hf.space> |
 | Judge Mode, a static page with the stored results (use it if the Space is busy or asleep) | <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/> |
 | The feedback form | **[FORM LINK]** |
 
