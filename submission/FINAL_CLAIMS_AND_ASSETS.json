@@ -998,7 +998,7 @@
    "id": "distant.feasible",
    "status": "experimental_real_observation",
    "claim": "Feasibility only (SIA listings, Horizons ephemerides, a pre-launch SPHEREx depth): Makemake and Haumea are plausibly detectable in a single exposure, Eris marginal, Sedna not. No cutout was downloaded and nothing was detected.",
-   "caveat": "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size source (Alvarez-Candal et al. 2020, arXiv:2008.01472) was not re-verified.",
+   "caveat": "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size and albedo are quoted from Ortiz et al. 2012 as printed in Alvarez-Candal et al. 2020 (arXiv:2008.01472, checked against the paper text on 2026-12-14).",
    "value": [
     2,
     4
