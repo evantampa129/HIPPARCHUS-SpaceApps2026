@@ -553,3 +553,11 @@ html.paper body { font-family: var(--font-serif); }
 .check-bar span { display: block; height: 100%; background: var(--accent); }
 .check-value { font-size: var(--fs-small); color: var(--text); }
 .check-why { font-size: var(--fs-small); color: var(--text); }
+
+/* Touch targets: at least 44 px on touch screens (owner rule 2026-12-14). */
+@media (pointer: coarse), (max-width: 820px) {
+  button, .btn, .tabs button, .seg button, .theme-toggle, .hero-btn, select, summary { min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { min-height: 44px; }
+  .sky-nav button { min-width: 44px; }
+  a.btn, .foot-line a, nav a { display: inline-block; min-height: 44px; line-height: 44px; }
+}
