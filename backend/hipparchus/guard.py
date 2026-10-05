@@ -345,6 +345,32 @@ def prune_manifests(manifest_dir: Path, keep: int, protected: set[str]) -> int:
     return max(0, extra)
 
 
+
+class AggregateStats:
+    """Aggregate counters for /stats: requests per UTC day by route group and by status class, nothing else.
+    It never sees a client address, a query string, a target name or a header; there is no per-request record, so none can be exported."""
+    GROUPS = ("analyze", "search", "page", "other")
+    KEEP_DAYS = 30
+
+    def __init__(self, now=None):
+        self._now = now or (lambda: __import__("datetime").datetime.now(__import__("datetime").timezone.utc))
+        self.started = self._now().date().isoformat()
+        self.days: dict[str, dict[str, int]] = {}
+
+    def record(self, group: str, status: int) -> None:
+        day = self._now().date().isoformat()
+        row = self.days.setdefault(day, {})
+        key = f"{group if group in self.GROUPS else 'other'}_{status // 100}xx"
+        row[key] = row.get(key, 0) + 1
+        for old in sorted(self.days)[:-self.KEEP_DAYS]:
+            del self.days[old]
+
+    def report(self) -> dict:
+        return {"counting_since": self.started, "unit": "requests per UTC day, by route group and status class",
+                "days": self.days,
+                "privacy": "Aggregate counters only, kept in memory and reset at restart. No address, query, target name or header is read or stored."}
+
+
 class PublicGuard:
     def __init__(self, app, settings: Settings | None = None, *, cache_dir: Path | None = None,
                  manifest_dir: Path | None = None, protected_manifests: set[str] | None = None,
@@ -363,6 +389,7 @@ class PublicGuard:
         self.presets = [(float(a), float(b), d) for a, b, d in presets]
         self.protected_cutouts = protected_cutouts        # a set of cutout file names, or a callable returning one (evaluated when pruning)
         self.active = {"analyze": 0, "search": 0}
+        self.stats = AggregateStats()
         self.active_by_client: dict[str, int] = {}
         self._salt = os.urandom(16)
         self.caps = {"analyze": self.s.max_analyses, "search": self.s.max_searches}
@@ -477,6 +504,18 @@ class PublicGuard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         send = self._wrap_send(send, scope)
+        if scope["path"].rstrip("/") == "/stats" and scope["method"] in ("GET", "HEAD"):
+            body = json.dumps(self.stats.report()).encode()
+            await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode()), (b"cache-control", b"no-store")]})
+            return await send({"type": "http.response.body", "body": body})
+        group = SLOW_ROUTES.get(scope["path"].rstrip("/")) or ("page" if scope["path"] in ("/", "/index.html") else "other")
+        inner_send = send
+
+        async def send(msg, _g=group):  # noqa: F811 - counts the status of the response, nothing else
+            if msg["type"] == "http.response.start":
+                self.stats.record(_g, msg["status"])
+            await inner_send(msg)
         if scope["method"] not in ("GET", "HEAD"):
             return await self._send_json(send, 405, "This public demo is read-only.",
                                          [(b"allow", b"GET, HEAD")])
