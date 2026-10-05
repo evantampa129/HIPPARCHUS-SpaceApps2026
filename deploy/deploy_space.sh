@@ -33,10 +33,13 @@ for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
          deploy/constraints.txt deploy/cutouts_manifest.json backend/scripts/fetch_cutouts.py; do
   copy "$f"
 done
-# data/targets is read through HIPPARCHUS_TARGET_EVIDENCE_DIR (Dockerfile.live). It is always created, so the image builds either way, and it holds the
+# data/targets is read through HIPPARCHUS_TARGET_EVIDENCE_DIR (Dockerfile.live). It is always created and always holds a .keep file, so the image builds either way, and it holds the
 # stored cutouts of Epsilon Indi B and R Draconis only when the operator names the directory that holds them (retrieval_ledger.json, MANIFEST.sha256,
 # cutouts/*.fits, obs_*.json). Baking them in is the operator's decision about register L-31 (their redistribution terms); nothing is copied by default.
 mkdir -p "$OUT/data/targets"
+# An empty directory is not uploaded by git or by Hugging Face, so "COPY data/targets data/targets" would fail in the Space build ("not found") although it
+# passes locally. The placeholder file makes the directory part of every upload.
+: > "$OUT/data/targets/.keep"
 if [[ -n "${HIPPARCHUS_BAKE_TARGET_DIR:-}" ]]; then
   [[ -f "$HIPPARCHUS_BAKE_TARGET_DIR/retrieval_ledger.json" ]] || { echo "HIPPARCHUS_BAKE_TARGET_DIR has no retrieval_ledger.json" >&2; exit 1; }
   cp -r "$HIPPARCHUS_BAKE_TARGET_DIR"/. "$OUT/data/targets/"
