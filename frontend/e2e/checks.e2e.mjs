@@ -23,7 +23,7 @@ describe("The per-target checklist on the SYNTHETIC offline dataset", { skip: re
 
   const analyse = async (viewport, theme = "dark") => {
     const page = await suite.newPage(viewport);
-    await page.addInitScript(() => localStorage.setItem("hipparchus.mode", "explore"));
+    await page.addInitScript(() => localStorage.setItem("hipparchus.mode", "science")  /* the checklist is open in the science view (open={science} in App.tsx); the test asserts exactly that */);
     await page.emulateMedia({ colorScheme: theme });
     await page.goto(`${base}/?${PRESET}&autorun=0`);
     await page.evaluate((th) => { document.documentElement.dataset.theme = th; }, theme);
