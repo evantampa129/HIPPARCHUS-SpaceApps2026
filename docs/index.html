@@ -4,7 +4,7 @@
 @font-face{font-family:"LM Roman";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/lmroman10-regular.woff") format("woff")}
 @font-face{font-family:"LM Roman";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/lmroman10-bold.woff") format("woff")}
 @font-face{font-family:"LM Roman";font-style:italic;font-weight:400;font-display:swap;src:url("fonts/lmroman10-italic.woff") format("woff")}
-:root{--bg:#0d1220;--card:#151c2e;--fg:#e6e9f0;--muted:#9aa3b5;--line:#2a3550;--ok:#1f5c3a;--no:#6b2430;--na:#3a3f4b;--acc:#7cc4ff;--warn:#8a6d1a;--black:#000000;--white:#ffffff;--sw-dark:#333333;--sw-light:#dddddd;--sw-ctx-a:#555555;--sw-ctx-b:#222222;--sw-target:#7fd4ff;--sw-cut:#ffc857;--mover:#e0a030;--rc-ok:#2e9e5e;--rc-warn:#c99a1c;--rc-neutral:#7d8697;--font-sans:system-ui, -apple-system, "Segoe UI", sans-serif;--font-serif:"LM Roman", "Latin Modern Roman", "Times New Roman", Georgia, serif}
+:root{--bg:#0d1220;--card:#151c2e;--fg:#e6e9f0;--muted:#9aa3b5;--line:#2a3550;--ok:#1f5c3a;--no:#6b2430;--na:#3a3f4b;--acc:#7cc4ff;--warn:#7a5d10;--black:#000000;--white:#ffffff;--sw-dark:#333333;--sw-light:#dddddd;--sw-ctx-a:#555555;--sw-ctx-b:#222222;--sw-target:#7fd4ff;--sw-cut:#ffc857;--mover:#e0a030;--rc-ok:#2e9e5e;--rc-warn:#c99a1c;--rc-neutral:#7d8697;--font-sans:system-ui, -apple-system, "Segoe UI", sans-serif;--font-serif:"LM Roman", "Latin Modern Roman", "Times New Roman", Georgia, serif}
 @media (prefers-color-scheme: light){:root{--bg:#f6f7fb;--card:#ffffff;--fg:#141824;--muted:#5a6375;--line:#d5dae5;--ok:#bfe5cc;--no:#f2c4cb;--na:#e3e5ea;--acc:#0b5cad;--warn:#f3e0a6}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}
 main{max-width:980px;margin:0 auto;padding:16px}
@@ -22,7 +22,7 @@ h3{margin:18px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05e
 .imgs{display:flex;gap:8px;flex-wrap:wrap} figure{margin:0;flex:1 1 140px;max-width:220px} figure img{width:100%;image-rendering:pixelated;border:1px solid var(--line)}
 figcaption{font-size:13px;color:var(--muted);text-align:center}
 .scroll{overflow-x:auto;max-height:320px;overflow-y:auto}
-table{border-collapse:collapse;font-size:14px;margin:6px 0} th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+table{border-collapse:collapse;font-size:14px;margin:6px 0;display:block;max-width:100%;overflow-x:auto} a,code{overflow-wrap:anywhere} th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
 .heat td.ok{background:var(--ok)} .heat td.no{background:var(--no)} .heat td.na{background:var(--na)}
 .lab{text-transform:uppercase;font-size:12px;padding:1px 6px;border-radius:8px;background:var(--na)} .lab.robust{background:var(--ok)} .lab.sensitive{background:var(--warn)}
 footer{color:var(--muted);font-size:13px;margin:24px 0}
@@ -401,5 +401,5 @@ so nothing here waits for a live archive download.</p>
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear.
 AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit 5591384.</footer>
+validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit 68907e2.</footer>
 </main></body></html>

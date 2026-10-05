@@ -1,0 +1,128 @@
+// Visual parity of the app and Judge Mode: screenshots at 1300 px and 390 px, dark and light, saved to docs/img/style_*.png, with two checks on each:
+// nothing overflows sideways, and every piece of visible text reaches WCAG AA (4.5:1, 3:1 for large text) against its resolved background.
+// OFFLINE: the app runs on the SYNTHETIC dataset under the e2e guard; Judge Mode (docs/index.html) is served by a local static server.
+// Backgrounds that are images or gradients cannot be resolved by a DOM audit; such elements are reported in the run output and not counted as passes.
+//   npm run build && node --test e2e/style_parity.e2e.mjs      (HIPPARCHUS_SHOTS=0 skips writing the screenshots)
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFileSync, existsSync } from "node:fs";
+import { extname, join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, root, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+const out = join(root, "docs", "img");
+const shots = process.env.HIPPARCHUS_SHOTS !== "0";
+const SIZES = { "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
+const MIME = { ".html": "text/html", ".png": "image/png", ".woff": "font/woff", ".css": "text/css", ".json": "application/json", ".vtt": "text/vtt" };
+
+// Runs in the page: horizontal overflow and the contrast of every visible text element.
+const auditInPage = () => {
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] ?? 1 }; };
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+  const bgOf = (el) => {
+    const stack = [];
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.backgroundImage !== "none") return null;                                   // gradient or image: cannot be resolved here
+      const c = parse(s.backgroundColor);
+      if (c && c.a > 0) { stack.push(c); if (c.a === 1) break; }
+    }
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    const root = parse(getComputedStyle(document.documentElement).backgroundColor);
+    if (root && root.a > 0) base = root;
+    const bodyBg = parse(getComputedStyle(document.body).backgroundColor);
+    if (bodyBg && bodyBg.a > 0) base = over(bodyBg, base);
+    for (const c of stack.reverse()) base = over(c, base);
+    return base;
+  };
+  const failures = [], unresolved = [];
+  let checked = 0;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || seen.has(el) || !n.textContent.trim()) continue;
+    if (["SCRIPT", "STYLE", "NOSCRIPT", "OPTION"].includes(el.tagName)) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width === 0 || r.height === 0 || s.visibility === "hidden" || s.display === "none" || Number(s.opacity) === 0) continue;
+    seen.add(el);
+    const bg = bgOf(el);
+    if (!bg) { unresolved.push(el.tagName.toLowerCase() + ":" + n.textContent.trim().slice(0, 24)); continue; }
+    const fg = parse(s.color); if (!fg) continue;
+    const f = over(fg, bg);
+    const [a, b] = [lum(f), lum(bg)].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    const px = parseFloat(s.fontSize), bold = Number(s.fontWeight) >= 700;
+    const need = px >= 24 || (px >= 18.66 && bold) ? 3 : 4.5;
+    checked++;
+    if (ratio < need) failures.push(`${el.tagName.toLowerCase()} "${n.textContent.trim().slice(0, 30)}" ${ratio.toFixed(2)} < ${need}`);
+  }
+  const de = document.documentElement;
+  return { overflow: de.scrollWidth - de.clientWidth, failures, unresolved, checked };
+};
+
+describe("Style parity of the app and Judge Mode", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base, site, siteBase;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+    site = createServer((req, res) => {
+      const p = join(root, "docs", decodeURIComponent(new URL(req.url, "http://x").pathname === "/" ? "/index.html" : new URL(req.url, "http://x").pathname));
+      if (!p.startsWith(join(root, "docs")) || !existsSync(p)) { res.writeHead(404).end(); return; }
+      res.writeHead(200, { "content-type": MIME[extname(p)] ?? "application/octet-stream" }).end(readFileSync(p));
+    });
+    await new Promise((r) => site.listen(0, "127.0.0.1", r));
+    siteBase = `http://127.0.0.1:${site.address().port}`;
+  });
+  after(async () => { await suite?.stop(); site?.close(); });
+
+  const open = async (which, size, scheme) => {
+    const ctx = await suite.browser.newContext({ viewport: SIZES[size], colorScheme: scheme, serviceWorkers: "block" });
+    await ctx.addInitScript((s) => { try { localStorage.setItem("hipparchus.theme", s); localStorage.setItem("hipparchus.firstRun", "seen"); } catch { /* none */ } }, scheme);
+    await ctx.route("**/*", (route) => {
+      const u = route.request().url();
+      if (u.startsWith(base) || u.startsWith(siteBase) || u.startsWith("data:") || u.startsWith("blob:")) return route.continue();
+      suite.external.push(u); return route.abort();
+    });
+    const page = await ctx.newPage();
+    if (which === "app") {
+      await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+      await page.getByRole("tab", { selected: true }).waitFor();
+    } else {
+      await page.goto(`${siteBase}/index.html`);
+      await page.waitForLoadState("load");
+    }
+    await page.evaluate(() => document.fonts.ready);
+    return { page, ctx };
+  };
+
+  for (const which of ["app", "judge"]) for (const size of ["1300", "390"]) for (const scheme of ["dark", "light"]) {
+    test(`${which} at ${size} px, ${scheme}: no sideways overflow, text reaches AA, screenshot saved`, async () => {
+      const { page, ctx } = await open(which, size, scheme);
+      const a = await page.evaluate(auditInPage);
+      if (shots) await page.screenshot({ path: join(out, `style_${which}_${size}_${scheme}.png`), fullPage: false });
+      console.log(`  ${which} ${size} ${scheme}: ${a.checked} text elements checked, ${a.unresolved.length} on image/gradient backgrounds not resolved`);
+      await ctx.close();
+      assert.ok(a.overflow <= 1, `horizontal overflow of ${a.overflow}px`);
+      assert.deepEqual(a.failures.slice(0, 8), [], "below WCAG AA");
+      assert.ok(a.checked > 20, "the audit saw almost no text");
+    });
+  }
+
+  test("both pages load the same bundled serif and nothing from outside", async () => {
+    const { page: a, ctx: c1 } = await open("app", "1300", "dark");
+    const { page: j, ctx: c2 } = await open("judge", "1300", "dark");
+    const fam = async (p) => p.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily);
+    assert.match(await fam(a), /LM Roman/);
+    assert.match(await fam(j), /LM Roman/);
+    for (const p of [a, j]) assert.ok(await p.evaluate(() => document.fonts.check('bold 16px "LM Roman"')), "LM Roman did not load");
+    await c1.close(); await c2.close();
+    assert.deepEqual(suite.external, [], "an external request was attempted");
+  });
+});
