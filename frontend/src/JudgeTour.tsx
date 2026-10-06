@@ -23,12 +23,12 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
         <li key={c.id}><b>{c.title}</b> <span className="hint">{PLAIN_SENTENCES[c.id]}</span> <a href={blob(EVIDENCE[c.id])} target="_blank" rel="noreferrer">Evidence</a></li>
       ))}</ul></div>,
     <div key="blind"><h2>Our own test did not pass</h2>
-      <p>We wrote the test rules before we looked. Result: {b.variables_refused} of {b.variables_total} variable stars could not be compared, and {b.steady_flagged} of {b.steady_n} steady stars were wrongly marked as changed by the plain rule ({b.steady_flagged_with_calibration} of {b.steady_n} once calibration is added). Overall: {b.overall === "failed" ? "not passed" : b.overall}. We publish it as it came out.</p>
+      <p>We wrote the test rules before we looked. {b.variables_refused} of {b.variables_total} variable stars could not be compared. {b.steady_flagged} of {b.steady_n} steady stars were wrongly marked as changed by the plain rule. {b.steady_flagged_with_calibration} of {b.steady_n} were once we add calibration. Overall: {b.overall === "failed" ? "not passed" : b.overall}. We publish it as it came out.</p>
       <p><a href={blob(b.evidence)} target="_blank" rel="noreferrer">Evidence</a> · <a href={blob(b.doc)} target="_blank" rel="noreferrer">The rules we wrote first</a></p></div>,
     <div key="repro"><h2>Check it yourself with one command</h2><p><code>./reproduce.sh</code></p>
       <p className="hint">It rebuilds the headline numbers from the stored photos and compares them with the published ones. No download.</p>
       <p><a href={blob("REPRODUCE.md")} target="_blank" rel="noreferrer">What it needs</a></p></div>,
-    <div key="sub"><h2>Everything a judge needs</h2><p>One line for each item: film, slides, report, code, data, credits.</p>
+    <div key="sub"><h2>All our files in one list</h2><p>One short line says what each file is.</p>
       <p><a className="btn" href={blob("SUBMISSION.md")} target="_blank" rel="noreferrer">Open SUBMISSION.md</a></p></div>,
   ];
   return (
