@@ -1,7 +1,7 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
+import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { Chip } from "./Chip";
 import Info from "./Info";
 import PixelViewer, { View } from "./PixelViewer";
@@ -18,6 +18,9 @@ import Term from "./Term";
 import TrustMap from "./TrustMap";
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
+import JudgeTour from "./JudgeTour";
+import { Gallery, HowItWorks, StarSearch } from "./ExploreHome";
+import { plainError } from "./plain";
 import ResultView, { headlinePair } from "./ResultView";
 import { Mode, applyPaper, loadPaper, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -125,6 +128,7 @@ export default function App() {
   const science = mode === "science";
   const [paper, setPaper] = useState<boolean>(loadPaper);
   const [tourOpen, setTourOpen] = useState(false);
+  const [judgeTour, setJudgeTour] = useState(false);
   const [edited, setEdited] = useState(false);   // Explore shows the "Read as ..." lines only for a position the visitor typed (or when there is a warning)
   const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
@@ -212,8 +216,9 @@ export default function App() {
     const signal = startRequest();
     // The stored-evidence presets are read from the operator's evidence directory (all six detectors together), never downloaded.
     const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
-    setBusy(ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
-      : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.");
+    setBusy(science ? (ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
+      : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.")
+      : (ev ? "Reading the stored photos. This takes a few seconds." : "Downloading photos from NASA, about 5 minutes."));
     const previous = { res, pairSel, epochSel };
     setError(null); setWaitUntil(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
     // A live analysis reports how far it is: the page makes up an id, sends it with the request and polls /progress/<id> until the answer arrives.
@@ -280,6 +285,21 @@ export default function App() {
     const v = officialInputs(u);
     setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
+  };
+  const pickAStar = () => { const el = document.getElementById("pick-a-star"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
+  // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
+  const findStar = async (name: string) => {
+    const signal = startRequest();
+    setError(null); setBusy("Looking up the star name.");
+    let at: Resolved;
+    try { at = await get<Resolved>("/explore/resolve", { name }, signal); }
+    catch (e) { if (signal.aborted) return; setBusy(null); setError(`Name not found: "${name}". ${String((e as Error).message)}`); return; }
+    if (signal.aborted) return;
+    setBusy(null);
+    const t = targets.find((x) => Math.abs(x.ra - at.ra) < 0.01 && Math.abs(x.dec - at.dec) < 0.01);
+    if (t) { analyzeTarget(t); return; }
+    setRa(String(at.ra)); setDec(String(at.dec));
+    await analyze({ ra: String(at.ra), dec: String(at.dec), detector });
   };
   const analyzeTarget = (t: Target) => {
     pick(t);
@@ -386,12 +406,10 @@ export default function App() {
             <div className="hero-scrim">
               <h1>HIPPARCHUS</h1>
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
-              <p className="sub">Has this star really changed? Compare NASA SPHEREx images of the same star across time, and get a clear “no” when the comparison is not valid.</p>
-              <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
+              <p className="sub" data-testid="hero-sentence">Did this star get brighter or fainter? See what NASA's photos say.</p>
               <div className="hero-actions">
-                <button type="button" className="primary" data-testid="start-rw" disabled={!targets.some((t) => t.id === "rw_aur")}
-                  onClick={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }}>Start with RW Aur</button>
-                <button type="button" className="hero-btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button>
+                <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
+                <button type="button" className="hero-btn" data-testid="judge-tour-open" onClick={() => setJudgeTour(true)}>60-second tour</button>
               </div>
             </div>
           </div>
@@ -417,14 +435,17 @@ export default function App() {
       </>}
       {view === "spectral" && (
         <>
-          {busy && <BusyCard text={busy} progress={progress} />}
-          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} />}
+          {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
         </>
       )}
       {view === "analysis" && <>
+      {isHome && judgeTour && <JudgeTour onExit={() => setJudgeTour(false)} />}
+      {isHome && !science && <HowItWorks />}
+      {isHome && !science && <StarSearch onSearch={findStar} busy={!!busy} />}
       {isHome && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
@@ -432,9 +453,15 @@ export default function App() {
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!science && !res && !embed && <CaseCards targets={targets} onOpen={analyzeTarget} focus={tourStep !== null && TOUR_TARGET[tourStep] === "presets"} />}
-      {(science || !res) && (
-      <section className={`card controls${science ? "" : " own-target"}`}>
+      {!science && !res && !embed && <Gallery targets={targets} onOpen={analyzeTarget} />}
+      {isHome && (
+        <details className="more home-more" data-testid="home-more"><summary>More</summary>
+          <p><button type="button" className="btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button></p>
+          {!science && <p className="hint">The coordinate form, the detector choice and every number are in the Science view (top right).</p>}
+        </details>
+      )}
+      {science && (
+      <section className={`card controls`}>
         {!science && <h2 className="eyebrow">Your own target</h2>}
         {science && <div className={`presets${tourStep !== null && TOUR_TARGET[tourStep] === "presets" ? " tour-focus" : ""}`}>
           {targets.map((t) => (
@@ -485,8 +512,8 @@ export default function App() {
 
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
-      {busy && <BusyCard text={busy} progress={progress} />}
-      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} />}
+      {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
 
       {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
       {res && (
@@ -661,7 +688,7 @@ function PlanetXMapPanel() {
   );
 }
 
-function BusyCard({ text, progress }: { text: string; progress: Progress | null }) {
+function BusyCard({ text, progress, explore = false, onExample }: { text: string; progress: Progress | null; explore?: boolean; onExample?: () => void }) {
   // The message stays; below it, once the server reports, the current step and a bar. role="status" announces the step changes politely.
   const step = progressText(progress);
   const frac = progressFraction(progress);
@@ -670,6 +697,9 @@ function BusyCard({ text, progress }: { text: string; progress: Progress | null 
       {text}
       {step && <p className="hint" data-testid="progress-step">{step}</p>}
       {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
+      {explore && (!step || frac === null) && <progress className="bar" aria-label="Working" data-testid="progress-bar-wait" />}
+      {explore && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
+        <button type="button" className="linkish" onClick={onExample} data-testid="busy-example">see a ready example</button>.</p>}
     </div>
   );
 }
@@ -702,9 +732,19 @@ function RateCountdown({ until }: { until: number }) {
 
 const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? describeCapacity(e.status, e.message, retrySeconds(e.retryAfter), Date.now()) : null);
 
-function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null }: { msg: string; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null }) {
+function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
+  if (explore && !waitUntil) {
+    const pe = plainError(msg);
+    return (
+      <div className="card err" role="alert" data-testid="plain-error">
+        <p><b>{pe.what}</b></p>
+        <p className="hint" data-testid="error-next">{pe.next}</p>
+        <details className="more"><summary>Show the server's message</summary><p className="mono">{msg}</p></details>
+      </div>
+    );
+  }
   return (
     <div className="card err" role="alert">
       {waitUntil ? withoutWait(msg) : msg}

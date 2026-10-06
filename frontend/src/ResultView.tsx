@@ -7,6 +7,7 @@ import { Chip, ChipKind } from "./Chip";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
+import { brightnessBars, plainAnswer, plainCount } from "./plain";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -79,10 +80,10 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
       </div>
       <div className="result-grid">
         <div className="result-main">
-          {p ? <Stage r={r} p={p} ea={ea} eb={eb} /> : <NoStage r={r} displayOnly={displayOnly} />}
-          <StageTimeline r={r} p={p} onPick={(e) => {
+          {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} />}
+          <StageTimeline r={r} p={p} explore={mode === "explore"} onPick={(e) => {
             const mine = r.comparisons.filter((c) => c.a === e.obs_id || c.b === e.obs_id);
-            if (mine.length === 0) { setNote(`${day(e)} has no valid pair with another epoch. The Why not? view says why.`); return; }
+            if (mine.length === 0) { setNote(`${day(e)} has no valid pair with another photo. The Why not? view says why.`); return; }
             setNote("");
             const other = p ? (p.a === e.obs_id ? p.b : p.b === e.obs_id ? p.a : null) : null;
             const keep = other ? mine.find((c) => c.a === other || c.b === other) : undefined;
@@ -90,7 +91,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
           }} />
           <p className="hint" role="status" data-testid="stage-note">{note}</p>
         </div>
-        <SidePanel r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} />
+        <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} />
       </div>
     </section>
   );
@@ -99,15 +100,15 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
 function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {
   return (
     <div className="stage stage-empty" data-testid="stage-empty">
-      <p>{displayOnly ? "This target is shown as images only: no pair comparison is made." : "There is no pair to show. A refusal is a result: a comparison made anyway would measure the instrument, not the star."}</p>
-      <p className="hint">{r.n_epochs} epochs, {r.n_usable} usable.</p>
+      <p>{displayOnly ? "This star is shown as photos only: we make no comparison." : "There is no pair to show. A refusal is a result: a comparison made anyway would measure the camera, not the star."}</p>
+      <p className="hint">{r.n_epochs} photos, {r.n_usable} usable.</p>
     </div>
   );
 }
 
 // The stage: the two cutouts of the chosen pair on one grid and one brightness scale (the server's a.png and b.png), or their difference (diff.png, the same grid).
 // The control is a real range input laid over the picture, so the keyboard and the pointer both work and a screen reader hears both epochs and wavelengths.
-function Stage({ r, p, ea, eb }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch }) {
+function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch; explore: boolean }) {
   const [mode, setMode] = useState<StageMode>("split");
   const [v, setV] = useState(50);
   const [fail, setFail] = useState(false);
@@ -143,7 +144,7 @@ function Stage({ r, p, ea, eb }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch 
         <div role="group" aria-label="Compare mode" className="seg">
           {STAGE_MODES.map((m) => <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} data-testid={`stage-mode-${m.id}`}>{m.label}</button>)}
         </div>
-        <span className="hint">Cyan ring: measurement aperture. Both epochs share one grid and one brightness scale.</span>
+        <span className="hint">{explore ? "Slide to compare the two photos. They share one scale." : "Cyan ring: measurement aperture. Both epochs share one grid and one brightness scale."}</span>
       </div>
       {fail && <p className="err-inline" role="alert">The images of this pair could not be loaded. Try again, or open the pair in the table below.</p>}
     </div>
@@ -151,7 +152,7 @@ function Stage({ r, p, ea, eb }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch 
 }
 
 // The strip of epochs in time: usable ones are bright and can be clicked, rejected ones are faint, the two epochs of the shown pair are ringed.
-function StageTimeline({ r, p, onPick }: { r: Analysis; p: Pair | null; onPick: (e: Epoch) => void }) {
+function StageTimeline({ r, p, onPick, explore }: { r: Analysis; p: Pair | null; onPick: (e: Epoch) => void; explore: boolean }) {
   const eps = useMemo(() => [...r.epochs].sort((a, b) => a.mjd - b.mjd), [r.epochs]);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   if (eps.length === 0) return null;
@@ -160,7 +161,7 @@ function StageTimeline({ r, p, onPick }: { r: Analysis; p: Pair | null; onPick: 
   const nUse = eps.filter((e) => e.usable).length;
   return (
     <div className="strip" data-testid="stage-timeline">
-      <p className="hint">{eps.length} epochs · {nUse} usable · pick one to compare</p>
+      <p className="hint">{explore ? `${eps.length} photos · ${nUse} good enough to use · pick one to compare` : `${eps.length} epochs · ${nUse} usable · pick one to compare`}</p>
       <div className="strip-line" role="group" aria-label="Epochs in time">
         {eps.map((e, i) => {
           const on = !!p && (p.a === e.obs_id || p.b === e.obs_id);
@@ -176,7 +177,7 @@ function StageTimeline({ r, p, onPick }: { r: Analysis; p: Pair | null; onPick: 
   );
 }
 
-function SidePanel({ r, p, kind, mode, displayOnly, onScience }: { r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
+function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
   const refused = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1]);
   const possible = (r.n_epochs * (r.n_epochs - 1)) / 2;
   const k = ruleCounts(r);
@@ -185,10 +186,27 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience }: { r: Analysis; 
   return (
     <aside className="side card" aria-label="This pair" data-testid="side-panel" data-mode={mode}>
       <p className="eyebrow">{displayOnly ? "Images only" : "This pair"}</p>
-      {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{p!.flux_ratio! >= 1 ? "brighter" : "fainter"} in {Math.round(p!.dt_days)} d</span></p>}
-      {kind && <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>}
-      {displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
-      {p && kind !== "refused" && (
+      {mode === "explore" && (
+        <div className="plain-card" data-testid="plain-card">
+          {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
+          {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} />}
+          {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
+          {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
+        </div>
+      )}
+      {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{p!.flux_ratio! >= 1 ? "brighter" : "fainter"} in {Math.round(p!.dt_days)} d</span></p>}
+      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>}
+      {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
+      {mode === "explore" && !displayOnly && kind && (
+        <details className="meaning-d" data-testid="how-do-we-know">
+          <summary>How do we know?</summary>
+          {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{p!.flux_ratio! >= 1 ? "brighter" : "fainter"} in {Math.round(p!.dt_days)} d</span></p>}
+          <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>
+          {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
+          <p className="hint"><a href={evidence} data-testid="how-evidence">Open the evidence file</a>. Every check and number is also in the Science view.</p>
+        </details>
+      )}
+      {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
           {meaningLines(p).map((t) => <p key={t}>{t}</p>)}
@@ -226,5 +244,17 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience }: { r: Analysis; 
         {mode === "science" && <><a className="btn" href={evidence} data-testid="stage-evidence">Evidence JSON</a><a className="btn" href={tex} data-testid="stage-latex">LaTeX report</a></>}
       </div>
     </aside>
+  );
+}
+
+/** Before and after as two bars on one scale, with the words next to them (a picture and a sentence say the same thing). */
+function BeforeAfter({ p }: { p: Pair }) {
+  const b = brightnessBars(p);
+  if (!b) return null;
+  return (
+    <div className="ba" data-testid="before-after" role="img" aria-label={`Brightness before: ${Math.round(b.before)} out of 100. After: ${Math.round(b.after)} out of 100.`}>
+      <div className="ba-row"><span>Before</span><span className="ba-track"><span className="ba-fill before" style={{ width: `${b.before}%` }} /></span></div>
+      <div className="ba-row"><span>After</span><span className="ba-track"><span className="ba-fill after" style={{ width: `${b.after}%` }} /></span></div>
+    </div>
   );
 }
