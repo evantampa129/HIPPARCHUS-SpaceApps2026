@@ -31,6 +31,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const page = await analyse({ width: 1300, height: 1000 });
     const hint = page.getByTestId("first-run");
     assert.equal(await hint.count(), 0, "U2: the tour is collapsed by default");
+    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
     await page.getByTestId("how-it-works").click();
     await hint.waitFor();
     assert.equal(await hint.locator("ol li").count(), 4);
@@ -135,6 +136,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     assert.equal(await tip.isVisible(), false);
     assert.equal(await page.getByLabel("RA (deg)").getAttribute("aria-describedby"), "coord-help");
     // the tour link is there, the tour is not
+    await page.getByTestId("home-more").locator("summary").click();
     assert.equal(await page.getByTestId("how-it-works").innerText(), "How it works?");
     assert.equal(await page.getByTestId("first-run").count(), 0);
     await page.close();
@@ -310,6 +312,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the guided tour has four steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const tour = page.getByTestId("first-run");
+    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
     await page.getByTestId("how-it-works").click();
     await tour.waitFor();
     const status = page.getByTestId("tour-status");
@@ -344,7 +347,8 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the tour card fits at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });
-      await page.getByTestId("how-it-works").click();
+      await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
+    await page.getByTestId("how-it-works").click();
       await page.getByTestId("first-run").waitFor();
       { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       await page.close();

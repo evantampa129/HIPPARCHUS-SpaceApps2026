@@ -39,14 +39,16 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
 
   test("Explore home: hero with the watermarked symbol, one primary action, three cases, at most 180 words", async () => {
     const page = await home({ width: 1300, height: 1000 });
-    assert.equal(await page.getByTestId("start-rw").count(), 1);
+    assert.equal(await page.getByTestId("pick-star").count(), 1);   // RULE CHANGE (owner 2026-12-14): "Start with RW Aur" is replaced by "Pick a star" and "60-second tour"
+    assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
     assert.match(await page.getByTestId("topbar").innerText(), /AI-generated/);   // the symbol sits in the top bar, next to the hero. RULE CHANGE (owner 2026-12-13): the AI symbol carries a visible watermark
     assert.equal(await page.locator("h1").count(), 1);
-    assert.match(await page.getByTestId("case-rw_aur").locator(".eyebrow").innerText(), /0\.76 µm$/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     const n = await bodyWords(page);
     console.log(`Home (Explore, without footer): ${n} words`); if (n > 180) console.log(await visibleText(page));
     assert.ok(n <= 180, `Home has ${n} words, the budget is 180`);
+    await page.getByTestId("case-rw_aur").locator("summary").click();   // RULE CHANGE (owner 2026-12-14): the wavelength line of a card sits behind its More
+    assert.match(await page.getByTestId("case-rw_aur").locator(".eyebrow").innerText(), /0\.76 µm$/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     await page.close();
   });
 
@@ -126,12 +128,12 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     const t0 = Date.now();
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("start-rw").click();
-    await page.getByTestId("side-sentence").waitFor({ timeout: 110000 });
+    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("plain-answer").waitFor({ timeout: 110000 });
     const sec = (Date.now() - t0) / 1000;
     console.log(`landing to first explained result at 390 px: ${sec.toFixed(1)} s`);
     assert.ok(sec < 120, `took ${sec} s`);
-    assert.ok((await page.getByTestId("side-sentence").innerText()).length > 20);
+    assert.ok((await page.getByTestId("plain-answer").innerText()).length > 20);
     await page.close();
   });
 });

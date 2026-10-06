@@ -1,0 +1,122 @@
+// "Easy for everyone" (owner, 2026-12-14), OFFLINE on the SYNTHETIC dataset. Plain words, reading ease, card length, clicks to an answer and to the evidence, and no sideways scroll
+// at 320, 390 and 1300 px in both themes.
+//   npm run build && node --test e2e/easy.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+const BANNED = /\b(sigma|σ|PSF|ePSF|epochs?|floor|detectors?|flux|WCS|apertures?)\b|σ/i;
+const wordsOf = (t) => t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) ?? [];
+const syllables = (w) => { const x = w.toLowerCase().replace(/[^a-z]/g, ""); if (!x) return 1; const m = x.replace(/e$/, "").match(/[aeiouy]+/g); return Math.max(1, m ? m.length : 1); };
+/** Flesch reading ease: 206.835 - 1.015 * words/sentences - 84.6 * syllables/words. */
+export function flesch(text) {
+  const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) ?? []).length);
+  const ws = wordsOf(text).filter((w) => /[A-Za-z]/.test(w));
+  if (ws.length === 0) return 100;
+  return 206.835 - 1.015 * (ws.length / sentences) - 84.6 * (ws.reduce((a, w) => a + syllables(w), 0) / ws.length);
+}
+
+describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  const home = async (viewport, theme = "dark") => {
+    const page = await suite.newPage(viewport, { mode: "explore" });
+    await page.context().addInitScript((t) => { try { localStorage.setItem("hipparchus.theme", t); } catch { /* none */ } }, theme);
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("topbar").waitFor();
+    return page;
+  };
+  // Visible text of the main area (the footer and the skip link are left out). Closed <details> and tooltips are not part of innerText.
+  const mainText = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? document.body.innerText);
+  const openRw = async (page) => {
+    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
+  };
+
+  test("home: one sentence, two buttons, three steps; no technical word; reading ease at least 60; cards of at most 25 words", async () => {
+    const page = await home({ width: 1300, height: 1000 });
+    assert.equal(await page.getByTestId("pick-star").count(), 1);
+    assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
+    assert.equal(await page.locator(".hero-actions button.primary").count(), 1, "one primary button on the front door");
+    assert.equal(await page.getByTestId("how-it-works-steps").locator("li").count(), 3);
+    const text = await page.evaluate(() => [document.querySelector(".hero")?.innerText ?? "", document.querySelector("main")?.innerText ?? ""].join("\n"));
+    const hit = text.match(BANNED);
+    assert.equal(hit, null, `technical word on the home page: ${hit?.[0]}`);
+    const ease = flesch(text);
+    console.log(`home reading ease ${ease.toFixed(1)}, ${wordsOf(text).length} words`);
+    assert.ok(ease >= 60, `reading ease ${ease.toFixed(1)} is below 60`);
+    for (const li of await page.getByTestId("how-it-works-steps").locator("li").all()) assert.ok(wordsOf(await li.innerText()).length <= 25);
+    for (const c of await page.getByTestId("home-cases").locator("article.case").all()) {
+      const t = await c.evaluate((n) => { const k = n.cloneNode(true); k.querySelectorAll("details").forEach((d) => d.remove()); k.querySelectorAll("button").forEach((b) => b.remove()); return k.innerText; });
+      assert.ok(wordsOf(t).length <= 25, `card has ${wordsOf(t).length} words before More: ${t}`);
+    }
+    await page.close();
+  });
+
+  test("a result: home to the answer in one click, plain words, before/after bars; the number reaches its evidence in two clicks", async () => {
+    const page = await home({ width: 1300, height: 1000 });
+    let clicks = 0;
+    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click(); clicks++;
+    await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
+    assert.ok(clicks <= 3);
+    await page.getByTestId("before-after").waitFor();
+    const text = await mainText(page);
+    const hit = text.match(BANNED);
+    assert.equal(hit, null, `technical word in the Explore result: ${hit?.[0]}`);
+    assert.match(await page.getByTestId("plain-answer").innerText(), /\d\.\d\d times (brighter|fainter)|no clear change|cannot compare/);
+    console.log(`result reading ease ${flesch(text).toFixed(1)}; answer: ${await page.getByTestId("plain-answer").innerText()}`);
+    assert.ok(flesch(await page.getByTestId("plain-answer").innerText()) >= 60);
+    assert.ok(flesch(text) >= 60, `result page reading ease ${flesch(text).toFixed(1)}`);
+    // the number to its evidence: open "How do we know?" (1), follow the evidence link (2)
+    await page.getByTestId("how-do-we-know").locator("summary").click();
+    const href = await page.getByTestId("how-evidence").getAttribute("href");
+    assert.match(href, /evidence\.json$/);
+    await page.close();
+  });
+
+  test("a name that cannot be found says what happened and what to do next", async () => {
+    const page = await home({ width: 390, height: 844 });
+    await page.route("**/explore/resolve*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "not found" }) }));
+    await page.getByLabel("Star name").fill("Nosuchstar 99");
+    await page.getByTestId("star-search-go").click();
+    const err = page.getByTestId("plain-error");
+    await err.waitFor();
+    assert.match(await err.innerText(), /could not find a star with that name/i);
+    assert.match(await page.getByTestId("error-next").innerText(), /spelling|pick a star/i);
+    await page.close();
+  });
+
+  test("the 60-second tour shows 1/5 to 5/5, can be left at any step, and every step has a link", async () => {
+    const page = await home({ width: 1300, height: 1000 });
+    await page.getByTestId("judge-tour-open").click();
+    const prog = page.getByTestId("tour-progress");
+    for (let i = 1; i <= 5; i++) {
+      assert.equal((await prog.innerText()).trim(), `${i}/5`);
+      assert.ok(await page.getByTestId("judge-tour").locator("a[href]").count() >= 1, `step ${i} has a link`);
+      if (i < 5) await page.getByTestId("tour-next").click();
+    }
+    await page.getByTestId("tour-exit").click();
+    assert.equal(await page.getByTestId("judge-tour").count(), 0);
+    await page.close();
+  });
+
+  for (const theme of ["dark", "light"]) for (const width of [320, 390, 1300]) {
+    test(`no sideways scroll on the home page and a result at ${width} px, ${theme} theme`, async () => {
+      const page = await home({ width, height: 900 }, theme);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, `home ${width} ${theme}`)); }
+      await openRw(page);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, `result ${width} ${theme}`)); }
+      await page.close();
+    });
+  }
+});
