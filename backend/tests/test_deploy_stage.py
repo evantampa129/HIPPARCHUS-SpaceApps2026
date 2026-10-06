@@ -108,3 +108,40 @@ def test_the_deploy_parity_check_builds_from_files_only_and_runs_in_ci():
     assert "find . -type f" in script and "/api/health" in script and "docker build" in script
     ci = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
     assert "deploy/parity_check.sh" in ci and "stored, live" in ci
+
+
+def _copy_sources(dockerfile: str) -> list[str]:
+    text = dockerfile.replace("\\\n", " ")
+    out = []
+    for line in text.splitlines():
+        parts = line.strip().split()
+        if not parts or parts[0].upper() != "COPY":
+            continue
+        args = [a for a in parts[1:] if not a.startswith("--")]
+        if any(a.startswith("--from") for a in parts[1:]):
+            continue
+        out += args[:-1]
+    return out
+
+
+def test_every_copy_source_of_the_dockerfiles_is_a_file_or_a_non_empty_directory_in_the_staged_tree(tmp_path):
+    for mode in ("stored", "live"):
+        staged = tmp_path / mode
+        r = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(staged)], capture_output=True, text=True,
+                           env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": mode}, timeout=300)
+        assert r.returncode == 0, r.stderr[-500:]
+        sources = _copy_sources((staged / "Dockerfile").read_text())
+        assert sources, mode
+        for s in sources:
+            p = staged / s.rstrip("/")
+            if p.is_dir():
+                assert any(f.is_file() for f in p.rglob("*")), f"{mode}: COPY source {s} is an empty directory (it would not be uploaded)"
+            else:
+                assert p.is_file(), f"{mode}: COPY source {s} is not in the staged tree"
+
+
+def test_the_copy_source_check_finds_the_data_targets_fault(tmp_path):
+    d = tmp_path / "data" / "targets"
+    d.mkdir(parents=True)
+    assert not any(f.is_file() for f in d.rglob("*"))
+    assert "data/targets" in _copy_sources("FROM x\nCOPY data/targets data/targets\nCOPY --from=web /a /b\n")
