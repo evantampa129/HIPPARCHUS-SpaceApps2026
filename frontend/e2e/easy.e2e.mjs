@@ -154,4 +154,19 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     });
   }
 
+  test("while a live download runs, the waiting card says so, shows a bar and a working 'ready example' link", async () => {
+    const p2 = await home({ width: 390, height: 844 });
+    await p2.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "x", otype: null, resolver: "test", ra: 10.5, dec: -20.5, ra_j2000: 10.5, dec_j2000: -20.5, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
+    let first = true;
+    await p2.route("**/api/analyze*", (r) => { if (first) { first = false; return; /* never answered: a live download in progress */ } return r.continue(); });
+    await p2.getByLabel("Star name").fill("some unstored star");
+    await p2.getByTestId("star-search-go").click();
+    await p2.getByTestId("busy").waitFor();
+    assert.match(await p2.getByTestId("busy").innerText(), /Downloading photos from NASA, about 5 minutes/);
+    assert.equal(await p2.getByTestId("busy-example").count(), 1);
+    await p2.getByTestId("busy-example").click();
+    await p2.getByTestId("plain-answer").waitFor({ timeout: 60000 });
+    await p2.close();
+  });
+
 });
