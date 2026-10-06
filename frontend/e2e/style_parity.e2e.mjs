@@ -82,6 +82,22 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
   });
   after(async () => { await suite?.stop(); site?.close(); });
 
+  // The app starts in the dark default and React applies the stored theme after the first paint; body, cards, inputs and buttons then fade over .2 s
+  // (src/styles.css). A snapshot taken inside that fade measures colours between the two themes (it gave 2.88:1 on header text in light). So the audit
+  // waits for the FINAL state: the theme attribute is set, and no transition or animation is still running. The CSS is not changed: the page is
+  // measured as a visitor sees it once it has settled.
+  const settle = async (page, scheme) => {
+    if (scheme) await page.waitForFunction((t) => document.documentElement.dataset.theme === t, scheme);
+    await page.evaluate(async () => {
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const running = document.getAnimations().filter((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity));
+        if (!running.length) return;
+        await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+      }
+    });
+  };
+
   const open = async (which, size, scheme) => {
     const ctx = await suite.browser.newContext({ viewport: SIZES[size], colorScheme: scheme, serviceWorkers: "block" });
     await ctx.addInitScript((s) => { try { localStorage.setItem("hipparchus.theme", s); localStorage.setItem("hipparchus.firstRun", "seen"); } catch { /* none */ } }, scheme);
@@ -99,6 +115,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
       await page.waitForLoadState("load");
     }
     await page.evaluate(() => document.fonts.ready);
+    await settle(page, which === "app" ? scheme : null);
     return { page, ctx };
   };
 
