@@ -936,7 +936,7 @@ main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
-.bigbuttons{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
+.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .starthere{{margin:14px 0}} .starthere video{{width:100%;max-height:60vh;background:#000;border-radius:10px}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
 .tag{{font-size:13px;padding:2px 8px;border-radius:12px;vertical-align:middle}} .tag.ok{{background:var(--ok)}} .tag.warn{{background:var(--warn)}} .tag.neutral{{background:var(--na)}}
@@ -987,12 +987,17 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
 <p class='team'>Team AETHENOVA · The universe is never still.</p>
 </div></div></div>
+<section id='film' class='starthere' aria-labelledby='starthere-h'>
+<h2 id='starthere-h'>Start here</h2>
+<video controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29.4 second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+{"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
+<p class='small'>29.4 s. Real screen recordings of the app and real SPHEREx images; English captions are burned in and also provided as a track. The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
-<a class='bigbtn' href='{LIVE_APP}'><b>Open the app</b><span>the live HIPPARCHUS app</span></a>
-<a class='bigbtn' href='#film'><b>Watch the 29 s film</b><span>real screen recordings, English captions</span></a>
-<a class='bigbtn' href='#cases'><b>See the three cases</b><span>RW Aur, Barnard's Star, WISE 0855</span></a>
-<a class='bigbtn' href='#reproduce'><b>Reproduce</b><span>every number, one command</span></a>
+<a class='bigbtn' href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
+<a class='bigbtn' href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
+<a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
+</section>
 <p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
@@ -1005,10 +1010,8 @@ so nothing here waits for a live archive download.</p>
 <p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
 <span id='cases'></span>{verdicts_section()}{proper_motion_section()}{false_colour_section()}
-<section id='film' class='case media' aria-label='Film, slides and report'>
- <video controls preload='metadata' poster='img/film_poster.png'><source src='media/{film.name}' type='video/mp4'>
- {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
- <div><h2>See it in 29 seconds (29.4 s)</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
+<section id='papers' class='case media' aria-label='Slides and report'>
+ <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
  <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Seven-slide presentation (PDF)</a> ·
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>

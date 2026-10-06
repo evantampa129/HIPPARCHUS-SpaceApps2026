@@ -61,8 +61,9 @@ def test_every_required_place_uses_exactly_the_direct_app_url():
     slide1 = " ".join(sh.text_frame.text for sh in Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")).slides[0].shapes if sh.has_text_frame)
     assert "evantampa129-hipparchus.hf.space" in slide1
     page = (ROOT / "docs" / "index.html").read_text()
-    first_button = re.search(r"class='bigbtn' href='([^']+)'", page).group(1)
-    assert first_button == SPACE
+    # RULE CHANGE (owner 2026-12-14, video + report): the Start-here block lists the report and the slides first and "Open the live app" third; the direct URL is one of its buttons.
+    buttons = re.findall(r"class='bigbtn' href='([^']+)'", page)
+    assert SPACE in buttons and len(buttons) == 3
     for f in ("deploy/space_README.md", "deploy/space_README_live.md"):
         t = (ROOT / f).read_text()
         assert "github.com/evantampa129/HIPPARCHUS-SpaceApps2026" in t and "evantampa129.github.io/HIPPARCHUS-SpaceApps2026/" in t, f

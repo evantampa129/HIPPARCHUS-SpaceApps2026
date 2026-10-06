@@ -10,9 +10,11 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 **New here? Start with [`SUBMISSION.md`](SUBMISSION.md): everything a judge needs, one line each.**
 
-[**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (three finished results at the top, the evidence one click away) ·
+[**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (the film, then three finished results, the evidence one click away) ·
 [**Live app**](https://evantampa129-hipparchus.hf.space) ·
-[**Research report**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf)
+[**Research report (PDF)**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
+[**Slides (PDF)**](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
+[**Watch the 29.4 s film**](video/hipparchus_aethenova_29s.mp4)
 
 ## At a glance
 > **Judge path (60 seconds)**

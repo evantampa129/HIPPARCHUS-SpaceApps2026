@@ -2,7 +2,9 @@
 // at 320, 390 and 1300 px in both themes.
 //   npm run build && node --test e2e/easy.e2e.mjs
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
@@ -119,4 +121,37 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
       await page.close();
     });
   }
+  for (const width of [390, 1300]) {
+    test(`Judge Mode shows the film player and three buttons near the top at ${width} px`, async () => {
+      const docs = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "docs");
+      const ctx = await suite.browser.newContext({ viewport: { width, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(pathToFileURL(join(docs, "index.html")).href);
+      const v = page.locator("#film video");
+      await v.waitFor();
+      const box = await v.boundingBox();
+      assert.ok(box && box.width > 200 && box.x >= 0 && box.x + box.width <= width + 1, `film player outside the screen: ${JSON.stringify(box)}`);
+      assert.ok(box.y < 1200, "the film is not near the top");
+      assert.equal(await page.locator("#film .bigbtn").count(), 3);
+      assert.ok(existsSync(join(docs, await v.locator("source").getAttribute("src"))), "the film file is missing");
+      assert.ok(existsSync(join(docs, (await v.getAttribute("poster")))), "the poster is missing");
+      const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, `judge ${width}`));
+      await ctx.close();
+    });
+  }
+
+  for (const width of [390, 1300]) {
+    test(`the app footer links the video and the report at ${width} px`, async () => {
+      const page = await home({ width, height: 900 });
+      for (const id of ["foot-video", "foot-report"]) {
+        const a = page.getByTestId(id);
+        await a.scrollIntoViewIfNeeded();
+        const b = await a.boundingBox();
+        assert.ok(b && b.x >= 0 && b.x + b.width <= width + 1 && b.height > 8, `${id} not usable: ${JSON.stringify(b)}`);
+        assert.match(await a.getAttribute("href"), /#film$|HIPPARCHUS_AETHENOVA_FINAL\.pdf$/);
+      }
+      await page.close();
+    });
+  }
+
 });
