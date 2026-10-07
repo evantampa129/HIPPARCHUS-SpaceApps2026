@@ -106,7 +106,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
   for (const v of views) {
     test(`structure and names: ${v} view`, async () => {
       await page.goto(`${base}/#${v}`);
-      await page.getByRole("tab", { selected: true }).waitFor();
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
       await page.waitForLoadState("networkidle").catch(() => {});
       const bad = await page.evaluate(auditInPage);
       assert.deepEqual(bad, [], `${v}: ${bad.join(" | ")}`);
@@ -173,7 +173,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
   test("keyboard: every interactive element can receive focus and shows a visible focus indicator", async () => {
     for (const v of views) {
       await page.goto(`${base}/#${v}`);
-      await page.getByRole("tab", { selected: true }).waitFor();
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
       const stops = [];
       await page.locator("body").click({ position: { x: 1, y: 1 } });
       await page.evaluate(() => document.activeElement?.blur());
@@ -202,7 +202,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       await page.setViewportSize({ width: w, height: 900 });
       for (const v of views) {
         await page.goto(`${base}/#${v}`);
-        await page.getByRole("tab", { selected: true }).waitFor();
+        await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
         const o = await page.evaluate(overflowProbe);
         assert.ok(o.over <= 1, overflowMessage(o, `view ${v}`));
       }
@@ -273,7 +273,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(`${base}/`);
-      await page.getByRole("heading", { name: "HIPPARCHUS", level: 1 }).waitFor();
+      await page.getByTestId("brand-home").waitFor();   // RULE CHANGE (owner 2026-12-15): the home h1 is the question; the brand is the lockup link
       await page.waitForFunction(() => [...document.querySelectorAll("img.logo")].every((i) => i.complete), null, { timeout: 15000 });
       const r = await page.evaluate(() => {
         const h = document.querySelector("header");
@@ -295,7 +295,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       assert.ok(r.marks >= 1 && r.watermarks >= 1, "the visible AI symbol must carry the watermark");
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       assert.ok(r.imgs.every((i) => i.right <= w + 1), "a logo is cut off");
-      assert.ok(r.text.includes("Pick a star") && r.text.includes("60-second tour"));   // RULE CHANGE (owner 2026-12-14): the hero has two buttons instead of the four-word flow line
+      assert.ok(r.text.includes("Pick a star"));   // RULE CHANGE (owner 2026-12-15): the hero has one button; the tour is a footer link
       assert.ok(/AI-generated/.test(r.text), "the watermark is part of the hero's visible text");
       assert.equal(r.footer.split("Logos are AI-generated.").length - 1, 1, "the footer credits say it once");
       assert.ok(!r.text.includes("The universe is never still"), "U2: the team line is in the footer only");
@@ -348,12 +348,13 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     const toggle = page.getByTestId("theme-toggle");
     await toggle.waitFor();
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(await bg(), "rgb(13, 18, 32)");
+    assert.equal(await bg(), "rgb(11, 20, 38)");   // RULE CHANGE (owner 2026-12-15): deep navy #0b1426
     assert.equal(await toggle.getAttribute("aria-label"), "Switch to the light theme");
-    assert.match(await toggle.innerText(), /light/i, "the visible text is part of the accessible name");
+    // RULE CHANGE (owner 2026-12-15): the theme button is an icon (sun or moon) with an aria-label, not a text button
+    assert.equal(await toggle.locator("svg").count(), 1, "an icon button");
     await toggle.click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
-    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(246, 247, 251)");
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(255, 255, 255)");
     assert.equal(await toggle.getAttribute("aria-label"), "Switch to the dark theme");
     await page.reload();
     await page.getByTestId("theme-toggle").waitFor();
@@ -364,7 +365,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
     await page.getByTestId("theme-toggle").click();
-    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(13, 18, 32)");
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(11, 20, 38)");
     await page.evaluate(() => localStorage.removeItem("hipparchus.theme"));
     await page.emulateMedia({ colorScheme: null });
   });

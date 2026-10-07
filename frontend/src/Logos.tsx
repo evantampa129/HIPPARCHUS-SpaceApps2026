@@ -12,7 +12,7 @@ const MARK = { light: markLight, dark: markDark, w: 573, h: 310 } as const;
 // width of the text, in the SVG's own units (textLength pins it, so the wordmark has the same width with any fallback font)
 const WORDMARKS = {
   wordmark: { text: "HIPPARCHUS", w: 215, size: 17 },
-  aethenova: { text: "AETHENOVA", w: 215, size: 17 },
+  aethenova: { text: "by AETHENOVA", w: 250, size: 17 },
 } as const;
 
 export function Wordmark({ kind, alt, className }: { kind: keyof typeof WORDMARKS; alt: string; className?: string }) {

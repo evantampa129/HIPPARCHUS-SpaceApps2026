@@ -19,9 +19,10 @@ test("the symbol is the cut-out file of docs/design with a visible AI-generated 
 });
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
-  const header = app.slice(app.indexOf('<header className="hero">'), app.indexOf("</header>"));
-  // RULE CHANGE (owner 2026-12-14, easy front door): the app header is the title, the tagline, one plain sentence and two buttons; the four-word flow line stays in Judge Mode only.
-  const order = ["<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "Pick a star", "60-second tour"];
+  const header = app.slice(app.indexOf('<header className="hero"'), app.indexOf("</header>"));
+  // RULE CHANGE (owner 2026-12-15, simple and clean UI): the app header is the question, one plain sentence and ONE button (the brand is the lockup in the top bar; the tour is a footer link);
+  // the four-word flow line stays in Judge Mode only.
+  const order = ["<h1>Has this star really changed?</h1>", 'className="sub"', "Pick a star"];
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
@@ -31,7 +32,7 @@ test("the header carries the same visible lines as Judge Mode, in the same order
 });
 
 test("the embed layout stays text-only", () => {
-  const embed = app.slice(app.indexOf("{embed ? ("), app.indexOf('<header className="hero">'));
+  const embed = app.slice(app.indexOf("{embed ? ("), app.indexOf('<header className="hero"'));
   assert.ok(embed.includes('<h1 className="embed-title">'));
   assert.ok(!/<img|logo/i.test(embed.replace(/\/\/.*$/gm, "")), "the embed branch must not show images");
 });

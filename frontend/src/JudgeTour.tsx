@@ -25,7 +25,7 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
       ))}</ul></div>,
     <div key="blind"><h2>Our own test did not pass</h2>
       <p>We wrote the test rules before we looked. {b.variables_refused} of {b.variables_total} variable stars could not be compared. {b.steady_flagged} of {b.steady_n} steady stars were wrongly marked as changed by the plain rule. {b.steady_flagged_with_calibration} of {b.steady_n} were once we add calibration. Overall: {b.overall === "failed" ? "not passed" : b.overall}. We publish it as it came out.</p>
-      <p><a href={blob(b.evidence)} target="_blank" rel="noreferrer">Evidence</a> · <a href={blob(b.doc)} target="_blank" rel="noreferrer">The rules we wrote first</a></p></div>,
+      <p><a href={blob(b.evidence)} target="_blank" rel="noreferrer">Evidence</a> · <a href={blob(b.doc)} target="_blank" rel="noreferrer">The rules we wrote first</a> · <a href={`${JUDGE}#wrong`} target="_blank" rel="noreferrer">How we can be wrong</a></p></div>,
     <div key="repro"><h2>Check it yourself with one command</h2><p><code>./reproduce.sh</code></p>
       <p className="hint">It rebuilds the headline numbers from the stored photos and compares them with the published ones. No download.</p>
       <p><a href={blob("REPRODUCE.md")} target="_blank" rel="noreferrer">What it needs</a></p></div>,

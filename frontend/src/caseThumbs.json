@@ -1,0 +1,50 @@
+{
+  "_note": "Made by backend/scripts/make_case_thumbs.py from the stored SPHEREx cutouts. Real data only.",
+  "cases": {
+    "rw_aur": {
+      "star": "RW Aurigae",
+      "a": {
+        "file": "rw_aur_a.webp",
+        "date": "2025-09-02",
+        "obs_id": "2025W36_1A_0233_3"
+      },
+      "b": {
+        "file": "rw_aur_b.webp",
+        "date": "2026-09-08",
+        "obs_id": "2026W37_1A_0234_3"
+      },
+      "wavelength_um": 0.763,
+      "note": "the pair the card talks about"
+    },
+    "wise0855": {
+      "star": "WISE 0855-0714",
+      "a": {
+        "file": "wise0855_a.webp",
+        "date": "2025-11-10",
+        "obs_id": "2025W46_1A_0238_1"
+      },
+      "b": {
+        "file": "wise0855_b.webp",
+        "date": "2026-04-23",
+        "obs_id": "2026W17_1B_0634_2"
+      },
+      "wavelength_um": 4.629,
+      "note": "the pair the card talks about"
+    },
+    "barnard": {
+      "star": "Barnard's Star",
+      "a": {
+        "file": "barnard_a.webp",
+        "date": "2025-08-15",
+        "obs_id": "2025W33_2C_0321_1"
+      },
+      "b": {
+        "file": "barnard_b.webp",
+        "date": "2026-08-20",
+        "obs_id": "2026W34_2A_0081_1"
+      },
+      "wavelength_um": 4.923,
+      "note": "first and last exposure; flagged pixels are marked"
+    }
+  }
+}

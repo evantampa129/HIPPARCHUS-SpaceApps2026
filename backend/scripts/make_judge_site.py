@@ -585,6 +585,20 @@ def m2(x: float) -> str:
 
 
 @_lazy
+def wrong_section() -> str:
+    """"How we can be wrong" (owner 2026-12-15): the same rows as the app page (frontend/src/howWrong.json, numbers from the claims registry), as stacked cards."""
+    d = json.loads((ROOT / "frontend" / "src" / "howWrong.json").read_text())
+    labels = (("why", "Why it happens"), ("type", "Type"), ("now", "What we do now"), ("next", "What is next"))
+    rows = "".join(
+        f"<li class='wrow'><h3>{esc(r['problem'])}</h3>" + "".join(f"<p><b>{l}:</b> {esc(r[k])}</p>" for k, l in labels)
+        + f"<p><b>Evidence:</b> <a href='{REPO}/blob/main/{r['evidence']}'>{esc(r['evidence'].split('/')[-1])}</a></p></li>" for r in d["rows"])
+    bh = d["bh"]
+    return (f"<section id='wrong' class='case' aria-labelledby='wrong-h'><h2 id='wrong-h'>{esc(d['title'])}</h2><p>{esc(d['intro'])}</p>"
+            f"<ul class='wlist'>{rows}</ul>"
+            f"<p class='small'>Secondary check (Benjamini&ndash;Hochberg, q = 0.05, pre-registered for round 2; the main verdict is unchanged): "
+            f"RW Aur, {esc(bh['rw_aur'])}; WISE 0855, {esc(bh['wise0855'])}; Barnard's Star, {esc(bh['barnard'])}.</p></section>")
+
+
 def verdicts_section() -> str:
     """One verdict per target, read from target_verdicts.json and the evidence files it names."""
     v = json.loads((EVID / "target_verdicts.json").read_text())["targets"]
@@ -953,6 +967,7 @@ h3{{margin:18px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05
 .imgs{{display:flex;gap:8px;flex-wrap:wrap}} figure{{margin:0;flex:1 1 140px;max-width:220px}} figure img{{width:100%;image-rendering:pixelated;border:1px solid var(--line)}}
 figcaption{{font-size:13px;color:var(--muted);text-align:center}}
 .scroll{{overflow-x:auto;max-height:320px;overflow-y:auto}}
+ul.wlist{{list-style:none;padding:0}} .wrow{{border:1px solid var(--line);border-radius:8px;padding:8px 16px;margin:0 0 16px}} .wrow h3{{margin:8px 0}}
 table{{border-collapse:collapse;font-size:14px;margin:6px 0;display:block;max-width:100%;overflow-x:auto}} a,code{{overflow-wrap:anywhere}} th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}
 .heat td.ok{{background:var(--ok)}} .heat td.no{{background:var(--no)}} .heat td.na{{background:var(--na)}}
 .lab{{text-transform:uppercase;font-size:12px;padding:1px 6px;border-radius:8px;background:var(--na)}} .lab.robust{{background:var(--ok)}} .lab.sensitive{{background:var(--warn)}}
@@ -963,7 +978,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
-.brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-11px;font-size:9px;line-height:1;letter-spacing:.02em;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff;white-space:nowrap}}
+.brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-12px;font-size:9px;line-height:1;letter-spacing:0;padding:0;background:none;color:var(--muted);white-space:nowrap}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
 .media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
@@ -984,7 +999,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <header id='top'><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 215 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>AETHENOVA</text></svg></span></a>
+<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
 <p class='tagline'>Ancient curiosity. Infinite discovery.</p>
@@ -1013,9 +1028,9 @@ so nothing here waits for a live archive download.</p>
 <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report</a>
 <a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides</a>
 <a href='#reproduce'>Reproduce</a></nav>
-<p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
+<p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#wrong'>How we can be wrong</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
-<span id='cases'></span>{verdicts_section()}{proper_motion_section()}{false_colour_section()}
+<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{false_colour_section()}
 <section id='papers' class='case media' aria-label='Slides and report'>
  <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}

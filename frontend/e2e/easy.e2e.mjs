@@ -172,6 +172,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("a candidate photo the server does not store says so in plain words (no raw error, no broken image)", async () => {
     const page = await home({ width: 390, height: 844 });
     await page.route("**/candidates/*/cutouts/*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "no such cutout" }) }));
+    await page.getByTestId("mode-science").click();   // RULE CHANGE (owner 2026-12-15): the tabs live behind Tools
     await page.getByRole("tab", { name: "Candidates" }).click();
     const first = page.locator("main").getByRole("button", { name: /^hc-/ }).first();
     await first.waitFor({ timeout: 30000 });
