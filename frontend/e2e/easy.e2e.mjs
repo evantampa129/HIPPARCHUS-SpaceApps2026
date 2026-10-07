@@ -143,12 +143,12 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   for (const width of [390, 1300]) {
     test(`the app footer links the video and the report at ${width} px`, async () => {
       const page = await home({ width, height: 900 });
-      for (const id of ["foot-video", "foot-report"]) {
+      for (const id of ["foot-video"]) {   // RULE CHANGE (owner 2026-12-14): one footer link, "Video and report", to the Judge Mode Start-here block
         const a = page.getByTestId(id);
         await a.scrollIntoViewIfNeeded();
         const b = await a.boundingBox();
         assert.ok(b && b.x >= 0 && b.x + b.width <= width + 1 && b.height > 8, `${id} not usable: ${JSON.stringify(b)}`);
-        assert.match(await a.getAttribute("href"), /#film$|HIPPARCHUS_AETHENOVA_FINAL\.pdf$/);
+        assert.match(await a.getAttribute("href"), /#film$/);
       }
       await page.close();
     });

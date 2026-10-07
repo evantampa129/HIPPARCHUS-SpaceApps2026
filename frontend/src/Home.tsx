@@ -4,7 +4,7 @@ import cases from "./homeCases.json";
 import { Chip, ChipKind } from "./Chip";
 import { Target } from "./api";
 
-export interface HomeCase { id: string; kind: ChipKind; label: string; eyebrow: string; title: string; key: string; detail: string }
+export interface HomeCase { id: string; star: string; kind: ChipKind; label: string; eyebrow: string; title: string; key: string; detail: string }
 export const HOME_CASES = cases.cases as HomeCase[];
 export const FLOOR_INFO = cases.floor as { rule_sigma: number; central: number; conservative: number; n_control_ratios: number; note: string };
 
