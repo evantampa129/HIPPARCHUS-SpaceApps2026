@@ -139,3 +139,84 @@ def test_film_end_card_frame_shows_the_watermark_and_the_film_is_short():
         out = Path(d) / "end.png"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur - 0.8:.2f}", "-i", str(film), "-frames:v", "1", str(out)], check=True)
         assert re.search(r"a[il1|]-?generated", _ocr(out)), "the end card has no visible AI-generated watermark"
+
+
+# --- scope of the mark (owner, 2026-12-14): only AI-made images carry "AI-generated"; science images, charts, screenshots, Manim frames and pages never do ---
+# The footer credits line "Logos are AI-generated." is text, not a mark: it is allowed inside screenshots of the app.
+_MARK = re.compile(r"(?<!logosare)a[il1|]-?generated")
+def test_every_app_and_judge_mode_watermark_sits_on_the_ai_symbol():
+    for f in (ROOT / "frontend" / "src").glob("*.tsx"):
+        if f.name != "Logos.tsx":
+            assert "ai-watermark" not in f.read_text(), f"{f.name}: a watermark outside the logo component"
+    judge = read("docs/index.html")
+    assert judge.count("class='aiwm'") == judge.count("data-ai-image='true'") >= 1
+    for m in re.finditer(r"class='aiwm'", judge):
+        wrapper = judge[judge.rindex("<span class='mk'", 0, m.start()):m.start()]
+        assert "data-ai-image='true'" in wrapper and "hipparchus_mark_" in wrapper and "</span></span>" not in wrapper, "a watermark that is not on the symbol"
+
+
+@_NEED
+def test_deck_pictures_other_than_the_symbol_carry_no_watermark():
+    from pptx import Presentation
+    want = hashlib.sha256((ROOT / "presentation" / "assets" / "brand" / "hipparchus_mark_light_watermarked.png").read_bytes()).hexdigest()
+    prs = Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
+    n = 0
+    with tempfile.TemporaryDirectory() as d:
+        for i, slide in enumerate(prs.slides, 1):
+            for j, sh in enumerate(slide.shapes):
+                if sh.shape_type == 13 and hashlib.sha256(sh.image.blob).hexdigest() != want:
+                    p = Path(d) / f"s{i}_{j}.{sh.image.ext}"
+                    p.write_bytes(sh.image.blob)
+                    # a screenshot of the app legitimately shows the AI symbol (with its mark) in the top bar: that band is left out, the rest of the picture must be clean
+                    from PIL import Image
+                    im = Image.open(p).convert("RGB"); w, h = im.size
+                    if "explorer" in _ocr(p):   # a screenshot of the app: leave out the top bar (symbol with its mark) and the footer (the text line "Logos are AI-generated.")
+                        im.crop((0, int(h * 0.14), w, int(h * 0.50))).save(p)
+                    assert not _MARK.search(re.sub(r"\s+", "", _ocr(p))), f"slide {i}: a picture that is not the symbol carries a watermark"
+                    n += 1
+    assert n >= 1, "the deck has science pictures to check"
+
+
+@_NEED
+def test_film_frames_before_the_end_card_carry_no_watermark():
+    film = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    with tempfile.TemporaryDirectory() as d:
+        for t in (2, 6, 10, 14, 18, 22):
+            out = Path(d) / f"f{t}.png"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(film), "-frames:v", "1", str(out)], check=True)
+            assert not _MARK.search(re.sub(r"\s+", "", _ocr(out))), f"film frame at {t} s (app screen, science image or Manim scene) carries a watermark"
+
+
+@_NEED
+def test_science_images_of_the_repository_and_the_report_figures_carry_no_watermark():
+    skip = ("logos", "tester", "style_", "aethenova-logo_ai", "hipparchus-logo_ai", "film_poster")
+    imgs = [p for p in sorted((ROOT / "docs" / "img").glob("*")) if p.suffix in (".png", ".webp") and not any(k in p.name for k in skip) and p.stat().st_size < 2_500_000]
+    assert len(imgs) >= 10
+    with tempfile.TemporaryDirectory() as d:
+        for p in imgs:
+            src = p
+            if p.suffix == ".webp":
+                src = Path(d) / (p.stem + ".png")
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), str(src)], check=True)
+            assert not _MARK.search(re.sub(r"\s+", "", _ocr(src))), f"{p.name}: a science image or chart carries a watermark"
+        if shutil.which("pdfimages"):
+            subprocess.run(["pdfimages", "-png", str(ROOT / "report" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"), f"{d}/rep"], check=True)
+            for p in sorted(Path(d).glob("rep-*.png")):
+                if p.stat().st_size < 3_000_000:
+                    assert not _MARK.search(re.sub(r"\s+", "", _ocr(p))), f"report figure {p.name} carries a watermark"
+
+
+def test_the_raw_ai_logo_files_carry_their_own_mark_and_the_symbol_has_no_nasa_elements_on_record():
+    doc = json.loads(read("docs/design/AI_ASSETS.json"))
+    assert "no NASA logo, meatball, worm, insignia or NASA name" in doc["reviewed"]["result"]
+    for f in ("docs/img/hipparchus-logo_ai.png", "docs/img/aethenova-logo_ai.png"):
+        if shutil.which("tesseract"):
+            assert _MARK.search(re.sub(r"\s+", "", _ocr(ROOT / f))), f"{f} lacks its own AI-generated mark"
+
+
+def test_readme_and_report_have_a_use_of_ai_section_and_the_metadata_says_it():
+    readme = read("README.md")
+    assert "### Use of AI" in readme and "A human directed and checked the work" in readme and "not from AI" in readme
+    tex = read("report/HIPPARCHUS_AETHENOVA_FINAL.tex")
+    assert "\\section*{Use of AI tools}" in tex and "A human directed and checked the work" in tex
+    assert "Use of AI:" in read("CITATION.cff") and "Use of AI:" in read(".zenodo.json")
