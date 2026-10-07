@@ -1,0 +1,20 @@
+{
+  "source": "ZTF public data release, IRSA light-curve service (NASA/IPAC)",
+  "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE%2076.9565%2030.4015%200.003&FORMAT=CSV",
+  "retrieved": "2026-12-15",
+  "licence": "IRSA/ZTF public data; acknowledge Caltech/IPAC IRSA and the ZTF collaboration (Bellm et al. 2019, PASP 131, 018002)",
+  "rows_returned": 33,
+  "first_mjd": 58344.4743403,
+  "last_mjd": 60608.4288542,
+  "window_days": 5.0,
+  "spherex_dates": {
+    "first": "2025-09-02",
+    "second": "2026-09-08"
+  },
+  "rows_near_first_date": 0,
+  "rows_near_second_date": 0,
+  "note_on_matches": "the returned rows belong to a faint (about 19 mag) source about 5 arcsec from the position; RW Aur itself (about 10-12 mag) saturates the ZTF detector, so the star is not in the archive rows",
+  "asas_sn": "Sky Patrol client reached the server on the retrieval date but its catalogue list was empty, so no light curve could be requested",
+  "result": "no overlapping data",
+  "sentence": "An independent check against public optical photometry (ZTF) found no data for RW Aur on the two SPHEREx dates, so the direction of the change is not confirmed or contradicted."
+}

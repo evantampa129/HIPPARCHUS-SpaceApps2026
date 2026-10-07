@@ -76,6 +76,28 @@ def _rw_floor(ev, key):
     return c[key]
 
 
+def bh_secondary(ev):
+    """(pairs tested, flagged) for the secondary check of the round-2 pre-registration: Benjamini-Hochberg at q = 0.05 over one star's valid pairs,
+    from the significances with the central floor (the way the application computes them). Display only; no verdict or threshold changes."""
+    import math
+    from hipparchus import calibration_floor
+    fl = calibration_floor.load()
+    sig = []
+    for c in ev.get("comparisons") or []:
+        c = dict(c)
+        calibration_floor.annotate(c, fl)
+        if c.get("significance_with_floor") is not None:
+            sig.append(c["significance_with_floor"])
+    ps = sorted(math.erfc(abs(x) / math.sqrt(2)) for x in sig)
+    m = len(ps)
+    return m, any(p * m <= 0.05 * (i + 1) * (1 + 1e-12) for i, p in enumerate(ps))
+
+
+def _bh_display(x):
+    m, flag = x
+    return "no pair to test" if m == 0 else f"{m} pairs: {'change flagged' if flag else 'no change flagged'}"
+
+
 def _rw_best(ev):
     return max(ev["comparisons"], key=lambda c: c["flux_ratio"])
 
@@ -332,6 +354,12 @@ SPEC = [
     ("followup.holdout_stars", "experimental_real_observation", "benchmark/calibration_followup_result.json",
      lambda r: r["held_out_stars"], lambda x: f"{x}", [],
      "Usable holdout standards in the calibration follow-up (rule needs 5).", "v2 not validated."),
+    ("bh.rw_aur", "experimental_real_observation", "rw_aur_spherex-d1.json", bh_secondary, _bh_display, ["site"],
+     "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for RW Aur.", "Display only; pre-registered for round 2; the primary verdict is unchanged."),
+    ("bh.wise0855", "experimental_real_observation", "wise0855_spherex-d6.json", bh_secondary, _bh_display, ["site"],
+     "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for WISE 0855.", "Display only; pre-registered for round 2; the primary verdict is unchanged."),
+    ("bh.barnard", "experimental_real_observation", "barnard_spherex-d6.json", bh_secondary, _bh_display, ["site"],
+     "Secondary check (Benjamini-Hochberg, q = 0.05) for Barnard's Star, which has no valid pair.", "Display only; the pair is refused, so there is nothing to test."),
 ]
 
 
@@ -400,6 +428,9 @@ FIELDS = {
     "followup.empty_sky_null_robust_sd": "null_empty_sky.robust_sd",
     "followup.field_sources_ge5": "null_field_sources.abs_ge_5 / n_positions",
     "followup.holdout_stars": "held_out_stars",
+    "bh.rw_aur": "comparisons[] with the central floor, Benjamini-Hochberg q = 0.05",
+    "bh.wise0855": "comparisons[] with the central floor, Benjamini-Hochberg q = 0.05",
+    "bh.barnard": "comparisons[] (none), Benjamini-Hochberg q = 0.05",
 }
 
 

@@ -1,20 +1,18 @@
 # hipparchus
 
-[**▶ Open the app**](https://evantampa129-hipparchus.hf.space) · [**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) · [**SUBMISSION.md**](SUBMISSION.md)
-
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
-SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X.
+## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
+
+[Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
+[Watch the 29.4 s film](video/hipparchus_aethenova_29s.mp4) ·
+[Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
+[Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
+[SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
+
+SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An independent check against public optical photometry (ZTF) found no data for RW Aur on the two SPHEREx dates, so the direction of the change is not confirmed or contradicted. Student project, not NASA.
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
-
-**New here? Start with [`SUBMISSION.md`](SUBMISSION.md): everything a judge needs, one line each.**
-
-[**Judge Mode**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (the film, then three finished results, the evidence one click away) ·
-[**Live app**](https://evantampa129-hipparchus.hf.space) ·
-[**Research report (PDF)**](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[**Slides (PDF)**](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[**Watch the 29.4 s film**](video/hipparchus_aethenova_29s.mp4)
 
 ## At a glance
 > **Judge path (60 seconds)**
