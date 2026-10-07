@@ -85,3 +85,15 @@ def test_fonts_are_bundled_and_nothing_loads_a_font_from_the_network():
 def test_both_pages_set_the_title_in_the_report_serif():
     assert "font-family: var(--font-serif)" in (ROOT / "frontend" / "src" / "styles.css").read_text()
     assert "font-family:var(--font-serif)" in (ROOT / "docs" / "index.html").read_text()
+
+
+def test_the_display_font_is_bundled_with_its_licence_and_the_identity_colours_are_tokens():
+    for d in (ROOT / "docs" / "fonts", ROOT / "frontend" / "src" / "assets" / "fonts", ROOT / "design" / "fonts"):
+        for n, _ in mdt.DISPLAY_FACES:
+            assert (d / f"{n}.woff2").read_bytes() == (ROOT / "design" / "fonts" / f"{n}.woff2").read_bytes(), (d, n)
+        assert "SIL OPEN FONT LICENSE Version 1.1" in (d / "Jost-OFL.txt").read_text()
+    t = json.loads((ROOT / "design" / "tokens.json").read_text())
+    assert {"id-space", "id-limb", "id-sunrise", "id-swoosh"} <= set(t["colors"]["identity"])
+    assert "Jost" in t["fonts"]["display"]
+    for text in ((ROOT / "frontend" / "src" / "tokens.css").read_text(), (ROOT / "docs" / "index.html").read_text()):
+        assert "--id-sunrise:" in text and "--font-display:" in text and 'font-family:"Jost"' in text
