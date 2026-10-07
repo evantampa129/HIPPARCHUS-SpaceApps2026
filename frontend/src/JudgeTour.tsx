@@ -1,6 +1,7 @@
 // HIPPARCHUS: the 60-second tour for judges. Five steps, each with a link to the evidence file it reads (one click), a progress count and an exit.
 // Every number is read from the generated homeCases.json (backend/scripts/make_home_cases.py, from the stored evidence); nothing is typed in here.
 import { useState } from "react";
+import { FeedbackLink } from "./Feedback";
 import { HOME_CASES } from "./Home";
 import { PLAIN_SENTENCES, TOUR_BLIND } from "./plain";
 
@@ -29,7 +30,8 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
       <p className="hint">It rebuilds the headline numbers from the stored photos and compares them with the published ones. No download.</p>
       <p><a href={blob("REPRODUCE.md")} target="_blank" rel="noreferrer">What it needs</a></p></div>,
     <div key="sub"><h2>All our files in one list</h2><p>One short line says what each file is.</p>
-      <p><a className="btn" href={blob("SUBMISSION.md")} target="_blank" rel="noreferrer">Open SUBMISSION.md</a></p></div>,
+      <p><a className="btn" href={blob("SUBMISSION.md")} target="_blank" rel="noreferrer">Open SUBMISSION.md</a></p>
+      <p><FeedbackLink testid="tour-feedback" /></p></div>,
   ];
   return (
     <section className="card tour" role="dialog" aria-modal="false" aria-labelledby="tour-h" data-testid="judge-tour">

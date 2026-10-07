@@ -1,0 +1,7 @@
+{
+  "FEEDBACK_FORM_URL": "",
+  "entry_star": "",
+  "entry_answer": "",
+  "entry_clear": "",
+  "_note": "The owner pastes the Google Form link here (the viewform address) and the entry ids of the questions 'Star' and 'Answer shown' (the number after entry. in a prefilled link). entry_clear is optional: a third question that takes Yes or No. While FEEDBACK_FORM_URL is empty every feedback link is hidden. The app stores nothing."
+}

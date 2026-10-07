@@ -8,6 +8,7 @@ import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
 import { brightnessBars, plainAnswer, plainCount } from "./plain";
+import { ResultFeedback } from "./Feedback";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -243,6 +244,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
         {mode === "explore" && <button type="button" className="btn primary" onClick={() => onScience()} data-testid="to-science">Science view</button>}
         {mode === "science" && <><a className="btn" href={evidence} data-testid="stage-evidence">Evidence JSON</a><a className="btn" href={tex} data-testid="stage-latex">LaTeX report</a></>}
       </div>
+      {(displayOnly || kind) && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}
     </aside>
   );
 }
