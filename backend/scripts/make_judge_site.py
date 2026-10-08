@@ -23,6 +23,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_design_tokens as design_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _lazy(fn):
+    """Images below the first screen load lazily (the section text is otherwise unchanged)."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapped(*a, **k):
+        return re.sub(r"<img (?![^>]*loading=)", "<img loading='lazy' decoding='async' ", fn(*a, **k))
+    return wrapped
 EVID = ROOT / "submission" / "evidence"
 OUT = ROOT / "docs"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
@@ -207,6 +217,7 @@ def motion_section() -> str:
 </section>"""
 
 
+@_lazy
 def proper_motion_section() -> str:
     """Centroid proper motion against Gaia DR3 or Luhman 2014, read from proper_motion.json; empty if absent."""
     f = EVID / "proper_motion.json"
@@ -563,6 +574,7 @@ def m2(x: float) -> str:
     return f"{x:.2f}".replace("-", "−")
 
 
+@_lazy
 def verdicts_section() -> str:
     """One verdict per target, read from target_verdicts.json and the evidence files it names."""
     v = json.loads((EVID / "target_verdicts.json").read_text())["targets"]
@@ -603,6 +615,7 @@ def verdicts_section() -> str:
             f"evidence only; see <code>submission/evidence/target_verdicts.json</code>.</p></section>")
 
 
+@_lazy
 def false_colour_section() -> str:
     """The three-colour RW Aur image and what it shows, from false_colour.json."""
     f = json.loads((EVID / "false_colour.json").read_text())
@@ -620,6 +633,7 @@ def false_colour_section() -> str:
             f"and time. Ranges, epoch ids and the stretch are in <code>submission/evidence/false_colour.json</code>.</p></div></div></section>")
 
 
+@_lazy
 def who_helps_section() -> str:
     """Who the pair rule helps, with every count read from the baseline and refused-pair evidence."""
     nb = json.loads((EVID / "naive_baseline.json").read_text())
@@ -648,6 +662,7 @@ def who_helps_section() -> str:
 """
 
 
+@_lazy
 def own_target_section() -> str:
     """A short pointer to the README guide, with the one call that needs no data."""
     return f"""<section class='case' id='own-target'>
@@ -660,6 +675,7 @@ def own_target_section() -> str:
 """
 
 
+@_lazy
 def planet_x_paragraph() -> str:
     """The Planet X feasibility paragraph and figure, from the injection-recovery evidence."""
     inj = json.loads((EVID / "injection_recovery_real_cutouts.json").read_text())["data"]["injection_real"]
@@ -689,6 +705,26 @@ def planet_x_paragraph() -> str:
             f"(<a href='{REPO}/blob/main/submission/evidence/shift_stack_real.json'>shift_stack_real.json</a>).</p>\n")
 
 
+def _light_images(page: str) -> str:
+    """Keep the first screen light on a phone: video posters become 640 px WebP copies (the PNGs weigh 0.3-0.4 MB each and are fetched for every video),
+    and every image outside the hero loads lazily. The PNG files stay where they are."""
+    from PIL import Image
+
+    def webp(m):
+        src = OUT / m.group(1)
+        dst = src.with_suffix(".webp")
+        if src.is_file():
+            im = Image.open(src).convert("RGB")
+            im.thumbnail((640, 640))
+            im.save(dst, "WEBP", quality=80, method=6)
+            return f"poster='{m.group(1)[:-4]}.webp'"
+        return m.group(0)
+    page = re.sub(r"poster='([^']+_poster\.png|img/film_poster\.png)'", webp, page)
+    head, sep, body = page.partition("</header>")
+    body = re.sub(r"<img (?![^>]*loading=)", "<img loading='lazy' decoding='async' ", body)
+    return head + sep + body
+
+
 def main():
     # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
     # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
@@ -702,6 +738,8 @@ def main():
         shutil.copy(ROOT / "report" / "figures" / name, OUT / "img" / name)
     for logo in ("hipparchus-logo_ai.png", "aethenova-logo_ai.png"):
         shutil.copy(ROOT / "presentation" / "assets" / logo, OUT / "img" / logo)
+    for logo in ("hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp"):     # the small copies the page shows (the PNGs weigh 0.4 and 1.1 MB)
+        shutil.copy(ROOT / "frontend" / "src" / "assets" / logo, OUT / "img" / logo)
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
     film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
                 if f.exists())
@@ -852,7 +890,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
+<div class='brand'><img src='img/hipparchus-logo_ai_192.webp' alt='HIPPARCHUS logo' width='384' height='192'><img src='img/aethenova-logo_ai_192.webp' alt='Team AETHENOVA logo' width='288' height='192'></div>
 <p class='ai'>Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
@@ -941,6 +979,7 @@ AI tools helped with the logos, the video edit, code, method review and writing;
 validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
 </main></body></html>
 """
+    page = _light_images(page)
     (OUT / "index.html").write_text(page)
     print("wrote", OUT / "index.html", sorted(p.name for p in (OUT / "img").iterdir()))
 

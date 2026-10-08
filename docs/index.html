@@ -48,7 +48,7 @@ footer{color:var(--muted);font-size:13px;margin:24px 0}
    After the AI-generated AETHENOVA banner: deep space, an Earth limb with a blue glow and an orange sunrise, an orbit swoosh ending in a four-point star.
    Every colour is a design token; the art is CSS gradients and one inline SVG (no raster), static, so reduced motion needs nothing extra.
    The text sits on a scrim over an opaque space-black base, so its contrast can be measured. */
-.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; min-height: 372px; }  /* the height is reserved, so a late font or logo cannot push the page down */
 .hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hero-stars { position: absolute; inset: 0;
   background-image:
@@ -78,7 +78,7 @@ footer{color:var(--muted);font-size:13px;margin:24px 0}
 .hero .sub { margin: 10px auto 0; max-width: 62ch; }
 .hero .flow { color: var(--hero-accent); }
 .hero .team { margin-top: 6px; }
-@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; } .hero-scrim { padding: 12px 12px 14px; } }
+@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; min-height: 400px; } .hero-scrim { padding: 12px 12px 14px; } }
 
 </style></head><body><main>
 <p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:13px;margin:24px 0}
 </svg>
 </div>
 <div class='hero-inner'>
-<div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
+<div class='brand'><img src='img/hipparchus-logo_ai_192.webp' alt='HIPPARCHUS logo' width='384' height='192'><img src='img/aethenova-logo_ai_192.webp' alt='Team AETHENOVA logo' width='288' height='192'></div>
 <p class='ai'>Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
@@ -128,14 +128,14 @@ so nothing here waits for a live archive download.</p>
 <p>A Gaussian is fitted to each stored cutout, the centroid is converted to RA/Dec with that epoch's WCS and a straight line is fitted in time (an extra scatter term is added when epochs disagree more than their errors say). Selection rules were fixed before the fits. Arcsec per year; no data were downloaded.</p>
 <table><thead><tr><th>Target</th><th>Epochs used</th><th>Measured (E, N) or total</th><th>Published</th><th>Difference</th></tr></thead><tbody><tr><td>Barnard&#x27;s Star</td><td>46 of 58</td><td>(-0.63 ± 0.40, +10.28 ± 0.25)</td><td>Gaia DR3 (-0.80, +10.36)</td><td>+0.4σ, -0.3σ</td></tr><tr><td>WISE 0855</td><td>21 of 45</td><td>total 10.2 ± 1.1</td><td>Luhman 2014 (8.1 ± 0.1)</td><td>1.9σ</td></tr><tr><td>Epsilon Indi B</td><td>10 of 12</td><td>(+3.65 ± 0.11, -2.78 ± 0.12)</td><td>Gaia DR3 (+3.98, -2.47)</td><td>-3.1σ, -2.6σ</td></tr></tbody></table>
 <p><b>Barnard's Star</b> agrees with Gaia DR3 within 0.4σ (but it is saturated in all 58 epochs, so its brightness stays refused). <b>WISE 0855</b> agrees with Luhman 2014 within 1.9σ, which is not a precise test with 21 epochs. <b>Epsilon Indi B</b> differs from Gaia by about 3σ: <b>not a match</b>, and its quoted errors are probably too small (two epoch groups 533 days apart). A follow-up check (EXPERIMENTAL) finds that most of the offset is parallax, which the straight-line fit ignores: with the Gaia parallax subtracted, the same 10 epochs give 0.5σ and 0.7σ from Gaia. A per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not explain it, and on the 4-epoch subset that has such offsets the result is mixed (−1.1σ in E but +2.7σ in N with both corrections). The quoted errors are still probably too small.</p>
-<img src='img/proper_motion.png' alt='Per-epoch centroids and fitted proper motion for WISE 0855, Barnard&#39;s Star and Epsilon Indi B' style='max-width:100%'>
+<img loading='lazy' decoding='async' src='img/proper_motion.png' alt='Per-epoch centroids and fitted proper motion for WISE 0855, Barnard&#39;s Star and Epsilon Indi B' style='max-width:100%'>
 <p class='muted'>Evidence: <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/proper_motion.json'>proper_motion.json</a>, <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/eps_ind_b_systematics.json'>eps_ind_b_systematics.json</a>. The ε Indi B value in the verdict table above comes from a different EXPERIMENTAL method (the Bayes script, with a fixed 1 arcsec systematic per epoch), so its error is larger.</p></section>
 <section id='false-colour' class='case' aria-label='False-colour image of RW Aurigae'><h2>RW Aurigae in three colours</h2>
-<div class='grid'><figure><img src='img/false_colour_rw_aur.png' alt='False-colour image of RW Aurigae: blue is 0.74 to 0.87 micrometres from 9 epochs, green is 0.87 to 1.00 from 6, red is 1.00 to 1.13 from 2. The star is white at the centre.'></figure>
+<div class='grid'><figure><img loading='lazy' decoding='async' src='img/false_colour_rw_aur.png' alt='False-colour image of RW Aurigae: blue is 0.74 to 0.87 micrometres from 9 epochs, green is 0.87 to 1.00 from 6, red is 1.00 to 1.13 from 2. The star is white at the centre.'></figure>
 <div><p>Blue is 0.74–0.87 µm (9 stored epochs), green 0.87–1.00 µm (6), red 1.00–1.13 µm (2); only epochs that pass the quality checks are used, averaged with inverse-variance weights on one sky grid and shown with one shared stretch.</p>
 <p class='muted'>Display only, not a calibrated colour: RW Aur is a variable star, so each channel mixes wavelength and time. Ranges, epoch ids and the stretch are in <code>submission/evidence/false_colour.json</code>.</p></div></div></section>
 <section id='film' class='case media' aria-label='Film, slides and report'>
- <video controls preload='metadata' poster='img/film_poster.png'><source src='media/hipparchus_aethenova_29s.mp4' type='video/mp4'>
+ <video controls preload='metadata' poster='img/film_poster.webp'><source src='media/hipparchus_aethenova_29s.mp4' type='video/mp4'>
  <track kind='captions' srclang='en' label='English' src='media/hipparchus_aethenova_29s.en.vtt' default></video>
  <div><h2>See it in 29 seconds</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
  <p>Also: <a href='media/hipparchus_aethenova_extended.mp4'>80-second scientific cut</a> · <a href='media/hipparchus_aethenova_vertical.mp4'>18-second vertical cut</a> (same scenes and numbers, English captions).</p>
@@ -146,11 +146,11 @@ so nothing here waits for a live archive download.</p>
  <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#reproduce-the-results'>Reproduce every number</a></p></div>
 </section>
 <section class='cards' aria-label='Results at a glance'>
-<article class='rc ok'><a class='cimg' href='#rw_aur'><img src='img/rw_aur_diff.png' alt='difference image, real SPHEREx data'></a>
+<article class='rc ok'><a class='cimg' href='#rw_aur'><img loading='lazy' decoding='async' src='img/rw_aur_diff.png' alt='difference image, real SPHEREx data'></a>
  <div><p class='verdict'>MEASURED VARIABILITY</p><h2>RW Aurigae</h2><p>The young star is brighter one year later at the same wavelength, while a control star in the same images is not.</p><p class='key'>×2.56 at 0.763/0.770 µm · 175σ statistical, 25.7σ central floor, 6.1σ conservative floor</p>
- <p class='lim'><b>Limitation:</b> Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery.</p><a href='#rw_aur'>Detailed evidence →</a></div></article><article class='rc warn'><a class='cimg' href='#barnard'><img src='img/barnard_epoch.png' alt='one real epoch, flagged pixels marked'></a>
+ <p class='lim'><b>Limitation:</b> Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery.</p><a href='#rw_aur'>Detailed evidence →</a></div></article><article class='rc warn'><a class='cimg' href='#barnard'><img loading='lazy' decoding='async' src='img/barnard_epoch.png' alt='one real epoch, flagged pixels marked'></a>
  <div><p class='verdict'>COMPARISON REJECTED</p><h2>Barnard&#x27;s Star</h2><p>The star saturates the detector, so any brightness difference would be an artefact; HIPPARCHUS refuses to compare.</p><p class='key'>58 of 58 epochs flagged at the star (OVERFLOW in 56) · 0 valid pairs</p>
- <p class='lim'><b>Limitation:</b> Says nothing about whether the star varies; a fainter-limit detector or other data would be needed.</p><a href='#barnard'>Detailed evidence →</a></div></article><article class='rc neutral'><a class='cimg' href='#wise0855'><img src='img/wise0855_z.png' alt='significance map of the most extreme pair'></a>
+ <p class='lim'><b>Limitation:</b> Says nothing about whether the star varies; a fainter-limit detector or other data would be needed.</p><a href='#barnard'>Detailed evidence →</a></div></article><article class='rc neutral'><a class='cimg' href='#wise0855'><img loading='lazy' decoding='async' src='img/wise0855_z.png' alt='significance map of the most extreme pair'></a>
  <div><p class='verdict'>NO SIGNIFICANT CHANGE DETECTED</p><h2>WISE 0855-0714</h2><p>The coldest known brown dwarf is barely detected; none of its valid pairs changes by 5σ or more.</p><p class='key'>27 valid pairs · largest |σ| = 1.9 · S/N 0.1–5.2 per epoch</p>
  <p class='lim'><b>Limitation:</b> Not evidence of constant brightness: changes below about 5σ of these large errors would be missed.</p><a href='#wise0855'>Detailed evidence →</a></div></article>
 </section>
@@ -189,7 +189,7 @@ so nothing here waits for a live archive download.</p>
  and pixel noise; they are fine. The causes are Gaia field stars at the box edge and extra real sky structure in the
  RW Aur field (fitting them takes the median from 7.4 to 3.2), plus a core mismatch we could not attribute. No fix
  moves the RW Aur ratios by more than 2%, so the ePSF stays an experimental cross-check.</p>
- <img src='img/epsf_residuals.png' alt='RW Aur data, ePSF model and residuals for two epochs' style='max-width:min(100%,720px)'>
+ <img loading='lazy' decoding='async' src='img/epsf_residuals.png' alt='RW Aur data, ePSF model and residuals for two epochs' style='max-width:min(100%,720px)'>
 </section>
 
 <section class='case'>
@@ -218,7 +218,7 @@ so nothing here waits for a live archive download.</p>
  <p>The compatibility graph below keeps every epoch and every pair: rebuilt from the epoch records alone it gives back
  the published 8 (RW Aur) and 27 (WISE 0855) pairs and every refusal count.
  <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/compat_check.json'>Evidence</a></p>
- <img src='img/compat_graph.png' alt='Compatibility graphs of RW Aur and WISE 0855: epochs by time and wavelength, lines for compared pairs' style='width:100%;max-width:1000px'>
+ <img loading='lazy' decoding='async' src='img/compat_graph.png' alt='Compatibility graphs of RW Aur and WISE 0855: epochs by time and wavelength, lines for compared pairs' style='width:100%;max-width:1000px'>
 </section>
 <section class='case'>
  <h2>Same answer as IRSA's own tools</h2>
@@ -231,8 +231,8 @@ so nothing here waits for a live archive download.</p>
  Its positions differ from our measured ones by 0.33″ (median), far below the 6.15″ pixel.</p>
  <p>Not run: the SPHEREx Spectrophotometry Tool, which exists only inside IRSA's web interface.
  <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/irsa_tools_check.json'>Evidence</a></p>
- <img src='img/irsa_tools_photometry.png' alt='IRSA Source Discovery Tool fluxes and ratios against HIPPARCHUS' style='width:100%;max-width:1000px'>
- <img src='img/irsa_tools_most.png' alt='MOST image list and positions for Kleopatra against our measurements' style='width:100%;max-width:900px'>
+ <img loading='lazy' decoding='async' src='img/irsa_tools_photometry.png' alt='IRSA Source Discovery Tool fluxes and ratios against HIPPARCHUS' style='width:100%;max-width:1000px'>
+ <img loading='lazy' decoding='async' src='img/irsa_tools_most.png' alt='MOST image list and positions for Kleopatra against our measurements' style='width:100%;max-width:900px'>
 </section>
 
 <section class='case' id='motion'>
@@ -270,9 +270,9 @@ so nothing here waits for a live archive download.</p>
  order-2 polynomial does not describe the apparent path well, although the residuals against Horizons stay small.
  3-visit tracks can be chance alignments.
  <b>HIPPARCHUS has not found Planet X.</b></p>
- <img src='img/motion_check.png' alt='Kleopatra in SPHEREx cutouts, linking, residuals and SIMULATED tests' style='width:100%;max-width:1000px'>
- <div class='grid'><img src='img/motion_followup_2052tamriko.png' alt='(2052) Tamriko: blind detections and residuals against JPL Horizons'>
- <img src='img/motion_followup_433eros.png' alt='(433) Eros: blind detections and residuals against JPL Horizons'></div>
+ <img loading='lazy' decoding='async' src='img/motion_check.png' alt='Kleopatra in SPHEREx cutouts, linking, residuals and SIMULATED tests' style='width:100%;max-width:1000px'>
+ <div class='grid'><img loading='lazy' decoding='async' src='img/motion_followup_2052tamriko.png' alt='(2052) Tamriko: blind detections and residuals against JPL Horizons'>
+ <img loading='lazy' decoding='async' src='img/motion_followup_433eros.png' alt='(433) Eros: blind detections and residuals against JPL Horizons'></div>
  <p class='small'>Evidence: <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/motion_check.json'>motion_check.json</a>
  · reproduce with <code>backend/scripts/reproduce_motion.py</code></p>
 </section>
@@ -286,8 +286,8 @@ so nothing here waits for a live archive download.</p>
  <p><b>Can SPHEREx separate RW Aur A and B?</b> SPHEREx does not separate RW Aur A and B. B sits 1.5″ from A, a fifth of the
  PSF core; in a joint fit the two fluxes are almost perfectly anti-correlated, while A+B stays stable. So every
  RW Aur number on this page is for A+B together.</p>
- <div class='grid'><img src='img/psfsub_example.png' alt='Difference images of one RW Aur pair with each subtraction method'>
- <img src='img/jointpsf_identifiability.png' alt='Joint A/B fit: flux of B per epoch and the A-B correlation'></div>
+ <div class='grid'><img loading='lazy' decoding='async' src='img/psfsub_example.png' alt='Difference images of one RW Aur pair with each subtraction method'>
+ <img loading='lazy' decoding='async' src='img/jointpsf_identifiability.png' alt='Joint A/B fit: flux of B per epoch and the A-B correlation'></div>
  <p class='small'>Evidence: <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/psfsub_check.json'>psfsub_check.json</a> ·
  <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/jointpsf_check.json'>jointpsf_check.json</a> · report Section 8.1</p>
 </section>
@@ -296,7 +296,7 @@ so nothing here waits for a live archive download.</p>
  <h2>Explorers in the app</h2>
  <p>Three views in the local app: the whole sky, the spectrum over time, and the native pixels of a pair. Screenshots
  of the real app on real SPHEREx data.</p>
- <div class='grid wide'><figure><img src='img/explorer_sky_desktop.png' alt='All-Sky Explorer: the official SPHEREx DR1 HiPS (a coadd, not a time series) with our targets'><figcaption class='small'>All-Sky Explorer: the official SPHEREx DR1 HiPS (a coadd, not a time series) with our targets</figcaption></figure><figure><img src='img/explorer_spectral_desktop.png' alt='Spectral Explorer: wavelength and flux of every RW Aur exposure, never coadded'><figcaption class='small'>Spectral Explorer: wavelength and flux of every RW Aur exposure, never coadded</figcaption></figure><figure><img src='img/explorer_pair_desktop.png' alt='Native-pixel viewer: the two epochs of a pair and their difference'><figcaption class='small'>Native-pixel viewer: the two epochs of a pair and their difference</figcaption></figure></div>
+ <div class='grid wide'><figure><img loading='lazy' decoding='async' src='img/explorer_sky_desktop.png' alt='All-Sky Explorer: the official SPHEREx DR1 HiPS (a coadd, not a time series) with our targets'><figcaption class='small'>All-Sky Explorer: the official SPHEREx DR1 HiPS (a coadd, not a time series) with our targets</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/explorer_spectral_desktop.png' alt='Spectral Explorer: wavelength and flux of every RW Aur exposure, never coadded'><figcaption class='small'>Spectral Explorer: wavelength and flux of every RW Aur exposure, never coadded</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/explorer_pair_desktop.png' alt='Native-pixel viewer: the two epochs of a pair and their difference'><figcaption class='small'>Native-pixel viewer: the two epochs of a pair and their difference</figcaption></figure></div>
 </section>
 
 <section class='case' id='scenes'>
@@ -304,45 +304,45 @@ so nothing here waits for a live archive download.</p>
  <p>Each scene reads its numbers from the evidence files at render time, and each frame carries its label
  (DATA-DRIVEN, SIMULATED, CONCEPTUAL, HISTORICAL ILLUSTRATION or EXPERIMENTAL) and its source.
  Source: <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/tree/main/visualizations/manim'>visualizations/manim</a>.</p>
- <div class='gallery wide'><figure><video controls muted preload='none' poster='media/manim/m01_ancient_sky_poster.png'>
+ <div class='gallery wide'><figure><video controls muted preload='none' poster='media/manim/m01_ancient_sky_poster.webp'>
   <source src='media/manim/m01_ancient_sky.mp4' type='video/mp4'></video><figcaption class='small'><b>M01</b> From the ancient sky to a coordinate grid
-  · CONCEPTUAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m02_filters_poster.png'>
+  · CONCEPTUAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m02_filters_poster.webp'>
   <source src='media/manim/m02_filters.mp4' type='video/mp4'></video><figcaption class='small'><b>M02</b> Same star, two wavelengths: when can we compare?
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m03_aperture_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m03_aperture_poster.webp'>
   <source src='media/manim/m03_aperture.mp4' type='video/mp4'></video><figcaption class='small'><b>M03</b> Aperture photometry on real SPHEREx pixels
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m04_epsf_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m04_epsf_poster.webp'>
   <source src='media/manim/m04_epsf.mp4' type='video/mp4'></video><figcaption class='small'><b>M04</b> Second measurement: ePSF fit on native pixels
-  · DATA-DRIVEN + EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m05_fingerprint_poster.png'>
+  · DATA-DRIVEN + EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m05_fingerprint_poster.webp'>
   <source src='media/manim/m05_fingerprint.mp4' type='video/mp4'></video><figcaption class='small'><b>M05</b> Stability Fingerprint
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m06_kleopatra_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m06_kleopatra_poster.webp'>
   <source src='media/manim/m06_kleopatra.mp4' type='video/mp4'></video><figcaption class='small'><b>M06</b> Moving-object check: (216) Kleopatra vs JPL Horizons
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m07_shift_stack_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m07_shift_stack_poster.webp'>
   <source src='media/manim/m07_shift_stack.mp4' type='video/mp4'></video><figcaption class='small'><b>M07</b> Planet X idea: shift-and-stack over trial velocities
-  · CONCEPTUAL + SIMULATED</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m08_falsification_poster.png'>
+  · CONCEPTUAL + SIMULATED</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m08_falsification_poster.webp'>
   <source src='media/manim/m08_falsification.mp4' type='video/mp4'></video><figcaption class='small'><b>M08</b> Observe → Verify → Challenge → Explain
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m09_compat_graph_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m09_compat_graph_poster.webp'>
   <source src='media/manim/m09_compat_graph.mp4' type='video/mp4'></video><figcaption class='small'><b>M09</b> Observation Compatibility Graph
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m10_spectral_time_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m10_spectral_time_poster.webp'>
   <source src='media/manim/m10_spectral_time.mp4' type='video/mp4'></video><figcaption class='small'><b>M10</b> RW Aur: wavelength and flux, exposure by exposure
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m11_change_real_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m11_change_real_poster.webp'>
   <source src='media/manim/m11_change_real.mp4' type='video/mp4'></video><figcaption class='small'><b>M11</b> RW Aur: two exposures, one difference
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m12_wcs_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m12_wcs_poster.webp'>
   <source src='media/manim/m12_wcs.mp4' type='video/mp4'></video><figcaption class='small'><b>M12</b> From pixels to sky: the cutout&#x27;s own WCS
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m13_uncertainty_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m13_uncertainty_poster.webp'>
   <source src='media/manim/m13_uncertainty.mp4' type='video/mp4'></video><figcaption class='small'><b>M13</b> RW Aur: how much of 175σ survives calibration?
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m14_barnard_refusal_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m14_barnard_refusal_poster.webp'>
   <source src='media/manim/m14_barnard_refusal.mp4' type='video/mp4'></video><figcaption class='small'><b>M14</b> Barnard&#x27;s Star: why we refuse to compare
-  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m15_identity_poster.png'>
+  · DATA-DRIVEN</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m15_identity_poster.webp'>
   <source src='media/manim/m15_identity.mp4' type='video/mp4'></video><figcaption class='small'><b>M15</b> Identity
-  · CONCEPTUAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m16_eps_ind_bayes_poster.png'>
+  · CONCEPTUAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m16_eps_ind_bayes_poster.webp'>
   <source src='media/manim/m16_eps_ind_bayes.mp4' type='video/mp4'></video><figcaption class='small'><b>M16</b> Epsilon Indi B: does the motion explain the positions?
-  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m17_injection_recovery_poster.png'>
+  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m17_injection_recovery_poster.webp'>
   <source src='media/manim/m17_injection_recovery.mp4' type='video/mp4'></video><figcaption class='small'><b>M17</b> Injection-recovery: how faint can the aperture still see?
-  · SIMULATED</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m18_forced_photometry_poster.png'>
+  · SIMULATED</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m18_forced_photometry_poster.webp'>
   <source src='media/manim/m18_forced_photometry.mp4' type='video/mp4'></video><figcaption class='small'><b>M18</b> Forced photometry: do the Gaia positions carry measurable flux?
-  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m19_registration_diagnostic_poster.png'>
+  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m19_registration_diagnostic_poster.webp'>
   <source src='media/manim/m19_registration_diagnostic.mp4' type='video/mp4'></video><figcaption class='small'><b>M19</b> Registration: how far apart do two epochs sit on the sky?
-  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m20_proper_motion_poster.png'>
+  · EXPERIMENTAL</figcaption></figure><figure><video controls muted preload='none' poster='media/manim/m20_proper_motion_poster.webp'>
   <source src='media/manim/m20_proper_motion.mp4' type='video/mp4'></video><figcaption class='small'><b>M20</b> Proper motion: does the centroid move the way Gaia says?
   · EXPERIMENTAL</figcaption></figure></div>
 </section>
@@ -400,7 +400,7 @@ so nothing here waits for a live archive download.</p>
    <li>Calibrating against many field stars with larger cutouts</li></ul>
    <p class='muted'>HIPPARCHUS has not found Planet X or any new object.</p></div>
  </div>
- <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point source is recovered at S/N &gt; 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.</p>
+ <p class='small'><img loading='lazy' decoding='async' src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point source is recovered at S/N &gt; 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.</p>
  <p class='small'><b>Shift-and-stack (EXPERIMENTAL, SIMULATED movers).</b> The 8 pairs the pair check accepts are 182–371 days apart, but such a body leaves the 29-pixel cutout in 21–48 days, so no accepted pair can test those rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at 3.0–4.6 single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in 100 of 100 and 100 of 100 searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/shift_stack_real.json'>shift_stack_real.json</a>).</p>
 </section>
 
@@ -413,7 +413,7 @@ so nothing here waits for a live archive download.</p>
   <div><h3>Verified</h3><p>8 valid pairs (same detector, |Δλ| ≤ half a channel, clean pixels).<br>
    Refused: wavelength mismatch 1480, flagged pixels 1387.</p></div>
  </div>
- <h3>Comparison</h3><div class='imgs'><figure><img src='img/rw_aur_a.png' alt='earlier'><figcaption>earlier</figcaption></figure><figure><img src='img/rw_aur_b.png' alt='later'><figcaption>later</figcaption></figure><figure><img src='img/rw_aur_diff.png' alt='difference'><figcaption>difference</figcaption></figure><figure><img src='img/rw_aur_z.png' alt='significance map'><figcaption>significance map</figcaption></figure></div><p class='muted'>Pair shown: 2025W36_1A_0233_3 → 2026W37_1A_0234_3 (the largest |σ|). Real SPHEREx cutouts, later epoch reprojected onto the earlier one; crosshair = target.</p>
+ <h3>Comparison</h3><div class='imgs'><figure><img loading='lazy' decoding='async' src='img/rw_aur_a.png' alt='earlier'><figcaption>earlier</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/rw_aur_b.png' alt='later'><figcaption>later</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/rw_aur_diff.png' alt='difference'><figcaption>difference</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/rw_aur_z.png' alt='significance map'><figcaption>significance map</figcaption></figure></div><p class='muted'>Pair shown: 2025W36_1A_0233_3 → 2026W37_1A_0234_3 (the largest |σ|). Real SPHEREx cutouts, later epoch reprojected onto the earlier one; crosshair = target.</p>
  <div class='scroll'><table class='pairs'><tr><th>dates (a → b)</th><th>λ µm</th><th>S/N a / b</th><th>flux ratio</th><th>σ formal</th><th>σ with calibration floor*</th><th>control star</th></tr><tr><td>2025-09-02 → 2026-09-08</td><td>0.763/0.770</td><td>178 / 370</td><td>×2.56</td><td>+175.1</td><td>+12.4</td><td>×0.86</td></tr><tr><td>2025-09-02 → 2026-09-08</td><td>0.745/0.752</td><td>200 / 354</td><td>×2.50</td><td>+173.5</td><td>+12.0</td><td>×1.07</td></tr><tr><td>2026-03-10 → 2026-09-08</td><td>0.774/0.770</td><td>246 / 351</td><td>×1.50</td><td>+84.8</td><td>+4.0</td><td>×0.89</td></tr><tr><td>2025-09-02 → 2026-03-08</td><td>0.763/0.757</td><td>178 / 299</td><td>×1.67</td><td>+84.4</td><td>+5.3</td><td>×0.90</td></tr><tr><td>2026-03-08 → 2026-09-08</td><td>0.757/0.752</td><td>282 / 363</td><td>×1.42</td><td>+80.3</td><td>+3.4</td><td>×0.97</td></tr><tr><td>2025-09-02 → 2026-03-08</td><td>0.745/0.739</td><td>200 / 275</td><td>×1.62</td><td>+80.3</td><td>+4.9</td><td>×0.95</td></tr><tr><td>2025-09-02 → 2026-03-10</td><td>0.781/0.774</td><td>200 / 260</td><td>×1.41</td><td>+55.0</td><td>+3.2</td><td></td></tr><tr><td>2025-09-03 → 2026-03-04</td><td>0.878/0.878</td><td>311 / 331</td><td>×1.09</td><td>+18.5</td><td>+0.7</td><td></td></tr></table></div><p class='muted'>* Formal error plus the field-star calibration floor; blank where no floor could be measured (fewer than 3 pairs with reference stars). Blank control star: none passed the criteria in that pair.</p>
  <h3>Uncertainty</h3><p>Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). A calibration floor of 12.5% from field stars is shown separately. With 8 pairs tested, the chance of any false 5σ event is 4.6e-06 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.</p>
  <h3>Challenged: stability fingerprint</h3><ul class='claims'><li><b class='lab robust'>robust</b> brightened by at least x1.5 at &gt;= 5 sigma in some pair <span class='muted'>(24/24 checks)</span></li><li><b class='lab sensitive'>sensitive</b> every valid pair brighter later, at least one &gt;= 5 sigma <span class='muted'>(18/24 checks)</span></li></ul><table class='heat'><tr><th>aperture px \ sky annulus px</th><th>3.5–6.0</th><th>4.0–7.0</th><th>5.0–8.0</th></tr><tr><th>1.5</th><td class='ok'>×2.43<br><small>189.6σ</small></td><td class='ok'>×2.43<br><small>179.0σ</small></td><td class='ok'>×2.43<br><small>180.6σ</small></td></tr><tr><th>2.0 (used)</th><td class='ok'>×2.56<br><small>201.8σ</small></td><td class='ok'>×2.56<br><small>175.1σ</small></td><td class='ok'>×2.56<br><small>178.6σ</small></td></tr><tr><th>2.5</th><td class='ok'>×2.58<br><small>198.1σ</small></td><td class='ok'>×2.58<br><small>160.5σ</small></td><td class='ok'>×2.58<br><small>160.1σ</small></td></tr><tr><th>3.0</th><td class='na'>×2.58<br><small>191.4σ</small></td><td class='na'>×2.58<br><small>136.6σ</small></td><td class='na'>×2.58<br><small>136.1σ</small></td></tr></table><p class='muted'>Cells test “brightened by at least x1.5 at &gt;= 5 sigma in some pair”: green holds, red fails, grey = some pair not measurable. Value: strongest ratio and largest formal |σ| (no calibration floor). Labels follow a fixed rule (robust = all checks, sensitive = at least half); they are not probabilities.</p>
@@ -432,7 +432,7 @@ so nothing here waits for a live archive download.</p>
   <div><h3>Verified</h3><p>0 valid pairs (same detector, |Δλ| ≤ half a channel, clean pixels).<br>
    Refused: wavelength mismatch 1579, flagged pixels 1653, bad variance 57, nan pixels 57.</p></div>
  </div>
- <h3>Comparison</h3><div class='imgs'><figure><img src='img/barnard_epoch.png' alt='epoch'><figcaption>2026W12_2A_0520_3</figcaption></figure></div><p class='muted'>One real epoch (flagged pixels marked). Reasons recorded for this epoch: Pixels on the target are flagged: BLOOM (6 px), OVERFLOW (2 px), SUR_ERROR (2 px), TRANSIENT (4 px).</p>
+ <h3>Comparison</h3><div class='imgs'><figure><img loading='lazy' decoding='async' src='img/barnard_epoch.png' alt='epoch'><figcaption>2026W12_2A_0520_3</figcaption></figure></div><p class='muted'>One real epoch (flagged pixels marked). Reasons recorded for this epoch: Pixels on the target are flagged: BLOOM (6 px), OVERFLOW (2 px), SUR_ERROR (2 px), TRANSIENT (4 px).</p>
  
  <h3>Uncertainty</h3><p>No measurement, so no uncertainty: the comparison is refused.</p>
  <h3>Challenged: stability fingerprint</h3><p class='muted'>No stability grid: there is no valid pair to vary the settings on.</p>
@@ -451,7 +451,7 @@ so nothing here waits for a live archive download.</p>
   <div><h3>Verified</h3><p>27 valid pairs (same detector, |Δλ| ≤ half a channel, clean pixels).<br>
    Refused: wavelength mismatch 952, flagged pixels 324.</p></div>
  </div>
- <h3>Comparison</h3><div class='imgs'><figure><img src='img/wise0855_a.png' alt='earlier'><figcaption>earlier</figcaption></figure><figure><img src='img/wise0855_b.png' alt='later'><figcaption>later</figcaption></figure><figure><img src='img/wise0855_diff.png' alt='difference'><figcaption>difference</figcaption></figure><figure><img src='img/wise0855_z.png' alt='significance map'><figcaption>significance map</figcaption></figure></div><p class='muted'>Pair shown: 2025W46_1A_0238_1 → 2026W17_1B_0634_2 (the largest |σ|). Real SPHEREx cutouts, later epoch reprojected onto the earlier one; crosshair = target.</p>
+ <h3>Comparison</h3><div class='imgs'><figure><img loading='lazy' decoding='async' src='img/wise0855_a.png' alt='earlier'><figcaption>earlier</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/wise0855_b.png' alt='later'><figcaption>later</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/wise0855_diff.png' alt='difference'><figcaption>difference</figcaption></figure><figure><img loading='lazy' decoding='async' src='img/wise0855_z.png' alt='significance map'><figcaption>significance map</figcaption></figure></div><p class='muted'>Pair shown: 2025W46_1A_0238_1 → 2026W17_1B_0634_2 (the largest |σ|). Real SPHEREx cutouts, later epoch reprojected onto the earlier one; crosshair = target.</p>
  <div class='scroll'><table class='pairs'><tr><th>dates (a → b)</th><th>λ µm</th><th>S/N a / b</th><th>flux ratio</th><th>σ formal</th><th>σ with calibration floor*</th><th>control star</th></tr><tr><td>2025-11-10 → 2026-04-23</td><td>4.629/4.644</td><td>5 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.9</td><td></td><td></td></tr><tr><td>2025-11-10 → 2026-04-22</td><td>4.510/4.510</td><td>2 / 4</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+1.4</td><td></td><td></td></tr><tr><td>2025-05-05 → 2025-11-14</td><td>4.967/4.979</td><td>1 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+1.3</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-05-11</td><td>4.979/4.967</td><td>3 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.2</td><td></td><td></td></tr><tr><td>2025-12-12 → 2026-04-23</td><td>4.629/4.644</td><td>5 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.1</td><td></td><td></td></tr><tr><td>2025-11-10 → 2025-12-12</td><td>4.629/4.629</td><td>5 / 5</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.0</td><td></td><td></td></tr><tr><td>2026-04-26 → 2026-05-08</td><td>4.815/4.825</td><td>2 / 1</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.0</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-05-08</td><td>4.836/4.825</td><td>3 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.0</td><td></td><td></td></tr><tr><td>2025-05-05 → 2025-11-14</td><td>4.860/4.871</td><td>2 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+1.0</td><td></td><td></td></tr><tr><td>2026-04-30 → 2026-05-08</td><td>4.825/4.825</td><td>4 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-1.0</td><td></td><td></td></tr><tr><td>2025-11-10 → 2026-04-21</td><td>4.444/4.447</td><td>4 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.9</td><td></td><td></td></tr><tr><td>2025-05-05 → 2026-05-09</td><td>4.860/4.860</td><td>2 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.8</td><td></td><td></td></tr><tr><td>2025-11-10 → 2025-11-10</td><td>4.611/4.629</td><td>4 / 5</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.8</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-04-26</td><td>4.801/4.815</td><td>3 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.6</td><td></td><td></td></tr><tr><td>2025-11-10 → 2026-04-22</td><td>4.576/4.578</td><td>4 / 5</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.6</td><td></td><td></td></tr><tr><td>2025-05-05 → 2026-05-11</td><td>4.967/4.967</td><td>1 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.5</td><td></td><td></td></tr><tr><td>2026-04-26 → 2026-05-09</td><td>4.932/4.931</td><td>1 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.5</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-04-26</td><td>4.943/4.932</td><td>2 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.4</td><td></td><td></td></tr><tr><td>2025-11-10 → 2025-12-12</td><td>4.611/4.629</td><td>4 / 5</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.3</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-04-26</td><td>4.767/4.780</td><td>1 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.3</td><td></td><td></td></tr><tr><td>2026-04-26 → 2026-05-09</td><td>4.895/4.895</td><td>0 / -0</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.3</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-05-09</td><td>4.871/4.860</td><td>3 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.2</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-04-30</td><td>4.836/4.825</td><td>3 / 3</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.2</td><td></td><td></td></tr><tr><td>2026-04-26 → 2026-04-30</td><td>4.815/4.825</td><td>2 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.1</td><td></td><td></td></tr><tr><td>2025-11-10 → 2026-04-21</td><td>4.412/4.414</td><td>3 / 4</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>+0.1</td><td></td><td></td></tr><tr><td>2025-11-10 → 2026-04-23</td><td>4.611/4.609</td><td>4 / 4</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.0</td><td></td><td></td></tr><tr><td>2025-11-14 → 2026-05-09</td><td>4.943/4.931</td><td>2 / 2</td><td><span class='muted'>n/a (S/N&lt;5)</span></td><td>-0.0</td><td></td><td></td></tr></table></div><p class='muted'>* Formal error plus the field-star calibration floor; blank where no floor could be measured (fewer than 3 pairs with reference stars). Blank control star: none passed the criteria in that pair.</p>
  <h3>Uncertainty</h3><p>Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). With 27 pairs tested, the chance of any false 5σ event is 1.5e-05 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.</p>
  <h3>Challenged: stability fingerprint</h3><ul class='claims'><li><b class='lab robust'>robust</b> no pair changes by &gt;= 5 sigma <span class='muted'>(34/34 checks)</span></li></ul><table class='heat'><tr><th>aperture px \ sky annulus px</th><th>3.5–6.0</th><th>4.0–7.0</th><th>5.0–8.0</th></tr><tr><th>1.5</th><td class='ok'>2.8σ</td><td class='ok'>2.8σ</td><td class='ok'>2.7σ</td></tr><tr><th>2.0 (used)</th><td class='na'>1.9σ</td><td class='ok'>1.9σ</td><td class='na'>1.6σ</td></tr><tr><th>2.5</th><td class='na'>2.4σ</td><td class='na'>2.0σ</td><td class='na'>1.7σ</td></tr><tr><th>3.0</th><td class='na'>1.6σ</td><td class='na'>1.7σ</td><td class='na'>1.3σ</td></tr></table><p class='muted'>Cells test “no pair changes by &gt;= 5 sigma”: green holds, red fails, grey = some pair not measurable. Value: largest formal |σ| (no calibration floor). Labels follow a fixed rule (robust = all checks, sensitive = at least half); they are not probabilities.</p>
@@ -465,5 +465,5 @@ so nothing here waits for a live archive download.</p>
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear.
 AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit 33a59f3.</footer>
+validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit 2e8c154.</footer>
 </main></body></html>
