@@ -132,6 +132,43 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     });
   }
 
+  // The hero's text sits over gradients and an SVG, which the DOM audit cannot resolve. So it is measured on PIXELS: the text is made transparent, the page is
+  // screenshotted, and under every text box the BRIGHTEST background pixel is taken (the worst case for light text) against the text colour.
+  for (const which of ["app", "judge"]) for (const size of ["1300", "390"]) for (const scheme of ["dark", "light"]) {
+    test(`hero text on pixels: ${which} at ${size} px, ${scheme}: every text box reaches AA at its brightest background pixel`, async () => {
+      const { page, ctx } = await open(which, size, scheme);
+      // One box per LINE of text (the rectangles of the text itself, not of its block, which can be wider than the words).
+      const boxes = await page.evaluate(() => [...document.querySelectorAll(".hero h1, .hero p, .hero button")].filter((e) => !e.closest(".brand") && e.getBoundingClientRect().width > 0).flatMap((e) => {
+        const cs = getComputedStyle(e), rg = document.createRange(); rg.selectNodeContents(e);
+        return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ name: `${e.tagName.toLowerCase()}.${e.className || "-"}: ${e.textContent.trim().slice(0, 24)}`, x: r.x, y: r.y, w: r.width, h: r.height,
+          color: cs.color, px: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700 }));
+      }));
+      assert.ok(boxes.length >= 5, "the hero has no text");
+      await page.addStyleTag({ content: ".hero, .hero * { color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }" });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const png = (await page.screenshot({ fullPage: false })).toString("base64");
+      const res = await page.evaluate(async ({ png, boxes }) => {
+        const img = new Image(); img.src = "data:image/png;base64," + png; await img.decode();
+        const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+        const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+        const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        const L = (r, gg, b) => 0.2126 * lin(r) + 0.7152 * lin(gg) + 0.0722 * lin(b);
+        return boxes.map((b) => {
+          const x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y)), w = Math.min(img.width - x, Math.ceil(b.w)), h = Math.min(img.height - y, Math.ceil(b.h));
+          const d = g.getImageData(x, y, w, h).data; let max = 0;
+          for (let i = 0; i < d.length; i += 4) max = Math.max(max, L(d[i], d[i + 1], d[i + 2]));
+          const c = b.color.match(/[\d.]+/g).map(Number), f = L(c[0], c[1], c[2]);
+          const ratio = (Math.max(f, max) + 0.05) / (Math.min(f, max) + 0.05);
+          return { name: `${b.name} [text L=${f.toFixed(2)} bg max L=${max.toFixed(2)} box ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}x${Math.round(b.h)} rgb=${b.color}]`, ratio, need: b.px >= 24 || (b.px >= 18.66 && b.bold) ? 3 : 4.5 };
+        });
+      }, { png, boxes });
+      await ctx.close();
+      const bad = res.filter((r) => r.ratio < r.need).map((r) => `${r.name} ${r.ratio.toFixed(2)} < ${r.need}`);
+      console.log(`  hero ${which} ${size} ${scheme}: ${res.length} text boxes, lowest ${Math.min(...res.map((r) => r.ratio)).toFixed(2)}:1`);
+      assert.deepEqual(bad, [], "hero text below WCAG AA over the artwork");
+    });
+  }
+
   // The theme must be right at the FIRST paint: with the app's scripts blocked, only index.html's inline script has run, and the page already has the chosen theme
   // and its colours (no dark page that fades to light once React starts).
   for (const [label, stored, scheme, want] of [["saved light", "light", "dark", "light"], ["saved dark", "dark", "light", "dark"], ["no choice, system light", null, "light", "light"], ["no choice, system dark", null, "dark", "dark"]]) {
