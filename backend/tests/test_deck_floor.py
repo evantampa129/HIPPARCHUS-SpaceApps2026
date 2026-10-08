@@ -1,0 +1,34 @@
+"""The slides state the single floor definition and no retired number (the deck is rebuilt from the evidence by presentation/build_deck.py)."""
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+pptx = pytest.importorskip("pptx")
+
+
+def _text() -> str:
+    prs = pptx.Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
+    assert len(prs.slides) == 7
+    return "\n".join(sh.text_frame.text for s in prs.slides for sh in s.shapes if sh.has_text_frame)
+
+
+def test_slides_use_the_single_floor_definition():
+    t = _text()
+    ft = json.loads((ROOT / "submission" / "evidence" / "floor_pair_table.json").read_text())
+    n, c = ft["n_pairs"], ft["n_at_or_above_rule"]
+    assert f"{c['stat']}/{n} statistical" in t
+    assert f"{c['central']}/{n} with the central floor ({100 * ft['floor_central']:.1f}%)" in t
+    assert f"{c['conservative']}/{n} with the conservative floor ({100 * ft['floor_conservative']:.1f}%)" in t
+    assert (c["stat"], c["central"], c["conservative"], round(100 * ft["floor_central"], 1), round(100 * ft["floor_conservative"], 1)) == (8, 7, 2, 2.3, 10.0)
+    assert "12.5%" not in t and "175σ formal" not in t and "→ 12σ" not in t
+
+
+def test_slide_counts_come_from_the_evidence():
+    t = _text()
+    rw = json.loads((ROOT / "submission" / "evidence" / "rw_aur_spherex-d1.json").read_text())
+    n = rw["n_epochs"]
+    assert f"{len(rw['comparisons'])} of {n * (n - 1) // 2:,} pairs pass" in t
+    refused = sum(1 for _ in (ROOT / "submission" / "evidence" / "refused_pairs.csv").open()) - 1
+    assert f"Download all {refused:,} refused pairs" in t
