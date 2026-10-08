@@ -20,8 +20,11 @@ jobs:
           cache-dependency-path: |
             backend/pyproject.toml
             deploy/constraints.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg   # test_media_links needs ffprobe
       - run: python -m pip install -c deploy/constraints.txt -e 'backend[dev]'
-      - run: python -m pytest -q -n auto --dist loadfile backend/tests
+      # test_m5_anchor_faults starts several writer processes and is flaky only under xdist: it runs alone and serial in the next step (same assertions, no skip, no retry)
+      - run: python -m pytest -q -n auto --dist loadfile backend/tests --ignore=backend/tests/test_m5_anchor_faults.py
+      - run: python -m pytest -q backend/tests/test_m5_anchor_faults.py
 
   frontend:
     runs-on: ubuntu-latest

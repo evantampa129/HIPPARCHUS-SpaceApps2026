@@ -14,7 +14,6 @@ LABEL = re.compile(r"retired|historical|history|frozen|first[- ]submission|as pu
 STAYS = {
     "report/hipparchus_live_retest_report.tex": "TR-2026-04 is a dated record of what the live re-test found on 2026-12-09 (NF-01); its finding is closed by robustness_current_floor.json",
     "report/hipparchus_live_qa_report.tex": "dated QA record",
-    "docs/ops": "local working notes, not public",
 }
 FILES = (["README.md", "REPRODUCE.md", "CLAIMS.md", "docs/index.html", "docs/NUMBERS.md", "docs/LIMITATIONS.md", "docs/EXPERT_PACK.md", "submission/portal_texts.md",
           "submission/benchmark/README.md", "video/credits.txt", "FINAL_IMPLEMENTATION_CHECKLIST.md",
@@ -52,4 +51,7 @@ def test_the_current_counts_are_what_the_slides_and_the_credits_show():
 
 
 def test_the_stays_list_is_complete():
-    assert all((ROOT / k).exists() for k in STAYS)
+    # RULE CHANGE (owner 2026-12-15, after the public-scope audit): docs/ops moved out of git, so the list names only tracked files; the check also fails on an untracked entry
+    import subprocess
+    tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
+    assert all((ROOT / k).exists() and k in tracked for k in STAYS)
