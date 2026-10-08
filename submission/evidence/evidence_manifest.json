@@ -390,6 +390,12 @@
    "written_by": "backend/scripts/rw_aur_dr4.py"
   },
   {
+   "file": "submission/evidence/rw_aur_external_check.json",
+   "sha256": "5c861143b4888200955bf9041bc717a39bec43c30a9b14b7a63d40d057b0d47d",
+   "bytes": 1197,
+   "written_by": null
+  },
+  {
    "file": "submission/evidence/rw_aur_spherex-d1.json",
    "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
    "bytes": 83923,
