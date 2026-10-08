@@ -29,8 +29,8 @@ ROWS = [
      "Its motion fit is experimental and compared with the published value.", "More epochs would tighten it.", "submission/evidence/wise0855_position_check.json"),
     ("Automated checks found bugs in our app.", "Scripts click through the app in odd ways that people may not.", TYPES[0],
      "Each bug was fixed and its test kept. These runs are not user feedback.", "Real feedback once the form is live.", "docs/UI_CHECKS.md"),
-    ("The independent optical check of RW Aur found nothing.", "Public ZTF data has no RW Aur rows on the two SPHEREx dates.", TYPES[2],
-     "We report it as no overlapping data. We do not claim confirmation.", "Try another public source later.", "submission/evidence/rw_aur_external_check.json"),
+    ("The outside check of RW Aur is rough.", "ASAS-SN sees a different colour, and neighbours add {external.neighbour_percent} of the light in its aperture.", TYPES[2],
+     "ASAS-SN saw RW Aur brighten the same way ({external.change_sep}). We claim direction only.", "A colour closer to SPHEREx would help.", "submission/evidence/external_check_rw_aur.json"),
 ]
 
 def build():

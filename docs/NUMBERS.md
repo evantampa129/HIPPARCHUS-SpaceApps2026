@@ -61,9 +61,9 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | rwaur.dr4 | 2 of 2 | `rw_aur_dr4.json` | experimental_real_observation | README, Judge Mode, report |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
 | external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |
-| external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README |
+| external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
 | external.window_days | ±10 days | `external_check_rw_aur.json` | experimental_real_observation | README |
-| external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode |
+| external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
 | followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode |
 | followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README, slides |
 | followup.empty_sky_snr7 | 99.5% | `injection_completeness.json` | synthetic_test | README |

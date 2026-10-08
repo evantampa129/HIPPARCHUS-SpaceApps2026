@@ -10,7 +10,7 @@
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
 
-SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An independent check against public optical photometry (ZTF) found no data for RW Aur on the two SPHEREx dates, so the direction of the change is not confirmed or contradicted. Student project, not NASA.
+SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only. Student project, not NASA.
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 

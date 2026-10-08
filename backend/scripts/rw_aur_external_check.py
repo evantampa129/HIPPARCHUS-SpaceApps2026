@@ -1,4 +1,7 @@
-"""Independent direction check of RW Aur against public optical photometry (ZTF via IRSA).
+"""Independent direction check of RW Aur against public optical photometry.
+
+The result comes from the ASAS-SN Sky Patrol V3 check (submission/evidence/external_check_rw_aur.json, retrieved 2026-12-07), which covers both SPHEREx dates.
+ZTF (IRSA) was queried too and has no usable RW Aur rows (the star saturates it), which is recorded here as an attempt, not as the result.
 
 Query: IRSA ZTF light-curve service, cone of 0.003 deg (10.8 arcsec) at RW Aur.
 Result is written to submission/evidence/rw_aur_external_check.json. Only the two SPHEREx dates
@@ -25,8 +28,17 @@ def run(text, retrieved):
         "note_on_matches": "the returned rows belong to a faint (about 19 mag) source about 5 arcsec from the position; RW Aur itself (about 10-12 mag) saturates the ZTF detector, so the star is not in the archive rows",
         "asas_sn": "Sky Patrol client reached the server on the retrieval date but its catalogue list was empty, so no light curve could be requested",
     }
-    out["result"] = "no overlapping data"
-    out["sentence"] = "An independent check against public optical photometry (ZTF) found no data for RW Aur on the two SPHEREx dates, so the direction of the change is not confirmed or contradicted."
+    ext = json.loads((Path(__file__).resolve().parents[2] / "submission/evidence/external_check_rw_aur.json").read_text())
+    outcomes = {p["outcome"] for p in ext["primary"]["pairs"].values()}
+    out["ztf_attempt"] = {k: out.pop(k) for k in ("source", "query", "retrieved", "licence", "rows_returned", "first_mjd", "last_mjd", "rows_near_first_date", "rows_near_second_date", "note_on_matches", "asas_sn") if k in out}
+    out["source"] = ext["source"]["service"] + " (submission/evidence/external_check_rw_aur.json, retrieved " + ext["source"]["retrieved"] + ")"
+    out["retrieved"] = ext["source"]["retrieved"]
+    out["band"] = ext["source"]["band_used"]
+    out["licence"] = "ASAS-SN Sky Patrol public data; acknowledge the ASAS-SN project (Shappee et al. 2014; Kochanek et al. 2017)"
+    out["result"] = "agrees in direction" if outcomes == {"consistent"} else ("disagrees" if "inconsistent" in outcomes else "no overlapping data")
+    out["sentence"] = "An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only."
+    out["dated_note"] = ("2026-12-15: the first version of this file said 'no overlapping data'. It looked only at ZTF (RW Aur saturates it) and at the old ASAS-SN client, "
+                         "and missed the ASAS-SN Sky Patrol V3 check of 2026-12-07, which covers both SPHEREx dates. This file now states that result. The earlier wording stays in the git history.")
     return out
 
 if __name__ == "__main__":

@@ -80,12 +80,12 @@
    "evidence": "docs/UI_CHECKS.md"
   },
   {
-   "problem": "The independent optical check of RW Aur found nothing.",
-   "why": "Public ZTF data has no RW Aur rows on the two SPHEREx dates.",
+   "problem": "The outside check of RW Aur is rough.",
+   "why": "ASAS-SN sees a different colour, and neighbours add 57% of the light in its aperture.",
    "type": "Limit of the instrument or data",
-   "now": "We report it as no overlapping data. We do not claim confirmation.",
-   "next": "Try another public source later.",
-   "evidence": "submission/evidence/rw_aur_external_check.json"
+   "now": "ASAS-SN saw RW Aur brighten the same way (0.74 mag (about ×1.98)). We claim direction only.",
+   "next": "A colour closer to SPHEREx would help.",
+   "evidence": "submission/evidence/external_check_rw_aur.json"
   }
  ],
  "bh": {

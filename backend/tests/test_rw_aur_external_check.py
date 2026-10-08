@@ -1,8 +1,25 @@
+"""The two RW Aur external-check files and every text that quotes them say the same thing (owner 2026-12-15, item 6)."""
 import json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
+OLD = json.loads((R / "submission/evidence/external_check_rw_aur.json").read_text())      # ASAS-SN Sky Patrol V3, 2026-12-07
+NEW = json.loads((R / "submission/evidence/rw_aur_external_check.json").read_text())      # combined statement, 2026-12-15
+SENT = "An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates."
 
-def test_external_check_is_recorded_and_the_readme_matches():
-    d = json.loads((R / "submission/evidence/rw_aur_external_check.json").read_text())
-    assert d["source"] and d["retrieved"] and d["query"] and d["licence"]
-    assert d["result"] in {"agrees in direction", "disagrees", "no overlapping data"}
-    assert d["sentence"] in (R / "README.md").read_text()
+
+def test_the_two_files_agree_and_the_new_one_is_dated_and_sourced():
+    assert NEW["source"] and NEW["retrieved"] and NEW["query"] if "query" in NEW else NEW["ztf_attempt"]["query"]
+    assert OLD["primary"]["verdict"] == "consistent"
+    assert NEW["result"] == "agrees in direction" and NEW["sentence"].startswith(SENT)
+    assert "2026-12-15" in NEW["dated_note"] and "no overlapping data" in NEW["dated_note"]    # the first wording is explained, not erased
+    assert NEW["ztf_attempt"]["rows_near_first_date"] == 0 and NEW["ztf_attempt"]["rows_near_second_date"] == 0
+    assert {p["ground_direction"] for p in OLD["primary"]["pairs"].values()} == {"brighter"}
+
+
+def test_every_text_says_the_same_and_none_says_nothing_was_found():
+    for rel in ("README.md", "frontend/src/challenge.ts", "docs/index.html"):
+        assert SENT in (R / rel).read_text(), rel
+    hw = json.loads((R / "frontend/src/howWrong.json").read_text())["rows"][-1]
+    assert "same way" in hw["now"] and hw["evidence"] == "submission/evidence/external_check_rw_aur.json"
+    for rel in ("README.md", "docs/index.html", "frontend/src/howWrong.json", "frontend/src/challenge.ts", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/RESOURCES_AND_ATTRIBUTIONS.md"):
+        text = (R / rel).read_text()
+        assert "found no data for RW Aur" not in text and "no overlapping data" not in text.replace("'no overlapping data'", ""), rel
