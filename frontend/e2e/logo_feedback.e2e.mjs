@@ -53,6 +53,19 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
       await page.close();
     });
 
+    test(`each of the three parts of the lockup (symbol, HIPPARCHUS, by AETHENOVA) is inside the one home link and returns to the front door at ${w} px`, async () => {   // owner 2026-12-15 (A3b)
+      const page = await home({ width: w, height: h });
+      await page.evaluate(() => { window.__noReload = "same page"; });
+      for (const part of [".logo-mark-wrap", ".wordmark-wrap", ".by-wrap"]) {
+        assert.equal(await page.locator(`[data-testid=brand-home] ${part}`).count(), 1, `${part} is inside the link`);
+        await openRw(page);
+        await page.locator(`[data-testid=brand-home] ${part}`).click();
+        await isFrontDoor(page);
+        assert.equal(await page.evaluate(() => window.__noReload), "same page", `${part}: the page reloaded`);
+      }
+      await page.close();
+    });
+
     test(`the logo returns to the front door from a result, Science, another tab and the judge tour, without reloading, at ${w} px`, async () => {
       const page = await home({ width: w, height: h });
       await page.evaluate(() => { window.__noReload = "same page"; });

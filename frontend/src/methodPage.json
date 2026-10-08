@@ -1,0 +1,97 @@
+{
+ "title": "Method in one page",
+ "constants": {
+  "detection_sigma": 5.0,
+  "aperture_px": 2.0,
+  "max_dlambda_fraction": 0.5,
+  "same_visit_days": 0.5,
+  "barely_detected_snr": 3.0,
+  "bad_planes": [
+   "BLOOM",
+   "COLD",
+   "CROSSTALK",
+   "GHOST",
+   "GHOST_EXT",
+   "GHOST_FPA",
+   "HALO",
+   "HOT",
+   "MISSING_DATA",
+   "NONFUNC",
+   "NONLINEAR",
+   "OUTLIER",
+   "OVERFLOW",
+   "PERSIST",
+   "SNOWBALL",
+   "STREAK",
+   "SUR_ERROR",
+   "TRANSIENT"
+  ],
+  "warn_planes": [
+   "DICHROIC",
+   "PHANMISS"
+  ],
+  "frozen_sha256_prefix": "67c9ea5cc793"
+ },
+ "formula": {
+  "text": "S = (R − 1) / √(σ_R² + (f·R)²)",
+  "where": "R is the flux ratio between the two photos, σ_R = ΔF_err / F_a is the photon-noise error of R, and f is the calibration floor (a fraction). With f = 0 this is the statistical significance.",
+  "code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/calibration_floor.py#L72"
+ },
+ "floors": {
+  "central": "2.3%",
+  "conservative": "10.0%",
+  "n_control": "N=6"
+ },
+ "levels": [
+  [
+   "Statistical only",
+   "f = 0. Photon noise is the only error."
+  ],
+  [
+   "Central floor (2.3%)",
+   "The best-fit floor from the control stars."
+  ],
+  [
+   "Conservative floor (10.0%)",
+   "The 95% upper limit of the floor. This one decides “significant with floor”."
+  ]
+ ],
+ "rule": "A pair counts as changed when S is at least 5 (DETECTION_SIGMA).",
+ "rule_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/compare.py#L33",
+ "refusals": [
+  "Different detector, or a wavelength shift above 0.5 of a spectral channel (compare.compatibility).",
+  "Flagged pixels inside the 2-pixel aperture (any of 18 bad flag planes); two warning planes only warn: DICHROIC, PHANMISS.",
+  "Target too close to the cutout edge; missing pixels or a missing noise estimate; a target that moved too far between exposures.",
+  "Exposures less than 0.5 days apart are one visit: kept only as a null test."
+ ],
+ "refusal_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/quality.py#L39",
+ "frozen": [
+  "Method v2.1 (backend/hipparchus/ensemble_v2.py, sha256 prefix 67c9ea5cc793).",
+  "DETECTION_SIGMA = 5 and every threshold.",
+  "The protected holdout and the evidence files.",
+  "Round 1 of the blind test and the round-2 pre-registration."
+ ],
+ "frozen_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/ensemble_v2.py#L1",
+ "evidence": [
+  [
+   "Floor and pair table",
+   "submission/evidence/floor_pair_table.json"
+  ],
+  [
+   "Calibration validation",
+   "submission/evidence/method_v2_validation.json"
+  ],
+  [
+   "Blind test",
+   "submission/evidence/blind_test.json"
+  ],
+  [
+   "Pre-registration, round 2",
+   "docs/BLIND_TEST_ROUND2_PREREGISTRATION.md"
+  ],
+  [
+   "Method v2",
+   "docs/METHOD_V2.md"
+  ]
+ ]
+}

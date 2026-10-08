@@ -64,7 +64,7 @@ export function HeroBlink() {
   );
 }
 
-export function Gallery({ targets, onOpen, busy = false, search }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode }) {
+export function Gallery({ targets, onOpen, busy = false, search, onStory }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode; onStory?: () => void }) {
   const others = targets.filter((t) => !HOME_CASES.some((c) => c.id === t.id));
   const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
   return (
@@ -84,6 +84,7 @@ export function Gallery({ targets, onOpen, busy = false, search }: { targets: Ta
               <p className="case-star" data-testid={`case-star-${c.id}`}>{c.star}</p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
               <button type="button" className="btn" disabled={!t || busy} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>
+              {c.id === "rw_aur" && onStory && <button type="button" className="linkish" data-testid="story-open-card" onClick={onStory}>The story in 3 screens</button>}
             </article>
           );
         })}
