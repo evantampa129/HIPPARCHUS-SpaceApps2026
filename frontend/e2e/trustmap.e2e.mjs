@@ -144,9 +144,11 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
 
   test("the footer carries the privacy note of the Space README", async () => {
     const page = await analyse({ width: 390, height: 900 });
-    await page.getByTestId("privacy-details").locator("summary").click();
+    // RULE CHANGE (owner 2026-12-15, item 19): the footer has one short line and a Privacy link; the full note is on its own page (#privacy).
+    assert.match(await page.getByTestId("foot-privacy").innerText(), /No cookies, no accounts, no analytics/);
+    await page.getByTestId("foot-privacy-link").click();
+    await page.getByTestId("privacy-note").waitFor();
     const note = (await page.getByTestId("privacy-note").innerText()).replace(/\s+/g, " ");
-    assert.match(await page.getByTestId("foot-privacy").innerText(), /no cookies, no accounts, no analytics/);
     assert.match(note, /salted hash of your address/);
     assert.match(note, /no cookies/);
     assert.match(note, /Hugging Face/);

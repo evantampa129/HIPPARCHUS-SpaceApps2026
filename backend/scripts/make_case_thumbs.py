@@ -56,9 +56,18 @@ def build() -> tuple[dict, dict[str, bytes]]:
             ib = c.get(f"/analysis/{aid}/epoch/{eb['obs_id']}.png").content
             note = "first and last exposure; flagged pixels are marked"
         files[f"{tid}_a.webp"], files[f"{tid}_b.webp"] = _webp(ia), _webp(ib)
+        if i is None:   # the refused star: a second pair without the red marks (the home shows it by default; "Show ignored pixels" swaps in the marked one)
+            import numpy as np
+            from hipparchus import render
+            A = api._get(aid)
+            lim = A["_limits"] if "_limits" in A else render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in A["_epochs"] if e.usable] or [A["_epochs"][0].image])
+            for tag, e in (("a", next(x for x in A["_epochs"] if x.obs_id == ea["obs_id"])), ("b", next(x for x in A["_epochs"] if x.obs_id == eb["obs_id"]))):
+                img = np.nan_to_num(e.image, nan=lim[0], posinf=lim[1], neginf=lim[0])
+                files[f"{tid}_{tag}_clean.webp"] = _webp(render.epoch_png(img, np.zeros_like(e.bad), e.x, e.y, lim))
         meta[tid] = {"star": STAR[tid], "a": {"file": f"{tid}_a.webp", "date": ea["date_obs"][:10], "obs_id": ea["obs_id"]},
                      "b": {"file": f"{tid}_b.webp", "date": eb["date_obs"][:10], "obs_id": eb["obs_id"]},
-                     "wavelength_um": round(ea["wavelength_um"], 3), "note": note}
+                     "wavelength_um": round(ea["wavelength_um"], 3), "note": note,
+                     **({"clean": {"a": f"{tid}_a_clean.webp", "b": f"{tid}_b_clean.webp"}} if i is None else {})}
     return meta, files
 
 

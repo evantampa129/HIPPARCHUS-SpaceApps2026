@@ -141,14 +141,14 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   }
 
   for (const width of [390, 1300]) {
-    test(`the app footer links the video and the report at ${width} px`, async () => {
+    test(`the app footer links the report, the slides and the video at ${width} px`, async () => {
       const page = await home({ width, height: 900 });
-      for (const id of ["foot-video"]) {   // RULE CHANGE (owner 2026-12-14): one footer link, "Video and report", to the Judge Mode Start-here block
+      for (const id of ["foot-video", "foot-report", "foot-slides"]) {   // RULE CHANGE (owner 2026-12-15, item 12): the footer section "For judges & experts" has three links: the report PDF, the slides PDF and the video (which opens the in-app player)
         const a = page.getByTestId(id);
         await a.scrollIntoViewIfNeeded();
         const b = await a.boundingBox();
         assert.ok(b && b.x >= 0 && b.x + b.width <= width + 1 && b.height > 8, `${id} not usable: ${JSON.stringify(b)}`);
-        assert.match(await a.getAttribute("href"), /#film$/);
+        assert.match(await a.getAttribute("href"), id === "foot-report" ? /\/report\.pdf$/ : id === "foot-slides" ? /\/slides\.pdf$/ : /\/media\/hipparchus_aethenova_29s\.mp4$/);
       }
       await page.close();
     });

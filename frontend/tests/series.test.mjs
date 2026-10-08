@@ -45,3 +45,15 @@ test("a single point and an empty list do not break the frame", () => {
   const f = m.frame([{ id: "x", mjd: 60000, y: 3, err: null, usable: true, label: "" }], 900, 230, { l: 60, r: 10, t: 10, b: 30 });
   assert.ok(Number.isFinite(f.x(60000)) && Number.isFinite(f.y(3)));
 });
+
+test("item 16: the light curve uses only the epochs paired with the shown pair, with the pairs' own flux and error, dates not MJD", () => {
+  assert.equal(m.mjdDate(40587), "1970-01-01");
+  assert.equal(m.mjdDate(60920), "2025-09-02");
+  const lc = m.lightCurve(E, P.map((p) => ({ ...p, calibration_floor: 0.03 })), { a: "a", b: "b" });
+  assert.deepEqual(lc.points.map((q) => q.id), ["a", "b", "d"], "c is rejected and in no pair");
+  assert.equal(lc.lamMin, 0.75); assert.equal(lc.lamMax, 0.75);
+  assert.equal(lc.floor, 0.03);
+  assert.equal(lc.first, m.mjdDate(60001)); assert.equal(lc.last, m.mjdDate(60006));
+  assert.equal(m.lightCurve(E, [], { a: "a", b: "b" }), null, "no valid pair, no curve");
+  assert.equal(m.lightCurve(E, P, null), null);
+});

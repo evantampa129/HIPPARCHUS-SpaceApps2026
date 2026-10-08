@@ -41,3 +41,29 @@ export function plainError(msg: string): { what: string; next: string } {
   if (/resolve|not found|unknown name|no such/i.test(msg)) return { what: "We could not find a star with that name.", next: "Check the spelling, or pick a star from the list." };
   return { what: "Something went wrong.", next: "Try again, or open a ready example below." };
 }
+
+/** The two bars with the uncertainty of each (the pair's own flux errors, as a share of the bar). Nothing new is computed: ratio, fluxes and errors are the pair's. */
+export function brightnessBarsWithError(p: Pair | null): { before: number; after: number; beforeErr: number; afterErr: number } | null {
+  const b = brightnessBars(p);
+  if (!b || !p) return null;
+  const rel = (ph: { flux: number; flux_err: number }) => (Number.isFinite(ph.flux) && ph.flux !== 0 && Number.isFinite(ph.flux_err) ? Math.abs(ph.flux_err / ph.flux) : 0);
+  return { ...b, beforeErr: b.before * rel(p.flux_a), afterErr: b.after * rel(p.flux_b) };
+}
+
+/** True when the difference between the two bars is inside the uncertainty: no clear change overall, this pair below the rule, or below it once the central floor is added. */
+export function withinNoise(p: Pair | null, kind: ChipKind | null, ruleSigma = 5): boolean {
+  if (!p) return true;
+  if (kind === "notsig" || kind === "refused") return true;
+  if (!p.changed) return true;
+  const f = p.significance_with_floor;
+  return f != null && Number.isFinite(f) && Math.abs(f) < ruleSigma;
+}
+
+/** The sentence under the bars when the difference is within the noise. */
+export const NOISE_LINE = "The difference is within the noise.";
+
+/** The detector with the most photos at a position (ties: the lowest id), for the plain "analyse these photos" card; null when there is none. */
+export function bestDetector(per: Record<string, number>): { detector: string; n: number } | null {
+  const rows = Object.entries(per).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return rows.length ? { detector: rows[0][0], n: rows[0][1] } : null;
+}
