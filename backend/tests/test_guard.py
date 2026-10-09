@@ -214,3 +214,32 @@ def test_nginx_example_uses_the_same_frame_ancestors():
     conf = (Path(__file__).resolve().parents[2] / "deploy" / "nginx.conf.example").read_text()
     assert f'add_header Content-Security-Policy "{FRAME_ANCESTORS_POLICY}" always;' in conf
     assert "X-Frame-Options" not in conf.replace("replaces X-Frame-Options", "")
+
+
+def test_the_limiter_stores_a_salted_hash_never_the_address():
+    inner, _ = _stub()
+    g = _guard(inner, trusted_proxy_hops=1)
+    a = {"headers": [(b"x-forwarded-for", b"203.0.113.7")], "client": ("10.0.0.1", 1)}
+    b = {"headers": [(b"x-forwarded-for", b"203.0.113.8")], "client": ("10.0.0.1", 1)}
+    ka, kb = g.client_key(a), g.client_key(b)
+    assert ka == g.client_key(a) and ka != kb                   # the same visitor keeps one key; two visitors differ
+    assert "203.0.113.7" not in ka and len(ka) == 24
+    c = TestClient(g, headers={"x-forwarded-for": "203.0.113.7"})
+    for _ in range(3):
+        c.get("/api/health")
+    stored = repr(list(g.limiter.hits)) + repr(g.active_by_client)
+    assert "203.0.113" not in stored and "10.0.0.1" not in stored
+    assert g.limiter.hits, "the limiter stored nothing, so it limits nothing"
+    other = _guard(inner, trusted_proxy_hops=1)
+    assert other.client_key(a) != ka                            # a new process (a new salt) gives a different key for the same address
+
+
+def test_the_per_visitor_limit_still_counts_one_visitor_together():
+    inner, _ = _stub()
+    g = _guard(inner, trusted_proxy_hops=1)
+    g.limiter = RateLimiter({"analyze": (2, 60), "search": (2, 60), "other": (1000, 60)})
+    c = TestClient(g, headers={"x-forwarded-for": "198.51.100.5"})
+    p = {"ra": "10", "dec": "10"}
+    assert [c.get("/api/observations", params=p).status_code for _ in range(3)] == [200, 200, 429]
+    c2 = TestClient(g, headers={"x-forwarded-for": "198.51.100.6"})
+    assert c2.get("/api/observations", params=p).status_code == 200
