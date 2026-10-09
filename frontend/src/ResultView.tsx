@@ -7,10 +7,11 @@ import { pairsCsv, splitText } from "./pairs";
 import { download } from "./imaging";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
-import { Chip, ChipKind } from "./Chip";
+import { CHIPS, Chip, ChipKind } from "./Chip";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
+import { SaveInfo, csvFile, printHtml, textFile } from "./saveResult";
 import { NOISE_LINE, brightnessBarsWithError, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
@@ -114,6 +115,39 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
     catch { setShareNote(`Your browser did not allow copying. The link is ${shareUrl}`); }
   };
   const ea = p ? r.epochs.find((e) => e.obs_id === p.a) : undefined, eb = p ? r.epochs.find((e) => e.obs_id === p.b) : undefined;
+  // Group 3 (owner 2026-12-15): "Save this result" builds a one-page print view from what is already on screen. Nothing is computed or stored on the server.
+  const saveInfo = (): SaveInfo => {
+    const link = shareUrl ?? window.location.href;
+    const base = p ? `${new URL(API, window.location.href).href.replace(/\/$/, "")}/analysis/${r.analysis_id}/pair/${p.pair_id}` : "";
+    const answer = displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r);
+    const numbers: [string, string][] = [];
+    if (p) {
+      if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
+      if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)} sigma (threshold 5 sigma)${withinNoise(p, kind) ? ", within the noise" : ""}`]);
+      if (p.control_star) numbers.push(["Control star", `ratio ${f2(p.control_star.ratio)}`]);
+      numbers.push(["Wavelength of the two photos", `${f2(p.lambda_a_um)} and ${f2(p.lambda_b_um)} µm`]);
+    }
+    numbers.push(["Photos", `${r.n_usable} usable of ${r.n_epochs}`]);
+    const ob = ea?.provenance?.obs;
+    const lc = document.querySelector('[data-testid="light-curve"] svg');
+    return { name, title, answer, kindLabel: displayOnly ? "Images only" : CHIPS[kind!].text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
+      dateA: ea ? day(ea) : undefined, dateB: eb ? day(eb) : undefined, chartSvg: lc ? lc.outerHTML : undefined, numbers,
+      source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link, savedOn: new Date().toISOString().slice(0, 10) };
+  };
+  const savePdf = () => {
+    const html = printHtml(saveInfo());
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    const w = window.open(url, "_blank");
+    if (!w) { setShareNote("Your browser blocked the new tab. Allow pop-ups for this page, then try again."); return; }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  const download = (kind2: "txt" | "csv") => {
+    const i = saveInfo();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([kind2 === "txt" ? textFile(i) : csvFile(i)], { type: kind2 === "txt" ? "text/plain" : "text/csv" }));
+    a.download = `hipparchus_${name.replace(/[^A-Za-z0-9]+/g, "_")}.${kind2}`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
@@ -123,6 +157,13 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
         {mode === "science" && <span className="runline">{runTag}</span>}
         <button type="button" className="btn" onClick={onNew} data-testid="new-target">← All cases</button>
         {shareUrl && <button type="button" className="btn" onClick={share} data-testid="share-result">Share this result</button>}
+        <button type="button" className="btn primary" onClick={savePdf} data-testid="save-result">⬇ Save this result</button>
+        <details className="more-formats" data-testid="more-formats"><summary>More formats</summary>
+          <button type="button" className="linkish" onClick={() => download("txt")} data-testid="save-txt">Text (.txt)</button>{" · "}
+          <button type="button" className="linkish" onClick={() => download("csv")} data-testid="save-csv">Table (.csv)</button>{" · "}
+          <a href={`${API}/analysis/${r.analysis_id}/report.tex.zip`} data-testid="save-tex">LaTeX (.zip)</a>{" · "}
+          <a href={`${API}/analysis/${r.analysis_id}/evidence.json`} target="_blank" rel="noreferrer" data-testid="save-json">Evidence (.json)</a>
+        </details>
         <span className="hint" role="status" data-testid="share-result-note">{shareNote}</span>
         {/* One toggle per result: the plain answer, or every table and check (nothing is removed from the detailed view). */}
         {mode === "explore"
