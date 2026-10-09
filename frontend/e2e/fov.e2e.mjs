@@ -116,6 +116,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.deepEqual([await f.ra.inputValue(), await f.dec.inputValue(), await f.detector.inputValue()], ["08h55m10.831s", "-7d14m42.53s", "SPHEREx-D6"]);
     await page.locator('[data-code="OFF_CUTOUT"]').waitFor({ timeout: 10000 });
     assert.match(await page.getByTestId("position-status").innerText(), /RA 133\.7951292° \(hours\)/);
+    // RULE CHANGE (owner 2026-12-15, item 13): a stored preset in the address opens its stored result directly (any server), and the note says so.
     assert.match(await page.getByTestId("autorun-note").innerText(), /stored-only and the position is not a stored preset, so nothing was started/);
     await page.waitForTimeout(600);
     assert.deepEqual(api, [], "no archive request without a click");
@@ -135,7 +136,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.match(await page.getByTestId("epoch-fov").innerText(), /Field of view 3 arcmin/);
     assert.match(await page.getByTestId("timeline-fov").innerText(), /3 arcmin wide/);
     assert.deepEqual(api, ["/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1"], "no fov parameter for the default field");
-    assert.match(await page.getByTestId("autorun-note").innerText(), /stored preset on a stored-only server/);
+    assert.match(await page.getByTestId("autorun-note").innerText(), /stored result was opened/);
     // the address was kept in step with the form, without a new history entry
     assert.match(page.url(), /\?ra=76\.956&dec=30\.401&detector=SPHEREx-D1$/);
     await page.close();
