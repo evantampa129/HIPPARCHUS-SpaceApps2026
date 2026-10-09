@@ -16,7 +16,7 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
   const n = r.comparisons.length;
-  return `${name} got ${times.toFixed(2)} times ${up ? "brighter" : "fainter"} in ${Math.round(p.dt_days)} days.${n > 1 ? ` We looked at ${n} pairs of photos.` : ""}`;
+  return `${name} got ${times.toFixed(2)} times ${up ? "brighter" : "fainter"} in ${Math.round(p.dt_days)} days, at one infrared colour.${n > 1 ? ` We looked at ${n} pairs of photos.` : ""}`;
 }
 
 /** Before and after as two bars on one scale (the longer bar is 100%). before = 1 by definition of the ratio. */

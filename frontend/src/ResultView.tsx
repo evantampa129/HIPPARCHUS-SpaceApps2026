@@ -146,7 +146,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
 // marked), and one plain sentence on why we say no. (Owner 2026-12-15, item 5: this replaces the empty "There is no pair to show" box.)
 export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): string {
   return r.n_usable === 0
-    ? `We say no: the star's centre is flagged as overloaded in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
+    ? `We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
     : `We say no: no two of the ${r.n_epochs} photos can be compared fairly, so any comparison would measure the camera, not the star.`;
 }
 function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {

@@ -54,7 +54,7 @@ def build() -> dict:
     blind = _load("blind_test.json")
     sc, fl = blind["score"], blind["secondary_with_floors"]["outcome_central_floor"]["stable_control"]
     plain = {
-        "rw_aur": f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days.",
+        "rw_aur": f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days, at one infrared colour.",
         "barnard": "A very bright star. Its photos are overloaded, so we refuse to compare them.",
         "wise0855": "A faint, cold star. None of its photos shows a clear change.",
     }
