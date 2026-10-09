@@ -35,10 +35,16 @@ def build() -> dict:
     at = floor["n_at_or_above_rule"]
     n_pairs = floor["n_pairs"]
     rule = f"{floor['rule_sigma']:g}"
+    # Control-star rule (frontend/src/calibration.ts): the control star of the strongest pair moved by more than the central calibration floor, so the change is "likely", not confirmed.
+    ctrl = best.get("control_star")
+    ctrl_dev = abs(ctrl["ratio"] - 1.0) if ctrl else None
+    rw_kind = "likely" if ctrl_dev is not None and ctrl_dev > floor["floor_central"] else "changed"
+    ctrl_pct = (ctrl_dev or 0) * 100
     cases = [
-        {"id": "rw_aur", "star": "RW Aurigae", "kind": "changed", "label": "CHANGED", "eyebrow": f"RW AURIGAE · D1 · {best['lambda_a_um']:.2f} µm",
-         "title": "A young star that brightened",
-         "key": f"Change supported ×{rw_n['max_flux_ratio']:.2f} at {best['lambda_a_um']:.2f} µm",
+        {"id": "rw_aur", "star": "RW Aurigae", "kind": rw_kind, "label": "LIKELY CHANGED" if rw_kind == "likely" else "CHANGED", "eyebrow": f"RW AURIGAE · D1 · {best['lambda_a_um']:.2f} µm",
+         "title": "A young star that likely brightened" if rw_kind == "likely" else "A young star that brightened",
+         "key": (f"Likely brighter ×{rw_n['max_flux_ratio']:.2f} at {best['lambda_a_um']:.2f} µm, not confirmed: a control star moved {ctrl_pct:.0f}%" if rw_kind == "likely"
+                 else f"Change supported ×{rw_n['max_flux_ratio']:.2f} at {best['lambda_a_um']:.2f} µm"),
          "detail": f"{round(best['dt_days'])} days apart · {at['central']}/{n_pairs} pairs ≥{rule}σ with the central floor · {at['conservative']}/{n_pairs} with the conservative floor · {at['stat']}/{n_pairs} statistical only"},
         {"id": "barnard", "star": "Barnard's Star", "kind": "refused", "label": "REFUSED", "eyebrow": f"BARNARD'S STAR · D6 · {um(bar)}",
          "title": "Why we say no",
@@ -54,7 +60,8 @@ def build() -> dict:
     blind = _load("blind_test.json")
     sc, fl = blind["score"], blind["secondary_with_floors"]["outcome_central_floor"]["stable_control"]
     plain = {
-        "rw_aur": f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days, at one infrared colour.",
+        "rw_aur": (f"RW Aurigae looks about {rw_n['max_flux_ratio']:.1f} times brighter, but a comparison star also changed by about {ctrl_pct:.0f}%, so we do not call it confirmed."
+                   if rw_kind == "likely" else f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days, at one infrared colour."),
         "barnard": "A very bright star. Its photos are overloaded, so we refuse to compare them.",
         "wise0855": "A faint, cold star. None of its photos shows a clear change.",
     }

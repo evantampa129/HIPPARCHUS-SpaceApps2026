@@ -40,6 +40,14 @@
    "evidence": "submission/evidence/blind_test.json"
   },
   {
+   "problem": "Our own control star moved.",
+   "why": "A comparison star in the same two RW Aur photos changed by 14%, more than the 10.0% cautious allowance.",
+   "type": "Improves with more data",
+   "now": "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.",
+   "next": "More control stars from more SPHEREx fields.",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json"
+  },
+  {
    "problem": "Few photos of the same colour per star.",
    "why": "Of 1540 RW Aur pairs, only 8 could be compared. 1,532 were refused.",
    "type": "Improves with more data",
