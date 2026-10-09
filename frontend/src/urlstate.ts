@@ -170,7 +170,7 @@ export function parseUrl(search: string, hash = ""): UrlParse {
 
 // ---------------------------------------------------------------- writing the address
 
-export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean }
+export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null }
 
 const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun"] as const;
 
@@ -182,8 +182,9 @@ export function buildSearch(current: string, s: ShareState, opts: { view: boolea
   for (const k of OWN_KEYS) q.delete(k);
   const put = (k: string, v: string) => { const t = v.trim(); if (t && t.length <= MAX_VALUE && !CONTROL.test(t)) q.set(k, t); };
   const hasPosition = s.ra.trim() !== "" && s.dec.trim() !== "";
-  put("ra", s.ra); put("dec", s.dec);
-  if (hasPosition) put("detector", s.detector);
+  // Audit H1/M5: a shown stored star is named by its id alone, for every star (RW Aur too), instead of by a position.
+  if (s.star && /^[a-z0-9_]{1,40}$/i.test(s.star)) q.set("star", s.star);
+  else { put("ra", s.ra); put("dec", s.dec); if (hasPosition) put("detector", s.detector); }
   const f = checkFov(s.fov);
   if (f.ok && !f.isDefault) q.set("fov", String(f.arcmin));
   put("epoch", s.epoch); put("pm_ra", s.pmRa); put("pm_dec", s.pmDec);

@@ -15,7 +15,9 @@ test("the id has 16 hexadecimal digits, the shape the server accepts", () => {
 
 test("each stage has a sentence with its own counts", () => {
   assert.match(m.progressText(P({ stage: "archive" })), /^Step 1 of 4: asking the IRSA archive/);
-  assert.equal(m.progressText(P({ n: 56, downloaded: 12, checked: 10 })), "Step 2 of 4: downloading cutouts, 12 of 56. Step 3 of 4: quality checks, 10 of 56.");
+  // RULE CHANGE (owner 2026-12-15, audit H3): only the current step is shown, never "Step 2" and "Step 3" at the same time.
+  assert.equal(m.progressText(P({ n: 56, downloaded: 12, checked: 10 })), "Step 2 of 4: downloading cutouts, 12 of 56.");
+  assert.equal(m.progressText(P({ n: 56, downloaded: 56, checked: 10 })), "Step 3 of 4: quality checks, 10 of 56.");
   assert.equal(m.progressText(P({ stage: "pairs", pairs_done: 700, pairs_total: 1540 })), "Step 4 of 4: comparing pairs, 700 of 1,540.");
   assert.match(m.progressText(P({ stage: "waiting" })), /already running/);
   assert.match(m.progressText(P({ n: 0 })), /no exposure/);

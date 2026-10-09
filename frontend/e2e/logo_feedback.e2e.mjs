@@ -40,16 +40,17 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
   };
 
   for (const [w, h] of [[390, 844], [1300, 900]]) {
-    test(`the logo is a keyboard-reachable link named 'HIPPARCHUS, home' at ${w} px`, async () => {
+    // RULE CHANGE (owner 2026-12-15, audit L10): the accessible name starts with the visible text (WCAG 2.5.3), so it is now 'AI-generated HIPPARCHUS by AETHENOVA, home'.
+    test(`the logo is a keyboard-reachable link named 'AI-generated HIPPARCHUS by AETHENOVA, home' at ${w} px`, async () => {
       const page = await home({ width: w, height: h });
       const a = page.getByTestId("brand-home");
-      assert.equal(await a.getAttribute("aria-label"), "HIPPARCHUS, home");
+      assert.equal(await a.getAttribute("aria-label"), "AI-generated HIPPARCHUS by AETHENOVA, home");
       assert.equal(await a.evaluate((n) => n.tagName), "A");
       assert.ok(await a.getAttribute("href"), "a real href, so it also works in a new tab");
       await page.keyboard.press("Tab");           // skip link
       await page.keyboard.press("Tab");           // the logo is the next stop
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")), "brand-home");
-      assert.equal(await page.getByRole("link", { name: "HIPPARCHUS, home" }).count(), 1);
+      assert.equal(await page.getByRole("link", { name: "AI-generated HIPPARCHUS by AETHENOVA, home" }).count(), 1);
       await page.close();
     });
 

@@ -56,8 +56,9 @@ test("logos sit directly on the page (no tile, no blend), the dark theme shows t
   assert.ok(!/filter:\s*invert/.test(css));
 });
 
-test("one chip component carries CHANGED, REFUSED and NOT SIGNIFICANT as text, with token colours", () => {
-  for (const t of ['text: "CHANGED"', 'text: "REFUSED"', 'text: "NOT SIGNIFICANT"']) assert.ok(chip.includes(t), t);
+test("one chip component carries Changed, Likely changed, We can't tell and No clear change as text, with token colours", () => {
+  // RULE CHANGE (owner 2026-12-15, audit L4/Q17): one verdict label set, shared by the cards, the headings and the badges, each with an icon.
+  for (const t of ['text: "Changed"', 'text: "Likely changed"', 'text: "We can\'t tell"', 'text: "No clear change"']) assert.ok(chip.includes(t), t);
   assert.match(css, /\.chip-changed \{ color: var\(--warn\); \}/);
   assert.match(css, /\.chip-refused \{ color: var\(--bad\); \}/);
 });

@@ -4,6 +4,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import thumbs from "./caseThumbs.json";
 import { HOME_CASES } from "./Home";
 import { PLAIN_SENTENCES } from "./plain";
+import { Chip } from "./Chip";
 import type { Target } from "./api";
 
 const STEP_ICONS = [
@@ -30,14 +31,18 @@ export function HowItWorks() {
   );
 }
 
-export function StarSearch({ onSearch, busy }: { onSearch: (name: string) => void; busy: boolean }) {
+export function StarSearch({ onSearch, busy, names = [] }: { onSearch: (name: string) => void; busy: boolean; names?: string[] }) {
   const [q, setQ] = useState("");
-  const go = (e: FormEvent) => { e.preventDefault(); if (q.trim()) onSearch(q.trim()); };
+  const [hint, setHint] = useState("");
+  // Audit L12: the button stays enabled; an empty box says what to type instead of doing nothing.
+  const go = (e: FormEvent) => { e.preventDefault(); if (!q.trim()) { setHint("Type a star name."); return; } setHint(""); onSearch(q.trim()); };
   return (
     <form className="star-search" onSubmit={go} role="search" data-testid="star-search">
       <label htmlFor="star-name">Star name</label>
-      <input id="star-name" value={q} onChange={(e) => setQ(e.target.value)} placeholder="for example: Barnard's Star" autoComplete="off" spellCheck={false} />
-      <button type="submit" className="btn" disabled={busy || !q.trim()} data-testid="star-search-go">Find star</button>
+      <input id="star-name" value={q} onChange={(e) => { setQ(e.target.value); setHint(""); }} placeholder="for example: Barnard's Star" autoComplete="off" spellCheck={false} list="star-names" aria-describedby="star-hint" />
+      <datalist id="star-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
+      <button type="submit" className="btn" disabled={busy} data-testid="star-search-go">Find star</button>
+      <span className="hint" id="star-hint" role="status" data-testid="star-search-hint">{hint}</span>
     </form>
   );
 }
@@ -50,7 +55,6 @@ const src = (file: string) => IMG[`./assets/cases/${file}`];
 /** The picture file of one side. Red marks (the pixels we ignore) are off by default on the home; a star without a clean file has no marks at all. */
 export const thumbFile = (t: Thumb, side: "a" | "b", marked: boolean): string => (!marked && t.clean ? t.clean[side] : t[side].file);
 export const IGNORED_LEGEND = "red = pixels we ignore";
-const PLAIN_LABEL: Record<string, string> = { changed: "Changed", likely: "Likely changed", notsig: "No clear change", refused: "We can't tell" };
 // Order of the three cards: changed, no clear change, we cannot tell.
 const ORDER = ["rw_aur", "wise0855", "barnard"];
 
@@ -81,6 +85,8 @@ export function Gallery({ targets, onOpen, busy = false, search, storyHref, read
   return (
     <section id="pick-a-star" className="home-cases" aria-labelledby="gallery-h" data-testid="home-cases" tabIndex={-1}>
       <h2 id="gallery-h" className="cases-h">Stars with ready answers</h2>
+      {/* "Surprise me": one stored star, chosen at random, opened at once (nothing is requested from the archive). */}
+      <p className="surprise"><button type="button" className="btn" data-testid="surprise-me" disabled={busy || targets.length === 0} onClick={() => { const t = targets[Math.floor(Math.random() * targets.length)]; if (t) onOpen(t); }}>Surprise me</button></p>
       {anyMarks && (
         <p className="ignored-toggle">
           <button type="button" className="linkish" aria-pressed={marked} data-testid="show-ignored" onClick={() => setMarked(!marked)}>{marked ? "Hide ignored pixels" : "Show ignored pixels"}</button>
@@ -100,7 +106,7 @@ export function Gallery({ targets, onOpen, busy = false, search, storyHref, read
                 <figure><img src={src(thumbFile(th, "a", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.a.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.a.date}</figcaption></figure>
                 <figure><img src={src(thumbFile(th, "b", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.b.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.b.date}</figcaption></figure>
               </div>
-              <h3><span className={`chip chip-${c.kind}`} data-testid={`chip-${c.kind}`}>{PLAIN_LABEL[c.kind]}</span></h3>
+              <h3><Chip kind={c.kind} /></h3>
               <p className="case-star" data-testid={`case-star-${c.id}`}>{c.star}</p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
               <button type="button" className="btn" disabled={!t || busy} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>

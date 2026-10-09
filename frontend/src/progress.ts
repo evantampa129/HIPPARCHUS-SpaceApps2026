@@ -14,8 +14,9 @@ export function progressText(p: Progress | null | undefined): string | null {
   if (p.stage === "archive") return "Step 1 of 4: asking the IRSA archive which exposures cover this position.";
   if (p.stage === "waiting") return "Another request for the same position is already running; waiting for its result.";
   if (p.stage === "download") {
-    return p.n > 0 ? `Step 2 of 4: downloading cutouts, ${nf(p.downloaded)} of ${nf(p.n)}. Step 3 of 4: quality checks, ${nf(p.checked)} of ${nf(p.n)}.`
-      : "Step 2 of 4: no exposure of this detector covers the position.";
+    // Audit H3: only the step that is running now (downloads first, then the quality checks), never two steps at once.
+    if (p.n <= 0) return "Step 2 of 4: no exposure of this detector covers the position.";
+    return p.downloaded < p.n ? `Step 2 of 4: downloading cutouts, ${nf(p.downloaded)} of ${nf(p.n)}.` : `Step 3 of 4: quality checks, ${nf(p.checked)} of ${nf(p.n)}.`;
   }
   if (p.stage === "pairs") return `Step 4 of 4: comparing pairs, ${nf(p.pairs_done)} of ${nf(p.pairs_total)}.`;
   return null;
