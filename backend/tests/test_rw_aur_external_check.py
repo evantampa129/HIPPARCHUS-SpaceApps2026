@@ -3,7 +3,7 @@ import json, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]
 OLD = json.loads((R / "submission/evidence/external_check_rw_aur.json").read_text())      # ASAS-SN Sky Patrol V3, 2026-12-07
 NEW = json.loads((R / "submission/evidence/rw_aur_external_check.json").read_text())      # combined statement, 2026-12-15
-SENT = "An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates."
+SENT = "An ASAS-SN check on 2026-12-07 found the same direction (×1.34 in the optical, September 2025 to March 2026); a re-run on 2026-12-15 found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty)."
 
 
 def test_the_two_files_agree_and_the_new_one_is_dated_and_sourced():

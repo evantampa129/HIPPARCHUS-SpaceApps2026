@@ -36,7 +36,7 @@ def run(text, retrieved):
     out["band"] = ext["source"]["band_used"]
     out["licence"] = "ASAS-SN Sky Patrol public data; acknowledge the ASAS-SN project (Shappee et al. 2014; Kochanek et al. 2017)"
     out["result"] = "agrees in direction" if outcomes == {"consistent"} else ("disagrees" if "inconsistent" in outcomes else "no overlapping data")
-    out["sentence"] = "An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only."
+    out["sentence"] = "An ASAS-SN check on 2026-12-07 found the same direction (×1.34 in the optical, September 2025 to March 2026); a re-run on 2026-12-15 found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty). It confirms direction and order of magnitude only."
     out["dated_note"] = ("2026-12-15: the first version of this file said 'no overlapping data'. It looked only at ZTF (RW Aur saturates it) and at the old ASAS-SN client, "
                          "and missed the ASAS-SN Sky Patrol V3 check of 2026-12-07, which covers both SPHEREx dates. This file now states that result. The earlier wording stays in the git history.")
     return out
