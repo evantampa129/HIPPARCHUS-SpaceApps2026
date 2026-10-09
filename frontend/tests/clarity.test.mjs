@@ -19,7 +19,8 @@ test("touch targets of at least 44 px are set for touch screens", () => {
 
 test("the home cards lead with the floor-aware answer and use one Barnard wording", () => {
   const by = Object.fromEntries(cases.cases.map((c) => [c.id, c]));
-  assert.equal(by.rw_aur.key, "Change supported ×2.56 at 0.76 µm");
+  // RULE CHANGE (owner 2026-12-15, audit C1): RW Aur is "Likely changed, not confirmed" because its own control star moved by 14%.
+  assert.equal(by.rw_aur.key, "Likely brighter ×2.56 at 0.76 µm, not confirmed: a control star moved 14%");
   assert.match(by.rw_aur.detail, /central floor.*conservative floor.*statistical only/);
   assert.equal(by.barnard.key, "Comparison refused, 0/58 usable");
   assert.match(by.barnard.detail, /Flagged pixels on the star in all 58 epochs \(saturation and related flags\)/);
