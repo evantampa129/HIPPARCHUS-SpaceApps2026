@@ -679,7 +679,7 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 @media (prefers-reduced-motion: reduce) { .skeleton, .sk { animation: none; } }
 
 /* Audit M16/L7/L8/L11 (owner 2026-12-15): a phone shows the top of the first card above the fold; dates never break; the byline is readable; the theme button is a real target. */
-.thumbs figcaption, .blink figcaption { white-space: nowrap; }
+.thumbs figcaption { white-space: nowrap; }
 .icon-btn, .top-tools .theme-toggle { min-height: 32px; }
 .surprise { margin: 0 0 8px; }
 .refusal-bright { font-size: var(--fs-2); margin: 8px 0; }

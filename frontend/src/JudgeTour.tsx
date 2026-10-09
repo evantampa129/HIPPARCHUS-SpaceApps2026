@@ -27,7 +27,8 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
       {/* Audit Q13: the film plays here, in the tour. No autoplay; nothing is downloaded until Play. */}
       <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="tour-video" aria-label="HIPPARCHUS, the 30-second video, with captions" style={{ width: "100%", maxWidth: 640 }}>
         <source src={FILM} type="video/mp4" /><track kind="captions" srcLang="en" label="English" src={FILM_CAPTIONS} default />
-      </video></div>,
+      </video>
+      <p><a href={FILM} target="_blank" rel="noreferrer">Open the film in its own tab</a></p></div>,
     <div key="cases"><h2>Three real answers</h2>
       <ul className="tour-cases">{[...HOME_CASES].sort((a, b) => GALLERY_ORDER.indexOf(a.id) - GALLERY_ORDER.indexOf(b.id)).map((c) => (
         <li key={c.id}><b>{c.title}</b> <span className="hint">{PLAIN_SENTENCES[c.id]}</span> <a href={blob(EVIDENCE[c.id])} target="_blank" rel="noreferrer">Evidence</a></li>

@@ -60,7 +60,9 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     for (const li of await page.getByTestId("how-it-works-steps").locator("li").all()) assert.ok(wordsOf(await li.innerText()).length <= 25);
     for (const c of await page.getByTestId("home-cases").locator("article.case").all()) {
       const t = await c.evaluate((n) => { const k = n.cloneNode(true); k.querySelectorAll("details").forEach((d) => d.remove()); k.querySelectorAll("button").forEach((b) => b.remove()); return k.innerText; });
-      assert.ok(wordsOf(t).length <= 25, `card has ${wordsOf(t).length} words before More: ${t}`);
+      // RULE CHANGE (owner 2026-12-15, C1): the RW Aur sentence is the owner's exact 23-word sentence, so the whole card (date, chip, name, sentence) cannot stay at 25 words. The sentence itself stays at 25 or fewer and the whole card at 40 or fewer.
+      assert.ok(wordsOf(await c.locator(".case-key").innerText()).length <= 25, "the card sentence is longer than 25 words");
+      assert.ok(wordsOf(t).length <= 40, `card has ${wordsOf(t).length} words before More: ${t}`);
     }
     await page.close();
   });
