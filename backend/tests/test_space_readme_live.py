@@ -1,4 +1,4 @@
-"""The live Space README keeps valid frontmatter and carries the AETHENOVA banner with its AI-generated label."""
+"""The live Space README keeps valid frontmatter and carries the AETHENOVA logo with its AI-generated label."""
 import re
 from pathlib import Path
 
@@ -14,7 +14,7 @@ def test_frontmatter_is_valid_for_a_docker_space():
         assert k in kv, k
 
 
-def test_banner_is_labelled_ai_generated_and_the_limit_matches_the_config():
-    assert "aethenova-banner_ai.png" in TEXT
+def test_logo_is_labelled_ai_generated_and_the_limit_matches_the_config():
+    assert "docs/img/aethenova-logo_ai.png" in TEXT and "banner" not in TEXT.lower()
     assert "AI-generated" in TEXT
     assert "at most 30 epochs" in TEXT and "HIPPARCHUS_MAX_EPOCHS=30" in (Path(__file__).resolve().parents[2] / "deploy" / "Dockerfile.live").read_text()
