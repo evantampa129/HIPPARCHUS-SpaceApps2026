@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from hipparchus import api, archive
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import live_qa_findings  # noqa: E402
 import make_design_tokens as design_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -955,7 +956,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{who_helps_section()}{own_target_section()}<section class='case'>
+{live_qa_findings.html(esc)}{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
