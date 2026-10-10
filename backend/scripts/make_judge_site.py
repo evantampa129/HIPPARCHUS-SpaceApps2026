@@ -48,9 +48,13 @@ def cached_query(ra, dec, **_):
 
 archive.query = cached_query
 
+_FLOOR = json.loads((Path(__file__).resolve().parents[2] / "submission" / "evidence" / "floor_pair_table.json").read_text())
+
 LIMITS = {
     "rw_aur": ["The 175σ value is the formal statistical significance. With the control-star calibration floor "
-               "it is 25.7σ (central 2.3%) and 6.1σ (conservative 10.0%); the floor rests on N=6 control ratios and is poorly constrained. The size of the change (×2.5) is the robust result.",
+               "it is 25.7σ (central 2.3%) and 6.1σ (conservative 10.0%). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
+               + " reach 5σ on the statistical error, " + str(_FLOOR["n_at_or_above_rule"]["central"]) + " of " + str(_FLOOR["n_pairs"]) + " with the central floor and "
+               + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (1.6″ apart) and a "
                "faint G = 18.8 star: this is the combined light of the system.",
                "An earlier 12.5% field-star floor (0–2 reference stars per cutout) is retired; the floor above is the only one.",
