@@ -29,7 +29,10 @@ def test_validation_at_a_glance_uses_the_registry():
     reg = {c["id"]: c["display"] for c in json.loads((ROOT / "submission" / "FINAL_CLAIMS_AND_ASSETS.json").read_text())["claims"]}
     box = PAGE[PAGE.index("Validation at a glance"):]
     box = box[:box.index("</aside>")]
-    assert box.count("<li>") == 5
+    # RULE CHANGE (owner 2026-12-15, Group 5): a sixth line, "Random sample, not a blind test", was added.
+    assert box.count("<li>") == 6
+    for k in ("random.sampled", "random.planned", "random.no_usable", "random.valid_pairs", "random.changed", "external.change_mar"):
+        assert reg[k] in box, k
     for k in ("blind.var_detected", "blind.stable_flagged", "calib.central_false", "calib.central_x2", "multi.any_pair_rate", "multi.bh_q05_rate", "external.change_sep"):
         assert reg[k] in box, k
     assert "failed as published" in box

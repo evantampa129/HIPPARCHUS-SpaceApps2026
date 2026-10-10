@@ -48,6 +48,14 @@
    "evidence": "submission/evidence/rw_aur_spherex-d1.json"
   },
   {
+   "problem": "A random sample mostly said we cannot tell.",
+   "why": "Of 17 stars drawn at random, 14 had no usable epoch and only 1 could be compared.",
+   "type": "Improves with more data",
+   "now": "We say we cannot tell. This was a random sample, not a blind test.",
+   "next": "More epochs per star in the live mode.",
+   "evidence": "submission/evidence/random_search_summary.json"
+  },
+  {
    "problem": "Few photos of the same colour per star.",
    "why": "Of 1540 RW Aur pairs, only 8 could be compared. 1,532 were refused.",
    "type": "Improves with more data",

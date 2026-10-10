@@ -1,0 +1,74 @@
+{
+  "title": "Random-search test of the HIPPARCHUS app: 30 stars a normal user might type",
+  "status": "written on 2026-12-15 BEFORE any sampling query and BEFORE any cutout download",
+  "nature": "A random sample of the app's own search path. NOT a blind test, NOT a validation, NOT a calibration. Nothing is tuned, fixed or retried to improve an outcome. Verdicts come only from the unchanged pipeline.",
+  "seed": 20261215,
+  "rng": "python random.Random(f\"{seed}|{label}\") (string seeds are hashed by CPython; the label names the purpose, see 'procedure')",
+  "groups": {
+    "bright": "10 well-known named stars, typed by name (for example 'Vega')",
+    "medium": "10 Hipparcos stars with Gaia DR3 G between 8 and 12, typed as 'HIP <number>'",
+    "faint": "10 Gaia DR3 stars with G between 12 and 16, typed as 'Gaia DR3 <source_id>' (the resolver accepts this form: CDS Sesame, checked by the application's own /explore/resolve before this file was written)"
+  },
+  "sky_cells": {
+    "definition": "12 fixed cells: four 90-degree bands of right ascension (0-90, 90-180, 180-270, 270-360) times three declination bands (-90 to -20, -20 to +20, +20 to +90). Cell number = declination band * 4 + right-ascension band.",
+    "use": "Each group picks 10 distinct cells in a seeded random order (random.Random(f'{seed}|{group}|cells').sample of the 12 cells) and takes one star per cell, so the 10 stars of a group lie in 10 different cells. If a chosen cell has no star that passes every check, the next cell of the same seeded order is used."
+  },
+  "procedure": {
+    "bright": {
+      "pool": ["Sirius", "Canopus", "Arcturus", "Vega", "Capella", "Rigel", "Procyon", "Achernar", "Betelgeuse", "Altair", "Acrux", "Aldebaran", "Antares", "Spica", "Pollux", "Fomalhaut", "Deneb", "Mimosa", "Regulus", "Adhara", "Castor", "Gacrux", "Shaula", "Bellatrix", "Elnath", "Miaplacidus", "Alnilam", "Alnitak", "Alioth", "Dubhe", "Mirfak", "Wezen", "Sargas", "Kaus Australis", "Avior", "Alkaid", "Menkalinan", "Atria", "Alhena", "Peacock", "Mirzam", "Alphard", "Hamal", "Polaris", "Nunki", "Algieba", "Diphda", "Saiph", "Kochab", "Rasalhague", "Denebola", "Enif", "Alphecca", "Mizar", "Sadr", "Schedar", "Eltanin", "Mintaka", "Thuban", "Albireo", "Algol", "Tau Ceti", "Epsilon Eridani"],
+      "pool_rule": "A fixed list of 63 famous star names written here before any sampling (it is not drawn from a catalogue). Each name is resolved with the application's own endpoint GET /api/explore/resolve; its cell comes from the resolved position. A name that does not resolve is dropped and counted.",
+      "draw": "For each cell in the seeded cell order: the pool names of that cell are shuffled with random.Random(f'{seed}|bright|cell<k>') and the first one that passes the exclusions is taken."
+    },
+    "medium": {
+      "catalogue": "Gaia DR3 through the ESA TAP service https://gea.esac.esa.int/tap-server/tap/sync, table gaiadr3.gaia_source joined to gaiadr3.hipparcos2_best_neighbour (original_ext_source_id = HIP number).",
+      "selection": "phot_g_mean_mag BETWEEN 8 AND 12, phot_rp_mean_mag < 12 (so the star is outside the round-2 pool, which needs RP 12 to 15), phot_variable_flag <> 'VARIABLE', right ascension and declination inside the cell. At most 300 rows per cell, ordered by Gaia's own random_index (a fixed random permutation of the catalogue), then shuffled with random.Random(f'{seed}|medium|cell<k>').",
+      "typed_query": "HIP <original_ext_source_id>"
+    },
+    "faint": {
+      "catalogue": "Gaia DR3, table gaiadr3.gaia_source.",
+      "selection": "phot_g_mean_mag BETWEEN 12 AND 16, phot_variable_flag <> 'VARIABLE', inside the cell, random_index BETWEEN off AND off + 8000000 with off = random.Random(f'{seed}|faint|offset<k>').randrange(0, 1800000000) (cell k), at most 300 rows per cell ordered by random_index, then shuffled with random.Random(f'{seed}|faint|cell<k>').",
+      "typed_query": "Gaia DR3 <source_id>"
+    },
+    "resolvability": "For medium and faint candidates the typed query is sent to the application's own /api/explore/resolve. A candidate that does not resolve (any non-200 answer) is dropped and counted; the first resolving candidate that passes the exclusions is taken. The offset between the Gaia position and the resolved position is recorded, never used to drop a star.",
+    "not_filtered_on": "Crowding, isolation, number of SPHEREx exposures, galactic latitude and saturation are NOT filtered. A normal user would not filter on them, and the point is to see what the app does with them. Galactic and ecliptic latitude are recorded for each star."
+  },
+  "exclusions": {
+    "applied_to_all_groups": [
+      "The three presets: RW Aur, WISE 0855-0714 and Barnard's Star (by name, and any star within 0.15 degrees of their preset positions).",
+      "The protected holdout: the names are checked with hipparchus.protection (is_protected / contains_protected, hash-only) on the typed query and on the resolved object name; the position is checked with gradio_lab.lab_helpers.check_position_not_protected (the lab's own guard, which holds the protected positions). Nothing about the holdout is printed or stored except the counts.",
+      "The round-1 blind test (submission/evidence/blind_test.json, submission/blind_test/targets.json, docs/BLIND_TEST_PREREGISTRATION.md): any position within 0.15 degrees of any of its 20 targets and matched controls.",
+      "Every sky position recorded in the repository's evidence, benchmark and manifest files (the function measured_positions() of backend/scripts/run_blind_test.py, 0.15 degrees), which includes the calibration and deep-field positions.",
+      "The round-2 pre-registration (docs/BLIND_TEST_ROUND2_PREREGISTRATION.md) fixes its pool as Gaia DR4 long-period variables (G amplitude >= 2.5 mag) and young stellar objects, and controls without variability flag, all with Gaia RP between 12 and 15 and |b| >= 10 degrees. Rules: (1) bright stars and medium stars are outside that pool by magnitude (bright: famous stars far brighter than G 4; medium: RP < 12 enforced in the query); (2) every medium and faint candidate with phot_variable_flag = 'VARIABLE', or with a row in gaiadr3.vari_classifier_result or gaiadr3.vari_long_period_variable, or with a row in gaiadr4.vari_classifier_result, gaiadr4.vari_long_period_variable or gaiadr4.vari_yso (queried by source_id), is dropped and counted. If a DR4 table cannot be reached after two attempts, that is recorded and only DR3 is used for that check."
+    ],
+    "residual_risk_not_removable": "Round-2 controls are stable Gaia stars with RP 12 to 15, taken as the lowest source_id per sky cell. A faint star of this sample with RP 12 to 15, |b| >= 10 and no variability label could in principle be drawn later as a round-2 control. Removing all such stars would remove most of the faint group. It is therefore recorded, not removed: the 30 positions are in results.jsonl and can be added to the round-2 exclusion list before its draw (the draw has not been made: submission/blind_test_round2 does not exist on 2026-12-15).",
+    "counts": "The number of candidates dropped for each reason is written to sample.json (next to this file) by the sampling script."
+  },
+  "application_under_test": {
+    "how": "The real FastAPI application (hipparchus.serve:app, uvicorn) started locally in the LIVE mode of deploy/Dockerfile.live, with the cutout cache in a new directory data/cache_random_search. Each star goes through the same three calls the page makes: GET /api/explore/resolve?name=<typed query>, GET /api/observations?ra=&dec= (coverage), GET /api/analyze?ra=&dec=&detector=&progress_id= (analysis; the page's front door sends no 'limit', so the server's guard applies its live limit of epochs).",
+    "env_as_dockerfile_live": {
+      "HIPPARCHUS_PUBLIC": "1",
+      "HIPPARCHUS_PUBLIC_LIVE": "1",
+      "HIPPARCHUS_LIVE_BUDGET": "1",
+      "HIPPARCHUS_EGRESS_ALLOW": "irsa.ipac.caltech.edu,vizier.cfa.harvard.edu,vizier.idia.ac.za,cds.unistra.fr,simbad.cds.unistra.fr,simbad.cfa.harvard.edu,simbad.idia.ac.za",
+      "HIPPARCHUS_MAX_ANALYSES": "1",
+      "HIPPARCHUS_MAX_EPOCHS": "30",
+      "HIPPARCHUS_LIVE_ANALYSIS_LIMIT": "not set, so the default of 8 epochs per live analysis of a non-preset position applies (hipparchus/budget.py)"
+    },
+    "env_changed_for_this_run_only": {
+      "HIPPARCHUS_RATE_ANALYZE": "1000/3600 (Dockerfile.live: 10/3600)",
+      "HIPPARCHUS_RATE_SEARCH": "1000/600 (Dockerfile.live: 20/600)",
+      "HIPPARCHUS_LIVE_MAX_ANALYSES_PER_DAY": "1000 (Dockerfile.live: 60)",
+      "HIPPARCHUS_LIVE_MAX_SEARCHES_PER_DAY": "1000 (Dockerfile.live: 100)",
+      "HIPPARCHUS_LIVE_MAX_DOWNLOAD_MB_PER_DAY": "1800 (Dockerfile.live: 1024)",
+      "HIPPARCHUS_TRUSTED_PROXY_HOPS": "0 (no proxy in front of a local server)",
+      "reason": "Only anti-abuse allowances were raised so that 30 stars are not stopped by the per-visitor rate limit. No method setting, threshold or DETECTION_SIGMA is touched."
+    },
+    "detector_rule": "The page's front-door name search (App.tsx findStar) analyses with the detector state of the form, whose default is SPHEREx-D1, without looking at the coverage. This run does the same (detector D1) and ALSO records the coverage listing per detector, so a star with no D1 photos is seen as the page shows it. No second analysis on another detector is made.",
+    "retries": "A failed call is repeated at most once, and both answers are recorded. No retry loop, no waiting for a better answer."
+  },
+  "limits": {
+    "download_cap_bytes": 1800000000,
+    "rule": "If the running size of data/cache_random_search plus the size reached would exceed 1.8 GB, no new star is started and the stop is recorded. Owner cap for this task: 2 GB in total.",
+    "records": "results.jsonl (one line per star, appended as each star finishes), sample.json (the draw and the drop counts), summary.json, README.md"
+  }
+}
