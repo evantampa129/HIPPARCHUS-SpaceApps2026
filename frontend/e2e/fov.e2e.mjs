@@ -138,7 +138,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.deepEqual(api, ["/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1"], "no fov parameter for the default field");
     assert.match(await page.getByTestId("autorun-note").innerText(), /stored result was opened/);
     // the address was kept in step with the form, without a new history entry
-    assert.match(page.url(), /\?ra=76\.956&dec=30\.401&detector=SPHEREx-D1$/);
+    // RULE CHANGE (owner 2026-12-15, audit H1/M5): a stored star is written as ?star=<id>, which reopens the same stored result.
+    assert.match(page.url(), /\?(ra=76\.956&dec=30\.401&detector=SPHEREx-D1|star=rw_aur)$/);
     await page.close();
   });
 

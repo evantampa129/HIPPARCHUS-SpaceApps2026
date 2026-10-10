@@ -101,8 +101,8 @@ function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES
       <h2 id="astro-h" className="cases-h">Be the astronomer</h2>
       <p>Here are two photos of the same star, taken months apart. Did it change?</p>
       <div className="thumbs">
-        <figure><img src={src(thumbFile(th, "a", false))} width="144" height="144" alt={`A star, SPHEREx photo A`} /><figcaption>Photo A</figcaption></figure>
-        <figure><img src={src(thumbFile(th, "b", false))} width="144" height="144" alt={`The same star, SPHEREx photo B`} /><figcaption>Photo B</figcaption></figure>
+        <figure><img src={src(thumbFile(th, "a", false))} width="144" height="144" loading="lazy" alt={`A star, SPHEREx photo A`} /><figcaption>Photo A</figcaption></figure>
+        <figure><img src={src(thumbFile(th, "b", false))} width="144" height="144" loading="lazy" alt={`The same star, SPHEREx photo B`} /><figcaption>Photo B</figcaption></figure>
       </div>
       {guess === null ? (
         <p className="astro-buttons">
