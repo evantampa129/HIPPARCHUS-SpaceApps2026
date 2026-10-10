@@ -136,7 +136,7 @@ export default function CandidateExplorer() {
         {list && list.candidates.length > 0 && rows.length === 0 && <p role="status">No candidate matches these filters.</p>}
         {list && rows.length > 0 && (
           <div className="cx-scroll" role="region" aria-label="Candidates table, scrolls sideways" tabIndex={0}>
-            <table className="pairs cx-table" data-testid="candidate-table">
+            <table className="pairs cx-table cx-cards" data-testid="candidate-table">
               <caption className="sub" style={{ textAlign: "left" }}>Select a row to open its evidence.</caption>
               <thead><tr><th aria-sort={ariaSort("id")}><SortBtn k="id">Candidate</SortBtn></th><th>Status</th><th>RA (deg)</th><th>Dec (deg)</th><th>Field</th><th aria-sort={ariaSort("measurements")}><SortBtn k="measurements">Measurements</SortBtn></th><th aria-sort={ariaSort("significance")}><SortBtn k="significance">Max |nominal significance| (uncalibrated)</SortBtn></th><th>Main limitation</th></tr></thead>
               <tbody>
@@ -145,12 +145,12 @@ export default function CandidateExplorer() {
                     <td>
                       <button type="button" aria-pressed={sel === c.candidate_id} onClick={() => setSel(c.candidate_id)}>{c.candidate_id}</button>
                     </td>
-                    <td><Badge status={c.status.scientific_status} /></td>
-                    <td>{fmt(c.ra, 5)}</td><td>{fmt(c.dec, 5)}</td>
-                    <td>{c.field ?? "n/a"}</td>
-                    <td>{c.n_measurements}</td>
-                    <td>{fmt(c.max_abs_nominal_significance, 2)}</td>
-                    <td className="cx-limit">{c.headline_limitation ?? "n/a"}</td>
+                    <td data-label="Status"><Badge status={c.status.scientific_status} /></td>
+                    <td data-label="RA (deg)">{fmt(c.ra, 5)}</td><td data-label="Dec (deg)">{fmt(c.dec, 5)}</td>
+                    <td data-label="Field">{c.field ?? "n/a"}</td>
+                    <td data-label="Measurements">{c.n_measurements}</td>
+                    <td data-label="Max |nominal significance| (uncalibrated)">{fmt(c.max_abs_nominal_significance, 2)}</td>
+                    <td className="cx-limit" data-label="Main limitation">{c.headline_limitation ?? "n/a"}</td>
                   </tr>
                 ))}
               </tbody>

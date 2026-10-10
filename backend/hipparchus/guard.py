@@ -375,7 +375,7 @@ class PublicGuard:
     def __init__(self, app, settings: Settings | None = None, *, cache_dir: Path | None = None,
                  manifest_dir: Path | None = None, protected_manifests: set[str] | None = None,
                  results: dict | None = None, results_lock=None, clock=time.monotonic,
-                 budget=None, presets=(), protected_cutouts=frozenset()):
+                 budget=None, presets=(), protected_cutouts=frozenset(), stored_only: bool = False):
         self.app = app
         self.s = settings or Settings.from_env()
         self.limiter = RateLimiter(self.s.rates, clock)
@@ -386,6 +386,9 @@ class PublicGuard:
         self.results_lock = results_lock
         # Bounded-live budget (hipparchus/budget.py): None = off (default). presets = (ra, dec, detector) of the stored targets: never charged.
         self.budget = budget
+        # Stored-only server (archive.PUBLIC_STORED_ONLY): it can run no live analysis, so a request for a position that is not stored is answered with a refusal that
+        # costs nothing. It must not use up the visitor's allowance of live analyses either (that allowance does not exist here).
+        self.stored_only = stored_only
         self.presets = [(float(a), float(b), d) for a, b, d in presets]
         self.protected_cutouts = protected_cutouts        # a set of cutout file names, or a callable returning one (evaluated when pruning)
         self.active = {"analyze": 0, "search": 0}
@@ -406,8 +409,9 @@ class PublicGuard:
         return hmac.new(self._salt, self.client_ip(scope).encode(), "sha256").hexdigest()[:24]
 
     @staticmethod
-    async def _send_json(send, status: int, detail: str, extra: list | None = None):
-        body = json.dumps({"detail": detail}).encode()
+    async def _send_json(send, status: int, detail: str, extra: list | None = None, code: str | None = None):
+        # `code` (hipparchus.errors) is the stable, machine-readable cause; `detail` stays the sentence it always was.
+        body = json.dumps({"detail": detail, **({"code": code} if code else {})}).encode()
         headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
                    (b"cache-control", b"no-store")] + (extra or [])
         await send({"type": "http.response.start", "status": status, "headers": headers})
@@ -486,7 +490,7 @@ class PublicGuard:
         seconds = math.ceil(wait)
         what = ("You have reached the limit of live analyses for your address; results already on screen are kept, and stored targets and results already computed do not count. "
                 if live else "Too many requests from your address. ")
-        return await self._send_json(send, 429, f"{what}Try again in {seconds} s.", [(b"retry-after", str(seconds).encode())])
+        return await self._send_json(send, 429, f"{what}Try again in {seconds} s.", [(b"retry-after", str(seconds).encode())], code="rate_limited")
 
     def _live_limit(self, kind: str, original: str, query: str):
         """Bounded-live: a non-preset analysis may ask for at most budget.live_limit epochs. Returns (error, query)."""
@@ -518,11 +522,11 @@ class PublicGuard:
             await inner_send(msg)
         if scope["method"] not in ("GET", "HEAD"):
             return await self._send_json(send, 405, "This public demo is read-only.",
-                                         [(b"allow", b"GET, HEAD")])
+                                         [(b"allow", b"GET, HEAD")], code="read_only")
         if len(scope.get("query_string", b"")) > self.s.max_query_len:
-            return await self._send_json(send, 414, "Query string too long.")
+            return await self._send_json(send, 414, "Query string too long.", code="query_too_long")
         if sum(len(k) + len(v) + 4 for k, v in scope.get("headers", [])) > self.s.max_header_bytes:
-            return await self._send_json(send, 431, "Request header fields too large.")
+            return await self._send_json(send, 431, "Request header fields too large.", code="headers_too_large")
 
         path = scope["path"]
         kind = SLOW_ROUTES.get(path.rstrip("/"))
@@ -536,31 +540,31 @@ class PublicGuard:
         err, query = validate_query(kind, scope.get("query_string", b"").decode("latin-1"), self.s.max_epochs)
         if err:
             wait = self.limiter.check(client, "other")
-            return await (self._rate_refused(send, wait) if wait else self._send_json(send, 422, err))
+            return await (self._rate_refused(send, wait) if wait else self._send_json(send, 422, err, code="bad_request"))
         # A stored target (preset) and an analysis that is already answered from memory cost no archive request: neither counts toward the
         # per-visitor limit of live analyses or toward the daily allowance. Only a live analysis does.
         preset = self._is_preset(kind, query)
         if self.budget is not None and kind == "analyze" and not preset:
             err, query = self._live_limit(kind, scope.get("query_string", b"").decode("latin-1"), query)
             if err:
-                return await self._send_json(send, 422, err)
-        free = kind == "analyze" and (preset or self._result_cached(query))
+                return await self._send_json(send, 422, err, code="bad_request")
+        free = (self.stored_only and kind in ("analyze", "search")) or (kind == "analyze" and (preset or self._result_cached(query)))
         wait = self.limiter.check(client, "other" if free else kind)
         if wait:
             return await self._rate_refused(send, wait, live=not free)
         if self.active_by_client.get(client):
             return await self._send_json(send, 429, "You already have a request running; wait for it to finish.",
-                                         [(b"retry-after", b"30")])
+                                         [(b"retry-after", b"30")], code="request_running")
         if self.active[kind] >= self.caps[kind]:
             return await self._send_json(
                 send, 503, "The server is busy with other analyses; please try again in a minute.",
-                [(b"retry-after", b"60")])
+                [(b"retry-after", b"60")], code="server_busy")
 
         if self.budget is not None and not preset and not free:
             # charged last, so a request refused above (429/503/422) costs nothing
             d = self.budget.reserve("analyses" if kind == "analyze" else "searches")
             if not d.ok:
-                return await self._send_json(send, 503, d.message, [(b"retry-after", str(d.retry_after).encode())])
+                return await self._send_json(send, 503, d.message, [(b"retry-after", str(d.retry_after).encode())], code="daily_limit")
 
         scope = {**scope, "query_string": query.encode()}
         self.active[kind] += 1
@@ -585,5 +589,5 @@ class PublicGuard:
             return await self._send_json(
                 send, 504, "Still working (first downloads from IRSA can take several minutes). "
                            "The result is cached when ready: run the same request again shortly.",
-                [(b"retry-after", b"60")])
+                [(b"retry-after", b"60")], code="analysis_timeout")
         await task  # the answer is already streaming, so we let it finish

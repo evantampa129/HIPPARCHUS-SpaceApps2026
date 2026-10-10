@@ -153,3 +153,29 @@ def test_the_copy_source_check_finds_the_data_targets_fault(tmp_path):
     d.mkdir(parents=True)
     assert not any(f.is_file() for f in d.rglob("*"))
     assert "data/targets" in _copy_sources("FROM x\nCOPY data/targets data/targets\nCOPY --from=web /a /b\n")
+
+
+def test_the_staged_tree_holds_frontend_public_so_the_share_image_is_served(tmp_path):
+    """Audit H2: og.png lives in frontend/public; the live Space returned 404 for it because the staging list did not copy that folder."""
+    assert (ROOT / "frontend" / "public" / "og.png").is_file()
+    for mode in ("stored", "live"):
+        staged = tmp_path / mode
+        r = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(staged)], capture_output=True, text=True,
+                           env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": mode}, timeout=300)
+        assert r.returncode == 0, r.stderr[-500:]
+        assert (staged / "frontend" / "public" / "og.png").is_file(), mode
+        docker = (staged / "Dockerfile").read_text()
+        # the build stage copies the whole frontend folder (so public/ too) and Vite copies public/ into dist/; the image serves dist/
+        assert "COPY frontend/ ./" in docker and "RUN npm run build" in docker and "COPY --from=web /src/frontend/dist frontend/dist" in docker
+        ignore = (staged / ".dockerignore").read_text().split()
+        assert not any(line.strip("/*") in ("frontend", "public", "frontend/public") for line in ignore)
+
+
+def test_the_stored_only_image_bakes_the_preset_cutouts_like_the_live_image():
+    """Audit M12: the stored-only image used to ship without cutouts, so the three cards said Changed while the case said 0 photos."""
+    for name in ("Dockerfile", "Dockerfile.live"):
+        d = (ROOT / "deploy" / name).read_text()
+        assert "COPY data/baked data/cache" in d, name
+        assert "fetch_cutouts.py /tmp/cutouts_manifest.json data/cache" in d, name
+    stored = (ROOT / "deploy" / "Dockerfile").read_text()
+    assert "HIPPARCHUS_PUBLIC=1" in stored and "HIPPARCHUS_PUBLIC_LIVE" not in stored      # still stored-only: baking adds data, not outgoing access

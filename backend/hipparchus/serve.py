@@ -13,6 +13,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from hipparchus.api import app as api_app
 from hipparchus.candidates_api import router as candidates_router
@@ -37,7 +38,42 @@ synthetic_mode()
 
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
+# Files that are already compressed (or are fetched in ranges): sending them through gzip only costs time, and would break a range request of the video.
+_ALREADY_COMPRESSED = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".pdf", ".zip", ".gz", ".woff", ".woff2")
+GZIP_MIN_BYTES = 1024
+IMMUTABLE = "public, max-age=31536000, immutable"   # the hashed files under /assets/ (the name changes with the content)
+REVALIDATE = "no-cache"                              # the pages: always asked again, answered 304 when unchanged
+OTHER_STATIC = "public, max-age=3600"                # og.png, the PDFs, the video: replaced at a deploy, so only an hour
+
+
+class SelectiveGZip(GZipMiddleware):
+    """GZip for text answers of at least GZIP_MIN_BYTES (the page, scripts, styles and the JSON of the API); never for images, video, PDFs, zips or range requests."""
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and (scope["path"].lower().endswith(_ALREADY_COMPRESSED)
+                                        or any(k == b"range" for k, _ in scope.get("headers", []))):
+            return await self.app(scope, receive, send)
+        return await super().__call__(scope, receive, send)
+
+
+class WebFiles(StaticFiles):
+    """The built page. Cache-Control: a long immutable lifetime for the hashed files under assets/, revalidation for the HTML pages, an hour for everything else."""
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        path = scope.get("path", "")
+        if "cache-control" not in response.headers:
+            if path.startswith("/assets/"):
+                response.headers["cache-control"] = IMMUTABLE
+            elif str(full_path).endswith(".html"):
+                response.headers["cache-control"] = REVALIDATE
+            else:
+                response.headers["cache-control"] = OTHER_STATIC
+        return response
+
+
 app = FastAPI(title="hipparchus demo")
+app.add_middleware(SelectiveGZip, minimum_size=GZIP_MIN_BYTES)
 # Same /api prefix the Vite dev proxy uses, so the page works unchanged in both setups.
 # Read-only candidate evidence. Included before the /api mount so its routes (prefix /api/candidates) win.
 app.include_router(candidates_router)
@@ -58,7 +94,7 @@ if os.environ.get("HIPPARCHUS_JOBS_DB"):
 # Note: GET /api/analyze (mounted below) still starts archive work from a GET; only PublicGuard limits it.
 app.mount("/api", api_app)
 if DIST.exists():
-    app.mount("/", StaticFiles(directory=DIST, html=True), name="web")
+    app.mount("/", WebFiles(directory=DIST, html=True), name="web")
 
 # Operator token (optional, never in public mode): only the job API routes require `Authorization: Bearer <token>`. Default: nothing changes.
 # A token file that is missing or has group/other permissions stops the start-up (hipparchus/operator_auth.py).
@@ -95,6 +131,7 @@ if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
         # The preset targets' saved listings are the fallback when IRSA is down.
         protected_manifests={archive._manifest_path(t["ra"], t["dec"]).name for t in api.TARGETS},
         results=api._RESULTS, results_lock=api._LOCK,
+        stored_only=archive.PUBLIC_STORED_ONLY,
         budget=live_budget, presets=[(t["ra"], t["dec"], t["detector"]) for t in api.TARGETS],
         # In live mode the LRU pruning must spare the preset targets' cutouts (looked up at pruning time).
         protected_cutouts=lambda: cutouts.preset_cutout_files(api.TARGETS))

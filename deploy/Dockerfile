@@ -1,5 +1,5 @@
 # Public demo image: builds the web page, then serves it with the API from one uvicorn process. Built from the staging folder made by
-# deploy/deploy_space.sh, which copies only the files listed there (no cutout cache, no secrets).
+# deploy/deploy_space.sh, which copies only the files listed there (the 159 preset cutouts only as verified, pinned files; no secrets).
 #
 # SECURE CONFIGURATION (the reasoning lives next to the settings; see also docker-compose.example.yml, nginx.conf.example, env.example):
 #  * the process runs as an unprivileged user (uid 1000, no login shell) and owns only data/ (cache, saved listings, budget state);
@@ -37,7 +37,14 @@ COPY submission/evidence submission/evidence
 COPY submission/bundles submission/bundles
 COPY --from=web /src/frontend/dist frontend/dist
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
-RUN mkdir -p data/cache data/runtime && chown -R app:app data
+# The 159 cutouts of the three presets (RW Aur 56, Barnard's Star 58, WISE 0855 45) are baked in exactly as in Dockerfile.live, so the stored-only image answers the three
+# gallery cases from stored data at once and never shows "0 photos" under a card that says Changed. Every file is checked against the SHA-256 pinned in
+# deploy/cutouts_manifest.json and the build stops on any difference. They come from data/baked when the operator baked them in at staging (HIPPARCHUS_BAKE_CACHE_DIR,
+# register L-31), otherwise from the public dataset evantampa129/hipparchus-cutouts at BUILD time; the running server makes no outgoing request either way.
+COPY deploy/cutouts_manifest.json /tmp/cutouts_manifest.json
+COPY backend/scripts/fetch_cutouts.py /tmp/fetch_cutouts.py
+COPY data/baked data/cache
+RUN mkdir -p data/cache data/runtime && python /tmp/fetch_cutouts.py /tmp/cutouts_manifest.json data/cache && rm /tmp/fetch_cutouts.py && chown -R app:app data
 USER app
 ENV PORT=7860
 EXPOSE 7860

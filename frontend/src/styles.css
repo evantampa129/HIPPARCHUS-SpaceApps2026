@@ -711,3 +711,12 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .astro-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @media (prefers-reduced-motion: no-preference) { .case.card.clickable { transition: transform .15s ease, box-shadow .15s ease; } .case.card.clickable:hover { transform: translateY(-2px); } }
 .hints ol { margin: 0 0 8px; padding-left: 20px; }
+
+/* Audit Q19/L9: under 600 px the candidate table becomes one card per candidate, each value with its label. */
+@media (max-width: 600px) {
+  .cx-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cx-cards, .cx-cards tbody, .cx-cards tr, .cx-cards td { display: block; width: 100%; }
+  .cx-cards tr { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; padding: 8px; }
+  .cx-cards td { border: 0; padding: 2px 0; }
+  .cx-cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+}

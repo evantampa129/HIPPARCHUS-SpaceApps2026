@@ -66,7 +66,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
 | external.window_days | ±10 days | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
-| followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode |
+| followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode, app |
 | followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README, slides |
 | followup.empty_sky_snr7 | 99.5% | `injection_completeness.json` | synthetic_test | README |
 | followup.empty_sky_null_robust_sd | 0.37 | `injection_completeness.json` | experimental_real_observation | README, report |
