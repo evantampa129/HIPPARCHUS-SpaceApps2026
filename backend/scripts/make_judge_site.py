@@ -901,6 +901,9 @@ def main():
     # so they cannot drift (backend/tests/test_judge_pdfs.py compares the checksums).
     for src, dst in (("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "report.pdf"), ("presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "slides.pdf")):
         shutil.copy2(ROOT / src, OUT / dst)
+    # Group 3 (owner 2026-12-15): one zip with the report, the slides, the film, the three one-page case PDFs and the evidence files.
+    import make_download_zip
+    make_download_zip.build()
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
     film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
                 if f.exists())
@@ -1076,6 +1079,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
+<p class='small'><a id='download-all' href='hipparchus_everything.zip' download>⬇ Download everything (zip, {make_download_zip.size_text()})</a>: report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.</p>
 {FEEDBACK_HTML}
 </section>
 {glance_section()}
