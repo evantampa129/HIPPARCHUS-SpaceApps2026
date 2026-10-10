@@ -52,6 +52,18 @@ def test_long_sections_fold_and_the_contents_list_them():
 
 def test_space_readme_short_description():
     # RULE CHANGE (owner 2026-12-15, L3): the Space description is the owner's shorter wording.
-    want = "short_description: Has this star really changed? NASA SPHEREx photos compared fairly."
+    # RULE CHANGE (owner 2026-12-15): Hugging Face allows at most 60 characters, so "really" was dropped.
+    want = "short_description: Has this star changed? NASA SPHEREx photos compared fairly."
     for n in ("space_README.md", "space_README_live.md"):
         assert want in (ROOT / "deploy" / n).read_text(), n
+
+
+def test_space_readme_short_description_fits_the_hugging_face_limit():
+    # Hugging Face refuses a Space README whose short_description is longer than 60 characters.
+    import glob
+    files = sorted(glob.glob(str(ROOT / "deploy" / "space_README*.md")))
+    assert files, "no Space README found"
+    for f in files:
+        m = re.search(r"^short_description:\s*(.+?)\s*$", Path(f).read_text(encoding="utf-8"), re.M)
+        assert m, f"{f} has no short_description"
+        assert len(m.group(1)) <= 60, f"{f}: short_description is {len(m.group(1))} characters, the limit is 60"
