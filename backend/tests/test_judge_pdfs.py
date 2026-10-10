@@ -48,6 +48,7 @@ def test_long_sections_fold_and_the_contents_list_them():
 
 
 def test_space_readme_short_description():
-    want = "short_description: Has this star really changed? SPHEREx images compared across time, with a clear no when the comparison is not valid."
+    # RULE CHANGE (owner 2026-12-15, L3): the Space description is the owner's shorter wording.
+    want = "short_description: Has this star really changed? NASA SPHEREx photos compared fairly."
     for n in ("space_README.md", "space_README_live.md"):
         assert want in (ROOT / "deploy" / n).read_text(), n

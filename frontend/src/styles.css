@@ -705,3 +705,9 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .more-formats { display: inline-block; font-size: var(--fs-1, .9rem); }
 .more-formats summary { cursor: pointer; color: var(--muted); }
 .more-formats .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* Group 4: Be the astronomer */
+.astronomer { margin-top: 24px; }
+.astro-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (prefers-reduced-motion: no-preference) { .case.card.clickable { transition: transform .15s ease, box-shadow .15s ease; } .case.card.clickable:hover { transform: translateY(-2px); } }
+.hints ol { margin: 0 0 8px; padding-left: 20px; }

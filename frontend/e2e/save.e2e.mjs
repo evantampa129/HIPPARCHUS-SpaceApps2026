@@ -60,4 +60,23 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     assert.match(body, /Not NASA/);
     await page.close();
   });
+
+  // Group 4 (owner 2026-12-15): "Be the astronomer" reaches the answer in two taps, can be skipped for good, and the footer has "For teachers".
+  test("Be the astronomer: guess then answer in two taps; Skip hides it and the choice is remembered; footer links the classroom PDF", async () => {
+    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    await page.goto(`${base}/`);
+    const box = page.getByTestId("astronomer");
+    await box.waitFor();
+    await page.getByTestId("astro-guess").first().click();
+    assert.match(await page.getByTestId("astro-answer").innerText(), /\S/);
+    await page.reload();
+    await page.getByTestId("astro-skip").waitFor();
+    await page.getByTestId("astro-skip").click();
+    await page.reload();
+    await page.getByTestId("home-cases").waitFor();
+    assert.equal(await page.getByTestId("astronomer").count(), 0, "skipped for good");
+    const a = page.getByTestId("foot-classroom");
+    assert.match(await a.getAttribute("href"), /classroom\.pdf$/);
+    await page.close();
+  });
 });

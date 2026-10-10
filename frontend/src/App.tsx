@@ -95,6 +95,7 @@ const REPO_URL = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 // The film and the two PDFs are the files Judge Mode serves (the PDFs are copies of the committed ones, made by backend/scripts/make_judge_site.py).
 const FILM = `${JUDGE_MODE}media/hipparchus_aethenova_29s.mp4`, FILM_CAPTIONS = `${JUDGE_MODE}media/hipparchus_aethenova_29s.en.vtt`;
+const CLASSROOM_PDF = `${JUDGE_MODE}classroom.pdf`;
 const REPORT_PDF = `${JUDGE_MODE}report.pdf`, SLIDES_PDF = `${JUDGE_MODE}slides.pdf`;
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
@@ -159,6 +160,7 @@ export default function App() {
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);   // the server's machine-readable cause, when it sent one
   const [capacity, setCapacity] = useState<Capacity | null>(null);   // which limit the last refusal was, when it resets, what still works
   const [waitUntil, setWaitUntil] = useState<number | null>(null);  // clock time at which the server will accept a live analysis again (after an HTTP 429)
   const [epochSel, setEpochSel] = useState<string | null>(null);
@@ -246,7 +248,7 @@ export default function App() {
     try {
       const result = await get<Observations>("/observations", { ...(pos ?? { ra, dec }), ...fovParams }, signal);
       if (!signal.aborted) setObs(result);
-    } catch (e) { if (!signal.aborted) { setError(String((e as Error).message)); setCapacity(capacityOf(e)); } }
+    } catch (e) { if (!signal.aborted) { setError(String((e as Error).message)); setErrorCode(e instanceof ApiError ? e.code : null); setCapacity(capacityOf(e)); } }
     finally { if (!signal.aborted) setBusy(null); }
   };
 
@@ -276,7 +278,7 @@ export default function App() {
       setPairSel(best ?? null);
     } catch (e) {
       if (signal.aborted) return;
-      setError(String((e as Error).message)); setCapacity(capacityOf(e));
+      setError(String((e as Error).message)); setErrorCode(e instanceof ApiError ? e.code : null); setCapacity(capacityOf(e));
       // A refusal for too many live analyses must not cost the visitor what is already on screen: the previous result stays, with a countdown.
       if (e instanceof ApiError && e.status === 429) {
         const wait = retrySeconds(e.retryAfter);
@@ -303,7 +305,7 @@ export default function App() {
     setError(null); setHeld(null);
     let coords = { ra, dec };
     const fc = checkFov(fov, lim);
-    if (!fc.ok) { setError(fc.message); return; }
+    if (!fc.ok) { setErrorCode(null); setError(fc.message); return; }
     try {
       const res = await get<PositionResult>("/position", positionParams(inputs, fovParams), signal);
       if (signal.aborted) return;
@@ -313,7 +315,7 @@ export default function App() {
       if (signal.aborted) return;
       const msg = String((e as Error).message);
       const oldServer = /^(404|405|501) /.test(msg) && !epoch.trim() && !pmRa.trim() && !pmDec.trim();
-      if (!oldServer) { setError(msg); return; }
+      if (!oldServer) { setErrorCode(null); setError(msg); return; }
     }
     if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
   };
@@ -333,7 +335,7 @@ export default function App() {
     setError(null); setBusy("Looking up the star name.");
     let at: Resolved;
     try { at = await get<Resolved>("/explore/resolve", { name }, signal); }
-    catch (e) { if (signal.aborted) return; setBusy(null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess ? ` Did you mean "${guess}"?` : ""}`); return; }
+    catch (e) { if (signal.aborted) return; setBusy(null); setErrorCode(e instanceof ApiError ? e.code : null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess ? ` Did you mean "${guess}"?` : ""}`); return; }
     if (signal.aborted) return;
     setBusy(null);
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
@@ -520,7 +522,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-          {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
+          {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
@@ -607,7 +609,7 @@ export default function App() {
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
+      {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
 
       {obs && (science
         ? <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />
@@ -673,6 +675,8 @@ export default function App() {
                 <p className="foot-line"><a href={SLIDES_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-slides">Slides (PDF)</a></p>
                 <p className="foot-line"><a href={FILM} data-testid="foot-video" onClick={openFilm}>Watch the video</a></p>
                 <p className="foot-line"><a className="small" href={`${REPO_URL}/tree/main/report`} target="_blank" rel="noopener noreferrer" data-testid="foot-latex">LaTeX source on GitHub</a></p></section>
+              <section aria-labelledby="fc-teachers" data-testid="foot-teachers"><p className="foot-h" id="fc-teachers">For teachers</p>
+                <p className="foot-line"><a href={CLASSROOM_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-classroom">Classroom activity, 15 minutes (PDF)</a></p></section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
               <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
@@ -843,11 +847,11 @@ function RateCountdown({ until }: { until: number }) {
 
 const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? describeCapacity(e.status, e.message, retrySeconds(e.retryAfter), Date.now()) : null);
 
-function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
+function ErrorCard({ msg, code = null, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; code?: string | null; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
   if (explore && !waitUntil) {
-    const pe = plainError(msg);
+    const pe = plainError(msg, code);
     return (
       <div className="card err" role="alert" data-testid="plain-error">
         <p><b>{pe.what}</b></p>

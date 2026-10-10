@@ -24,12 +24,14 @@ export function printHtml(i: SaveInfo, autoPrint = true): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>HIPPARCHUS · ${esc(i.name)}</title>
 <style>
 @page { size: A4; margin: 14mm; }
+/* The print page is a separate document: it uses the system colours and one system font, so it prints in black on white. */
+:root { --font-print: system-ui, sans-serif; }
 * { box-sizing: border-box; }
-body { font: 11pt/1.4 system-ui, sans-serif; color: #111; margin: 0; padding: 14mm; max-width: 182mm; }
-h1 { font-size: 18pt; margin: 0 0 4pt; } .badge { display: inline-block; border: 1px solid #111; border-radius: 4pt; padding: 1pt 6pt; font-weight: 600; margin-bottom: 8pt; }
+body { font-size: 11pt; line-height: 1.4; font-family: var(--font-print); color: CanvasText; margin: 0; padding: 14mm; max-width: 182mm; }
+h1 { font-size: 18pt; margin: 0 0 4pt; } .badge { display: inline-block; border: 1px solid CanvasText; border-radius: 4pt; padding: 1pt 6pt; font-weight: 600; margin-bottom: 8pt; }
 .ph { display: flex; gap: 8pt; margin: 8pt 0; } .ph figure { margin: 0; flex: 1; } .ph img { width: 100%; max-height: 60mm; object-fit: contain; background: #000; } .ph figcaption { font-size: 9pt; }
-table { border-collapse: collapse; width: 100%; font-size: 10pt; } td { border-top: 1px solid #ccc; padding: 2pt 4pt; vertical-align: top; } td:first-child { width: 38%; color: #444; }
-.chart svg { width: 100%; max-height: 45mm; } .small { font-size: 9pt; color: #333; } .foot { margin-top: 8pt; border-top: 2px solid #111; padding-top: 4pt; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; } td { border-top: 1px solid GrayText; padding: 2pt 4pt; vertical-align: top; } td:first-child { width: 38%; color: GrayText; }
+.chart svg { width: 100%; max-height: 45mm; } .small { font-size: 9pt; color: GrayText; } .foot { margin-top: 8pt; border-top: 2px solid CanvasText; padding-top: 4pt; }
 .bar { margin-bottom: 10pt; } .bar button { font-size: 12pt; padding: 6pt 12pt; margin-right: 6pt; }
 @media print { .bar { display: none; } body { padding: 0; } }
 </style></head><body>
