@@ -231,7 +231,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     await page.waitForFunction((s) => location.search === s, u.search);
     const fresh = await open(`${u.pathname}${u.search}`);
     assert.deepEqual(await values(fresh), expected);
-    assert.equal(await fresh.locator("details.adv").evaluate((d) => d.open), true, "the optional fields open when the link carries them");
+    assert.equal(await fresh.locator("[data-testid=advanced]").evaluate((d) => d.open), true, "the optional fields open when the link carries them");
     await fresh.getByTestId("position-propagation").filter({ hasText: "Moved from epoch 2010.5" }).waitFor({ timeout: 10000 });
     await page.close(); await fresh.close();
   });
@@ -394,11 +394,11 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
       const overWithResult = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overWithResult <= 1, `the page with a result overflows by ${overWithResult}px at ${w}px`);
       // We select the first valid pair so that the pixel viewers of the comparison are rendered.
-      await page.locator("table.pairs tbody tr").first().click();
-      await page.locator(".pv-canvas").first().waitFor({ timeout: 30000 });
+      await page.locator("[data-testid=pairs-table] tbody tr").first().click();
+      await page.locator("[data-testid=pv-canvas]").first().waitFor({ timeout: 30000 });
       const overSel = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overSel <= 1, `the page with a selected pair overflows by ${overSel}px at ${w}px`);
-      const canvases = await page.locator(".pv-canvas").evaluateAll((els) => els.map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, r: r.right }; }));
+      const canvases = await page.locator("[data-testid=pv-canvas]").evaluateAll((els) => els.map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, r: r.right }; }));
       assert.ok(canvases.length > 0, "the pixel viewers are on screen");
       assert.ok(canvases.every((c) => c.l >= 0 && c.r <= w + 1), `every pixel viewer fits the ${w} px screen (${JSON.stringify(canvases)})`);
       const emb = await open(`/?${PRESET}&embed=1`, { width: w, height: 900 });
