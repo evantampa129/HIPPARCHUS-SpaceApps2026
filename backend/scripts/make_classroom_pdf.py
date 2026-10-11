@@ -1,5 +1,5 @@
-"""Builds docs/classroom.pdf: the 15-minute, one-page classroom activity for the footer link "For teachers" (owner 2026-12-15, Group 4). It is the short form of
-docs/CLASSROOM_WORKSHEET.md and says the same things the app says (RW Aur: Likely changed, not confirmed). No numbers are added except the 15 minutes.
+"""Builds docs/classroom.pdf: the 15-minute, one-page classroom activity for the footer link "For teachers" (owner 2026-12-15, Group 4). It is the same activity as
+docs/CLASSROOM_WORKSHEET.md (which adds screenshots) and says the same things the app says (RW Aur: Likely changed, not confirmed). No numbers are added except the 15 minutes.
 
     cd backend && .venv/bin/python scripts/make_classroom_pdf.py
 """
@@ -34,7 +34,7 @@ h1{{font-size:18pt;margin:0 0 4pt}}h2{{font-size:12pt;margin:10pt 0 3pt}}li{{mar
 <h2>Talk about it (3 minutes)</h2>
 <ul><li>Why is it better for a tool to say &ldquo;I will not compare these&rdquo; than to give a number every time?</li>
 <li>What would you need before calling RW Aurigae&rsquo;s change confirmed?</li></ul>
-<p class='s'>The results are real stored measurements and are experimental. Data: SPHEREx via NASA/IPAC IRSA. Team AETHENOVA, independent student project, not endorsed by NASA. Longer worksheet: docs/CLASSROOM_WORKSHEET.md in the repository.</p>
+<p class='s'>The results are real stored measurements and are experimental. Data: SPHEREx via NASA/IPAC IRSA. Team AETHENOVA, independent student project, not endorsed by NASA. The same activity with screenshots: docs/CLASSROOM_WORKSHEET.md in the repository.</p>
 </html>"""
 
 
