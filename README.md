@@ -5,7 +5,7 @@
 ## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
 
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
-[Watch the 29.4 s film](video/hipparchus_aethenova_29s.mp4) ·
+[Watch the 29-second film](video/hipparchus_aethenova_29s.mp4) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
@@ -17,14 +17,14 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 ## At a glance
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
-> 2. Play the [29.4 s film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
+> 2. Play the [29-second film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
 > 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos also changed by 14%; 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
 >    **Barnard's Star refused**, flagged pixels on the star in all 58 epochs (saturation and related flags) ([evidence](submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](submission/evidence/naive_baseline.json)).
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
-[29.4 s film](video/hipparchus_aethenova_29s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
+[29-second film](video/hipparchus_aethenova_29s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
 
 <p>
 <img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">
@@ -621,7 +621,7 @@ notebooks/     reproduction notebooks (offline / online)
 visualizations/manim/  scene library: twenty short animations built from the evidence files
 report/        research report (LaTeX + PDF), figures, bibliography
 presentation/  seven-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
-video/         the 29.4 s film (MP4 + captions), Remotion source, credits and QC
+video/         the 29-second film (MP4 + captions), Remotion source, credits and QC
 ```
 
 ## How it was built

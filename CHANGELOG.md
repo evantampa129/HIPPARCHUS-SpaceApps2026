@@ -18,7 +18,7 @@ number in CITATION.cff and .zenodo.json changes only on release day, together wi
 - docs/NUMBERS.md (every public number with its source), CLAIMS.md, a registry of the checks and a link check.
 - Public Space: privacy note, a salted hash instead of the raw address in the rate limiter, an outbound host allowlist; live re-test TR-2026-04 and the repeatable live check backend/scripts/live_qa.py (26 of 27 checks pass; the one finding is recorded).
 - Tester kit, expert page, classroom worksheet, and a feedback summary script (backend/scripts/summarise_feedback.py).
-- One public film (29.4 s, English subtitles burned in, .vtt and .srt alongside); the longer cuts are kept out of the public repository.
+- One public film (29-second, English subtitles burned in, .vtt and .srt alongside); the longer cuts are kept out of the public repository.
 - The original first-generation logo files stay at their original paths, and a test protects every original file name.
 - Faster tests: the backend suite runs in parallel and one analysis asks for each verdict once.
 - Blind test, round 1, reported as it came out: overall FAILED (S1 inconclusive; S2 not met, 3 of 5 stable stars flagged by the statistical rule, 0 of 5 with the 2.3% central floor, secondary). Round 2 is pre-registered as a design only (Gaia DR4 selection, central-floor primary verdict, secondary Benjamini-Hochberg verdicts); no draw has been made.

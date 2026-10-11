@@ -10,7 +10,7 @@ const JUDGE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 const EVIDENCE: Record<string, string> = {
   rw_aur: "submission/evidence/rw_aur_spherex-d1.json", barnard: "submission/evidence/barnard_spherex-d6.json", wise0855: "submission/evidence/wise0855_spherex-d6.json",
 };
-const FILM = `${JUDGE}media/hipparchus_aethenova_29s.mp4`, FILM_CAPTIONS = `${JUDGE}media/hipparchus_aethenova_29s.en.vtt`;
+const FILM = `${JUDGE}media/hipparchus_aethenova_29s.mp4`;
 // Tour order = the order of the gallery cards (audit L4/Q17).
 const GALLERY_ORDER = ["rw_aur", "wise0855", "barnard"];
 const blob = (p: string) => `${REPO}/blob/main/${p}`;
@@ -23,10 +23,10 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
   const N = 5;
   const b = TOUR_BLIND;
   const steps = [
-    <div key="film"><h2>Watch the film (29 seconds)</h2><p>Real screen recordings and real NASA images, with English subtitles.</p>
+    <div key="film"><h2>Watch the 29-second film</h2><p>Real screen recordings and real NASA images, with English subtitles.</p>
       {/* Audit Q13: the film plays here, in the tour. No autoplay; nothing is downloaded until Play. */}
-      <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="tour-video" aria-label="HIPPARCHUS, the 30-second video, with captions" style={{ width: "100%", maxWidth: 640 }}>
-        <source src={FILM} type="video/mp4" /><track kind="captions" srcLang="en" label="English" src={FILM_CAPTIONS} default />
+      <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="tour-video" aria-label="HIPPARCHUS, the 29-second film, with captions" style={{ width: "100%", maxWidth: 640 }}>
+        <source src={FILM} type="video/mp4" />
       </video>
       <p><a href={FILM} target="_blank" rel="noreferrer">Open the film in its own tab</a></p></div>,
     <div key="cases"><h2>Three real answers</h2>

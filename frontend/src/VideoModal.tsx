@@ -1,9 +1,9 @@
-// HIPPARCHUS: the 30-second film in a small window on the page itself (owner 2026-12-15, item 11). It is the file Judge Mode uses, with its captions.
+// HIPPARCHUS: the 29-second film in a small window on the page itself (owner 2026-12-15, item 11). It is the file Judge Mode uses. The English captions are burned into the picture, so there is no second caption track.
 // No autoplay and nothing is fetched until the visitor presses play (preload="none"). Escape and the Close button shut it; focus stays inside while it is open
 // and goes back to the link that opened it.
 import { useEffect, useRef } from "react";
 
-export function VideoModal({ open, onClose, src, captions, returnTo }: { open: boolean; onClose: () => void; src: string; captions: string; returnTo: React.MutableRefObject<HTMLElement | null> }) {
+export function VideoModal({ open, onClose, src, returnTo }: { open: boolean; onClose: () => void; src: string; returnTo: React.MutableRefObject<HTMLElement | null> }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -25,14 +25,13 @@ export function VideoModal({ open, onClose, src, captions, returnTo }: { open: b
   if (!open) return null;
   return (
     <div className="modal-back" data-testid="video-modal-back" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="HIPPARCHUS, the 30-second video" data-testid="video-modal" ref={box}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label="HIPPARCHUS, the 29-second film" data-testid="video-modal" ref={box}>
         <div className="modal-head">
-          <b>HIPPARCHUS in 30 seconds</b>
+          <b>HIPPARCHUS in 29 seconds</b>
           <button type="button" className="btn" ref={close} onClick={onClose} data-testid="video-close">Close</button>
         </div>
-        <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="video-player" aria-label="HIPPARCHUS, the 30-second video, with captions">
+        <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="video-player" aria-label="HIPPARCHUS, the 29-second film, with captions">
           <source src={src} type="video/mp4" />
-          <track kind="captions" srcLang="en" label="English" src={captions} default />
         </video>
       </div>
     </div>

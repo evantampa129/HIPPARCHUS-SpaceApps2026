@@ -1072,9 +1072,9 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 </div></div></div>
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
-<video controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29.4 second film with English captions'><source src='media/{film.name}' type='video/mp4'>
-{"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
-<p class='small'>29.4 s. Real screen recordings of the app and real SPHEREx images; English captions are burned in and also provided as a track. The logo carries its AI-generated mark.</p>
+<video controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+</video>
+<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
