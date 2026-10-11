@@ -53,6 +53,8 @@ within the same visit, minutes apart, where only the wavelength differs
 
 ## Proof
 
+Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the evidence file and field it comes from, and the test that guards it.
+
 - **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show the real change (×2.56 at 0.76 µm); the other 1,532 are refused with a reason ([`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json)).
 - **4,148 of 4,183** pairs of the three stars are refused, each with its reason code: [CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot).
 - **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra, (2052) Tamriko and (433) Eros were linked and match JPL Horizons ([`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json)).
