@@ -26,21 +26,19 @@ Please do them in order and note the time of each. Stop when ten minutes are up;
 
    ![The Home page with its three cases](img/tester/01_home.png)
 
-2. **A result (2 min).** On the card **A young star that brightened** (RW Aurigae) press **Open the case →**. Find the big number and the sentence under it. Did the star change, and by how much? Drag the white line over the picture, or try **Opacity** and **Difference** under it.
+2. **A result (2 min).** On the first card (RW Aurigae) press **Open**. Find the sentence in the box on the right. The app calls it "Likely changed", not confirmed: why? Drag the white line over the picture, or try **Opacity** and **Difference** under it.
 
-   ![The RW Aurigae result in Explore mode](img/tester/02_rw_aur_result.png)
+   ![The RW Aurigae result](img/tester/02_rw_aur_result.png)
 
-3. **A refusal (2 min).** Press **← All cases**, then **Open the case →** on **Why we say no** (Barnard's Star). What does the app say, and why? Is the reason clear to you? Press **Why not the others?** if you want more.
+3. **A refusal (2 min).** Press **← All cases**, then **Open** the third card (Barnard's Star). What does the app say, and why? Is the reason clear to you? Press **Why not the others?** if you want more.
 
    ![The Barnard's Star refusal](img/tester/03_barnard_refusal.png)
 
-4. **The trust map (2 min).** Open RW Aurigae again and press **Science view** (or use the **Science** switch at the top). Find the **Trust map**. What do the green squares and the light purple squares mean? Which square would you open to see a comparison?
+4. **The trust map (2 min).** Open RW Aurigae again and press **Show details** (or open **Tools** at the top right). Find the **Trust map**. What do the green squares and the light purple squares mean? Which square would you open to see a comparison?
 
    ![The trust map of RW Aurigae](img/tester/04_trust_map.png)
 
-5. **How it works (1 min).** Press **Explore** if you are in Science mode, then **How it works?** on the Home page and read the short tour. Find one word or number you still do not understand. Write it down.
-
-   ![The How it works? tour](img/tester/05_how_it_works.png)
+5. **The three tips (1 min).** Go back to the Home page. On a first visit it shows three short tips (press **Got it** to close them); read them, then look at the **Be the astronomer** photos. Find one word or number you still do not understand. Write it down.
 
 6. **Phone or computer (1 min).** Which one did you use? Was anything cut off, too small or too slow?
 7. **Judge Mode (1 min, optional).** Open Judge Mode. Is it easier or harder to follow than the app?

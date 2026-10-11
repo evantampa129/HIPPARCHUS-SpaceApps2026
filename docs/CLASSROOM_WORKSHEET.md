@@ -25,7 +25,7 @@ SPHEREx is a NASA infrared telescope that photographs the same star many times. 
 
 5. **Save one.** Press **Save this result** and keep the one-page PDF.
 
-Extra, if there is time left: press **Show details** on RW Aurigae, then **Science view**, and find the **Trust map**. The green squares are the pairs that passed every check; the light purple squares were refused.
+Extra, if there is time left: press **Show details** on RW Aurigae and find the **Trust map**. The green squares are the pairs that passed every check; the light purple squares were refused.
 
 ![Trust map](img/tester/04_trust_map.png)
 
