@@ -99,7 +99,7 @@
    "problem": "The outside check of RW Aur is rough.",
    "why": "ASAS-SN sees a different colour, and neighbours add 57% of the light in its aperture.",
    "type": "Limit of the instrument or data",
-   "now": "ASAS-SN saw RW Aur brighten the same way (0.74 mag (about ×1.98)) in an earlier check; a re-run found no usable rows. Direction only.",
+   "now": "ASAS-SN saw RW Aur brighten the same way from September 2025 to September 2026 (0.74 mag (about ×1.98)); a re-run found nothing usable. Direction only.",
    "next": "A colour closer to SPHEREx would help.",
    "evidence": "submission/evidence/external_check_rw_aur.json"
   }
