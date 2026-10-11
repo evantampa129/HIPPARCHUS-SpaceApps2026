@@ -89,6 +89,26 @@
    ]
   },
   {
+   "id": "wise0855.detected_epochs",
+   "status": "experimental_real_observation",
+   "claim": "WISE 0855 epochs in which the source is detected at the propagated position.",
+   "caveat": "The other epochs are consistent with noise at that position.",
+   "value": [
+    21,
+    45
+   ],
+   "display": "21 of 45",
+   "evidence": "submission/evidence/wise0855_position_check.json",
+   "evidence_sha256": "e7c1987e6ccac355e4242ee1753124ab926d758d4ab09954964666b88f3f8f39",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
    "id": "rw_aur.refused_pairs",
    "status": "validated_real_observation",
    "claim": "RW Aur epoch pairs refused, each with its reason.",
