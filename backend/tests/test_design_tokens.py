@@ -94,7 +94,12 @@ def test_the_display_font_is_bundled_with_its_licence_and_the_identity_colours_a
         for n, _ in mdt.DISPLAY_FACES:
             assert (d / f"{n}.woff2").read_bytes() == (ROOT / "design" / "fonts" / f"{n}.woff2").read_bytes(), (d, n)
         assert "SIL OPEN FONT LICENSE Version 1.1" in (d / "Jost-OFL.txt").read_text()
+    for d in (ROOT / "docs" / "fonts", ROOT / "frontend" / "src" / "assets" / "fonts", ROOT / "design" / "fonts"):
+        n = mdt.MONO_FACE[0]
+        assert (d / f"{n}.woff2").read_bytes() == (ROOT / "design" / "fonts" / f"{n}.woff2").read_bytes(), (d, n)
+        assert "SIL OPEN FONT LICENSE Version 1.1" in (d / "JetBrainsMono-OFL.txt").read_text()
     t = json.loads((ROOT / "design" / "tokens.json").read_text())
+    assert "JetBrains Mono" in t["fonts"]["mono"]
     assert {"id-space", "id-limb", "id-sunrise", "id-swoosh"} <= set(t["colors"]["identity"])
     assert "Jost" in t["fonts"]["display"]
     for text in ((ROOT / "frontend" / "src" / "tokens.css").read_text(), (ROOT / "docs" / "index.html").read_text()):
