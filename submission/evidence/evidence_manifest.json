@@ -198,6 +198,12 @@
    "written_by": "backend/scripts/reproduce_epsf.py"
   },
   {
+   "file": "submission/evidence/external_check_rw_aur.json",
+   "sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "bytes": 5602,
+   "written_by": "backend/scripts/make_external_check.py"
+  },
+  {
    "file": "submission/evidence/false_colour.json",
    "sha256": "ab7565fdfa71aa157fe8e1cabc937184cd4229b7bc49208023db6f5ba6eacdbf",
    "bytes": 1965,
@@ -358,6 +364,12 @@
    "sha256": "c1a789c194bcbfe13c79025c2a8b4a1a9d53938fb6299bb89be8bf07bfa68545",
    "bytes": 57778,
    "written_by": "backend/scripts/reproduce_wavecal.py"
+  },
+  {
+   "file": "submission/evidence/wise0855_position_check.json",
+   "sha256": "e7c1987e6ccac355e4242ee1753124ab926d758d4ab09954964666b88f3f8f39",
+   "bytes": 7346,
+   "written_by": null
   },
   {
    "file": "submission/evidence/wise0855_spherex-d6.json",
