@@ -12,5 +12,5 @@
   "related_identifiers": [
     {"identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026", "relation": "isSupplementTo", "scheme": "url"}
   ],
-  "notes": "OWNER-TO-FILL: the release date and the decision to publish on Zenodo. Not uploaded."
+  "notes": "The owner has decided to publish on Zenodo. Nothing has been uploaded. The publication date stays OWNER-TO-FILL until the release day, when the version, the dates and the git tag change together."
 }

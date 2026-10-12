@@ -34,6 +34,7 @@ import { Motion } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE } from "./privacy";
+import { CHALLENGE_NOT_FOUND, CHALLENGE_ROWS, CHALLENGE_TITLE } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
@@ -354,6 +355,7 @@ export default function App() {
       )}
 
       <OfflineDemo />
+      {!embed && <ChallengePanel />}
       <nav className="tabs" role="tablist" aria-label="Views">
         {VIEWS.map((v, i) => (
           <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
@@ -519,6 +521,28 @@ const CHIPS: Record<ChipKind, { text: string; mark: string }> = {
 function Chip({ kind }: { kind: ChipKind }) {
   const c = CHIPS[kind];
   return <span className={`chip chip-${kind}`} data-testid={`chip-${kind}`}><span aria-hidden="true">{c.mark}</span> {c.text}</span>;
+}
+
+// R1: the challenge, objective by objective, in plain words (rows in challenge.ts, checked against the stored evidence by a test).
+function ChallengePanel() {
+  return (
+    <details className="card challenge" data-testid="challenge-panel">
+      <summary><b>{CHALLENGE_TITLE}</b></summary>
+      <p className="hint">{CHALLENGE_NOT_FOUND}</p>
+      <table className="challenge-table">
+        <thead><tr><th scope="col">The challenge asks</th><th scope="col">What HIPPARCHUS does</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+          {CHALLENGE_ROWS.map((r) => (
+            <tr key={r.objective}>
+              <th scope="row">{r.objective}</th>
+              <td>{r.feature}</td>
+              <td><a href={r.evidence.href} target="_blank" rel="noreferrer">{r.evidence.label}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
 }
 
 function BusyCard({ text, progress }: { text: string; progress: Progress | null }) {
