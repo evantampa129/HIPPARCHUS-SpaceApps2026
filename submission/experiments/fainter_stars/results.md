@@ -14,9 +14,25 @@ Selection and downloads follow `candidates_and_rule.md`. Every kept star is list
 - WASP-12: 64 valid pairs; flux ratio median 0.987, range 0.926-1.046; 0 flagged changed.
 - WASP-18: 92 valid pairs; flux ratio median 0.980, range 0.894-1.049; 21 flagged changed.
 
-Caution: WASP-18 is a stable star, yet 21 of its 92 valid pairs are flagged changed. For a bright star this is a reminder that the 5-sigma flag alone is not proof of change; the pipeline's own control-star and wavelength checks apply. This was not investigated further and no threshold was touched.
+## WASP-18: a stable star the app would call "Likely changed"
+
+Numbers are in `submission/evidence/fainter_stars.json` (made by `backend/scripts/make_fainter_stars_evidence.py` from the app's own live search, same cutouts), registered as claims `fainter.*`.
+
+| | Valid pairs | Reach 5 sigma, no floor | Central floor (2.3%) | Conservative floor (10%) | App verdict and chip |
+|---|---|---|---|---|---|
+| WASP-18 | 92 | 21 | 0 | 0 | "WASP-18: likely fainter - not confirmed", chip "Likely changed" |
+| WASP-12 | 64 | 0 | 0 | 0 | "WASP-12: no clear change", chip "No clear change" |
+
+- WASP-18's strongest pair (ratio 0.894, 15.6 sigma on photon noise) falls to 4.8 sigma with the central floor and 1.2 sigma with the conservative floor. Its comparison star in the same two photos also moved (outside the floor), which is why the app says "likely", not "changed".
+- Of the 21 flagged pairs, 9 have a comparison star outside the floor, 3 within it, and 9 have no comparison star.
+- So a stable star is called "Likely changed" by the page today. This is a false alarm of the photon-noise rule, the same type as in the first blind test. It is listed in "How we can be wrong". No threshold or method was changed.
+- Not baked: neither WASP-18 nor WASP-12 is a stored preset in this round.
+
+### Can the known transit explain it?
+
+No. The 21 flagged pairs differ by 3.8% to 10.6% (median 5.3%) in flux. A transit about 1% deep (the figure given by the owner; its source was not opened here) is at least 3.8 times smaller than the smallest flagged change, so it cannot make any of them. The Spitzer secondary eclipse of WASP-18b is 0.30 to 0.41% at 3.6 to 8 micron (Nymeyer et al. 2011, doi:10.1088/0004-637X/742/1/35, abstract read), smaller still. Whatever moves these pairs is not the planet.
 
 ## Not done here
 
-No star was baked into the app as a stored preset in this round. A stored preset needs its cutouts pinned in `deploy/cutouts_manifest.json` and uploaded to the cutouts dataset, and only the owner's script publishes. The two candidates (WASP-18, WASP-12) are ready for that step.
+No star was baked into the app as a stored preset in this round. A stored preset needs its cutouts pinned in `deploy/cutouts_manifest.json` and uploaded to the cutouts dataset, and only the owner's script publishes. WASP-18 and WASP-12 are NOT to be baked in this round (owner, 2026-12-16).
 Nothing here is a claim about the stars changing. These pairs are two-epoch comparisons across different wavelengths and are not confirmed variability.

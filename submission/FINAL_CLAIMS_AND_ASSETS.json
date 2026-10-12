@@ -1357,6 +1357,91 @@
    "quoted_in": []
   },
   {
+   "id": "fainter.wasp18_valid",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 (a stable star) pairs that pass every check in the pre-registered fainter-star run.",
+   "caveat": "Experimental; not a stored preset.",
+   "value": 92,
+   "display": "92",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_flagged",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule on photon noise alone, although the star is stable.",
+   "caveat": "The app calls this star Likely changed, not confirmed; no threshold was changed.",
+   "value": 21,
+   "display": "21",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_central",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule with the central calibration floor.",
+   "caveat": "Same run; floor from the stored control stars.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_conservative",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule with the conservative calibration floor.",
+   "caveat": "Same run; floor from the stored control stars.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp12_flagged",
+   "status": "experimental_real_observation",
+   "claim": "WASP-12 (a stable star) pairs that reach the detection rule on photon noise alone.",
+   "caveat": "The app shows No clear change for this star.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "bh.rw_aur",
    "status": "experimental_real_observation",
    "claim": "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for RW Aur.",

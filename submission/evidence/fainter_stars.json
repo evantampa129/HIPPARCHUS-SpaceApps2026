@@ -1,0 +1,80 @@
+{
+ "what": "What the app shows today (live search, unchanged method v2.1, 5-sigma rule) for the two fainter stars with valid pairs.",
+ "generated": "2026-12-16",
+ "selection": "submission/experiments/fainter_stars/candidates_and_rule.md",
+ "wasp18": {
+  "name": "WASP-18",
+  "ra": 24.354568,
+  "dec": -45.677734,
+  "detector": "SPHEREx-D5",
+  "gaia_g": 9.173881,
+  "n_epochs": 78,
+  "n_usable": 66,
+  "valid_pairs": 92,
+  "flagged_no_floor": 21,
+  "flagged_central_floor": 0,
+  "flagged_conservative_floor": 0,
+  "floor_central": 0.0234,
+  "floor_conservative": 0.1003,
+  "app_verdict_kind": "likely",
+  "app_chip": "Likely changed",
+  "headline_pair": {
+   "a": "2025W25_1B_0543_3",
+   "b": "2025W49_2A_0366_3",
+   "flux_ratio": 0.89400496763718,
+   "significance": -15.594320793957735,
+   "significance_central_floor": -4.818781876426504,
+   "significance_conservative_floor": -1.178692489351834,
+   "control_check": "outside_floor"
+  },
+  "flagged_control_check": {
+   "no_control_star": 9,
+   "outside_floor": 9,
+   "within_floor": 3
+  },
+  "flagged_abs_flux_change": {
+   "min": 0.03787739859022765,
+   "median": 0.05311395274818409,
+   "max": 0.10599503236282004
+  }
+ },
+ "wasp12": {
+  "name": "WASP-12",
+  "ra": 97.63664,
+  "dec": 29.672247,
+  "detector": "SPHEREx-D5",
+  "gaia_g": 11.498614,
+  "n_epochs": 58,
+  "n_usable": 56,
+  "valid_pairs": 64,
+  "flagged_no_floor": 0,
+  "flagged_central_floor": 0,
+  "flagged_conservative_floor": 0,
+  "floor_central": 0.0234,
+  "floor_conservative": 0.1003,
+  "app_verdict_kind": "notsig",
+  "app_chip": "No clear change",
+  "headline_pair": {
+   "a": "2025W39_2A_0169_3",
+   "b": "2026W12_1A_0351_3",
+   "flux_ratio": 0.9255451290179593,
+   "significance": -3.8066567232781843,
+   "significance_central_floor": -2.5513542786591294,
+   "significance_conservative_floor": -0.7848070177279594,
+   "control_check": "no_control_star"
+  },
+  "flagged_control_check": {},
+  "flagged_abs_flux_change": null
+ },
+ "transit_check": {
+  "question": "Can the known WASP-18b transit explain any flagged pair?",
+  "transit_depth_fraction_stated_by_owner": 0.01,
+  "secondary_eclipse_depth_percent_3p6_to_8um": [
+   0.3,
+   0.41
+  ],
+  "secondary_eclipse_source": "Nymeyer et al. 2011, ApJ 742, 35, doi:10.1088/0004-637X/742/1/35 (arXiv:1005.1017, abstract read 2026-12-16)",
+  "smallest_flagged_change_fraction": 0.03787739859022765,
+  "answer": "no: every flagged pair changes by more than the transit depth, so the transit cannot explain any of them"
+ }
+}
