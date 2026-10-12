@@ -11,7 +11,7 @@ export const CUES: Cue[] = [
   { startMs: 10300, endMs: 12900, text: "Two dates, two wavelengths: not proof of real change." },
   { startMs: 13200, endMs: 17600, text: "RW Aurigae: only 8 of 1,540 pairs pass the checks." },
   { startMs: 17900, endMs: 20300, text: "Experimental: Barnard’s Star motion against Gaia." },
-  { startMs: 20600, endMs: 23600, text: "RW Aurigae: ×2.56 brighter. Barnard’s Star: refused." },
+  { startMs: 20400, endMs: 23800, text: "RW Aurigae: likely ×2.56 brighter, not confirmed. Barnard’s Star: refused." },
   { startMs: 23900, endMs: 25900, text: "A known asteroid, not Planet X." },
   { startMs: 26200, endMs: 29200, text: "HIPPARCHUS has not found Planet X; it shows what can be trusted." },
 ];

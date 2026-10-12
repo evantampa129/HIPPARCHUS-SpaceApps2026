@@ -21,8 +21,8 @@ fs.rmSync(raw, { recursive: true, force: true });
 fs.mkdirSync(raw, { recursive: true });
 
 const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
-const ctx = await suite.browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, serviceWorkers: "block" });
-await ctx.addInitScript(() => { try { localStorage.setItem("hipparchus.mode", "explore"); localStorage.setItem("hipparchus.firstrun.closed", "1"); } catch { /* blocked */ } });
+const ctx = await suite.browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, serviceWorkers: "block", colorScheme: "dark" });
+await ctx.addInitScript(() => { try { localStorage.setItem("hipparchus.mode", "explore"); localStorage.setItem("hipparchus.firstrun.closed", "1"); localStorage.setItem("hipparchus.hints.seen", "1"); localStorage.setItem("hipparchus.theme", "dark"); } catch { /* blocked */ } });
 await ctx.route("**/*", (route) => { const u = route.request().url(); if (u.startsWith(suite.base) || u.startsWith("data:") || u.startsWith("blob:")) return route.continue(); return route.abort(); });
 const pg = await ctx.newPage();
 const cdp = await ctx.newCDPSession(pg);
@@ -52,6 +52,7 @@ try {
   mark("rw_click");
   await pg.getByTestId("result-view").waitFor({ timeout: 120000 });
   await pg.getByTestId("stage").waitFor({ timeout: 90000 }).catch(async (e) => { console.log("no stage; ids:", await pg.evaluate(() => [...document.querySelectorAll("[data-testid]")].map((x) => x.dataset.testid).join(" "))); throw e; });
+  await pg.evaluate(() => window.scrollTo(0, 0));   // the card click leaves the page scrolled: show the result from its headline
   await wait(1.5);
   mark("rw_result");
   await wait(2);
@@ -60,7 +61,8 @@ try {
   await pg.getByTestId("stage-mode-difference").click();
   await wait(2.5);
   mark("rw_modes");
-  await pg.getByTestId("to-science").click();
+  // Current UI: the trust map is under Tools (top right), not behind Show details (checked in a real browser, 2026-12-16).
+  await pg.getByTestId("mode-science").click();
   await pg.getByTestId("trust-map-svg").waitFor({ timeout: 120000 });
   await pg.getByTestId("trust-map").evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "start" }));
   await wait(2);
@@ -74,6 +76,7 @@ try {
   await pg.getByTestId("case-barnard").getByRole("button").click();
   mark("barnard_click");
   await pg.getByTestId("stage-empty").waitFor({ timeout: 120000 });
+  await pg.evaluate(() => window.scrollTo(0, 0));
   await wait(1.5);
   mark("barnard_refusal");
   await wait(3.5);

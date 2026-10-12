@@ -1,10 +1,7 @@
 == hipparchus_aethenova_29s.mp4
 stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1
 stream|codec_name=aac|sample_rate=48000|channels=2|r_frame_rate=0/0
-format|duration=29.418000|size=12800654
+format|duration=29.418000|size=7315405
 black segments (blackdetect d=0.3 pix_th=0.05):
-black_start:4.6 black_end:5.23333
-black_start:5.26667 black_end:5.73333
-black_start:26.1667 black_end:26.4667
-captions: 5 cues
-
+black_start:4.9 black_end:5.73333
+captions: 9 cues

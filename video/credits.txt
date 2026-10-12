@@ -13,9 +13,9 @@ SPHEREx data (inside the Manim scenes and the app recording)
   Data credit: SPHEREx / NASA/IPAC IRSA. Shown as processed observations, only scaled.
 
 App screen recording (all three cuts)
-  remotion/public/rec/app.mp4, marks.json. Recorded 2026-12-09 (UTC) from the real HIPPARCHUS app run
-  locally (backend/ + frontend/dist, local build of commit 25b9dfc, stored presets with the real cutouts), driven by remotion/scripts/record_app.mjs in headless Chromium
-  (DevTools screencast). Cut into short segments at 1x speed, gently zoomed. The app ran offline from the project's cache
+  remotion/public/rec/app.mp4, marks.json. Recorded 2026-12-16 (UTC) from the real HIPPARCHUS app run
+  locally (backend/ + frontend/dist, dark theme, local build of commit df72329, stored presets with the real cutouts), driven by remotion/scripts/record_app.mjs in headless Chromium
+  (DevTools screencast). The 29-second film was re-rendered from this recording on 2026-12-16: RW Aur reads "likely brighter, not confirmed" in every frame and caption. Cut into short segments at 1x speed, gently zoomed. The app ran offline from the project's cache
   of real SPHEREx cutouts (no live archive call). The recording is held on its last frame to reach the end mark.
   Project's own work (see ../LICENSE).
 
