@@ -211,7 +211,7 @@ Per-channel reliability of the stored epochs: [`report/figures/channel_reliabili
 ## Known limits
 
 - **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](submission/evidence/ensemble_star_count.json), [plan](docs/ENSEMBLE_PHOTOMETRY_PLAN.md)). The floor stays poorly constrained.
-- **RW Aur A and B are unresolved, so the brightening cannot be assigned to either star.** They are about 1.5″ apart ([Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f](https://doi.org/10.3847/1538-4357/aac08f)) and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). The change is a measurement of the pair. RW Aur is also a known variable, so a change between two epochs is expected; what we test is the method, not a discovery.
+- **RW Aur A and B are unresolved, so the likely brightening cannot be assigned to either star.** They are about 1.5″ apart ([Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f](https://doi.org/10.3847/1538-4357/aac08f)) and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). The change is a measurement of the pair. RW Aur is also a known variable, so a change between two epochs is expected; what we test is the method, not a discovery.
 - **ε Indi B differs from Gaia DR3 by about 3σ** in proper motion in the frozen fit, which ignores parallax. Subtracting the Gaia parallax brings it to 0.5σ and 0.7σ ([`eps_ind_b_systematics.json`](submission/evidence/eps_ind_b_systematics.json), EXPERIMENTAL), but its quoted errors are still probably too small (reduced χ² 7 and 9), it has only two epoch groups, and its cutouts were centred on the predicted position, so it is not a blind detection.
 - **Shift-and-stack is not a search.** On the stored RW Aur cutouts the stack recovers SIMULATED movers, but the false-alarm rate is not controlled (the static residual of RW Aur), and the pair-check-accepted pairs are too far apart in time to test Planet-X-like rates ([`shift_stack_real.json`](submission/evidence/shift_stack_real.json), EXPERIMENTAL).
 - **No photometric zero point yet.** The 2MASS cross-calibration found no usable star in the 2MASS wavelength range, and the Gaia DR3 XP route (0.75 to 0.90 µm) found none either: the usable stars in the cached cutouts were observed at 4.4 to 5.0 µm. So there is no limiting magnitude for Planet X, only limits in flux-error units.
@@ -450,7 +450,7 @@ Round 2 will be pre-registered before any draw and stays all-sky.
   The true depth is therefore somewhat better than quoted, by an amount we have not calibrated. The submitted check, on a single pair, gave 44% at S/N 5 and 99% at S/N 7
   (`validation.json`). Fake stars are labelled SIMULATED everywhere and never enter a result
   ([`injection_completeness.json`](submission/benchmark/injection_completeness.json)).
-- **Stability fingerprint.** "RW Aur brightened ×1.5 or more at ≥5σ" holds in 25/25 checks (robust). "Brighter in
+- **Stability fingerprint.** "RW Aur brightened ×1.5 or more at ≥5σ" (likely, not confirmed) holds in 25/25 checks (robust). "Brighter in
   every pair" holds in 19/25 (sensitive: it fails with a 1.5 px aperture). "WISE 0855 has no ≥5σ change" holds in
   36/36. These are the checks recomputed offline with the **current** control-star floors (2.3% central, 10.0% conservative;
   [`robustness_current_floor.json`](submission/evidence/robustness_current_floor.json), `python scripts/reproduce_robustness.py --current-floor`).
@@ -464,7 +464,7 @@ Round 2 will be pre-registered before any draw and stays all-sky.
 - **Same answer as IRSA's own tools.** IRSA's Source Discovery Tool, run unmodified on the same exposures, gives
   RW Aur fluxes within 0.02% of ours (scatter 0.4%) and the same verdict on all 8 pairs; IRSA's Moving Object Search
   Tool lists the same 36 Kleopatra images we measured. (The Spectrophotometry Tool is web-only; we did not run it.)
-- **Control stars** in the same images stay within ×0.86–1.07 while RW Aur changes by ×2.5.
+- **Control stars** in the same images stay within ×0.86–1.07 while RW Aur likely changes by ×2.5 (not confirmed).
 - **Catalogue match.** SIMBAD and Gaia DR3 put all three target positions on the right star.
 - **Evidence graph.** Every number links back to its cutout checksum, the archive answer and the dataset DOI. A test
   fails if any link breaks.
