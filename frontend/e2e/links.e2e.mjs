@@ -63,7 +63,8 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
     const lc = page.getByTestId("light-curve");
     assert.equal(await lc.count(), 1, "the result has a light curve");
     {
-      assert.match(await page.getByTestId("chart-lightcurve-text").innerText(), /^\d+ measurements of .+ from \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}, all at .+ µm; (the change is ×|there is no clear change)/);
+      // RULE CHANGE (owner 2026-12-16): a likely change reads "the likely change is ×N brighter, not confirmed", never a plain "the change is".
+      assert.match(await page.getByTestId("chart-lightcurve-text").innerText(), /^\d+ measurements of .+ from \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}, all at .+ µm; (the change is ×|the likely change is ×\d+\.\d+ (?:brighter|fainter), not confirmed|there is no clear change)/);
       assert.equal(await lc.locator("svg").getAttribute("role"), "img");
       assert.match(await lc.locator("svg text").filter({ hasText: /^\d{4}-\d{2}-\d{2}$/ }).first().textContent(), /^\d{4}-\d{2}-\d{2}$/, "dates on the x axis");
       assert.equal(await lc.locator("svg circle[role=button]").count(), 0, "the points are not buttons here");

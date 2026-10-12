@@ -408,8 +408,11 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const mid = [...lc.points].map((q) => q.y).sort((a, b) => a - b)[Math.floor(lc.points.length / 2)];
   const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: `Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness` } : undefined;
   const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
-  const change = (kind === "changed" || kind === "likely") && p?.flux_ratio != null
-    ? `the change is ×${(p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2)} ${p.flux_ratio >= 1 ? "brighter" : "fainter"}`
+  const times = p?.flux_ratio != null ? (p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2) : "";
+  const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
+  // A likely change is never written as a plain "the change is": the control star also moved, so it is not confirmed.
+  const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
+    : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
     : "there is no clear change";
   const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;
   return (
