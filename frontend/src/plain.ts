@@ -109,6 +109,13 @@ export function withinNoise(p: Pair | null, kind: ChipKind | null, ruleSigma = 5
 /** The sentence under the bars when the difference is within the noise. */
 export const NOISE_LINE = "The difference is within the noise.";
 
+/** What a name search does after the archive has listed the photos at the resolved position: analyse with the detector that covers it, or say plainly that SPHEREx has no photo there. */
+export function nameSearchPlan(per: Record<string, number>, name: string): { detector: string; n: number; message: null } | { detector: null; n: 0; message: string } {
+  const best = bestDetector(per);
+  if (best) return { ...best, message: null };
+  return { detector: null, n: 0, message: `SPHEREx has no photo of ${name} in the data we can search, so nothing can be compared. This does not say anything about the star; it was not in the part of the sky SPHEREx covered in these releases.` };
+}
+
 /** The detector with the most photos at a position (ties: the lowest id), for the plain "analyse these photos" card; null when there is none. */
 export function bestDetector(per: Record<string, number>): { detector: string; n: number } | null {
   const rows = Object.entries(per).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
