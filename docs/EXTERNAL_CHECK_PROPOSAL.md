@@ -1,6 +1,15 @@
 # Proposal: an independent check of the RW Aurigae brightening
 
-**Status (7 December 2026): APPROVED by the owner; first attempt made; NOT YET RUN. The check has no result yet.**
+**Status (7 December 2026): APPROVED by the owner and RUN. Outcome: CONSISTENT (direction and order of magnitude only). See "Result" below and `submission/evidence/external_check_rw_aur.json`.**
+
+### Result (run 7 December 2026)
+
+- **Route.** ASAS-SN Sky Patrol V3 (the documented HTTP API, anonymous): one cone search (15 arcsec) and one light curve (star_id 1026680, 4253 rows, 158 KB, SHA-256 `6a3378690cd5591b7bc100ed24b9a3ac4bcb635cd958e55bb821c94b328601bf`, release `85548276addd484b`). The raw file stays outside the repository. Sky Patrol V2 and the `pyasassn` client are retired, so the approved temporary virtual environment was not needed in the end.
+- **Quality choice made before computing the groups:** the Sky Patrol Default mask 0x617 (includes the saturated-aperture flag) and detections only; every row and the strict mask 0x1F7F are sensitivity runs. No row after MJD 60800 carries the saturated flag.
+- **Groups (g band, within +-10 days of each group's mean date):** September 2025 13.103 mag (n=39), March 2026 12.784 (n=36), September 2026 12.359 (n=18).
+- **Changes:** -0.318 +- 0.042 mag (7.6 sigma) and -0.744 +- 0.036 mag (20.5 sigma): brighter, the same sign as all SPHEREx pairs of each group pair. By the rule above: **consistent**. The all-rows and strict-mask runs give the same outcome.
+- **Limits:** g band is bluer than SPHEREx D1; the aperture (2 px of 8 arcsec) holds both stars and about 57% of its light is from neighbours (Sky Patrol's own estimate); one star and one telescope. It supports direction and order of magnitude, not the size, and it is not a test of the 5 sigma rule.
+- **Still open:** an AAVSO file would be a second, independent check; the owner can add it.
 
 ### Attempt log
 
