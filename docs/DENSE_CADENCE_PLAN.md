@@ -51,6 +51,17 @@ The owner approved running step 1, offline, on the cached cutouts, with no downl
 
 **How the result is reported.** Whatever the counts are, including a negative one (for example all 66 refused by the wavelength rule alone, or none refused for pixel flags), in `submission/evidence/short_gap_refusals.json` (EXPERIMENTAL) and in this file. No reading of the counts as a recommendation to change a rule is made here.
 
+## Step 1: result (run 7 December 2026, offline, cached cutouts, no download)
+
+All 66 pairs were accounted for, and the stored refusal list and the unchanged `compatibility()` gave the same codes for every pair, so the pre-registered criterion is met.
+
+- **66 of 66 pairs are refused, and every one is refused by the wavelength rule alone** (`wavelength_mismatch`). No pair is refused by a pixel flag, by the aperture, or by any other rule, and none is valid.
+- The wavelength shift between the two epochs is 1.8 to 40.0 times the allowed shift (median 12.1).
+
+**What this means.** The short-gap pairs are not lost to the quality rules. They are lost because SPHEREx's linear variable filter puts the same star at a different wavelength in two nearby epochs, and the pair check only compares epochs at about the same wavelength. This is a limit of the data, not a rule that could be loosened without changing what the check means. No rule or threshold was changed, and this result is no recommendation to change one. The result is a limiting one for the dense-cadence idea: more short-gap pairs from the cached data would be refused for the same reason. Steps 2 and 3 stay a plan.
+
+Evidence: `submission/evidence/short_gap_refusals.json` (EXPERIMENTAL), `backend/scripts/make_short_gap_refusals.py`, `backend/tests/test_short_gap_refusals.py`.
+
 ## WAITING FOR OWNER
 
 None for step 1. Steps 2 and 3 stay a plan.
