@@ -28,7 +28,7 @@ HIPPARCHUS answers a simple question with real NASA SPHEREx data: has this star 
 SPHEREx exposure of a position in the NASA/IPAC IRSA archive, checks each one (wavelength at the star, saturation and
 quality flags, noise), compares only pairs that are truly comparable, measures the change with formal and systematic
 errors, and then tries to break its own result. When a comparison cannot be trusted, it refuses and says why. On three
-real targets it measured RW Aurigae 2.56× brighter in a year (371 days; likely, not confirmed, because a comparison star also changed by 14%), refused Barnard's Star (saturated in all 58 epochs) and
+real targets it measured RW Aurigae 2.56× brighter in a year (371 days; likely, not confirmed, because a comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out), refused Barnard's Star (saturated in all 58 epochs) and
 found no significant change in WISE 0855−0714. We also validated a moving-object search on three known asteroids, matching JPL Horizons to 0.15–0.18″ for
 (216) Kleopatra. That search looks for main-belt speeds. A distant planet would move far more slowly and leave the
 small cutouts between visits, so it is not tested. HIPPARCHUS has not found Planet X.
@@ -71,7 +71,7 @@ only the instrument. HIPPARCHUS checks first, measures second, and then challeng
    it and links every number back to its cutout checksum and dataset DOI.
 
 **Results on real data.**
-- RW Aurigae: likely 2.56× brighter in a year (371 days) at 0.76 µm, not confirmed: a comparison star changed by 14%; 8 of 1540 pairs pass the checks; 175σ statistical, 25.7σ with the central
+- RW Aurigae: likely 2.56× brighter in a year (371 days) at 0.76 µm, not confirmed: a comparison star differs by 14% ± 9%; 8 of 1540 pairs pass the checks; 175σ statistical, 25.7σ with the central
   calibration floor (2.3%) and 6.1σ with the conservative one (10.0%; N=6, poorly constrained); "≥1.5× at ≥5σ" holds in 25/25 analysis settings. RW Aur is a known variable young binary
   that SPHEREx does not resolve, so this is a measurement, not a discovery.
 - Barnard's Star: comparison refused; 0 of 58 epochs usable because of saturation flags on the star.

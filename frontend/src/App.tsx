@@ -24,7 +24,7 @@ import FirstRun from "./FirstRun";
 const JudgeTour = lazy(() => import("./JudgeTour"));
 import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
-import ResultView, { headlinePair } from "./ResultView";
+import ResultView, { headlinePair, ruleCounts } from "./ResultView";
 import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -935,6 +935,7 @@ const fovWords = (arcmin: number, def: number) => `${fmtArcmin(arcmin)}${arcmin 
 
 function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: number; defaultArcmin: number }) {
   const changed = r.comparisons.filter((c) => c.changed).length;
+  const rc = ruleCounts(r);
   return (
     <section className="card">
       <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
@@ -943,7 +944,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
         <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
         <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
-        <div><b>{changed}</b><span>changes ≥ 5<Term k="sigma">σ</Term></span></div>
+        <div data-testid="stat-changes"><b>{changed}</b><span>changes ≥ 5<Term k="sigma">σ</Term> (photon noise only)</span>{rc.central != null && <small className="hint" data-testid="stat-floors">{rc.central} pass the central floor, {rc.conservative ?? "n/a"} the conservative floor</small>}</div>
         <div><b>{nullTestText(r).ran ? r.null_tests.length : "none"}</b><span>{nullTestText(r).ran ? "same-visit null tests" : "null test not possible"}</span></div>
       </div>
       {!nullTestText(r).ran && <p className="hint" data-testid="null-test-status">{nullTestText(r).detail}</p>}
@@ -997,7 +998,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
       <p className="hint"><span className="dot ok" /> usable <span className="dot bad" /> rejected by the quality checks. <span className="dot dim" /> hollow: cannot be compared with the selected epoch. Click an epoch to inspect it or to use it as the first epoch below. <span data-testid="timeline-fov">Every cutout of this series is {fmtArcmin(fovArcmin)} wide.</span></p>
       <SeriesChart id="chart-wavelength" title="Wavelength against time" yLabel="wavelength at target (µm)" points={wavelengthSeries(r.epochs)} selected={selected}
         highlighted={highlighted} onSelect={onSelect} note="Every epoch; only epochs at the same wavelength can be compared." />
-      <SeriesChart id="chart-flux" title="Flux against time" yLabel="aperture flux (image units)" points={fluxSeries(r.epochs, r.comparisons)} selected={selected}
+      <SeriesChart id="chart-flux" title="Flux against time" yLabel="aperture flux (MJy/sr summed over aperture pixels)" points={fluxSeries(r.epochs, r.comparisons)} selected={selected}
         highlighted={highlighted} onSelect={onSelect} note="Epochs inside a valid pair, with the pair's flux error. Points at different wavelengths are not comparable with each other." />
     </section>
   );
@@ -1108,8 +1109,8 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
     <section className="card">
       <h2>Valid comparisons <RunTag info={runInfo(r)} /></h2>
       <fieldset className="unit-choice" data-testid="flux-unit">
-        <legend>Unit of the flux columns</legend>
-        <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
+        <legend>Unit of the flux columns (default: MJy/sr summed over aperture pixels)</legend>
+        <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over aperture pixels (as measured)</label>
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
       </fieldset>
       <table className="pairs" data-testid="pairs-table">
@@ -1228,6 +1229,12 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
 // Heatmap of the result under other reasonable analysis settings (mask as
 // flagged, no extra calibration). Green: the claim still holds; red: it does
 // not; grey: some pairs could not be measured with that setting.
+/** What the checks of one claim are made of, from the stored counts (the 12 table cells are only one part of them). */
+function checkBreakdown(c: Robustness["claims"][number]): string {
+  if (!c.settings_grid || !c.leave_one_pair_out || !c.wavelength_rule || !c.with_current_floors) return "";
+  return `The ${c.n_checks} checks are the ${c.settings_grid[1]} aperture × annulus cells in the table below, ${c.leave_one_pair_out[1]} leave-one-pair-out runs, 2 calibration floors (central and conservative) and ${c.wavelength_rule[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.`;
+}
+
 function Stability({ id, live }: { id: string; live: { used: number; available: number } | null }) {
   const [d, setD] = useState<Robustness | null>(null);
   useEffect(() => {
@@ -1247,7 +1254,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
       <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
       <ul>
         {d.claims.map((c) => (
-          <li key={c.claim}><b>{c.verdict}</b>: {c.claim} (holds in {c.n_holding} of {c.n_checks} checks)</li>
+          <li key={c.claim}><b>{c.verdict}</b>: {c.claim} (holds in {c.n_holding} of {c.n_checks} checks){checkBreakdown(c) && <span className="hint" data-testid="stability-breakdown"> {checkBreakdown(c)}</span>}</li>
         ))}
         {d.claims.length === 0 && <li>{d.verdict}</li>}
       </ul>

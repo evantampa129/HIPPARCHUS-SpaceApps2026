@@ -36,7 +36,7 @@ export function meaningLines(p: PairNumbers): [string, string] {
   ];
   const sf = significantWithFloor(p);
   const second = p.control_check === "outside_floor"
-    ? "The control star moved by more than the calibration floor too, so treat the change as unconfirmed."
+    ? "The control star differs by more than the calibration floor too, so a calibration shift cannot be ruled out; treat the change as unconfirmed."
     : sf === true ? "It stays at 5σ or more once the calibration floor is added, so calibration alone does not explain it."
     : sf === false ? "It falls below 5σ once the calibration floor is added, so calibration could account for part of it."
     : "No calibration floor was measured, so calibration was not checked.";

@@ -24,7 +24,7 @@ export function fluxSeries(epochs: E[], pairs: Pr[]): SeriesPoint[] {
     if (!s) continue;
     const y = s.v.reduce((x, z) => x + z, 0) / s.v.length;
     out.push({ id: e.obs_id, mjd: e.mjd, y, err: Math.max(...s.e), usable: e.usable,
-      label: `${e.obs_id}, ${e.date_obs.slice(0, 10)}, flux ${y.toPrecision(4)} (image units), ${e.wavelength_um.toFixed(3)} µm, in ${s.v.length} valid ${s.v.length === 1 ? "pair" : "pairs"}` });
+      label: `${e.obs_id}, ${e.date_obs.slice(0, 10)}, flux ${y.toPrecision(4)} (MJy/sr summed over aperture pixels), ${e.wavelength_um.toFixed(3)} µm, in ${s.v.length} valid ${s.v.length === 1 ? "pair" : "pairs"}` });
   }
   return out;
 }

@@ -55,7 +55,7 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   // RULE CHANGE (owner 2026-12-16): pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
-  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos also moved by more than the calibration floor, so the change is not confirmed.`;
+  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still do with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
@@ -426,7 +426,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   return (
     <section className="lightcurve" data-testid="light-curve" aria-labelledby="lc-h">
       <h3 id="lc-h" className="cases-h">Brightness over time</h3>
-      <SeriesChart id="chart-lightcurve" title="Brightness over time" yLabel="Brightness (image units)" xLabel="Date" points={lc.points} selected={null} highlighted={[]} onSelect={() => {}}
+      <SeriesChart id="chart-lightcurve" title="Brightness over time" yLabel="Brightness (MJy/sr summed over aperture pixels)" xLabel="Date" points={lc.points} selected={null} highlighted={[]} onSelect={() => {}}
         dateAxis readOnly band={band} text={text} note={band ? "The light band is the calibration allowance." : undefined} />
     </section>
   );

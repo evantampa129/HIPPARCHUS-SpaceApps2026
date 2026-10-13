@@ -41,7 +41,7 @@
   },
   {
    "problem": "Our own control star moved.",
-   "why": "A comparison star in the same two RW Aur photos changed by 14%, more than the 10.0% cautious allowance.",
+   "why": "A comparison star in the same two RW Aur photos differs by about 14% ± 9%, so a calibration shift cannot be ruled out.",
    "type": "Improves with more data",
    "now": "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.",
    "next": "More control stars from more SPHEREx fields.",

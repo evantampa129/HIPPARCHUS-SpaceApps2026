@@ -112,7 +112,7 @@ def figures_from_evidence(ev: dict, kind: str = "change") -> dict[str, bytes]:
                 ax.scatter(*zip(*ctrl), marker="x", c="#888", label="control star")
             ax.axhline(0, c="k", lw=0.6)
             ax.set_xticks(x, [f"{c['a'][:7]}\n{c['b'][:7]}" for c in comps], fontsize=6)
-            ax.set_ylabel("flux difference (image units)")
+            ax.set_ylabel("flux difference (MJy/sr summed over aperture pixels)")
             ax.legend(fontsize=8)
             ax.set_title("valid pairs (same wavelength, different visits)", fontsize=10)
             out["pairs"] = _png(fig)
@@ -222,7 +222,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     s.append(("Limitations", "<ul><li>Fixed circular aperture, not PSF fitting; a change in PSF width between "
               "visits leaks into the ratio for small apertures (see the robustness grid).</li>"
               "<li>Only pairs at matching wavelength are compared, so most possible pairs are refused by design.</li>"
-              "<li>Fluxes are in pipeline image units; the ratio is the claim, not an absolute calibration.</li>"
+              "<li>Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.</li>"
               "<li>Coordinates centre the cutout only; a fast-moving star is followed by re-centroiding.</li></ul>"))
 
     cut = [e["provenance"]["cutout"]["url"] for e in ev["epochs"] if e["provenance"].get("cutout")]
