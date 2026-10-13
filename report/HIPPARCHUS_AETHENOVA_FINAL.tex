@@ -811,7 +811,7 @@ $\epsilon$~Indi~B & 10 of 12 & $(+3.65\pm0.11,\ -2.78\pm0.12)$ & $(+3.98,\ -2.47
 \end{table}
 
 \paragraph{One verdict per target (\texttt{target\_verdicts.json}).}
-A script derives one verdict per target from the stored evidence only. RW~Aur: \emph{likely changed, not confirmed} (8 of 8 valid pairs differ, up
+A script derives one verdict per target from the stored evidence only. Display rule (owner decision 2026-12-16, thresholds and method unchanged): the chip \emph{changed} or \emph{likely changed} is shown only when at least one valid pair still passes the $5\sigma$ rule with the central calibration floor (2.3\%); pairs that reach $5\sigma$ on photon noise alone, with none passing the central floor, give \emph{no clear change}. RW~Aur keeps \emph{likely changed} (7 of 8 pairs pass the central floor). RW~Aur: \emph{likely changed, not confirmed} (8 of 8 valid pairs differ, up
 to $\times2.56$, 175$\sigma$ formal; 1532 of 1540 pairs refused; the control star of the strongest pair moved by 14\%, more than the 10.0\% cautious allowance). WISE~0855: \emph{no significant change} (largest
 1.93$\sigma$ in 27 pairs; too faint to prove it constant). Barnard's Star: \emph{refused} (0 of 58 epochs usable).
 $\epsilon$~Indi~B and R~Draconis: \emph{not measurable} for brightness (no valid pair, and all 4 stored R~Dra cutouts fail
@@ -894,6 +894,7 @@ Secondary check, pre-registered for round 2 (Benjamini--Hochberg at $q=0.05$ ove
 \item \textbf{Method v2.1 did not beat the simple floor.} (Improves with more data). It flagged 2 of 43 quiet stars and refused 48 of 91. A known SysRem defect also exists. The simple floor stays the main answer. v2.1 is labelled experimental. A v2.2 plan needs a new name and a new test.
 \item \textbf{WISE 0855 is very faint.} (Limit of the instrument or data). It is detected in only 21 of 45 epochs, so its motion is uncertain. Its motion fit is experimental and compared with the published value. More epochs would tighten it.
 \item \textbf{Automated checks found bugs in our app.} (Fixed). Scripts click through the app in odd ways that people may not. Each bug was fixed and its test kept. These runs are not user feedback. Real feedback once the form is live.
+\item \textbf{A quiet star was called Likely changed.} (Fixed). WASP-18, a stable star, got that chip: 21 of 92 pairs passed on photon noise, 0 passed any floor. Fixed: the chip now needs one pair to pass the central floor. WASP-18 now says No clear change. Thresholds stay frozen. Test the rule again in round 2.
 \item \textbf{The outside check of RW Aur is rough.} (Limit of the instrument or data). ASAS-SN sees a different colour, and neighbours add 57\% of the light in its aperture. ASAS-SN saw RW Aur brighten the same way in the g band from September 2025 to September 2026 (0.74 mag (about $\times$1.98)), the dates of the largest SPHEREx pair. We claim direction only. A colour closer to SPHEREx would help.
 \end{itemize}
 

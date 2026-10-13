@@ -14,18 +14,18 @@ Selection and downloads follow `candidates_and_rule.md`. Every kept star is list
 - WASP-12: 64 valid pairs; flux ratio median 0.987, range 0.926-1.046; 0 flagged changed.
 - WASP-18: 92 valid pairs; flux ratio median 0.980, range 0.894-1.049; 21 flagged changed.
 
-## WASP-18: a stable star the app would call "Likely changed"
+## WASP-18: a stable star the app used to call "Likely changed"
 
 Numbers are in `submission/evidence/fainter_stars.json` (made by `backend/scripts/make_fainter_stars_evidence.py` from the app's own live search, same cutouts), registered as claims `fainter.*`.
 
 | | Valid pairs | Reach 5 sigma, no floor | Central floor (2.3%) | Conservative floor (10%) | App verdict and chip |
 |---|---|---|---|---|---|
-| WASP-18 | 92 | 21 | 0 | 0 | "WASP-18: likely fainter - not confirmed", chip "Likely changed" |
+| WASP-18 | 92 | 21 | 0 | 0 | before 2026-12-16: "likely fainter - not confirmed", chip "Likely changed"; now: "No clear change" |
 | WASP-12 | 64 | 0 | 0 | 0 | "WASP-12: no clear change", chip "No clear change" |
 
 - WASP-18's strongest pair (ratio 0.894, 15.6 sigma on photon noise) falls to 4.8 sigma with the central floor and 1.2 sigma with the conservative floor. Its comparison star in the same two photos also moved (outside the floor), which is why the app says "likely", not "changed".
 - Of the 21 flagged pairs, 9 have a comparison star outside the floor, 3 within it, and 9 have no comparison star.
-- So a stable star is called "Likely changed" by the page today. This is a false alarm of the photon-noise rule, the same type as in the first blind test. It is listed in "How we can be wrong". No threshold or method was changed.
+- Until 2026-12-16 the page called this stable star "Likely changed": a false alarm of the photon-noise rule, the same type as in the first blind test. Owner decision of 2026-12-16 (a display rule only): the chip needs at least one pair that passes the central floor, so the page now says "No clear change". The row in "How we can be wrong" is type Fixed and keeps both outcomes. No threshold or method was changed. RW Aur is unchanged (7 of 8 pairs pass the central floor).
 - Not baked: neither WASP-18 nor WASP-12 is a stored preset in this round.
 
 ### Can the known transit explain it?
