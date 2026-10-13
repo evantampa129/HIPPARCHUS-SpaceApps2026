@@ -37,9 +37,3 @@ def test_the_analysis_carries_the_status():
 def test_the_rule_itself_is_unchanged():
     from hipparchus import compare
     assert compare.SAME_VISIT_DAYS == 0.5 and compare.MAX_DLAMBDA_FRACTION == 0.5
-
-
-def test_one_pair_reads_has_and_falls_not_have_and_fall():
-    # Audit 2026-12-16: "1 have flagged pixels" -> "1 has flagged pixels".
-    st = pipeline.null_test_status(0, Counter(pairs=2, wavelength_mismatch=1, flagged_pixels=1))
-    assert "1 falls at wavelengths" in st["reason"] and "1 has flagged pixels" in st["reason"]

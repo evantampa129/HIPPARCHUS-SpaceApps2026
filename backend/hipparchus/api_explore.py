@@ -32,7 +32,7 @@ from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, compare, cutouts, overlays, quality
+from hipparchus import archive, compare, cutouts, name_table, overlays, quality
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
@@ -242,10 +242,13 @@ NAME_RE = re.compile(r"^[A-Za-z0-9 +\-_.'*()\[\]:/]{1,64}$")
 SESAME_URLS = [
     "https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV?",
     "https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oxp/SNV?",
+    "https://vizier.idia.ac.za/viz-bin/nph-sesame/-oxp/SNV?",
 ]
 # Sesame redirects to its mirrors; we only follow to hosts we know.
 SESAME_HOSTS = ("unistra.fr", "vizier.idia.ac.za", "vizier.cfa.harvard.edu", "cds.unistra.fr")
-RESOLVE_TIMEOUT_S = 6.0
+RESOLVE_TIMEOUT_S = 15.0          # the whole lookup: every mirror together (the live Space measured 13 s of timeouts with 2 x 6 s)
+RESOLVE_ATTEMPT_MAX_S = 8.0       # one mirror never gets more than this, so a hanging first mirror leaves time for the others
+RESOLVE_TABLE_TIMEOUT_S = 6.0     # a name that is in the stored table waits less for the network: the table answers after that
 MAX_XML_BYTES = 64_000
 _RESOLVE_CACHE = _TTLCache(ttl=24 * 3600, max_items=512)
 
@@ -324,6 +327,20 @@ def normalize_name(name: str) -> str:
     return clean
 
 
+def _from_table(clean: str, e: dict, why: str | None) -> dict:
+    """The stored SIMBAD answer, in the same shape as a live one, used when the name service cannot be reached."""
+    found = {"ra_j2000": e["ra_j2000"], "dec_j2000": e["dec_j2000"], "oname": e["simbad_id"], "otype": e["otype"],
+             "resolver": "SIMBAD (stored table)", "pm_ra_masyr": e["pm_ra_masyr"], "pm_dec_masyr": e["pm_dec_masyr"]}
+    ra, dec = propagate(found["ra_j2000"], found["dec_j2000"], found["pm_ra_masyr"], found["pm_dec_masyr"])
+    prov = name_table.provenance()
+    moved = found["pm_ra_masyr"] is not None
+    out = {"query": clean, **found, "ra": round(ra, 6), "dec": round(dec, 6), "epoch": SPHEREX_EPOCH_YR if moved else 2000.0,
+           "note": (f"The name service could not be reached ({why}), so this is the stored SIMBAD position (retrieved {prov['retrieved']}). "
+                    + (f"Moved by its proper motion to {SPHEREX_EPOCH_YR}, the middle of the SPHEREx observations." if moved else "No proper motion listed: catalogue (J2000) position.")),
+           "service": "stored table: " + prov["source"], "cached": False}
+    return out   # not cached: the next lookup asks the name service again
+
+
 @router.get("/resolve")
 def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
     """Object name -> position, through CDS Sesame (SIMBAD, then NED and VizieR). Case, extra spaces, Greek-letter forms and HD/HIP/Gaia numbers are normalised first.
@@ -341,9 +358,15 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
                                  "Name resolution needs an outgoing request to CDS Sesame, which is disabled on this server (stored-only public mode "
                                  "or offline mode). Enter the coordinates instead.")
     last_error = None
+    stored = name_table.lookup(clean)
+    deadline = time.monotonic() + (RESOLVE_TABLE_TIMEOUT_S if stored else RESOLVE_TIMEOUT_S)
     for base in SESAME_URLS:
+        left = deadline - time.monotonic()
+        if left < 0.5:
+            last_error = last_error or "timeout"
+            break
         try:
-            r = _fetch(base + quote(clean), RESOLVE_TIMEOUT_S)
+            r = _fetch(base + quote(clean), min(left, RESOLVE_ATTEMPT_MAX_S))
         except FetchRefused as e:
             raise CodedHTTPException(503, "name_lookup_budget", str(e), headers={"Retry-After": "3600"}) from None
         except httpx.TimeoutException:
@@ -378,8 +401,10 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
                "service": base.split("?")[0], "cached": False}
         _RESOLVE_CACHE.put(key, out)
         return out
+    if stored is not None:
+        return _from_table(clean, stored, last_error)
     status = 504 if last_error == "timeout" else 502
-    raise CodedHTTPException(status, "name_service_down", f"The name resolver (CDS Sesame) could not be reached ({last_error}). "
+    raise CodedHTTPException(status, "name_service_down", f"The name resolver (CDS Sesame and its two mirrors) could not be reached ({last_error}). "
                                 "Type the RA/Dec instead, or try again later.")
 
 

@@ -5,17 +5,19 @@ import { observe } from "./api";
 import Term from "./Term";
 import WhyNot from "./WhyNot";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
-import { refusedPairs } from "./whyNot";
+import { refusedPicker } from "./whyNot";
 
 export default function TrustMap({ aid, message, onHover }: { aid: string; message: ResultMessage | null; onHover?: (obsIds: string[]) => void }) {
   const [d, setD] = useState<TrustMapData | null>(null);
   const [err, setErr] = useState("");
   const [sel, setSel] = useState<string>("");
+  const [why, setWhy] = useState<string>("");   // the reason the picker is narrowed to ("" = all)
   useEffect(() => {
-    setD(null); setErr(""); setSel("");
+    setD(null); setErr(""); setSel(""); setWhy("");
     return observe<TrustMapData>(`/explore/trust_map/${aid}`, setD, setErr);
   }, [aid]);
-  const pairs = d ? refusedPairs(d) : [];
+  const picker = d ? refusedPicker(d, why) : { pairs: [], total: 0, reasons: [] };
+  const pairs = picker.pairs;
   const chosen = d ? d.cells.find((c) => c.kind === "refused" && sel === `${c.i}-${c.j}`) : undefined;
   return (
     <section className="card" aria-labelledby="trust-h" data-testid="trust-map">
@@ -33,13 +35,20 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
               onMouseEnter={() => onHover?.([d.epochs[c.i].obs_id, d.epochs[c.j].obs_id])} onMouseLeave={() => onHover?.([])}><title>{cellTitle(d, c)}</title></rect>
             ))}
           </svg>
-          {pairs.length > 0 && (
+          {picker.reasons.length > 0 && (
             <div className="why-pick">
               <label htmlFor="why-select"><b>Why not?</b> Pick a refused pair (or click a refused square) to see why it was refused.</label>
+              {picker.reasons.length > 1 && (
+                <select id="why-reason" data-testid="why-reason" aria-label="Narrow the list to one reason" value={why} onChange={(e) => { setWhy(e.target.value); setSel(""); }}>
+                  <option value="">All reasons ({picker.reasons.reduce((n, r) => n + r.count, 0).toLocaleString("en-US")} pairs)</option>
+                  {picker.reasons.map((r) => <option key={r.reason} value={r.reason}>{r.reason} ({r.count.toLocaleString("en-US")})</option>)}
+                </select>
+              )}
               <select id="why-select" data-testid="why-select" value={sel} onChange={(e) => setSel(e.target.value)}>
                 <option value="">Choose a refused pair…</option>
                 {pairs.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
               </select>
+              {picker.total > pairs.length && <p className="hint" data-testid="why-cap">Showing the first {pairs.length.toLocaleString("en-US")} of {picker.total.toLocaleString("en-US")} refused pairs{why ? "" : "; narrow the list to one reason, or click a refused square"}.</p>}
             </div>
           )}
           {chosen && <WhyNot aid={aid} a={d.epochs[chosen.i]} b={d.epochs[chosen.j]} cell={chosen} />}

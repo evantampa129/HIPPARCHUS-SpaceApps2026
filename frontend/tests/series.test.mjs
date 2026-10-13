@@ -57,3 +57,24 @@ test("item 16: the light curve uses only the epochs paired with the shown pair, 
   assert.equal(m.lightCurve(E, [], { a: "a", b: "b" }), null, "no valid pair, no curve");
   assert.equal(m.lightCurve(E, P, null), null);
 });
+
+test("the flux axis ends on labelled gridlines, so the lowest points are never below the lowest label (audit 2026-12-16)", () => {
+  const pts = [80.3, 83.2, 99.9, 150, 212.9].map((y, i) => ({ id: `p${i}`, mjd: 60920 + i * 80, y, err: 0.6, usable: true, label: "" }));
+  const f = m.frame(pts, 900, 230, { l: 62, r: 16, t: 12, b: 34 });
+  assert.ok(f.yTicks[0] <= Math.min(...pts.map((p) => p.y - 0.6)), "a labelled line below the lowest point");
+  assert.ok(f.yTicks[f.yTicks.length - 1] >= Math.max(...pts.map((p) => p.y + 0.6)), "a labelled line above the highest point");
+  for (const p of pts) assert.ok(f.y(p.y) > 12 + 5 && f.y(p.y) < 230 - 34 - 5, "no point touches the edge");
+});
+
+test("the timeline layout keeps every dot at its own date and separates dots that would overlap (audit 2026-12-16)", () => {
+  // 56 epochs in 3 visits: 19, 19 and 18 dots within a few pixels of each other.
+  const xs = [...Array(19).keys()].map((k) => 100 + k * 0.4).concat([...Array(19).keys()].map((k) => 400 + k * 0.3), [...Array(18).keys()].map((k) => 800 + k * 0.2));
+  const { offsets, rows } = m.beeswarm(xs, 11, 11);
+  assert.equal(offsets.length, 56);
+  for (let a = 0; a < xs.length; a++) for (let b = a + 1; b < xs.length; b++) {
+    const near = Math.abs(xs[a] - xs[b]) < 11 && Math.abs(offsets[a] - offsets[b]) < 11;
+    assert.ok(!near, `dots ${a} and ${b} overlap`);
+  }
+  assert.ok(rows >= 19 && rows <= 20);
+  assert.deepEqual(m.beeswarm([5, 500], 11, 11).offsets, [0, 0], "dots that do not collide stay on the axis");
+});

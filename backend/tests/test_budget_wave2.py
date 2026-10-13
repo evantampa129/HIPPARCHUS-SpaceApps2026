@@ -303,12 +303,13 @@ tmp = Path(tempfile.mkdtemp(prefix="budget-explore-"))
 os.environ.update(HIPPARCHUS_PUBLIC="1", HIPPARCHUS_PUBLIC_LIVE="1", HIPPARCHUS_LIVE_BUDGET="1", HIPPARCHUS_TRUSTED_PROXY_HOPS="0",
                   HIPPARCHUS_CACHE_DIR=str(tmp / "cache"), HIPPARCHUS_RUNTIME_MANIFEST_DIR=str(tmp / "runtime" / "manifests"))
 os.environ.update(json.loads(sys.argv[2]))
+NAME = os.environ.pop("TEST_NAME", "Betelgeuse")
 import network_guard as G
 G.install()
 from fastapi.testclient import TestClient
 from hipparchus import serve
 c = TestClient(serve.app)
-r = c.get("/api/explore/resolve", params={"name": "Betelgeuse"}); a1 = len(G.ATTEMPTS)
+r = c.get("/api/explore/resolve", params={"name": NAME}); a1 = len(G.ATTEMPTS)
 h = c.get("/api/explore/hips"); a2 = len(G.ATTEMPTS)
 st = tmp / "runtime" / "live_budget.json"
 print("RESULT" + json.dumps({"resolve": [r.status_code, r.json().get("detail", "")], "resolve_attempts": a1, "hips": [h.status_code, [l["status"]["message"] for l in h.json()["layers"]]],
@@ -336,6 +337,8 @@ def test_end_to_end_explorer_lookups_are_refused_without_network_when_the_fetch_
 
 
 def test_end_to_end_explorer_lookups_are_charged_per_outbound_get():
-    r = e2e_explore({"HIPPARCHUS_LIVE_MAX_EXPLORE_FETCHES_PER_DAY": "100"})
+    # RULE CHANGE (owner 2026-12-16, audit): Betelgeuse is now in the stored SIMBAD table and would resolve from it when the network is refused, and there
+    # are three Sesame mirrors, not two; an unlisted name keeps the original check (502 when every attempt is refused).
+    r = e2e_explore({"HIPPARCHUS_LIVE_MAX_EXPLORE_FETCHES_PER_DAY": "100", "TEST_NAME": "Zeta Test Star"})
     assert r["resolve"][0] == 502 and r["resolve_attempts"] > 0                  # the network guard refused the real attempts
-    assert r["state"]["fetches"] == 2 + 4                                        # two Sesame mirrors, four HiPS layers
+    assert r["state"]["fetches"] == 3 + 4                                        # three Sesame mirrors, four HiPS layers

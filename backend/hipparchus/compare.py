@@ -86,7 +86,7 @@ def _rings(shape, x, y, r_ap=APERTURE_PX, r_in=SKY_INNER, r_out=SKY_OUTER):
 def photometry(img, var, bad, x, y, r_ap=APERTURE_PX, r_in=SKY_INNER, r_out=SKY_OUTER) -> dict:
     """Aperture sum minus the local sky, with its 1-sigma uncertainty.
 
-    Values are in MJy/sr summed over aperture pixels. That is enough to compare two
+    Values are in MJy/sr summed over pixels. That is enough to compare two
     epochs of the same detector and wavelength; converting to an absolute flux
     density would also need the pixel solid angle, which cancels in a ratio.
     """

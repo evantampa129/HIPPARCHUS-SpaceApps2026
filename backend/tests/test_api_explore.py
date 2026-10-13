@@ -68,16 +68,19 @@ def test_resolver_not_found_and_outage(monkeypatch):
     def boom(url, t):
         raise httpx.ConnectTimeout("slow")
     monkeypatch.setattr(api_explore, "_fetch", boom)
-    r = client.get("/explore/resolve", params={"name": "RW Aur"})
+    # RULE CHANGE (owner 2026-12-16, audit): a name in the stored SIMBAD table (RW Aur, Vega, ...) now still resolves when the name service is down, so the outage
+    # checks use a name that is not in the table; the table fallback has its own tests below.
+    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})
     assert r.status_code == 504 and "RA/Dec" in r.json()["detail"]
 
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: _Fake("bad", 502))
-    assert client.get("/explore/resolve", params={"name": "RW Aur"}).status_code == 502
+    assert client.get("/explore/resolve", params={"name": "Zeta Test Star"}).status_code == 502
 
 
 def test_resolver_refuses_unknown_redirect_host(monkeypatch):
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: _Fake(SESAME_RW, url="https://evil.example/x"))
-    assert client.get("/explore/resolve", params={"name": "RW Aur"}).status_code == 502
+    # RULE CHANGE (owner 2026-12-16): RW Aur is in the stored table, so an unlisted name proves the redirect refusal.
+    assert client.get("/explore/resolve", params={"name": "Zeta Test Star"}).status_code == 502
 
 
 def test_hips_reports_irsa_502_honestly(monkeypatch):
@@ -144,3 +147,32 @@ def test_pixels_endpoints(analysis):
     assert client.get(f"/explore/pixels/{aid}/epoch/nope").status_code == 404
     assert client.get("/explore/pixels/NOT-AN-ID/pair/0").status_code == 422
     assert client.get("/explore/spectrum/ffffffffffffffff").status_code == 404
+
+
+def test_a_stored_name_still_resolves_when_every_mirror_is_down(monkeypatch):
+    # Audit 2026-12-16: on the live Space Vega, WISE 0855-0714 and RW Aur all ended in a 504 after 13 s. Names a visitor tries first are stored (from SIMBAD).
+    def boom(url, t):
+        raise httpx.ConnectTimeout("slow")
+    monkeypatch.setattr(api_explore, "_fetch", boom)
+    api_explore._RESOLVE_CACHE.clear()
+    for typed, simbad_id in (("Vega", "* alf Lyr"), ("hd172167", "* alf Lyr"), ("WISE 0855-0714", "WISEA J085510.74-071442.5"), ("RW Aur", "V* RW Aur"),
+                             ("Barnard's Star", "NAME Barnard's star"), ("Proxima Cen", "NAME Proxima Centauri"), ("Betelgeuse", "* alf Ori"),
+                             ("HIP 11767", "* alf UMi"), ("Sirius", "* alf CMa"), ("T Tau", "V* T Tau"), ("WASP-12", "WASP-12")):
+        r = client.get("/explore/resolve", params={"name": typed})
+        assert r.status_code == 200, typed
+        j = r.json()
+        assert j["oname"] == simbad_id and j["resolver"] == "SIMBAD (stored table)" and "could not be reached" in j["note"] and "retrieved 2026-12-16" in j["note"], typed
+    barnard = client.get("/explore/resolve", params={"name": "Barnard's Star"}).json()
+    assert abs(barnard["dec"] - 4.7667) < 0.003 and abs(barnard["ra"] - 269.4463) < 0.003   # moved by its proper motion to 2026
+
+
+def test_the_table_is_read_from_simbad_not_typed_and_says_when():
+    from hipparchus import name_table
+    prov = name_table.provenance()
+    assert "SIMBAD" in prov["source"] and prov["retrieved"] == "2026-12-16"
+    assert name_table.lookup("nothing here") is None
+
+
+def test_the_resolver_has_three_mirrors_and_a_15_second_budget():
+    assert len(api_explore.SESAME_URLS) == 3 and api_explore.RESOLVE_TIMEOUT_S == 15.0
+    assert api_explore.RESOLVE_ATTEMPT_MAX_S < api_explore.RESOLVE_TIMEOUT_S

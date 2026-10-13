@@ -68,7 +68,12 @@ export function frame(points: SeriesPoint[], W: number, H: number, m: { l: numbe
   const xs = points.map((p) => p.mjd);
   const lo = Math.min(...points.map((p) => p.y - (p.err ?? 0))), hi = Math.max(...points.map((p) => p.y + (p.err ?? 0)));
   const pad = (hi - lo || Math.abs(hi) || 1) * 0.08;
-  const yMin = lo - pad, yMax = hi + pad;
+  // Audit 2026-12-16: with the axis ending at the data's own padding, the lowest points sat below the lowest labelled line and looked cut off.
+  // The axis now ends on labelled lines: the lowest and highest points are always between two gridlines.
+  const step0 = niceTicks(lo - pad, hi + pad, 4);
+  const step = step0.length > 1 ? step0[1] - step0[0] : 0;
+  const yMin = step > 0 ? Math.floor((lo - pad) / step + 1e-9) * step : lo - pad;
+  const yMax = step > 0 ? Math.ceil((hi + pad) / step - 1e-9) * step : hi + pad;
   const xMin = Math.min(...xs), xMax = Math.max(...xs);
   const xs0 = xMax > xMin ? xMin : xMin - 0.5, xs1 = xMax > xMin ? xMax : xMax + 0.5;
   return {
@@ -76,4 +81,22 @@ export function frame(points: SeriesPoint[], W: number, H: number, m: { l: numbe
     y: (v) => H - m.b - ((v - yMin) / (yMax - yMin)) * (H - m.t - m.b),
     xTicks: niceTicks(xs0, xs1, 4), yTicks: niceTicks(yMin, yMax, 4), yMin, yMax, xMin: xs0, xMax: xs1,
   };
+}
+
+
+/** Vertical offsets (in pixels, 0 = the axis) that keep dots from overlapping: a dot goes to the first row (0, -1, +1, -2, +2, ...) where no dot already placed in that row is
+ *  closer than `minDx` horizontally. Every dot keeps its own x; `rows` is the number of rows used. */
+export function beeswarm(xs: number[], minDx: number, rowPx: number): { offsets: number[]; rows: number } {
+  const rowsX: number[][] = [];
+  const offsets = xs.map(() => 0);
+  const order = xs.map((_, i) => i).sort((a, b) => xs[a] - xs[b]);
+  for (const i of order) {
+    let k = 0;
+    for (;; k++) {
+      const row = rowsX[k] ?? (rowsX[k] = []);
+      if (row.every((x) => Math.abs(x - xs[i]) >= minDx)) { row.push(xs[i]); break; }
+    }
+    offsets[i] = (k % 2 === 0 ? -k / 2 : (k + 1) / 2) * rowPx + 0;   // + 0 turns -0 into 0
+  }
+  return { offsets, rows: rowsX.length };
 }
