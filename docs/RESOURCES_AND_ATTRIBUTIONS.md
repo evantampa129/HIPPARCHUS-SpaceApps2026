@@ -100,3 +100,13 @@ ESA asks users of Gaia DR4 to cite the Gaia mission paper (Gaia Collaboration et
 
 ## RW Aur external check (ASAS-SN Sky Patrol V3; ZTF tried)
 The independent direction check uses public ASAS-SN Sky Patrol V3 photometry of RW Aur (retrieved 2026-12-07; `submission/evidence/external_check_rw_aur.json`); please acknowledge the ASAS-SN project (Shappee et al. 2014, ApJ 788, 48; Kochanek et al. 2017, PASP 129, 104502). ZTF data served by NASA/IPAC IRSA was also queried on 2026-12-15 (Bellm et al. 2019, PASP 131, 018002) and has no usable RW Aur rows because the star saturates it; that attempt is recorded in `submission/evidence/rw_aur_external_check.json`, whose first version (2026-12-15, 'no overlapping data') was corrected the same day.
+
+## "What does this mean?" references (checked 2026-12-16)
+Each paper's DOI was looked up in Crossref and its abstract was read (arXiv); the panel on each stored case repeats only what the abstract says. No data from these papers are used. (The Bozhinova DOI page refuses automated requests with HTTP 403 but Crossref and arXiv:1609.05667 confirm it.)
+- Bozhinova, I., Scholz, A., Costigan, G., Lux, O. 2016, "The disappearing act: a dusty wind eclipsing RW Aur", MNRAS 463, DOI 10.1093/mnras/stw2327, arXiv:1609.05667. Used for: two deep dimmings, and variation on time scales as short as hours.
+- Choi, J., McCarthy, C., Marcy, G. W., Howard, A. W. 2013, "Precise Doppler Monitoring of Barnard's Star", ApJ 764, 131, DOI 10.1088/0004-637X/764/2/131, arXiv:1208.2273. Used for: second nearest star system, planet limits and the refuted older claims.
+- Luhman, K. L. 2014, "Discovery of a ~250 K Brown Dwarf at 2 pc from the Sun", ApJ 786, L18, DOI 10.1088/2041-8205/786/2/L18, arXiv:1404.6501. Used for: coldest known brown dwarf, very high proper motion.
+- Nymeyer, S., et al. 2011, "Spitzer Secondary Eclipses of WASP-18b", ApJ 742, 35, DOI 10.1088/0004-637X/742/1/35, arXiv:1005.1017. Used only in `submission/experiments/fainter_stars/results.md` (eclipse depths 0.30 to 0.41%).
+
+## Constellation figures (not added)
+No constellation stick figure was added: the line data we could reach (d3-celestial, whose code is BSD-3-Clause) states no licence for the line data itself, so nothing was copied.
