@@ -1364,7 +1364,7 @@
    "value": 92,
    "display": "92",
    "evidence": "submission/evidence/fainter_stars.json",
-   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -1377,11 +1377,11 @@
    "id": "fainter.wasp18_flagged",
    "status": "experimental_real_observation",
    "claim": "WASP-18 pairs that reach the detection rule on photon noise alone, although the star is stable.",
-   "caveat": "The app calls this star Likely changed, not confirmed; no threshold was changed.",
+   "caveat": "Before the display rule of 2026-12-16 the app called this star Likely changed; it now says No clear change. No threshold was changed.",
    "value": 21,
    "display": "21",
    "evidence": "submission/evidence/fainter_stars.json",
-   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -1398,7 +1398,7 @@
    "value": 0,
    "display": "0",
    "evidence": "submission/evidence/fainter_stars.json",
-   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -1415,7 +1415,7 @@
    "value": 0,
    "display": "0",
    "evidence": "submission/evidence/fainter_stars.json",
-   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -1432,7 +1432,7 @@
    "value": 0,
    "display": "0",
    "evidence": "submission/evidence/fainter_stars.json",
-   "evidence_sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"

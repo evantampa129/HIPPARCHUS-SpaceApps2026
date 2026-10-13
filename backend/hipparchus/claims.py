@@ -385,7 +385,7 @@ SPEC = [
     ("fainter.wasp18_flagged", "experimental_real_observation", "fainter_stars.json",
      lambda e: e["wasp18"]["flagged_no_floor"], lambda x: f"{x}", ["site"],
      "WASP-18 pairs that reach the detection rule on photon noise alone, although the star is stable.",
-     "The app calls this star Likely changed, not confirmed; no threshold was changed."),
+     "Before the display rule of 2026-12-16 the app called this star Likely changed; it now says No clear change. No threshold was changed."),
     ("fainter.wasp18_central", "experimental_real_observation", "fainter_stars.json",
      lambda e: e["wasp18"]["flagged_central_floor"], lambda x: f"{x}", ["site"],
      "WASP-18 pairs that reach the detection rule with the central calibration floor.", "Same run; floor from the stored control stars."),

@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { CHIPS, Chip, ChipKind } from "./Chip";
 import { MEANING } from "./whatItMeans";
+import { headlinePair, runVerdict, withinAllowance } from "./verdict";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
@@ -26,16 +27,7 @@ const f1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ?
 const f2 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(2));
 const day = (e?: Epoch) => e?.date_obs.slice(0, 10) ?? "";
 
-/** The verdict of the whole run, from the pairs it holds: changed when any valid pair is at or above the rule, refused when none can be compared, else not significant. */
-export function runVerdict(r: Pick<Analysis, "comparisons">): ChipKind {
-  if (r.comparisons.length === 0) return "refused";
-  if (!r.comparisons.some((c) => c.changed)) return "notsig";
-  // Control-star rule (calibration.ts): when the control star of the strongest pair moved by more than the calibration floor, the change is likely, not confirmed.
-  return headlinePair(r)?.control_check === "outside_floor" ? "likely" : "changed";
-}
-/** The pair shown first: the strongest valid comparison. */
-export const headlinePair = (r: Pick<Analysis, "comparisons">): Pair | null =>
-  [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null;
+export { headlinePair, runVerdict };
 
 /** Plain headline of the result, built from the pair numbers only. */
 export function resultTitle(name: string, kind: ChipKind, p: Pair | null): string {
@@ -60,6 +52,8 @@ export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat:
 export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "n_epochs">, kind: ChipKind): string {
   const k = ruleCounts(r);
   if (kind === "refused") return r.n_usable === 0 ? "No epoch passed the quality checks, so nothing was compared and nothing is said about the star." : "No pair of exposures can be compared, so nothing is said about the star.";
+  // RULE CHANGE (owner 2026-12-16): pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
+  if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
   if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos also moved by more than the calibration floor, so the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still do with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
@@ -77,7 +71,7 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
 export function sureLine(r: Pick<Analysis, "comparisons">): string {
   const k = ruleCounts(r);
   const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
-  const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? "Not confirmed, a comparison star also changed" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
+  const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? "Not confirmed, a comparison star also changed" : withinAllowance(r) ? "No clear change, within the calibration allowance" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
   return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
 }
 
