@@ -136,6 +136,8 @@ HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: 
 | **Check a result against something independent** | An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only. | [`external_check_rw_aur.json`](submission/evidence/external_check_rw_aur.json) |
 | **Let anyone try it and see the refusals** | A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence. | [`refused_pairs.csv`](submission/evidence/refused_pairs.csv) |
 
+**Feasibility illustration (EXPERIMENTAL).** Under that table the app has three sliders (distance, time between two exposures, source strength) that show whether a distant body would stay in the cutout and be caught by a static pair, or move too far and be refused. It uses only the parallax motion formula of the report figure, the 6.15″ pixel, the stored SIMULATED injection test in flux-error units, and an assumed inverse-fourth-power fall of reflected light. It is not a detection limit and there are no magnitudes ([`feasibility.ts`](frontend/src/feasibility.ts)).
+
 The longer objective-by-objective table is under [How hipparchus meets the challenge](#how-hipparchus-meets-the-challenge-objective-by-objective), and the limits are in [Known limits](#known-limits).
 
 ## How hipparchus helps the search for Planet X
