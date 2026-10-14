@@ -8,6 +8,7 @@ Outputs: JSON responses: analyses, photometry, comparisons, provenance and healt
 from __future__ import annotations
 
 import json
+import math
 import platform
 import threading
 import time
@@ -411,12 +412,34 @@ def evidence(aid: str) -> Response:
     return Response(body, media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.json"'})
 
+STORED_TARGET_RADIUS_DEG = 0.01   # the same radius the page uses to open a stored star from a position (frontend/src/urlstate.ts PRESET_RADIUS_DEG)
+
+
+def infer_stored_target(analysis: dict) -> str | None:
+    """The id of the stored target (preset) an analysis sits on: same detector and within STORED_TARGET_RADIUS_DEG of its position, else None."""
+    try:
+        ra, dec, det = float(analysis["ra"]), float(analysis["dec"]), str(analysis.get("detector", ""))
+    except (KeyError, TypeError, ValueError):
+        return None
+    best, best_d = None, STORED_TARGET_RADIUS_DEG
+    for t in TARGETS:
+        if t["detector"] != det:
+            continue
+        d = math.hypot((ra - t["ra"]) * math.cos(math.radians(dec)), dec - t["dec"])
+        if d <= best_d:
+            best, best_d = t["id"], d
+    return best
+
+
 @app.get("/analysis/{aid}/checks")
 def analysis_checks(aid: str, target: str | None = Query(None, max_length=64)) -> dict:
     """The "Why not?" checklist: every check this analysis has to survive, from outputs it already has (no new measurement)."""
     from hipparchus import target_checks
     analysis = _get(aid)
     rob = None
+    # Audit 2026-12-16: the page named the target only when the form held the preset's exact text, so a stored analysis opened any other way (a name search,
+    # a link, a typed position that falls on the star) said "no stored stability run" while Judge Mode said 25 of 25. The analysis knows where it is: use that.
+    target = target or infer_stored_target(analysis)
     if target:
         try:
             rob = robustness(target)

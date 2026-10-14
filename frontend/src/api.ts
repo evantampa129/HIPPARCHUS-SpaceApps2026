@@ -154,6 +154,7 @@ export interface ExploreMeta {
   targets: Target[]; cutout_size_deg: number; native_pixel_arcsec: number;
   aperture_radius_px: number; sky_annulus_px: [number, number];
   max_dlambda_fraction: number; judge_mode_url: string; release_dois?: Record<string, string>;
+  name_lookup?: { timeout_s: number; mirrors: number };
 }
 
 export interface Resolved {

@@ -24,7 +24,8 @@ def test_film_and_papers_exist_and_the_film_is_at_most_30_seconds_and_light():
 def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
     head = PAGE[: PAGE.index("id='cases'")]
     i = head.index("id='starthere-h'")
-    assert head.index("<h1>HIPPARCHUS</h1>") < i
+    # RULE CHANGE (owner 2026-12-16, final fix round, item 17): the Judge Mode heading is plain and factual, not the bare name.
+    assert head.index("<h1>Judge Mode: the evidence behind HIPPARCHUS</h1>") < i
     block = head[i: head.index("</section>", i)]
     assert re.search(r"<video controls preload='metadata' playsinline poster='img/film_poster\.(png|webp)'", block)
     assert "media/hipparchus_aethenova_29s.mp4" in block and "AI-generated" in block

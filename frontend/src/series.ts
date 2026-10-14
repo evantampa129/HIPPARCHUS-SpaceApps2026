@@ -100,3 +100,16 @@ export function beeswarm(xs: number[], minDx: number, rowPx: number): { offsets:
   }
   return { offsets, rows: rowsX.length };
 }
+
+/** An axis label broken into lines of at most `max` characters (at spaces), so a long label such as "aperture flux (MJy/sr summed over aperture pixels)" fits along the axis
+ *  instead of running off the chart (audit 2026-12-16: it was cut at "...aperture pi"). A single word longer than `max` stays whole. */
+export function wrapLabel(label: string, max: number): string[] {
+  const lines: string[] = [];
+  let cur = "";
+  for (const word of label.split(/\s+/).filter(Boolean)) {
+    if (cur && cur.length + 1 + word.length > max) { lines.push(cur); cur = word; }
+    else cur = cur ? `${cur} ${word}` : word;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}

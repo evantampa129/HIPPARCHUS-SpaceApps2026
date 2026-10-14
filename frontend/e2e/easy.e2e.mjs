@@ -75,7 +75,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     assert.ok(clicks <= 3);
     await page.getByTestId("before-after").waitFor();
     // RULE CHANGE (owner 2026-12-16): the flux unit has ONE name everywhere, "MJy/sr summed over aperture pixels", so that exact name is allowed on the light-curve axis; "aperture" stays banned in every other sentence.
-    const text = (await mainText(page)).replace("MJy/sr summed over aperture pixels", "MJy/sr");
+    // The axis label may wrap over lines now (final fix round, item 11), so white space is compared as one space.
+    const text = (await mainText(page)).replace(/MJy\/sr\s+summed\s+over\s+aperture\s+pixels/g, "MJy/sr");
     const hit = text.match(BANNED);
     assert.equal(hit, null, `technical word in the Explore result: ${hit?.[0]}`);
     assert.match(await page.getByTestId("plain-answer").innerText(), /\d\.\d\d times (brighter|fainter)|no clear change|cannot compare/);

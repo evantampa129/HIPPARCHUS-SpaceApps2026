@@ -10,11 +10,12 @@ import { API, Analysis, Epoch, Pair } from "./api";
 import { CHIPS, Chip, ChipKind } from "./Chip";
 import { MEANING } from "./whatItMeans";
 import { headlinePair, runVerdict, withinAllowance } from "./verdict";
+import { scopeNote } from "./liveScope";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
 import { SaveInfo, csvFile, printHtml, textFile } from "./saveResult";
-import { NOISE_LINE, brightnessBarsWithError, plainAnswer, plainCount, withinNoise } from "./plain";
+import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
 import { IGNORED_LEGEND } from "./ExploreHome";
@@ -68,16 +69,27 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
   return bhLine(sig, main);
 }
 
+/** The registry wording of the control-star caveat (claim rw_aur.control_deviation): the comparison star differs by about X% ± Y%, so a calibration shift cannot be ruled out. */
+function likelyLevel(r: Pick<Analysis, "comparisons">): string {
+  const cp = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star);
+  const how = cp?.control_star ? `a comparison star differs by about ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%` : "a comparison star differs";
+  return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;
+}
+
 export function sureLine(r: Pick<Analysis, "comparisons">): string {
   const k = ruleCounts(r);
   const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
-  const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? "Not confirmed, a comparison star also changed" : withinAllowance(r) ? "No clear change, within the calibration allowance" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
+  const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? likelyLevel(r) : withinAllowance(r) ? "No clear change, within the calibration allowance" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
   return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
 }
 
 interface Props {
   r: Analysis;
   name: string;
+  /** The catalogue (SIMBAD) id of a searched star, shown in small text under the name the person typed. */
+  official?: string;
+  /** Set when this is a live run on a star whose full analysis is stored: a labelled quick look that may differ from the stored verdict. */
+  quickLook?: string;
   mode: Mode;
   pair: Pair | null;
   onPair: (p: Pair) => void;
@@ -98,7 +110,7 @@ const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye;
 /** The wavelength rule of the pair check: |Δλ| of at most this fraction of the narrower channel (backend/hipparchus/compare.py MAX_DLAMBDA_FRACTION; a test keeps the two equal). */
 export const MAX_DLAMBDA_FRACTION = 0.5;
 
-export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
+export default function ResultView({ r, name, official, quickLook, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
   const kind = displayOnly ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
   const title = displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
@@ -146,6 +158,8 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
+      {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
+      {quickLook && <p className="notice" role="note" data-testid="quick-look-note">{quickLook}</p>}
       <div className="result-head">
         <h2 id="result-h">{title}</h2>
         {kind && <Chip kind={kind} />}
@@ -331,6 +345,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
           {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={kind} />}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
+          {!displayOnly && scopeNote(r, kind) && <p className="hint" data-testid="scope-note">{scopeNote(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
         </div>
       )}
@@ -418,7 +433,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
   const times = p?.flux_ratio != null ? (p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2) : "";
   const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
-  // A likely change is never written as a plain "the change is": the control star also moved, so it is not confirmed.
+  // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
   const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
     : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
     : "there is no clear change";

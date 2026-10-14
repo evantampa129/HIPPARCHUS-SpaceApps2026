@@ -78,3 +78,12 @@ test("the timeline layout keeps every dot at its own date and separates dots tha
   assert.ok(rows >= 19 && rows <= 20);
   assert.deepEqual(m.beeswarm([5, 500], 11, 11).offsets, [0, 0], "dots that do not collide stay on the axis");
 });
+
+test("a long axis label is wrapped so it fits along the axis (audit 2026-12-16: it was cut at '...aperture pi')", () => {
+  const label = "Brightness (MJy/sr summed over aperture pixels)";
+  const lines = m.wrapLabel(label, 34);
+  assert.ok(lines.length >= 2 && lines.every((l) => l.length <= 34), JSON.stringify(lines));
+  assert.equal(lines.join(" "), label);
+  assert.deepEqual(m.wrapLabel("Date", 34), ["Date"]);
+  assert.deepEqual(m.wrapLabel("Supercalifragilisticexpialidocious-and-more-and-more", 34), ["Supercalifragilisticexpialidocious-and-more-and-more"]);
+});

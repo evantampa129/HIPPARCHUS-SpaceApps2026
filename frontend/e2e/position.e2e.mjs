@@ -130,6 +130,65 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     assert.deepEqual(archiveRequests.map((r) => r.split("&detector")[0]), ["/api/analyze?ra=133.795129&dec=-7.245147"]);
   });
 
+  test("coordinates typed in the name box are never sent to a name resolver; the typed position reaches the archive unchanged", async () => {
+    // RULE CHANGE (owner 2026-12-16, final fix round, item 1): numbers in the star-name box are a position, not a name.
+    const seen = [];
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });   // the name box lives on the Explore home
+    ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname)) seen.push(u.pathname + u.search); });
+    try {
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("279.23 38.78");
+      await ex.getByTestId("star-search-go").click();
+      await ex.waitForRequest((r) => r.url().includes("/api/observations"), { timeout: 30000 });
+    } finally { await ex.close(); }
+    assert.equal(seen.some((u) => u.includes("/explore/resolve")), false, `a name resolver was called: ${seen.join(" ")}`);
+    const obs = seen.find((u) => u.startsWith("/api/observations"));
+    assert.match(obs, /ra=279\.23&dec=38\.78/, `the exact typed position must be sent, got ${obs}`);
+  });
+
+  test("a position that matches a stored analysis (WASP-18) opens the stored answer first, with the live run offered only as a labelled quick look", async () => {
+    // RULE CHANGE (owner 2026-12-16, final fix round, item 2): stored analysis first, "Quick look" second. RULE CHANGE (owner 2026-12-17): the button no longer states a number; the answer states the number the run really used.
+    const sent = [];
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) sent.push(u.pathname); });
+    try {
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("24.3546 -45.6777");   // within a few arcsec of WASP-18
+      await ex.getByTestId("star-search-go").click();
+      const card = ex.getByTestId("stored-card");
+      await card.waitFor({ timeout: 30000 });
+      const t = await card.innerText();
+      assert.match(t, /WASP-18/); assert.match(t, /No clear change/i); assert.match(t, /92 valid pairs/);
+      assert.equal((await ex.getByTestId("quick-look").innerText()).trim(), "Quick look");
+      assert.doesNotMatch(t, /\b8 epochs\b/);
+      assert.match(t, /may differ from the stored one/);
+      assert.deepEqual(sent, [], "the stored answer needs no live request");
+    } finally { await ex.close(); }
+  });
+
+  test("the quick-look sentence shows the number of epochs the live run really used (from the response), and the page sends no epoch limit of its own", async () => {
+    const urls = [];
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    try {
+      // A real synthetic analysis of this server, moved onto WASP-18 and given a known epoch count; the answer to the one live request the click makes.
+      const targets = await (await ex.request.get(`${base}/api/targets`)).json();
+      const t0 = targets[0];
+      const real = await (await ex.request.get(`${base}/api/analyze?ra=${t0.ra}&dec=${t0.dec}&detector=${t0.detector}`)).json();
+      const body = { ...real, ra: 24.354568, dec: -45.677734, epoch_cap: { used: 7, available: 20 } };
+      await ex.route("**/api/analyze**", (route) => { urls.push(route.request().url()); return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("24.3546 -45.6777");
+      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("stored-card").waitFor({ timeout: 30000 });
+      await ex.getByTestId("quick-look").click();
+      const note = ex.getByTestId("quick-look-note");
+      await note.waitFor({ timeout: 30000 });
+      assert.match(await note.innerText(), /^Quick look \(7 epochs\)/, "the sentence must carry the count of the response");
+      assert.equal(urls.length, 1);
+      assert.equal(new URL(urls[0]).searchParams.has("limit"), false, "the page must not claim a limit it does not send");
+    } finally { await ex.close(); }
+  });
+
   test("no request left the machine", () => {
     assert.deepEqual(suite.external, []);
     assert.deepEqual(suite.attempts(), []);

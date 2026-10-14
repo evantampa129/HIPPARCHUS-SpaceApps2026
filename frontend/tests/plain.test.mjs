@@ -66,7 +66,10 @@ test("C1: a change whose control star moved beyond the floor is 'likely', in the
   assert.equal(s, "RW Aurigae looks 2.6 times brighter. A comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out; not confirmed.");
   assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner 2026-12-16): same assertion, now on verdict.ts
   assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
-  assert.match(rv, /runVerdict\(r\) === "likely" \? "Not confirmed/);
+  // RULE CHANGE (owner 2026-12-16, final fix round): the how-sure line no longer says "a comparison star also changed"; it uses the registry wording through likelyLevel().
+  assert.match(rv, /runVerdict\(r\) === "likely" \? likelyLevel\(r\)/);
+  assert.match(rv, /Not confirmed, \$\{how\}, so a calibration shift cannot be ruled out/);
+  assert.doesNotMatch(rv, /comparison star also changed/);   // RULE CHANGE (owner 2026-12-16): the old wording must never come back
   assert.match(rv, /kind === "likely"\) return `\$\{k\.stat\} of/);
   assert.equal(cases.cases.find((c) => c.id === "rw_aur").kind, "likely");
   assert.equal(cases.plain.rw_aur, s);

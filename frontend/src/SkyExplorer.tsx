@@ -255,7 +255,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
               <button type="submit" disabled={lookup.busy}>Go</button>
             </div>
             {lookup.msg && <p className={lookup.bad ? "err-inline" : "hint"} role={lookup.bad ? "alert" : "status"}>{lookup.msg}</p>}
-            <p className="hint">Names go through our backend to CDS Sesame (SIMBAD first), with a 6 s timeout and a cache.</p>
+            <p className="hint" data-testid="name-lookup-note">Names are checked against a stored SIMBAD table first. Other names go through our backend to CDS Sesame (SIMBAD first){meta?.name_lookup ? `, ${meta.name_lookup.mirrors} servers tried in turn with a ${meta.name_lookup.timeout_s} s limit in all,` : ""} with a cache.</p>
           </form>
 
           <button className="primary wide" onClick={() => onExplore(Number(centre.ra.toFixed(6)), Number(centre.dec.toFixed(6)), motionForCentre(lookup.res, centre))}>

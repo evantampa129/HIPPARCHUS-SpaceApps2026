@@ -17,6 +17,7 @@ timeouts and a cache.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import threading
@@ -96,7 +97,41 @@ def meta() -> dict:
         "judge_mode_url": JUDGE_MODE_URL,
         # Citation DOIs of the SPHEREx releases, so the page shows the same ones the evidence file carries.
         "release_dois": dict(archive.RELEASE_DOI),
+        # The name search, so the page states the real numbers: the whole lookup deadline (seconds) and the number of CDS Sesame mirrors tried.
+        "name_lookup": {"timeout_s": RESOLVE_TIMEOUT_S, "mirrors": len(SESAME_URLS)},
     }
+
+
+# ---------------------------------------------------------------- stored analyses of stars that are not presets
+
+STORED_FILE = "fainter_stars.json"
+STORED_MATCH_ARCSEC = 10.0   # a searched position this close to a stored star opens its stored analysis first
+
+
+@router.get("/stored")
+def stored_analyses() -> dict:
+    """The stored analyses of stars that have no preset (WASP-18, WASP-12): every epoch the archive listed, measured once with the unchanged method and kept in
+    submission/evidence/fainter_stars.json. A search that lands on one of them opens THIS first; the live run (at most 8 epochs) is only a quick look.
+    Numbers are copied from the file, nothing is computed here."""
+    path = archive.DATA_DIR.parent / "submission" / "evidence" / STORED_FILE
+    try:
+        d = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {"match_arcsec": STORED_MATCH_ARCSEC, "items": []}
+    items = []
+    for key, e in d.items():
+        if not isinstance(e, dict) or "valid_pairs" not in e:
+            continue
+        hp = e.get("headline_pair") or {}
+        items.append({"id": key, "name": e["name"], "ra": e["ra"], "dec": e["dec"], "detector": e["detector"], "gaia_g": e.get("gaia_g"),
+                      "n_epochs": e["n_epochs"], "n_usable": e["n_usable"], "valid_pairs": e["valid_pairs"],
+                      "flagged_no_floor": e["flagged_no_floor"], "flagged_central_floor": e["flagged_central_floor"],
+                      "flagged_conservative_floor": e["flagged_conservative_floor"],
+                      "floor_central": e["floor_central"], "floor_conservative": e["floor_conservative"],
+                      "kind": e["app_verdict_kind"], "chip": e["app_chip"],
+                      "headline_pair": {k: hp.get(k) for k in ("a", "b", "flux_ratio", "significance", "significance_central_floor", "significance_conservative_floor")} if hp else None,
+                      "evidence_file": f"submission/evidence/{STORED_FILE}"})
+    return {"match_arcsec": STORED_MATCH_ARCSEC, "items": items}
 
 
 # ---------------------------------------------------------------- HiPS layers
@@ -238,6 +273,9 @@ def hips() -> dict:
 
 # Letters, digits, spaces and the punctuation real designations use
 # ("Barnard's Star", "WISE J085510.83-071442.5", "NGC 1952", "V* RW Aur", "[ABC] 12").
+# Two numbers (decimal or sexagesimal) are a position, never a name: a name resolver must not see them (audit 2026-12-16: "279.23 38.78" came back as Vega).
+_NUM = r"[+-]?\d[\d.]*(?:[hdms°'′\":]\s*[\d.]*)*"
+COORD_LIKE_RE = re.compile(rf"^{_NUM}(?:\s*[,;]\s*|\s+){_NUM}(?:\s+{_NUM})*$", re.I)
 NAME_RE = re.compile(r"^[A-Za-z0-9 +\-_.'*()\[\]:/]{1,64}$")
 SESAME_URLS = [
     "https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV?",
@@ -342,12 +380,20 @@ def _from_table(clean: str, e: dict, why: str | None = None) -> dict:
     return out   # not cached: the table answers instantly every time
 
 
+def _did_you_mean(clean: str) -> str:
+    """" Did you mean “Betelgeuse”?" from the stored table only; empty when nothing is close."""
+    near = name_table.suggest(clean)
+    return (" Did you mean " + " or ".join(f"“{n}”" for n in near) + "?") if near else ""
+
+
 @router.get("/resolve")
 def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
     """Object name -> position, through CDS Sesame (SIMBAD, then NED and VizieR). Case, extra spaces, Greek-letter forms and HD/HIP/Gaia numbers are normalised first.
 
     Errors carry a stable `code` next to `detail` (hipparchus.errors): bad_name 422, name_lookup_disabled 503, name_lookup_budget 503, not_found 404, name_service_down 502/504."""
     clean = normalize_name(name)
+    if COORD_LIKE_RE.fullmatch(clean):
+        raise CodedHTTPException(422, "bad_name", "That looks like coordinates, not a name. Type the RA and Dec in the position fields, or in the name box of the front door, which reads them as a position.")
     if not NAME_RE.fullmatch(clean):
         raise CodedHTTPException(422, "bad_name", "Names may contain letters, digits, spaces and + - _ . ' * ( ) [ ] : / only (max 64).")
     key = clean.lower()
@@ -395,7 +441,7 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
             last_error = "unreadable answer"
             continue
         if found is None:
-            raise CodedHTTPException(404, "not_found", f"Sesame found no object called “{clean}”.")
+            raise CodedHTTPException(404, "not_found", f"Sesame found no object called “{clean}”.{_did_you_mean(clean)}")
         ra, dec = propagate(found["ra_j2000"], found["dec_j2000"], found["pm_ra_masyr"], found["pm_dec_masyr"])
         out = {"query": clean, **found, "ra": round(ra, 6), "dec": round(dec, 6),
                "epoch": SPHEREX_EPOCH_YR if found["pm_ra_masyr"] is not None else 2000.0,
@@ -407,7 +453,7 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
         return out
     status = 504 if last_error == "timeout" else 502
     raise CodedHTTPException(status, "name_service_down", f"The name resolver (CDS Sesame and its two mirrors) could not be reached ({last_error}). "
-                                "Type the RA/Dec instead, or try again later.")
+                                f"Type the RA/Dec instead, or try again later.{_did_you_mean(clean)}")
 
 
 # ---------------------------------------------------------------- spectrum

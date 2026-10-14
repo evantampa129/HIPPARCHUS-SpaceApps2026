@@ -31,7 +31,10 @@ import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
-import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
+import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
+import { parseTypedPosition } from "./typedPosition";
+import { StoredCard } from "./StoredCard";
+import { StoredAnalysis, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
@@ -142,7 +145,7 @@ export default function App() {
   // Audit M8: "Show details" opens the full tables under this one result only. It never switches the app to Tools and is never remembered.
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Audit H5: the name the visitor searched for, kept with the position it resolved to, so the result keeps the name in its heading and sentences.
-  const [searched, setSearched] = useState<{ name: string; ra: number; dec: number } | null>(null);
+  const [searched, setSearched] = useState<{ name: string; ra: number; dec: number; official?: string } | null>(null);
   const showSci = science || detailsOpen;
   const [story, setStory] = useState(() => pageFromHash(window.location.hash) === "story");   // the RW Aur story
   const [method, setMethod] = useState(() => pageFromHash(window.location.hash) === "method");   // "Method in one page"
@@ -167,6 +170,9 @@ export default function App() {
   const [pairSel, setPairSel] = useState<Pair | null>(null);
   const [view, setView] = useState<ViewId>(u.view ?? "analysis");
   const [meta, setMeta] = useState<ExploreMeta | null>(null);
+  // Stars with a stored analysis but no preset (WASP-18, WASP-12): a search that lands on one opens the stored answer first; the live run is a "Quick look".
+  const [storedList, setStoredList] = useState<{ items: StoredAnalysis[]; match_arcsec: number }>({ items: [], match_arcsec: 10 });
+  const [storedHit, setStoredHit] = useState<{ s: StoredAnalysis; quick: () => void } | null>(null);
   const [frame, setFrame] = useState(26); // D2 channel 10, ~1.32 µm: a bright, clean frame to start on
   // Which other epochs may be compared with the selected one (the backend decides, see EpochCompare).
   const compat = useCompat(res, epochSel);
@@ -200,9 +206,14 @@ export default function App() {
   useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])).finally(() => setTargetsReady(true)); }, []);
   useEffect(() => { get<FovLimits>("/fov", {}).then((l) => { setLimits(l); setLimitsState("ok"); }).catch(() => setLimitsState("missing")); }, []);
   useEffect(() => { get<ExploreMeta>("/explore/meta", {}).then(setMeta).catch(() => setMeta(null)); }, []);
+  useEffect(() => { get<{ items: StoredAnalysis[]; match_arcsec: number }>("/explore/stored", {}).then(setStoredList).catch(() => undefined); }, []);
 
   // The stability report exists only for the presets (it is precomputed).
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
+  // The stored star the RESULT sits on: the form text when it matches exactly, else the result's own position and detector (a name search, a link or a typed
+  // position that falls on the star). Audit 2026-12-16: tying this to the form text made the stored stability run vanish ("no stored stability run").
+  const quickLook = res && !res.target_evidence ? (() => { const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec); return sa ? quickLookNote(quickUsed(res), sa) : undefined; })() : undefined;
+  const storedPreset = preset ?? (res ? targets.find((t) => t.detector === res.detector && Math.hypot((res.ra - t.ra) * Math.cos((res.dec * Math.PI) / 180), res.dec - t.dec) <= PRESET_RADIUS_DEG) : undefined);
   const evidenceAnalysis = res?.target_evidence !== undefined;
 
   useEffect(() => () => { request.current?.abort(); autoran.current = false; }, []);
@@ -300,9 +311,9 @@ export default function App() {
   };
   // The form buttons go through the position service first: it reads sexagesimal text, applies the optional proper motion and tells us when the
   // target would be outside the cutout. In that case nothing is sent until the person confirms ("anyway"). A server without /position keeps the old behaviour.
-  const submit = async (kind: "search" | "analyze", force = false) => {
+  const submit = async (kind: "search" | "analyze", force = false, quick = false) => {
     const signal = startRequest();
-    setError(null); setHeld(null);
+    setError(null); setHeld(null); setStoredHit(null);
     let coords = { ra, dec };
     const fc = checkFov(fov, lim);
     if (!fc.ok) { setErrorCode(null); setError(fc.message); return; }
@@ -311,6 +322,9 @@ export default function App() {
       if (signal.aborted) return;
       if (!force && blockingWarnings(res).length > 0) { setHeld(kind); return; }
       coords = archiveCoords(inputs, res);
+      // A position on a star with a stored analysis opens that first; the live run waits behind "Quick look".
+      const sh = quick ? null : storedAt(storedList.items, Number(coords.ra), Number(coords.dec), storedList.match_arcsec);
+      if (sh) { setStoredHit({ s: sh, quick: () => void submit(kind, force, true) }); return; }
     } catch (e) {
       if (signal.aborted) return;
       const msg = String((e as Error).message);
@@ -319,7 +333,7 @@ export default function App() {
     }
     if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
   };
-  const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { setEdited(true); cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
+  const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { setStoredHit(null); setEdited(true); cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
   // A new field of view makes the shown listing and analysis stale: they belong to the field they were asked for.
   const onFov = (v: string) => { cancelRequest(); setHeld(null); setFov(v); setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null); };
   const useOfficial = (u: UseOfficialCoordinates) => {
@@ -332,30 +346,52 @@ export default function App() {
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
-    setError(null); setBusy("Looking up the star name.");
+    setError(null); setStoredHit(null);
+    // Audit 2026-12-16: "279.23 38.78" was sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
+    // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
+    const typed = parseTypedPosition(name);
+    if (typed) {
+      setBusy("Reading the position.");
+      let pos: PositionResult;
+      try { pos = await get<PositionResult>("/position", positionParams({ ...EMPTY_INPUTS, ...typed }, fovParams), signal); }
+      catch (e) { if (signal.aborted) return; setBusy(null); setErrorCode(null); setError(String((e as Error).message)); return; }
+      if (signal.aborted) return;
+      setBusy(null);
+      const c = archiveCoords({ ...EMPTY_INPUTS, ...typed }, pos);
+      await openPosition({ ra: Number(c.ra), dec: Number(c.dec), oname: "", pm_ra_masyr: null, pm_dec_masyr: null } as unknown as Resolved, `RA ${c.ra}, Dec ${c.dec}`, signal, c);
+      return;
+    }
+    setBusy("Looking up the star name.");
     let at: Resolved;
     try { at = await get<Resolved>("/explore/resolve", { name }, signal); }
-    catch (e) { if (signal.aborted) return; setBusy(null); setErrorCode(e instanceof ApiError ? e.code : null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess ? ` Did you mean "${guess}"?` : ""}`); return; }
+    catch (e) { if (signal.aborted) return; setBusy(null); setErrorCode(e instanceof ApiError ? e.code : null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess && !/did you mean/i.test(String((e as Error).message)) ? ` Did you mean "${guess}"?` : ""}`); return; }
     if (signal.aborted) return;
     setBusy(null);
+    await openPosition(at, name, signal);
+  };
+  // The part of the name search after a position is known (resolved from a name, or typed as numbers): a stored star opens its stored answer, anything else is a live run.
+  const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false) => {
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     if (t) { analyzeTarget(t); return; }
-    const shown = (at.oname || name).trim();
-    setSearched({ name: shown, ra: at.ra, dec: at.dec });
-    setRa(String(at.ra)); setDec(String(at.dec));
+    const shown = name.trim();
+    const raText = exact?.ra ?? String(at.ra), decText = exact?.dec ?? String(at.dec);
+    setSearched({ name: shown, ra: at.ra, dec: at.dec, official: at.oname || undefined });
+    setRa(raText); setDec(decText);
+    const sh = quick ? null : storedAt(storedList.items, at.ra, at.dec, storedList.match_arcsec);
+    if (sh) { setStoredHit({ s: sh, quick: () => { const sig = startRequest(); setStoredHit(null); void openPosition(at, name, sig, exact, true); } }); return; }
     // The resolver moved the catalogue position by the proper motion it returned (HIP, Gaia and other names alike); the form keeps that motion and its epoch.
     const motion = motionForCentre(at, at);
     setEpoch(motion ? String(motion.epoch) : ""); setPmRa(motion ? String(motion.pmRa) : ""); setPmDec(motion ? String(motion.pmDec) : "");
     // Coverage first: the detector is the one that has photos of this position, not always detector 1.
     setBusy("Asking the IRSA archive which SPHEREx photos cover this star.");
     let listing: Observations;
-    try { listing = await get<Observations>("/observations", { ra: String(at.ra), dec: String(at.dec), ...fovParams }, signal); }
+    try { listing = await get<Observations>("/observations", { ra: raText, dec: decText, ...fovParams }, signal); }
     catch (e) { if (signal.aborted) return; setBusy(null); setError(String((e as Error).message)); setErrorCode(e instanceof ApiError ? e.code : null); setCapacity(capacityOf(e)); return; }
     if (signal.aborted) return;
     const plan = nameSearchPlan(listing.per_detector, shown);
     if (plan.detector === null) { setBusy(null); setObs(listing); setErrorCode("no_coverage"); setError(plan.message); return; }
     setDetector(plan.detector);
-    await analyze({ ra: String(at.ra), dec: String(at.dec), detector: plan.detector });
+    await analyze({ ra: raText, dec: decText, detector: plan.detector });
   };
   const analyzeTarget = (t: Target, push = true) => {
     // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
@@ -466,6 +502,7 @@ export default function App() {
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
+    setStoredHit(null);
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
@@ -544,6 +581,7 @@ export default function App() {
         <>
           {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
+          {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
           <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} /></Suspense>
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
@@ -631,6 +669,7 @@ export default function App() {
 
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
       {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
+          {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
 
       {obs && (science
         ? <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />
@@ -638,14 +677,14 @@ export default function App() {
             details={<ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />} />)}
       {res && (
         <>
-          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
+          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
-          <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={showSci} />
-          {capNotice(res.epoch_cap, !!preset) && (
+          <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence ? storedPreset.id : null} open={showSci} />
+          {capNotice(res.epoch_cap, !!storedPreset) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
-              {capNotice(res.epoch_cap, !!preset)}{preset ? ` Judge Mode, ${preset.name} shows the full run.` : ""}
+              {capNotice(res.epoch_cap, !!storedPreset)}{storedPreset ? ` Judge Mode, ${storedPreset.name} shows the full run.` : ""}
             </p>
           )}
           {science && <>
@@ -658,9 +697,9 @@ export default function App() {
           <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} unit={fluxUnit} onUnit={setFluxUnit} />}
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
-          {preset && !preset.evidence && <Stability id={preset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
-          {preset && !preset.evidence && <TargetReport id={preset.id} />}
-          {preset && preset.has_motion_track !== false && <MotionTrackPanel id={preset.id} />}
+          {storedPreset && !storedPreset.evidence && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
+          {storedPreset && !storedPreset.evidence && <TargetReport id={storedPreset.id} />}
+          {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           </>}
         </>
       )}
