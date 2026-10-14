@@ -252,7 +252,7 @@ def motion_summary(target_id: str) -> dict:
     f, old = t["new_fit_with_parallax"], t["old_fit_stored"]
     cats = [{"label": c["catalogue"]["label"], "source": c["catalogue"]["source"], "reliable": c["catalogue"]["reliable"],
              "speed_arcsec_yr": c["new_fit"]["catalogue_total_arcsec_yr"], "bearing_deg": c["new_fit"]["catalogue_bearing_deg"],
-             "difference_sigma": c["new_fit"]["diff_total_sigma"], "agrees": c["new_fit"]["agrees_within_3_sigma"]} for c in t["comparisons"]]
+             "difference_sigma": max((c["new_fit"]["diff_E_sigma"], c["new_fit"]["diff_N_sigma"]), key=abs), "agrees": c["new_fit"]["agrees_within_3_sigma"]} for c in t["comparisons"]]
     return {"name": t["name"], "label": "EXPERIMENTAL", "speed_arcsec_yr": f["mu_total_arcsec_yr"], "speed_err": f["mu_total_err"],
             "bearing_deg": f["bearing_deg"], "compass": f["compass"], "baseline_days": f["baseline_days"], "n_epochs": f["n_selected"],
             "parallax_mas": t["parallax"]["value_mas"], "parallax_source": t["parallax"]["source"],

@@ -61,7 +61,7 @@ def build() -> dict:
     blind = _load("blind_test.json")
     sc, fl = blind["score"], blind["secondary_with_floors"]["outcome_central_floor"]["stable_control"]
     plain = {
-        "rw_aur": (f"RW Aurigae looks {rw_n['max_flux_ratio']:.1f} times brighter. A comparison star differs by {ctrl_pct:.0f}% ± {ctrl_err:.0f}%, so a calibration shift cannot be ruled out; not confirmed."
+        "rw_aur": (f"RW Aurigae looks {rw_n['max_flux_ratio']:.1f} times brighter. This is not confirmed. A comparison star differs by {ctrl_pct:.0f}% ± {ctrl_err:.0f}%, so the readings may have shifted."
                    if rw_kind == "likely" else f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days, at one infrared colour."),
         "barnard": "A very bright star. Its photos are overloaded, so we refuse to compare them.",
         "wise0855": "A faint, cold star. None of its photos shows a clear change.",
