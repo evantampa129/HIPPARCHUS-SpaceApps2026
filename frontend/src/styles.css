@@ -439,3 +439,4 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 .feasibility input[type="range"] { width: min(260px, 100%); }
 .feas-ok { color: var(--ok); } .feas-warn { color: var(--warn); } .feas-bad { color: var(--bad); }
 .feas-out ul { margin: 4px 0; padding-left: 18px; }
+.story p { max-width: 70ch; }
