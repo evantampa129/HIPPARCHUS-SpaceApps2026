@@ -15,6 +15,30 @@ export function playbackEpochs(epochs: Epoch[], showFlagged: boolean): Epoch[] {
 // Playback needs two frames; "usable" is never relaxed, the flagged option only widens the set of frames.
 export const canPlay = (epochs: Epoch[], showFlagged: boolean): boolean => playbackEpochs(epochs, showFlagged).length >= 2;
 
+// Stepping one frame back or forward through the playback sequence. At the ends it wraps when looping, otherwise it stays on the end frame.
+export function stepEpoch(seq: Epoch[], currentId: string | undefined, dir: 1 | -1, loop: boolean): Epoch | undefined {
+  if (seq.length === 0) return undefined;
+  const i = seq.findIndex((e) => e.obs_id === currentId);
+  if (i < 0) return dir === 1 ? seq[0] : seq[seq.length - 1];
+  const j = i + dir;
+  if (j >= 0 && j < seq.length) return seq[j];
+  return loop ? seq[(j + seq.length) % seq.length] : seq[i];
+}
+
+// True when playback should keep running after this frame (it stops at the last frame unless looping).
+export const keepsPlaying = (seq: Epoch[], currentId: string | undefined, loop: boolean): boolean =>
+  loop || seq.findIndex((e) => e.obs_id === currentId) < seq.length - 1;
+
+// The date drawn on a frame: the UTC day of the observation.
+export const frameDate = (e: Epoch): string => (e.date_obs ?? "").slice(0, 10);
+
+// One line under the series: frame position, date, and (for a flagged frame) that it is an image, not a measurement.
+export function frameCaption(seq: Epoch[], e: Epoch): string {
+  const i = seq.findIndex((x) => x.obs_id === e.obs_id);
+  const pos = i >= 0 ? `Frame ${i + 1} of ${seq.length}, ` : "";
+  return `${pos}${frameDate(e)} UTC${e.usable ? "" : ", flagged: shown as an image, not a measurement"}.`;
+}
+
 export const hasFlagged = (epochs: Epoch[]): boolean => epochs.some((e) => !e.usable);
 
 export const isEvidencePreset = (t: Target): boolean => t.evidence !== undefined;

@@ -83,9 +83,11 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
   });
 
   test("Epsilon Indi B: playback of usable epochs shows only usable frames; the labelled option adds the flagged ones as images", async () => {
+    // RULE CHANGE (owner, challenge round): the player shows every epoch with an image by default, flagged ones labelled; unticking the option returns to usable epochs only.
+    assert.equal(await page.getByTestId("show-flagged").isChecked(), true, "on by default");
+    await page.getByTestId("show-flagged").uncheck();
     const play = page.getByRole("button", { name: "Play usable epochs in time order" });
     assert.equal(await play.isEnabled(), true, "8 usable epochs: playback is available as before");
-    assert.equal(await page.getByTestId("show-flagged").isChecked(), false, "off by default");
     assert.match(await page.locator("label.show-flagged").innerText(), /Show flagged epochs as images \(not measurements\)/);
     await play.click();
     const seen = new Set(), order = [];
@@ -140,7 +142,10 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
     assert.equal(await page.getByRole("heading", { name: "Valid comparisons" }).count(), 0);
     assert.match(await page.getByTestId("disabled-compare").innerText(), /DISABLED/);
     await frameLoaded();
+    // RULE CHANGE (owner, challenge round): flagged frames play by default, so the usable-only rule is checked after unticking the option.
+    await page.getByTestId("show-flagged").uncheck();
     assert.equal(await page.getByRole("button", { name: "Play usable epochs in time order" }).isDisabled(), true, "usable playback needs two usable epochs: not relaxed");
+    await page.getByTestId("show-flagged").check();
     await page.getByTestId("flag-explainer").waitFor();
     const ex = await page.getByTestId("flag-explainer").innerText();
     assert.match(ex, /OVERFLOW/); assert.match(ex, /saturation/); assert.match(ex, /SUR_ERROR/); assert.match(ex, /BLOOM/); assert.match(ex, /bloom artefact/);
