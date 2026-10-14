@@ -10,8 +10,11 @@ export const CUES: Cue[] = [
   { startMs: 7000, endMs: 10000, text: "HIPPARCHUS refuses them and shows the few it can trust." },
   { startMs: 10300, endMs: 12900, text: "Two dates, two wavelengths: not proof of real change." },
   { startMs: 13200, endMs: 17600, text: "RW Aurigae: only 8 of 1,540 pairs pass the checks." },
-  { startMs: 17900, endMs: 20300, text: "Experimental: Barnard’s Star motion against Gaia." },
-  { startMs: 20400, endMs: 23800, text: "RW Aurigae: likely ×2.56 brighter, not confirmed. Barnard’s Star: refused." },
+  { startMs: 17900, endMs: 19900, text: "Experimental: Barnard’s Star motion against Gaia." },
+  // Final fix round (2026-12-16, item 12): one caption per shot. The RW Aurigae scene runs 20.0 to 22.2 s and the Barnard’s Star scene from 22.2 s,
+  // so "Barnard’s Star: refused." no longer sits over the RW Aurigae picture. The three-word Barnard line is up 1.5 s.
+  { startMs: 20100, endMs: 22200, text: "RW Aurigae: likely ×2.56 brighter, not confirmed." },
+  { startMs: 22300, endMs: 23800, text: "Barnard’s Star: refused." },
   { startMs: 23900, endMs: 25900, text: "A known asteroid, not Planet X." },
   { startMs: 26200, endMs: 29200, text: "HIPPARCHUS has not found Planet X; it shows what can be trusted." },
 ];
