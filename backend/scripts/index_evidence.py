@@ -63,6 +63,7 @@ WRITER = {
     "channel_reliability.json": "backend/scripts/make_channel_reliability.py",
     "target_verdicts.json": "backend/scripts/make_target_verdicts.py",
     "proper_motion.json": "backend/scripts/proper_motion.py",
+    "proper_motion_parallax.json": "backend/scripts/make_proper_motion_parallax.py",
     "false_colour.json": "backend/scripts/make_false_colour.py",
 }
 

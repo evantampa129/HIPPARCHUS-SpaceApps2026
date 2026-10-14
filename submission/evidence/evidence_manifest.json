@@ -348,6 +348,12 @@
    "written_by": "backend/scripts/proper_motion.py"
   },
   {
+   "file": "submission/evidence/proper_motion_parallax.json",
+   "sha256": "0cf1af45c09732826b31216f07b3d10f8e02d06aaacc0239bb57e033e443a1a1",
+   "bytes": 13974,
+   "written_by": "backend/scripts/make_proper_motion_parallax.py"
+  },
+  {
    "file": "submission/evidence/psfsub_check.json",
    "sha256": "d1ac41a79341721e0a150a94f3d9105536dd8215006023dd001af20e6a11ea6d",
    "bytes": 541384,
