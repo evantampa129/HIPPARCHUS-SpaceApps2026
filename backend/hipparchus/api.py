@@ -61,6 +61,21 @@ TARGETS = [
      "why": "The coldest known brown dwarf: faint, so this tests the limit of the data."},
 ]
 
+# Public presets of the two official targets whose stored cutouts are operator-only (redistribution of SPHEREx cutouts is not stated by IRSA for SPHEREx): they are
+# run live from IRSA at the moment of the click and nothing is baked into the image. Listed only when the stored-evidence preset of the same id is NOT available here.
+LIVE_PRESETS = [
+    {"id": "eps_indi_b", "name": "Epsilon Indi B", "ra": 331.096644, "dec": -56.80066, "detector": "SPHEREx-D3", "live": True,
+     "why": "A brown dwarf that moves about 4.7 arcsec a year. The images are fetched live from the archive when you run it, and the quality rules decide per epoch what can be measured."},
+    {"id": "r_dra", "name": "R Draconis", "ra": 248.167233, "dec": 66.755024, "detector": "SPHEREx-D1", "live": True,
+     "why": "A bright Mira variable. The images are fetched live from the archive when you run it; epochs that fail the quality rules are shown as images with their flags and are never measured."},
+]
+
+
+def _live_presets(stored: list[dict]) -> list[dict]:
+    have = {t["id"] for t in stored}
+    return [t for t in LIVE_PRESETS if t["id"] not in have]
+
+
 # We keep finished analyses in memory so we can serve the images after the JSON.
 # One process, a handful of targets: a dict is enough, no database needed.
 _RESULTS: dict[str, dict] = {}
@@ -125,7 +140,8 @@ def health() -> dict:
 def targets() -> list[dict]:
     # The stored-evidence presets (Epsilon Indi B, R Draconis) are added only when the operator configured and verified the evidence directory; otherwise this is TARGETS.
     # has_motion_track tells the page whether /motion_track/{id} has anything to show, so it never asks (and logs a 404) for a target without that evidence.
-    return [{**t, "has_motion_track": _has_motion_track(t["id"])} for t in TARGETS + target_evidence.presets()]
+    stored = target_evidence.presets()
+    return [{**t, "has_motion_track": _has_motion_track(t["id"])} for t in TARGETS + stored + _live_presets(stored)]
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"
@@ -166,7 +182,7 @@ def robustness(target_id: str) -> dict:
 
 
 PROPER_MOTION = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_motion.json"
-PROPER_MOTION_IDS = {"wise0855": "wise0855", "barnard": "barnard", "eps_ind_b": "eps_ind_b"}
+PROPER_MOTION_IDS = {"wise0855": "wise0855", "barnard": "barnard", "eps_ind_b": "eps_ind_b", "eps_indi_b": "eps_ind_b"}
 
 
 class TrackEpoch(BaseModel):

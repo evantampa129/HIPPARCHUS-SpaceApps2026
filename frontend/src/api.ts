@@ -9,6 +9,8 @@ export interface Target {
   evidence?: { kind: string; n_cutouts: number; ledger_sha256: string | null };
   // False when no measured proper-motion fit is stored for this preset, so the page does not ask for it. Absent on older servers (then it asks, as before).
   has_motion_track?: boolean;
+  // True for the presets that are run live from the archive at the click (nothing stored): Epsilon Indi B and R Draconis where the operator cutouts are not available.
+  live?: boolean;
 }
 
 export interface Issue { code: string; severity: "reject" | "warn"; message: string }

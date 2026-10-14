@@ -44,8 +44,11 @@ def _plain(targets):
 
 
 def test_default_targets_are_exactly_the_three_presets_and_the_stored_targets_are_refused_with_a_reason(client):
-    assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855"]
-    assert _plain(client.get("/targets").json()) == api.TARGETS
+    # RULE CHANGE (owner, challenge round): without verified operator cutouts the two stored targets are listed as LIVE presets (fetched from IRSA at the click, nothing stored).
+    ids = [t["id"] for t in client.get("/targets").json()]
+    assert ids == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]
+    assert _plain([t for t in client.get("/targets").json() if not t.get("live")]) == api.TARGETS
+    assert all(t["live"] and "evidence" not in t for t in client.get("/targets").json() if t["id"] in ("eps_indi_b", "r_dra"))
     r = client.get("/target-evidence/eps_indi_b/analysis")
     assert r.status_code == 503 and r.json()["detail"] == "No stored cutouts of this target are available on this server."
     assert client.get("/target-evidence/nope/analysis").status_code == 404
@@ -118,7 +121,9 @@ def test_a_corrupted_file_is_a_503_that_names_the_file_and_the_others_still_work
     r = client.get("/target-evidence/eps_indi_b/analysis")
     assert r.status_code == 503 and "synthetic00.fits" in r.json()["detail"] and "SHA-256" in r.json()["detail"]
     assert client.get("/target-evidence/r_dra/analysis").status_code == 200
-    assert [t["id"] for t in client.get("/targets").json()][-1] == "r_dra"
+    ts = {t["id"]: t for t in client.get("/targets").json()}
+    assert "evidence" in ts["r_dra"] and not ts["r_dra"].get("live"), "the verified stored target keeps its stored preset"
+    assert ts["eps_indi_b"].get("live") is True and "evidence" not in ts["eps_indi_b"], "RULE CHANGE (owner, challenge round): the refused one is offered as a live preset"
     by = {x["id"]: x for x in client.get("/official-targets").json()["targets"]}
     assert by["eps_indi_b"]["levels"]["OBSERVATIONS_AVAILABLE"]["value"] is False and "SHA-256" in by["eps_indi_b"]["levels"]["OBSERVATIONS_AVAILABLE"]["evidence"]
 
@@ -149,7 +154,7 @@ def test_a_misconfigured_directory_never_breaks_the_other_routes(client, tmp_pat
     (tmp_path / "retrieval_ledger.json").write_text('{"files": [{"bytes": "x"}]}')
     monkeypatch.setenv(te.ENV_DIR, str(tmp_path))
     te.reset_for_tests()
-    assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855"]
+    assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]   # RULE CHANGE (owner, challenge round): live presets
     assert client.get("/target-evidence/eps_indi_b/analysis").status_code == 503
     assert client.get("/analysis/0123456789abcdef/evidence.json").status_code == 404
     assert client.get("/official-targets").status_code == 200 and client.get("/position", params={"ra": 10, "dec": 10}).status_code == 200

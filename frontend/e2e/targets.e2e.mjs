@@ -207,9 +207,12 @@ describe("Without the evidence directory the two targets say so and nothing is i
   before(async () => { suite = await startSuite({ probePath: "/api/targets" }); ({ base } = suite); page = await suite.newPage(); });
   after(async () => { await suite?.stop(); });
 
-  test("/targets keeps the three presets, the status says why, the official panel shows the levels as not available", async () => {
+  test("/targets keeps the three presets and adds the two live presets, the status says why, the official panel shows the levels as not available", async () => {
     const t = await (await fetch(`${base}/api/targets`)).json();
-    assert.deepEqual(t.map((x) => x.id), ["rw_aur", "barnard", "wise0855"]);
+    // RULE CHANGE (owner, challenge round): Epsilon Indi B and R Draconis are public presets that are fetched live from IRSA when the operator cutouts are not here.
+    assert.deepEqual(t.map((x) => x.id), ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]);
+    assert.deepEqual(t.filter((x) => x.live).map((x) => x.id), ["eps_indi_b", "r_dra"]);
+    assert.ok(t.every((x) => !x.evidence), "no stored cutouts are claimed for them");
     const st = await (await fetch(`${base}/api/target-evidence/status`)).json();
     assert.equal(st.directory_configured, false); assert.match(st.reason, /No stored cutouts of this target are available on this server/);
     assert.equal((await fetch(`${base}/api/target-evidence/eps_indi_b/analysis`)).status, 503);
@@ -217,6 +220,6 @@ describe("Without the evidence directory the two targets say so and nothing is i
     await page.getByText("Show the five targets and their coverage").click();
     const lv = await page.getByTestId("levels-eps_indi_b").innerText();
     assert.match(lv, /OBSERVATIONS_AVAILABLE: no/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: no/); assert.match(lv, /No stored cutouts of this target are available on this server/);
-    assert.equal(await page.getByRole("button", { name: "Epsilon Indi B", exact: true }).count(), 0);
+    assert.ok((await page.getByRole("button", { name: "Epsilon Indi B", exact: true }).count()) >= 1, "the live preset is a button");
   });
 });

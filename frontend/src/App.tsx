@@ -685,10 +685,11 @@ export default function App() {
           {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} />}
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
-          <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence ? storedPreset.id : null} open={showSci} />
-          {capNotice(res.epoch_cap, !!storedPreset) && (
+          {storedPreset?.live && <p className="hint" role="note" data-testid="live-ack">These images were fetched live from the NASA/IPAC Infrared Science Archive (IRSA) for this run and are not stored by HIPPARCHUS. This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.</p>}
+          <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence && !storedPreset.live ? storedPreset.id : null} open={showSci} />
+          {capNotice(res.epoch_cap, !!storedPreset && !storedPreset.live) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
-              {capNotice(res.epoch_cap, !!storedPreset)}{storedPreset ? ` Judge Mode, ${storedPreset.name} shows the full run.` : ""}
+              {capNotice(res.epoch_cap, !!storedPreset && !storedPreset.live)}{storedPreset && !storedPreset.live ? ` Judge Mode, ${storedPreset.name} shows the full run.` : ""}
             </p>
           )}
           {science && <>
@@ -701,8 +702,8 @@ export default function App() {
           <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} unit={fluxUnit} onUnit={setFluxUnit} />}
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
-          {storedPreset && !storedPreset.evidence && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
-          {storedPreset && !storedPreset.evidence && <TargetReport id={storedPreset.id} />}
+          {storedPreset && !storedPreset.evidence && !storedPreset.live && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
+          {storedPreset && !storedPreset.evidence && !storedPreset.live && <TargetReport id={storedPreset.id} />}
           {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           </>}
           {!science && (
