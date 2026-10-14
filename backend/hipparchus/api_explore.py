@@ -248,7 +248,6 @@ SESAME_URLS = [
 SESAME_HOSTS = ("unistra.fr", "vizier.idia.ac.za", "vizier.cfa.harvard.edu", "cds.unistra.fr")
 RESOLVE_TIMEOUT_S = 15.0          # the whole lookup: every mirror together (the live Space measured 13 s of timeouts with 2 x 6 s)
 RESOLVE_ATTEMPT_MAX_S = 8.0       # one mirror never gets more than this, so a hanging first mirror leaves time for the others
-RESOLVE_TABLE_TIMEOUT_S = 6.0     # a name that is in the stored table waits less for the network: the table answers after that
 MAX_XML_BYTES = 64_000
 _RESOLVE_CACHE = _TTLCache(ttl=24 * 3600, max_items=512)
 
@@ -327,18 +326,20 @@ def normalize_name(name: str) -> str:
     return clean
 
 
-def _from_table(clean: str, e: dict, why: str | None) -> dict:
-    """The stored SIMBAD answer, in the same shape as a live one, used when the name service cannot be reached."""
+def _from_table(clean: str, e: dict, why: str | None = None) -> dict:
+    """The stored SIMBAD answer, in the same shape as a live one. It is the first thing a name is checked against (no network call, no budget unit);
+    `why` is only given by older callers that fell back after a network failure."""
     found = {"ra_j2000": e["ra_j2000"], "dec_j2000": e["dec_j2000"], "oname": e["simbad_id"], "otype": e["otype"],
              "resolver": "SIMBAD (stored table)", "pm_ra_masyr": e["pm_ra_masyr"], "pm_dec_masyr": e["pm_dec_masyr"]}
     ra, dec = propagate(found["ra_j2000"], found["dec_j2000"], found["pm_ra_masyr"], found["pm_dec_masyr"])
     prov = name_table.provenance()
     moved = found["pm_ra_masyr"] is not None
     out = {"query": clean, **found, "ra": round(ra, 6), "dec": round(dec, 6), "epoch": SPHEREX_EPOCH_YR if moved else 2000.0,
-           "note": (f"The name service could not be reached ({why}), so this is the stored SIMBAD position (retrieved {prov['retrieved']}). "
+           "note": ((f"The name service could not be reached ({why}), so this is the stored SIMBAD position (retrieved {prov['retrieved']}). " if why
+                     else f"This is the stored SIMBAD position (retrieved {prov['retrieved']}); no name service was asked. ")
                     + (f"Moved by its proper motion to {SPHEREX_EPOCH_YR}, the middle of the SPHEREx observations." if moved else "No proper motion listed: catalogue (J2000) position.")),
            "service": "stored table: " + prov["source"], "cached": False}
-    return out   # not cached: the next lookup asks the name service again
+    return out   # not cached: the table answers instantly every time
 
 
 @router.get("/resolve")
@@ -353,13 +354,16 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
     hit = _RESOLVE_CACHE.get(key)
     if hit is not None:
         return {**hit, "cached": True}
+    # The stored SIMBAD table comes FIRST: a listed name answers at once, with no network call and no budget unit, also on a stored-only server.
+    stored = name_table.lookup(clean)
+    if stored is not None:
+        return _from_table(clean, stored)
     if archive.OFFLINE:
         raise CodedHTTPException(503, "name_lookup_disabled",
                                  "Name resolution needs an outgoing request to CDS Sesame, which is disabled on this server (stored-only public mode "
                                  "or offline mode). Enter the coordinates instead.")
     last_error = None
-    stored = name_table.lookup(clean)
-    deadline = time.monotonic() + (RESOLVE_TABLE_TIMEOUT_S if stored else RESOLVE_TIMEOUT_S)
+    deadline = time.monotonic() + RESOLVE_TIMEOUT_S
     for base in SESAME_URLS:
         left = deadline - time.monotonic()
         if left < 0.5:
@@ -401,8 +405,6 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
                "service": base.split("?")[0], "cached": False}
         _RESOLVE_CACHE.put(key, out)
         return out
-    if stored is not None:
-        return _from_table(clean, stored, last_error)
     status = 504 if last_error == "timeout" else 502
     raise CodedHTTPException(status, "name_service_down", f"The name resolver (CDS Sesame and its two mirrors) could not be reached ({last_error}). "
                                 "Type the RA/Dec instead, or try again later.")

@@ -29,7 +29,7 @@ from hipparchus import serve
 SAMPLES = {"candidate_id": "hc-6f2e8ca680bf", "obs_id": "2026W38_1A_0673_1", "case": "rw_aur", "aid": "0000000000000000", "pid": "1", "ref": "2025W36_1A_0233_2",
            "target_id": "rw_aur", "kind": "diff"}
 QUERY = {"/api/analyze": {"ra": 10.0, "dec": 10.0, "detector": "SPHEREx-D1", "limit": 2}, "/api/observations": {"ra": 10.0, "dec": 10.0},
-         "/api/explore/resolve": {"name": "Betelgeuse"}}
+         "/api/explore/resolve": {"name": "Zeta Test Star"}}   # RULE CHANGE (owner 2026-12-16): Betelgeuse is in the stored SIMBAD table and now answers without a connection; the route check needs a name that is not listed
 c = TestClient(serve.app)
 spec = c.get("/api/openapi.json").json() if c.get("/api/openapi.json").status_code == 200 else {"paths": {}}
 paths = set(spec.get("paths", {}))
