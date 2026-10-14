@@ -16,6 +16,8 @@ import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import MotionFirst from "./MotionFirst";
+import GaiaOverlay from "./GaiaOverlay";
+import { GaiaFrame, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
 import { maskNote } from "./maskNote";
 import { STORY } from "./story";
 import Term from "./Term";
@@ -657,6 +659,12 @@ export default function App() {
         {science && (limitsState === "ok"
           ? <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
           : limitsState === "missing" && <p className="hint" data-testid="fov-missing">This server does not offer a choice of field of view: every cutout is 3 arcmin.</p>)}
+        {!science && limitsState === "ok" && (
+          <details className="adv" data-testid="fov-explore" open={fov !== String(lim.default_arcmin)}>
+            <summary>Field of view (optional)</summary>
+            <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
+          </details>
+        )}
         {autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote}</p>}
         {science && <div className="share">
           <button type="button" onClick={copyLink} data-testid="copy-link">Copy link</button>
@@ -710,7 +718,8 @@ export default function App() {
             <section className="card" data-testid="series-card">
               <h2>Image series</h2>
               <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.</p>
-              <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>
+              <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
+              <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
             </section>
           )}
           {!science && seriesOpen && <>
@@ -1081,6 +1090,8 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const [showFlagged, setShowFlagged] = useState(true);
   const [loop, setLoop] = useState(true);
   const [showMotion, setShowMotion] = useState(true);
+  const [showGaia, setShowGaia] = useState(false);
+  const [gaia, setGaia] = useState<GaiaFrame | null>(null);
   const [speed, setSpeed] = useState<number>(1);
   const [crossfade, setCrossfade] = useState(true);
   const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -1104,6 +1115,13 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
     }, frameDelay(speed));
     return () => clearInterval(id);
   }, [playing, sequence, ep, onSelect, speed, loop]);
+
+  // Gaia DR3 positions at this frame's date; fetched only when switched on, for the frame in view.
+  useEffect(() => {
+    setGaia(null);
+    if (!showGaia || !ep) return;
+    return observe<GaiaFrame>(gaiaPath(r.analysis_id, ep.obs_id), (v) => setGaia(validGaia(v) ? v : null), () => setGaia(null));
+  }, [showGaia, ep?.obs_id, r.analysis_id]);
 
   // Native pixels for the inspector; fetched only when it is open.
   useEffect(() => {
@@ -1132,9 +1150,11 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
               <CrossfadeImage src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky"
                 fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0} />
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
+              {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
               <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
               {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
+            {showGaia && gaia && <p className="hint" data-testid="gaia-caption">{gaiaCaption(gaia)}</p>}
             <p className="hint" data-testid="frame-caption">{frameCaption(sequence.length ? sequence : [ep], ep)}</p>
             </>
           )}
@@ -1154,6 +1174,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
           <div className="player-opts">
             <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
               {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>
+            <label className="check"><input type="checkbox" checked={showGaia} onChange={(e) => setShowGaia(e.target.checked)} data-testid="show-gaia" /> Show Gaia DR3 positions at this frame's date</label>
             <label className="check"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} data-testid="player-loop" /> Loop</label>
             <label className="check"><input type="checkbox" checked={crossfade && !reducedMotion} disabled={reducedMotion} onChange={(e) => setCrossfade(e.target.checked)} data-testid="player-crossfade" /> Crossfade between frames{reducedMotion ? " (off: reduced motion)" : ""}</label>
           </div>

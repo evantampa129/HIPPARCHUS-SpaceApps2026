@@ -309,7 +309,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.equal(await page.locator('[data-embed="1"]').count(), 1);
     for (const t of ["Analysis", "All-Sky Explorer", "Spectral Explorer", "Candidates"]) assert.equal(await page.getByRole("tab", { name: t }).count(), 1);
     assert.equal(await page.getByTestId("fov-control").count(), 1);
-    assert.equal(await page.getByRole("button", { name: "Play usable epochs in time order" }).count(), 1);
+    // RULE CHANGE (owner, challenge round): the player plays every epoch with an image by default, so its button is "Play all epochs ...".
+    assert.equal(await page.getByRole("button", { name: /^Play (usable|all) epochs in time order/ }).count(), 1);
     assert.match(await page.locator("footer").innerText(), /Data: NASA SPHEREx via NASA\/IPAC/, "the data credit stays");
     // the embed flag survives into the address and into a copied link
     assert.match(page.url(), /embed=1/);

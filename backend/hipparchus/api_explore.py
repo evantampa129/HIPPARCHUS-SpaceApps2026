@@ -33,7 +33,7 @@ from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, compare, cutouts, name_table, overlays, quality
+from hipparchus import archive, compare, cutouts, gaia_frame, name_table, overlays, quality
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
@@ -672,6 +672,17 @@ def epoch_overlays(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9
     if ep is None:
         raise HTTPException(404, "No such epoch in this analysis.")
     return overlays.build(aid, r, ep)
+
+
+@router.get("/pixels/{aid}/epoch/{obs_id}/gaia")
+def epoch_gaia(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}$")) -> dict:
+    """Gaia DR3 sources inside this frame, each moved to the frame's date (display only; see hipparchus/gaia_frame.py). status "unavailable" when Gaia cannot be queried."""
+    api = _api()
+    r = api._get(aid)
+    ep = next((e for e in r["_epochs"] if e.obs_id == obs_id), None)
+    if ep is None:
+        raise HTTPException(404, "No such epoch in this analysis.")
+    return gaia_frame.build(ep)
 
 
 @router.get("/pixels/{aid}/pair/{pid}")

@@ -328,6 +328,7 @@ UNMODELLED = [
     "GET /explore/compat/{aid}/{ref}", "GET /explore/pixels/{aid}/epoch/{obs_id}", "GET /explore/pixels/{aid}/pair/{pid}",
     "GET /reproduce", "GET /reproduce/{case}.zip", "GET /report/{case}.html",
     "GET /target-evidence/{target_id}/analysis",    # stored target evidence (free-form like /analyze); /status and /flag-glossary are modelled
+    "GET /explore/pixels/{aid}/epoch/{obs_id}/gaia",   # RULE CHANGE (owner, challenge round, C2): Gaia DR3 positions at the frame's date, a plain dict
     "GET /motion_summary/{target_id}",  # RULE CHANGE (owner, challenge round): the motion-first summary of a mover, a plain dict read from the stored evidence file
     "GET /combine/{aid}/image.png",     # a PNG image, like the epoch and pair images above; the JSON routes of /combine are modelled
 ]

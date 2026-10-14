@@ -264,7 +264,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     assert.deepEqual(await speed.locator("option").allInnerTexts(), ["0.5×", "1×", "2×", "4×"]);
     assert.equal(await speed.inputValue(), "1");
     const title = () => page.locator("[data-testid=epoch-section] h2").innerText();
-    const play = page.getByRole("button", { name: "Play usable epochs in time order" });
+    const play = page.getByRole("button", { name: /^Play (usable|all) epochs in time order/ });
     await speed.selectOption("0.5");
     const first = await title();
     await play.click();
@@ -272,7 +272,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     assert.equal(await title(), first, "at 0.5× one frame lasts 1.4 s");
     await page.getByRole("button", { name: "Pause" }).click();
     await speed.selectOption("4");
-    await page.getByRole("button", { name: /Play usable epochs/ }).click();
+    await page.getByRole("button", { name: /^Play (usable|all) epochs/ }).click();
     await page.waitForFunction((t) => document.querySelector("[data-testid=epoch-section] h2")?.textContent !== t, first, { timeout: 1500 });
     await page.waitForSelector(".xf-prev, .xf-in", { timeout: 2000 });
     assert.equal(await page.locator('[data-testid="epoch-frame"] img').count(), 1, "still exactly one image");
