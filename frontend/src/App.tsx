@@ -34,7 +34,7 @@ import { Progress, newProgressId, progressFraction, progressText } from "./progr
 import { ApiError } from "./api";
 import { Motion } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
-import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
+import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE } from "./privacy";
 import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_ROWS, CHALLENGE_TITLE } from "./challenge";
@@ -953,6 +953,7 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
         )}
         <div className="verdict">
           <p className={`${verdictLine(p).tone === "bad" ? "badt" : verdictLine(p).tone === "ok" ? "okt" : "warn"} big`} data-testid="pair-verdict">{verdictLine(p).text}</p>
+          <div className="meaning" data-testid="pair-meaning"><b>What does this mean?</b>{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>
           {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
           <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
           <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}</p>
