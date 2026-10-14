@@ -10,6 +10,14 @@
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
 
+## Start here (60 seconds)
+
+- **What it is:** a student project (not NASA) that compares real NASA SPHEREx infrared photos of the same star taken at different times, and refuses the comparisons it cannot trust.
+- **Try it:** [open the live app](https://evantampa129-hipparchus.hf.space) and press a star card, or open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/), which needs no archive download.
+- **One result:** RW Aurigae is **likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out ([evidence](submission/evidence/rw_aur_spherex-d1.json)).
+- **Reproduce it:** `./reproduce.sh` re-runs the pipeline offline on the stored cutouts and compares the headline numbers with the published ones (see [Reproduce the results](#reproduce-the-results)).
+- **Teaching or testing it:** [classroom worksheet](docs/CLASSROOM_WORKSHEET.md) and [TESTER_KIT.md](docs/TESTER_KIT.md) (a 10-minute plan for anyone who tries the app).
+
 SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An ASAS-SN check on 2026-12-07 found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); a re-run on 2026-12-15 found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty). It confirms direction and order of magnitude only. Student project, not NASA.
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
@@ -71,9 +79,9 @@ Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the
 <details>
 <summary><b>Try it live (deployed on Hugging Face)</b></summary>
 
-The live app runs as a Docker Space at <https://evantampa129-hipparchus.hf.space> (the Hugging Face [Space page](https://huggingface.co/spaces/evantampa129/hipparchus) shows its build and logs). If the app shows "waking up", wait about a minute; Judge Mode opens at once. It runs on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their 159 stored cutouts (register L-31); any other target still downloads its cutouts (about 7 minutes for a large one) and is capped at 30 epochs. Because live analyses are capped at 30 epochs, a live RW Aur run can show fewer valid pairs than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); we have not measured the deployed Space.
+The live app runs as a Docker Space at <https://evantampa129-hipparchus.hf.space> (the Hugging Face [Space page](https://huggingface.co/spaces/evantampa129/hipparchus) shows its build and logs). If the app shows "waking up", wait about a minute; Judge Mode opens at once. It runs on the free cpu-basic hardware, from the configuration in this repository, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their 159 stored cutouts (register L-31); any other target still downloads its cutouts (about 7 minutes for a large one) and a live analysis of such a target uses at most 8 epochs (the first and the last are kept; `HIPPARCHUS_LIVE_ANALYSIS_LIMIT`, default 8). The server accepts at most 30 epochs per analysis (`HIPPARCHUS_MAX_EPOCHS=30`), and the stored cases use all of theirs. Because a live run uses 8 epochs, a live run can show fewer valid pairs, and a different verdict, than the published all-epoch result (the page says so when it happens). Before it was deployed we checked the configuration by starting it locally (health check 200, POST refused 405, deployment check without errors); the deployed Space was then tested as a black box on 6 December 2026 (14 anomalies, all corrected; see the live QA report) and re-tested after the fixes (live retest report). On 16 December 2026 we also timed the name search on the deployed Space: it ended in an error after about 13 seconds for three names, which is why the app now checks a stored SIMBAD table first.
 
-What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 20 analyses, 100 searches and 1 GiB of downloads, 6 analyses per visitor per hour, 1 analysis at a time, at most 30 epochs per analysis, GET only, and no job API.
+What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 60 analyses, 100 searches and 1 GiB of downloads, 10 analyses per visitor per hour, 1 analysis at a time, at most 8 epochs per live analysis of a new target (30 is the server ceiling), GET only, and no job API.
 
 ```bash
 HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --stage /tmp/hipparchus-live   # stage the allowlisted files
@@ -84,7 +92,7 @@ hf repos create YOUR_NAME/hipparchus --type space --sdk docker --public --exist-
 hf upload YOUR_NAME/hipparchus /tmp/hipparchus-live . --repo-type space --commit-message "Deploy live demo"
 ```
 
-The Space's disk is not persistent. The three cases open at once from the baked image; any other target downloads its cutouts again after a restart (about 7 minutes for a large one, capped at 30 epochs). `HIPPARCHUS_PROXY_DECLARED=1` is our attestation that the container is reachable only through the Space's proxy; check that before you rely on the per-visitor limits.
+The Space's disk is not persistent. The three cases open at once from the baked image; any other target downloads its cutouts again after a restart (about 7 minutes for a large one, capped at 8 epochs). `HIPPARCHUS_PROXY_DECLARED=1` is our attestation that the container is reachable only through the Space's proxy; check that before you rely on the per-visitor limits.
 
 </details>
 

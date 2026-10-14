@@ -34,7 +34,7 @@ Please do them in order and note the time of each. Stop when ten minutes are up;
 
    ![The Barnard's Star refusal](img/tester/03_barnard_refusal.png)
 
-4. **The trust map (2 min).** Open RW Aurigae again. Press **Tools** at the top right (not **Show details**: that button does not show the trust map). Scroll down to the heading **Trust map**. What do the green squares and the light purple squares mean? Which square would you open to see a comparison?
+4. **The trust map (2 min).** Open RW Aurigae again. Press **Tools** at the top right (not **Show details**: that button does not show the trust map). Scroll down to the heading **Trust map**. What do the green squares and the dull grey-mauve squares (dark theme: #3a2f3d; light theme: pale grey-mauve) mean? The blue squares are null tests. Which square would you open to see a comparison?
 
    ![The trust map of RW Aurigae](img/tester/04_trust_map.png)
 
