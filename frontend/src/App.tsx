@@ -646,6 +646,7 @@ function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null }: { 
       {waitUntil ? withoutWait(msg) : msg}
       {waitUntil && <RateCountdown until={waitUntil} />}
       {capacity && <p className="capacity" data-testid="capacity" data-kind={capacity.kind}><strong>Capacity:</strong> {capacity.limit} {capacity.resets} {capacity.works}</p>}
+      <p className="hint" data-testid="error-next">{tr("To try next: press one of the stored targets (they need no archive), or run the analysis again in a minute.")}</p>
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
         <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
     </div>

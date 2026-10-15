@@ -38,14 +38,14 @@ export interface ResultMessage { tone: "empty" | "refused"; title: string; body:
 /** A plain message when there is nothing to compare: no exposures, no usable epoch, or every pair refused. Null when there is at least one valid comparison. */
 export function resultMessage(r: { n_epochs: number; n_usable: number; comparisons: unknown[]; null_tests: unknown[]; refused_pairs: Record<string, number> }): ResultMessage | null {
   if (r.n_epochs === 0) {
-    return { tone: "empty", title: "No exposures found.", body: "The archive returned no SPHEREx exposure for this detector and position. Try another detector (D1 to D6), or check the coordinates and the field of view." };
+    return { tone: "empty", title: "No exposures found.", body: "The archive returned no SPHEREx exposure for this detector and position. Try another detector (D1 to D6), or check the coordinates and the field of view. You can also press one of the stored targets, which need no archive search." };
   }
   if (r.n_usable === 0) {
-    return { tone: "refused", title: "No usable epoch, so nothing can be compared.", body: "Every exposure was rejected by the quality checks (flagged pixels on the star, missing data or noise estimate). The refusals are the result: the images are shown with their reasons, and no brightness is reported." };
+    return { tone: "refused", title: "No usable epoch, so nothing can be compared.", body: "Every exposure was rejected by the quality checks (flagged pixels on the star, missing data or noise estimate). The refusals are the result: the images are shown with their reasons, and no brightness is reported. To try next: another detector (D1 to D6), or a stored target." };
   }
   if (r.comparisons.length === 0) {
     const top = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1])[0];
-    return { tone: "refused", title: "Every pair was refused.", body: `Not one pair of exposures can be compared${top ? `; the most common reason is ${top[0].replace(/_/g, " ")} (${top[1].toLocaleString("en-US")} pairs)` : ""}. That is a result, not a failure: a comparison made anyway would measure the instrument, not the star.${r.null_tests.length ? " Same-visit null tests exist; they only check the method." : ""}` };
+    return { tone: "refused", title: "Every pair was refused.", body: `Not one pair of exposures can be compared${top ? `; the most common reason is ${top[0].replace(/_/g, " ")} (${top[1].toLocaleString("en-US")} pairs)` : ""}. That is a result, not a failure: a comparison made anyway would measure the instrument, not the star.${r.null_tests.length ? " Same-visit null tests exist; they only check the method." : ""} To try next: open the Why not? list on the trust map to see the reasons, or try another detector or a stored target.` };
   }
   return null;
 }
