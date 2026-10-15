@@ -237,6 +237,17 @@ def motion_track(target_id: str) -> dict:
 PROPER_MOTION_PARALLAX = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_motion_parallax.json"
 
 
+RDRA_OPTICAL = archive.DATA_DIR.parent / "submission" / "evidence" / "rdra_optical.json"
+
+
+@app.get("/optical_check/{target_id}")
+def optical_check(target_id: str) -> dict:
+    """The ASAS-SN optical light curve of R Draconis on the SPHEREx dates (stored evidence, display only; SPHEREx itself gives no measurement for this star)."""
+    if target_id != "r_dra" or not RDRA_OPTICAL.exists():
+        raise HTTPException(404, f"No optical check for {target_id}.")
+    return json.loads(RDRA_OPTICAL.read_text())
+
+
 @app.get("/motion_summary/{target_id}")
 def motion_summary(target_id: str) -> dict:
     """The motion-first summary of a mover: speed and direction of the parallax-corrected fit, the catalogue values with their sources, and the old fit for comparison.

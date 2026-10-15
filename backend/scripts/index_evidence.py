@@ -64,6 +64,7 @@ WRITER = {
     "target_verdicts.json": "backend/scripts/make_target_verdicts.py",
     "proper_motion.json": "backend/scripts/proper_motion.py",
     "proper_motion_parallax.json": "backend/scripts/make_proper_motion_parallax.py",
+    "rdra_optical.json": "backend/scripts/make_rdra_optical.py",
     "false_colour.json": "backend/scripts/make_false_colour.py",
 }
 

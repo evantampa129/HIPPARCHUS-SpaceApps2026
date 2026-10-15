@@ -108,6 +108,8 @@ The Space's disk is not persistent. The three cases open at once from the baked 
 | Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; its motion is in the proper-motion table below (EXPERIMENTAL, not blind) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
 | R Draconis | **not measurable** | all 4 stored cutouts fail the quality loader, so it stays an abstention | [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
 
+**R Draconis against ASAS-SN (optical context, not a confirmation).** SPHEREx gives no measurement of R Draconis: every stored epoch is saturated or flagged, so the app abstains. The ASAS-SN Sky Patrol V3 g-band light curve (star 17295172; 93 clean measurements on 21 of the 81 SPHEREx dates) shows the star fading by 4.66 mag (8.69 on 2025-06-02 to 13.35 on 2026-06-07) and then brightening by 2.25 mag (to 11.10 on 2026-07-16). This neither confirms nor contradicts a SPHEREx result, because there is none; ASAS-SN is optical and SPHEREx is 0.75 to 5 micron, so the optical amplitude cannot be turned into an infrared one. Evidence: [`rdra_optical.json`](submission/evidence/rdra_optical.json) (written by [`make_rdra_optical.py`](backend/scripts/make_rdra_optical.py)); the app shows the curve under the R Draconis preset.
+
 <img src="docs/img/results_at_a_glance.png" width="100%" alt="Table of questions HIPPARCHUS answers, with verdict, key number and evidence file">
 
 **Did it find Planet X?** No, and we do not claim it did. RW Aur is a known variable young binary, so its change is a measurement of the pair, not a discovery.
