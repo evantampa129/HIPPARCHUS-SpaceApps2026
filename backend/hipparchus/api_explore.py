@@ -33,7 +33,7 @@ from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, compare, cutouts, gaia_frame, name_table, overlays, quality
+from hipparchus import archive, catwise_frame, compare, cutouts, gaia_frame, name_table, overlays, quality
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
@@ -683,6 +683,17 @@ def epoch_gaia(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.\-
     if ep is None:
         raise HTTPException(404, "No such epoch in this analysis.")
     return gaia_frame.build(ep)
+
+
+@router.get("/pixels/{aid}/epoch/{obs_id}/catwise")
+def epoch_catwise(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}$")) -> dict:
+    """CatWISE2020 sources inside this frame, each moved to the frame's date (display only; see hipparchus/catwise_frame.py). status "unavailable" when IRSA cannot be queried."""
+    api = _api()
+    r = api._get(aid)
+    ep = next((e for e in r["_epochs"] if e.obs_id == obs_id), None)
+    if ep is None:
+        raise HTTPException(404, "No such epoch in this analysis.")
+    return catwise_frame.build(ep)
 
 
 @router.get("/pixels/{aid}/pair/{pid}")
