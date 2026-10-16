@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from typing import Literal
 
 import numpy as np
@@ -525,3 +526,51 @@ def spectrum_coadd_view(aid: str = AID, bin_um: float | None = Query(None, gt=0,
         windows=[TimeWindow(**w) for w in wins], releases=sorted({p["release"] for p in used if p.get("release")}),
         dois=sorted({p["doi"] for p in used if p.get("doi")}), aperture_radius_px=sp0["aperture_radius_px"], sky_annulus_px=list(sp0["sky_annulus_px"]),
         units=sp0["units"], is_snapshot=False, notice=notice)
+
+# ---- C5: one co-added image per detector (display only) ------------------------------------------------------------------------------
+MAX_COADD_EPOCHS = 24
+
+
+def _coadd_epochs(r: dict, detector: int) -> list:
+    """The usable epochs of one detector, at most MAX_COADD_EPOCHS spread evenly in time."""
+    eps = sorted((e for e in r["_epochs"] if int(e.detector) == detector and e.usable), key=lambda e: e.mjd)
+    if len(eps) > MAX_COADD_EPOCHS:
+        idx = np.linspace(0, len(eps) - 1, MAX_COADD_EPOCHS).round().astype(int)
+        eps = [eps[i] for i in sorted(set(idx.tolist()))]
+    return eps
+
+
+@router.get("/{aid}/detector_coadds")
+def detector_coadds(aid: str = AID) -> dict:
+    """Which detectors have a median image, and from how many usable epochs. Display only; nothing here is a measurement."""
+    r = _api()._get(aid)
+    _refuse_display_only(r)
+    dets = sorted({int(e.detector) for e in r["_epochs"]})
+    items = [{"detector": d, "n_epochs": len(_coadd_epochs(r, d))} for d in dets]
+    return {"detectors": [i for i in items if i["n_epochs"] > 0],
+            "note": "Median of the usable epochs of one detector, each moved onto the grid of the first one with the comparison's own reprojection. "
+                    "The epochs differ in wavelength, so this image shows what is there at every wavelength (the stars), not a brightness at one wavelength."}
+
+
+@router.get("/{aid}/detector_coadd.png")
+def detector_coadd_image(aid: str = AID, detector: int = Query(..., ge=1, le=6)) -> Response:
+    """The median image of the usable epochs of one detector, drawn like the epoch images, with the target ring."""
+    r = _api()._get(aid)
+    _refuse_display_only(r)
+    eps = _coadd_epochs(r, detector)
+    if len(eps) < 2:
+        raise HTTPException(422, f"Detector {detector} has fewer than two usable epochs in this analysis, so there is nothing to co-add.")
+    for e in eps:
+        if e.image.size > MAX_GRID_PIXELS:
+            raise HTTPException(413, f"Epoch {e.obs_id} has {e.image.size} pixels; the limit is {MAX_GRID_PIXELS}.")
+    ref = eps[0]
+    layers, _ = _layers(eps, ref)
+    stack = np.stack([np.where(L.bad, np.nan, L.image) for L in layers])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)       # nanmedian of an all-NaN pixel
+        med = np.nanmedian(stack, axis=0)
+    valid = np.isfinite(med)
+    if not valid.any():
+        raise HTTPException(422, "No pixel is valid in any of the epochs of this detector.")
+    lo, hi = render.stretch_limits(med)
+    return Response(render.epoch_png(med, ~valid, ref.x, ref.y, (lo, hi)), media_type="image/png")
