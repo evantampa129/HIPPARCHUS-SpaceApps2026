@@ -105,8 +105,7 @@ export default function CandidateExplorer() {
     <>
       <section className="card" aria-labelledby="cand-h">
         <h2 id="cand-h">Candidate Explorer</h2>
-        <p role="note"><strong>{list?.notice ?? "Candidates are not confirmed discoveries; hipparchus is not endorsed by NASA."}</strong></p>
-        <p className="sub">Read-only stored evidence. The nominal significance is an uncalibrated score, not a probability and not a p-value.</p>
+        <p role="note" data-testid="cand-label"><strong>Candidates, not discoveries</strong></p>
 
         {error && <p className="err-inline" role="alert">Could not load candidates: {error}</p>}
         {!list && !error && <p role="status">Loading candidates...</p>}

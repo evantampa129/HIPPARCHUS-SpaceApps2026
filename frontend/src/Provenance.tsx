@@ -68,7 +68,10 @@ export default function Provenance({ dois, note, showEvidence }: { dois?: Record
               <span key={rel}>{i ? "; " : ""}{rel} <a href={doiUrl(doi)} target="_blank" rel="noreferrer">doi:{doi}</a></span>))}.</>
           : <>Release DOIs are listed in the evidence file and on the IRSA SPHEREx pages.</>}
       </p>
-      <p>{note}</p>
+      <details className="prov-note" data-testid="prov-details">
+        <summary>Where these data come from</summary>
+        <p>{note}</p>
+      </details>
       {showEvidence && <EvidenceStatus />}
       {showEvidence && <Reproduction />}
     </aside>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { OfficialTargets, OfficialTarget, PositionResult, UseOfficialCoordinates, get } from "./api";
 import { PositionInputs, SEVERITY_LABEL, blockingWarnings, inputsKey, noticeLines, positionParams } from "./position";
 import { FovLimitsLite, checkFov, fmtArcmin, fovNotice } from "./urlstate";
+import Info from "./Info";
 
 // What the server made of the typed position, kept next to the form. We ask /position after the person stops typing (the answer carries the parsed
 // decimals, the proper-motion shift and the cutout warnings) and drop any answer that belongs to older text.
@@ -69,7 +70,7 @@ export function OfficialTargetsPanel({ onUse }: { onUse: (u: UseOfficialCoordina
   return (
     <section className="card" aria-labelledby="official-heading" data-testid="official-targets">
       <h2 id="official-heading">Official test targets</h2>
-      {data && <p className="hint">The {data.targets.length} challenge targets and what this tool has for each.</p>}
+      {data && <p className="hint">The {data.targets.length} challenge targets and what this tool has for each. <Info label="About this list" text="It is a coverage list, not a claim that the challenge is met." /></p>}
       {err && <p className="warn">The list is unavailable: {err}</p>}
       {data && (
         <details className="official-details">
