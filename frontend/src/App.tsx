@@ -534,7 +534,7 @@ function NameStory() {
     <aside className="card story" aria-labelledby="story-h" data-testid="name-story">
       <h2 id="story-h">{STORY.title}</h2>
       {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
-      <p className="hint">{"Source: "}<a href={STORY.source.href} target="_blank" rel="noopener noreferrer">{STORY.source.label}</a>.</p>
+      <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.href ? <a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a> : x.label}</span>)}.</p>
     </aside>
   );
 }
