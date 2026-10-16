@@ -257,6 +257,18 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | C11 | IRSA services and tutorial notebooks cited | Met | live-run acknowledgement under the preset; credits below | credits below |
 | C12 | Partner data (NEOSSat / CADC) | Not done | not needed for the required objectives | none |
 
+## Pilot use, review and community impact
+
+### Why this matters
+
+NASA's SPHEREx mission is mapping the entire sky again and again, and every image is public. In principle, anyone can ask whether a star has changed. In practice, the data arrive as thousands of calibrated files, and turning them into a trustworthy answer takes skills most students, teachers and amateur astronomers have never been taught. HIPPARCHUS closes that gap: type a name or a position, watch the images play like a short film, and get a careful answer that says plainly what the data can and cannot show.
+
+### Community and education
+
+Our first aim is local. We want to strengthen interest in astronomy, astrophysics and sky observation, and awareness of NASA's SPHEREx mission, in Corinthia, the community the team comes from. HIPPARCHUS has been introduced to physics and computer science teachers at the 1st General Lyceum of Corinth, together with the [classroom guide](docs/classroom.pdf), so that students can work with real space-telescope data rather than textbook examples. In one lesson, students can see Barnard's Star move across the frames, measure how fast it travels, and compare their answer with the Gaia catalogue. They can also learn why a careful scientist says "likely changed, not confirmed" when the evidence is not yet enough.
+
+From there, the plan is to extend step by step: first to other schools in Corinthia, then to schools and amateur astronomy groups across Greece. Each new group adds users, questions and feedback, and that feedback goes straight back into the tool.
+
 ## Validation evidence table
 
 Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](docs/VALIDATION.md). EXPERIMENTAL; small samples; no expert review and no user test.
