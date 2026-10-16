@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import ts from "typescript";
+const source = await readFile(new URL("../src/neossat.ts", import.meta.url), "utf8");
+const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
+const N = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
+const base = { archive: "CADC", credit: "c", note: "n", radius_deg: 0.1, reason: null };
+test("path", () => assert.equal(N.neossatPath(269.4463, 4.7667), "/explore/neossat?ra=269.446300&dec=4.766700"));
+test("valid", () => { assert.ok(N.validNeossat({ ...base, status: "ok", observations: [] })); assert.ok(!N.validNeossat({ status: "x", observations: [] })); });
+test("none found is said only for a real empty answer", () => {
+  assert.match(N.neossatSummary({ ...base, status: "ok", observations: [], reason: "CADC lists no NEOSSat observation that covers this position." }), /no NEOSSat observation/);
+  assert.match(N.neossatSummary({ ...base, status: "unavailable", reason: "could not be reached", observations: [] }), /could not be listed/);
+});
+test("count wording", () => {
+  const o = { observation_id: "a", date: "2023-01-01 00:00", exposure_s: 1, url: "u" };
+  assert.match(N.neossatSummary({ ...base, status: "ok", observations: [o] }), /1 NEOSSat observation that covers/);
+  assert.match(N.neossatSummary({ ...base, status: "ok", observations: [o, o] }), /2 NEOSSat observations that cover /);
+});

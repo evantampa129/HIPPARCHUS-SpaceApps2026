@@ -17,6 +17,7 @@ import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import MotionFirst from "./MotionFirst";
 import OpticalCheck from "./OpticalCheck";
+import NeossatCard from "./NeossatCard";
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
 import { maskNote } from "./maskNote";
@@ -725,6 +726,7 @@ export default function App() {
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
             </section>
           )}
+          {!science && <NeossatCard ra={res.ra} dec={res.dec} />}
           {!science && seriesOpen && <>
             <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
             {!isDisplayOnly(res) && <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
