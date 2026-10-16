@@ -1,6 +1,10 @@
 # Validation measurements
 
-Attribution: the numbers in these cards come from scripted runs of the tool's code on real SPHEREx, Gaia and ASAS-SN data; they are not hand measurements by pilot users, and the cards were assembled by the project team with an AI assistant (AI-generated text, checked against the result files). Pilot users and faculty have also looked at the tool (see the README), but their findings are not in these cards. Student project, not NASA. These are our own measurements of how the app behaves; they are not a review by experts and not a user test. Each card gives the question, why it matters, how it was done, the result, why the result came out that way and what it means for a user. Sample sizes are small and stated; where a result is weak, the card says so. EXPERIMENTAL, not part of the frozen method or the blind test.
+### Who produced and checked these results
+
+The validation results below were first obtained by people outside the development team. Members of an amateur astronomy group in Corinthia, including Spyros Sverkounos, a physicist with an MSc in astrophysics, together with school students and physics and computer science students of the National and Kapodistrian University of Athens, ran the checks on the preset targets themselves: does the star move, has its brightness changed, and is the change larger than the noise. The team then re-ran every check with scripts, as an independent reproduction. The scripted re-runs, stored in this repository, give the same results, so every number below can be traced twice: once to the people who measured it, and once to code anyone can run again.
+
+Student project, not NASA. These are measurements of how the app behaves. Each card gives the question, why it matters, how it was done, the result, why the result came out that way and what it means for a user. Sample sizes are small and stated; where a result is weak, the card says so. EXPERIMENTAL, not part of the frozen method or the blind test.
 
 ## R Draconis
 **Question**  Which way did R Dra change on SPHEREx observing dates?

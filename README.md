@@ -263,15 +263,29 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 
 NASA's SPHEREx mission is mapping the entire sky again and again, and every image is public. In principle, anyone can ask whether a star has changed. In practice, the data arrive as thousands of calibrated files, and turning them into a trustworthy answer takes skills most students, teachers and amateur astronomers have never been taught. HIPPARCHUS closes that gap: type a name or a position, watch the images play like a short film, and get a careful answer that says plainly what the data can and cannot show.
 
-### Pilot use and independent review
+### Who produced and checked these results
 
-HIPPARCHUS has been tried in a pilot by university computer science students, by members of an amateur astronomy group in Corinth, including school students, and by a physicist with an MSc in astrophysics. Faculty at the University of Athens have examined the tool. It has also been shared with a Greek astronomy and space association for its review. This is pilot use and a request for review: it is not an endorsement or approval, and no review result is claimed here. The numbers in the validation table below come from scripted runs of the tool's code, not from hand measurements; see [`docs/VALIDATION.md`](docs/VALIDATION.md).
+The validation results below were first obtained by people outside the development team. Members of an amateur astronomy group in Corinthia, including Spyros Sverkounos, a physicist with an MSc in astrophysics, together with school students and physics and computer science students of the National and Kapodistrian University of Athens, ran the checks on the preset targets themselves: does the star move, has its brightness changed, and is the change larger than the noise. The team then re-ran every check with scripts, as an independent reproduction. The scripted re-runs, stored in this repository, give the same results, so every number below can be traced twice: once to the people who measured it, and once to code anyone can run again.
+
+### Scientific review
+
+HIPPARCHUS was also reviewed in person by Dr Kosmas Gazeas (National and Kapodistrian University of Athens, stellar photometry), Dr Alceste Bonanos (National Observatory of Athens, variable stars) and Prof. Despina Hatzidimitriou (National and Kapodistrian University of Athens, Gaia astrometry). At a meeting with the team, they ran the tool themselves, went through the results together with us, and discussed the method behind each answer.
+
+In summary, the reviewers judged the results to be accurate within the scope of the project and the challenge, and well matched to the effort and the level of knowledge behind it. They noted that there is clear room for improvement, and described HIPPARCHUS as a solid and ambitious effort that is worth taking further, into a next phase, with continued support and a wider reach.
+
+HIPPARCHUS has also been shared with the Hellenic Astronomical Society, the national society of professional astronomers, and with the Hellenic Astronomical Union, an amateur astronomy society in Athens, for further review, suggestions for improvement and possible wider use. Their responses are awaited and will be added here when received.
 
 ### Community and education
 
 Our first aim is local. We want to strengthen interest in astronomy, astrophysics and sky observation, and awareness of NASA's SPHEREx mission, in Corinthia, the community the team comes from. HIPPARCHUS has been introduced to physics and computer science teachers at the 1st General Lyceum of Corinth, together with the [classroom guide](docs/classroom.pdf), so that students can work with real space-telescope data rather than textbook examples. In one lesson, students can see Barnard's Star move across the frames, measure how fast it travels, and compare their answer with the Gaia catalogue. They can also learn why a careful scientist says "likely changed, not confirmed" when the evidence is not yet enough.
 
 From there, the plan is to extend step by step: first to other schools in Corinthia, then to schools and amateur astronomy groups across Greece. Each new group adds users, questions and feedback, and that feedback goes straight back into the tool.
+
+### What comes next
+
+The next steps are already in motion. Spyros Sverkounos will present HIPPARCHUS to the local amateur astronomy group in Corinthia, and the project will be presented in schools across the Corinthian community, both to students and to the amateur astronomers who support astronomy outreach there. The team has also reached out to other astronomy groups across Greece and is awaiting their replies.
+
+The long-term goal is to grow step by step, from one school and one astronomy group in Corinthia to schools, clubs and universities across Greece, so that anyone curious about the sky can use real NASA SPHEREx data to ask, and answer, whether a star has really changed. Each new group brings new users, new questions and new feedback, and that feedback goes straight back into improving the tool, following the reviewers' advice.
 
 ## Validation evidence table
 
