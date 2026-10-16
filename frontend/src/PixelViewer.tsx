@@ -372,7 +372,7 @@ export default function PixelViewer(p: PixelViewerProps) {
         <p className="hint">
           Limits {fmtv(opts.lo)} to {fmtv(opts.hi)} {unit}{p.frames.length > 1 ? ", shared by both epochs" : ""}; {sigma ? "the smallest and largest stored 1-sigma values." : "flagged pixels are left out of the limits."}
           Cyan: photometry aperture, r = {p.rAp} px ({(p.rAp * p.pixelArcsec).toFixed(1)}″). Yellow dashed: sky annulus {p.annulus[0]}–{p.annulus[1]} px.
-          One square = one SPHEREx pixel ({p.pixelArcsec.toFixed(2)}″); zooming only enlarges it.
+          One square = one SPHEREx pixel ({p.pixelArcsec.toFixed(2)}″); zooming only enlarges it. Flagged pixels are dark red (grey on difference maps).
         </p>
       </details>
     </div>

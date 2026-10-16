@@ -30,6 +30,8 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the first-run hint shows four steps before any analysis, can be closed, and is gone once an analysis exists", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const hint = page.getByTestId("first-run");
+    assert.equal(await hint.count(), 0, "U2: the tour is collapsed by default");
+    await page.getByTestId("how-it-works").click();
     await hint.waitFor();
     assert.equal(await hint.locator("ol li").count(), 4);
     assert.match(await hint.innerText(), /Pick a target[\s\S]*Analyze epochs[\s\S]*Read the trust map[\s\S]*Ask Why not/);
@@ -114,9 +116,35 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     }
   });
 
+  test("U2: each disclaimer appears exactly once on the Analysis page, and the details are behind ⓘ and Privacy", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    const text = await page.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
+    const count = (needle) => text.split(needle).length - 1;
+    for (const d of ["Independent student project, not endorsed by NASA.", "a flag or a significance is not a discovery", "Simulated values are labelled SIMULATED.", "Logos are AI-generated.", "How it was built (including AI use)"]) {
+      assert.equal(count(d), 1, `"${d}" appears ${count(d)} times`);
+    }
+    assert.equal(count("uncalibrated"), 0, "the footer sentence does not say uncalibrated");
+    // the RA/Dec formats are in an ⓘ, closed until asked, and the field still points at them
+    const tip = page.locator("#coord-help");
+    assert.equal(await tip.isVisible(), false);
+    await page.getByRole("button", { name: /Coordinate formats/ }).focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await tip.isVisible(), true);
+    assert.match(await tip.innerText(), /a plain number is read as degrees/);
+    await page.keyboard.press("Escape");
+    assert.equal(await tip.isVisible(), false);
+    assert.equal(await page.getByLabel("RA (deg)").getAttribute("aria-describedby"), "coord-help");
+    // the tour link is there, the tour is not
+    assert.equal(await page.getByTestId("how-it-works").innerText(), "How it works?");
+    assert.equal(await page.getByTestId("first-run").count(), 0);
+    await page.close();
+  });
+
   test("the footer carries the privacy note of the Space README", async () => {
     const page = await analyse({ width: 390, height: 900 });
+    await page.getByTestId("privacy-details").locator("summary").click();
     const note = (await page.getByTestId("privacy-note").innerText()).replace(/\s+/g, " ");
+    assert.match(await page.getByTestId("foot-privacy").innerText(), /no cookies, no accounts, no analytics/);
     assert.match(note, /salted hash of your address/);
     assert.match(note, /no cookies/);
     assert.match(note, /Hugging Face/);
@@ -282,6 +310,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the guided tour has four steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const tour = page.getByTestId("first-run");
+    await page.getByTestId("how-it-works").click();
     await tour.waitFor();
     const status = page.getByTestId("tour-status");
     assert.equal(await status.innerText(), "Step 1 of 4");
@@ -315,6 +344,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the tour card fits at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });
+      await page.getByTestId("how-it-works").click();
       await page.getByTestId("first-run").waitFor();
       { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       await page.close();
