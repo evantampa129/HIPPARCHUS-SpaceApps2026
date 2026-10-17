@@ -896,7 +896,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
 <div class='brand'><img src='img/hipparchus-logo_ai_192.webp' alt='HIPPARCHUS logo' width='384' height='192'><img src='img/aethenova-logo_ai_192.webp' alt='Team AETHENOVA logo' width='288' height='192'></div>
-<p class='ai'>Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
+<p class='ai'>Logos are AI-generated.</p>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
 <p class='tagline'>Ancient curiosity. Infinite discovery.</p>
@@ -979,8 +979,8 @@ so nothing here waits for a live archive download.</p>
 {''.join(sections)}
 <footer>Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
-data; simulated values are labelled SIMULATED wherever they appear.
-AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
+data; simulated values are labelled SIMULATED wherever they appear. Its measurements are experimental: a flag or a significance is not a discovery.
+The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
 validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
 </main></body></html>
 """
