@@ -750,3 +750,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 
 .coadd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
 .coadd-grid img { width: 100%; image-rendering: pixelated; }
+.mover-mark { fill: none; stroke: #ff4fd8; stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 2; }
+.mover-mark.detected { stroke-dasharray: none; }
+.mover-id { fill: #ff4fd8; font-size: 3px; font-weight: 700; }

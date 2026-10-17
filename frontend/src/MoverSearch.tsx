@@ -1,0 +1,28 @@
+// HIPPARCHUS: "Find moving objects in this field". Pipeline stage: Explain. Inputs: GET /explore/movers/{aid}. EXPERIMENTAL.
+// The same finder that recovered three known asteroids, run on the frames already loaded; the tracks are drawn on the player and listed here.
+import { useEffect, useState } from "react";
+import { observe } from "./api";
+import { MoversAnswer, moversPath, moversSummary, trackLine, validMovers } from "./movers";
+
+export default function MoverSearch({ aid, answer, onAnswer }: { aid: string; answer: MoversAnswer | null; onAnswer: (a: MoversAnswer | null) => void }) {
+  const [ask, setAsk] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { setAsk(false); setErr(null); onAnswer(null); }, [aid]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!ask) return;
+    setErr(null);
+    return observe<MoversAnswer>(moversPath(aid), (v) => (validMovers(v) ? onAnswer(v) : setErr("The answer was not understood.")), (m) => setErr(m));
+  }, [ask, aid]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div data-testid="mover-search">
+      <button type="button" className="btn" onClick={() => setAsk(true)} disabled={ask && !answer && !err} data-testid="find-movers">Find moving objects in this field</button>
+      {ask && !answer && !err && <p className="hint" role="status">Searching the loaded frames…</p>}
+      {err && <p className="warn" role="status" data-testid="movers-error">The search could not be run: {err}</p>}
+      {answer && <>
+        <p className="hint" role="status" data-testid="movers-summary">{moversSummary(answer)} <span className="tag">EXPERIMENTAL</span></p>
+        {answer.tracks.length > 0 && <ul className="hint" data-testid="movers-list">{answer.tracks.map((t) => <li key={t.id}>{trackLine(t)}</li>)}</ul>}
+        <p className="hint">{answer.label}</p>
+      </>}
+    </div>
+  );
+}

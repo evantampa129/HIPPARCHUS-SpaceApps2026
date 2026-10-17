@@ -18,6 +18,9 @@ import MotionTrackPanel from "./MotionTrack";
 import MotionFirst from "./MotionFirst";
 import OpticalCheck from "./OpticalCheck";
 import NeossatCard from "./NeossatCard";
+import MoverSearch from "./MoverSearch";
+import MoverOverlay from "./MoverOverlay";
+import { MoversAnswer } from "./movers";
 import DetectorCoadds from "./DetectorCoadds";
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
@@ -150,6 +153,7 @@ export default function App() {
   const science = mode === "science";
   // Audit M8: "Show details" opens the full tables under this one result only. It never switches the app to Tools and is never remembered.
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [movers, setMovers] = useState<MoversAnswer | null>(null);
   const [seriesOpen, setSeriesOpen] = useState(false);   // Explore: the image series (player, blink, add/subtract, motion track) opens with one click
   // Audit H5: the name the visitor searched for, kept with the position it resolved to, so the result keeps the name in its heading and sentences.
   const [searched, setSearched] = useState<{ name: string; ra: number; dec: number; official?: string } | null>(null);
@@ -712,7 +716,7 @@ export default function App() {
           {isDisplayOnly(res)
             ? <DisabledPanel id="compare" title="Pair comparison, photometry and combination" reason={disabledReason(res, "pair_comparison") ?? "Disabled."} />
             : <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
-          <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+          <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} />
           {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} unit={fluxUnit} onUnit={setFluxUnit} />}
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
           {storedPreset && !storedPreset.evidence && !storedPreset.live && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
@@ -726,11 +730,12 @@ export default function App() {
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} />}
+              {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} />}
             </section>
           )}
           {!science && <NeossatCard ra={res.ra} dec={res.dec} />}
           {!science && seriesOpen && <>
-            <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+            <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} />
             {!isDisplayOnly(res) && <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
             {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           </>}
@@ -1089,7 +1094,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   );
 }
 
-function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number }) {
+function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number; movers?: MoversAnswer | null }) {
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
   const [inspect, setInspect] = useState(false);
@@ -1168,6 +1173,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
               {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
               {showWise && wise && <GaiaOverlay gaia={wise} kind="catwise" />}
+              {movers && ep.shape && <MoverOverlay movers={movers} obsId={ep.obs_id} shape={ep.shape} />}
               <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
               {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
