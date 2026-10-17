@@ -42,5 +42,5 @@ test("the README tells the same three paragraphs", () => {
 });
 
 test("the app shows it outside the embed view", () => {
-  assert.match(app, /\{!embed && <NameStory \/>\}/);
+  assert.match(app, /\{!embed && \(science \|\| isHome\) && <NameStory collapsed=\{!science\} \/>\}/);   // D1: full story in Science, collapsed on Home, hidden in embed and on Explore results
 });

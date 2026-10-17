@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 // U1 (docs/design/BRAND.md): the brand hierarchy, the logos with their AI label, one chip component, tabular figures.
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+const chip = await readFile(new URL("../src/Chip.tsx", import.meta.url), "utf8");   // D1: the chip component moved out of App.tsx
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
 
 test("the top bar has the mark, the wordmark and a muted 12 px byline that hides under 480 px", () => {
@@ -41,7 +42,7 @@ test("logos blend on dark and sit in a dark tile in the light theme, never inver
 });
 
 test("one chip component carries CHANGED, REFUSED and NOT SIGNIFICANT as text, with token colours", () => {
-  for (const t of ['text: "CHANGED"', 'text: "REFUSED"', 'text: "NOT SIGNIFICANT"']) assert.ok(app.includes(t), t);
+  for (const t of ['text: "CHANGED"', 'text: "REFUSED"', 'text: "NOT SIGNIFICANT"']) assert.ok(chip.includes(t), t);
   assert.match(css, /\.chip-changed \{ color: var\(--warn\); \}/);
   assert.match(css, /\.chip-refused \{ color: var\(--bad\); \}/);
 });
