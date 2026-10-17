@@ -244,7 +244,7 @@ Per-channel reliability of the stored epochs: [`report/figures/channel_reliabili
 
 ## Challenge objectives
 
-How each objective of the SPHEREx moving-object challenge is met, where to find it in the app, and the evidence file. "Partly" and "Not done" are stated plainly. Student project, not NASA.
+How each objective of the SPHEREx moving-object challenge is met, where to find it in the app, and the evidence file. "Partly" and "Not done" are stated plainly.
 
 | # | Objective | Status | Where in the app | Evidence |
 |---|---|---|---|---|
@@ -306,7 +306,7 @@ The long-term goal is to grow step by step, from one school and one astronomy gr
 
 ## Validation evidence table
 
-Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](docs/VALIDATION.md). EXPERIMENTAL; small samples.
+Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 | Check | Result | Sample and limits |
 |---|---|---|
