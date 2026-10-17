@@ -753,3 +753,4 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .mover-mark { fill: none; stroke: #ff4fd8; stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 2; }
 .mover-mark.detected { stroke-dasharray: none; }
 .mover-id { fill: #ff4fd8; font-size: 3px; font-weight: 700; }
+.mover-line { fill: none; stroke: #ff4fd8; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
