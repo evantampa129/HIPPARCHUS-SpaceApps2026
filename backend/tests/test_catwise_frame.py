@@ -7,11 +7,14 @@ from astropy.wcs import WCS
 
 from hipparchus import archive, catwise_frame
 
-IPAC = """\\RowsRetrieved = 1
-| source_name | ra | dec | pmra | pmdec | w1mpro | mjd |
-| char | double | double | double | double | double | double |
-J1,269.0,4.0,0.0,10.0,9.0,57388.0
-"""
+def _ipac() -> str:
+    import io
+
+    from astropy.table import Table
+    t = Table({"source_name": ["J1"], "ra": [269.0], "dec": [4.0], "pmra": [0.0], "pmdec": [10.0], "w1mpro": [9.0], "meanobsmjd": [57388.0]})
+    buf = io.StringIO()
+    t.write(buf, format="ipac")
+    return buf.getvalue()
 
 
 def _ep(mjd):
@@ -53,5 +56,5 @@ def test_offline_says_so(monkeypatch):
 
 
 def test_the_ipac_table_is_parsed():
-    rows = catwise_frame._parse(IPAC)
+    rows = catwise_frame._parse(_ipac())
     assert rows[0]["source_id"] == "J1" and rows[0]["w1"] == 9.0 and rows[0]["pmdec"] == 10.0

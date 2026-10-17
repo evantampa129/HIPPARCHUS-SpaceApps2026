@@ -1,8 +1,8 @@
 """CatWISE2020 positions drawn on a frame, each moved to the date of that frame (display only; nothing is measured here).
 
 Same path as gaia_frame.py: CatWISE2020 (WISE and NEOWISE, W1 and W2 at 3.4 and 4.6 micron; Marocco et al. 2021) is read from IRSA Gator
-(catalog catwise_2020) around the centre of the cutout; each source is moved from the epoch of its own detections (the catalogue's `mjd`
-column, about 2015 to 2016) to the epoch of the frame with the catalogue proper motion (a straight line; the catalogue gives arcsec per year
+(catalog catwise_2020) around the centre of the cutout; each source is moved from the epoch of its own detections (the catalogue's `meanobsmjd`
+column, the mean date of its detections) to the epoch of the frame with the catalogue proper motion (a straight line; the catalogue gives arcsec per year
 and we take its pmra as including cos dec, as Gaia's does). WISE sees objects that Gaia does not (WISE 0855, Epsilon Indi B is brighter in the
 infrared), so this overlay can show a source where the Gaia overlay shows none. A failed query is "unavailable", never "no sources".
 """
@@ -21,8 +21,8 @@ from hipparchus.predicted_motion import mjd_to_year
 
 CATALOGUE = "CatWISE2020 (IRSA Gator, catwise_2020)"
 LABEL = "CatWISE2020 positions moved to the date of this frame (straight-line proper motion); display only, not a detection"
-DEFAULT_MJD = 57170.0           # the CatWISE2020 reference epoch, used only for a row without its own mjd
-COLUMNS = ("source_name", "ra", "dec", "pmra", "pmdec", "w1mpro", "mjd")
+DEFAULT_MJD = 57170.0           # about 2015.4, used only for a row without its own meanobsmjd
+COLUMNS = ("source_name", "ra", "dec", "pmra", "pmdec", "w1mpro", "meanobsmjd")
 MAX_SOURCES = 150
 CACHE_TTL_S = 3600.0
 _CACHE: dict[tuple, tuple[float, dict]] = {}
@@ -46,7 +46,7 @@ def _parse(text: str) -> list[dict]:
     if missing:
         raise ValueError(f"IPAC table without columns {missing}")
     return [{"source_id": str(r["source_name"]), "ra": _num(r["ra"]), "dec": _num(r["dec"]), "pmra": _num(r["pmra"]), "pmdec": _num(r["pmdec"]),
-             "w1": _num(r["w1mpro"]) if "w1mpro" in t.colnames else None, "mjd": _num(r["mjd"]) if "mjd" in t.colnames else None} for r in t]
+             "w1": _num(r["w1mpro"]) if "w1mpro" in t.colnames else None, "mjd": _num(r["meanobsmjd"]) if "meanobsmjd" in t.colnames else None} for r in t]
 
 
 def cone(ra: float, dec: float, radius_arcsec: float, timeout: float = 60.0) -> dict:
