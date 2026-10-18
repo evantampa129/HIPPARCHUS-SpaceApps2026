@@ -932,8 +932,8 @@ def main():
     import make_download_zip
     make_download_zip.build()
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
-    film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
-                if f.exists())
+    film = ROOT / "video" / "hipparchus_demo_30s.mp4"  # owner 2026-12-17: the latest film is published under this name
+    cap_srt = ROOT / "video" / "hipparchus_aethenova_29s.en.srt"
     (OUT / "media").mkdir(exist_ok=True)
     # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
     # settled value of the film (earlier frames of M13 show the floor still growing).
@@ -946,11 +946,11 @@ def main():
     cuts = [film]  # only the 29.4 s film is public (owner, 2026-12-13); the longer cuts are local
     for v in cuts:
         shutil.copy(v, OUT / "media" / v.name)
-        if v.with_suffix(".en.srt").exists():
+        if cap_srt.exists():
             # WebVTT differs from SRT only in the header and the decimal mark of the timestamps.
-            vtt = re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", v.with_suffix(".en.srt").read_text())
-            (OUT / "media" / (v.stem + ".en.vtt")).write_text("WEBVTT\n\n" + vtt)
-    srt = film.with_suffix(".en.srt")
+            vtt = re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", cap_srt.read_text())
+            (OUT / "media" / "hipparchus_aethenova_29s.en.vtt").write_text("WEBVTT\n\n" + vtt)
+    srt = cap_srt
     other = " · ".join(f"<a href='media/{v.name}'>{'80-second scientific cut' if 'extended' in v.name else '18-second vertical cut'}</a>"
                        for v in cuts[1:])
     rob_all = json.loads((EVID / "robustness_current_floor.json").read_text())  # NF-01: the checks with the CURRENT floors; robustness.json is the frozen first-submission run

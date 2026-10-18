@@ -132,7 +132,7 @@ def test_deck_pptx_slides_with_the_symbol_embed_the_watermarked_picture():
 
 @_NEED
 def test_film_end_card_frame_shows_the_watermark_and_the_film_is_short():
-    film = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    film = ROOT / "video" / "hipparchus_demo_30s.mp4"
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(film)], capture_output=True, text=True).stdout)
     assert dur <= 30.0
     with tempfile.TemporaryDirectory() as d:
@@ -179,7 +179,7 @@ def test_deck_pictures_other_than_the_symbol_carry_no_watermark():
 
 @_NEED
 def test_film_frames_before_the_end_card_carry_no_watermark():
-    film = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    film = ROOT / "video" / "hipparchus_demo_30s.mp4"
     with tempfile.TemporaryDirectory() as d:
         for t in (2, 6, 10, 14, 18, 22):
             out = Path(d) / f"f{t}.png"

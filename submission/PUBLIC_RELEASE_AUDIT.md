@@ -45,7 +45,7 @@ portal submission: the portal entry and its project page are separate, and the o
 | 16 | Backend tests | PASS | `179 passed, 1 warning` (46 s). |
 | 17 | Frontend tests and build | PASS | `npm test`: 1/1 pass; `npm run build`: clean, 202.64 kB JS. |
 | 18 | Remotion type-check | PASS | `npx tsc --noEmit -p video/remotion`: exit 0, no output. |
-| 19 | Films | PASS | `hipparchus_aethenova_29s.mp4` 29.42 s, 1920×1080, 30 fps, AAC 48 kHz stereo; `_extended` 80.81 s, 1920×1080, AAC; `_vertical` 18.01 s, 1080×1920, AAC. `docs/media/` copy of the 29 s film is byte-identical. |
+| 19 | Films | PASS | `hipparchus_demo_30s.mp4` 29.42 s, 1920×1080, 30 fps, AAC 48 kHz stereo; `_extended` 80.81 s, 1920×1080, AAC; `_vertical` 18.01 s, 1080×1920, AAC. `docs/media/` copy of the 29 s film is byte-identical. |
 | 20 | Space Apps demo: ≤ 30 s video or ≤ 7 slides | PASS | 29.42 s film; deck has 6 slides (`presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx`). |
 | 21 | Super Intelligence (AI) disclosure | PASS with NOTE | README:260–272, portal_texts.md, report Sec. AI use, RESOURCES. The guide says SI should not be used to come up with the idea of how to solve the challenge; the disclosure says AI was used "to brainstorm" (README:270, portal_texts.md:123, report:797) without saying what was brainstormed. |
 | 22 | Judging criteria coverage | NOTE | Official 2026 criteria confirmed on spaceappschallenge.org: Impact, Creativity, Validity, Relevance, Presentation (1–5 each). README/deck address each (impact slide 6; validation slide 5; NASA SPHEREx data core). No score is given here. |

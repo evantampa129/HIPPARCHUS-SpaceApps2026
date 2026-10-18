@@ -121,7 +121,7 @@ FEATURES = [
      ["visualizations/manim/tests/"], "#scenes", "Full render takes about 40 min. M15 (identity card) is labelled CONCEPTUAL.", ""),
     ("Film: 29.4 s official cut (Manim scenes + real app recording, Remotion); two longer cuts are local only", "IMPLEMENTED_AND_VERIFIED",
      ["video/remotion/src/", "video/remotion/scripts/build.sh"],
-     ["video/hipparchus_aethenova_29s.mp4",
+     ["video/hipparchus_demo_30s.mp4",
       "video/qc/ffprobe.txt"], [], "#film",
      "Captions only, no voice; IRSA returned 502 during the screen recording, the cached listing is shown and labelled.", ""),
     ("Judge Mode page", "IMPLEMENTED_AND_VERIFIED",

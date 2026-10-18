@@ -48,7 +48,7 @@ def test_the_deck_has_at_most_seven_slides_in_both_formats():
 
 @pytest.mark.skipif(not shutil.which("ffprobe"), reason="ffprobe not installed")
 def test_the_demo_film_is_at_most_30_seconds_and_has_a_subtitle_file_with_the_burned_in_text():
-    f = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    f = ROOT / "video" / "hipparchus_demo_30s.mp4"
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
     assert d <= 30.0
     assert "29.4 seconds" in TEXT and abs(d - 29.4) < 0.1
@@ -57,5 +57,7 @@ def test_the_demo_film_is_at_most_30_seconds_and_has_a_subtitle_file_with_the_bu
 
 
 def test_the_film_files_named_in_it_exist():
-    for ext in ("mp4", "en.srt", "en.vtt"):
+    # RULE CHANGE (owner 2026-12-17): the film file is video/hipparchus_demo_30s.mp4; its captions keep their names.
+    assert (ROOT / "video" / "hipparchus_demo_30s.mp4").exists()
+    for ext in ("en.srt", "en.vtt"):
         assert (ROOT / "video" / f"hipparchus_aethenova_29s.{ext}").exists()

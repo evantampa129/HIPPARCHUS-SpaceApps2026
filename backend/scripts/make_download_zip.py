@@ -21,7 +21,7 @@ OUT = ROOT / "docs"
 ZIP = OUT / "hipparchus_everything.zip"
 LABEL = {"likely": "Likely changed, not confirmed", "refused": "We can't tell: comparison refused", "notsig": "No clear change", "changed": "Changed"}
 EVIDENCE = {"rw_aur": "rw_aur_spherex-d1.json", "barnard": "barnard_spherex-d6.json", "wise0855": "wise0855_spherex-d6.json"}
-FILM = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+FILM = ROOT / "video" / "hipparchus_demo_30s.mp4"
 FIXED = (2026, 1, 1, 0, 0, 0)
 
 
@@ -72,7 +72,7 @@ def build() -> Path:
         files["report.pdf"] = ROOT / "report" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
         files["slides.pdf"] = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
         files[f"film/{FILM.name}"] = FILM
-        vtt = FILM.with_suffix(".en.vtt")
+        vtt = FILM.with_name("hipparchus_aethenova_29s.en.vtt")
         if vtt.exists():
             files[f"film/{vtt.name}"] = vtt
         for name in (*EVIDENCE.values(), "blind_test.json", "external_check_rw_aur.json", "rw_aur_external_check.json", "calibration_floor.json"):

@@ -7,7 +7,7 @@
  *   ./scripts/build.sh                     # ambient WAV -> Remotion render -> loudnorm (-16 LUFS) -> .srt
  *     = scripts/make_ambient.sh
  *       npx remotion render Hipparchus out/raw.mp4
- *       ffmpeg loudnorm (two passes, video stream copied) -> ../hipparchus_aethenova_29s.mp4
+ *       ffmpeg loudnorm (two passes, video stream copied) -> ../hipparchus_demo_30s.mp4
  *       node scripts/make_srt.mjs ../hipparchus_aethenova_29s.en.srt
  *   npx remotion studio                    # live preview / editing
  * Remotion licence: the free licence covers "individuals and companies of up to 3 people"

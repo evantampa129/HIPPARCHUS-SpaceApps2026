@@ -29,12 +29,11 @@ def test_the_eight_removed_first_commit_files_are_recorded_with_one_line_each_an
         assert p not in _paths() and not (ROOT / p).exists(), p
 
 
-def test_the_film_linked_from_the_submitted_portal_exists_and_is_the_original():
+# RULE CHANGE (owner 2026-12-17): the path now holds the latest film, so the test no longer pins the first film's bytes.
+def test_the_film_linked_from_the_submitted_portal_exists_and_is_the_latest_film():
     """https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4 must not 404 (owner 2026-12-17)."""
-    import hashlib
     f = ROOT / "video" / "hipparchus_demo_30s.mp4"
-    assert f.is_file(), "video/hipparchus_demo_30s.mp4 is missing; restore it with: git show a629b031^:video/hipparchus_demo_30s.mp4"
+    assert f.is_file(), "video/hipparchus_demo_30s.mp4 is missing; it is the latest film, rebuild or restore it from git history"
     assert "video/hipparchus_demo_30s.mp4" in _paths()
-    assert f.stat().st_size == 842867
-    blob = b"blob 842867\0" + f.read_bytes()
-    assert hashlib.sha1(blob).hexdigest().startswith("407ed9cc")
+    assert f.stat().st_size > 1_000_000, "the path holds the latest film, not the 0.8 MB first film"
+    assert not (ROOT / "video" / "hipparchus_aethenova_29s.mp4").exists(), "the film lives under one name only"
