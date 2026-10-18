@@ -48,13 +48,15 @@ const shots = {
   },
   async movers() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
-    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
-    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
-    await page.getByTestId("open-series").click();
-    await page.getByTestId("epoch-section").waitFor();
-    await page.getByTestId("find-movers").click();
-    try { await page.getByTestId("movers-summary").waitFor({ timeout: 120000 }); }
-    catch (e) { await page.screenshot({ path: "/tmp/claude-1000/movers_debug.png", fullPage: true }); throw e; }
+    page.setDefaultTimeout(60000);
+    try {
+      await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+      await page.getByTestId("open-series").waitFor();
+      await page.getByTestId("open-series").click();
+      await page.getByTestId("epoch-section").waitFor();
+      await page.getByTestId("find-movers").click();
+      await page.getByTestId("movers-summary").waitFor({ timeout: 120000 });
+    } catch (e) { await page.screenshot({ path: "/tmp/claude-1000/movers_debug.png", fullPage: true }); throw e; }
     await page.waitForTimeout(800);
     await page.getByTestId("series-card").screenshot({ path: out + "ui_movers.png" });
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_movers_player.png" }); await page.close();

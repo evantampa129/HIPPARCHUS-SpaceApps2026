@@ -324,7 +324,7 @@ def test_unmodelled_legacy_endpoints_are_pinned():
 UNMODELLED = [
     "GET /health", "GET /progress/{pid}", "GET /targets", "GET /robustness/{target_id}", "GET /observations", "GET /analyze",
     "GET /analysis/{aid}/epoch/{obs_id}.png", "GET /analysis/{aid}/pair/{pid}/{kind}.png", "GET /analysis/{aid}/evidence.json", "GET /analysis/{aid}/checks", "GET /analysis/{aid}/report.tex.zip",
-    "GET /explore/meta", "GET /explore/hips", "GET /explore/resolve", "GET /explore/neossat", "GET /explore/cached", "GET /explore/stored", "GET /explore/spectrum/{aid}",   # /explore/stored: the stored analyses (final fix round, item 2)
+    "GET /explore/meta", "GET /explore/hips", "GET /explore/resolve", "GET /explore/neossat", "GET /explore/cached", "GET /explore/movers/{aid}", "GET /explore/stored", "GET /explore/spectrum/{aid}",   # /explore/stored: the stored analyses (final fix round, item 2)
     "GET /explore/compat/{aid}/{ref}", "GET /explore/pixels/{aid}/epoch/{obs_id}", "GET /explore/pixels/{aid}/pair/{pid}",
     "GET /reproduce", "GET /reproduce/{case}.zip", "GET /report/{case}.html",
     "GET /target-evidence/{target_id}/analysis",    # stored target evidence (free-form like /analyze); /status and /flag-glossary are modelled
