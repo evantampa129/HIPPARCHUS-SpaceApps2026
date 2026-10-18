@@ -349,8 +349,8 @@
   },
   {
    "file": "submission/evidence/target_verdicts.json",
-   "sha256": "3b09bdfa92c296f044de04224899c36279d326c3e8db456f482e7421848d0c21",
-   "bytes": 3939,
+   "sha256": "df5c97c69bf5b278249683938eeba60b40599aeb126c3cfa87e56b7055e0d7b9",
+   "bytes": 3965,
    "written_by": "backend/scripts/make_target_verdicts.py"
   },
   {
