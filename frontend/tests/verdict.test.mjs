@@ -39,10 +39,12 @@ test("WASP-12 is No clear change and a run with no valid pair is still refused",
   assert.equal(V.runVerdict(run([])), "refused");
 });
 
-test("one pair that passes the central floor is enough to keep Changed, and without floor numbers the old rule applies", () => {
+test("one pair that passes the central floor gives Likely changed, the cautious floor too gives Changed, and without floor numbers the old rule applies", () => {
   const strong = { changed: true, significance: 9, significance_with_floor: 6, control_check: "within_floor" };
   const weak = { changed: true, significance: 7, significance_with_floor: 3, control_check: "within_floor" };
-  assert.equal(V.runVerdict(run([weak, strong])), "changed");
+  // RULE CHANGE (owner 2026-12-17): a pair that passes only the central floor is "likely"; "changed" also needs the cautious floor and a comparison star that agrees.
+  assert.equal(V.runVerdict(run([weak, strong])), "likely");
+  assert.equal(V.runVerdict(run([weak, { ...strong, significance_with_floor_conservative: 5.5 }])), "changed");
   assert.equal(V.runVerdict(run([weak, weak])), "notsig");
   assert.equal(V.runVerdict(run([{ changed: true, significance: 9, control_check: "within_floor" }])), "changed");
 });
@@ -54,3 +56,10 @@ test("the sentences for a difference within the allowance say so", async () => {
   assert.match(pl, /the difference is within the calibration allowance, so we see no clear change/);
   assert.match(pl, /RULE CHANGE \(owner 2026-12-16\)/);
 });
+
+// RULE CHANGE (owner 2026-12-17): ONE rule for every target. Changed needs a pair that passes 5 sigma with the conservative floor and whose comparison star agrees; Likely changed needs the central floor only.
+// The same cases are read by backend/tests/test_display_verdict.py, so the app and the Python mirror give the same chip for the same numbers.
+const rule = JSON.parse(await readFile(new URL("./fixtures/verdict_rule_cases.json", import.meta.url), "utf8"));
+for (const c of rule.cases) {
+  test(`one display rule: ${c.name}`, () => assert.equal(V.runVerdict(run(c.pairs)), c.chip));
+}

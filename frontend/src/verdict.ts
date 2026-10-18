@@ -11,11 +11,32 @@ export { withinAllowance };
 export const headlinePair = (r: Pick<Analysis, "comparisons">): Pair | null =>
   [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null;
 
-/** The verdict of the whole run: refused when no pair can be compared; no clear change when no pair reaches the rule, or none passes it with the central floor; else changed, or likely when the control star of the strongest pair moved by more than the floor. */
+/**
+ * The verdict of the whole run: ONE display rule for every target, live and stored (mirrored in backend/hipparchus/display_verdict.py; both are tested against
+ * frontend/tests/fixtures/verdict_rule_cases.json).
+ * RULE CHANGE (owner 2026-12-17): "Changed" only if at least one valid pair passes 5 sigma with the CONSERVATIVE floor AND the comparison star of that pair agrees
+ * (within its floor); "Likely changed" if a pair passes with the CENTRAL floor but not both of those; otherwise "No clear change". Refused when no pair can be compared.
+ * Pairs without any floor number (legacy stored evidence) keep the earlier rule: changed, or likely when the comparison star moved by more than the floor.
+ * Display only: no threshold, no method, no measurement changes.
+ */
 export function runVerdict(r: Pick<Analysis, "comparisons">): ChipKind {
-  if (r.comparisons.length === 0) return "refused";
-  if (!r.comparisons.some((c) => c.changed)) return "notsig";
-  if (withinAllowance(r)) return "notsig";
-  // Control-star rule (calibration.ts): when the control star of the strongest pair moved by more than the calibration floor, the change is likely, not confirmed.
-  return headlinePair(r)?.control_check === "outside_floor" ? "likely" : "changed";
+  const c = r.comparisons;
+  if (c.length === 0) return "refused";
+  if (!c.some((p) => p.changed)) return "notsig";
+  const has = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
+  if (!c.some((p) => has(p.significance_with_floor) || has(p.significance_with_floor_conservative))) {
+    return headlinePair(r)?.control_check === "outside_floor" ? "likely" : "changed";
+  }
+  const passCentral = (p: Pair) => has(p.significance_with_floor) && Math.abs(p.significance_with_floor) >= 5;
+  const passCons = (p: Pair) => has(p.significance_with_floor_conservative) && Math.abs(p.significance_with_floor_conservative) >= 5;
+  if (c.some((p) => passCons(p) && p.control_check === "within_floor")) return "changed";
+  if (c.some(passCentral)) return "likely";
+  return "notsig";
+}
+
+/** Why a "likely" chip is not "changed": the comparison star does not agree for a pair that passes the cautious floor ("control"), or no pair passes the cautious floor ("cautious"). */
+export function likelyBecause(r: Pick<Analysis, "comparisons">): "control" | "cautious" {
+  const passCons = r.comparisons.some((p) => p.significance_with_floor_conservative != null && Math.abs(p.significance_with_floor_conservative) >= 5);
+  const anyFloor = r.comparisons.some((p) => p.significance_with_floor_conservative != null);
+  return passCons || !anyFloor ? "control" : "cautious";
 }

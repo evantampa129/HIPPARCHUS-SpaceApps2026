@@ -107,7 +107,7 @@ def resolve_position(ra: str = Query(..., min_length=1, max_length=64), dec: str
     try:
         a, ra_how = coords.parse_ra_detail(ra)
         d, dec_how = coords.parse_dec_detail(dec)
-        r = position.check_position(a, d, epoch, pm_ra, pm_dec, presets=_api().TARGETS + target_evidence.presets(), size_deg=fovmod.parse_fov(fov_arcmin).size_deg)
+        r = position.check_position(a, d, epoch, pm_ra, pm_dec, presets=_api().TARGETS + target_evidence.presets() + _api()._live_presets(target_evidence.presets()), size_deg=fovmod.parse_fov(fov_arcmin).size_deg)
     except (coords.CoordinateError, position.PositionError, fovmod.FovError) as e:
         raise HTTPException(422, str(e)) from None
     return {**r, "ra_sexagesimal": coords.format_ra(r["ra"]), "dec_sexagesimal": coords.format_dec(r["dec"]),

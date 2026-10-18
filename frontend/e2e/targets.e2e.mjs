@@ -186,10 +186,11 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
     await page.goto(`${base}/#analysis`);
     await page.getByText("Show the five targets and their coverage").click();
     for (const [id, spectral] of [["eps_indi_b", "yes"], ["r_dra", "no"]]) {
-      const lv = await page.getByTestId(`levels-${id}`).innerText();
+      // RULE CHANGE (owner 2026-12-17): level names are in data-level attributes, the page shows plain words.
+      const lv = (await page.getByTestId(`levels-${id}`).locator("[data-level]").evaluateAll((els) => els.map((e) => `${e.getAttribute("data-level")}: ${e.querySelector("b").textContent}`).join("\n")) + " " + await page.getByTestId(`levels-${id}`).innerText());
       assert.match(lv, /SEARCH_SUPPORTED: yes/); assert.match(lv, /OBSERVATIONS_AVAILABLE: yes/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: yes/);
       assert.match(lv, new RegExp(`SPECTRAL_VIEW_VERIFIED: ${spectral}`)); assert.match(lv, /SCIENTIFIC_MEASUREMENT_VALIDATED: no/);
-      assert.match(await page.getByTestId(`official-${id}`).innerText(), /SEE_LEVELS/);
+      assert.equal(await page.getByTestId(`official-${id}`).locator(".cov").getAttribute("data-status"), "SEE_LEVELS");
     }
     const j = await (await fetch(`${base}/api/official-targets`)).json();
     assert.deepEqual(Object.fromEntries(j.targets.map((t) => [t.id, t.status])), { barnard: "PRESET_REFUSED_BY_DESIGN", eps_indi_b: "SEE_LEVELS", wise0855: "PRESET_WITH_STORED_EVIDENCE", rw_aur: "PRESET_WITH_STORED_EVIDENCE", r_dra: "SEE_LEVELS" });
@@ -218,7 +219,8 @@ describe("Without the evidence directory the two targets say so and nothing is i
     assert.equal((await fetch(`${base}/api/target-evidence/eps_indi_b/analysis`)).status, 503);
     await page.goto(`${base}/#analysis`);
     await page.getByText("Show the five targets and their coverage").click();
-    const lv = await page.getByTestId("levels-eps_indi_b").innerText();
+    const id = "eps_indi_b";
+    const lv = (await page.getByTestId(`levels-${id}`).locator("[data-level]").evaluateAll((els) => els.map((e) => `${e.getAttribute("data-level")}: ${e.querySelector("b").textContent}`).join("\n")) + " " + await page.getByTestId(`levels-${id}`).innerText());
     assert.match(lv, /OBSERVATIONS_AVAILABLE: no/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: no/); assert.match(lv, /No stored cutouts of this target are available on this server/);
     assert.ok((await page.getByRole("button", { name: "Epsilon Indi B", exact: true }).count()) >= 1, "the live preset is a button");
   });

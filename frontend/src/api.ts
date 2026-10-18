@@ -95,7 +95,9 @@ export interface Observations {
 // show that text to the user as is, instead of a generic error.
 export async function get<T>(path: string, params: Record<string, string | number>, signal?: AbortSignal): Promise<T> {
   const q = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
-  const r = await fetch(`${API}${path}?${q}`, { signal });
+  // A path that already carries a query string (observe("/x?ra=1&dec=2")) gets "&" and no trailing "?" (it used to send "dec=30.401000?", a 422 float_parsing error).
+  const qs = q.toString();
+  const r = await fetch(`${API}${path}${qs ? (path.includes("?") ? "&" : "?") + qs : ""}`, { signal });
   if (!r.ok) {
     let msg = `${r.status} ${r.statusText}`, code: string | null = null;
     try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); if (typeof j.code === "string") code = j.code; } catch { /* not JSON */ }

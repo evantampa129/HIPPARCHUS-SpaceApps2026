@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { CHIPS, Chip, ChipKind } from "./Chip";
 import { MEANING } from "./whatItMeans";
-import { headlinePair, runVerdict, withinAllowance } from "./verdict";
+import { headlinePair, likelyBecause, runVerdict, withinAllowance } from "./verdict";
 import { scopeNote } from "./liveScope";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
@@ -56,6 +56,8 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   // RULE CHANGE (owner 2026-12-16): pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
+  // RULE CHANGE (owner 2026-12-17): "likely" also covers a change that holds with the central floor but not with the cautious one.
+  if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still do with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
   if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still do with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
@@ -71,6 +73,7 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
 
 /** The registry wording of the control-star caveat (claim rw_aur.control_deviation): the comparison star differs by about X% ± Y%, so a calibration shift cannot be ruled out. */
 function likelyLevel(r: Pick<Analysis, "comparisons">): string {
+  if (likelyBecause(r) === "cautious") return "Not confirmed, the change does not hold with the cautious calibration allowance";
   const cp = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star);
   const how = cp?.control_star ? `a comparison star differs by about ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%` : "a comparison star differs";
   return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;

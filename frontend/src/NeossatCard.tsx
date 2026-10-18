@@ -1,7 +1,7 @@
 // HIPPARCHUS: other archives, NEOSSat (CADC). Pipeline stage: Explain. Inputs: GET /explore/neossat (metadata only). Fetched only when the button is pressed.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
-import { NeossatAnswer, neossatPath, neossatSummary, validNeossat } from "./neossat";
+import { NeossatAnswer, neossatErrorText, neossatPath, neossatSummary, validNeossat } from "./neossat";
 
 export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
   const [ask, setAsk] = useState(false);
@@ -19,7 +19,7 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
       <p className="hint">NEOSSat is a Canadian Space Agency satellite that watches for near-Earth and moving objects. This lists its observations of this position from the Canadian Astronomy Data Centre; only the list is fetched, never an image.</p>
       {!ask && <button type="button" className="btn" onClick={() => setAsk(true)} data-testid="neossat-ask">List NEOSSat observations</button>}
       {ask && !a && !err && <p className="hint" role="status">Asking the CADC archive… this can take up to a minute.</p>}
-      {err && <p className="warn" role="status" data-testid="neossat-error">NEOSSat observations could not be listed: {err}</p>}
+      {err && <p className="warn" role="status" data-testid="neossat-error">NEOSSat observations could not be listed: {neossatErrorText(err)}</p>}
       {a && <>
         <p className="hint" role="status" data-testid="neossat-summary">{neossatSummary(a)}</p>
         {a.observations.length > 0 && (

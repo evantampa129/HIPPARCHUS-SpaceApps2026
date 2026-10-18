@@ -89,13 +89,15 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     await page.getByText("Show the five targets and their coverage").click();
     const names = await page.locator(".official-list li").evaluateAll((els) => els.map((e) => e.querySelector("b").textContent));
     assert.deepEqual(names, ["Barnard's Star", "Epsilon Indi B", "WISE 0855", "RW Aurigae", "R Draconis"]);
-    const cov = async (id) => (await page.getByTestId(`official-${id}`).locator(".cov").innerText()).trim();
+    const levels = async (id) => (await page.getByTestId(`levels-${id}`).locator("[data-level]").evaluateAll((els) => els.map((e) => `${e.getAttribute("data-level")}: ${e.querySelector("b").textContent}`).join("\n")));
+    const cov = async (id) => (await page.getByTestId(`official-${id}`).locator(".cov").getAttribute("data-status"));
     assert.equal(await cov("barnard"), "PRESET_REFUSED_BY_DESIGN");
     assert.equal(await cov("eps_indi_b"), "SEE_LEVELS");        // separate support levels, not one status word (hipparchus/target_evidence.py)
     assert.equal(await cov("wise0855"), "PRESET_WITH_STORED_EVIDENCE");
     assert.equal(await cov("rw_aur"), "PRESET_WITH_STORED_EVIDENCE");
     assert.equal(await cov("r_dra"), "SEE_LEVELS");
-    assert.match(await page.getByTestId("levels-eps_indi_b").innerText(), /OBSERVATIONS_AVAILABLE: no[\s\S]*SCIENTIFIC_MEASUREMENT_VALIDATED: no/);   // no evidence directory in this suite
+    // RULE CHANGE (owner 2026-12-17): the page shows plain words; the level names are in data-level attributes.
+    assert.match(await levels("eps_indi_b"), /OBSERVATIONS_AVAILABLE: no[\s\S]*SCIENTIFIC_MEASUREMENT_VALIDATED: no/);   // no evidence directory in this suite
     assert.match(await page.getByTestId("official-barnard").innerText(), /58 of 58 stored epochs have flagged pixels/);
     assert.match(await page.getByTestId("official-wise0855").innerText(), /08h55m10\.831s/);
     assert.equal(await page.getByRole("button", { name: "Use the official coordinates" }).count(), 1);

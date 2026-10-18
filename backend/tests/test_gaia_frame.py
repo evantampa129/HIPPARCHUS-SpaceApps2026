@@ -12,9 +12,9 @@ def _ep(mjd):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
     w.wcs.crval = [269.0, 4.0]
-    w.wcs.crpix = [10.5, 10.5]
+    w.wcs.crpix = [20.5, 20.5]   # a 40-pixel frame: a source that moves 16 pixels in ten years must stay inside it (the earlier 20-pixel frame clipped it)
     w.wcs.cdelt = [-6.15 / 3600, 6.15 / 3600]
-    return SimpleNamespace(image=np.zeros((20, 20)), wcs=w, mjd=mjd, obs_id="E1")
+    return SimpleNamespace(image=np.zeros((40, 40)), wcs=w, mjd=mjd, obs_id="E1")
 
 
 @pytest.fixture(autouse=True)

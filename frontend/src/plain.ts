@@ -32,6 +32,10 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
   const n = r.comparisons.length;
+  if (kind === "likely" && !r.comparisons.some((c) => c.control_check === "outside_floor") && r.comparisons.some((c) => c.significance_with_floor_conservative != null) && !r.comparisons.some((c) => c.significance_with_floor_conservative != null && Math.abs(c.significance_with_floor_conservative) >= 5)) {
+    // RULE CHANGE (owner 2026-12-17): likely also when the change holds with the central floor but not with the cautious one.
+    return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed: it does not hold once the cautious calibration allowance is counted.`;
+  }
   if (kind === "likely") {
     const cp = p.control_star ? p : [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star) ?? p;
     return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed. A comparison star differs by ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%, so the readings may have shifted.`;

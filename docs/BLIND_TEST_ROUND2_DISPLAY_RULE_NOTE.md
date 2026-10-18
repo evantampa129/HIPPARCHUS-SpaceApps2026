@@ -20,3 +20,7 @@ WASP-18, a stable star, was called "Likely changed" with 21 of 92 valid pairs at
 - The photon-noise flag, the central-floor result and the conservative-floor result are all reported for every round-2 star, so the effect of the rule can be read off directly.
 - A round-2 star that the old rule would have called "Changed" or "Likely changed" and the new rule calls "No clear change" is listed as such, with its pair counts.
 - Code: `frontend/src/verdict.ts`. Tests: `frontend/tests/verdict.test.mjs` (RW Aur stays "Likely changed"; WASP-18 gives "No clear change").
+
+## Update of 2026-12-17 (display rule only)
+
+Owner decision, written before any round-2 star is scored: one display rule for every target, live and stored. "Changed" needs at least one valid pair that passes 5 sigma with the conservative (10%) floor and whose comparison star agrees; "Likely changed" needs a pair that passes with the central floor (2.3%) but not both of those; otherwise "No clear change". Reason: Epsilon Indi B showed "Changed" (about ×1.20) although none of its 2 live pairs survives the conservative floor (1.7 sigma), while RW Aur, with stronger evidence, showed "Likely changed". The pre-registration is not edited; method v2.1, DETECTION_SIGMA = 5.0 and every threshold stay as they are. Code: `frontend/src/verdict.ts` and its mirror `backend/hipparchus/display_verdict.py`; tests read one shared fixture (`frontend/tests/fixtures/verdict_rule_cases.json`).

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { API, observe } from "./api";
 import { DetectorCoadds as Coadds, coaddImagePath, coaddLabel, coaddListPath, validCoadds } from "./detectorCoadd";
 
-export default function DetectorCoadds({ aid }: { aid: string }) {
+export default function DetectorCoadds({ aid, detector }: { aid: string; detector?: string }) {
   const [open, setOpen] = useState(false);
   const [c, setC] = useState<Coadds | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -26,6 +26,7 @@ export default function DetectorCoadds({ aid }: { aid: string }) {
                 <figcaption className="hint">{coaddLabel(d)}</figcaption>
               </figure>))}</div>
             <p className="hint">{c.note}</p>
+            {c.detectors.length === 1 && <p className="hint" data-testid="coadd-one-detector">Only one detector is shown because this analysis loaded the exposures of one detector{detector ? ` (${detector})` : ""} only; a co-added image needs at least two usable epochs of the same detector. Choose another detector and analyse again to see its image.</p>}
           </div>)}
     </>
   );
