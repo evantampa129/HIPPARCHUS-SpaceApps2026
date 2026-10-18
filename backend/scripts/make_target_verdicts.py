@@ -37,6 +37,7 @@ def build():
     ws = _epoch_summary(wise)
     bar = _load("barnard_spherex-d6.json")
     bs = _epoch_summary(bar)
+    floor = _load("floor_pair_table.json")
     eps = _load("eps_ind_b_bayes_factor.json")["data"]["eps_ind_bayes"]
     fp = _load("forced_photometry_gaia.json")["data"]["forced_phot_gaia"]
     eps_fp = fp["epsilon_indi_B"]
@@ -51,7 +52,7 @@ def build():
                 f"largest flux ratio x{ratio:.2f}, largest formal significance {rws['max_abs_significance']:.0f} sigma.",
                 f"Only {rws['n_comparisons']} of {rw['n_epochs'] * (rw['n_epochs'] - 1) // 2} possible epoch pairs passed the checks; "
                 "the rest were refused (a pair can carry both reasons: wavelength mismatch, flagged pixels).",
-                "Formal significance excludes the 12.5% calibration floor (see README); the star is a known variable.",
+                f"Formal significance excludes the calibration floor ({floor['floor_central'] * 100:.1f}% central, {floor['floor_conservative'] * 100:.0f}% conservative; see README); the star is a known variable.",
             ],
             "numbers": rws | {"max_flux_ratio": ratio},
             "label": "measured",
