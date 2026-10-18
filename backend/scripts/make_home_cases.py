@@ -2,10 +2,12 @@
 
     python scripts/make_home_cases.py [--write]     # --write rewrites frontend/src/homeCases.json; without it the file is only compared
 
-Every number on a card comes from submission/evidence/target_verdicts.json, floor_pair_table.json or rw_aur_spherex-d1.json. A test (tests/test_home_cases.py) fails
+Every fact on a card comes from submission/evidence/ (target_verdicts.json, floor_pair_table.json, the three per-target files and proper_motion.json); the source of each card line is listed in
+docs/design/CARD_SOURCES.md. A fact that is not in the evidence is not shown. A test (tests/test_home_cases.py) fails
 when the committed file differs from what this script produces.
 """
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -23,23 +25,28 @@ def build() -> dict:
     floor = _load("floor_pair_table.json")
     rw = _load("rw_aur_spherex-d1.json")
     best = max(rw["comparisons"], key=lambda p: p.get("flux_ratio") or 0)
+    wise = _load("wise0855_spherex-d6.json")
+    bar = _load("barnard_spherex-d6.json")
+    pm = _load("proper_motion.json")["targets"]["wise0855"]["fit"]
+    sn = [c[k]["flux"] / c[k]["flux_err"] for c in wise["comparisons"] for k in ("flux_a", "flux_b")]
+    um = lambda d: f"{statistics.median(e['wavelength_um'] for e in d['epochs']):.1f} µm"
     rw_n, wise_n, bar_n = verdicts["rw_aur"]["numbers"], verdicts["wise0855"]["numbers"], verdicts["barnard"]["numbers"]
     at = floor["n_at_or_above_rule"]
     n_pairs = floor["n_pairs"]
     rule = f"{floor['rule_sigma']:g}"
     cases = [
-        {"id": "rw_aur", "kind": "changed", "label": "CHANGED", "eyebrow": "RW AURIGAE · D1",
-         "title": "A star that brightened",
+        {"id": "rw_aur", "kind": "changed", "label": "CHANGED", "eyebrow": f"RW AURIGAE · D1 · {best['lambda_a_um']:.2f} µm",
+         "title": "A young star that brightened",
          "key": f"×{rw_n['max_flux_ratio']:.2f} brighter over {round(best['dt_days'])} days",
          "detail": f"{at['stat']}/{n_pairs} pairs ≥{rule}σ statistical · {at['central']}/{n_pairs} central floor · {at['conservative']}/{n_pairs} conservative"},
-        {"id": "barnard", "kind": "refused", "label": "REFUSED", "eyebrow": "BARNARD'S STAR · D6",
+        {"id": "barnard", "kind": "refused", "label": "REFUSED", "eyebrow": f"BARNARD'S STAR · D6 · {um(bar)}",
          "title": "Why we say no",
          "key": f"Flagged pixels on the star in all {bar_n['n_epochs']} epochs",
-         "detail": f"{bar_n['n_usable']} of {bar_n['n_epochs']} epochs are usable, so no comparison is attempted"},
-        {"id": "wise0855", "kind": "notsig", "label": "NOT SIGNIFICANT", "eyebrow": "WISE 0855-0714 · D6",
-         "title": "A faint source, no change seen",
-         "key": f"{wise_n['n_comparisons']} valid pairs, none changed ≥{rule}σ",
-         "detail": f"Largest change {wise_n['max_abs_significance']:.1f}σ; the source is faint, so this does not prove it is constant"},
+         "detail": f"{len(bar['comparisons'])} of {bar_n['n_epochs'] * (bar_n['n_epochs'] - 1) // 2:,} possible pairs can be compared; the reason is shown for each"},
+        {"id": "wise0855", "kind": "notsig", "label": "NOT SIGNIFICANT", "eyebrow": f"WISE 0855-0714 · D6 · {um(wise)}",
+         "title": "Our coldest neighbour",
+         "key": f"{wise_n['n_comparisons']} valid pairs, no change ≥{rule}σ",
+         "detail": f"Largest change {wise_n['max_abs_significance']:.1f}σ; median S/N {statistics.median(sn):.1f} in the {len(sn)} aperture sums, so faint; measured motion {pm['mu_total_arcsec_yr']:.1f} ± {pm['mu_total_err']:.1f}″ per year (experimental)"},
     ]
     floor_info = {"rule_sigma": floor["rule_sigma"], "central": floor["floor_central"], "conservative": floor["floor_conservative"], "n_control_ratios": floor["n_control_ratios"],
                   "note": f"The floor rests on N = {floor['n_control_ratios']} control-star ratios, so it is poorly constrained. The {rule}σ rule is unchanged."}

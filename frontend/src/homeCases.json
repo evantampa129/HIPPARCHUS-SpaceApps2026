@@ -5,8 +5,8 @@
    "id": "rw_aur",
    "kind": "changed",
    "label": "CHANGED",
-   "eyebrow": "RW AURIGAE · D1",
-   "title": "A star that brightened",
+   "eyebrow": "RW AURIGAE · D1 · 0.76 µm",
+   "title": "A young star that brightened",
    "key": "×2.56 brighter over 371 days",
    "detail": "8/8 pairs ≥5σ statistical · 7/8 central floor · 2/8 conservative"
   },
@@ -14,19 +14,19 @@
    "id": "barnard",
    "kind": "refused",
    "label": "REFUSED",
-   "eyebrow": "BARNARD'S STAR · D6",
+   "eyebrow": "BARNARD'S STAR · D6 · 4.7 µm",
    "title": "Why we say no",
    "key": "Flagged pixels on the star in all 58 epochs",
-   "detail": "0 of 58 epochs are usable, so no comparison is attempted"
+   "detail": "0 of 1,653 possible pairs can be compared; the reason is shown for each"
   },
   {
    "id": "wise0855",
    "kind": "notsig",
    "label": "NOT SIGNIFICANT",
-   "eyebrow": "WISE 0855-0714 · D6",
-   "title": "A faint source, no change seen",
-   "key": "27 valid pairs, none changed ≥5σ",
-   "detail": "Largest change 1.9σ; the source is faint, so this does not prove it is constant"
+   "eyebrow": "WISE 0855-0714 · D6 · 4.7 µm",
+   "title": "Our coldest neighbour",
+   "key": "27 valid pairs, no change ≥5σ",
+   "detail": "Largest change 1.9σ; median S/N 2.8 in the 54 aperture sums, so faint; measured motion 10.2 ± 1.1″ per year (experimental)"
   }
  ],
  "floor": {
