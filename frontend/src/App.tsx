@@ -79,7 +79,6 @@ const VIEWS = [
 ] as const;
 const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? "analysis");
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
-const BUILT_LINK = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#how-it-was-built";
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 const doiUrl = (doi: string) => `https://doi.org/${doi}`;
@@ -539,7 +538,6 @@ export default function App() {
               <summary>Privacy</summary>
               <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
             </details>
-            <p className="foot-line"><a href={BUILT_LINK} target="_blank" rel="noopener noreferrer" data-testid="how-built">How it was built (including AI use) →</a></p>
           </>
         )}
       </footer>
