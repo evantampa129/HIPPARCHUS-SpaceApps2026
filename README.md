@@ -35,12 +35,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 [29-second film](video/hipparchus_demo_30s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
 
 <p>
-<img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">
+<img src="docs/img/ui_first_run.png" width="32%" alt="The first-run tour: four steps with Back, Next and Skip the tour, above the preset targets">
 <img src="docs/img/ui_trust_map.png" width="32%" alt="Trust map of RW Aur: 1,540 epoch pairs, 8 comparisons and 1,532 refused, coloured by kind">
 <img src="docs/img/ui_motion_track.png" width="32%" alt="Measured motion track of WISE 0855 with the fitted vector and a play control">
 </p>
 
-*The first-run hint, the trust map (every pair of RW Aur exposures: green = valid comparison, dark = refused with a reason on hover) and the EXPERIMENTAL motion track of WISE 0855.*
+*The first-run tour, the trust map (every pair of RW Aur exposures: green = valid comparison, dark = refused with a reason on hover) and the EXPERIMENTAL motion track of WISE 0855.*
 
 <p>
 <img src="docs/img/ui_charts.png" width="49%" alt="Timeline of RW Aur with the wavelength-against-time and flux-against-time charts; each point is an epoch">
@@ -48,6 +48,27 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 </p>
 
 *The timeline with the wavelength and flux charts (a click on a point opens that epoch; hovering a trust-map square marks its two exposures), and the light theme with the three-step guided tour.*
+
+<p>
+<img src="docs/img/ui_series_player.png" width="49%" alt="The image-series player on a flagged Barnard's Star frame: the date at the top of the frame, the FLAGGED EPOCH label under it, and the play, step, speed and loop controls">
+<img src="docs/img/ui_gaia_overlay.png" width="49%" alt="The same frame with Gaia DR3 positions at the date of the frame drawn as yellow circles and fast movers as orange squares, and the caption that says how many sources are drawn">
+</p>
+
+*The image-series player: every frame carries its date, and a flagged frame says so under the picture (it is shown as an image, never measured). Beside it, the Gaia DR3 marks moved to the date of the frame.*
+
+<p>
+<img src="docs/img/ui_catwise_overlay.png" width="49%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
+<img src="docs/img/ui_movers.png" width="49%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
+</p>
+
+*CatWISE2020 positions on the same frame, and the EXPERIMENTAL moving-object search on the loaded frames of RW Aur. It found no track there, and the app says that this is not proof that nothing moves; the stored Kleopatra frames are not in the app's cache, so no asteroid track is shown here.*
+
+<p>
+<img src="docs/img/ui_coadds.png" width="49%" alt="The co-added image per detector card for RW Aur in the Tools view, with the note that only one detector was loaded for this analysis">
+<img src="docs/img/ui_motion_parallax.png" width="49%" alt="The motion card of Barnard's Star: its measured yearly motion after removing the parallax shift, the saturation note and the Gaia DR3 comparison">
+</p>
+
+*The co-added image per detector (with the reason why one detector is shown) and the motion card of Barnard's Star, with the parallax removed from the fit and the Gaia DR3 value beside it.*
 
 ## The problem
 
@@ -499,7 +520,7 @@ NASA/IPAC IRSA, processed by hipparchus.*
 exposures the pipeline flags saturated pixels on the star (red, right).
 
 <p>
-<img src="presentation/screens/05_refusal.png" width="68%" alt="App refusal panel for Barnard's Star: 58 epochs, 0 usable, with the refusal reasons">
+<img src="docs/img/ui_barnard_refusal.png" width="68%" alt="The app result for Barnard's Star: no valid comparison, a refusal sentence with the flagged pixels in red on both photos, and the reasons for it">
 <img src="docs/img/barnard_epoch.png" width="28%" alt="Barnard's Star in one SPHEREx exposure, flagged pixels in red inside the aperture">
 </p>
 
