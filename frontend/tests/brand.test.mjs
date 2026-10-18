@@ -9,10 +9,12 @@ const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8"
 
 test("the top bar has the mark, the wordmark and a muted 12 px byline that hides under 480 px", () => {
   assert.match(app, /className="topbar"/);
-  assert.match(app, /alt="HIPPARCHUS logo mark \(AI-generated\)"/);
-  assert.ok(app.includes("by AETHENOVA"));
-  assert.match(css, /\.byline \{[^}]*font-size: 12px/);
-  assert.match(css, /@media \(max-width: 479px\) \{ \.byline \{ display: none; \} \}/);
+// owner 2026-12-08: cut-out logos, one footer disclosure
+  assert.match(app, /<Logo kind="mark" alt=""/);
+  assert.match(app, /<Logo kind="wordmark" alt="HIPPARCHUS" \/>/);
+  assert.match(app, /<Logo kind="aethenova" alt="by AETHENOVA" \/>/);
+  assert.match(css, /\.logo-aethenova \{ height: 11px; opacity: \.7; \}/);   // smaller and dimmer than HIPPARCHUS
+  assert.match(css, /@media \(max-width: 479px\) \{ \.top-logos \.by-wrap \{ display: none; \} \}/);
 });
 
 test("U2: the footer is two lines: disclaimers, and a privacy summary with the full text under it; the full text is kept", async () => {
@@ -29,15 +31,20 @@ test("U2: the footer is two lines: disclaimers, and a privacy summary with the f
   assert.ok(!app.includes("#how-it-was-built"));
 });
 
-test("every logo is an original-derived file with the AI label strip, and the web copies are WebP", async () => {
-  for (const f of ["hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp", "hipparchus-mark_ai_192.webp", "favicon.png"]) await access(new URL(`../src/assets/${f}`, import.meta.url));
+test("every logo is a cut-out WebP of the original artwork, in a light and a dark variant", async () => {
+  // owner 2026-12-08: cut-out logos, one footer disclosure
+  for (const k of ["hipparchus_mark", "hipparchus_wordmark", "aethenova_name"]) for (const v of ["light", "dark"]) await access(new URL(`../src/assets/logos/${k}_${v}.webp`, import.meta.url));
+  await access(new URL("../src/assets/favicon.png", import.meta.url));
   for (const m of app.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt=/, m[0]);
   assert.ok(!/AITHENOVA/i.test(app + css), "the older spelling is not used in the UI");
 });
 
-test("logos blend on dark and sit in a dark tile in the light theme, never inverted", () => {
-  assert.match(css, /\.logo \{ mix-blend-mode: screen; \}/);
-  assert.match(css, /:root\[data-theme="light"\] \.logo \{[^}]*background: #000/);
+test("logos sit directly on the page (no tile, no blend), the dark theme shows the light files and the light theme the dark files, never inverted", () => {
+  // owner 2026-12-08: cut-out logos, one footer disclosure
+  assert.ok(!/mix-blend-mode/.test(css) && !/\.logo[^{]*\{[^}]*background/.test(css));
+  assert.match(css, /\.logo\.on-light \{ display: none; \}/);
+  assert.match(css, /:root\[data-theme="light"\] \.logo\.on-light \{ display: block; \}/);
+  assert.match(css, /:root\[data-theme="light"\] \.logo\.on-dark \{ display: none; \}/);
   assert.ok(!/filter:\s*invert/.test(css));
 });
 
