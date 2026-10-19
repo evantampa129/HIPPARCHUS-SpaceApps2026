@@ -19,15 +19,16 @@ def _fetch_module():
 
 
 def test_the_pinned_manifest_covers_every_preset_epoch():
-    assert MANIFEST["presets"] == {"rw_aur": 56, "barnard": 58, "wise0855": 45}
-    assert MANIFEST["n_files"] == len(MANIFEST["files"]) == 159
+    # RULE CHANGE (owner, features round): the 7 stored cutouts of the known-asteroid example of "Find moving objects" are pinned with the presets (159 + 7).
+    assert MANIFEST["presets"] == {"rw_aur": 56, "barnard": 58, "wise0855": 45, "kleopatra_example": 7}
+    assert MANIFEST["n_files"] == len(MANIFEST["files"]) == 166
     assert all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) and f["bytes"] > 0 for f in MANIFEST["files"].values())
     assert MANIFEST["total_bytes"] == sum(f["bytes"] for f in MANIFEST["files"].values())
 
 
 def test_the_manifest_names_exactly_the_files_the_presets_read():
-    from hipparchus import api, cutouts
-    want = {n for t in api.TARGETS for n in cutouts.preset_cutout_files([t])}
+    from hipparchus import api, cutouts, mover_example
+    want = {n for t in api.TARGETS for n in cutouts.preset_cutout_files([t])} | set(mover_example.cutout_files())
     assert set(MANIFEST["files"]) == want
 
 

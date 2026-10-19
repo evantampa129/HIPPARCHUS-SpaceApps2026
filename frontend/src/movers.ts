@@ -5,13 +5,15 @@ export interface MoverTrack {
   id: number; n_detections: number; n_frames: number; n_visits: number; speed_arcsec_per_hour: number; bearing_deg: number; rms_arcsec: number;
   first_date: string; last_date: string; frames: Record<string, MoverFrame>; match: MoverMatch;
 }
-export interface MoversAnswer { status: "ok" | "too_few_frames"; label: string; reason: string | null; n_frames: number; tracks: MoverTrack[] }
+export interface MoversAnswer { status: "ok" | "too_few_frames" | "unavailable"; label: string; reason: string | null; n_frames: number; tracks: MoverTrack[]; what?: string; example?: boolean; shape?: number[]; ra?: number; dec?: number; detector?: string }
 
 export const moversPath = (aid: string) => `/explore/movers/${aid}`;
+/** The stored example: a known asteroid in stored cutouts (the same finder, compared with stored JPL Horizons positions). */
+export const moverExamplePath = "/explore/mover_example";
 
 export function validMovers(v: unknown): v is MoversAnswer {
   const a = v as MoversAnswer | null;
-  return !!a && (a.status === "ok" || a.status === "too_few_frames") && Array.isArray(a.tracks) && typeof a.label === "string";
+  return !!a && (a.status === "ok" || a.status === "too_few_frames" || a.status === "unavailable") && Array.isArray(a.tracks) && typeof a.label === "string";
 }
 
 const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
@@ -25,7 +27,7 @@ export function trackLine(t: MoverTrack): string {
 }
 
 export function moversSummary(a: MoversAnswer): string {
-  if (a.status === "too_few_frames") return a.reason ?? "Too few usable frames for a search.";
+  if (a.status === "too_few_frames" || a.status === "unavailable") return a.reason ?? "Too few usable frames for a search.";
   const n = a.tracks.length;
   return n === 0 ? `No moving track was found in these ${a.n_frames} frames. That is not proof that nothing moves here.` : `${n} moving track${n === 1 ? "" : "s"} found in ${a.n_frames} frames.`;
 }

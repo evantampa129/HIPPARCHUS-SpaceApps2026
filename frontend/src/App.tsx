@@ -22,7 +22,7 @@ const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
 const NeossatCard = lazyIn(() => import("./NeossatCard"));
 const MoverSearch = lazyIn(() => import("./MoverSearch"));
 import MoverOverlay from "./MoverOverlay";
-import { MoversAnswer } from "./movers";
+import { MoversAnswer, moverExamplePath } from "./movers";
 const DetectorCoadds = lazyIn(() => import("./DetectorCoadds"));
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, overlayStatus, validGaia } from "./gaiaFrame";
@@ -196,6 +196,15 @@ export default function App() {
 
   useEffect(() => { if (!error) setCapacity(null); }, [error]);
   useEffect(() => { setSeriesOpen(false); }, [res?.analysis_id]);
+  // The stored known-asteroid example of "Find moving objects": it opens the stored field in the player and draws the matched track on its frames.
+  const pendingExample = useRef<MoversAnswer | null>(null);
+  const [exampleNote, setExampleNote] = useState<string | null>(null);
+  useEffect(() => {
+    const ex = pendingExample.current;
+    const atExample = (a: MoversAnswer | null) => !!a && !!res && a.ra != null && Math.abs(res.ra - a.ra) < 1e-3 && Math.abs(res.dec - (a.dec ?? 0)) < 1e-3;
+    if (ex && atExample(ex)) { pendingExample.current = null; setMovers(ex); setSeriesOpen(true); return; }
+    setMovers((m) => (m?.example && !atExample(m) ? null : m));
+  }, [res?.analysis_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const on = () => setView(viewFromHash());
     window.addEventListener("hashchange", on);
@@ -278,6 +287,15 @@ export default function App() {
     finally { if (!signal.aborted) setBusy(null); }
   };
 
+  const openMoverExample = async () => {
+    setExampleNote(null);
+    try {
+      const ex = await get<MoversAnswer>(moverExamplePath, {});
+      if (ex.status !== "ok" || ex.ra == null || ex.dec == null || !ex.detector) { setExampleNote(ex.reason ?? "The example is not available on this server."); return; }
+      pendingExample.current = ex;
+      await analyze({ ra: String(ex.ra), dec: String(ex.dec), detector: ex.detector });
+    } catch (e) { setExampleNote(`The example could not be opened: ${String((e as Error).message)}`); }
+  };
   const analyze = async (args?: { ra: string; dec: string; detector: string }) => {
     const signal = startRequest();
     // The stored-evidence presets are read from the operator's evidence directory (all six detectors together), never downloaded.
@@ -741,7 +759,7 @@ export default function App() {
           {/* RULE CHANGE (owner, fix round M6): the co-added images per detector and the NEOSSat list are reachable from the Tools view too. */}
           {!isDisplayOnly(res) && <section className="card" data-testid="coadd-card-tools"><h2>Co-added image per detector</h2><DetectorCoadds aid={res.analysis_id} detector={detector} /></section>}
           {/* RULE CHANGE (owner, final fix round 3): "Find moving objects" is reachable from the Tools view too, the same component; its tracks are drawn on the player above. */}
-          {!isDisplayOnly(res) && <section className="card" data-testid="movers-card-tools"><h2>Moving objects</h2><MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} /></section>}
+          {!isDisplayOnly(res) && <section className="card" data-testid="movers-card-tools"><h2>Moving objects</h2><MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} /></section>}
           </>}
           {!science && (
             <section className="card" data-testid="series-card">
@@ -750,7 +768,7 @@ export default function App() {
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
-              {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} />}
+              {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
             </section>
           )}
           <NeossatCard ra={res.ra} dec={res.dec} />
@@ -1196,7 +1214,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
               {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
               {showWise && wise && <GaiaOverlay gaia={wise} kind="catwise" />}
-              {movers && ep.shape && <MoverOverlay movers={movers} obsId={ep.obs_id} shape={ep.shape} />}
+              {movers && (ep.shape ?? movers.shape) && <MoverOverlay movers={movers} obsId={ep.obs_id} shape={(ep.shape ?? movers.shape)!} />}
               <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
               {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
