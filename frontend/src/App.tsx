@@ -3,6 +3,7 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
+import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
@@ -1159,6 +1160,20 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
   const glossary = useFlagGlossary(flagged);
   const motion = useMotion(r, ep?.obs_id);
   useEffect(() => { setShowFlagged(true); setPlaying(false); }, [r.analysis_id]);
+  const [animBusy, setAnimBusy] = useState(false);
+  const [animMsg, setAnimMsg] = useState<string | null>(null);
+  useEffect(() => { setAnimMsg(null); }, [r.analysis_id]);
+  // The file is built on the server from the frames the player shows (same order, same speed), then saved from here.
+  async function downloadAnimation(format: AnimationFormat) {
+    setAnimBusy(true); setAnimMsg(null);
+    try {
+      const resp = await fetch(animationUrl(API, r.analysis_id, format, speed, showFlagged));
+      if (!resp.ok) { setAnimMsg(animationError(format, resp.status)); return; }
+      const url = URL.createObjectURL(await resp.blob());
+      const a = document.createElement("a"); a.href = url; a.download = `hipparchus_${r.analysis_id}.${format}`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch { setAnimMsg(animationError(format, 0)); } finally { setAnimBusy(false); }
+  }
 
   // Chronological playback steps through every epoch with an image by default, or through the usable ones when the flagged option is off: a rejected frame
   // would flash a saturated or flagged image and look like a real change, so then every flagged frame is labelled as such.
@@ -1240,6 +1255,9 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
           <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, -1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-back" aria-label="Previous frame">◀ Step</button>{" "}
           <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, 1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-forward" aria-label="Next frame">Step ▶</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>
+          {" "}<button type="button" onClick={() => void downloadAnimation("gif")} disabled={sequence.length < 2 || animBusy} data-testid="download-animation" title={ANIMATION_HINT}>{animBusy ? "Making the animation…" : ANIMATION_LABEL}</button>
+          {" "}<button type="button" className="linkish" onClick={() => void downloadAnimation("mp4")} disabled={sequence.length < 2 || animBusy} data-testid="download-animation-mp4">MP4</button>
+          {animMsg && <p className="hint" role="status" data-testid="animation-status">{animMsg}</p>}
           <div className="player-opts">
             <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
               {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>

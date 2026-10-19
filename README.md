@@ -57,6 +57,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *The image-series player: every frame carries its date, and a flagged frame says so under the picture (it is shown as an image, never measured). Beside it, the Gaia DR3 marks moved to the date of the frame.*
 
 <p>
+<img src="docs/img/ui_animation.png" width="49%" alt="The image-series player with the Download as animation button and a small MP4 link beside the play, step and inspect buttons">
+</p>
+
+*"Download as animation" saves the frames of the player, in the same time order and at the speed chosen in the player, as a GIF with the date burned into every frame (and a banner on a flagged frame). The small MP4 link makes a video instead where the server has ffmpeg, and says so plainly where it does not. The frames are the images the player already shows; nothing is measured or fetched again.*
+
+<p>
 <img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
 <img src="docs/img/ui_movers.png" width="32%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
 <img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
@@ -351,7 +357,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 
 **Features**
 - **NEOSSat images**, not only the list of observations from CADC.
-- **Download an image series as an animation** (GIF or MP4).
 - **A compass (north and east) and a scale bar** on every frame.
 - **Keyboard shortcuts** in the image player.
 - **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
