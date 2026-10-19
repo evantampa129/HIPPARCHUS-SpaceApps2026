@@ -305,6 +305,8 @@ def test_the_detector_coadd_lists_detectors_and_draws_a_median_png(three):
     # C5: a median image per detector, from the usable epochs only; display only.
     lst = get("/detector_coadds").json()
     assert lst["detectors"] == [{"detector": 1, "n_epochs": 3}] and "not a brightness" in lst["note"]
+    # the other five detectors are listed with the reason they have no image (none of their cutouts is stored for this test position)
+    assert [o["detector"] for o in lst["others"]] == [2, 3, 4, 5, 6] and all(o["n_epochs"] == 0 and o["reason"] for o in lst["others"])
     r = get("/detector_coadd.png", detector=1)
     assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
 

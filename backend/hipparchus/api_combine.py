@@ -31,7 +31,9 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from hipparchus import (
+    archive,
     combine_ops,
+    cutouts,
     compare,
     predicted_motion,
     quality,
@@ -531,9 +533,30 @@ def spectrum_coadd_view(aid: str = AID, bin_um: float | None = Query(None, gt=0,
 MAX_COADD_EPOCHS = 24
 
 
+def _stored_epochs_of(r: dict, detector: int) -> list:
+    """Epochs of another detector of the same position whose cutouts are already stored here (never downloaded by this call); loaded once per analysis."""
+    cache = r.setdefault("_coadd_extra", {})
+    if detector not in cache:
+        eps = []
+        try:
+            size = float((r.get("config") or {}).get("cutout_size_deg") or cutouts.DEFAULT_SIZE_DEG)
+            if "_coadd_listing" not in r:       # one listing per analysis, not one per detector
+                r["_coadd_listing"] = archive.query(r["ra"], r["dec"]).get("observations", [])
+            for o in r["_coadd_listing"]:
+                if o["detector"] == f"SPHEREx-D{detector}" and cutouts.is_cached(o["access_url"], r["ra"], r["dec"], size):
+                    path = cutouts.fetch(o["access_url"], r["ra"], r["dec"], size, offline=True)["path"]
+                    eps.append(quality.load(path, o["obs_id"], r["ra"], r["dec"]))
+        except Exception:      # a missing listing or file only means that this detector has nothing stored here
+            eps = []
+            r.setdefault("_coadd_listing", [])
+        cache[detector] = eps
+    return cache[detector]
+
+
 def _coadd_epochs(r: dict, detector: int) -> list:
-    """The usable epochs of one detector, at most MAX_COADD_EPOCHS spread evenly in time."""
-    eps = sorted((e for e in r["_epochs"] if int(e.detector) == detector and e.usable), key=lambda e: e.mjd)
+    """The usable epochs of one detector (loaded by the analysis, else already stored here), at most MAX_COADD_EPOCHS spread evenly in time."""
+    loaded = [e for e in r["_epochs"] if int(e.detector) == detector]
+    eps = sorted((e for e in (loaded or _stored_epochs_of(r, detector)) if e.usable), key=lambda e: e.mjd)
     if len(eps) > MAX_COADD_EPOCHS:
         idx = np.linspace(0, len(eps) - 1, MAX_COADD_EPOCHS).round().astype(int)
         eps = [eps[i] for i in sorted(set(idx.tolist()))]
@@ -542,12 +565,15 @@ def _coadd_epochs(r: dict, detector: int) -> list:
 
 @router.get("/{aid}/detector_coadds")
 def detector_coadds(aid: str = AID) -> dict:
-    """Which detectors have a median image, and from how many usable epochs. Display only; nothing here is a measurement."""
+    """Which detectors have a median image, and from how many usable epochs; the others are listed with the reason. Display only; nothing here is a measurement."""
     r = _api()._get(aid)
     _refuse_display_only(r)
-    dets = sorted({int(e.detector) for e in r["_epochs"]})
-    items = [{"detector": d, "n_epochs": len(_coadd_epochs(r, d))} for d in dets]
-    return {"detectors": [i for i in items if i["n_epochs"] > 0],
+    loaded = {int(e.detector) for e in r["_epochs"]}
+    items = [{"detector": d, "n_epochs": len(_coadd_epochs(r, d))} for d in range(1, 7)]
+    shown = [i for i in items if i["n_epochs"] >= 2]
+    others = [{**i, "reason": ("only one usable epoch" if i["n_epochs"] == 1 else "no usable epoch" if i["detector"] in loaded
+                               else "no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here")} for i in items if i["n_epochs"] < 2]
+    return {"detectors": shown, "others": others,
             "note": "Median of the usable epochs of one detector, each moved onto the grid of the first one with the comparison's own reprojection. "
                     "The epochs differ in wavelength, so this image shows what is there at every wavelength (the stars), not a brightness at one wavelength."}
 

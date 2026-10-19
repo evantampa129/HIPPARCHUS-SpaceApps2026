@@ -71,11 +71,11 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *"Try an example: a known asteroid" opens seven stored frames of (216) Kleopatra and runs the same finder. The track it found is drawn on the frames and follows the asteroid within a fraction of an arcsec against JPL Horizons positions stored with the example (a match with a known object, not a discovery).*
 
 <p>
-<img src="docs/img/ui_coadds.png" width="49%" alt="The co-added image per detector card for RW Aur in the Tools view, with the note that only one detector was loaded for this analysis">
+<img src="docs/img/ui_coadds.png" width="49%" alt="The co-added image per detector card for RW Aur in the Tools view, with the median of the epochs of detector D1 and, for each of the other five detectors, the reason it has no image">
 <img src="docs/img/ui_motion_parallax.png" width="49%" alt="The motion card of Barnard's Star: its measured yearly motion after removing the parallax shift, the saturation note and the Gaia DR3 comparison">
 </p>
 
-*The co-added image per detector (with the reason why one detector is shown) and the motion card of Barnard's Star, with the parallax removed from the fit and the Gaia DR3 value beside it.*
+*The co-added image of every detector that has at least two usable epochs, and a line with the reason for each detector that has none and the motion card of Barnard's Star, with the parallax removed from the fit and the Gaia DR3 value beside it.*
 
 ## The problem
 
@@ -289,7 +289,7 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | C2 | Gaia (and WISE) positions at each frame's date | Met | two checkboxes under the frame: "Show Gaia DR3 positions" (yellow circles; orange squares for Gaia fast movers) and "Show CatWISE2020 positions" (cyan diamonds; purple for fast movers), each moved to that frame's date and drawn on flagged frames too; when nothing can be drawn the page says why (loading, failed, none in frame); overlays are capped at 150 sources and the caption says so; very bright or fast stars can be spurious fits in CatWISE; "unavailable" is shown when the archive cannot be reached | [`gaia_frame.py`](backend/hipparchus/gaia_frame.py), [`catwise_frame.py`](backend/hipparchus/catwise_frame.py) |
 | C3 | Field of view chosen by the user, with a transfer note | Met | Explore and Tools: "Field of view" (slider and box; help lines name the transfer cost, say that the image and answer change only after a new analysis, and recommend the default 3 arcmin because a larger field can reduce the epochs used and change the answer; a note under the result says so) | [`PositionNotice.tsx`](frontend/src/PositionNotice.tsx) |
 | C4 | Coordinates and field in the URL | Met (result restored when it is free) | address bar and "Copy link" (position, detector and field); opening the link restores the result too when it is a stored star or already answered by the server; otherwise it starts the archive search and the analysis waits for a click | [`urlstate.ts`](frontend/src/urlstate.ts) |
-| C5 | Per-detector coadds and spectrum | Partly | "Co-added spectrum", and "Co-added image per detector" in both views: median of the usable epochs of each detector the analysis loaded, labelled "Median of N epochs, detector D"; an analysis loads the exposures of one detector, so one image is shown and the page says why; another detector needs another analysis; display only, the epochs differ in wavelength | [`api_combine.py`](backend/hipparchus/api_combine.py), [`api_explore.py`](backend/hipparchus/api_explore.py) |
+| C5 | Per-detector coadds and spectrum | Met | "Co-added spectrum", and "Co-added image per detector" in both views: a median image for every detector that has at least two usable epochs, from the epochs the analysis loaded or whose cutouts are already stored here, labelled "Median of N epochs, detector D"; each detector without an image gets a line saying why (too few epochs, or no epochs stored); display only, the epochs differ in wavelength | [`api_combine.py`](backend/hipparchus/api_combine.py), [`api_explore.py`](backend/hipparchus/api_explore.py) |
 | C6 | One place for data releases | Met | `COLLECTIONS` and `RELEASE_DOI` in [`archive.py`](backend/hipparchus/archive.py) | [`test_release_config.py`](backend/tests/test_release_config.py) |
 | C7 | Metadata and contamination flags per frame | Met | flag banner on the frame, flag explainer, per-frame release, DOI and checksum | [`api_explore.py`](backend/hipparchus/api_explore.py) |
 | C8 | Public tools (Astropy, Aladin) | Met | sky explorer (Aladin Lite); Astropy in the backend | [`requirements-lock.txt`](backend/requirements-lock.txt) |
@@ -344,7 +344,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 - **A shift-and-stack search with a controlled false-alarm rate**, the step that turns HIPPARCHUS from a checking tool into a search tool for faint moving objects.
 
 **Features**
-- **Co-added images for every detector** that has usable epochs.
 - **Suggested image pairs** at the same wavelength, so that users find comparable exposures at once.
 - **NEOSSat images**, not only the list of observations from CADC.
 

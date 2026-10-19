@@ -2,7 +2,7 @@
 // Display only; the label under each image says it is the median of N epochs of detector D. Fetched only when the button is pressed.
 import { useEffect, useState } from "react";
 import { API, observe } from "./api";
-import { DetectorCoadds as Coadds, coaddImagePath, coaddLabel, coaddListPath, validCoadds } from "./detectorCoadd";
+import { DetectorCoadds as Coadds, coaddImagePath, coaddLabel, coaddListPath, coaddOtherLabel, validCoadds } from "./detectorCoadd";
 
 export default function DetectorCoadds({ aid, detector, plain = false }: { aid: string; detector?: string; plain?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -18,7 +18,8 @@ export default function DetectorCoadds({ aid, detector, plain = false }: { aid: 
       <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="open-detector-coadds">{open ? "Hide the co-added images" : "Co-added image per detector"}</button>
       {open && err && <p className="warn" role="status" data-testid="coadd-error">The co-added images could not be made: {err}</p>}
       {open && c && (c.detectors.length === 0
-        ? <p className="hint" data-testid="coadd-none">No detector has two usable epochs here, so there is nothing to co-add.</p>
+        ? <div data-testid="coadd-none"><p className="hint">No detector has two usable epochs here, so there is nothing to co-add.</p>
+            {(c.others ?? []).length > 0 && <ul className="hint" data-testid="coadd-others">{(c.others ?? []).map((o) => <li key={o.detector}>{coaddOtherLabel(o)}</li>)}</ul>}</div>
         : <div data-testid="detector-coadds">
             <div className="coadd-grid">{c.detectors.map((d) => (
               <figure key={d.detector}>
@@ -26,7 +27,7 @@ export default function DetectorCoadds({ aid, detector, plain = false }: { aid: 
                 <figcaption className="hint">{coaddLabel(d)}</figcaption>
               </figure>))}</div>
             <p className="hint">{c.note}</p>
-            {c.detectors.length === 1 && <p className="hint" data-testid="coadd-one-detector">Only one detector is shown because this analysis loaded the exposures of one detector{detector ? ` (${detector})` : ""} only; a co-added image needs at least two usable epochs of the same detector. Choose another detector and analyse again to see its image.</p>}
+            {(c.others ?? []).length > 0 && <ul className="hint" data-testid="coadd-others">{(c.others ?? []).map((o) => <li key={o.detector}>{coaddOtherLabel(o)}</li>)}</ul>}
           </div>)}
     </>
   );
