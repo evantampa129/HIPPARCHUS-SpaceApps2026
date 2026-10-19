@@ -740,6 +740,8 @@ export default function App() {
           {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           {/* RULE CHANGE (owner, fix round M6): the co-added images per detector and the NEOSSat list are reachable from the Tools view too. */}
           {!isDisplayOnly(res) && <section className="card" data-testid="coadd-card-tools"><h2>Co-added image per detector</h2><DetectorCoadds aid={res.analysis_id} detector={detector} /></section>}
+          {/* RULE CHANGE (owner, final fix round 3): "Find moving objects" is reachable from the Tools view too, the same component; its tracks are drawn on the player above. */}
+          {!isDisplayOnly(res) && <section className="card" data-testid="movers-card-tools"><h2>Moving objects</h2><MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} /></section>}
           </>}
           {!science && (
             <section className="card" data-testid="series-card">

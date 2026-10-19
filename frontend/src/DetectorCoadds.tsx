@@ -15,7 +15,7 @@ export default function DetectorCoadds({ aid, detector, plain = false }: { aid: 
   }, [open, aid]);
   return (
     <>
-      <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="open-detector-coadds">{open ? "Hide the co-added images" : plain ? "Co-added image of each camera" : "Co-added image per detector"}</button>
+      <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="open-detector-coadds">{open ? "Hide the co-added images" : "Co-added image per detector"}</button>
       {open && err && <p className="warn" role="status" data-testid="coadd-error">The co-added images could not be made: {err}</p>}
       {open && c && (c.detectors.length === 0
         ? <p className="hint" data-testid="coadd-none">No detector has two usable epochs here, so there is nothing to co-add.</p>

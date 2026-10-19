@@ -16,7 +16,7 @@ import socket
 
 # What a live analysis reads: the IRSA archive (SPHEREx cutouts and listings) and the CDS/IDIA/CfA catalogue mirrors.
 LIVE_HOSTS = ("irsa.ipac.caltech.edu", "vizier.cfa.harvard.edu", "vizier.idia.ac.za", "cds.unistra.fr", "simbad.cds.unistra.fr",
-              "simbad.cfa.harvard.edu", "simbad.idia.ac.za")
+              "simbad.cfa.harvard.edu", "simbad.idia.ac.za", "ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca")
 
 _original = None
 

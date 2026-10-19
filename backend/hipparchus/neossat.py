@@ -70,8 +70,15 @@ def lookup(ra: float, dec: float) -> dict:
         if hit and now - hit[0] < CACHE_TTL_S:
             return hit[1]
     try:
-        r = httpx.post(TAP_URL, data={"LANG": "ADQL", "QUERY": adql(ra, dec), "FORMAT": "csv"}, timeout=TIMEOUT_S, follow_redirects=True)
-        r.raise_for_status()
+        for attempt in (1, 2):   # one short retry: the archive sometimes drops the first connection
+            try:
+                r = httpx.post(TAP_URL, data={"LANG": "ADQL", "QUERY": adql(ra, dec), "FORMAT": "csv"}, timeout=TIMEOUT_S, follow_redirects=True)
+                r.raise_for_status()
+                break
+            except httpx.TransportError:
+                if attempt == 2:
+                    raise
+                time.sleep(1.0)
         obs = parse(r.text)
     except Exception as e:
         return {**base, "status": "unavailable", "reason": f"The CADC archive could not be reached ({type(e).__name__}).", "observations": []}
