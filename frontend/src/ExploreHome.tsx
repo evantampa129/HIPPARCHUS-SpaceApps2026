@@ -66,8 +66,8 @@ export function HeroBlink() {
   return (
     <figure className="blink" data-testid="hero-blink">
       <div className={`blink-stack${loaded ? "" : " skeleton"}`} data-testid={loaded ? undefined : "hero-skeleton"} onLoad={() => setLoaded(true)}>
-        <img className="blink-a" ref={seen} src={src(thumbFile(t, "a", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.a.date}`} />
-        <img className="blink-b" src={src(thumbFile(t, "b", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.b.date}, brighter`} />
+        <img className="blink-a" ref={seen} fetchPriority="high" decoding="async" src={src(thumbFile(t, "a", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.a.date}`} />
+        <img className="blink-b" loading="lazy" decoding="async" src={src(thumbFile(t, "b", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.b.date}, brighter`} />
       </div>
       <figcaption>{t.star} · SPHEREx photos from {t.a.date} and {t.b.date} · {t.wavelength_um.toFixed(2)} µm</figcaption>
     </figure>
