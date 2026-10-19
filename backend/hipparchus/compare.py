@@ -188,9 +188,14 @@ def reproject_epoch(b: Epoch, a: Epoch):
     return out[0], fp[0], out[1], out[2]
 
 
-def compare(a: Epoch, b: Epoch) -> dict:
-    """Full comparison of epoch b against epoch a, on a's pixel grid."""
-    verdict = compatibility(a, b)
+def compare(a: Epoch, b: Epoch, verdict: Verdict | None = None) -> dict:
+    """Full comparison of epoch b against epoch a, on a's pixel grid.
+
+    `verdict` is compatibility(a, b) when the caller has already computed it (the pair loop of pipeline.analyze does, to count refusals
+    before any pixel work); it is never a different rule, only the same answer without asking twice. Cheap checks always run first:
+    a refused pair costs no reprojection.
+    """
+    verdict = verdict or compatibility(a, b)
     out = {
         "a": a.obs_id, "b": b.obs_id,
         "dt_days": b.mjd - a.mjd,
