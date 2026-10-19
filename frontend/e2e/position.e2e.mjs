@@ -4,8 +4,9 @@
 // the cutout warning, that no archive request leaves the page while the target is outside the cutout, and the official-targets panel.
 // Uses the same guarded harness as the other suites. Never run an unguarded suite.
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { missingPrerequisite, required, startSuite } from "./harness.mjs";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const missing = missingPrerequisite();
 const OFFICIAL_RA = "08h55m10.831s", OFFICIAL_DEC = "-7d14m42.53s";     // verbatim from the official challenge page
@@ -173,10 +174,19 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     try {
       // A real synthetic analysis of this server, moved onto WASP-18 and given a known epoch count; the answer to the one live request the click makes.
-      const targets = await (await ex.request.get(`${base}/api/targets`)).json();
-      const t0 = targets[0];
-      const real = await (await ex.request.get(`${base}/api/analyze?ra=${t0.ra}&dec=${t0.dec}&detector=${t0.detector}`)).json();
+      // The analysis and the exposure listing come from a second backend on the SYNTHETIC dataset, so the test does not depend on stored cutouts (CI has none; a developer machine does).
+      const demoDir = makeSyntheticDataset();
+      const syn = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+        env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+      let real, listing;
+      try {
+        real = await (await ex.request.get(`${syn.base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1`)).json();
+        listing = await (await ex.request.get(`${syn.base}/api/observations?ra=76.956&dec=30.401`)).json();
+      } finally { await syn.stop(); }
+      assert.ok(!real.detail && real.ra !== undefined, `the synthetic analysis must be a real answer: ${JSON.stringify(real).slice(0, 200)}`);
+      assert.ok(!listing.detail, `the synthetic listing must be a real answer: ${JSON.stringify(listing).slice(0, 200)}`);
       const body = { ...real, ra: 24.354568, dec: -45.677734, epoch_cap: { used: 7, available: 20 } };
+      await ex.route("**/api/observations**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...listing, ra: 24.354568, dec: -45.677734 }) }));
       await ex.route("**/api/analyze**", (route) => { urls.push(route.request().url()); return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
       await ex.goto(`${base}/?autorun=0`);
       await ex.getByLabel("Star name").fill("24.3546 -45.6777");
