@@ -60,6 +60,7 @@ The other benchmark files and their commands are listed in [`submission/benchmar
 | Proper motion from centroids (EXPERIMENTAL): Barnard 46 of 58 epochs, WISE 0855 21 of 45, Epsilon Indi B 10 of 12; injection test; comparison with Gaia DR3 and Luhman 2014 | `submission/evidence/proper_motion.json`, `report/figures/proper_motion.png` | `python scripts/proper_motion.py --cache DIR --eps-cutouts DIR` | Cache (the larger cache; the repository's own `data/cache` (local cache, not in the repository) holds only RW Aur and part of Barnard) |
 | False-colour image of RW Aur (display only; three stated wavelength ranges) | `submission/evidence/false_colour.json`, `report/figures/false_colour_rw_aur.png` | `python scripts/make_false_colour.py --cache DIR` | Cache |
 | `check_pair` example: wavelength mismatch, 0.91 of a channel | none (computed from `rw_aur_spherex-d1.json`) | `pytest tests/test_pair_check.py` | Offline |
+| Every public number with its source file and where it is quoted | `docs/NUMBERS.md` | `python scripts/make_numbers_md.py` (`--check` exits 1 when the file is stale) | Offline |
 | Every evidence file and its SHA-256 | `submission/evidence/evidence_manifest.json` (key `files`) | `python scripts/index_evidence.py` | Offline |
 
 ## The v1.0 measurements on ε Indi B and R Draconis
