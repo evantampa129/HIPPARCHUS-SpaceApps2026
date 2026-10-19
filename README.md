@@ -351,6 +351,12 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 
 **Features**
 - **NEOSSat images**, not only the list of observations from CADC.
+- **Download an image series as an animation** (GIF or MP4).
+- **A compass (north and east) and a scale bar** on every frame.
+- **Keyboard shortcuts** in the image player.
+- **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
+- **The predicted path of the target** drawn on the frames from its catalogue proper motion.
+- **A "Copy citation" button** with the data DOIs of the result shown.
 
 **Community and education**
 - **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one.
