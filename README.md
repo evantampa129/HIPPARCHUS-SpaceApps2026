@@ -326,6 +326,29 @@ The next steps are already in motion. Spyros Sverkounos will give a formal prese
 
 The long-term goal is to grow step by step, from one school and one astronomy group in Corinthia to schools, clubs and universities across Greece, so that anyone curious about the sky can use real NASA SPHEREx data to ask, and answer, whether a star has really changed. Each new group brings new users, new questions and new feedback, and that feedback goes straight back into improving the tool, following the reviewers' advice.
 
+## Future work
+
+HIPPARCHUS answers the challenge today, and we see clear ways to make its answers stronger and its reach wider.
+
+**Science**
+- **A photometric zero point**, so that detection limits can be given in magnitudes, not only in units of the local noise. This is the most important step towards a real limit for a distant Planet X.
+- **A calibration floor measured on many more control stars**, from wider cutouts and more fields, so that "likely changed" can become "changed" with confidence where the data allow it. The current floor rests on six control ratios.
+- **Longer image series in live runs**, so that every analysis uses as many epochs as the archive offers.
+- **A second pre-registered blind test**, with fainter variable stars, written down before any data are drawn, as the first one was.
+- **A shift-and-stack search with a controlled false-alarm rate**, the step that turns HIPPARCHUS from a checking tool into a search tool for faint moving objects.
+
+**Features**
+- **A stored field with a known asteroid**, so that "Find moving objects" can show a real track to every visitor.
+- **Co-added images for every detector** that has usable epochs.
+- **Suggested image pairs** at the same wavelength, so that users find comparable exposures at once.
+- **NEOSSat images**, not only the list of observations from CADC.
+
+**Community and education**
+- **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one.
+- **More pilot groups and a structured feedback form**, with the results added to the evidence.
+- **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union**, added here when received.
+- **Ready-made lessons**, such as measuring the motion of Barnard's Star or explaining why two images must not be compared.
+
 ## Validation evidence table
 
 Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](docs/VALIDATION.md).
