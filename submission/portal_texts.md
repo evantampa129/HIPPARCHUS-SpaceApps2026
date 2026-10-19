@@ -117,8 +117,8 @@ Lite, Manim, LaTeX, python-pptx, Remotion and FFmpeg for the film. MIT licence.
 We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
 describe how it used them). The use was as follows:
 
-- **Images.** The HIPPARCHUS and AETHENOVA logos are AI-generated. Every published copy carries a visible
-  "AI-generated" mark. No NASA insignia appears with them.
+- **Images.** The HIPPARCHUS and AETHENOVA logos are AI-generated. The app and Judge Mode say so once, in the
+  footer credits ("Logos are AI-generated."). No NASA insignia appears with them.
 - **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
   recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
   FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
