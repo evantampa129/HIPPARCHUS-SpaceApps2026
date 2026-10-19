@@ -3,6 +3,7 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
+import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { lazyIn } from "./lazyIn";
@@ -767,6 +768,7 @@ export default function App() {
               <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.</p>
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
+              {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
               {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
             </section>
@@ -1267,6 +1269,29 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
       </div>
       {te && motion && showMotion && !inspect && <MotionNotice motion={motion} />}
     </section>
+  );
+}
+
+function SuggestedPairs({ r, fovArcmin, unit }: { r: Analysis; fovArcmin: number; unit: FluxUnit }) {
+  const [sel, setSel] = useState<Pair | null>(null);
+  const list = useMemo(() => suggestedPairs(r.comparisons, r.null_tests), [r.comparisons, r.null_tests]);
+  const dates = useMemo(() => new Map(r.epochs.map((e) => [e.obs_id, e.date_obs.slice(0, 10)])), [r.epochs]);
+  useEffect(() => { setSel(null); }, [r.analysis_id]);
+  return (
+    <div data-testid="suggested-pairs">
+      <h3>Suggested pairs at the same wavelength</h3>
+      {list.length === 0
+        ? <p className="hint" data-testid="suggested-none">No two images of this position were taken at nearly the same wavelength, so there is no pair to suggest.</p>
+        : <ul className="suggested">
+            {list.map((s) => (
+              <li key={s.pair.pair_id}>
+                <button type="button" className="linkish" data-testid="suggested-pair" aria-pressed={sel?.pair_id === s.pair.pair_id}
+                  onClick={() => setSel(sel?.pair_id === s.pair.pair_id ? null : s.pair)}>{suggestedLabel(s, (id) => dates.get(id) ?? id)}</button>
+              </li>
+            ))}
+          </ul>}
+      {sel && <PairView r={r} p={sel} fovArcmin={fovArcmin} unit={unit} />}
+    </div>
   );
 }
 
