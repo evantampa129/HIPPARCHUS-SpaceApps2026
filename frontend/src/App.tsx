@@ -75,6 +75,8 @@ import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkF
 import { VideoModal } from "./VideoModal";
 import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
+import FrameCompass from "./FrameCompass";
+import type { FrameGeometry } from "./frameCompass";
 import { overlaysPath } from "./overlays";
 import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
 import { PLAY_ALL_LABEL, PLAY_USABLE_LABEL, SHOW_FLAGGED_LABEL, canPlay, disabledReason, epochDetector, epochStatusText, evidencePresetAt, frameCaption, frameDate, hasFlagged, isDisplayOnly, keepsPlaying, playbackEpochs, stepEpoch, FLAGGED_BANNER } from "./targetEvidence";
@@ -1160,6 +1162,12 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
   const glossary = useFlagGlossary(flagged);
   const motion = useMotion(r, ep?.obs_id);
   useEffect(() => { setShowFlagged(true); setPlaying(false); }, [r.analysis_id]);
+  // North, east and the pixel scale of every frame (from its WCS), for the compass and the scale bar on each frame; one request per analysis.
+  const [geoms, setGeoms] = useState<Record<string, FrameGeometry>>({});
+  useEffect(() => {
+    setGeoms({});
+    return observe<{ epochs: Record<string, FrameGeometry> }>(`/explore/frame_geometry/${r.analysis_id}`, (g) => setGeoms(g.epochs), () => setGeoms({}));
+  }, [r.analysis_id]);
   const [animBusy, setAnimBusy] = useState(false);
   const [animMsg, setAnimMsg] = useState<string | null>(null);
   useEffect(() => { setAnimMsg(null); }, [r.analysis_id]);
@@ -1229,6 +1237,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
                 fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0}
                 preload={(() => { const nx = stepEpoch(sequence, ep.obs_id, 1, true); return nx ? `${API}/analysis/${r.analysis_id}/epoch/${nx.obs_id}.png` : undefined; })()} />
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
+              {geoms[ep.obs_id] && <FrameCompass geometry={geoms[ep.obs_id]} />}
               {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
               {showWise && wise && <GaiaOverlay gaia={wise} kind="catwise" />}
               {movers && (ep.shape ?? movers.shape) && <MoverOverlay movers={movers} obsId={ep.obs_id} shape={(ep.shape ?? movers.shape)!} />}

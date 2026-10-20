@@ -30,3 +30,7 @@
 /* M14 (owner 2026-12-17): the player image keeps a fixed square size while a frame loads (it collapsed to 2 px on first playback). */
 .cb-img .xf { display: inline-grid; width: min(320px, calc(100vw - 56px)); max-width: 100%; aspect-ratio: 1 / 1; background: #000; border-radius: 6px; }
 .cb-img .xf img { aspect-ratio: 1 / 1; object-fit: contain; display: block; }
+.cb-img svg.fc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fc line { stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; paint-order: stroke; }
+.fc text { fill: #fff; font: 600 5px var(--font-sans, sans-serif); paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 1.1px; stroke-linejoin: round; }
+.fc .fc-bar line { stroke-width: 2.2; }

@@ -663,6 +663,15 @@ def epoch_pixels(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.
             **_geometry(ep), "meta": _epoch_meta(r, ep)}
 
 
+@router.get("/frame_geometry/{aid}")
+def frame_geometry_of(aid: str = AID) -> dict:
+    """For every epoch of the analysis: where north and east point in its pixel grid and the arcsec per pixel (compass and scale bar of the player; display only, see hipparchus/frame_geometry.py)."""
+    from hipparchus import frame_geometry
+    api = _api()
+    r = api._get(aid)
+    return {"epochs": {e.obs_id: g for e in r["_epochs"] if (g := frame_geometry.frame_geometry(e.wcs, e.x, e.y, e.image.shape)) is not None}}
+
+
 @router.get("/pixels/{aid}/epoch/{obs_id}/overlays", response_model=overlays.EpochOverlays)
 def epoch_overlays(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}$")) -> overlays.EpochOverlays:
     """Display data of the two optional overlays of the pixel viewer (see hipparchus/overlays.py): the stored variance as a 1-sigma map and one run-length mask per flag plane. Read-only; nothing is measured."""
