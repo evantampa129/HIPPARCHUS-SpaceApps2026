@@ -36,14 +36,7 @@ const shots = {
     for (let i = 0; i < 60; i++) { if (await page.locator("[data-testid=frame-flagged], .frame-flag").count()) break; await page.getByTestId("step-forward").click(); }
     await page.waitForTimeout(600);
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_series_player.png" });
-    // Gaia DR3 and CatWISE2020 overlays
-    for (const [id, file] of [["show-gaia", "ui_gaia_overlay.png"], ["show-catwise", "ui_catwise_overlay.png"]]) {
-      const box = page.getByTestId(id);
-      if (!(await box.count())) { console.log("no", id); continue; }
-      await box.check(); await page.waitForTimeout(2500);
-      await page.getByTestId("epoch-section").screenshot({ path: out + file });
-      await box.uncheck();
-    }
+    // The Gaia DR3 and CatWISE2020 overlay pictures need the live catalogues: readme_shots_catalogues.mjs takes them; this offline run must not overwrite them.
     await page.close();
   },
   async mover_example() {
