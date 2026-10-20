@@ -134,6 +134,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await ex.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { window.__copied = s; } }, configurable: true }); });
     await ex.getByTestId("copy-citation").click();
     await ex.getByTestId("citation-note").waitFor();
+    assert.equal((await ex.getByTestId("citation-note").innerText()).trim(), "Copied", "a short confirmation after the click");
     assert.match(await ex.evaluate(() => window.__copied), /https:\/\/doi\.org\/10\.\d+\/\S+.*not a NASA product/);
     // Keyboard shortcuts: Right/Left step, Space plays and pauses, L toggles loop; none of them fire in a form field; a hint lists them.
     assert.match(await ex.getByTestId("player-keys-hint").innerText(), /Space.*step.*L loop/);

@@ -66,7 +66,7 @@ export interface TargetEvidence {
 
 export interface Analysis {
   analysis_id: string;
-  target_evidence?: TargetEvidence; ra: number; dec: number; detector: string;
+  target_evidence?: TargetEvidence; stored_example?: { name: string; kind: string }; ra: number; dec: number; detector: string;
   archive_status: "live" | "partial" | "cached"; archive_errors?: string[]; generated_at: string;
   n_epochs: number; n_usable: number;
   // Present only when the server capped the analysis: `used` of the `available` exposures of this detector (first, last and an even spread), over first_date to last_date.

@@ -50,9 +50,19 @@ const shots = {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);
     await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    const analyzed = []; page.on("request", (r) => { if (/\/analyze\?/.test(r.url())) analyzed.push(r.url()); });
+    await page.getByTestId("result-view").waitFor({ timeout: 120000 });
+    analyzed.length = 0;
     await page.getByTestId("movers-example").click();
     await page.getByTestId("movers-example-what").waitFor();
     await page.getByTestId("mover-overlay").waitFor();
+    // The example is the stored one: its own name and no other target's, seven frames, no live analysis, no ?star= left in the address.
+    await page.waitForTimeout(900);   // the page rewrites its address after a short delay
+    const head = await page.getByTestId("result-view").innerText();
+    if (!/Kleopatra/.test(head) || /RW Aur/i.test(head)) throw new Error("the example result carries the wrong name: " + head.slice(0, 120));
+    if (analyzed.length) throw new Error("the example started an /analyze request: " + analyzed.join(" "));
+    if (/star=/.test(page.url())) throw new Error("a star id is left in the address: " + page.url());
+    if (!/Frame 1 of 7\b/.test(await page.getByTestId("frame-caption").innerText())) throw new Error("the example does not show seven frames");
     await page.waitForTimeout(600);
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_mover_example.png" }); await page.close();
   },
