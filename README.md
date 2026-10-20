@@ -69,6 +69,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *Every frame of the player carries a compass (north and east) and a scale bar in arcsec, drawn from the WCS of that frame, so they turn with a frame that is rotated. The bar is the longest round length that takes at most a third of the frame.*
 
 <p>
+<img src="docs/img/ui_player_keys.png" width="49%" alt="The player controls with the hint line under the buttons: Space play or pause, left and right arrows step, L loop">
+</p>
+
+*Keyboard shortcuts in the player: Space plays and pauses, the left and right arrows step one frame, L switches the loop on and off. They are listed under the buttons, work only while the player is on screen, and do not fire while a person is typing in a form field or when the focused control already uses the key.*
+
+<p>
 <img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
 <img src="docs/img/ui_movers.png" width="32%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
 <img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
@@ -363,7 +369,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 
 **Features**
 - **NEOSSat images**, not only the list of observations from CADC.
-- **Keyboard shortcuts** in the image player.
 - **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
 - **The predicted path of the target** drawn on the frames from its catalogue proper motion.
 - **A "Copy citation" button** with the data DOIs of the result shown.

@@ -93,6 +93,19 @@ const shots = {
     await page.waitForTimeout(600);
     await page.getByTestId("epoch-frame").screenshot({ path: out + "ui_compass.png" }); await page.close();
   },
+  async player_keys() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-series").click();
+    await page.getByTestId("player-keys-hint").waitFor();
+    await page.getByTestId("epoch-section").scrollIntoViewIfNeeded();
+    await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(500);
+    const col = await page.getByTestId("player-keys-hint").locator("..").boundingBox();
+    const opts = await page.locator(".player-opts").boundingBox();
+    await page.screenshot({ path: out + "ui_player_keys.png", clip: { x: col.x - 6, y: col.y - 6, width: col.width + 12, height: opts.y + opts.height - col.y + 12 } }); await page.close();
+  },
   async suggested_pairs() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);
