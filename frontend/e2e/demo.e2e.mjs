@@ -130,6 +130,11 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // "Copy citation" copies the data DOIs of the result shown.
+    await ex.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { window.__copied = s; } }, configurable: true }); });
+    await ex.getByTestId("copy-citation").click();
+    await ex.getByTestId("citation-note").waitFor();
+    assert.match(await ex.evaluate(() => window.__copied), /https:\/\/doi\.org\/10\.\d+\/\S+.*not a NASA product/);
     // Keyboard shortcuts: Right/Left step, Space plays and pauses, L toggles loop; none of them fire in a form field; a hint lists them.
     assert.match(await ex.getByTestId("player-keys-hint").innerText(), /Space.*step.*L loop/);
     await ex.getByTestId("epoch-section").scrollIntoViewIfNeeded();

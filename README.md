@@ -75,6 +75,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *Keyboard shortcuts in the player: Space plays and pauses, the left and right arrows step one frame, L switches the loop on and off. They are listed under the buttons, work only while the player is on screen, and do not fire while a person is typing in a form field or when the focused control already uses the key.*
 
 <p>
+<img src="docs/img/ui_citation.png" width="49%" alt="The image-series card with the Copy citation button next to Play the images, and the note that the citation was copied">
+</p>
+
+*"Copy citation" puts the data DOIs of the result shown on the clipboard as text (the release and the DOI of every observation in the result, with a link, and the note that this is a student project, not a NASA product). It lists only what the result itself carries, and the button is absent when a result carries no DOI.*
+
+<p>
 <img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
 <img src="docs/img/ui_movers.png" width="32%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
 <img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
@@ -371,7 +377,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 - **NEOSSat images**, not only the list of observations from CADC.
 - **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
 - **The predicted path of the target** drawn on the frames from its catalogue proper motion.
-- **A "Copy citation" button** with the data DOIs of the result shown.
 
 **Community and education**
 - **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one.

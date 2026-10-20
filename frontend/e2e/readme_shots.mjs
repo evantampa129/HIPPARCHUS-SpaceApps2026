@@ -106,6 +106,16 @@ const shots = {
     const opts = await page.locator(".player-opts").boundingBox();
     await page.screenshot({ path: out + "ui_player_keys.png", clip: { x: col.x - 6, y: col.y - 6, width: col.width + 12, height: opts.y + opts.height - col.y + 12 } }); await page.close();
   },
+  async citation() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("copy-citation").waitFor({ timeout: 120000 });
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => undefined }, configurable: true }));
+    await page.getByTestId("copy-citation").click();
+    await page.getByTestId("citation-note").waitFor();
+    await page.getByTestId("series-card").screenshot({ path: out + "ui_citation.png" }); await page.close();
+  },
   async suggested_pairs() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);
