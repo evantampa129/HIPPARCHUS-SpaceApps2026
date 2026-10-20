@@ -130,12 +130,21 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // No proper motion is known for this position (the link carries none): no path is drawn and one line says why.
+    assert.match(await ex.getByTestId("no-predicted-path").innerText(), /No predicted path is drawn: no proper motion is known/);
+    assert.equal(await ex.getByTestId("motion-overlay").count(), 0);
     // "Copy citation" copies the data DOIs of the result shown.
     await ex.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { window.__copied = s; } }, configurable: true }); });
     await ex.getByTestId("copy-citation").click();
     await ex.getByTestId("citation-note").waitFor();
     assert.equal((await ex.getByTestId("citation-note").innerText()).trim(), "Copied", "a short confirmation after the click");
     assert.match(await ex.evaluate(() => window.__copied), /https:\/\/doi\.org\/10\.\d+\/\S+.*not a NASA product/);
+    // The clipboard refused (no permission): a short line says so and the citation text is shown to select.
+    await ex.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw new Error("denied"); } }, configurable: true }); });
+    await ex.getByTestId("copy-citation").click();
+    await ex.getByTestId("citation-text").waitFor();
+    assert.equal((await ex.getByTestId("citation-note").innerText()).trim(), "Could not copy, select the text below");
+    assert.match(await ex.getByTestId("citation-text").inputValue(), /https:\/\/doi\.org\/10\.\d+\/\S+.*not a NASA product/);
     // Keyboard shortcuts: Right/Left step, Space plays and pauses, L toggles loop; none of them fire in a form field; a hint lists them.
     assert.match(await ex.getByTestId("player-keys-hint").innerText(), /Space.*step.*L loop/);
     await ex.getByTestId("epoch-section").scrollIntoViewIfNeeded();
@@ -176,6 +185,25 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await ex.getByTestId("show-gaia").uncheck();
     assert.equal(await ex.getByTestId("gaia-overlay").count(), 0);
     await ex.close();
+  });
+
+  test("a live analysis given an epoch and a proper motion draws the predicted path of its target on the player frames, labelled as coming from that proper motion", async () => {
+    const sc = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    const motionUrls = [];
+    sc.on("request", (r) => { if (/\/combine\/[0-9a-f]+\/motion/.test(r.url())) motionUrls.push(r.url()); });
+    await sc.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&epoch=2026&pm_ra=500&pm_dec=-300&autorun=0`);
+    await sc.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const quick = sc.getByTestId("quick-look");
+    if (await quick.waitFor({ timeout: 5000 }).then(() => true, () => false)) await quick.click();
+    await sc.getByTestId("show-motion").waitFor({ timeout: 60000 });
+    assert.match(await sc.getByTestId("show-motion").locator("xpath=..").innerText(), /the proper motion given with the position/);
+    await sc.getByTestId("motion-overlay").waitFor();
+    assert.match(await sc.getByTestId("motion-notice").innerText(), /proper motion given with the position/);
+    const q = new URL(motionUrls[motionUrls.length - 1]).searchParams;
+    assert.deepEqual([q.get("pm_ra"), q.get("pm_dec"), q.get("at_year")], ["500", "-300", "2026"], "the server is told the proper motion, nothing else is invented");
+    await sc.getByTestId("show-motion").uncheck();
+    assert.equal(await sc.getByTestId("motion-overlay").count(), 0, "the path can be switched off");
+    await sc.close();
   });
 
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {

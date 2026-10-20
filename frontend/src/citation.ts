@@ -3,6 +3,8 @@
 export interface CitationEpoch { provenance: { obs: { doi: string; release: string } } }
 
 export const CITATION_LABEL = "Copy citation";
+/** Shown when the browser refuses the clipboard: the citation text itself is then shown, selectable, under this line. */
+export const CITATION_FAILED = "Could not copy, select the text below";
 
 /** One entry per distinct (release, DOI) of the epochs, in order of appearance. */
 export function dataDois(epochs: CitationEpoch[]): { release: string; doi: string }[] {

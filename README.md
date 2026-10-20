@@ -69,6 +69,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *Every frame of the player carries a compass (north and east) and a scale bar in arcsec, drawn from the WCS of that frame, so they turn with a frame that is rotated. The bar is the longest round length that takes at most a third of the frame.*
 
 <p>
+<img src="docs/img/ui_form_path.png" width="49%" alt="A frame of Barnard's Star in the player with the predicted path drawn as a dashed track and an arrow near the target ring, the box Show the predicted position ticked and, under the frame, the note that this is a prediction from the proper motion given with the position, not a detection">
+</p>
+
+*The predicted path of the target: when a live analysis was started with an epoch and a catalogue proper motion (the form's optional fields, which a resolved name fills in), the player draws where the target is expected at the date of each frame, as a dashed track and an arrow, and says under the frame that this is a prediction from that proper motion and not a detection. The proper motion is only the one that was given with the position; nothing is looked up or invented, and the box switches the path off. Stored analyses keep using their stored proper motion.*
+
+<p>
 <img src="docs/img/ui_player_keys.png" width="49%" alt="The player controls with the hint line under the buttons: Space play or pause, left and right arrows step, L loop">
 </p>
 
@@ -78,7 +84,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 <img src="docs/img/ui_citation.png" width="49%" alt="The image-series card with the Copy citation button next to Play the images, and the short Copied confirmation">
 </p>
 
-*"Copy citation" puts the data DOIs of the result shown on the clipboard as text (the release and the DOI of every observation in the result, with a link, and the note that this is a student project, not a NASA product). It lists only what the result itself carries, and the button is absent when a result carries no DOI.*
+*"Copy citation" puts the data DOIs of the result shown on the clipboard as text (the release and the DOI of every observation in the result, with a link, and the note that this is a student project, not a NASA product). It lists only what the result itself carries, and the button is absent when a result carries no DOI. If the browser refuses the clipboard, a short line says so and the citation text is shown, ready to select.*
 
 <p>
 <img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
@@ -364,25 +370,46 @@ The long-term goal is to grow step by step, from one school and one astronomy gr
 
 ## Future work
 
-HIPPARCHUS answers the challenge today, and we see clear ways to make its answers stronger and its reach wider.
+HIPPARCHUS answers the challenge today. Each item below says what we want to add, why, and what it would make possible.
 
-**Science**
-- **A photometric zero point**, so that detection limits can be given in magnitudes, not only in units of the local noise. This is the most important step towards a real limit for a distant Planet X.
-- **A calibration floor measured on many more control stars**, from wider cutouts and more fields, so that "likely changed" can become "changed" with confidence where the data allow it. The current floor rests on six control ratios.
-- **Longer image series in live runs**, so that every analysis uses as many epochs as the archive offers.
-- **A second pre-registered blind test**, with fainter variable stars, written down before any data are drawn, as the first one was.
-- **A shift-and-stack search with a controlled false-alarm rate**, the step that turns HIPPARCHUS from a checking tool into a search tool for faint moving objects.
+### Science
 
-**Features**
-- **NEOSSat images**, not only the list of observations from CADC.
-- **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
-- **The predicted path of the target** drawn on the frames from its catalogue proper motion.
+- **A photometric zero point.**
+  *What:* tie the measured brightness of each exposure to a standard magnitude scale, using bright, isolated stars of known brightness.
+  *Why:* today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes.
+  *What it gives:* limits that every astronomer can read and compare, and a real statement for Planet X: "if it were this bright, SPHEREx would have seen it here".
 
-**Community and education**
-- **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one.
-- **More pilot groups and a structured feedback form**, with the results added to the evidence.
+- **A calibration floor measured on many more control stars.**
+  *What:* measure, from wider cutouts and more fields, how much a stable star seems to change between two exposures because of the instrument alone.
+  *Why:* the current floor rests on six control ratios, which is why RW Aurigae stays "likely changed, not confirmed".
+  *What it gives:* where the data allow it, "likely changed" can become "changed" with confidence, and false alarms on stable stars become rarer.
+
+- **Longer image series in live runs.**
+  *What:* let a live analysis use every epoch the archive offers for a position, not only a capped number.
+  *Why:* the free server limits live runs today, so new targets get fewer epochs than the stored examples.
+  *What it gives:* more valid pairs, steadier answers and a fuller image series for every target.
+
+- **A second pre-registered blind test.**
+  *What:* write down the targets, the rule and the pass criteria before any data are drawn, then run the unchanged method once, with fainter variable stars than in the first round.
+  *Why:* the first blind test failed honestly, because too few variables had a usable pair.
+  *What it gives:* the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
+
+- **A shift-and-stack search with a controlled false-alarm rate.**
+  *What:* shift every exposure along a trial motion and add them, so that a source too faint to see in one image adds up to a detection, and measure how often noise alone looks like a detection.
+  *Why:* the current stacking works on simulated movers but does not yet control false alarms on real fields.
+  *What it gives:* the step that turns HIPPARCHUS from a tool that checks comparisons into a tool that searches for faint moving objects such as a distant Planet X.
+
+### Features
+
+- **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView, so users can continue in the tools the community already uses.
+- **NEOSSat images**, not only the list of observations from CADC, so the same patch of sky can be seen by a second telescope next to SPHEREx.
+
+### Community and education
+
+- **Ready-made lessons**, such as measuring the motion of Barnard's Star or explaining why two images must not be compared, so teachers can use the tool in class without preparation.
+- **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one, so that language is not a barrier for younger students.
+- **More pilot groups and a structured feedback form**, with the results added to the evidence, so the tool improves from real use.
 - **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union**, added here when received.
-- **Ready-made lessons**, such as measuring the motion of Barnard's Star or explaining why two images must not be compared.
 
 ## Validation evidence table
 

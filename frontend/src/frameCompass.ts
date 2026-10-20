@@ -12,6 +12,7 @@ export interface CompassLayout {
 
 export const BAR_CHOICES_ARCSEC = [1, 2, 5, 10, 15, 20, 30, 60, 120, 300];
 const ARROW = 11;          // length of an arrow in the 0-100 square
+const LETTER_MARGIN = 7;         // the letters of the compass stay this far from every edge of the frame (0-100 square)
 const MAX_BAR_FRACTION = 0.34;   // the bar never takes more than a third of the frame
 
 /** The longest round length that fits in a third of the frame; the smallest choice when even that does not fit. */
@@ -25,7 +26,14 @@ export function compassLayout(g: FrameGeometry): CompassLayout {
   const side = Math.max(g.shape[0], g.shape[1]);
   const frameArcsec = side * g.pixel_arcsec;
   const bar = barArcsec(frameArcsec);
-  const centre: [number, number] = [86, 80];
+  // The letters sit a third of an arrow beyond the tips (FrameCompass.tsx). Whatever the rotation, the centre is moved just enough that both letters stay
+  // inside the frame with a margin of LETTER_MARGIN in the 0-100 square.
+  const reach = ARROW * 1.32;
+  const fit = (c: number, dn: number, de: number) => {
+    const lo = Math.min(0, dn, de) * reach, hi = Math.max(0, dn, de) * reach;
+    return Math.min(Math.max(c, LETTER_MARGIN - lo), 100 - LETTER_MARGIN - hi);
+  };
+  const centre: [number, number] = [fit(80, g.north[0], g.east[0]), fit(80, -g.north[1], -g.east[1])];
   const tip = (v: [number, number]): [number, number] => [centre[0] + v[0] * ARROW, centre[1] - v[1] * ARROW];   // y up in the grid, down on the screen
   return {
     centre, north: tip(g.north), east: tip(g.east), bar_arcsec: bar, bar_width: (bar / frameArcsec) * 100, bar_label: `${bar}″`,
