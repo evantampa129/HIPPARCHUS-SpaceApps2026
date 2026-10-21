@@ -47,7 +47,9 @@ def test_default_targets_are_exactly_the_three_presets_and_the_stored_targets_ar
     # RULE CHANGE (owner, challenge round): without verified operator cutouts the two stored targets are listed as LIVE presets (fetched from IRSA at the click, nothing stored).
     ids = [t["id"] for t in client.get("/targets").json()]
     assert ids == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]
-    assert _plain([t for t in client.get("/targets").json() if not t.get("live")]) == api.TARGETS
+    # RULE CHANGE (owner, round 1b): each preset now also carries the number of epochs this server stores (stored_epochs) and the proper motion stored in the repository (proper_motion); the rest is exactly the preset.
+    stored_facts = ("stored_epochs", "proper_motion")
+    assert [{k: v for k, v in t.items() if k not in stored_facts} for t in _plain([t for t in client.get("/targets").json() if not t.get("live")])] == api.TARGETS
     assert all(t["live"] and "evidence" not in t for t in client.get("/targets").json() if t["id"] in ("eps_indi_b", "r_dra"))
     r = client.get("/target-evidence/eps_indi_b/analysis")
     assert r.status_code == 503 and r.json()["detail"] == "No stored cutouts of this target are available on this server."
@@ -68,7 +70,7 @@ def test_official_targets_default_levels_say_nothing_is_stored(client):
 
 def test_with_evidence_the_presets_are_appended_and_the_levels_are_separate(client, ev):
     t = client.get("/targets").json()
-    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and _plain(t[:3]) == api.TARGETS
+    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and [{k: v for k, v in x.items() if k not in ("stored_epochs", "proper_motion")} for x in _plain(t[:3])] == api.TARGETS   # RULE CHANGE (owner, round 1b): the presets also carry stored_epochs and proper_motion
     assert all(set(("id", "name", "ra", "dec", "detector", "why")) <= set(x) for x in t)
     by = {x["id"]: x for x in client.get("/official-targets").json()["targets"]}
     assert by["eps_indi_b"]["preset_id"] == "eps_indi_b" and by["eps_indi_b"]["levels"]["TEMPORAL_VIEW_VERIFIED"]["value"] is False       # a synthetic directory is not the ledger the browser suite exercised

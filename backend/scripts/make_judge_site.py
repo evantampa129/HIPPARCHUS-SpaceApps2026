@@ -1137,6 +1137,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
+header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px){{header#top>.brand{{padding-top:10px}}}}
 .brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-12px;font-size:9px;line-height:1;letter-spacing:0;padding:0;background:none;color:var(--muted);white-space:nowrap}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
@@ -1155,10 +1156,11 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .check-bar{{height:8px;margin:4px 0;background:var(--line);border-radius:10px;overflow:hidden}} .check-bar span{{display:block;height:100%;background:var(--acc)}} .check-value,.check-why{{font-size:14px}}
 </style></head><body><main>
 
-<header id='top'><div class='hero'>
+<header id='top'>
+<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
+<div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
 <div class='hero-scrim'>
 <h1>Judge Mode: the evidence behind HIPPARCHUS</h1>
 <p class='sub'>Precomputed results for three stars, nothing waits for a live archive download.</p>

@@ -739,6 +739,57 @@ def mover_example_analysis() -> dict:
         return pub
 
 
+_STORED_PRESET_LOCK = threading.Lock()
+
+
+@router.get("/stored_preset/{target_id}/analysis")
+def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}$")) -> dict:
+    """The analysis of one of the three preset stars built ONLY from what this server stores: its stored listing and its stored cutouts.
+
+    Nothing is requested from the archive and nothing is downloaded, in any server mode, so the page can offer it next to a live run of the same star and say
+    truthfully that it is a stored result. It is stored under its own key, so it is never mixed with a live analysis. 404: not a preset; 503 "stored_unavailable":
+    a stored cutout is missing (the page then changes nothing)."""
+    api = _api()
+    t = next((x for x in api.TARGETS if x["id"] == target_id), None)
+    if t is None:
+        raise HTTPException(404, "No such stored preset.")
+    names = cutouts.preset_cutout_files([t])
+    if not names or not all((cutouts.CACHE_DIR / n).is_file() for n in names):
+        raise CodedHTTPException(503, "stored_unavailable", f"The stored result of {t['name']} is not available on this server: some of its stored cutouts are missing, so it was not opened and nothing was downloaded.")
+    key = ("stored_preset", target_id)
+
+    def listing(ra: float, dec: float) -> dict:
+        for directory in (archive.MANIFEST_DIR, archive.RUNTIME_MANIFEST_DIR):
+            try:
+                m = json.loads(archive._manifest_path(ra, dec, directory).read_text())
+            except (OSError, ValueError):
+                continue
+            if isinstance(m, dict) and isinstance(m.get("observations"), list):
+                return {**m, "archive_status": "cached", "errors": ["stored result: the listing is read from the stored manifest, IRSA is not queried"]}
+        raise FileNotFoundError("no stored listing")
+
+    with _STORED_PRESET_LOCK:
+        with api._LOCK:
+            hit = next((i for i in reversed(api._RESULTS.values()) if i.get("request") == key and i["expires_at"] > time.monotonic()), None)
+        if hit is not None:
+            return hit["public"]
+        try:
+            r = api.analyze(t["ra"], t["dec"], t["detector"], None, query_archive=listing,
+                            fetch_cutout=lambda url, ra, dec, size=cutouts.DEFAULT_SIZE_DEG: cutouts.fetch(url, ra, dec, size, offline=True), all_if_cached=True)
+        except FileNotFoundError:
+            raise CodedHTTPException(503, "stored_unavailable", f"The stored result of {t['name']} is not available on this server, so it was not opened.") from None
+        if not r["_epochs"] or r["failed_downloads"]:
+            raise CodedHTTPException(503, "stored_unavailable", f"The stored result of {t['name']} could not be read completely on this server, so it was not opened.")
+        r["stored_result"] = {"id": t["id"], "name": t["name"]}
+        aid = api._finish_analysis(r, cutouts.DEFAULT_SIZE_DEG)
+        pub = api._public(r)
+        with api._LOCK:
+            api._RESULTS[aid] = {"request": key, "full": r, "public": pub, "expires_at": time.monotonic() + api._COMPLETE_TTL}
+            if len(api._RESULTS) > api._LOCAL_RESULT_LIMIT:
+                api._RESULTS.pop(next(iter(api._RESULTS)))
+        return pub
+
+
 @router.get("/mover_example")
 def mover_example_answer() -> dict:
     """The stored example of the moving-object search: the known asteroid (216) Kleopatra in seven stored cutouts (EXPERIMENTAL; hipparchus/mover_example.py). Read-only and offline."""

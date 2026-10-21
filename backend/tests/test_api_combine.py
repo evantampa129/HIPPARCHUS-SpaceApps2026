@@ -329,3 +329,20 @@ def test_a_live_analysis_gets_the_path_of_its_target_from_the_proper_motion_give
 def test_the_proper_motion_for_the_path_must_come_complete(three):
     assert client.get(f"/combine/{AID}/motion", params={"pm_ra": 10.0}).status_code == 422
     assert client.get(f"/combine/{AID}/motion", params={"pm_ra": 1e9, "pm_dec": 0, "at_year": 2026}).status_code == 422
+
+
+def test_a_proper_motion_stored_for_a_known_star_is_labelled_as_stored_and_draws_the_same_path(three):
+    given = client.get(f"/combine/{AID}/motion", params={"pm_ra": 1000.0, "pm_dec": 0.0, "at_year": 2026.0}).json()
+    stored = client.get(f"/combine/{AID}/motion", params={"pm_ra": 1000.0, "pm_dec": 0.0, "at_year": 2026.0, "pm_source": "stored"}).json()
+    assert "stored proper motion of this star" in stored["label"] and "given with the position" not in stored["label"]
+    assert stored["objects"][0]["positions"] == given["objects"][0]["positions"]
+    assert client.get(f"/combine/{AID}/motion", params={"pm_ra": 1.0, "pm_dec": 0.0, "at_year": 2026.0, "pm_source": "other"}).status_code == 422
+
+
+def test_the_targets_say_which_presets_are_stored_and_carry_their_stored_proper_motion():
+    from hipparchus.api import app
+    from fastapi.testclient import TestClient
+    t = {x["id"]: x for x in TestClient(app).get("/targets").json()}
+    assert t["barnard"]["proper_motion"]["pm_dec"] == pytest.approx(10362.394) and t["barnard"]["proper_motion"]["at_year"] == 2026.0
+    assert t["rw_aur"]["proper_motion"]["main_id"].startswith("V* RW Aur")
+    assert all("stored_epochs" not in x or x["stored_epochs"] > 0 for x in t.values())

@@ -19,6 +19,22 @@ const synthetic = !existsSync(join(realDemo, "DEMO_MANIFEST.json"));
 const missing = missingPrerequisite();
 const demoDir = missing ? null : synthetic ? makeSyntheticDataset() : realDemo;
 
+
+// Round 1b: the "predicted shift" label must never cover the date label, the compass or the scale bar of the frame it sits on.
+async function assertLabelClear(pg, where) {
+  const label = pg.getByTestId("motion-shift-label").first();
+  await label.waitFor({ timeout: 30000 });
+  // The compass svg covers the whole frame, so the compass is measured by what it draws (its lines and letters), not by its svg.
+  const box = async (id) => { const l = id === "frame-compass" ? pg.locator(".fc-compass").first() : pg.getByTestId(id).first(); return (await l.count()) ? await l.boundingBox() : null; };
+  const a = await label.boundingBox();
+  for (const id of ["frame-date", "frame-compass", "frame-scalebar"]) {
+    const b = await box(id);
+    if (!b || !a) continue;
+    const apart = a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5 || a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5;
+    assert.ok(apart, `${where}: the predicted-shift label overlaps ${id}`);
+  }
+}
+
 describe("Offline demonstration journey", { skip: required ? false : (missing ?? false) }, () => {
   let suite, browser, base, page, external;
   const demo = missing ? null : JSON.parse(readFileSync(join(demoDir, "DEMO_MANIFEST.json"), "utf8"));
@@ -130,9 +146,10 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
-    // No proper motion is known for this position (the link carries none): no path is drawn and one line says why.
-    assert.match(await ex.getByTestId("no-predicted-path").innerText(), /No predicted path is drawn: no proper motion is known/);
-    assert.equal(await ex.getByTestId("motion-overlay").count(), 0);
+    // RULE CHANGE (owner, round 1b): a known star (Barnard's Star, within 10 arcsec of its stored position) uses the proper motion stored in the repository, so its path is drawn and says where it comes from.
+    assert.equal(await ex.getByTestId("no-predicted-path").count(), 0);
+    await ex.getByTestId("motion-overlay").waitFor();
+    assert.match(await ex.getByTestId("motion-notice").innerText(), /stored proper motion of this star/);
     // "Copy citation" copies the data DOIs of the result shown.
     await ex.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { window.__copied = s; } }, configurable: true }); });
     await ex.getByTestId("copy-citation").click();
@@ -199,11 +216,53 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.match(await sc.getByTestId("show-motion").locator("xpath=..").innerText(), /the proper motion given with the position/);
     await sc.getByTestId("motion-overlay").waitFor();
     assert.match(await sc.getByTestId("motion-notice").innerText(), /proper motion given with the position/);
+    await assertLabelClear(sc, "1300 px, first frame");
+    if (await sc.getByTestId("step-forward").count()) for (let i = 0; i < 3; i++) { await sc.getByTestId("step-forward").click(); await assertLabelClear(sc, `1300 px, frame ${i + 2}`); }
+    await sc.setViewportSize({ width: 390, height: 900 });
+    await assertLabelClear(sc, "390 px");
+    await sc.setViewportSize({ width: 1300, height: 1000 });
     const q = new URL(motionUrls[motionUrls.length - 1]).searchParams;
     assert.deepEqual([q.get("pm_ra"), q.get("pm_dec"), q.get("at_year")], ["500", "-300", "2026"], "the server is told the proper motion, nothing else is invented");
     await sc.getByTestId("show-motion").uncheck();
     assert.equal(await sc.getByTestId("motion-overlay").count(), 0, "the path can be switched off");
+    // The Tools view has Copy citation too, with the same short confirmation and the same fallback.
+    await sc.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); });
+    await sc.getByTestId("copy-citation").click();
+    assert.equal((await sc.getByTestId("citation-note").innerText()).trim(), "Copied");
+    assert.match(await sc.evaluate(() => window.__copied), /https:\/\/doi\.org\/10\.\d+\/\S+.*not a NASA product/);
+    await sc.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw new Error("denied"); } }, configurable: true }); });
+    await sc.getByTestId("copy-citation").click();
+    await sc.getByTestId("citation-text").waitFor();
+    assert.equal((await sc.getByTestId("citation-note").innerText()).trim(), "Could not copy, select the text below");
     await sc.close();
+  });
+
+  test("round 1b: a searched position near a stored star runs live and says so; the stored result is a button, never opened silently, and its sentence appears only when it is really opened", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const STORED_SENTENCE = /Nothing was requested from the archive|stored result was opened/i;
+    // This demonstration server holds only 4 epochs, so the page is told (for this test only) that the server stores the full result of RW Aur;
+    // the stored route answers with the demonstration analysis, marked as the stored result, as the real route does.
+    await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    // ...and that it is not a stored-only server (the demonstration server is), so a searched position is a live run.
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...j, stored_result: { id: "rw_aur", name: "RW Aurigae" } }) });
+    });
+    await pg.goto(`${base}/`);
+    const search = pg.getByTestId("star-search").locator("input");
+    await search.fill("76.9562 30.4012"); await search.press("Enter");
+    const offer = pg.getByTestId("open-stored-offer");
+    await offer.waitFor({ timeout: 60000 });
+    assert.match(await offer.innerText(), /^Open the stored result for RW Aurigae \(4 epochs\)$/);
+    assert.doesNotMatch(await pg.locator("body").innerText(), STORED_SENTENCE, "a live run never claims to be a stored result");
+    if (await pg.getByTestId("busy").count()) assert.match(await pg.getByTestId("busy").innerText(), /Live run, not a stored result/);
+    await offer.click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("result-view").innerText(), /RW Aurigae/);
+    assert.equal(await pg.getByTestId("open-stored-offer").count(), 0, "the button goes once the stored result is open");
+    assert.equal(new URL(pg.url()).searchParams.get("star"), "rw_aur");
+    await pg.close();
   });
 
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
