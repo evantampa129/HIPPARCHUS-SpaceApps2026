@@ -256,12 +256,35 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await offer.waitFor({ timeout: 60000 });
     assert.match(await offer.innerText(), /^Open the stored result for RW Aurigae \(4 epochs\)$/);
     assert.doesNotMatch(await pg.locator("body").innerText(), STORED_SENTENCE, "a live run never claims to be a stored result");
-    if (await pg.getByTestId("busy").count()) assert.match(await pg.getByTestId("busy").innerText(), /Live run, not a stored result/);
     await offer.click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     assert.match(await pg.getByTestId("result-view").innerText(), /RW Aurigae/);
     assert.equal(await pg.getByTestId("open-stored-offer").count(), 0, "the button goes once the stored result is open");
     assert.equal(new URL(pg.url()).searchParams.get("star"), "rw_aur");
+    await pg.close();
+  });
+
+  test("round 1b: on a server that is not stored-only, a gallery click on a preset this server stores opens the stored result and says so, never 'Live run'", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    let live = 0, stored = 0;
+    await pg.route("**/api/analyze*", (r) => { live++; return r.continue(); });
+    await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => {
+      stored++; await new Promise((x) => setTimeout(x, 1200));
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...j, stored_result: { id: "rw_aur", name: "RW Aurigae" } }) });
+    });
+    await pg.goto(`${base}/`);
+    await pg.getByTestId("case-rw_aur").getByRole("button").first().click();
+    const busy = pg.getByTestId("busy");
+    await busy.waitFor();
+    assert.match(await busy.innerText(), /Loading a stored result/);
+    assert.doesNotMatch(await pg.locator("body").innerText(), /Live run/);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("result-view").innerText(), /RW Aurigae/);
+    assert.equal(stored, 1); assert.equal(live, 0, "no live /analyze request was made");
+    assert.doesNotMatch(await pg.locator("body").innerText(), /Live run, not a stored result/);
     await pg.close();
   });
 
