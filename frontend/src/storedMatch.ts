@@ -29,3 +29,10 @@ export const quickUsed = (r: { epoch_cap?: { used: number } | null; n_epochs: nu
 export function quickLookNote(used: number, s: Pick<StoredAnalysis, "name" | "chip" | "valid_pairs" | "n_epochs">): string {
   return `Quick look (${used} epochs). It uses only ${used} of the ${s.n_epochs} epochs of ${s.name}, so its verdict may differ from the full stored analysis: ${s.chip}, ${s.valid_pairs} valid pairs.`;
 }
+
+/** The line next to the verdict of a live run on a preset whose stored evidence gives a verdict of its own (Epsilon Indi B, R Draconis): the live run uses only part of the images, so it is not a confirmation. */
+export function liveTargetNote(name: string, verdict: string, used: number, available: number, id = ""): string {
+  const what = id === "r_dra" ? `The stored result for ${name} says` : `The stored evidence for ${name} says its brightness is`;
+  const tail = id === "r_dra" ? `its brightness is ${verdict}` : verdict;
+  return `${what} ${tail}. This live quick look uses only ${used} of the ${available} images, so it is not a confirmation.`;
+}

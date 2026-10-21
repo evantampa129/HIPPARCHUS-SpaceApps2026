@@ -153,10 +153,30 @@ def _stored_facts(t: dict) -> dict:
     out: dict = {}
     if any(t["id"] == b["id"] for b in TARGETS) and _stored_preset(t["ra"], t["dec"], t["detector"]):
         out["stored_epochs"] = len(cutouts.preset_cutout_files([t]))
+    if t.get("live"):
+        v = _stored_verdict(t["id"])
+        if v is not None:
+            out["stored_verdict"] = v
     rec = position.stored_target(t)
     if rec is not None:
         out["proper_motion"] = {"pm_ra": rec["pm_ra"], "pm_dec": rec["pm_dec"], "at_year": position.REFERENCE_EPOCH, "main_id": rec["main_id"]}
     return out
+
+
+TARGET_VERDICTS = archive.DATA_DIR.parent / "submission" / "evidence" / "target_verdicts.json"
+_VERDICT_IDS = {"eps_indi_b": "eps_ind_b"}   # the preset id and the id of the stored verdict file differ for this one target
+
+
+def _stored_verdict(target_id: str) -> dict | None:
+    """The verdict the frozen stored evidence gives for a preset that is run live here (derived from stored evidence only; nothing is measured). Read as it is, never recomputed."""
+    try:
+        data = json.loads(TARGET_VERDICTS.read_text())
+    except (OSError, ValueError):
+        return None
+    for rec in data.get("targets", []):
+        if rec.get("id") == _VERDICT_IDS.get(target_id, target_id):
+            return {"verdict": rec["verdict"], "label": rec.get("label")}
+    return None
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"

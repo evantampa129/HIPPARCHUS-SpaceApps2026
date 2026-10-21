@@ -48,7 +48,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
-import { StoredAnalysis, quickLookNote, quickUsed, storedAt } from "./storedMatch";
+import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
@@ -246,7 +246,13 @@ export default function App() {
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
   // The stored star the RESULT sits on: the form text when it matches exactly, else the result's own position and detector (a name search, a link or a typed
   // position that falls on the star). Audit 2026-12-16: tying this to the form text made the stored stability run vanish ("no stored stability run").
-  const quickLook = res && !res.target_evidence ? (() => { const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec); return sa ? quickLookNote(quickUsed(res), sa) : undefined; })() : undefined;
+  const quickLook = res && !res.target_evidence ? (() => {
+    const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec);
+    if (sa) return quickLookNote(quickUsed(res), sa);
+    // A live preset (Epsilon Indi B, R Draconis) whose stored evidence gives a verdict of its own: say what it is next to the live verdict, with the real n and N of this run.
+    const lt = res.stored_result ? undefined : targets.find((t) => t.live && t.stored_verdict && t.detector === res.detector && Math.hypot((res.ra - t.ra) * Math.cos((res.dec * Math.PI) / 180), res.dec - t.dec) <= PRESET_RADIUS_DEG);
+    return lt ? liveTargetNote(lt.name, lt.stored_verdict!.verdict, quickUsed(res), res.epoch_cap?.available ?? res.n_epochs, lt.id) : undefined;
+  })() : undefined;
   const storedPreset = preset ?? (res ? targets.find((t) => t.detector === res.detector && Math.hypot((res.ra - t.ra) * Math.cos((res.dec * Math.PI) / 180), res.dec - t.dec) <= PRESET_RADIUS_DEG) : undefined);
   const evidenceAnalysis = res?.target_evidence !== undefined;
 
@@ -729,7 +735,7 @@ export default function App() {
       )}
       {!embed && method && <Suspense fallback={null}><Method onBack={closePage} /></Suspense>}
       {!embed && story && <Suspense fallback={null}><Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} /></Suspense>}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>

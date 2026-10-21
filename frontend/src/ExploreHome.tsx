@@ -120,7 +120,9 @@ function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES
   );
 }
 
-export function Gallery({ targets, onOpen, busy = false, search, storyHref, ready = true }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode; storyHref?: string; ready?: boolean }) {
+export function Gallery({ targets, surpriseFrom, onOpen, busy = false, search, storyHref, ready = true }: { targets: Target[]; surpriseFrom?: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode; storyHref?: string; ready?: boolean }) {
+  // "Surprise me" draws only from stars whose result this server stores (never a live run).
+  const pool = surpriseFrom ?? targets.filter((t) => !t.live);
   const others = targets.filter((t) => !HOME_CASES.some((c) => c.id === t.id));
   const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
   const [marked, setMarked] = useState(false);   // "Show ignored pixels": the red marks are off until the visitor asks
@@ -132,7 +134,7 @@ export function Gallery({ targets, onOpen, busy = false, search, storyHref, read
     <section id="pick-a-star" className="home-cases" aria-labelledby="gallery-h" data-testid="home-cases" tabIndex={-1}>
       <h2 id="gallery-h" className="cases-h">Stars with ready answers</h2>
       {/* "Surprise me": one stored star, chosen at random, opened at once (nothing is requested from the archive). */}
-      <p className="surprise"><button type="button" className="btn" data-testid="surprise-me" disabled={busy || targets.length === 0} onClick={() => { const t = targets[Math.floor(Math.random() * targets.length)]; if (t) onOpen(t); }}>Surprise me</button></p>
+      <p className="surprise"><button type="button" className="btn" data-testid="surprise-me" disabled={busy || pool.length === 0} onClick={() => { const t = pool[Math.floor(Math.random() * pool.length)]; if (t) onOpen(t); }}>Surprise me</button></p>
       {anyMarks && (
         <p className="ignored-toggle">
           <button type="button" className="linkish" aria-pressed={marked} data-testid="show-ignored" onClick={() => setMarked(!marked)}>{marked ? "Hide ignored pixels" : "Show ignored pixels"}</button>
