@@ -21,3 +21,5 @@
 
 **Type.** Jost (display), Inter (body), JetBrains Mono with tabular numbers (figures, run tags); Latin Modern only under "Aa Paper".
 **Colour.** Only from `design/tokens.json`.
+
+**Original artwork stays (owner rule 2026-12-09).** The first-generation logo files (`docs/img/*-logo_ai*.png|webp`, `frontend/src/assets/*_ai*.png|webp`, `video/remotion/public/brand/*_ai.png`) stay in the repository under their original names as the original artwork, same MIT licence. The app, the films and the deck use the cut-out logos; no file listed in `docs/ORIGINAL_FILES.txt` may be renamed, moved or deleted.
