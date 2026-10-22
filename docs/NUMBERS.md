@@ -8,7 +8,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | Claim | Shown | Source file | Status | Found in |
 |---|---|---|---|---|
 | rw_aur.flux_ratio | 2.56 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
-| rw_aur.formal_sigma | 175 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, portal |
+| rw_aur.formal_sigma | 175 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, portal |
 | rw_aur.valid_pairs | 8 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | rw_aur.all_pairs | 1540 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, portal |
 | wise0855.detected_epochs | 21 of 45 | `wise0855_position_check.json` | experimental_real_observation | README, Judge Mode, report |
@@ -26,7 +26,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | kleopatra.outlier_flagged | 35 of 38 | `motion_check.json` | validated_real_observation | Judge Mode, report, portal |
 | floor.central | 2.3% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |
 | floor.conservative | 10.0% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |
-| floor.pairs_stat | 8 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, slides |
+| floor.pairs_stat | 8 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_central | 7 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_conservative | 2 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, portal |
@@ -54,7 +54,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | RW Aurigae | usable epochs | 18 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
 | RW Aurigae | pairs compared | 8 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
 | RW Aurigae | pairs flagged changed | 8 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
-| RW Aurigae | largest significance | 175σ | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, portal |
+| RW Aurigae | largest significance | 175σ | `rw_aur_spherex-d1.json` | README, Judge Mode, report, portal |
 | RW Aurigae | largest flux ratio | ×2.56 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
 | RW Aurigae | refused: wavelength_mismatch | 1,480 | `rw_aur_spherex-d1.json` | README, Judge Mode, report |
 | RW Aurigae | refused: flagged_pixels | 1,387 | `rw_aur_spherex-d1.json` | Judge Mode, report |
@@ -63,7 +63,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | WISE 0855 | usable epochs | 37 | `wise0855_spherex-d6.json` | Judge Mode, report, slides, app |
 | WISE 0855 | pairs compared | 27 | `wise0855_spherex-d6.json` | README, Judge Mode, report, slides, app, portal |
 | WISE 0855 | pairs flagged changed | 0 | `wise0855_spherex-d6.json` | README, Judge Mode, report, slides, app, portal |
-| WISE 0855 | largest significance | 1.93σ | `wise0855_spherex-d6.json` | README, Judge Mode, report, slides, app, portal |
+| WISE 0855 | largest significance | 1.93σ | `wise0855_spherex-d6.json` | README, Judge Mode, report, app, portal |
 | WISE 0855 | refused: wavelength_mismatch | 952 | `wise0855_spherex-d6.json` | Judge Mode |
 | WISE 0855 | refused: flagged_pixels | 324 | `wise0855_spherex-d6.json` | Judge Mode |
 | Barnard's Star | verdict | refused | `barnard_spherex-d6.json` | app, README, Judge Mode |
@@ -93,7 +93,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 |---|---|---|
 | central floor | 2.3% | README, Judge Mode, slides, portal |
 | conservative floor | 10.0% | README, Judge Mode, slides, portal |
-| control-star ratios | N=6 | README, Judge Mode, report, app, portal |
+| control-star ratios | N=6 | README, Judge Mode, report, slides, app, portal |
 | detection rule | 5σ | README, Judge Mode, slides, app, portal |
 
 ## 4. Home cards (`frontend/src/homeCases.json`, built by `make_home_cases.py`)
