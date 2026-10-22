@@ -53,6 +53,9 @@ const shots = {
     await page.waitForTimeout(900);   // the page rewrites its address after a short delay
     const head = await page.getByTestId("result-view").innerText();
     if (!/Kleopatra/.test(head) || /RW Aur/i.test(head)) throw new Error("the example result carries the wrong name: " + head.slice(0, 120));
+    // Round 1d: a moving object is never called a star, and no brightness verdict is given for it.
+    if (!/tracked across 7 frames; no brightness comparison is made for a moving object/.test(head)) throw new Error("the example headline is not the moving-object wording: " + head.slice(0, 160));
+    if (/\bstar\b/i.test(head)) throw new Error("the example result calls the moving object a star: " + (head.match(/.{30}\bstar\b.{30}/i) ?? [""])[0]);
     if (analyzed.length) throw new Error("the example started an /analyze request: " + analyzed.join(" "));
     if (/star=/.test(page.url())) throw new Error("a star id is left in the address: " + page.url());
     if (!/Frame 1 of 7\b/.test(await page.getByTestId("frame-caption").innerText())) throw new Error("the example does not show seven frames");
