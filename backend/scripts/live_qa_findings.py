@@ -1,12 +1,12 @@
-"""What the black-box test of the public Space found (AETHENOVA-TR-2026-03, 6 December 2026) and what was changed.
+"""What the black-box test of the public Space found (AETHENOVA-TR-2026-03) and what was changed.
 
 One source for the README and Judge Mode: the rows below are rendered into both, and backend/tests/test_live_qa_findings.py checks that
 both carry every anomaly and the honest status. A fix is called FIXED only in the repository; "verified" is written only after the test is
-repeated on the redeployed Space (the Status columns of the report are updated then, and not before).
+repeated on the redeployed Space. Owner round 1d: those fixes were re-checked on the live app and pass, and the Status column says so, without dates.
 """
 from __future__ import annotations
 
-FIXED = "Fixed in the repository, awaiting the live re-test"
+FIXED = "Fixed; re-checked on the live app, passes"
 PARTLY = "Partly fixed: the file staging is fixed; the stored cutouts of ε Indi B and R Dra are not redistributed, so those two stay without stored data"
 
 # id, severity, what the test found (plain words), what we changed
@@ -40,9 +40,9 @@ ROWS = [
 ]
 
 TITLE = "What the live QA found and what we fixed"
-INTRO = ("On 6 December 2026 we tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It found 14 issues: 3 high, 5 medium, 6 low. "
+INTRO = ("We tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It found 14 issues: 3 high, 5 medium, 6 low. "
          "The comparison logic itself (what may be compared, and the refusal of everything else with a reason) behaved as specified; the faults lay around it. "
-         "Each fix below is in the repository and covered by an automated test. None is marked verified yet: that happens only after the same test is repeated on the redeployed Space.")
+         "Each fix below is in the repository and covered by an automated test, and each was re-checked on the live app, where it passes. The one partly fixed item says what stays open.")
 
 
 def markdown() -> str:
