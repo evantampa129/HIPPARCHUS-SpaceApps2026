@@ -2,11 +2,11 @@
 
 One source for the README and Judge Mode: the rows below are rendered into both, and backend/tests/test_live_qa_findings.py checks that
 both carry every anomaly and the honest status. A fix is called FIXED only in the repository; "verified" is written only after the test is
-repeated on the redeployed Space. Owner round 1d: those fixes were re-checked on the live app and pass, and the Status column says so, without dates.
+repeated on the redeployed Space. Owner wording: the Status column says only what was checked (fixed, deployed, not seen in the later live audit), without dates.
 """
 from __future__ import annotations
 
-FIXED = "Fixed; re-checked on the live app, passes"
+FIXED = "Fixed and deployed; not seen in the later live audit"
 PARTLY = "Partly fixed: the file staging is fixed; the stored cutouts of ε Indi B and R Dra are not redistributed, so those two stay without stored data"
 
 # id, severity, what the test found (plain words), what we changed
@@ -42,7 +42,7 @@ ROWS = [
 TITLE = "What the live QA found and what we fixed"
 INTRO = ("We tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It found 14 issues: 3 high, 5 medium, 6 low. "
          "The comparison logic itself (what may be compared, and the refusal of everything else with a reason) behaved as specified; the faults lay around it. "
-         "Each fix below is in the repository and covered by an automated test, and each was re-checked on the live app, where it passes. The one partly fixed item says what stays open.")
+         "Each fix below is in the repository, covered by an automated test and deployed; a later full audit of the live app found none of these faults. The one partly fixed item says what stays open.")
 
 
 def markdown() -> str:

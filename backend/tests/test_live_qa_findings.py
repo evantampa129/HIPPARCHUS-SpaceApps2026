@@ -33,11 +33,11 @@ def test_judge_mode_carries_every_row_and_the_title():
 
 
 def test_the_status_says_re_checked_on_the_live_app_without_a_date_and_the_open_half_of_an_07_is_said():
-    # RULE CHANGE (owner, round 1d): the fixes were re-checked on the live app and pass, so the status says that (it used to say "awaiting the live re-test"); no date is written.
+    # RULE CHANGE (owner): the status says only what was checked (fixed and deployed, not seen in the later live audit), not an item-by-item live re-check (it used to say "awaiting the live re-test"); no date is written.
     for r in f.ROWS:
         assert r[4] in (f.FIXED, f.PARTLY)
         assert not re.search(r"20\d\d", r[4]) and "awaiting" not in r[4].lower()
-    assert f.FIXED == "Fixed; re-checked on the live app, passes"
+    assert f.FIXED == "Fixed and deployed; not seen in the later live audit"
     assert any(r[0] == "AN-07" and r[4] == f.PARTLY for r in f.ROWS)
     assert not re.search(r"\b20\d\d\b", f.INTRO.replace("AETHENOVA-TR-2026-03", "")) and "None is marked verified" not in f.INTRO
     assert "nothing is marked verified until QA is repeated" in REPORT   # the report itself is a frozen document and is not changed here
