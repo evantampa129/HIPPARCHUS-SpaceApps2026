@@ -44,6 +44,24 @@ if [[ -n "${HIPPARCHUS_BAKE_TARGET_DIR:-}" ]]; then
   [[ -f "$HIPPARCHUS_BAKE_TARGET_DIR/retrieval_ledger.json" ]] || { echo "HIPPARCHUS_BAKE_TARGET_DIR has no retrieval_ledger.json" >&2; exit 1; }
   cp -r "$HIPPARCHUS_BAKE_TARGET_DIR"/. "$OUT/data/targets/"
 fi
+# The 159 stored cutouts of the three presets (RW Aur, Barnard's Star, WISE 0855) are baked into the image only when the operator names a directory that holds them
+# (HIPPARCHUS_BAKE_CACHE_DIR, e.g. data/cache; register L-31, approved by the owner 2026-12-09). Only the files named in deploy/cutouts_manifest.json are copied, each checked against its SHA-256.
+# Without it data/baked holds only .keep and the image build downloads the pinned files instead.
+mkdir -p "$OUT/data/baked"
+: > "$OUT/data/baked/.keep"
+if [[ -n "${HIPPARCHUS_BAKE_CACHE_DIR:-}" ]]; then
+  python3 - "${HIPPARCHUS_CUTOUTS_MANIFEST:-$ROOT/deploy/cutouts_manifest.json}" "$HIPPARCHUS_BAKE_CACHE_DIR" "$OUT/data/baked" <<'PY'
+import hashlib, json, shutil, sys
+from pathlib import Path
+m = json.loads(Path(sys.argv[1]).read_text()); src, dst = Path(sys.argv[2]), Path(sys.argv[3])
+for name, info in m["files"].items():
+    data = (src / name).read_bytes()
+    if hashlib.sha256(data).hexdigest() != info["sha256"] or len(data) != info["bytes"]:
+        sys.exit(f"baking refused: {name} differs from the pinned manifest")
+    shutil.copyfile(src / name, dst / name)
+print(f"baked {len(m['files'])} preset cutouts")
+PY
+fi
 # HIPPARCHUS_SPACE_MODE=live stages the live variant (Dockerfile.live: bounded live access to IRSA); the default stays stored-only.
 if [[ "${HIPPARCHUS_SPACE_MODE:-stored}" == live ]]; then
   cp "$ROOT/deploy/Dockerfile.live" "$OUT/Dockerfile"
@@ -55,7 +73,7 @@ fi
 cp "$ROOT/deploy/.dockerignore" "$OUT/.dockerignore"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 # Last check: nothing secret-looking or large slipped in.
-if find "$OUT" \( -name '.env*' -o -name '*.pem' -o -name '*.key' \) -o \( -name '*.fits' -not -path "$OUT/data/targets/*" \) | grep -q .; then
+if find "$OUT" \( -name '.env*' -o -name '*.pem' -o -name '*.key' \) -o \( -name '*.fits' -not -path "$OUT/data/targets/*" -not -path "$OUT/data/baked/*" \) | grep -q .; then
   echo "refusing: secret-like or FITS file in staging" >&2; exit 1
 fi
 echo "staged $(find "$OUT" -type f | wc -l) files, $(du -sh "$OUT" | cut -f1) in $OUT"

@@ -65,3 +65,48 @@ def test_the_live_image_fetches_and_verifies_at_build_and_the_staging_ships_the_
     assert "fetch_cutouts.py /tmp/cutouts_manifest.json data/cache" in d
     s = (ROOT / "deploy" / "deploy_space.sh").read_text()
     assert "deploy/cutouts_manifest.json" in s and "backend/scripts/fetch_cutouts.py" in s
+
+
+def test_a_baked_file_that_matches_the_manifest_is_not_downloaded(tmp_path):
+    f = _fetch_module()
+    data = {"a.fits": b"abc", "b.fits": b"defg"}
+    m = {"dataset": "x/y", "files": {k: {"sha256": hashlib.sha256(v).hexdigest(), "bytes": len(v), "url": "https://example/" + k} for k, v in data.items()}}
+    mp = tmp_path / "m.json"; mp.write_text(json.dumps(m))
+    out = tmp_path / "out"; out.mkdir()
+    (out / "a.fits").write_bytes(b"abc")                      # baked in, correct
+
+    def opener(url, timeout=0):
+        assert url.endswith("b.fits"), f"a baked file was downloaded: {url}"
+        return io.BytesIO(data["b.fits"])
+    assert f.fetch_all(mp, out, "https://host/c", opener) == 2
+    assert json.loads((out / "a.json").read_text())["sha256"] == m["files"]["a.fits"]["sha256"]   # its sidecar is still written
+
+
+def test_a_wrong_baked_file_is_replaced_by_the_download(tmp_path):
+    f = _fetch_module()
+    m = {"dataset": "x/y", "files": {"a.fits": {"sha256": hashlib.sha256(b"abc").hexdigest(), "bytes": 3, "url": "u"}}}
+    mp = tmp_path / "m.json"; mp.write_text(json.dumps(m))
+    out = tmp_path / "out"; out.mkdir()
+    (out / "a.fits").write_bytes(b"xyz")
+    f.fetch_all(mp, out, "https://host/c", _fake({"a.fits": b"abc"}))
+    assert (out / "a.fits").read_bytes() == b"abc"
+
+
+def test_staging_bakes_only_verified_preset_files_and_refuses_a_changed_one(tmp_path):
+    import subprocess
+    man = {"dataset": "x/y", "files": {"a.fits": {"sha256": hashlib.sha256(b"abc").hexdigest(), "bytes": 3, "url": "u"}}}
+    mp = tmp_path / "m.json"; mp.write_text(json.dumps(man))
+    src = tmp_path / "cache"; src.mkdir()
+    (src / "a.fits").write_bytes(b"abc"); (src / "other.fits").write_bytes(b"not in the manifest")
+    env = {"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": "live", "HIPPARCHUS_BAKE_CACHE_DIR": str(src), "HIPPARCHUS_CUTOUTS_MANIFEST": str(mp)}
+    ok = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(tmp_path / "o1")], capture_output=True, text=True, env=env, timeout=300)
+    assert ok.returncode == 0, ok.stderr[-400:]
+    assert sorted(p.name for p in (tmp_path / "o1" / "data" / "baked").iterdir()) == [".keep", "a.fits"]
+    (src / "a.fits").write_bytes(b"abd")
+    bad = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(tmp_path / "o2")], capture_output=True, text=True, env=env, timeout=300)
+    assert bad.returncode != 0 and "baking refused" in bad.stderr
+
+
+def test_the_live_image_copies_the_baked_directory_before_the_checked_fetch():
+    d = (ROOT / "deploy" / "Dockerfile.live").read_text()
+    assert d.index("COPY data/baked data/cache") < d.index("python /tmp/fetch_cutouts.py")
