@@ -45,7 +45,8 @@ def test_long_sections_fold_and_the_contents_list_them():
     toc = PAGE[PAGE.index("aria-label='Contents'"):]
     toc = toc[:toc.index("</div>")]
     for f in folds:
-        assert f"href='#{f}'" in toc, f
+        # RULE CHANGE (owner, round 1d): a block without an id of its own is linked by the id of the block itself (fold-part-N); the old links to #part-N led nowhere.
+        assert f"href='#{f}'" in toc or f"href='#fold-{f}'" in toc, f
     assert "function openFor" in PAGE, "an address inside a closed block opens it"
     assert PAGE.count("<details") == PAGE.count("</details>")
 

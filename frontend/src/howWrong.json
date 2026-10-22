@@ -16,7 +16,7 @@
    "evidence": "submission/evidence/floor_pair_table.json"
   },
   {
-   "problem": "Our first blind test failed.",
+   "problem": "Our blind test (pre-registered, real data) failed.",
    "why": "Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor.",
    "type": "Improves with more data",
    "now": "We published the failure as it was. Round 2 is pre-registered.",

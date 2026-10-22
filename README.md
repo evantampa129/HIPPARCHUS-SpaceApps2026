@@ -630,7 +630,7 @@ wavelength and flux of every exposure.
 
 *All images are SPHEREx data from NASA/IPAC IRSA, processed by hipparchus, or screenshots of the app.*
 
-## New blind test: it did not pass (REAL data, pre-registered)
+## Blind test (pre-registered, real data): it did not pass
 
 We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_TEST_PREREGISTRATION.md`](docs/BLIND_TEST_PREREGISTRATION.md)), committed the SHA-256 of the 20-target list before downloading anything ([`submission/blind_test/targets.json`](submission/blind_test/targets.json)), and then ran the unchanged pipeline once ([`blind_test.json`](submission/evidence/blind_test.json)). The targets are 10 Gaia DR3 long-period variables with amplitude of at least 1 mag and 10 unflagged stars of similar brightness. This is not the protected held-out set, and the check against that private list could not be run on the machine that made the draw (`check-private` is provided for the owner).
 
@@ -639,9 +639,9 @@ We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_
 - **With the calibration floor** (pre-registered secondary analysis, not the pass criterion): stable stars flagged: 0 of 5 at the central floor and also at the conservative floor.
 - **Overall: failed, as pre-registered.** The three flagged stable stars have large statistical significance (12 to 24σ) that disappears once the floor is applied, so this is further evidence that the statistical significance alone must not be used as a verdict. The sample is small, the stable controls come from one sky patch, and nothing here changes the frozen thresholds. A second round with fainter variables would need a new pre-registration.
 
-## Lessons from blind test round 1 (calibration data, NOT blind)
+## Calibration round (not blind): lessons after the blind test
 
-After round 1 we tested the floor and a new experimental method on data that are not blind ([`docs/METHOD_V2.md`](docs/METHOD_V2.md), [`docs/EXPERIMENTS_DATA.md`](docs/EXPERIMENTS_DATA.md)). The numbers below are REAL SPHEREx data, except the steps, which are SIMULATED. Labels are Gaia DR3 stable stars.
+After the blind test we tested the floor and a new experimental method on data that are not blind ([`docs/METHOD_V2.md`](docs/METHOD_V2.md), [`docs/EXPERIMENTS_DATA.md`](docs/EXPERIMENTS_DATA.md)). The numbers below are REAL SPHEREx data, except the steps, which are SIMULATED. Labels are Gaia DR3 stable stars.
 
 - **The 2.3% central floor holds on 4 other fields.** It was set on RW Aur only. On Gaia-stable stars in 4 other fields it flagged 2 of 85 stars as changed, and it recovered 40 of 43 SIMULATED x2 steps ([`method_v2_validation.json`](submission/evidence/method_v2_validation.json)).
 - **The new experimental verdict (ensemble-v2.1) does not beat the floor.** It called 2 of 43 stable stars changed and recovered 16 of 43 SIMULATED x2 steps, and it refused 48 of 91 stars. It stays EXPERIMENTAL and is never the primary verdict.
@@ -650,7 +650,7 @@ After round 1 we tested the floor and a new experimental method on data that are
 - **RW Aur in Gaia DR4 agrees.** Gaia DR4 flags 2 of 2 bright Gaia sources at RW Aur as variable and classifies both as young stellar objects ([`rw_aur_dr4.json`](submission/evidence/rw_aur_dr4.json)). DR4 epochs run from 2014 to 2020, before SPHEREx, so this shows that RW Aur is a strongly variable star, not that the SPHEREx change is real.
 - **More epochs need a multiplicity correction.** The rule "any pair at 5σ" flags more stable stars when a star has more pairs. On the deep-field stars, random subsets of 3 to 12 epochs (3 to 66 pairs) give a central-floor false-change rate of 5.3 to 15.6 per cent. A Benjamini-Hochberg step at q = 0.05 over each star's pairs flags 28.1 per cent of the same stars with 66 pairs, so at that level it is more liberal than the 5σ rule and is not a correction; the same step at the 5σ tail probability flags 9.4 per cent. Round 2 reports both as secondary verdicts; no threshold changed. The three cases are not affected: RW Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE 0855 27 ([`multiplicity_by_pairs.json`](submission/evidence/multiplicity_by_pairs.json)).
 
-Round 2 will be pre-registered before any draw and stays all-sky.
+A second pre-registered blind test will be fixed before any draw and stays all-sky.
 
 ## How we know it works
 
