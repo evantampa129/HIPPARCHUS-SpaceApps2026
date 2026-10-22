@@ -318,6 +318,26 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round 1d: clicking a suggested pair in the simple view changes the comparison shown (its A and B dates)", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await pg.getByTestId("open-series").waitFor({ timeout: 90000 });
+    await pg.getByTestId("suggested-pairs").waitFor();
+    const tags = async () => (await pg.locator('[data-testid="stage"] .stage-tag').allInnerTexts()).join(" | ");
+    const buttons = pg.getByTestId("suggested-pair");
+    const n = await buttons.count();
+    assert.ok(n >= 2, `the demonstration shows at least two suggested pairs (got ${n})`);
+    const before = await tags();
+    let changed = false;
+    for (let i = 0; i < n && !changed; i++) {
+      await buttons.nth(i).click();
+      await pg.waitForTimeout(300);
+      changed = (await tags()) !== before;
+    }
+    assert.ok(changed, "a suggested pair changed the A/B dates of the comparison shown");
+    await pg.close();
+  });
+
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
     await page.getByRole("button", { name: "WISE 0855-0714" }).click();
     await page.getByRole("button", { name: "1. Search archive" }).click();
