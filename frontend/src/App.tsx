@@ -155,6 +155,9 @@ export default function App() {
   // A searched position that lies within 10 arcsec of a star whose result this server stores: the visitor may open the stored result instead of the live run.
   const [storedOffer, setStoredOffer] = useState<{ t: Target; epochs: number } | null>(null);
   const [storedOfferNote, setStoredOfferNote] = useState<string | null>(null);
+  // Round 1d: a link (?star=) that names a preset this server has no stored result for does not start a live run by itself: it shows what the star is and a button.
+  const [liveOffer, setLiveOffer] = useState<Target | null>(null);
+  const [cancelNote, setCancelNote] = useState<string | null>(null);
   const inputs: PositionInputs = { ra, dec, epoch, pmRa, pmDec };
   const position = usePosition(inputs, fovParams);
   const [obs, setObs] = useState<Observations | null>(null);
@@ -382,7 +385,7 @@ export default function App() {
 
   // From the sky map: we hand the position to the same real archive search as the form.
   const exploreHere = (r: number, d: number, motion?: Motion | null) => {
-    setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
+    setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
     const pos = { ra: String(r), dec: String(d) };
     setRa(pos.ra); setDec(pos.dec);
     // A name resolved by the explorer comes with its proper motion: the form keeps it with the epoch of the position, so it does not say it has none.
@@ -394,7 +397,7 @@ export default function App() {
   // target would be outside the cutout. In that case nothing is sent until the person confirms ("anyway"). A server without /position keeps the old behaviour.
   const submit = async (kind: "search" | "analyze", force = false, quick = false) => {
     const signal = startRequest();
-    setError(null); setHeld(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
+    setError(null); setHeld(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
     let coords = { ra, dec };
     const fc = checkFov(fov, lim);
     if (!fc.ok) { setErrorCode(null); setError(fc.message); return; }
@@ -427,7 +430,7 @@ export default function App() {
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
-    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
+    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
     // Audit 2026-12-16: "279.23 38.78" was sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
     // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
@@ -505,7 +508,8 @@ export default function App() {
   const openStarFromLink = (t: Target, storedNote: string) => {
     if (limits?.stored_only || (t.evidence && !t.live)) { setAutoNote(storedNote); analyzeTarget(t); return; }
     if ((t.stored_epochs ?? 0) > 0) { setAutoNote(storedNote); void openStoredResult(t); return; }
-    setAutoNote(`Started a live run for ${t.name}: it asks the archive for its photos. This is not a stored result.`); analyzeTarget(t);
+    // Nothing stored here for this star: a link never starts a live run by itself. It says what the star is and offers the run.
+    setAutoNote(`This server has no stored result for ${t.name}, so no run was started.`); setLiveOffer(t);
   };
   const scrollToResult = useRef(false);
   useEffect(() => {
@@ -621,10 +625,19 @@ export default function App() {
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
-    setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
+    setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
+  const cancelWaiting = () => { cancelRequest(); setCancelNote("Stopped waiting for the live run. The server may still finish it in the background; starting it again later may then be quicker."); };
+  const liveOfferEl = liveOffer && !busy && !res ? (
+    <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
+      <h2 id="live-offer-h">{liveOffer.name}</h2>
+      <p>{liveOffer.why}</p>
+      <p className="hint">This server has no stored result for this star, so nothing was started. A live run asks the NASA archive for its photos.</p>
+      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); analyzeTarget(t); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
+    </section>) : null;
+  const cancelNoteEl = cancelNote && !busy ? <p className="hint" role="status" data-testid="cancel-note">{cancelNote}</p> : null;
   // Round 1b: the searched position is a star whose result this server stores. The visitor chooses; nothing is opened for them.
   const storedOfferEl = storedOffer && !res?.stored_result ? (
     <p className="hint stored-offer" data-testid="stored-offer">
@@ -706,8 +719,8 @@ export default function App() {
       </>}
       {view === "spectral" && (
         <>
-          {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-          {storedOfferEl}
+          {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+          {storedOfferEl}{liveOfferEl}{cancelNoteEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
           <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
@@ -802,8 +815,8 @@ export default function App() {
 
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
-      {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {storedOfferEl}
+      {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+      {storedOfferEl}{liveOfferEl}{cancelNoteEl}
       {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
 
@@ -1027,7 +1040,10 @@ function PlanetXMapPanel() {
   );
 }
 
-function BusyCard({ text, progress, explore = false, onExample }: { text: string; progress: Progress | null; explore?: boolean; onExample?: () => void }) {
+/** The minutes the busy text and the live-run button name for a live run of a new target (the same "about 5 minutes" as the waiting card). */
+const LIVE_RUN_MINUTES = 5;
+
+function BusyCard({ text, progress, explore = false, onExample, onCancel }: { text: string; progress: Progress | null; explore?: boolean; onExample?: () => void; onCancel?: () => void }) {
   // The message stays; below it, once the server reports, the current step and a bar. role="status" announces the step changes politely.
   const step = progressText(progress);
   const frac = progressFraction(progress);
@@ -1039,6 +1055,7 @@ function BusyCard({ text, progress, explore = false, onExample }: { text: string
       {explore && (!step || frac === null) && <progress className="bar" aria-label="Working" data-testid="progress-bar-wait" />}
       {explore && /Downloading/.test(text) && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
         <button type="button" className="linkish" onClick={onExample} data-testid="busy-example">see a ready example</button>.</p>}
+      {onCancel && <p><button type="button" className="btn" onClick={onCancel} data-testid="cancel-run">Cancel</button> <span className="hint">This only stops this page from waiting; the server may still finish the run.</span></p>}
     </div>
   );
 }
