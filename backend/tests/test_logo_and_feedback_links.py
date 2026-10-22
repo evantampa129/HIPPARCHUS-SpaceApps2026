@@ -65,3 +65,15 @@ def test_the_app_sends_nothing_to_the_form_itself():
         t = f.read_text()
         if f.name in ("Feedback.tsx", "feedback.ts"):
             assert "fetch(" not in t and "sendBeacon" not in t and "XMLHttpRequest" not in t
+
+
+def test_every_internal_anchor_of_judge_mode_has_a_matching_id_and_no_entity_is_shown_as_text():
+    ids = set(re.findall(r"\bid=['\"]([^'\"]+)['\"]", INDEX))
+    anchors = set(re.findall(r"href=['\"]#([^'\"]+)['\"]", INDEX)) - {""}
+    missing = sorted(a for a in anchors if a not in ids)
+    assert not missing, f"internal links with no matching id: {missing}"
+    visible = re.sub(r"<(script|style)\b.*?</\1>", "", INDEX, flags=re.S)
+    text = re.sub(r"<[^>]+>", "", visible)
+    import html as _html
+    shown = re.findall(r"&(?:#x?[0-9a-fA-F]+|[a-zA-Z]+);", _html.unescape(text))
+    assert not shown, f"an HTML entity is shown as literal text: {shown[:5]}"

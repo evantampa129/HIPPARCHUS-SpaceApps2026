@@ -961,15 +961,15 @@ def fold_sections(page: str) -> str:
         sec = body[m.start():j]
         out.append(body[i:m.start()])
         h = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
-        title = re.sub(r"<[^>]+>", "", h.group(1)).strip() if h else "More"
+        title = html.unescape(re.sub(r"<[^>]+>", "", h.group(1))).strip() if h else "More"   # the heading is already escaped HTML: read it as text once, escape it once
         idm = re.search(r"\bid='([^']+)'", sec[:sec.index(">")])
         n += 1
         fid = idm.group(1) if idm else f"part-{n}"
-        toc.append((fid, title))
+        toc.append((fid, title, bool(idm)))
         out.append(f"<details class='fold' id='fold-{fid}'><summary>{esc(title)}</summary>{sec}</details>")
         i = j
     folded = "".join(out)
-    toc_html = ("<div class='toc' role='group' aria-label='Contents'><b>Contents</b> " + " · ".join(f"<a href='#{f}'>{esc(t)}</a>" for f, t in toc) + "</div>")
+    toc_html = ("<div class='toc' role='group' aria-label='Contents'><b>Contents</b> " + " · ".join(f"<a href='#{f if has_id else 'fold-' + f}'>{esc(t)}</a>" for f, t, has_id in toc) + "</div>")
     page = page[:start] + folded + page[end:]
     script = ("<script>function openFor(){var h=location.hash.slice(1);var e=h&&document.getElementById(h);while(e){if(e.tagName==='DETAILS')e.open=true;e=e.parentElement}}"
               "addEventListener('hashchange',openFor);openFor();</script>")
