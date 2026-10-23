@@ -21,6 +21,7 @@ import { TargetReport } from "./Reproduction";
 const MotionTrackPanel = lazyIn(() => import("./MotionTrack"));
 const MotionFirst = lazyIn(() => import("./MotionFirst"));
 const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
+const ExternalCheck = lazyIn(() => import("./ExternalCheck"));
 const NeossatCard = lazyIn(() => import("./NeossatCard"));
 const MoverSearch = lazyIn(() => import("./MoverSearch"));
 import MoverOverlay from "./MoverOverlay";
@@ -837,6 +838,7 @@ export default function App() {
           {fovResultNote(res.fov_arcmin, lim.default_arcmin, res.n_epochs, res.n_usable) && <p className="notice" role="note" data-testid="fov-result-note">{fovResultNote(res.fov_arcmin, lim.default_arcmin, res.n_epochs, res.n_usable)}</p>}
           {storedPreset?.live && <p className="hint" role="note" data-testid="live-ack">These images were fetched live from the NASA/IPAC Infrared Science Archive (IRSA) for this run and are not stored by HIPPARCHUS. This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.</p>}
           {storedPreset?.id === "r_dra" && <OpticalCheck id="r_dra" />}
+          {storedPreset?.id === "rw_aur" && <ExternalCheck id="rw_aur" />}
           <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence && !storedPreset.live ? storedPreset.id : null} open={showSci} />
           {capNotice(res.epoch_cap, !!storedPreset && !storedPreset.live) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
