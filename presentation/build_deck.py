@@ -254,7 +254,7 @@ text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: 
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
 
 # 6. RELEVANCE
-s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · NOTHING SIMULATED IN THE RESULTS")
+s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · RESULTS ARE REAL, THE MAP IS SIMULATED")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
         ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: a measured change"),
         ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no significant change"),
@@ -264,11 +264,10 @@ for r, row in enumerate(rows):
     panel(s, 0.6, y, 7.6, 0.54, PANEL if r else _h("row"))
     for c, (v, x, w) in enumerate(zip(row, (0.75, 3.1, 4.2, 5.2), (2.3, 1.0, 1.0, 3.0))):
         text(s, str(v), x, y + 0.06, w, 0.4, 13, bold=(r == 0), color=ACC if r == 0 else TXT)
-text(s, [("The challenge asks how SPHEREx's repeated observations can help find a distant planet. HIPPARCHUS shows which "
-          "comparisons are valid and how a distant mover would need to behave; it does not claim a find.", TXT, 13),
-         ("Objective by objective: each challenge objective maps to a feature or to an honest \"not done\" in the README table.", TXT, 13),
-         ("Credit: SPHEREx DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), NASA/IPAC IRSA. Independent "
-          "project, not endorsed by NASA.", MUTED, 11)], 0.6, 4.3, 7.6, 2.6, 13)
+pic(s, ROOT / "report" / "figures" / "planetx_sensitivity_map.png", 0.6, 4.1, w=7.0)
+text(s, [("SIMULATED, not a detection limit: injected slow movers in the real RW Aur cutouts. The blind spot is geometry: a Planet-X-like mover leaves the cutout in 21 to 48 days, "
+          "the accepted pairs are 182 to 371 days apart. HIPPARCHUS has not found Planet X.", WARN, 10),
+         ("Each challenge objective maps to a feature or an honest \"not done\" in the README table.", MUTED, 10)], 0.6, 6.35, 7.6, 0.6, 10)
 pic(s, TESTER / "02_rw_aur_result.png", 8.5, 1.65, w=4.3)
 text(s, f"RW Aurigae in the app: ×{best['flux_ratio']:.2f}, with its sentence and its limits." if "flux_ratio" in best else "RW Aurigae in the app.", 8.5, 4.6, 4.3, 0.6, 10, color=MUTED)
 vcol = {"changed": OK, "no significant change": MUTED, "refused": WARN, "not measurable": WARN}

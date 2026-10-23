@@ -27,6 +27,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import Logo from "./Logos";
 import heroArt from "./assets/hero_art.svg?raw";
+import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
@@ -398,6 +399,7 @@ export default function App() {
       {science && <OfflineDemo />}
       {science && !embed && <ChallengePanel />}
       {science && !embed && <FeasibilityPanel />}
+      {science && !embed && <PlanetXMapPanel />}
       {!embed && (science || isHome) && <NameStory collapsed={!science} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
@@ -611,6 +613,19 @@ function FeasibilityPanel() {
         </ul>
         <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {CUTOUT_PIXELS}-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. The body's own orbital motion is neglected (about 5% of the reflex motion at 400 AU, less beyond).</p>
       </div>
+    </details>
+  );
+}
+
+// D3: the sensitivity map of SIMULATED slow movers (submission/evidence/planetx_sensitivity_map.json). Rearranged from the stored shift-and-stack run; no detection limit.
+function PlanetXMapPanel() {
+  return (
+    <details className="card feasibility" data-testid="planetx-map-panel">
+      <summary><b>SIMULATED: what the stored cutouts could and could not show of a slow distant mover</b></summary>
+      <p className="hint">Every figure and number here is SIMULATED: artificial point sources injected into the real RW Aur cutouts. It is a map of the recovered fraction, not a detection limit, and HIPPARCHUS has not found Planet X.</p>
+      <img src={planetxMap} width={1400} height={Math.round(1400 * 748 / 2380)} loading="lazy" style={{ width: "100%", height: "auto" }}
+        alt="Three panels, all SIMULATED. Two heat maps of the recovered fraction of injected movers against brightness and motion for two groups of close epochs: near 0% below about 3 flux errors, rising to 100% from 6, at motions of 0.6 to 1.4 pixels per day. A third panel shows the blind spot: a mover stays in the 29 pixel cutout 21 to 48 days, the close epochs are refused as pairs, and the accepted pairs are 182 to 371 days apart." />
+      <p className="hint"><b>What the map does not claim.</b> No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a mover at 400 to 1000 AU leaves the cutout in 21 to 48 days; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.</p>
     </details>
   );
 }

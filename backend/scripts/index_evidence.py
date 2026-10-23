@@ -27,6 +27,7 @@ WRITER = {
     "zero_point_gaia_xp.json": "backend/scripts/zero_point_gaia_xp.py",
     "zero_point_gaia_xp_stars.json": "backend/scripts/zero_point_gaia_xp.py",
     "shift_stack_real.json": "backend/scripts/shift_stack_real.py",
+    "planetx_sensitivity_map.json": "backend/scripts/make_planetx_map.py",
     "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",
     "robustness.json": "backend/scripts/reproduce_robustness.py",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",

@@ -294,6 +294,12 @@
    "written_by": "backend/scripts/naive_baseline_pixels.py"
   },
   {
+   "file": "submission/evidence/planetx_sensitivity_map.json",
+   "sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "bytes": 5536,
+   "written_by": "backend/scripts/make_planetx_map.py"
+  },
+  {
    "file": "submission/evidence/proper_motion.json",
    "sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf",
    "bytes": 71497,

@@ -229,6 +229,25 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
 
+  test("the Planet X sensitivity map panel is labelled SIMULATED, says what it does not claim, loads its figure and does not overflow at 390 px", async () => {
+    for (const w of [1300, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(`${base}/`);
+      const panel = page.getByTestId("planetx-map-panel");
+      await panel.locator("summary").click();
+      const t = await panel.innerText();
+      assert.match(t, /SIMULATED/);
+      assert.match(t, /not a detection limit/);
+      assert.match(t, /What the map does not claim/);
+      assert.match(t, /has not found Planet X/);
+      const ok = await panel.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0 && i.alt.includes("SIMULATED"));
+      assert.ok(ok, "the figure loads and its alt text says SIMULATED");
+      const o = await page.evaluate(overflowProbe);
+      assert.ok(o.over <= 1, overflowMessage(o, `planet x map panel at ${w} px`));
+    }
+    await page.setViewportSize({ width: 1300, height: 1000 });
+  });
+
   test("header: the visible cut-out logos load with alt text, the AI disclosure is in the footer only, and nothing in the header overflows at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
