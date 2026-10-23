@@ -338,6 +338,14 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("batch A item 3: a star result shows the 'photos · good enough to use · pick one to compare' line (the moving-object example hides it; readme_shots mover_example asserts that with the stored cutouts)", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await pg.getByTestId("open-series").waitFor({ timeout: 90000 });
+    assert.match(await pg.getByTestId("timeline-count").innerText(), /photos · \d+ good enough to use · pick one to compare/);
+    await pg.close();
+  });
+
   test("round 1d: a ?star= link to a preset with no stored result starts nothing and offers a live run; a running live run can be cancelled and says the server may still finish", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });

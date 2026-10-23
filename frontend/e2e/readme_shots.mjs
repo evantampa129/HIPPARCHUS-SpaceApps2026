@@ -57,6 +57,9 @@ const shots = {
     if (!/tracked across 7 frames; no brightness comparison is made for a moving object/.test(head)) throw new Error("the example headline is not the moving-object wording: " + head.slice(0, 160));
     if (/\bstar\b/i.test(head)) throw new Error("the example result calls the moving object a star: " + (head.match(/.{30}\bstar\b.{30}/i) ?? [""])[0]);
     if (analyzed.length) throw new Error("the example started an /analyze request: " + analyzed.join(" "));
+    // Batch A item 3: a moving object has no comparison, so the "photos · good enough to use · pick one to compare" line is not shown.
+    if (await page.getByTestId("timeline-count").count()) throw new Error("the moving object still shows the pick-one-to-compare line");
+    if (/pick one to compare/.test(head)) throw new Error("the moving object still says pick one to compare");
     if (/star=/.test(page.url())) throw new Error("a star id is left in the address: " + page.url());
     if (!/Frame 1 of 7\b/.test(await page.getByTestId("frame-caption").innerText())) throw new Error("the example does not show seven frames");
     await page.waitForTimeout(600);
