@@ -1,0 +1,113 @@
+{
+ "_note": "Rows copied verbatim from two public catalogue tables (text only). Education only: never used in a measurement or a result of HIPPARCHUS. Retrieved 2026-12-09.",
+ "ptolemy_catalogue": {
+  "reference": "Verbunt, F. & van Gent, R. H. 2012, A&A 544, A31, 'The star catalogues of Ptolemaios and Ulugh Beg: machine-readable versions and comparison with the modern Hipparcos Catalogue' (editions of Toomer 1998 and Knobel 1917)",
+  "vizier_table": "J/A+A/544/A31/ptolema",
+  "query": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/A%2BA/544/A31/ptolema&HIP=32349%2C69673%2C21421",
+  "epoch_of_catalogue": "1 Thoth 885 Nabonassar = 20 July 137 AD (Verbunt & van Gent 2012)",
+  "error_widths_arcmin": {
+   "longitude": 27,
+   "latitude": 23,
+   "note": "Gaussian-fit widths of the Ptolemaios errors in |dlon, dlat| < 50 arcmin, from the paper's abstract; the tails are broader and its longitudes are on average about 1 degree too small."
+  },
+  "columns": [
+   "P",
+   "cst",
+   "N",
+   "Elon",
+   "Elat",
+   "VP",
+   "HIP",
+   "Vmag",
+   "Dl",
+   "Db",
+   "dist"
+  ],
+  "rows": [
+   {
+    "P": 110,
+    "cst": "Boo",
+    "N": 23,
+    "Elon": "177:00.0",
+    "Elat": "+31:30",
+    "VP": 1,
+    "HIP": 69673,
+    "Vmag": -0.1,
+    "Dl": 19.5,
+    "Db": 41.4,
+    "dist": 44.6
+   },
+   {
+    "P": 393,
+    "cst": "Tau",
+    "N": 14,
+    "Elon": "042:40.0",
+    "Elat": "-05:10",
+    "VP": 1,
+    "HIP": 21421,
+    "Vmag": 0.9,
+    "Dl": 10.9,
+    "Db": -27.0,
+    "dist": 29.1
+   },
+   {
+    "P": 818,
+    "cst": "CMa",
+    "N": 1,
+    "Elon": "077:40.0",
+    "Elat": "-39:10",
+    "VP": 1,
+    "HIP": 32349,
+    "Vmag": -1.4,
+    "Dl": -7.1,
+    "Db": 2.4,
+    "dist": 6.0
+   }
+  ],
+  "dl_db_meaning": "Dl, Db = Hipparcos minus Ptolemaios, in arcmin, with the Hipparcos position already corrected for proper motion to the old epoch: they are Ptolemaios's errors, not the motion."
+ },
+ "hipparcos_new_reduction": {
+  "reference": "van Leeuwen, F. 2007, A&A 474, 653 (Hipparcos, the New Reduction)",
+  "vizier_table": "I/311/hip2",
+  "query": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/311/hip2&HIP=32349%2C69673%2C21421",
+  "epoch": 1991.25,
+  "rows": [
+   {
+    "HIP": 21421,
+    "RArad": 68.98000194,
+    "DErad": 16.50976158,
+    "pmRA_mas_yr": 63.45,
+    "pmDE_mas_yr": -188.94,
+    "e_pmRA": 0.84,
+    "e_pmDE": 0.65
+   },
+   {
+    "HIP": 32349,
+    "RArad": 101.28854105,
+    "DErad": -16.71314306,
+    "pmRA_mas_yr": -546.01,
+    "pmDE_mas_yr": -1223.07,
+    "e_pmRA": 1.33,
+    "e_pmDE": 1.24
+   },
+   {
+    "HIP": 69673,
+    "RArad": 213.91811408,
+    "DErad": 19.18727046,
+    "pmRA_mas_yr": -1093.39,
+    "pmDE_mas_yr": -2000.06,
+    "e_pmRA": 0.44,
+    "e_pmDE": 0.39
+   }
+  ]
+ },
+ "halley": {
+  "reference": "Halley, E. 1718, 'Considerations on the change of the latitudes of some of the principal fixed stars', Philosophical Transactions 30, 736-738 (volume 30 covers 1717-1719)",
+  "stars_he_examined": [
+   "Aldebaran",
+   "Sirius",
+   "Arcturus"
+  ],
+  "later_assessment": "'Why Halley did not discover proper motion and why Cassini did', arXiv:1909.13636 (2019): argues that Halley's data hold no significant evidence for proper motion (the differences are mostly measurement errors of the old catalogues) and that Cassini's Arcturus measurement was the first significant evidence."
+ }
+}
