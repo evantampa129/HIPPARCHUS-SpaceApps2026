@@ -1178,7 +1178,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
 <p class='small'><a id='download-all' href='hipparchus_everything.zip' download>⬇ Download everything (zip, {make_download_zip.size_text()})</a>: report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.</p>
-<p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{REPO}/blob/main/docs/CLASSROOM_WORKSHEET.md'>worksheet (text)</a> · <a href='{REPO}/blob/main/docs/TESTER_KIT.md'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
+<p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{REPO}/blob/main/docs/CLASSROOM_WORKSHEET.md'>worksheet (text)</a> · worksheets with answer keys: <a href='{REPO}/blob/main/docs/WORKSHEET_BARNARD_MOTION.md'>Barnard's Star motion</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_WHY_NOT_COMPARE.md'>why two images must not be compared</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_FIND_THE_ASTEROID.md'>find the asteroid</a> · <a href='{REPO}/blob/main/docs/TESTER_KIT.md'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
 {FEEDBACK_HTML}
 </section>
 {glance_section()}
