@@ -152,6 +152,7 @@ export default function App() {
   const fovParams = limitsState === "ok" ? fovQuery(fov, lim) : {};
   const embed = u.embed;
   const [autoNote, setAutoNote] = useState("");
+  const [typedNote, setTypedNote] = useState<string | null>(null);   // batch A item 2: a position typed in the name box is said to be a position, not a name
   // A searched position that lies within 10 arcsec of a star whose result this server stores: the visitor may open the stored result instead of the live run.
   const [storedOffer, setStoredOffer] = useState<{ t: Target; epochs: number } | null>(null);
   const [storedOfferNote, setStoredOfferNote] = useState<string | null>(null);
@@ -430,7 +431,7 @@ export default function App() {
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
-    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
+    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null); setTypedNote(null);
     // Audit 2026-12-16: "279.23 38.78" was sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
     // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
@@ -442,6 +443,7 @@ export default function App() {
       if (signal.aborted) return;
       setBusy(null);
       const c = archiveCoords({ ...EMPTY_INPUTS, ...typed }, pos);
+      setTypedNote(`Read as a position: RA ${c.ra}, Dec ${c.dec} (not a star name)`);
       await openPosition({ ra: Number(c.ra), dec: Number(c.dec), oname: "", pm_ra_masyr: null, pm_dec_masyr: null } as unknown as Resolved, `RA ${c.ra}, Dec ${c.dec}`, signal, c);
       return;
     }
@@ -637,6 +639,7 @@ export default function App() {
       <p className="hint">This server has no stored result for this star, so nothing was started. A live run asks the NASA archive for its photos.</p>
       <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); analyzeTarget(t); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
+  const typedNoteEl = typedNote && (busy || !res) ? <p className="hint" role="status" data-testid="typed-note">{typedNote}</p> : null;
   const cancelNoteEl = cancelNote && !busy ? <p className="hint" role="status" data-testid="cancel-note">{cancelNote}</p> : null;
   // Round 1b: the searched position is a star whose result this server stores. The visitor chooses; nothing is opened for them.
   const storedOfferEl = storedOffer && !res?.stored_result ? (
@@ -720,7 +723,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-          {storedOfferEl}{liveOfferEl}{cancelNoteEl}
+          {typedNoteEl}{storedOfferEl}{liveOfferEl}{cancelNoteEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
           <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
@@ -816,7 +819,7 @@ export default function App() {
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {storedOfferEl}{liveOfferEl}{cancelNoteEl}
+      {typedNoteEl}{storedOfferEl}{liveOfferEl}{cancelNoteEl}
       {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
 
