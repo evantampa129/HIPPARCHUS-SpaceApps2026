@@ -1,14 +1,12 @@
 {
-  "start": 1.26,
-  "search_click": 2.197,
-  "search_done": 19.215,
-  "analyze_click": 21.288,
-  "analyze_done": 21.369,
-  "timeline": 24.903,
-  "comparison": 30.523,
-  "comparison_end": 33.525,
-  "barnard_click": 35.838,
-  "barnard_done": 35.925,
-  "refusal": 38.95,
-  "end": 40.952
+  "home": 1.997,
+  "home_hold": 4.998,
+  "rw_click": 5.903,
+  "rw_result": 15.111,
+  "rw_modes": 21.719,
+  "trust_map": 24.763,
+  "trust_map_end": 28.263,
+  "barnard_click": 29.571,
+  "barnard_refusal": 39.236,
+  "end": 42.738
 }

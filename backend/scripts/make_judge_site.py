@@ -894,7 +894,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
 {HERO_CSS}
 </style></head><body><main>
-<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
+<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29.4 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
@@ -920,7 +920,7 @@ so nothing here waits for a live archive download.</p>
 <section id='film' class='case media' aria-label='Film, slides and report'>
  <video controls preload='metadata' poster='img/film_poster.png'><source src='media/{film.name}' type='video/mp4'>
  {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
- <div><h2>See it in 29 seconds</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
+ <div><h2>See it in 29 seconds (29.4 s)</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
  <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Seven-slide presentation (PDF)</a> ·
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>

@@ -46,7 +46,7 @@ const OVERLAP = 10;
 const T = { ancient: 0, window: 120, problem: 240, app: 390, fingerprint: 530, errors: 600, barnard: 665, moving: 715, identity: 780 };
 const len = (a: number, b: number) => b - a + OVERLAP;
 // Where each Manim clip starts (frames into the clip), chosen by looking at the frames.
-const M = { m13: 122, m20: 80, m14: 150, m06: 142 };
+const M = { m13: 161, m20: 80, m14: 150, m06: 142 };
 
 export const Hipparchus: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>

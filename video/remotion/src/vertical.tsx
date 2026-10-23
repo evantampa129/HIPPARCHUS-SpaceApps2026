@@ -3,8 +3,8 @@
  * One question, the working app, one verified result, the identity. Nothing new is claimed here:
  * every picture is a Manim scene or the real screen recording also used in the 29.4 s film.
  *   0.0– 4.0 s  M11: two real SPHEREx images of RW Aur and their difference; IS THIS CHANGE REAL?
- *   4.0–10.0 s  real screen recording: quality checks + timeline, then the comparison
- *  10.0–14.5 s  M13: 175 sigma statistical, 6.1 sigma with the conservative 10% calibration floor
+ *   4.0–7.0 s   real screen recording of the new interface: the RW Aurigae result (split view, one number)
+ *  10.0–14.5 s  M13: 175 sigma statistical, 6.1 sigma with the conservative 10.0% calibration floor
  *  14.5–18.0 s  identity
  * Render: ./scripts/build_cut.sh vertical   (captions: src/captions_vertical.ts)
  * Ambient cut times (s): 4 10 14.5
@@ -47,7 +47,7 @@ const AppCut: React.FC<{ from: number; len: number; step: string; cx: number; cy
           <OffthreadVideo src={staticFile("rec/app.mp4")} trimBefore={Math.round(from * 30)} muted style={{ width: 1920 * S, height: 1080 * S }} />
         </div>
       </div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1480, fontFamily: FONT, fontSize: 24, lineHeight: 1.35, color: C.muted }}>Real screen recording of the app (2026-11-15 UTC). IRSA returned HTTP 502, so the app used its cached listing, as labelled.</div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1480, fontFamily: FONT, fontSize: 24, lineHeight: 1.35, color: C.muted }}>Real screen recording of the app (2026-12-09). Stored preset, real SPHEREx cutouts.</div>
     </AbsoluteFill>
   );
 };
@@ -56,12 +56,14 @@ const Identity: React.FC = () => {
   const f = useCurrentFrame();
   const a = ramp(f, 0, 14), b = ramp(f, 12, 26);
   const line: React.CSSProperties = { position: "absolute", left: 40, right: 40, textAlign: "center", fontFamily: FONT, color: C.fg };
+  // The cut-out logos (docs/design/HIPPARCHUS_logos_cutout), light versions on black.
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Img src={staticFile("brand/hipparchus-logo_ai.png")} style={{ position: "absolute", left: 90, top: 330, width: 900, opacity: a }} />
+      <Img src={staticFile("brand/hipparchus_lockup_light.png")} style={{ position: "absolute", left: 290, top: 330, width: 500, opacity: a }} />
       <div style={{ ...line, top: 840, fontSize: 52, fontWeight: 600, letterSpacing: "0.08em", opacity: a }}>THE UNIVERSE IS NEVER STILL.</div>
-      <Img src={staticFile("brand/aethenova-logo_ai.png")} style={{ position: "absolute", left: 190, top: 960, width: 700, opacity: b }} />
-      <div style={{ ...line, top: 1560, fontSize: 26, color: C.muted, opacity: b }}>AI-generated logos · Team AETHENOVA · NASA Space Apps Challenge 2026</div>
+      <Img src={staticFile("brand/aethenova_wordmark_light.png")} style={{ position: "absolute", left: 140, top: 1000, width: 800, opacity: b }} />
+      <div style={{ ...line, top: 1500, fontSize: 30, color: C.fg, opacity: b }}>Logos are AI-generated.</div>
+      <div style={{ ...line, top: 1560, fontSize: 26, color: C.muted, opacity: b }}>Team AETHENOVA · NASA Space Apps Challenge 2026</div>
       <div style={{ ...line, top: 1600, fontSize: 26, color: C.muted, opacity: b }}>independent project, not endorsed by NASA</div>
     </AbsoluteFill>
   );
@@ -73,13 +75,13 @@ export const Vertical: React.FC = () => (
       <SceneFade inF={1}><Panel src="manim/m11_change_real.mp4" startFrom={63} title="IS THIS CHANGE REAL?" sub="RW Aurigae · two real SPHEREx images · one year apart" titleColor={C.warm} /></SceneFade>
     </Sequence>
     <Sequence from={120} durationInFrames={90 + OV}>
-      <SceneFade><AppCut from={24.6} len={90} step="QUALITY CHECKS · TIMELINE" cx={740} cy={540} /></SceneFade>
+      <SceneFade><AppCut from={15.4} len={90} step="ONE NUMBER · SPLIT VIEW" cx={900} cy={520} /></SceneFade>
     </Sequence>
     <Sequence from={210} durationInFrames={90 + OV}>
-      <SceneFade><Panel src="manim/m20_proper_motion.mp4" startFrom={60} title="DOES IT MOVE LIKE GAIA SAYS?" sub="Barnard’s Star, 46 centroids · EXPERIMENTAL" titleColor={C.warm} /></SceneFade>
+      <SceneFade><Panel src="manim/m20_proper_motion.mp4" startFrom={60} title="DOES IT MOVE LIKE GAIA SAYS?" sub="Barnard’s Star against Gaia DR3 · EXPERIMENTAL" titleColor={C.warm} /></SceneFade>
     </Sequence>
     <Sequence from={300} durationInFrames={135 + OV}>
-      <SceneFade><Panel src="manim/m13_uncertainty.mp4" startFrom={102} title="BIGGER THAN THE ERRORS?" sub="175σ statistical → 6.1σ with a 10% conservative floor" /></SceneFade>
+      <SceneFade><Panel src="manim/m13_uncertainty.mp4" startFrom={102} title="BIGGER THAN THE ERRORS?" sub="175σ statistical → 6.1σ with the conservative 10.0% floor" /></SceneFade>
     </Sequence>
     <Sequence from={435} durationInFrames={105}>
       <SceneFade outF={1}><Identity /></SceneFade>

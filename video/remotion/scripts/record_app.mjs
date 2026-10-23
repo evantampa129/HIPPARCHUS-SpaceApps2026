@@ -1,33 +1,30 @@
-// Records the real HIPPARCHUS app (served on localhost:8080) in headless Chromium,
-// same steps as ../record_app.py, and writes the time of every step so the composition
-// can cut the waiting out.
+// Records the REAL HIPPARCHUS app (the local build of the deployed commit) in headless Chromium and writes the time of every step,
+// so the composition can cut the waiting out. Stored presets only: real cutouts from the local cache, no archive access.
 //
-//   (in backend/)  .venv/bin/uvicorn hipparchus.serve:app --port 8080
-//   CHROME=/path/to/chrome-headless-shell node scripts/record_app.mjs
+//   (in frontend/)  npm run build
+//   (in video/remotion/)  HIPPARCHUS_SHOTS_CACHE=../../data/cache node scripts/record_app.mjs
 //
-// playwright-core is not a dependency of the video project (it is only needed here):
-// install it anywhere and point PW to it, e.g. PW=/tmp/pw/node_modules/playwright-core
-// Output: public/rec/app.mp4 + public/rec/marks.json (seconds from the start of the recording)
-import { createRequire } from "node:module";
+// The backend runs through the same guarded harness as the e2e suites (HIPPARCHUS_PUBLIC=1, every outbound connection refused, nothing downloaded).
+// Output: public/rec/app.mp4 (1920x1080, 30 fps) + public/rec/marks.json (seconds from the first frame).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PW || "playwright-core");
-const out = path.resolve("public/rec");
+const root = path.resolve(import.meta.dirname, "..", "..", "..");
+const { startSuite } = await import(pathToFileURL(path.join(root, "frontend", "e2e", "harness.mjs")).href);
+const cache = path.resolve(process.env.HIPPARCHUS_SHOTS_CACHE ?? path.join(root, "data", "cache"));   // absolute: the backend runs from backend/
+const out = path.resolve(import.meta.dirname, "..", "public", "rec");
 const raw = path.join(out, "raw");
+fs.rmSync(raw, { recursive: true, force: true });
 fs.mkdirSync(raw, { recursive: true });
 
-const b = await chromium.launch({ executablePath: process.env.CHROME });
-const ctx = await b.newContext({
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1.5, // frames at 1920x1080, so the text stays sharp
-});
+const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
+const ctx = await suite.browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, serviceWorkers: "block" });
+await ctx.addInitScript(() => { try { localStorage.setItem("hipparchus.mode", "explore"); localStorage.setItem("hipparchus.firstrun.closed", "1"); } catch { /* blocked */ } });
+await ctx.route("**/*", (route) => { const u = route.request().url(); if (u.startsWith(suite.base) || u.startsWith("data:") || u.startsWith("blob:")) return route.continue(); return route.abort(); });
 const pg = await ctx.newPage();
-// Playwright's own recorder writes 1 Mbit/s VP8 (blurry text), so the Chrome DevTools
-// screencast is used instead: every JPEG frame is kept with its timestamp and turned into
-// a constant 30 fps H.264 file afterwards (ffmpeg concat with per-frame durations).
 const cdp = await ctx.newCDPSession(pg);
 const frames = [];
 cdp.on("Page.screencastFrame", async (f) => {
@@ -42,63 +39,60 @@ const marks = {};
 const mark = (k) => { marks[k] = (Date.now() - t0) / 1000; console.log(k, marks[k]); };
 const wait = (s) => pg.waitForTimeout(s * 1000);
 
-await pg.goto("http://localhost:8080/");
-await pg.waitForSelector(".preset");
-await wait(1);
-mark("start");
-await pg.getByRole("button", { name: "RW Aurigae" }).click();
-await wait(0.8);
-await pg.getByRole("button", { name: "1. Search archive" }).click();
-mark("search_click");
-await pg.waitForSelector("text=Archive search", { timeout: 180000 });
-mark("search_done");
-await wait(2);
-await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
-mark("analyze_click");
-await pg.waitForSelector("text=Valid comparisons", { timeout: 600000 }).catch(() => pg.waitForSelector("text=valid comparisons", { timeout: 600000 }));
-mark("analyze_done");
-await wait(2);
-// smooth scroll down to the timeline
-await pg.locator(".timeline").evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
-await wait(1.5);
-mark("timeline");
-await pg.getByRole("button", { name: "Play usable epochs in time order" }).click();
-await wait(4);
-await pg.getByRole("button", { name: "Pause" }).click();
-await pg.locator(".grid4").evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
-await wait(1.5);
-mark("comparison");
-await wait(3);
-mark("comparison_end");
-await pg.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-await wait(1);
-await pg.getByRole("button", { name: "Barnard's Star" }).click();
-await wait(0.5);
-await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
-mark("barnard_click");
-await pg.waitForSelector("text=No valid comparison", { timeout: 600000 });
-mark("barnard_done");
-await pg.locator(".refuse").evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
-await wait(3);
-mark("refusal");
-await wait(2);
-mark("end");
-await cdp.send("Page.stopScreencast");
-await ctx.close();
-await b.close();
-// Marks are relative to the first frame of the recording.
+try {
+  await pg.goto(`${suite.base}/?autorun=0`);
+  await pg.getByTestId("home-cases").waitFor({ timeout: 60000 });
+  await wait(1.5);
+  mark("home");
+  await wait(3);
+  mark("home_hold");
+  await pg.getByTestId("case-rw_aur").getByRole("button").hover();
+  await wait(0.8);
+  await pg.getByTestId("case-rw_aur").getByRole("button").click();
+  mark("rw_click");
+  await pg.getByTestId("result-view").waitFor({ timeout: 120000 });
+  await pg.getByTestId("stage").waitFor({ timeout: 90000 }).catch(async (e) => { console.log("no stage; ids:", await pg.evaluate(() => [...document.querySelectorAll("[data-testid]")].map((x) => x.dataset.testid).join(" "))); throw e; });
+  await wait(1.5);
+  mark("rw_result");
+  await wait(2);
+  await pg.getByTestId("stage-mode-opacity").click();
+  await wait(2);
+  await pg.getByTestId("stage-mode-difference").click();
+  await wait(2.5);
+  mark("rw_modes");
+  await pg.getByTestId("to-science").click();
+  await pg.getByTestId("trust-map-svg").waitFor({ timeout: 120000 });
+  await pg.getByTestId("trust-map").evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "start" }));
+  await wait(2);
+  mark("trust_map");
+  await wait(3.5);
+  mark("trust_map_end");
+  await pg.getByTestId("mode-explore").click();
+  await pg.goto(`${suite.base}/?autorun=0`);
+  await pg.getByTestId("home-cases").waitFor({ timeout: 60000 });
+  await wait(1);
+  await pg.getByTestId("case-barnard").getByRole("button").click();
+  mark("barnard_click");
+  await pg.getByTestId("stage-empty").waitFor({ timeout: 120000 });
+  await wait(1.5);
+  mark("barnard_refusal");
+  await wait(3.5);
+  mark("end");
+} finally {
+  await cdp.send("Page.stopScreencast").catch(() => {});
+  await ctx.close();
+  await suite.stop();
+}
+const rawEnd = marks.end;   // seconds since t0, before the shift below
 const first = frames[0].ts;
-const shift = first * 1000 - t0; // ms between t0 and the first frame (wall clock)
+const shift = first * 1000 - t0;
 for (const k of Object.keys(marks)) marks[k] = +(marks[k] - shift / 1000).toFixed(3);
-let list = "";
-frames.forEach((f, i) => {
-  const next = i + 1 < frames.length ? frames[i + 1].ts : f.ts + 0.5;
-  list += `file '${f.name}'\nduration ${(next - f.ts).toFixed(4)}\n`;
-});
+let list = "";   // the last frame is held until the end mark (the page is static at the end)
+frames.forEach((f, i) => { const next = i + 1 < frames.length ? frames[i + 1].ts : f.ts + Math.max(0.5, rawEnd - (f.ts * 1000 - t0) / 1000); list += `file '${f.name}'\nduration ${(next - f.ts).toFixed(4)}\n`; });
 list += `file '${frames[frames.length - 1].name}'\n`;
 fs.writeFileSync(path.join(raw, "list.txt"), list);
 execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(raw, "list.txt"),
-  "-vf", "fps=30,scale=1920:1080:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "14",
-  "-movflags", "+faststart", path.join(out, "app.mp4")]);
+  "-vf", "fps=30,scale=1920:1080:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-movflags", "+faststart", path.join(out, "app.mp4")]);
 fs.writeFileSync(path.join(out, "marks.json"), JSON.stringify(marks, null, 2) + "\n");
+fs.rmSync(raw, { recursive: true, force: true });
 console.log(frames.length, "frames ->", path.join(out, "app.mp4"));

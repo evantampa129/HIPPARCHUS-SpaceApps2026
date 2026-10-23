@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 CUT=${1:-official}
 case "$CUT" in
   official) ID=Hipparchus; D=29.4; CUTS="4 8 13 17.7 20 22.3 26"; WAV=ambient.wav; CAP=src/captions.ts; OUT=../hipparchus_aethenova_29s ;;
-  extended) ID=Extended; D=80.8; CUTS="5.8 11.8 17.6 23.6 29.3 37.0 44.6 51.7 58.5 64.9 71.3 77.4"; WAV=ambient_extended.wav; CAP=src/captions_extended.ts; OUT=../hipparchus_aethenova_extended ;;
+  extended) ID=Extended; D=80.8; CUTS="3.5 9.3 15.3 21.1 27.1 32.8 40.5 48.1 52.4 59.2 64.9 71.3 77.4"; WAV=ambient_extended.wav; CAP=src/captions_extended.ts; OUT=../hipparchus_aethenova_extended ;;
   vertical) ID=Vertical; D=18; CUTS="4 7 10 14.5"; WAV=ambient_vertical.wav; CAP=src/captions_vertical.ts; OUT=../hipparchus_aethenova_vertical ;;
   *) echo "unknown cut: $CUT" >&2; exit 2 ;;
 esac

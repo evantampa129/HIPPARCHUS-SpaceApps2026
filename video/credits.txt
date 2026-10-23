@@ -1,5 +1,5 @@
 HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
-Three cuts, all 30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt:
+Three cuts, all 30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt and .vtt:
   hipparchus_aethenova_29s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
   hipparchus_aethenova_extended.mp4  80.8 s, 1920x1080  scientific cut (adds aperture, registration diagnostic, proper motion, Epsilon Indi B Bayes, injection recovery, shift-and-stack)
   hipparchus_aethenova_vertical.mp4  18.0 s, 1080x1920  vertical cut (question, real app, one verified result, identity)
@@ -15,11 +15,10 @@ SPHEREx data (inside the Manim scenes and the app recording)
   Data credit: SPHEREx / NASA/IPAC IRSA. Shown as processed observations, only scaled.
 
 App screen recording (all three cuts)
-  remotion/public/rec/app.mp4, marks.json. Recorded 2026-11-15 (UTC) from the real HIPPARCHUS app run
-  locally (backend/ + frontend/dist), driven by remotion/scripts/record_app.mjs in headless Chromium
-  (DevTools screencast). Cut into short segments at 1x speed, gently zoomed. During the recording IRSA answered
-  HTTP 502, so the app used its cached archive listing; the app labels this ("CACHED listing") and the
-  video says so. The analysis itself ran from the project's cache of real SPHEREx cutouts.
+  remotion/public/rec/app.mp4, marks.json. Recorded 2026-12-09 (UTC) from the real HIPPARCHUS app run
+  locally (backend/ + frontend/dist, local build of commit 25b9dfc, stored presets with the real cutouts), driven by remotion/scripts/record_app.mjs in headless Chromium
+  (DevTools screencast). Cut into short segments at 1x speed, gently zoomed. The app ran offline from the project's cache
+  of real SPHEREx cutouts (no live archive call). The recording is held on its last frame to reach the end mark.
   Project's own work (see ../LICENSE).
 
 Manim scenes (most of every cut)
@@ -27,6 +26,8 @@ Manim scenes (most of every cut)
   Manim scene library; every number on screen is read from submission/evidence/*.json and checked by
   visualizations/manim/tests/. Each clip carries its own label (DATA-DRIVEN, EXPERIMENTAL, CONCEPTUAL, SIMULATED) and
   source line. M07 (shift-and-stack for a distant planet) is SIMULATED; M15 is CONCEPTUAL. Project's own work.
+  All clips used in the films were re-rendered on 2026-12-09 from the current scene sources (only M13, M16 and M17 changed:
+  M13 now shows the one floor definition, central 2.3% and conservative 10.0%, N=6 control ratios).
   v1.0 clips: M16 (Epsilon Indi B Bayes factors, EXPERIMENTAL), M17 (injection-recovery on 57 real cutouts, SIMULATED),
   M18 (forced photometry at Gaia DR3 positions, EXPERIMENTAL), M19 (registration diagnostic, EXPERIMENTAL). Manim scenes by the
   project; data credit unchanged (SPHEREx DR1/QR3, NASA/IPAC IRSA). Used in the extended cut (M16, M17, M19), each replacing a shot
@@ -42,10 +43,14 @@ Older assets kept for reference, not used in the current cuts
   remotion/public/screens/*.png (app screenshots). Project's own work from real SPHEREx data.
 
 Logos (identity card at the end of each cut)
-  remotion/public/brand/hipparchus-logo_ai.png  (product logo)  from presentation/assets/
-  remotion/public/brand/aethenova-logo_ai.png   (team logo)     from presentation/assets/
-  AI-GENERATED images, already carrying an "AI-generated" mark; shown uncropped so the mark stays
-  visible, plus an extra "AI-generated logo" label because the team logo's mark is small on screen.
+  remotion/public/brand/hipparchus_lockup_light.png, aethenova_wordmark_light.png: the cut-out logos (light versions on black),
+  from docs/design/HIPPARCHUS_logos_cutout/logos/. The first-generation files *_ai.png stay in the folder as the original artwork.
+  AI-GENERATED; the end card says "Logos are AI-generated." MIT licence like the repository.
+
+Optional illustration slot (extended cut, 0-3.5 s)
+  The first 3.5 s of the 80.8 s film are a clearly marked slot (SceneSlot in src/extended.tsx, SLOT_FRAMES = 105) reserved for an
+  optional illustration. For now it shows the hero of the real app recording and the title. Total duration unchanged.
+  Any illustration placed there MUST carry the label "AI-generated illustration" on screen and be listed here.
 
 Font
   Inter (Light/Regular/Medium/SemiBold/Bold), remotion/public/fonts/, copied from the system package
