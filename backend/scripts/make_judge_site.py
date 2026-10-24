@@ -894,7 +894,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
 {HERO_CSS}
 </style></head><body><main>
-<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29.4 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
+<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29.4 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the three cases open at once from the baked image; other targets still download their cutouts, about 7 minutes for a large one, capped at 30 epochs).</p>
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
