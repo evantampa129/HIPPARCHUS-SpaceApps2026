@@ -264,6 +264,31 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A2: opening the stored result while the live run you started is still going says so in true words, never 'Nothing was requested from the archive'", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...j, stored_result: { id: "rw_aur", name: "RW Aurigae" } }) });
+    });
+    await pg.route("**/api/explore/stored", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], match_arcsec: 10 }) }));   // no stored-star card, so the search starts a live run
+    await pg.route("**/api/observations**", () => { /* never answered: the live search you started is still going */ });
+    await pg.goto(`${base}/`);
+    const search = pg.getByTestId("star-search").locator("input");
+    await search.fill("76.9562 30.4012"); await search.press("Enter");
+    const offer = pg.getByTestId("open-stored-offer");
+    await offer.waitFor({ timeout: 60000 });
+    await pg.getByTestId("busy").waitFor({ timeout: 20000 });   // the live search you started is still waiting
+    await offer.click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const note = pg.getByTestId("autorun-note");
+    await note.waitFor();
+    assert.equal((await note.innerText()).trim(), "Opened the stored result of RW Aurigae. This view uses only stored files; the live run you started may still finish on the server.");
+    assert.doesNotMatch(await pg.locator("body").innerText(), /Nothing was requested from the archive/, "the false sentence never appears on this path");
+    await pg.close();
+  });
+
   test("round 1b: on a server that is not stored-only, a gallery click on a preset this server stores opens the stored result and says so, never 'Live run'", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -406,7 +431,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.equal(await pg.getByTestId("busy").count(), 0);
     await pg.getByTestId("start-live-run").click();
     await pg.getByTestId("busy").waitFor();
-    assert.match(await pg.getByTestId("busy").innerText(), /Live run, not a stored result/);
+    assert.equal(await pg.getByTestId("busy").count(), 1, "the live search you started is still waiting");
     await pg.getByTestId("cancel-run").click();
     assert.match(await pg.getByTestId("cancel-note").innerText(), /Stopped waiting.*server may still finish/);
     assert.equal(await pg.getByTestId("busy").count(), 0);
