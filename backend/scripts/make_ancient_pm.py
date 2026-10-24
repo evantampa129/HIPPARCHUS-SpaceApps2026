@@ -2,7 +2,7 @@
 
     python backend/scripts/make_ancient_pm.py
 
-For three bright stars Halley (1718) looked at: the position in Ptolemaios's catalogue (epoch 137 AD) with the catalogue's known error widths, today's proper motion
+For three bright stars Halley (1717) looked at: the position in Ptolemaios's catalogue (epoch 137 AD) with the catalogue's known error widths, today's proper motion
 (Hipparcos, new reduction) and the expected motion between the two epochs, with the part along ecliptic latitude (what Halley compared) separated out.
 Never used in a result of HIPPARCHUS; the app shows it in a collapsed panel."""
 import json

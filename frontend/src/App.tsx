@@ -571,7 +571,7 @@ function AncientPmPanel() {
   return (
     <details className="story-d" data-testid="ancient-pm-panel">
       <summary>Two thousand years of proper motion (education only)</summary>
-      <p className="hint"><b>Education only: this is not a result of HIPPARCHUS and is used in no measurement.</b> In 1718 Edmond Halley compared the positions of Aldebaran, Sirius and Arcturus in the old catalogue of Ptolemy (epoch 137 AD) with his own and suspected that the stars move. Today we know the motions precisely from Hipparcos. The table gives, for each star, the catalogue position, the motion expected over {Math.round(a.baseline_years)} years, and the size of the catalogue's own errors.</p>
+      <p className="hint"><b>Education only: this is not a result of HIPPARCHUS and is used in no measurement.</b> In 1717 Edmond Halley compared the positions of Aldebaran, Sirius and Arcturus in the old catalogue of Ptolemy (epoch 137 AD) with his own and suspected that the stars move. Today we know the motions precisely from Hipparcos. The table gives, for each star, the catalogue position, the motion expected over {Math.round(a.baseline_years)} years, and the size of the catalogue's own errors.</p>
       <table className="challenge-table">
         <thead><tr><th scope="col">Star</th><th scope="col">Ptolemy 137 AD (ecliptic longitude, latitude)</th><th scope="col">Proper motion today</th><th scope="col">Expected motion since then</th></tr></thead>
         <tbody>

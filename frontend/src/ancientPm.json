@@ -54,7 +54,7 @@
  "sources": {
   "ptolemy": "Verbunt, F. & van Gent, R. H. 2012, A&A 544, A31, 'The star catalogues of Ptolemaios and Ulugh Beg: machine-readable versions and comparison with the modern Hipparcos Catalogue' (editions of Toomer 1998 and Knobel 1917)",
   "hipparcos": "van Leeuwen, F. 2007, A&A 474, 653 (Hipparcos, the New Reduction)",
-  "halley": "Halley, E. 1718, 'Considerations on the change of the latitudes of some of the principal fixed stars', Philosophical Transactions 30, 736-738 (volume 30 covers 1717-1719)",
+  "halley": "Halley, E. 1717, \"Considerations on the Change of the Latitudes of Some of the Principal Fixt Stars\", Philosophical Transactions 30, 736-738 (volume for 1717-1719)",
   "halley_assessment": "'Why Halley did not discover proper motion and why Cassini did', arXiv:1909.13636 (2019): argues that Halley's data hold no significant evidence for proper motion (the differences are mostly measurement errors of the old catalogues) and that Cassini's Arcturus measurement was the first significant evidence."
  }
 }

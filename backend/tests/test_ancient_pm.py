@@ -31,3 +31,12 @@ def test_panel_labelled_and_never_imported_by_results():
     for f in (ROOT / "frontend" / "src").glob("*.ts*"):
         if f.name not in ("App.tsx",):
             assert "ancientPm" not in f.read_text(), f
+
+
+def test_halley_is_cited_the_same_way_everywhere():
+    cite = 'Halley, E. 1717, "Considerations on the Change of the Latitudes of Some of the Principal Fixt Stars", Philosophical Transactions 30, 736-738 (volume for 1717-1719)'
+    assert cite in (ROOT / "docs/data/ancient_proper_motion_sources.json").read_text().replace('\\"', '"')
+    assert m.build()["sources"]["halley"] == cite
+    assert 'Halley 1717, "Considerations on the Change of the Latitudes of Some of the Principal Fixt Stars", Philosophical Transactions 30, 736-738' in (ROOT / "README.md").read_text()
+    for f in ("README.md", "frontend/src/App.tsx", "backend/scripts/make_ancient_pm.py", "frontend/src/ancientPm.json", "docs/data/ancient_proper_motion_sources.json"):
+        assert "Halley, E. 1718" not in (ROOT / f).read_text() and "Halley (1718)" not in (ROOT / f).read_text() and "In 1718" not in (ROOT / f).read_text(), f
