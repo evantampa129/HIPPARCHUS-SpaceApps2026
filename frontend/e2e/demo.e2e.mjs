@@ -357,7 +357,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.match(t, /Independent check: RW Aurigae against ASAS-SN/);
     assert.match(t, /September 2025 to March 2026 the ground-based g-band light was brighter, by 0\.32 mag/);
     assert.match(t, /September 2025 to September 2026 .* by 0\.74 mag/);
-    assert.match(t, /context, not a confirmation/); assert.match(t, /EXPERIMENTAL/);
+    assert.match(t, /context, not a confirmation/); assert.doesNotMatch(t, /saturated_rows_after_mjd_60800|SATURATED_APERTURE/); assert.match(t, /rows flagged as saturated are not used in the main run; none of the rows after MJD 60800 carried that flag/); assert.match(t, /EXPERIMENTAL/);
     assert.ok(live.every((u) => u.startsWith(base)), "the card needs no request outside this server (stored evidence file)");
     await pg.close();
   });
@@ -369,12 +369,15 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
       const row = pg.getByTestId("open-in");
       await row.waitFor();
-      assert.match(await row.innerText(), /^Open this position in: Aladin Lite · WiseView \(WISE images\)/);
-      for (const id of ["open-aladin", "open-wiseview"]) {
+      assert.match(await row.innerText(), /^Open this position in: SIMBAD · Aladin Lite · WiseView \(WISE images\)/);
+      for (const id of ["open-simbad", "open-aladin", "open-wiseview"]) {
         const a = pg.getByTestId(id);
         assert.equal(await a.getAttribute("target"), "_blank");
         assert.equal(await a.getAttribute("rel"), "noopener noreferrer");
       }
+      const sb = new URL(await pg.getByTestId("open-simbad").getAttribute("href"));
+      assert.equal(sb.origin + sb.pathname, "https://simbad.cds.unistra.fr/simbad/sim-coo");
+      assert.match(sb.search, /^\?Coord=76\.9\d+\+%2B30\.4\d*&Radius=1&Radius\.unit=arcmin$/, sb.search);
       const al = new URL(await pg.getByTestId("open-aladin").getAttribute("href"));
       assert.equal(al.origin + al.pathname, "https://aladin.cds.unistra.fr/AladinLite/");
       assert.ok(Math.abs(Number(al.searchParams.get("ra")) - 76.956) < 0.01 && Math.abs(Number(al.searchParams.get("dec")) - 30.401) < 0.01, al.href);

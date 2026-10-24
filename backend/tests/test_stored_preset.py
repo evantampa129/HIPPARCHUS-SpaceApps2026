@@ -71,4 +71,5 @@ def test_external_check_endpoint_serves_rw_aur_from_the_frozen_evidence_file():
     ev = json.loads(api.RW_AUR_EXTERNAL.read_text())
     assert j["verdict"] == ev["verdict"] and j["label"] == ev["label"]
     assert [round(p["delta_mag"], 4) for p in j["pairs"]] == [round(p["delta_mag"], 4) for p in ev["primary"]["pairs"].values()]
+    assert j["saturated_rows_after_mjd_60800"] == ev["saturated_rows_after_mjd_60800"]
     assert c.get("/external_check/barnard").status_code == 404
