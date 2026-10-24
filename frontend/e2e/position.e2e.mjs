@@ -139,12 +139,22 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });   // the name box lives on the Explore home
     ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname)) seen.push(u.pathname + u.search); });
     try {
+      // This offline server is stored-only (it has nothing to run live); the page is told it is not, so the live-run offer is what is tested.
+      await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await ex.goto(`${base}/?autorun=0`);
       await ex.getByLabel("Star name").fill("279.23 38.78");
       await ex.getByTestId("star-search-go").click();
-      await ex.waitForRequest((r) => r.url().includes("/api/observations"), { timeout: 30000 });
+      // RULE CHANGE (owner, round A2): a typed position that is not a stored star is not run at once. The page offers the live run and waits for the click;
+      // nothing is requested from the archive before it.
+      await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
       // Batch A item 2: the page says first that the box was read as a position.
       assert.equal((await ex.getByTestId("typed-note").innerText()).trim(), "Read as a position: RA 279.23, Dec 38.78 (not a star name)");
+      assert.match(await ex.getByTestId("start-live-run").innerText(), /^Start a live run \(about 5 minutes\)$/);
+      await ex.waitForTimeout(1500);
+      assert.equal(seen.some((u) => /^\/api\/(observations|analyze)/.test(u)), false, `a request to the archive was made before the click: ${seen.join(" ")}`);
+      const asked = ex.waitForRequest((r) => r.url().includes("/api/observations"), { timeout: 30000 });
+      await ex.getByTestId("start-live-run").click();
+      await asked;
     } finally { await ex.close(); }
     assert.equal(seen.some((u) => u.includes("/explore/resolve")), false, `a name resolver was called: ${seen.join(" ")}`);
     const obs = seen.find((u) => u.startsWith("/api/observations"));
