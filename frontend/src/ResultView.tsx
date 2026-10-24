@@ -1,7 +1,7 @@
 // HIPPARCHUS: the result view of the redesign. A large compare stage (Split, Opacity, Difference) for the chosen pair, the epoch timeline under it, and a side panel.
 // Explore says the answer in plain words with one number; Science adds the three error models, the floor note and the "Why not the other pairs?" bars.
 // Pipeline stage: Explain. Display only: every number is one the analysis already holds (nothing is measured here), and the images are the server's pair images.
-import { aladinUrl, simbadUrl, validPosition, wiseviewUrl } from "./openIn";
+import { aladinUrl, simbadLink, validPosition, wiseviewUrl } from "./openIn";
 import { bhLine } from "./bh";
 import { Terms } from "./Term";
 import { pairsCsv, splitText } from "./pairs";
@@ -96,6 +96,8 @@ interface Props {
   name: string;
   /** The catalogue (SIMBAD) id of a searched star, shown in small text under the name the person typed. */
   official?: string;
+  // The SIMBAD main identifier of a preset star (from its stored catalogue record); the SIMBAD link then opens that star by name, not a small cone around its position.
+  simbadId?: string;
   /** Set when this is a live run on a star whose full analysis is stored: a labelled quick look that may differ from the stored verdict. */
   quickLook?: string;
   mode: Mode;
@@ -118,7 +120,7 @@ const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye;
 /** The wavelength rule of the pair check: |Δλ| of at most this fraction of the narrower channel (backend/hipparchus/compare.py MAX_DLAMBDA_FRACTION; a test keeps the two equal). */
 export const MAX_DLAMBDA_FRACTION = 0.5;
 
-export default function ResultView({ r, name, official, quickLook, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
+export default function ResultView({ r, name, official, simbadId, quickLook, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
   const moving = !!r.stored_example;
   const kind = displayOnly || moving ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
@@ -168,7 +170,7 @@ export default function ResultView({ r, name, official, quickLook, mode, pair, o
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
-      {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={simbadUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-simbad">SIMBAD</a>{" · "}<a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}
+      {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={simbadLink(r.ra, r.dec, simbadId)} target="_blank" rel="noopener noreferrer" data-testid="open-simbad">SIMBAD</a>{" · "}<a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}
       {quickLook && <p className="notice" role="note" data-testid="quick-look-note">{quickLook}</p>}
       <div className="result-head">
         <h2 id="result-h">{title}</h2>

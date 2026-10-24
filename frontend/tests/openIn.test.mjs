@@ -29,3 +29,11 @@ test("SIMBAD: RA near 0 and 360 wraps and never prints 360; the declination is c
   assert.match(m.simbadUrl(359.9999995, 5), /Coord=0\+%2B5&/); assert.match(m.simbadUrl(360, 5), /Coord=0\+%2B5&/); assert.match(m.simbadUrl(-0.0001, -5), /Coord=359\.9999\+-5&/);
   assert.match(m.simbadUrl(1, 91), /\+%2B90&/); assert.match(m.simbadUrl(1, -91), /\+-90&/);
 });
+
+test("a preset star opens in SIMBAD by its name (sim-id), a free position keeps the cone search", () => {
+  assert.equal(m.simbadLink(269.45, 4.69, "NAME Barnard's star"), "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=NAME%20Barnard's%20star");
+  assert.equal(m.simbadLink(76.9, 30.4, "V* RW Aur"), "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=V*%20RW%20Aur");
+  assert.equal(m.simbadLink(279.2347, 38.7837), m.simbadUrl(279.2347, 38.7837));
+  assert.equal(m.simbadLink(279.2347, 38.7837, "  "), m.simbadUrl(279.2347, 38.7837));
+  assert.match(m.simbadLink(1, 2, "NAME Barnard's star"), /sim-id\?Ident=/); assert.doesNotMatch(m.simbadLink(1, 2, "NAME Barnard's star"), /sim-coo/);
+});
