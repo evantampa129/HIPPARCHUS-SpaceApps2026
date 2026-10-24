@@ -2,7 +2,7 @@
 // URL formats: SIMBAD comes from OFFICIAL DOCUMENTATION (the SIMBAD page "Query by URLs", https://simbad.cds.unistra.fr/guide/sim-url.htx, example
 // sim-coo?Coord=10h30+%2B12d20&Radius=15&Radius.unit=arcmin; the page was named by the owner, it did not load for us). Aladin Lite
 // (aladin.cds.unistra.fr/AladinLite/?ra=&dec=&fov=, fov in degrees) and WiseView (byw.tools/wiseview#ra=&dec=&size=, size in arcseconds) come from the
-// TOOLS' OWN ADDRESS BAR, not from documentation. IRSA Viewer is left out: no documented URL with coordinates. Positions are decimal degrees (RA 0 to 360,
+// TOOLS' OWN ADDRESS BAR, not from documentation. WiseView is kept on http: its https address does not complete a secure connection (checked with curl, http answers 200). IRSA Viewer is left out: no documented URL with coordinates. Positions are decimal degrees (RA 0 to 360,
 // Dec -90 to 90), six decimals; in the SIMBAD query the space is "+" and the sign of a positive Dec is %2B.
 
 export function normRa(ra: number): number { const r = ((ra % 360) + 360) % 360; return Number(r.toFixed(6)) >= 360 ? 0 : r; }

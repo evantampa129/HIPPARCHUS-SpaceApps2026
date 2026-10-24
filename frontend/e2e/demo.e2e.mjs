@@ -370,6 +370,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       const row = pg.getByTestId("open-in");
       await row.waitFor();
       assert.match(await row.innerText(), /^Open this position in: SIMBAD · Aladin Lite · WiseView \(WISE images\)/);
+      assert.equal((await pg.getByTestId("open-in-note").innerText()).trim(), "External tools; they may be offline.");
       for (const id of ["open-simbad", "open-aladin", "open-wiseview"]) {
         const a = pg.getByTestId(id);
         assert.equal(await a.getAttribute("target"), "_blank");
