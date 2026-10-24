@@ -336,6 +336,12 @@
    "written_by": "backend/scripts/reproduce_robustness.py"
   },
   {
+   "file": "submission/evidence/robustness_current_floor.json",
+   "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f",
+   "bytes": 60957,
+   "written_by": "backend/scripts/reproduce_robustness.py --current-floor"
+  },
+  {
    "file": "submission/evidence/rw_aur_spherex-d1.json",
    "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
    "bytes": 83923,

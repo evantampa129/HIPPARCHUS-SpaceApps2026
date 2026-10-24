@@ -1087,9 +1087,8 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
         </table>
       )}
       {first && <p className="hint">Cells test: “{first}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
-      {d.systematic_floor != null && (
-        <p className="hint">Field stars scatter by {(100 * d.systematic_floor).toFixed(1)}% between epochs; this is added as a
-          calibration error in the stability checks. These labels follow a fixed rule and are not probabilities.</p>
+      {d.floors != null && (
+        <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {(100 * d.floors.central).toFixed(1)}% (central) and {(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit). {d.floor_note ?? ""} These labels follow a fixed rule and are not probabilities.</p>
       )}
     </section>
   );

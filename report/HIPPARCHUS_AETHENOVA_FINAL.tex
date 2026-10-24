@@ -242,7 +242,7 @@ Known asteroids recovered & 2/2 (Tamriko, Eros) & 34--100\%\\\bottomrule
 \end{table}
 
 \textbf{False positives.} All five flagged stable pairs are 6.5--8.7\% changes at $|\sigma|=5.0$--$7.0$: the size of
-the calibration systematic measured earlier on RW~Aur field stars (12.5\%, Section~\ref{sec:rob}), not of a real
+the calibration systematic (the retired 12.5\% field-star floor of the first submission is of that size; a historical value, Section~\ref{sec:rob}), not of a real
 variation. Both P177D pairs share one exposure (\texttt{2026W02\_2A\_0150\_4}), which points to that exposure rather
 than to the star. Two of the three G191-B2B pairs compare the same two visits (exposures \texttt{2025W36\_2B\_0012}
 and \texttt{2026W36\_2A\_0657/0658}) and both drop by 7--9\%, again a visit-level offset. Their wavelength offsets
@@ -253,7 +253,7 @@ systematic term of a few per cent.
 splits HIPPARCHUS refused all five (Procyon, Arcturus, Vega, 61~Cyg~A and Barnard's Star; 57--100\%), with no
 usable exposure.
 
-\textbf{Secondary check (not the benchmark rule).} Judged with the 12.5\% calibration floor, which was measured before
+\textbf{Secondary check (not the benchmark rule).} Judged with the retired 12.5\% field-star floor (historical, not a current value), which was measured before
 this benchmark existed, no stable star is flagged (0/248 pairs) and two of three variables are still detected
 (DG~Tau is lost). This is a second reading of the same pairs, reported next to the primary result and not instead of it.
 
@@ -363,24 +363,26 @@ reprojection; we do not yet know its origin.
 band-centre accuracy of \textcite{hui2026} supports. With the rule tightened to 0.25 or loosened to 0.75 of a channel
 (2, 8, 12 RW~Aur pairs; 11, 27, 38 WISE~0855 pairs) every conclusion still holds.
 \item \textbf{Calibration between epochs.} Instead of one control star we also use every clean, isolated field star at
-$S/N\ge10$ in the cutout. Our $29\times29$\,px cutouts hold only 0--2 such stars, so this ensemble is small. Its scatter
-gives a calibration floor of 12.5\% for RW~Aur. Added to the formal errors, the RW~Aur significances become 0.7--12.4$\sigma$
-instead of up to $175\sigma$, and the target still changes by 1.5--3.0 times relative to the field stars.
+$S/N\ge10$ in the cutout. Our $29\times29$\,px cutouts hold only 0--2 such stars, so this ensemble is small. In the first
+submission its scatter gave a calibration floor of 12.5\% for RW~Aur (0.7--12.4$\sigma$). That field-star floor is retired and is
+kept here as history only. The floors in use are those of the control stars: 2.3\% (central) and 10.0\% (conservative, $N=6$,
+poorly constrained), which turn the largest RW~Aur pair from $175\sigma$ into $25.7\sigma$ and $6.1\sigma$.
 \item \textbf{Many tests.} With 8 (RW~Aur) or 27 (WISE~0855) pairs, the chance of at least one false $5\sigma$ event
 is $5\times10^{-6}$ or $1.5\times10^{-5}$; keeping the single-test rate would need $5.4\sigma$ or $5.6\sigma$.
 The RW~Aur detection passes both.
 \end{itemize}
 
 \textbf{Stability.} Each claim was rechecked with aperture radii 1.5--3\,px, three sky annuli, the flags as given or
-grown by one pixel, with and without ensemble calibration, dropping each pair in turn, with the calibration floor
+grown by one pixel, with and without ensemble calibration, dropping each pair in turn, with the current control-star floors
+(central 2.3\% and conservative 10.0\%, recomputed offline in \texttt{robustness\_current\_floor.json}; the frozen \texttt{robustness.json} of the first submission used the retired 12.5\% floor)
 and with the three wavelength rules. We call a claim \emph{robust} if it holds in every check, \emph{sensitive} if in
 at least half and \emph{inconclusive} otherwise. This is a fixed rule, not a probability.
 \begin{table}[h]\centering\small
 \begin{tabular}{lcc}\toprule
 Claim & Holds & Label\\\midrule
-RW~Aur brightened $\ge\times1.5$ at $\ge5\sigma$ in some pair & 24/24 & robust\\
-RW~Aur brighter in \emph{every} pair, one at $\ge5\sigma$ & 18/24 & sensitive\\
-WISE~0855: no pair changes by $\ge5\sigma$ & 34/34 & robust\\
+RW~Aur brightened $\ge\times1.5$ at $\ge5\sigma$ in some pair & 25/25 & robust\\
+RW~Aur brighter in \emph{every} pair, one at $\ge5\sigma$ & 19/25 & sensitive\\
+WISE~0855: no pair changes by $\ge5\sigma$ & 36/36 & robust\\
 Barnard's Star & -- & refused (saturated)\\\bottomrule
 \end{tabular}
 \caption{Stability of each claim. The second RW~Aur claim fails only with a 1.5\,px aperture, where one pair
@@ -837,8 +839,7 @@ No variant produced a false tracklet. No real-field comparison was made, and the
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
 but are not calibrated flux densities.
 \item The SPHEREx PSF is undersampled; aperture photometry after bilinear reprojection carries a systematic error that
-the formal $\sigma$ does not include. The control star bounds it to roughly 15\% and the field stars to 12.5\%
-(Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the size of the change ($\times2.5$) is
+the formal $\sigma$ does not include. The control star bounds it to roughly 15\% (the retired field-star floor of the first submission was 12.5\%; Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the size of the change ($\times2.5$) is
 the robust result.
 \item The result uses one control star, and not every pair has one; the field-star check has only 0--2 stars per cutout. Target positions are approximate priors checked
 against catalogues only after the analysis. SPHEREx pixels are $6.15''$, so the RW~Aur measurement is of both
@@ -866,7 +867,7 @@ Capability & Status & Evidence\\\midrule
 Archive access and provenance & validated & SIA queries with SHA-256 of each answer, cutouts with SHA-256 checked on reuse (\texttt{*\_spherex-d*.json})\\
 Quality and refusal rules & validated & 18 flag planes read from headers; Barnard's Star 58/58 epochs refused; unit tests (Section~\ref{sec:val})\\
 Aperture photometry & validated & null test at blank positions: spread 0.91 ($n=93$), none beyond $3\sigma$; SIMULATED injection-recovery 44\%/87\%/99\% at $S/N=5/6/7$ (\texttt{validation.json})\\
-Stability fingerprint & validated & claims rechecked under many settings: 24/24, 18/24, 34/34 (\texttt{robustness.json}, Table~\ref{tab:rob})\\
+Stability fingerprint & validated & claims rechecked under many settings with the current floors: 25/25, 19/25, 36/36 (\texttt{robustness\_current\_floor.json}; the frozen \texttt{robustness.json} gives 24/24, 18/24, 34/34 with the retired 12.5\% floor; Table~\ref{tab:rob})\\
 Evidence graph & validated & no broken links and no result without a DOI for all three targets (\texttt{graph\_*.json})\\
 Catalogue match & validated & SIMBAD and Gaia DR3: $2.1''$, $5.4''$, $1.1''$ from the presets (\texttt{catalog\_match.json})\\\midrule
 ePSF photometry & experimental & 8/8 RW~Aur pairs compatible with the aperture ratios, $\chi^2_\nu=4$--18; not used by any published number (\texttt{epsf\_check.json}, Section~\ref{sec:epsf})\\\midrule

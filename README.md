@@ -422,9 +422,12 @@ wavelength and flux of every exposure.
   The true depth is therefore somewhat better than quoted, by an amount we have not calibrated. The submitted check, on a single pair, gave 44% at S/N 5 and 99% at S/N 7
   (`validation.json`). Fake stars are labelled SIMULATED everywhere and never enter a result
   ([`injection_completeness.json`](submission/benchmark/injection_completeness.json)).
-- **Stability fingerprint.** "RW Aur brightened ×1.5 or more at ≥5σ" holds in 24/24 settings (robust). "Brighter in
-  every pair" holds in 18/24 (sensitive: it fails with a 1.5 px aperture). "WISE 0855 has no ≥5σ change" holds in
-  34/34. These labels follow a fixed rule; they are not probabilities.
+- **Stability fingerprint.** "RW Aur brightened ×1.5 or more at ≥5σ" holds in 25/25 checks (robust). "Brighter in
+  every pair" holds in 19/25 (sensitive: it fails with a 1.5 px aperture). "WISE 0855 has no ≥5σ change" holds in
+  36/36. These are the checks recomputed offline with the **current** control-star floors (2.3% central, 10.0% conservative;
+  [`robustness_current_floor.json`](submission/evidence/robustness_current_floor.json), `python scripts/reproduce_robustness.py --current-floor`).
+  The frozen first-submission run ([`robustness.json`](submission/evidence/robustness.json): 24/24, 18/24, 34/34) used the retired 12.5%
+  field-star floor and is kept as a historical record only. The labels are the same. These labels follow a fixed rule; they are not probabilities.
 - **Second measurement (experimental).** Fitting the SPHEREx ePSF to the native pixels reproduces all 8 RW Aur ratios
   within 2%. We don't use it for any published number yet.
 - **Pair rule checked against the light collected.** Our half-channel rule is the same as asking two exposures to
@@ -441,7 +444,7 @@ wavelength and flux of every exposure.
   running it, and changed nothing afterwards. On the 15 held-out objects: 3/3 known variables detected, 2/2 asteroids
   recovered, 0/3 faint Y dwarfs flagged, but **2 of 4 stable stars flagged** (5 of 248 pairs, 2.0%; 95% 0–4.1% when
   we resample whole objects). Those false alarms are 6.5–8.7% changes at 5–7σ, the size of the calibration
-  systematic the formal errors leave out; with the retired 12.5% field-star floor chosen earlier (a conservative choice, not a calibrated value) they vanish, at the cost of one
+  systematic the formal errors leave out; with the retired 12.5% field-star floor of the first submission (historical; a conservative choice, not a calibrated value, and not a current value) they vanish, at the cost of one
   variable (secondary check, not the rule). Stable stars show a −1.0% ± 0.2% median offset. No saturated star fell in
   the held-out split; all 5 in the other splits were refused. Details in `submission/benchmark/stats.json` and the
   report.
@@ -454,7 +457,7 @@ wavelength and flux of every exposure.
 |---|---|---|
 | Refusal rules and evidence graph | SUPPORTED | Barnard's Star 58/58 refused; no broken evidence link; unit tests. |
 | Aperture photometry and pair rule | SUPPORTED | Null spread 0.91 (n = 93); the rule equals top-hat overlap ≥ 0.5; agrees with IRSA's tools. |
-| RW Aur change (×2.56) | SUPPORTED | Robust in 24/24 settings; the 175σ is statistical only; 25.7σ with the central floor (2.3%) and 6.1σ with the conservative floor (10.0%), which rests on N=6 control ratios and is poorly constrained. |
+| RW Aur change (×2.56) | SUPPORTED | Robust in 25/25 checks with the current floors; the 175σ is statistical only; 25.7σ with the central floor (2.3%) and 6.1σ with the conservative floor (10.0%), which rests on N=6 control ratios and is poorly constrained. |
 | Known-asteroid linking (3 objects) | SUPPORTED | Matches JPL Horizons; no unknown mover was found. |
 | ePSF photometry, Bayes factor, Gaia forced photometry, registration diagnostic | EXPERIMENTAL | Not independently reviewed; shared pixels; no published number depends on them. |
 | Injection-recovery, Planet X limit | EXPERIMENTAL | SIMULATED; assumed Gaussian source; limit in flux-error units only. |

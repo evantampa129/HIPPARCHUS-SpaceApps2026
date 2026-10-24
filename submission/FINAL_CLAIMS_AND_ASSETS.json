@@ -203,8 +203,8 @@
   {
    "id": "robustness.rw_aur_settings",
    "status": "validated_real_observation",
-   "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (24/24).",
-   "caveat": "Rule-based stability labels, not probabilities.",
+   "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (24/24) in the FROZEN first-submission run, which used the retired 12.5% field-star floor (historical).",
+   "caveat": "Rule-based stability labels, not probabilities. Superseded by robustness.rw_aur_settings_current.",
    "value": [
     24,
     24
@@ -218,8 +218,29 @@
    },
    "quoted_in": [
     "README.md",
-    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "robustness.rw_aur_settings_current",
+   "status": "validated_real_observation",
+   "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (25/25) with the current control-star floors (2.3% central, 10.0% conservative).",
+   "caveat": "Rule-based stability labels, not probabilities. Same labels as the frozen run (NF-01).",
+   "value": [
+    25,
+    25
+   ],
+   "display": "25/25",
+   "evidence": "submission/evidence/robustness_current_floor.json",
+   "evidence_sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
     "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
+    "docs/index.html",
     "submission/portal_texts.md"
    ]
   },
