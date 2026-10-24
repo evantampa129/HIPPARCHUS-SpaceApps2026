@@ -101,7 +101,7 @@ def test_staging_bakes_only_verified_preset_files_and_refuses_a_changed_one(tmp_
     env = {"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": "live", "HIPPARCHUS_BAKE_CACHE_DIR": str(src), "HIPPARCHUS_CUTOUTS_MANIFEST": str(mp)}
     ok = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(tmp_path / "o1")], capture_output=True, text=True, env=env, timeout=300)
     assert ok.returncode == 0, ok.stderr[-400:]
-    assert sorted(p.name for p in (tmp_path / "o1" / "data" / "baked").iterdir()) == [".keep", "a.fits"]
+    assert sorted(p.name for p in (tmp_path / "o1" / "data" / "baked").iterdir()) == [".keep", "ACKNOWLEDGEMENTS.txt", "a.fits"]
     (src / "a.fits").write_bytes(b"abd")
     bad = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(tmp_path / "o2")], capture_output=True, text=True, env=env, timeout=300)
     assert bad.returncode != 0 and "baking refused" in bad.stderr
@@ -110,3 +110,10 @@ def test_staging_bakes_only_verified_preset_files_and_refuses_a_changed_one(tmp_
 def test_the_live_image_copies_the_baked_directory_before_the_checked_fetch():
     d = (ROOT / "deploy" / "Dockerfile.live").read_text()
     assert d.index("COPY data/baked data/cache") < d.index("python /tmp/fetch_cutouts.py")
+
+
+def test_the_baked_cutouts_carry_the_sphe_rex_and_irsa_acknowledgements():
+    a = (ROOT / "deploy" / "CUTOUTS_ACKNOWLEDGEMENTS.txt").read_text()
+    for s in ("Spectro-Photometer for the History of the Universe", "NASA/IPAC Infrared Science Archive", "CC0", "irsa.ipac.caltech.edu/data_use_terms.html"):
+        assert s in a, s
+    assert 'ACKNOWLEDGEMENTS.txt' in (ROOT / "deploy" / "deploy_space.sh").read_text()
