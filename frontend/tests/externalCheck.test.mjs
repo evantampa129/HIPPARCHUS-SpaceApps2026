@@ -11,6 +11,12 @@ test("the sentence gives the size of the change and says the direction agrees, w
   const s = m.externalPairSentence(p);
   assert.match(s, /September 2025 to March 2026/); assert.match(s, /brighter, by 0\.32 mag/); assert.match(s, /direction agrees with SPHEREx/); assert.doesNotMatch(s, /confirm/i);
 });
+test("the blend caveat is shown without the word aperture", () => {
+  const c = "The aperture (2 px of 8 arcsec) holds both RW Aur A and B and a neighbour; Sky Patrol estimates 57 % of the aperture flux comes from neighbours (blend of the binary).";
+  const t = m.plainCaveat(c, 0);
+  assert.doesNotMatch(t, /aperture/i);
+  assert.equal(t, "The measuring circle (2 pixels of 8 arcsec each) holds both RW Aur A and B and a neighbour; Sky Patrol estimates 57 % of the light in it comes from neighbours (blend of the binary).");
+});
 test("an outcome that is not consistent is shown as it is", () => { assert.match(m.externalPairSentence({ ...p, outcome: "inconsistent" }), /outcome is "inconsistent"/); });
 test("the caveat says in plain words what the internal flag and count mean, and shows no internal names", () => {
   const c = "A star this bright can saturate, so the SATURATED_APERTURE flag is applied in the primary run and the rows that carry it are counted (saturated_rows_after_mjd_60800).";

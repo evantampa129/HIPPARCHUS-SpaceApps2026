@@ -1,5 +1,5 @@
 // HIPPARCHUS: RW Aurigae against ASAS-SN. Pipeline stage: Explain.
-// Inputs: GET /external_check/{id} (stored evidence file external_check_rw_aur.json; no network). Draws nothing when none exists. Context only, never a confirmation.
+// Inputs: GET /external_check/{id} (stored evidence file external_check_rw_aur.json; nothing is fetched from the archive). Draws nothing when none exists. Context only, never a confirmation.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { ExternalCheck as External, externalPairSentence, plainCaveat, validExternal } from "./externalCheck";
