@@ -51,6 +51,7 @@ import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
+import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
@@ -281,8 +282,22 @@ export default function App() {
   const closePage = () => { history.pushState(null, "", window.location.pathname + window.location.search); showPage(null); };
   useEffect(() => {
     const on = () => showPage(pageFromHash(window.location.hash));
+    // A plain click on a link to an inner page shows the page first and then puts its address in the history, so the address never names a page that is not yet on screen.
+    // (Back, Forward, a typed address and a modified click still go through "hashchange".)
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self")) return;
+      const h = a.getAttribute("href") ?? "";
+      const pg = pageFromHash(h);
+      if (!pg || window.location.hash === h) return;
+      e.preventDefault();
+      flushSync(() => showPage(pg));
+      history.pushState(null, "", window.location.pathname + window.location.search + h);
+    };
     window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
+    document.addEventListener("click", onClick);
+    return () => { window.removeEventListener("hashchange", on); document.removeEventListener("click", onClick); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (t: Target) => {
