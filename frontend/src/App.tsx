@@ -654,13 +654,13 @@ export default function App() {
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
-  const cancelWaiting = () => { cancelRequest(); setCancelNote("Stopped waiting for the live run. The server may still finish it in the background; starting it again later may then be quicker."); };
+  const cancelWaiting = () => { cancelRequest(); setAutoNote(""); setCancelNote("Stopped waiting for the live run. The server may still finish it in the background; starting it again later may then be quicker."); };
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>
       <p>{liveOffer.why}</p>
       <p className="hint">This server has no stored result for this star, so nothing was started. A live run asks the NASA archive for its photos.</p>
-      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
+      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); setAutoNote(`This server has no stored result for ${t.name}; the result below is a live quick look.`); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const positionOfferEl = positionOffer && !busy && !res ? (
     <section className="card" data-testid="position-offer" aria-labelledby="position-offer-h">

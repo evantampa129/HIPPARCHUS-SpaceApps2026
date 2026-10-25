@@ -484,9 +484,27 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.getByTestId("start-live-run").click();
     await pg.getByTestId("busy").waitFor();
     assert.equal(await pg.getByTestId("busy").count(), 1, "the live search you started is still waiting");
+    // Round A3: once a run has started, the sentence "no run was started" is gone (it would contradict the run).
+    assert.doesNotMatch(await pg.locator("body").innerText(), /so no run was started/);
     await pg.getByTestId("cancel-run").click();
+    assert.doesNotMatch(await pg.locator("body").innerText(), /so no run was started|live quick look/, "after Cancel there is no result, so no line about one below");
     assert.match(await pg.getByTestId("cancel-note").innerText(), /Stopped waiting.*server may still finish/);
     assert.equal(await pg.getByTestId("busy").count(), 0);
+    await pg.close();
+  });
+
+  test("round A3: after a live run started from the offer finishes, the line says the result below is a live quick look, never 'no run was started'", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("autorun-note").innerText(), /so no run was started/, "before the click the sentence is true");
+    await pg.getByTestId("start-live-run").click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const note = (await pg.getByTestId("autorun-note").innerText()).trim();
+    assert.equal(note, "This server has no stored result for Epsilon Indi B; the result below is a live quick look.");
+    assert.doesNotMatch(await pg.locator("body").innerText(), /so no run was started/);
     await pg.close();
   });
 
