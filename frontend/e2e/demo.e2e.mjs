@@ -289,6 +289,56 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A2: the loading screen shows the original HIPPARCHUS mark and 'Loading HIPPARCHUS…' before the app script runs, fits at 390 px, and goes once the app has mounted", async () => {
+    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    let release; const gate = new Promise((r) => { release = r; });
+    await pg.route("**/assets/*.js", async (r) => { await gate; await r.continue(); });
+    await pg.goto(`${base}/`, { waitUntil: "commit" });
+    const boot = pg.locator("#boot");
+    await boot.waitFor({ state: "visible", timeout: 20000 });
+    const img = boot.locator("img:visible");
+    assert.equal(await img.count(), 1, "one mark is shown (the other theme's file is hidden)");
+    assert.equal(await img.getAttribute("alt"), "HIPPARCHUS logo");
+    await pg.waitForFunction(() => { return [...document.querySelectorAll("#boot img")].some((x) => x.offsetParent !== null && x.complete && x.naturalWidth > 0); }, null, { timeout: 20000 });
+    assert.match((await boot.innerText()).replace(/\s+/g, " "), /Loading HIPPARCHUS…/);
+    assert.equal(await pg.locator("#root").evaluate((e) => e.childElementCount), 0, "the app has not mounted yet: the loading screen is what is on screen");
+    const box = await img.boundingBox(); const wb = await boot.locator(".word").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 390 && wb.x >= 0 && wb.x + wb.width <= 390, `fits at 390 px: ${JSON.stringify({ box, wb })}`);
+    assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= 390), true, "no sideways scroll");
+    const lead = await pg.evaluate(() => getComputedStyle(document.querySelector("#boot img:not(.on-light)")).animationName);
+    assert.equal(lead, "boot-pulse", "a gentle pulse while it waits");
+    release();
+    await pg.getByTestId("star-search").waitFor({ timeout: 60000 });
+    await pg.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 5000 });
+    await pg.close();
+  });
+
+  test("round A2: no loading animation under prefers-reduced-motion, and the waiting card keeps its words exactly, with the small mark above them", async () => {
+    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    await pg.emulateMedia({ reducedMotion: "reduce" });
+    let release; const gate = new Promise((r) => { release = r; });
+    await pg.route("**/assets/*.js", async (r) => { await gate; await r.continue(); });
+    await pg.goto(`${base}/`, { waitUntil: "commit" });
+    await pg.locator("#boot").waitFor({ state: "visible", timeout: 20000 });
+    assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector("#boot img:not(.on-light)")).animationName), "none");
+    release();
+    await pg.getByTestId("star-search").waitFor({ timeout: 60000 });
+    await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => { await new Promise((x) => setTimeout(x, 2500)); await r.fallback(); });
+    await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    const busy = pg.getByTestId("busy");
+    await busy.waitFor({ timeout: 20000 });
+    const words = await busy.evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim());
+    assert.equal(words, "Loading a stored result. This usually takes under a minute.");
+    assert.equal(await busy.getByTestId("busy-logo").locator("img:visible").count(), 1, "the mark is above the text");
+    assert.equal(await busy.getByTestId("busy-logo").locator("img:visible").getAttribute("alt"), "", "decorative: the text says what is happening");
+    assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector(".busy-logo .logo-mark-wrap")).animationName), "none", "no animation under prefers-reduced-motion");
+    const order = await busy.evaluate((el) => { const l = el.querySelector(".busy-logo").getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents([...el.childNodes].find((n) => n.nodeType === 3)); return l.bottom <= r.getBoundingClientRect().top + 1; });
+    assert.equal(order, true, "the mark is above the words");
+    await pg.close();
+  });
+
   test("round 1b: on a server that is not stored-only, a gallery click on a preset this server stores opens the stored result and says so, never 'Live run'", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });

@@ -1067,6 +1067,8 @@ function BusyCard({ text, progress, explore = false, onExample, onCancel }: { te
   const frac = progressFraction(progress);
   return (
     <div className="card busy" role="status" data-testid="busy">
+      {/* Round A2: the original mark, small, above the text. Decorative here (the text says what is happening), so it has no alt text and the busy texts are unchanged. */}
+      <div className="busy-logo" data-testid="busy-logo"><Logo kind="mark" alt="" className="busy-mark" /></div>
       {text}
       {step && <p className="hint" data-testid="progress-step">{step}</p>}
       {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
