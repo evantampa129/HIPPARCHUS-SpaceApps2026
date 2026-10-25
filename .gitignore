@@ -110,3 +110,6 @@ docs/master_execution_prompt.md
 /p3/
 /.claude/
 backend/tests/protected_names.local.txt
+
+# Manim TeX cache written at the repository root by the renders
+/media/
