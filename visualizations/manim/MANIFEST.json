@@ -203,34 +203,34 @@
    "labels": [
     "DATA-DRIVEN"
    ],
-   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · robustness.json · HIPPARCHUS",
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · robustness_current_floor.json · HIPPARCHUS",
    "evidence": [
     {
-     "file": "submission/evidence/robustness.json",
-     "sha256": "499f7bf3383668ea162ed4f61df20e5fce470f421d990b33c36c76498c6df0f2"
+     "file": "submission/evidence/robustness_current_floor.json",
+     "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f"
     }
    ],
    "derived_inputs": [],
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m05_fingerprint.mp4",
-     "bytes": 449910,
-     "sha256": "df620b267071557aec949fb3cb1280e9080544ab6ddb1b30a5c2a79d58db17e9"
+     "bytes": 455680,
+     "sha256": "0a6ff5201f625fce9d95e7dccdfc2cc2e47c16697f300815664af79a5b581f4a"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m05_fingerprint.png",
-     "bytes": 522148,
-     "sha256": "423ad6159fe67226c5bd28bdbb4cae7ec5beabe5e14ab6387ab169b9e44141ea"
+     "bytes": 531094,
+     "sha256": "fa59be5dec98c7c1508b39c81596a7552ddc1b660150686bc53ae1d09a567287"
     },
     "web_mp4": {
      "path": "docs/media/manim/m05_fingerprint.mp4",
-     "bytes": 136859,
-     "sha256": "5dd853c526d46a09563ba7f3f3f7169305e79f5eb82ec90f302f99908a07a097"
+     "bytes": 135225,
+     "sha256": "25a17a7b17e3721230a88440f4ad1da02e26e377eccbf8bdc6c13f2694f83793"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m05_fingerprint_poster.png",
-     "bytes": 290734,
-     "sha256": "7712c8e94b39d1d694464cfdbeb61d76852ac06c96c295f94b32c8e9b0f559ac"
+     "bytes": 293900,
+     "sha256": "1e35ebe0b78e35f8e36f852b347a6fd396eeb2ac81e2d827c17826395d71e66b"
     }
    },
    "duration_s": 7.5,

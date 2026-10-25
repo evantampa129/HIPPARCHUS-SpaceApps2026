@@ -10,7 +10,7 @@ CONCEPTUAL, HISTORICAL ILLUSTRATION, EXPERIMENTAL) and a source line.
 | M02 | channel response at two wavelengths, overlap, compatible vs refused pair | DATA-DRIVEN, curves tagged MODEL (top-hat / Gaussian surrogate) |
 | M03 | r = 2 px aperture, 4–7 px sky annulus on real RW Aur pixels | DATA-DRIVEN |
 | M04 | ePSF data / model / residual, reduced χ² as it is | DATA-DRIVEN + EXPERIMENTAL |
-| M05 | Stability Fingerprint 24/24, 18/24, 34/34 | DATA-DRIVEN |
+| M05 | Stability Fingerprint 25/25, 19/25, 36/36 (current floors) | DATA-DRIVEN |
 | M06 | (216) Kleopatra: observed vs JPL Horizons (from SPHEREx) vs fitted, residuals ×60 | DATA-DRIVEN |
 | M07 | shift-and-stack over a velocity grid | CONCEPTUAL + SIMULATED |
 | M08 | Observe → Verify → Challenge → Explain: Barnard refused, RW Aur supported | DATA-DRIVEN |

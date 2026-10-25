@@ -1,4 +1,4 @@
-"""M05: Stability Fingerprint: every check behind 24/24, 18/24 and 34/34, cell by cell."""
+"""M05: Stability Fingerprint: every check behind 25/25, 19/25 and 36/36 (current floors), cell by cell."""
 
 from manim import (DOWN, LEFT, RIGHT, UP, BOLD, FadeIn, LaggedStart, Line, Rectangle, VGroup, Write)
 
@@ -6,8 +6,8 @@ import _path  # noqa: F401
 from hviz import data as D
 from hviz.style import BLUE, GOLD, GREY, MUTED, ORANGE, TEXT, HScene, T
 
-EVIDENCE = ["robustness.json"]
-CELL, GAP = 0.24, 0.04
+EVIDENCE = ["robustness_current_floor.json"]
+CELL, GAP = 0.215, 0.035
 
 
 def claim_cells(target, claim):
@@ -19,15 +19,16 @@ def claim_cells(target, claim):
     held, n = claim["leave_one_pair_out"]
     # The file gives the count for leave-one-pair-out, not which pair failed; we draw holds first.
     cells += [("leave-one-pair-out", i < held) for i in range(n)]
-    if claim["with_systematic_floor"] is not None:
-        cells.append(("floor", bool(claim["with_systematic_floor"])))
+    for k in ("central", "conservative"):
+        if claim.get("with_current_floors", {}).get(k) is not None:
+            cells.append(("floor", bool(claim["with_current_floors"][k])))
     held, n = claim["wavelength_rule"]
     cells += [("λ rule", i < held) for i in range(n)]
     return cells
 
 
 def numbers():
-    r = D.robustness()
+    r = D.robustness(current_floor=True)
     rows = []
     for tid in ("rw_aur", "wise0855"):
         t = r["targets"][tid]
@@ -48,7 +49,7 @@ class M05Fingerprint(HScene):
     SCENE_ID = "M05"
     TITLE = "Stability Fingerprint"
     LABELS = ("DATA-DRIVEN",)
-    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · robustness.json · HIPPARCHUS"
+    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · robustness_current_floor.json · HIPPARCHUS"
 
     def construct(self):
         n = numbers()

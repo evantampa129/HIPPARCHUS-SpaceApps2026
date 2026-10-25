@@ -65,9 +65,9 @@ def test_m04_epsf(raw):
 def test_m05_fingerprint_counts(raw):
     from m05_fingerprint import numbers
     n = numbers()
-    r = raw("robustness.json")["targets"]
+    r = raw("robustness_current_floor.json")["targets"]
     claims = r["rw_aur"]["claims"] + r["wise0855"]["claims"]
-    assert [row["score"] for row in n["rows"]] == ["24/24", "18/24", "34/34"]
+    assert [row["score"] for row in n["rows"]] == ["25/25", "19/25", "36/36"]
     for row, c in zip(n["rows"], claims):
         assert len(row["cells"]) == c["n_checks"]
         assert sum(ok for _, ok in row["cells"]) == c["n_holding"]
