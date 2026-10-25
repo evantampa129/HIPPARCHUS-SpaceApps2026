@@ -24,6 +24,10 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | validation.injection_snr7 | 99% | `validation.json` | synthetic_test | README, portal |
 | kleopatra.rms_ra | 0.15 | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
 | kleopatra.rms_dec | 0.18 | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
+| kleopatra.track_detections | 31 detections | `motion_check.json` | experimental_real_observation | README, Judge Mode, report |
+| kleopatra.track_visits | 7 visits | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
+| kleopatra.rate_sigma | 0.74σ | `motion_check.json` | experimental_real_observation | README, Judge Mode |
+| barnard.pm_epochs_used | 46 of 58 | `proper_motion.json` | experimental_real_observation | README, Judge Mode, report |
 | kleopatra.outlier_flagged | 35 of 38 | `motion_check.json` | validated_real_observation | Judge Mode, report, portal |
 | floor.central | 2.3% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |
 | floor.conservative | 10.0% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |

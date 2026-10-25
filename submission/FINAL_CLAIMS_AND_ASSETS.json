@@ -341,6 +341,77 @@
    ]
   },
   {
+   "id": "kleopatra.track_detections",
+   "status": "experimental_real_observation",
+   "claim": "Detections of (216) Kleopatra in the linked track shown in the film (clip M06).",
+   "caveat": "Known asteroid; method validation only, not a discovery.",
+   "value": 31,
+   "display": "31 detections",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "kleopatra.track_visits",
+   "status": "experimental_real_observation",
+   "claim": "Visits of the linked Kleopatra track shown in the film (clip M06).",
+   "caveat": "",
+   "value": 7,
+   "display": "7 visits",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "kleopatra.rate_sigma",
+   "status": "experimental_real_observation",
+   "claim": "Largest difference between the fitted and the JPL Horizons rate of Kleopatra, in sigma (clip M06).",
+   "caveat": "",
+   "value": 0.7429631844101798,
+   "display": "0.74σ",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "barnard.pm_epochs_used",
+   "status": "experimental_real_observation",
+   "claim": "Barnard's Star stored exposures used for the EXPERIMENTAL proper-motion fit shown in the film (clip M20).",
+   "caveat": "Experimental; the preset comparison itself is refused.",
+   "value": [
+    46,
+    58
+   ],
+   "display": "46 of 58",
+   "evidence": "submission/evidence/proper_motion.json",
+   "evidence_sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
    "id": "kleopatra.outlier_flagged",
    "status": "validated_real_observation",
    "claim": "Exposures where the SPHEREx pipeline flags the asteroid as OUTLIER.",
