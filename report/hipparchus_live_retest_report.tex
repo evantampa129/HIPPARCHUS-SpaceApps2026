@@ -168,6 +168,15 @@ The comparison logic and the stored results on the redeployed Space are the ones
 gone. Two things are open: the stability panel shows the retired 12.5\% floor beside the current one, and the continuous-integration run on the deployed commit is red
 because of a test of ours that depended on local data. Neither changes a frozen threshold or a published number.
 
+
+\section*{Addendum, 2026-12-13: NF-01 closed}
+\emph{The text above is unchanged.} NF-01 (the stability panel showing the retired 12.5\% floor) is closed by the new evidence file
+\texttt{submission/evidence/robustness\_current\_floor.json} (commit \texttt{18b1ce6}). It recomputes the stability checks offline from the cached cutouts with the
+current floors (central 2.3\%, conservative 10.0\%). The counts are RW~Aur 25/25 (robust) and 19/25 (sensitive), WISE~0855 36/36 (robust). The frozen
+\texttt{robustness.json} was not edited; it keeps the retired floor and its counts as labelled history. The panel, Judge Mode, README and reports now show the current file.
+A local re-check of TC-05 passed (\texttt{docs/ops/live\_qa\_local\_nf01\_2026-12-10.json}). That check ran against a local server, not the redeployed Space, which has not yet been
+rebuilt from this commit. The continuous-integration item in the section above is unchanged by this addendum.
+
 \section*{Data and software availability}
 The script \texttt{backend/scripts/live\_qa.py}, this report and its source are in the project repository under \texttt{backend/scripts/} and \texttt{report/}. The live demonstration is at
 \url{https://huggingface.co/spaces/evantampa129/hipparchus}.
