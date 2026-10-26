@@ -680,6 +680,19 @@ def own_target_section() -> str:
 """
 
 
+def challenge_section() -> str:
+    """Challenge requirement -> what HIPPARCHUS does -> evidence. Rows are read from frontend/src/challenge.ts, the same source as the app and the README."""
+    ts = (ROOT / "frontend" / "src" / "challenge.ts").read_text()
+    url = re.search(r'CHALLENGE_URL = "([^"]+)"', ts).group(1)
+    rows = re.findall(r'objective: "([^"]+)",\s*feature: "([^"]+)",\s*evidence: \{ label: "([^"]+)", href: EV \+ "([^"]+)"', ts)
+    assert len(rows) == 6, rows
+    body = "".join(f"<tr><th scope='row'>{esc(o)}</th><td>{esc(f)}</td><td><a href='{REPO}/blob/main/submission/evidence/{esc(h)}'>{esc(l)}</a></td></tr>" for o, f, l, h in rows)
+    return (f"<section id='challenge' class='case' aria-label='Challenge requirements and where HIPPARCHUS answers them'><h2>The challenge, requirement by requirement</h2>\n"
+            f" <p class='small'>The left column is our paraphrase of what the challenge asks, not a quotation. The official text is on the <a href='{url}'>challenge page</a>. "
+            f"HIPPARCHUS has not found Planet X and does not claim to.</p>\n"
+            f" <table><thead><tr><th scope='col'>The challenge asks (paraphrase)</th><th scope='col'>What HIPPARCHUS does</th><th scope='col'>Evidence</th></tr></thead><tbody>{body}</tbody></table></section>\n")
+
+
 @_lazy
 def planet_x_paragraph() -> str:
     """The Planet X feasibility paragraph and figure, from the injection-recovery evidence."""
@@ -958,7 +971,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{live_qa_findings.html(esc)}{who_helps_section()}{own_target_section()}<section class='case'>
+{live_qa_findings.html(esc)}{challenge_section()}{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength

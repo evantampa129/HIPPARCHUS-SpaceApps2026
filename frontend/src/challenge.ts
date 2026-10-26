@@ -4,6 +4,9 @@ export type ChallengeRow = { objective: string; feature: string; evidence: { lab
 
 const EV = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/evidence/";
 
+export const CHALLENGE_URL = "https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/";
+export const CHALLENGE_PARAPHRASE = "The left column is our paraphrase of what the challenge asks, not a quotation. The official text is on the challenge page.";
+
 export const CHALLENGE_TITLE = "How HIPPARCHUS answers the Planet X and SPHEREx challenge";
 
 export const CHALLENGE_ROWS: ChallengeRow[] = [

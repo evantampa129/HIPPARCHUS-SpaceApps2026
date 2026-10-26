@@ -148,6 +148,8 @@ Sources (also in [`report/story_references.bib`](report/story_references.bib)):
 
 HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: it says which SPHEREx exposures may be compared, how sure a change is, and where its own limits are. The same table is in the app (below the header, "How HIPPARCHUS answers…").
 
+*The left column is our paraphrase of what the challenge asks, not a quotation. The official text is on the [challenge page](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/).* The same table is in Judge Mode.
+
 | The challenge asks | What HIPPARCHUS does | Evidence |
 |---|---|---|
 | **Follow a faint point that moves between visits** | A blind search linked three known asteroids across real exposures and matched JPL Horizons. Motion of a star is measured from its centroids. | [`motion_check.json`](submission/evidence/motion_check.json) |
