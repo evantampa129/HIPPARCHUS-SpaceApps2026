@@ -30,7 +30,7 @@ def _slow_analyze(started: threading.Event, wrote: list):
     return fake
 
 
-def test_cancel_of_a_running_job_stops_it_stores_nothing_and_frees_the_slot(monkeypatch, tmp_path):
+def test_cancel_of_a_running_job_stops_it_stores_nothing_and_frees_the_slot(monkeypatch):
     _fresh(monkeypatch)
     started, wrote = threading.Event(), []
     monkeypatch.setattr(api, "analyze", _slow_analyze(started, wrote))
@@ -46,7 +46,6 @@ def test_cancel_of_a_running_job_stops_it_stores_nothing_and_frees_the_slot(monk
     assert progress.read(PID)["stage"] == "cancelled"
     assert api._RESULTS == {}, "nothing was stored for the cancelled run"
     assert api._IN_FLIGHT == {} and api._JOB_KEY == {}, "the slot is free again"
-    assert not list(tmp_path.rglob("*.tmp"))
 
 
 def test_cancel_of_an_unknown_id_says_unknown(monkeypatch):
