@@ -332,7 +332,7 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | C9 | Viewer modelled on WiseView, credited | Met | image-series card credit line; credits below | this README, "Tools and services we build on" |
 | C10 | Gaia DR3 named | Met | Gaia overlay caption and motion card | credits below |
 | C11 | IRSA services and tutorial notebooks cited | Met | data-provenance block at the foot of every result (links to the IRSA SPHEREx tutorial notebooks) and the live-run acknowledgement under the preset; credits below | credits below |
-| C12 | Partner data (NEOSSat / CADC) | Met as a metadata list | Explore card "Other archives: NEOSSat (CADC)": button "List NEOSSat observations" shows date, exposure and a CADC link for observations covering the position; no NEOSSat image is downloaded; in Explore and Tools; it lists NEOSSat observations from CADC when the archive answers, and says "unavailable" otherwise | [`neossat.py`](backend/hipparchus/neossat.py) |
+| C12 | Partner data (NEOSSat / CADC) | Met as a metadata list | Explore card "Other archives: NEOSSat (CADC)": button "List NEOSSat observations" shows date, exposure and a CADC link for the three newest observations covering the position, each with a small preview that your browser loads from CADC itself (or the words "preview unavailable"); HIPPARCHUS downloads and stores no NEOSSat image; in Explore and Tools; it lists NEOSSat observations from CADC when the archive answers, and says "unavailable" otherwise | [`neossat.py`](backend/hipparchus/neossat.py) |
 
 ## Pilot use, review and community impact
 
@@ -401,7 +401,7 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ### Features
 
-- **NEOSSat images**, not only the list of observations from CADC, so the same patch of sky can be seen by a second telescope next to SPHEREx.
+- **Full NEOSSat images**, not only the list and the small CADC preview the app shows today, so the same patch of sky can be seen by a second telescope next to SPHEREx.
 
 ### Community and education
 
