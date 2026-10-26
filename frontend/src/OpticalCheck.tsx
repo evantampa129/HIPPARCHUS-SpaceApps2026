@@ -21,6 +21,7 @@ export default function OpticalCheck({ id }: { id: string }) {
         {pts.map((p) => <circle key={p.date} cx={p.x} cy={p.y} r="3"><title>{`${p.date}: g ${p.g.toFixed(2)}`}</title></circle>)}
       </svg>
       <p className="hint" data-testid="optical-dates-note">R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run, because the archive returns only the epochs of the chosen field and detector.</p>
+      <p className="hint" data-testid="optical-context">Context, not a confirmation: SPHEREx gave no measurement of this star, so this optical curve is not checked against one. It comes from a stored evidence file (nothing was fetched for this page).</p>
       <p className="hint">{o.n_clean_dates} dates with clean optical data ({o.n_clean_measurements} measurements). Source: {o.source}. {o.caveat}</p>
     </section>
   );
