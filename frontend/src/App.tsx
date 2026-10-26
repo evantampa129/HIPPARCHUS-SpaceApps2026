@@ -51,6 +51,7 @@ import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
+import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm } from "./prefetch";
 import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
@@ -133,6 +134,7 @@ function formPosition(ra: string, dec: string): { ra: number; dec: number } | nu
 export default function App() {
   const [targets, setTargets] = useState<Target[]>([]);
   const [targetsReady, setTargetsReady] = useState(false);
+
   // The address of the page can carry the form (see the URL contract in urlstate.ts). Read once, at load; it never throws.
   const [fromUrl] = useState(() => parseUrl(window.location.search, window.location.hash));
   const u = fromUrl.state;
@@ -349,7 +351,7 @@ export default function App() {
     const signal = startRequest();   // a request still running is ended: the stored result replaces what is on screen
     setBusy("Loading a stored result. This usually takes under a minute."); setError(null);
     try {
-      const r = await get<Analysis>(storedPresetAnalysisPath(t.id), {}, signal);
+      const r = await (takeWarm<Analysis>(storedPresetAnalysisPath(t.id)) ?? get<Analysis>(storedPresetAnalysisPath(t.id), {}, signal));
       if (signal.aborted) return;
       if (!r.stored_result || r.stored_result.id !== t.id) throw new Error("The stored result is not available on this server, so nothing was opened.");
       setStoredOffer(null); setStoredHit(null);
@@ -542,6 +544,13 @@ export default function App() {
     scrollToResult.current = false;
     if (window.innerWidth <= 600) window.setTimeout(() => document.querySelector('[data-testid="result-view"]')?.scrollIntoView({ block: "start" }), 50);
   }, [res]);
+  // Round B1: once the home page is idle, the three stored results are fetched quietly so the first click is fast (stored route only; see prefetch.ts).
+  useEffect(() => {
+    if (!targetsReady || limitsState === "loading" || limits?.stored_only || embed || view !== "analysis") return;
+    if (!mayPrefetch((navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection)) return;
+    const ids = idsToPrefetch(targets);
+    return ids.length ? startPrefetch(ids) : undefined;
+  }, [targetsReady, limitsState]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (autoran.current || !targetsReady || limitsState === "loading") return;
     autoran.current = true;

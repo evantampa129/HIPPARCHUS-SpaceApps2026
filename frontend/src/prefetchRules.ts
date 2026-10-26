@@ -1,0 +1,14 @@
+// HIPPARCHUS: the pure rules of the warm-up of stored results (prefetch.ts). No imports.
+export const PREFETCH_IDS = ["rw_aur", "barnard", "wise0855"] as const;
+interface Conn { saveData?: boolean; effectiveType?: string }
+export function mayPrefetch(conn: Conn | undefined): boolean {
+  if (!conn) return true;
+  if (conn.saveData) return false;
+  return !/^(slow-2g|2g)$/.test(conn.effectiveType ?? "");
+}
+
+/** The ids to warm: the three above, in that order, that the server stores (stored_epochs > 0) and that are not live or evidence-only presets. */
+export function idsToPrefetch(targets: { id: string; live?: boolean; evidence?: unknown; stored_epochs?: number }[]): string[] {
+  return PREFETCH_IDS.filter((id) => targets.some((t) => t.id === id && !t.live && !t.evidence && (t.stored_epochs ?? 0) > 0));
+}
+
