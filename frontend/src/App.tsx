@@ -251,7 +251,12 @@ export default function App() {
   useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])).finally(() => setTargetsReady(true)); }, []);
   useEffect(() => { get<FovLimits>("/fov", {}).then((l) => { setLimits(l); setLimitsState("ok"); }).catch(() => setLimitsState("missing")); }, []);
   useEffect(() => { get<ExploreMeta>("/explore/meta", {}).then(setMeta).catch(() => setMeta(null)); }, []);
-  useEffect(() => { get<{ items: StoredAnalysis[]; match_arcsec: number }>("/explore/stored", {}).then(setStoredList).catch(() => undefined); }, []);
+  // The list of stored analyses is asked once at load. A position typed before it has arrived waits for it (listReady), so the stored answer is never missed for being quick.
+  const listLatest = useRef<{ items: StoredAnalysis[]; match_arcsec: number } | null>(null);
+  const listReady = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    listReady.current = get<{ items: StoredAnalysis[]; match_arcsec: number }>("/explore/stored", {}).then((l) => { listLatest.current = l; setStoredList(l); }).catch(() => undefined);
+  }, []);
 
   // The stability report exists only for the presets (it is precomputed).
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
@@ -491,7 +496,9 @@ export default function App() {
     const raText = exact?.ra ?? String(at.ra), decText = exact?.dec ?? String(at.dec);
     setSearched({ name: shown, ra: at.ra, dec: at.dec, official: at.oname || undefined });
     setRa(raText); setDec(decText);
-    const sh = quick ? null : storedAt(storedList.items, at.ra, at.dec, storedList.match_arcsec);
+    await listReady.current;
+    const list = listLatest.current ?? storedList;
+    const sh = quick ? null : storedAt(list.items, at.ra, at.dec, list.match_arcsec);
     if (sh) { setStoredHit({ s: sh, quick: () => { const sig = startRequest(); setStoredHit(null); void openPosition(at, name, sig, exact, true); } }); return; }
     // The resolver moved the catalogue position by the proper motion it returned (HIP, Gaia and other names alike); the form keeps that motion and its epoch.
     const motion = motionForCentre(at, at);
