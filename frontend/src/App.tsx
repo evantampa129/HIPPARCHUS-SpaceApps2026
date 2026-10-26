@@ -51,6 +51,7 @@ import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
+import { cancelNoteFor, CANCEL_HONEST } from "./cancelRules";
 import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm } from "./prefetch";
 import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
@@ -383,6 +384,7 @@ export default function App() {
     setError(null); setWaitUntil(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
     // A live analysis reports how far it is: the page makes up an id, sends it with the request and polls /progress/<id> until the answer arrives.
     const pid = ev ? null : newProgressId();
+    liveJob.current = pid;
     const poll = pid ? window.setInterval(() => {
       get<Progress>(`/progress/${pid}`, {}, signal).then((p) => { if (!signal.aborted) setProgress(p); }).catch(() => { /* progress is optional: a missed poll changes nothing */ });
     }, 1500) : null;
@@ -404,7 +406,7 @@ export default function App() {
         if (previous.res) { setRes(previous.res); setPairSel(previous.pairSel); setEpochSel(previous.epochSel); }
       }
     }
-    finally { if (poll !== null) window.clearInterval(poll); if (!signal.aborted) { setBusy(null); setProgress(null); } }
+    finally { if (poll !== null) window.clearInterval(poll); if (liveJob.current === pid) liveJob.current = null; if (!signal.aborted) { setBusy(null); setProgress(null); } }
   };
 
   // From the sky map: we hand the position to the same real archive search as the form.
@@ -663,7 +665,13 @@ export default function App() {
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
-  const cancelWaiting = () => { cancelRequest(); setAutoNote(""); setCancelNote("Stopped waiting for the live run. The server may still finish it in the background; starting it again later may then be quicker."); };
+  const liveJob = useRef<string | null>(null);   // the progress id of the live run on screen: the job id the server can cancel
+  const cancelWaiting = () => {
+    const job = liveJob.current;
+    cancelRequest(); setAutoNote(""); setCancelNote(CANCEL_HONEST);
+    // The server is asked to stop the run. Only a confirmed stop changes the words; anything else keeps the honest text.
+    if (job) void fetch(`${API}/cancel/${job}`, { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.status === "cancelled") setCancelNote(cancelNoteFor(j.status)); }).catch(() => undefined);
+  };
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>

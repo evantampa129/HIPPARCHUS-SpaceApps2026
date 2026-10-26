@@ -508,6 +508,25 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
+    for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+      await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      let asked = null;
+      await pg.route("**/api/cancel/*", async (r) => { asked = r.request().method() + " " + new URL(r.request().url()).pathname; await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) }); });
+      await pg.route("**/api/analyze*", () => { /* never answered: a live run in progress */ });
+      await pg.goto(`${base}/?star=eps_indi_b`);
+      await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+      await pg.getByTestId("start-live-run").click();
+      await pg.getByTestId("busy").waitFor();
+      await pg.getByTestId("cancel-run").click();
+      await pg.getByTestId("cancel-note").waitFor();
+      await pg.waitForFunction((re) => new RegExp(re).test(document.querySelector("[data-testid=cancel-note]")?.textContent?.trim() ?? ""), want.source, { timeout: 10000 });
+      assert.match(asked, /^POST \/api\/cancel\/[0-9a-f]{8,32}$/);
+      await pg.close();
+    }
+  });
+
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
     await page.getByRole("button", { name: "WISE 0855-0714" }).click();
     await page.getByRole("button", { name: "1. Search archive" }).click();
