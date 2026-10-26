@@ -22,7 +22,7 @@ MAX_ENTRIES = 64
 TTL = 600.0
 ID_RE = re.compile(r"^[0-9a-f]{8,32}$")
 # The stages in the order they happen, with the totals each reports.
-STAGES = ("archive", "download", "pairs", "done", "waiting", "unknown")
+STAGES = ("archive", "download", "pairs", "done", "waiting", "cancelled", "unknown")
 
 _LOCK = threading.Lock()
 _ENTRIES: dict[str, dict] = {}
@@ -44,6 +44,29 @@ def _message(e: dict) -> str | None:
     if stage == "waiting":
         return f"{STORED_MESSAGE}: another request for the same position is already running."
     return None
+
+
+class Cancelled(Exception):
+    """Raised inside a running analysis, at the next safe point (after one cutout or one pair is finished), when its owner asked for it to stop."""
+
+
+def request_cancel(pid: str) -> bool:
+    """Ask the running job of this progress id to stop. False when no such job is known."""
+    with _LOCK:
+        e = _ENTRIES.get(pid)
+        if e is None or e.get("stage") in ("done", "cancelled"):
+            return False
+        e["_cancel"] = True
+        e["_t"] = time.monotonic()
+        return True
+
+
+def _check(pid: str) -> None:
+    with _LOCK:
+        e = _ENTRIES.get(pid)
+        stop = bool(e and e.get("_cancel"))
+    if stop:
+        raise Cancelled(pid)
 
 
 def valid_id(pid: str | None) -> bool:
@@ -82,9 +105,12 @@ class Tracker:
         self.stored = stored   # the request is for a preset position whose cutouts are all in the cache (decided by the endpoint from the file names)
 
     def stage(self, name: str, **fields) -> None:
+        if name not in ("done", "cancelled"):
+            _check(self.pid)   # a stop asked for by the owner takes effect at the next stage change
         update(self.pid, stage=name, stored=self.stored, **fields)
 
     def bump(self, key: str) -> None:
+        _check(self.pid)   # ...and after each finished cutout or pair; every cache file is written atomically, so a stop leaves none half-written
         with _LOCK:
             e = _ENTRIES.get(self.pid)
             if e is not None:

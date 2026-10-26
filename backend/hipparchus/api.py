@@ -81,6 +81,8 @@ def _live_presets(stored: list[dict]) -> list[dict]:
 _RESULTS: dict[str, dict] = {}
 _LOCK = threading.Lock()
 _IN_FLIGHT: dict[tuple, Future] = {}
+_JOB_KEY: dict[str, tuple] = {}     # progress id of a running leader request -> its request key (for POST /cancel/<id>)
+_WAITERS: dict[tuple, int] = {}     # requests of other visitors waiting on the same key: a shared run is never stopped by one of them
 _COMPLETE_TTL = 15 * 60
 _INCOMPLETE_TTL = 15
 _LOCAL_RESULT_LIMIT = 32
@@ -426,10 +428,20 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
         leader = pending is None
         if leader:
             pending = _IN_FLIGHT[key] = Future()
+            if progress_id:
+                _JOB_KEY[progress_id] = key
+        else:
+            _WAITERS[key] = _WAITERS.get(key, 0) + 1
     if not leader:
-        if tracker:
-            tracker.stage("waiting")
-        out = pending.result()
+        try:
+            if tracker:
+                tracker.stage("waiting")
+            out = pending.result()
+        finally:
+            with _LOCK:
+                _WAITERS[key] = _WAITERS.get(key, 1) - 1
+                if _WAITERS[key] <= 0:
+                    _WAITERS.pop(key, None)
         if tracker:
             tracker.stage("done")
         return out
@@ -458,12 +470,45 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
         if tracker:
             tracker.stage("done")
         return pub
+    except progressmod.Cancelled:
+        # The owner stopped this run. Nothing was stored for it (no result, no half-written cache file).
+        if tracker:
+            tracker.stage("cancelled")
+        pending.set_exception(CodedHTTPException(409, "cancelled", "This run was cancelled."))
+        raise CodedHTTPException(409, "cancelled", "This run was cancelled.") from None
     except BaseException as error:
         pending.set_exception(error)
         raise
     finally:
         with _LOCK:
             del _IN_FLIGHT[key]
+            if progress_id:
+                _JOB_KEY.pop(progress_id, None)
+
+
+@app.post("/cancel/{pid}")
+def cancel_run(pid: str) -> dict:
+    """Stop the visitor's own running live analysis (the page's progress id is the job id). It stops at the next safe point, stores nothing and frees the slot.
+
+    status: "cancelled" (the run stopped, confirmed here), "not_confirmed" (asked, but it had not stopped within 5 s: it may still finish), "already_finished" (it was done or
+    already cancelled), "shared" (another visitor's request waits on the same run, so it is not stopped), "unknown" (no such running job)."""
+    if not progressmod.valid_id(pid):
+        raise HTTPException(422, "job id must be 8 to 32 hexadecimal digits.")
+    with _LOCK:
+        key = _JOB_KEY.get(pid)
+        shared = key is not None and _WAITERS.get(key, 0) > 0
+    if key is None:
+        stage = progressmod.read(pid)["stage"]
+        return {"status": "already_finished" if stage in ("done", "cancelled") else "unknown"}
+    if shared:
+        return {"status": "shared"}
+    if not progressmod.request_cancel(pid):
+        return {"status": "unknown"}
+    for _ in range(50):
+        if progressmod.read(pid)["stage"] == "cancelled":
+            return {"status": "cancelled"}
+        time.sleep(0.1)
+    return {"status": "not_confirmed"}
 
 
 @app.get("/progress/{pid}")

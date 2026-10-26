@@ -330,6 +330,7 @@ UNMODELLED = [
     "GET /target-evidence/{target_id}/analysis",    # stored target evidence (free-form like /analyze); /status and /flag-glossary are modelled
     "GET /explore/pixels/{aid}/epoch/{obs_id}/gaia", "GET /explore/pixels/{aid}/epoch/{obs_id}/catwise",   # RULE CHANGE (owner, challenge round, C2): Gaia DR3 positions at the frame's date, a plain dict
     "GET /optical_check/{target_id}", "GET /external_check/{target_id}",  # RULE CHANGE (owner, batch A item 4): the independent ASAS-SN check of RW Aurigae, a plain dict read from the stored evidence file; its shape is declared by hand in frontend/src/externalCheck.ts
+    "POST /cancel/{pid}",  # RULE CHANGE (owner, round B2): the visitor stops their own running live job by its progress id; a small status dict
     "GET /motion_summary/{target_id}",  # RULE CHANGE (owner, challenge round): the motion-first summary of a mover, a plain dict read from the stored evidence file
     "GET /combine/{aid}/detector_coadd.png", "GET /combine/{aid}/detector_coadds",  # RULE CHANGE (owner, challenge round C5): the median image per detector and its list
     "GET /combine/{aid}/image.png",     # a PNG image, like the epoch and pair images above; the JSON routes of /combine are modelled
