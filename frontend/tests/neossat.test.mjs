@@ -26,3 +26,13 @@ test("the request URL has exactly one query string and no trailing question mark
   const api = await readFile(new URL("../src/api.ts", import.meta.url), "utf8");
   assert.match(api, /path\.includes\("\?"\) \? "&" : "\?"/);
 });
+
+test("only CADC addresses are used as previews, and only the three newest entries are shown", () => {
+  assert.equal(N.safePreview("https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/a.jpg"), "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/a.jpg");
+  for (const u of ["http://evil.example/a.jpg", "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca.evil.example/a.jpg", "", null, undefined]) assert.equal(N.safePreview(u), null);
+  const o = (i) => ({ observation_id: "O" + i, date: "2023-01-01 00:00", exposure_s: 1, url: "u" });
+  const a = { status: "ok", reason: null, archive: "", credit: "", note: "", radius_deg: 0.1, observations: [1, 2, 3, 4, 5].map(o) };
+  const r = N.shownObservations(a);
+  assert.equal(r.shown.length, 3); assert.match(r.more, /2 more are listed at CADC; the 3 newest are shown/);
+  assert.equal(N.shownObservations({ ...a, observations: [o(1)] }).more, null);
+});

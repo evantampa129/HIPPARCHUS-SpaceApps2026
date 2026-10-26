@@ -1,5 +1,13 @@
 // HIPPARCHUS: pure helpers for the NEOSSat (CADC) card. No runtime imports (tests/neossat.test.mjs transpiles this file alone).
-export interface NeossatObs { observation_id: string; date: string | null; exposure_s: number | null; url: string }
+export interface NeossatObs { observation_id: string; date: string | null; exposure_s: number | null; url: string; preview_url?: string | null }
+export const NEOSSAT_SHOWN = 3;
+/** A preview address is only ever one on CADC itself (the browser loads it from there; nothing passes through this server). */
+export function safePreview(u: string | null | undefined): string | null { return typeof u === "string" && /^https:\/\/ws\.cadc-ccda\.hia-iha\.nrc-cnrc\.gc\.ca\//.test(u) ? u : null; }
+/** The entries shown (the newest few) and the sentence that says how many are not shown. */
+export function shownObservations(a: NeossatAnswer): { shown: NeossatObs[]; more: string | null } {
+  const shown = a.observations.slice(0, NEOSSAT_SHOWN), rest = a.observations.length - shown.length;
+  return { shown, more: rest > 0 ? `${rest} more ${rest === 1 ? "is" : "are"} listed at CADC; the ${NEOSSAT_SHOWN} newest are shown.` : null };
+}
 export interface NeossatAnswer { status: "ok" | "unavailable"; reason: string | null; archive: string; credit: string; note: string; radius_deg: number; observations: NeossatObs[] }
 
 export const neossatPath = (ra: number, dec: number) => `/explore/neossat?ra=${encodeURIComponent(ra.toFixed(6))}&dec=${encodeURIComponent(dec.toFixed(6))}`;

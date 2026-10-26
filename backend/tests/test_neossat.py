@@ -49,3 +49,41 @@ def test_offline_says_so(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", True)
     out = neossat.lookup(3.0, 3.0)
     assert out["status"] == "unavailable" and "outgoing" in out["reason"]
+
+
+PREVIEWS = "observationID,uri\nNEOS_SCI_2023001000000,cadc:NEOSSAT/NEOS_SCI_2023001000000_prev.jpg\nNEOS_SCI_2023001000000,cadc:NEOSSAT/other.fits\n"
+
+
+def test_previews_are_cadc_image_addresses_and_anything_else_is_left_out():
+    assert neossat.parse_previews(PREVIEWS) == {"NEOS_SCI_2023001000000": neossat.PREVIEW_BASE + "NEOSSAT/NEOS_SCI_2023001000000_prev.jpg"}
+    assert neossat.parse_previews("observationID,uri\nX,cadc:OTHER/x.jpg\nY,https://evil.example/x.jpg\nZ,cadc:NEOSSAT/../x.jpg\n") == {}
+    with pytest.raises(ValueError):
+        neossat.parse_previews("<html>error</html>")
+
+
+def test_the_preview_query_asks_only_for_preview_files_of_the_listed_observations():
+    q = neossat.adql_previews(["A1", "B'2"])
+    assert "IN ('A1', 'B2')" in q and "productType IN ('preview', 'thumbnail')" in q and "collection = 'NEOSSAT'" in q
+
+
+def test_an_observation_gets_a_preview_address_when_cadc_lists_one_and_none_when_it_does_not(monkeypatch):
+    answers = iter([_R(CSV), _R(PREVIEWS)])
+    monkeypatch.setattr(neossat.httpx, "post", lambda *a, **k: next(answers))
+    out = neossat.lookup(10.0, 10.0)
+    assert out["observations"][0]["preview_url"].startswith("https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/")
+    neossat._CACHE.clear()
+    answers = iter([_R(CSV), _R("observationID,uri\n")])
+    monkeypatch.setattr(neossat.httpx, "post", lambda *a, **k: next(answers))
+    assert neossat.lookup(11.0, 11.0)["observations"][0]["preview_url"] is None
+
+
+def test_a_failed_preview_query_never_breaks_the_list(monkeypatch):
+    answers = iter([_R(CSV)])
+    def post(*a, **k):
+        try:
+            return next(answers)
+        except StopIteration:
+            raise RuntimeError("preview service down")
+    monkeypatch.setattr(neossat.httpx, "post", post)
+    out = neossat.lookup(12.0, 12.0)
+    assert out["status"] == "ok" and out["observations"][0]["preview_url"] is None
