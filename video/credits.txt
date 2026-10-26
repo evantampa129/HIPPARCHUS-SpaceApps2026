@@ -58,7 +58,7 @@ Font
 
 On-screen claims
   Every number comes from the project's results: RW Aur x2.56 (pair A+B, unresolved), 175σ statistical / 6.1σ with the
-  conservative 10% calibration floor (central 2.3%), 24/24 robustness, Barnard's Star 0/58 usable exposures (refused), Kleopatra 31 detections
+  conservative 10% calibration floor (central 2.3%), 25/25 robustness (current floors), Barnard's Star 0/58 usable exposures (refused), Kleopatra 31 detections
   in 7 visits vs JPL Horizons at 0.15–0.18″ rms. No cut claims a detection of Planet X: HIPPARCHUS has not found it.
 
 Audio

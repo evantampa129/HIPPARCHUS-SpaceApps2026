@@ -234,24 +234,26 @@ reprojection; we do not yet know its origin.
 band-centre accuracy of \textcite{hui2026} supports. With the rule tightened to 0.25 or loosened to 0.75 of a channel
 (2, 8, 12 RW~Aur pairs; 11, 27, 38 WISE~0855 pairs) every conclusion still holds.
 \item \textbf{Calibration between epochs.} Instead of one control star we also use every clean, isolated field star at
-$S/N\ge10$ in the cutout. Our $29\times29$\,px cutouts hold only 0--2 such stars, so this ensemble is small. Its scatter
-gives a calibration floor of 12.5\% for RW~Aur. Added to the formal errors, the RW~Aur significances become 0.7--12.4$\sigma$
-instead of up to $175\sigma$, and the target still changes by 1.5--3.0 times relative to the field stars.
+$S/N\ge10$ in the cutout. Our $29\times29$\,px cutouts hold only 0--2 such stars, so this ensemble is small. In the first
+submission its scatter gave a calibration floor of 12.5\% for RW~Aur (0.7--12.4$\sigma$). That field-star floor is retired and is
+kept here as history only. The floors in use are those of the control stars: 2.3\% (central) and 10.0\% (conservative, $N=6$,
+poorly constrained), which turn the largest RW~Aur pair from $175\sigma$ into $25.7\sigma$ and $6.1\sigma$.
 \item \textbf{Many tests.} With 8 (RW~Aur) or 27 (WISE~0855) pairs, the chance of at least one false $5\sigma$ event
 is $5\times10^{-6}$ or $1.5\times10^{-5}$; keeping the single-test rate would need $5.4\sigma$ or $5.6\sigma$.
 The RW~Aur detection passes both.
 \end{itemize}
 
 \textbf{Stability.} Each claim was rechecked with aperture radii 1.5--3\,px, three sky annuli, the flags as given or
-grown by one pixel, with and without ensemble calibration, dropping each pair in turn, with the calibration floor
+grown by one pixel, with and without ensemble calibration, dropping each pair in turn, with the current control-star floors
+(central 2.3\% and conservative 10.0\%, recomputed offline in \texttt{robustness\_current\_floor.json}; the frozen \texttt{robustness.json} of the first submission used the retired 12.5\% floor)
 and with the three wavelength rules. We call a claim \emph{robust} if it holds in every check, \emph{sensitive} if in
 at least half and \emph{inconclusive} otherwise. This is a fixed rule, not a probability.
 \begin{table}[h]\centering\small
 \begin{tabular}{lcc}\toprule
 Claim & Holds & Label\\\midrule
-RW~Aur brightened $\ge\times1.5$ at $\ge5\sigma$ in some pair & 24/24 & robust\\
-RW~Aur brighter in \emph{every} pair, one at $\ge5\sigma$ & 18/24 & sensitive\\
-WISE~0855: no pair changes by $\ge5\sigma$ & 34/34 & robust\\
+RW~Aur brightened $\ge\times1.5$ at $\ge5\sigma$ in some pair & 25/25 & robust\\
+RW~Aur brighter in \emph{every} pair, one at $\ge5\sigma$ & 19/25 & sensitive\\
+WISE~0855: no pair changes by $\ge5\sigma$ & 36/36 & robust\\
 Barnard's Star & -- & refused (saturated)\\\bottomrule
 \end{tabular}
 \caption{Stability of each claim. The second RW~Aur claim fails only with a 1.5\,px aperture, where one pair
@@ -321,8 +323,8 @@ background, no wavelength dependence within the channel; the correlation test ab
 \item Fluxes are relative (aperture sums of surface brightness). They are adequate for ratios at matched wavelength
 but are not calibrated flux densities.
 \item The SPHEREx PSF is undersampled; aperture photometry after bilinear reprojection carries a systematic error that
-the formal $\sigma$ does not include. The control star bounds it to roughly 15\% and the field stars to 12.5\%
-(Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the size of the change ($\times2.5$) is
+the formal $\sigma$ does not include. The control star bounds it to roughly 15\% (the retired field-star floor of the first submission was 12.5\%, a historical value;
+Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the size of the change ($\times2.5$) is
 the robust result.
 \item The result uses one control star, and not every pair has one; the field-star check has only 0--2 stars per cutout. Target positions are approximate priors checked
 against catalogues only after the analysis. SPHEREx pixels are $6.15''$, so the RW~Aur measurement is of both

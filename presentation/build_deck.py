@@ -40,7 +40,7 @@ LOGOS = ROOT / "docs" / "design" / "HIPPARCHUS_logos_cutout" / "logos"
 MEMBERS = "Evangelos Tampachaniotis"  # we add team members ourselves; the script never invents them
 
 ev = {p.stem: json.loads(p.read_text()) for p in EVID.glob("*.json")}
-rob = ev["robustness"]["targets"]
+rob = ev["robustness_current_floor"]["targets"]  # NF-01: the checks with the current floors (the frozen robustness.json used the retired 12.5% floor)
 rw = ev["rw_aur_spherex-d1"]
 epsf = ev.get("epsf_check")
 motion = ev.get("motion_check")
@@ -250,7 +250,7 @@ lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_hol
          ("One floor definition everywhere; the floor rests on N = 6 control ratios and is poorly constrained. Experimental "
           "checks stay labelled EXPERIMENTAL; HIPPARCHUS has not found Planet X.", ACC, 13, True)]
 text(s, lines, 6.5, 1.55, 6.3, 5.3, 13)
-text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness.json).",
+text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness_current_floor.json).",
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
 
 # 6. RELEVANCE

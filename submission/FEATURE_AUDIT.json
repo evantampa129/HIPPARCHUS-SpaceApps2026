@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23",
+ "generated": "2026-12-12",
  "statuses": [
   "IMPLEMENTED_AND_VERIFIED",
   "IMPLEMENTED_EXPERIMENTAL",
@@ -9,9 +9,9 @@
   "NOT_APPLICABLE"
  ],
  "test_totals": {
-  "backend": 179,
-  "manim": 35,
-  "all": 214
+  "backend": 3580,
+  "manim": 42,
+  "all": 3622
  },
  "status_counts": {
   "IMPLEMENTED_AND_VERIFIED": 24,
@@ -53,7 +53,7 @@
     "backend/tests/test_cutouts.py",
     "backend/tests/test_quality.py"
    ],
-   "n_tests": 8,
+   "n_tests": 9,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#rw_aur",
    "limitations": "Published numbers read the wavelength with astropy's WCS (SIP shift up to 18 nm); a corrected mode exists.",
    "next_step": ""
@@ -92,7 +92,7 @@
     "backend/tests/test_compare.py",
     "backend/tests/test_compat.py"
    ],
-   "n_tests": 13,
+   "n_tests": 16,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#barnard",
    "limitations": "Pair rule (same detector, |Δλ| ≤ half a channel) equals a top-hat overlap ≥ 0.5, not the full response curve.",
    "next_step": ""
@@ -110,7 +110,7 @@
    "tests": [
     "backend/tests/test_compare.py"
    ],
-   "n_tests": 6,
+   "n_tests": 9,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#rw_aur",
    "limitations": "6.15″ pixels: RW Aur A+B unresolved; fluxes are relative, not absolutely calibrated.",
    "next_step": ""
@@ -164,7 +164,7 @@
     "backend/tests/test_graph.py",
     "backend/tests/test_claims_drift.py"
    ],
-   "n_tests": 25,
+   "n_tests": 46,
    "public_url": "",
    "limitations": "",
    "next_step": ""
@@ -181,7 +181,7 @@
    "tests": [
     "backend/tests/test_catalogs.py"
    ],
-   "n_tests": 4,
+   "n_tests": 16,
    "public_url": "",
    "limitations": "Needs network; CDS mirrors were used during an outage.",
    "next_step": ""
@@ -408,7 +408,7 @@
    "tests": [
     "backend/tests/test_minireport.py"
    ],
-   "n_tests": 5,
+   "n_tests": 6,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#reproduce",
    "limitations": "Built from the published evidence, not recomputed.",
    "next_step": ""
@@ -447,7 +447,7 @@
    ],
    "n_tests": 7,
    "public_url": "",
-   "limitations": "Not validated by its pre-registered rule: the archive has D1 data for only 3 of 5 holdout standards, and they share 40 exposures with the fit stars. No floor was fitted; the 12.5% floor stays a labelled conservative choice.",
+   "limitations": "Not validated by its pre-registered rule: the archive has D1 data for only 3 of 5 holdout standards, and they share 40 exposures with the fit stars. No floor was fitted; the 12.5% field-star floor of the first submission is retired and the only floors are the control-star floors (2.3% central, 10.0% conservative).",
    "next_step": "Holdout standards in fields away from the fit stars, with disjoint exposures."
   },
   {
@@ -499,7 +499,7 @@
    "tests": [
     "visualizations/manim/tests/"
    ],
-   "n_tests": 35,
+   "n_tests": 42,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#scenes",
    "limitations": "Full render takes about 40 min. M15 (identity card) is labelled CONCEPTUAL.",
    "next_step": ""
@@ -580,7 +580,7 @@
    "tests": [
     "backend/tests/test_guard.py"
    ],
-   "n_tests": 11,
+   "n_tests": 16,
    "public_url": "",
    "limitations": "Docker image built and verified locally (all routes 200); not hosted: Hugging Face answered 402, Docker Spaces now need a paid plan. Judge Mode on GitHub Pages is the public demo.",
    "next_step": "Find free hosting for the image, or run it locally."

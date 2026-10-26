@@ -104,7 +104,7 @@ FEATURES = [
      ["backend/scripts/run_calibration_followup.py"], ["submission/benchmark/calibration_followup_result.json"],
      [T + "test_science_followup.py"], "",
      "Not validated by its pre-registered rule: the archive has D1 data for only 3 of 5 holdout standards, and they share "
-     "40 exposures with the fit stars. No floor was fitted; the 12.5% floor stays a labelled conservative choice.",
+     "40 exposures with the fit stars. No floor was fitted; the 12.5% field-star floor of the first submission is retired and the only floors are the control-star floors (2.3% central, 10.0% conservative).",
      "Holdout standards in fields away from the fit stars, with disjoint exposures."),
     ("Completeness on empty sky over 100 real pairs (SIMULATED, post-hackathon)", "IMPLEMENTED_AND_VERIFIED",
      ["backend/scripts/run_injection_completeness.py"], ["submission/benchmark/injection_completeness.json"],

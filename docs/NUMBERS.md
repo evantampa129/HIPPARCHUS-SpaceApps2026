@@ -17,8 +17,8 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | barnard.usable | 0 | `barnard_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | wise0855.valid_pairs | 27 | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | wise0855.max_sigma | 1.9 | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, app, portal |
-| robustness.rw_aur_settings | 24/24 | `robustness.json` | validated_real_observation | README, report, slides |
-| robustness.rw_aur_settings_current | 25/25 | `robustness_current_floor.json` | validated_real_observation | README, Judge Mode, report, portal |
+| robustness.rw_aur_settings_frozen | 24/24 | `robustness.json` | validated_real_observation | README, report |
+| robustness.rw_aur_settings_current | 25/25 | `robustness_current_floor.json` | validated_real_observation | README, Judge Mode, report, slides, portal |
 | validation.null_scatter | 0.91 | `validation.json` | validated_real_observation | README, Judge Mode, report, portal |
 | validation.injection_snr5 | 44% | `validation.json` | synthetic_test | README, Judge Mode, portal |
 | validation.injection_snr7 | 99% | `validation.json` | synthetic_test | README, portal |
