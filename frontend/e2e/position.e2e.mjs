@@ -161,6 +161,21 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     assert.match(obs, /ra=279\.23&dec=38\.78/, `the exact typed position must be sent, got ${obs}`);
   });
 
+  test("round A4 item 13: a typed position never hangs if the list of stored stars does not answer (it waits 5 s at most)", async () => {
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    try {
+      await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      await ex.route("**/api/explore/stored", () => { /* never answered */ });
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("279.23 38.78");
+      const t0 = Date.now();
+      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("position-offer").waitFor({ timeout: 20000 });
+      const took = Date.now() - t0;
+      assert.ok(took >= 4000 && took < 12000, `the offer came after ${took} ms; the wait should be about 5 s`);
+    } finally { await ex.close(); }
+  });
+
   test("round A4 item 6: a typed position on a stored star says a stored result exists and never says none is held", async () => {
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     try {

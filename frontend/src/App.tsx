@@ -73,6 +73,7 @@ import TargetChecks from "./TargetChecks";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
+import { STORED_LIST_WAIT_MS, settledWithin } from "./raceTimeout";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, matchPreset, parseUrl, positionLink, shareLink, starLink } from "./urlstate";
@@ -496,7 +497,8 @@ export default function App() {
     const raText = exact?.ra ?? String(at.ra), decText = exact?.dec ?? String(at.dec);
     setSearched({ name: shown, ra: at.ra, dec: at.dec, official: at.oname || undefined });
     setRa(raText); setDec(decText);
-    await listReady.current;
+    // Round A4, item 13: never wait more than 5 s for the stored list; without it the position is treated as not stored and the page carries on.
+    await settledWithin(listReady.current, STORED_LIST_WAIT_MS);
     const list = listLatest.current ?? storedList;
     const sh = quick ? null : storedAt(list.items, at.ra, at.dec, list.match_arcsec);
     if (sh) { setStoredHit({ s: sh, quick: () => { const sig = startRequest(); setStoredHit(null); void openPosition(at, name, sig, exact, true); } }); return; }
