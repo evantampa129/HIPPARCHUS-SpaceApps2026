@@ -5,7 +5,7 @@ import { get } from "./api";
 import { storedPresetAnalysisPath } from "./movers";
 
 import { PREFETCH_IDS } from "./prefetchRules";
-export { idsToPrefetch, mayPrefetch } from "./prefetchRules";
+export { idsToPrefetch, mayPrefetch, warmFromLink } from "./prefetchRules";
 const warm = new Map<string, Promise<unknown>>();
 
 /** Ask for the stored results one after the other (never in parallel), when the browser is idle. Returns a function that stops it. */
@@ -32,4 +32,13 @@ export function takeWarm<T>(path: string): Promise<T> | null {
   if (!p) return null;
   warm.delete(path);
   return p as Promise<T>;
+}
+
+/** Ask for one stored result right now (no idle wait): used for a ?star= link, so it runs in parallel with the page's other first requests. A miss changes nothing. */
+export function warmNow(id: string): void {
+  const path = storedPresetAnalysisPath(id);
+  if (warm.has(path)) return;
+  const p = get<unknown>(path, {});
+  warm.set(path, p);
+  p.catch(() => warm.delete(path));
 }

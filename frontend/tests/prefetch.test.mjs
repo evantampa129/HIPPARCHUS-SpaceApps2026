@@ -16,3 +16,12 @@ test("only the three stored results the server holds are warmed, never a live or
   assert.deepEqual(m.idsToPrefetch(t), ["rw_aur", "barnard"]);
   assert.deepEqual(m.idsToPrefetch([]), []);
 });
+
+test("round A4 item 12: only a link to one of the three stored stars, with autorun on and not embedded, asks for its stored result at once", () => {
+  assert.equal(m.warmFromLink("barnard", true, false), "barnard");
+  assert.equal(m.warmFromLink("rw_aur", true, false), "rw_aur");
+  assert.equal(m.warmFromLink("eps_indi_b", true, false), null);
+  assert.equal(m.warmFromLink("barnard", false, false), null);
+  assert.equal(m.warmFromLink("barnard", true, true), null);
+  assert.equal(m.warmFromLink(null, true, false), null);
+});

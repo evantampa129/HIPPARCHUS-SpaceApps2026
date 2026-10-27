@@ -52,7 +52,7 @@ import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
 import Logo from "./Logos";
 import { cancelNoteFor, CANCEL_HONEST } from "./cancelRules";
-import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm } from "./prefetch";
+import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm, warmFromLink, warmNow } from "./prefetch";
 import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
@@ -249,6 +249,11 @@ export default function App() {
   };
 
   // We take the presets from the backend, so the list and its explanations live in one place.
+  // Round A4, item 12: a link to one of the three stored stars asks for its stored result first, in parallel with the target list and the server limits below.
+  useEffect(() => {
+    const star = warmFromLink(u.star, u.autorun, embed);
+    if (star && mayPrefetch((navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection)) warmNow(star);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])).finally(() => setTargetsReady(true)); }, []);
   useEffect(() => { get<FovLimits>("/fov", {}).then((l) => { setLimits(l); setLimitsState("ok"); }).catch(() => setLimitsState("missing")); }, []);
   useEffect(() => { get<ExploreMeta>("/explore/meta", {}).then(setMeta).catch(() => setMeta(null)); }, []);

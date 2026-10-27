@@ -588,6 +588,17 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     }
   });
 
+  test("round A4 item 12: a ?star=barnard link asks for the stored result before the target list has answered", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const asked = [];
+    pg.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.startsWith("/api/")) asked.push(u.pathname); });
+    await pg.route("**/api/targets", () => { /* held: the target list does not answer */ });
+    await pg.goto(`${base}/?star=barnard`);
+    await pg.waitForTimeout(1500);
+    assert.ok(asked.includes("/api/explore/stored_preset/barnard/analysis"), `the stored request was not made while the target list was still waiting: ${asked.join(" ")}`);
+    await pg.close();
+  });
+
   test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
     for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
       const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
