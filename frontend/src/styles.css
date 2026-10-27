@@ -777,3 +777,13 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .busy-logo .logo-mark { height: 26px; }
 @keyframes busy-pulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .busy-logo .logo-mark-wrap { animation: busy-pulse 2.2s ease-in-out infinite; } }
+
+/* NEOSSat card (round A4, item 10): readable column headers, and the table scrolls inside its card at narrow widths instead of squeezing the headers. */
+.neossat-scroll { overflow-x: auto; max-width: 100%; }
+.neossat-table { border-collapse: collapse; width: 100%; }
+.neossat-table th, .neossat-table td { padding: 6px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.neossat-table th { white-space: nowrap; }
+.neossat-fig { margin: 0; max-width: 120px; }
+.neossat-fig figcaption { margin: 2px 0 0; font-size: 0.78rem; line-height: 1.2; }
+@media (max-width: 600px) { .neossat-table th, .neossat-table td { padding: 4px 5px; font-size: 0.85rem; } .neossat-table th { white-space: normal; } .neossat-table img { width: 72px; height: 72px; } .neossat-fig { max-width: 78px; } .neossat-fig figcaption { font-size: 0.7rem; overflow-wrap: normal; } .neossat-table td a { overflow-wrap: anywhere; word-break: break-all; font-size: 0.75rem; } }
+.neossat-table td:first-child { white-space: nowrap; }

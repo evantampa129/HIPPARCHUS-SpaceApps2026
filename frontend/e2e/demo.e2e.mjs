@@ -561,6 +561,33 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A4 item 10: NEOSSat previews are labelled raw and unprocessed, and the table headers stay readable at 1300 and 390 px", async () => {
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    const obs = [0, 1, 2, 3].map((i) => ({ observation_id: `2026${i}0101_NEOS_OBS_${i}`, date: `2026-0${i + 1}-01`, exposure_s: 100, url: `https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/search/?id=${i}`, preview_url: `https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/p${i}.png` }));
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+      await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });
+      await pg.route("**/api/explore/neossat*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", reason: null, archive: "CADC", credit: "CADC", note: "Metadata only.", radius_deg: 0.1, observations: obs }) }));
+      await pg.route("https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: png }));
+      await pg.goto(`${base}/?star=eps_indi_b`);
+      await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+      await pg.getByTestId("start-live-run").click();
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      await pg.getByTestId("neossat-ask").scrollIntoViewIfNeeded();
+      await pg.getByTestId("neossat-ask").click();
+      await pg.getByTestId("neossat-table").waitFor({ timeout: 30000 });
+      assert.equal(await pg.getByTestId("neossat-preview-label").count(), 3, "the three shown entries each carry the label");
+      assert.equal((await pg.getByTestId("neossat-preview-label").first().innerText()).trim(), "raw CADC preview (unprocessed)");
+      // Each header is fully readable: no header is wider than its own cell, and nothing is cut off inside the scrolling box.
+      const bad = await pg.evaluate(() => [...document.querySelectorAll("[data-testid=neossat-table] th")].filter((th) => th.scrollWidth > th.clientWidth + 1).map((th) => th.textContent));
+      assert.deepEqual(bad, [], `cramped headers at ${width}px`);
+      const page = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(page <= 1, `the page scrolls sideways by ${page}px at ${width}px`);
+      await pg.close();
+    }
+  });
+
   test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
     for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
       const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });

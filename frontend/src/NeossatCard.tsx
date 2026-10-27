@@ -8,7 +8,11 @@ function Preview({ o }: { o: NeossatObs }) {
   const [failed, setFailed] = useState(false);
   const src = safePreview(o.preview_url);
   if (!src || failed) return <span data-testid="neossat-preview-unavailable">preview unavailable</span>;
-  return <img src={src} alt={`NEOSSat preview of ${o.observation_id}, from CADC`} width={96} height={96} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: "cover" }} onError={() => setFailed(true)} data-testid="neossat-preview" />;
+  return (
+    <figure className="neossat-fig">
+      <img src={src} alt={`Raw CADC preview (unprocessed) of NEOSSat observation ${o.observation_id}`} width={96} height={96} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: "cover" }} onError={() => setFailed(true)} data-testid="neossat-preview" />
+      <figcaption className="hint" data-testid="neossat-preview-label">raw CADC preview (unprocessed)</figcaption>
+    </figure>);
 }
 
 export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
@@ -31,10 +35,10 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
       {a && <>
         <p className="hint" role="status" data-testid="neossat-summary">{neossatSummary(a)}</p>
         {a.observations.length > 0 && (() => { const { shown, more } = shownObservations(a); return (<>
-          <table data-testid="neossat-table"><thead><tr><th>Date (UTC)</th><th>Exposure (s)</th><th>Preview (from CADC)</th><th>CADC page</th></tr></thead>
+          <div className="neossat-scroll"><table className="neossat-table" data-testid="neossat-table"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Exposure (s)</th><th scope="col">Preview</th><th scope="col">CADC page</th></tr></thead>
             <tbody>{shown.map((o) => (
               <tr key={o.observation_id}><td>{o.date ?? "unknown"}</td><td>{o.exposure_s ?? "unknown"}</td><td><Preview o={o} /></td>
-                <td><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table>
+                <td><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table></div>
           {more && <p className="hint" data-testid="neossat-more">{more}</p>}</>); })()}
         <p className="hint">{a.note} {a.credit}</p>
       </>}
