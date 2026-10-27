@@ -185,6 +185,8 @@ HIPPARCHUS does not find Planet X and does not claim to. A search for it needs t
 
 **Planet X sensitivity map (SIMULATED).** The same stored run, laid out as a map of the recovered fraction of injected slow movers over brightness and motion, with the blind spots next to it ([evidence](submission/evidence/planetx_sensitivity_map.json), built by `backend/scripts/make_planetx_map.py`; also in the app's Science view). Every number in it is SIMULATED. It does **not** claim a brightness or mass limit (no calibrated photometry), a detection probability (false alarms are not controlled), anything about other fields, and no sighting of Planet X.
 
+**In one sentence (SIMULATED, one field).** Fake movers injected into the real RW Aur cutouts at 0.6 to 1.4 pixels per day (what a body at about 400 to 1000 AU would show by parallax) were recovered in at least half of the 20 injected tracks per cell from 4 to 6 times the single-frame flux error, and in every one of them from 6 to 8 times (the range covers three speeds and two visit windows of 2.65 and 6.11 days). This describes the search code on simulated points; it is not a limit on the real sky, and the false-alarm level is not controlled.
+
 ![SIMULATED sensitivity map: recovered fraction of injected slow movers over brightness and motion, and the blind spots](docs/img/planetx_sensitivity_map.webp)
 
 
