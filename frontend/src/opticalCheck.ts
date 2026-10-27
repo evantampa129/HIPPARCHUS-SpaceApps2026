@@ -3,7 +3,7 @@ export interface OpticalDay { date: string; g: number; n: number }
 export interface OpticalCheck {
   name: string; source: string; n_clean_dates: number; n_clean_measurements: number; days: OpticalDay[];
   first: OpticalDay; last: OpticalDay; faintest: OpticalDay; faded_mag: number; brightened_after_faintest_mag: number; net_fainter_mag: number;
-  spherex: string; caveat: string;
+  spherex: string; caveat: string; label?: string; acknowledgement?: string;
 }
 
 export function validOptical(v: unknown): v is OpticalCheck {

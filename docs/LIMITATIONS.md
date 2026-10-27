@@ -30,7 +30,7 @@ This is a pattern in the evidence, not a single tested cause. Rows 3, 7 and 8 ha
   maximum 0.22 px. The earlier inconclusive result was therefore a cutout-size limit. Offsets of 0.1 px or more appear in about half of the pairs, so a
   registration correction is worth testing. It is not implemented or validated, and no bias correction is claimed.
 - Forced photometry at Gaia DR3 positions: 6 of 14 cutouts usable; median Spearman correlation between -G and flux 0.63 (minimum 0.32). This is a
-  recovery check, not a calibration or a detection. One target (R Draconis) fails the quality loader on all epochs and stays an abstention. Why four
+  recovery check, not a calibration or a detection. One target (R Draconis) has every epoch saturated or flagged and stays an abstention. Why four
   epochs of the other target also fail has not been diagnosed.
 
 ## Bayes-factor result for epsilon Indi B (EXPERIMENTAL, not independently reviewed)

@@ -282,7 +282,12 @@ def optical_check(target_id: str) -> dict:
     """The ASAS-SN optical light curve of R Draconis on the SPHEREx dates (stored evidence, display only; SPHEREx itself gives no measurement for this star)."""
     if target_id != "r_dra" or not RDRA_OPTICAL.exists():
         raise HTTPException(404, f"No optical check for {target_id}.")
-    return json.loads(RDRA_OPTICAL.read_text())
+    out = json.loads(RDRA_OPTICAL.read_text())
+    # Display additions (the stored file stays frozen): the card is labelled EXPERIMENTAL and carries the same ASAS-SN acknowledgement as the RW Aurigae card, read from its stored file.
+    out.setdefault("label", "EXPERIMENTAL")
+    if RW_AUR_EXTERNAL.exists():
+        out.setdefault("acknowledgement", json.loads(RW_AUR_EXTERNAL.read_text()).get("acknowledgement", ""))
+    return out
 
 
 RW_AUR_EXTERNAL = archive.DATA_DIR.parent / "submission" / "evidence" / "external_check_rw_aur.json"
