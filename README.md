@@ -163,7 +163,7 @@ What bounds it: outbound host names are limited to IRSA and the catalogue servic
 ```bash
 HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --stage /tmp/hipparchus-live   # stage the allowlisted files
 docker build -t hipparchus-live /tmp/hipparchus-live                              # optional local check
-docker run --rm -p 7860:7860 hipparchus-live                                       # open http://localhost:7860
+docker run --rm -p 7860:7860 hipparchus-live                                       # optional local check: see Run it
 hf auth login                                                                      # a write token
 hf repos create YOUR_NAME/hipparchus --type space --sdk docker --public --exist-ok
 hf upload YOUR_NAME/hipparchus /tmp/hipparchus-live . --repo-type space --commit-message "Deploy live demo"
@@ -561,7 +561,7 @@ HIPPARCHUS_OFFLINE=1 HIPPARCHUS_SYNTHETIC_CUTOUTS=1 HIPPARCHUS_CACHE_DIR=$D/cach
   HIPPARCHUS_RUNTIME_MANIFEST_DIR=$D/manifests HIPPARCHUS_DEMO_DIR=$D uvicorn hipparchus.serve:app --port 8080
 ```
 
-   Open http://localhost:8080. The banner says the data are synthetic. Pick a target, look at which exposure pairs are compared and which are refused, and read the reason beside each refusal.
+   Open the address from "Run it" (the app is served on port 8080 there). The banner says the data are synthetic. Pick a target, look at which exposure pairs are compared and which are refused, and read the reason beside each refusal.
 
 2. **Ask whether two of your own exposures can be compared.** You need, for each exposure, the wavelength at your target's pixel, the channel width and the mid-exposure time (MJD), as in the `*.json` files of [`submission/evidence`](submission/evidence). The detector is optional.
 
