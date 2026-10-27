@@ -31,6 +31,7 @@ WRITER = {
     "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",
     "robustness.json": "backend/scripts/reproduce_robustness.py",
     "robustness_current_floor.json": "backend/scripts/reproduce_robustness.py",
+    "blind_test.json": "backend/scripts/run_blind_test.py",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",
     "external_check_rw_aur.json": "backend/scripts/make_external_check.py",
     "ensemble_star_count.json": "backend/scripts/make_ensemble_star_count.py",
