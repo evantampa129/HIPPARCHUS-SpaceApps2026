@@ -8,7 +8,7 @@ import { pairsCsv, splitText } from "./pairs";
 import { download } from "./imaging";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
-import { CHIPS, Chip, ChipKind } from "./Chip";
+import { Chip, ChipKind, chipFor } from "./Chip";
 import { MEANING } from "./whatItMeans";
 import { headlinePair, likelyBecause, runVerdict, withinAllowance } from "./verdict";
 import { scopeNote } from "./liveScope";
@@ -36,10 +36,12 @@ export const movingHeadline = (name: string, frames: number): string => `${name}
 export const MOVING_SENTENCE = "This is a known moving object. The frames show it crossing the field, and the line follows it. No brightness comparison is made for a moving object.";
 
 /** Plain headline of the result, built from the pair numbers only. */
-export function resultTitle(name: string, kind: ChipKind, p: Pair | null): string {
+export function resultTitle(name: string, kind: ChipKind, p: Pair | null, cautious = false): string {
   if (kind === "refused") return `${name}: no valid comparison`;
   if (kind === "notsig") return `${name}: no clear change`;
   const down = !!p && p.flux_ratio != null && p.flux_ratio < 1;
+  // Item 1 (round A4): a pair that is statistically different but fails the cautious floor says so in the headline, in the words the sentence below uses.
+  if (kind === "likely" && cautious) return `${name}: statistically different, but not once the cautious calibration allowance is counted. Not confirmed`;
   if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
   return `${name} ${down ? "faded" : "brightened"}`;
 }
@@ -124,7 +126,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   const moving = !!r.stored_example;
   const kind = displayOnly || moving ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
-  const title = moving ? movingHeadline(name, r.epochs.length) : displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
+  const title = moving ? movingHeadline(name, r.epochs.length) : displayOnly ? `${name}: images only` : resultTitle(name, kind!, p, kind === "likely" && likelyBecause(r) === "cautious");
   const [note, setNote] = useState("");
   const [shareNote, setShareNote] = useState("");
   const share = async () => {
@@ -148,7 +150,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     numbers.push(["Photos", `${r.n_usable} usable of ${r.n_epochs}`]);
     const ob = ea?.provenance?.obs;
     const lc = document.querySelector('[data-testid="light-curve"] svg');
-    return { name, title, answer, kindLabel: moving ? "Moving object" : displayOnly ? "Images only" : CHIPS[kind!].text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
+    return { name, title, answer, kindLabel: moving ? "Moving object" : displayOnly ? "Images only" : chipFor(kind!, kind === "likely" && likelyBecause(r) === "cautious").text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
       dateA: ea ? day(ea) : undefined, dateB: eb ? day(eb) : undefined, chartSvg: lc ? lc.outerHTML : undefined, numbers,
       source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link, savedOn: new Date().toISOString().slice(0, 10) };
   };
@@ -175,7 +177,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       {quickLook && <p className="notice" role="note" data-testid="quick-look-note">{quickLook}</p>}
       <div className="result-head">
         <h2 id="result-h">{title}</h2>
-        {kind && <Chip kind={kind} />}
+        {kind && <Chip kind={kind} cautious={kind === "likely" && likelyBecause(r) === "cautious"} />}
         {mode === "science" && <span className="runline">{runTag}</span>}
         <button type="button" className="btn" onClick={onNew} data-testid="new-target">← All cases</button>
         {shareUrl && <button type="button" className="btn" onClick={share} data-testid="share-result">Share this result</button>}

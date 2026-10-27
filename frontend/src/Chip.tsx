@@ -7,7 +7,11 @@ export const CHIPS: Record<ChipKind, { text: string; mark: string }> = {
   refused: { text: "We can't tell", mark: "✕" },
   notsig: { text: "No clear change", mark: "≈" },
 };
-export function Chip({ kind }: { kind: ChipKind }) {
-  const c = CHIPS[kind];
-  return <span className={`chip chip-${kind}`} data-testid={`chip-${kind}`}><span aria-hidden="true">{c.mark}</span> {c.text}</span>;
+/** A "likely" verdict whose pairs all fail the cautious calibration allowance (the pair is statistically different, but the change is not confirmed) is shown with a neutral chip,
+ *  never an upward arrow. Display only: the verdict class is still "likely" (frontend/src/verdict.ts, mirrored in backend/hipparchus/display_verdict.py). */
+export const CAUTIOUS_CHIP = { text: "Not confirmed", mark: "≈" };
+export const chipFor = (kind: ChipKind, cautious = false) => (kind === "likely" && cautious ? CAUTIOUS_CHIP : CHIPS[kind]);
+export function Chip({ kind, cautious = false }: { kind: ChipKind; cautious?: boolean }) {
+  const c = chipFor(kind, cautious);
+  return <span className={`chip chip-${kind}${kind === "likely" && cautious ? " chip-cautious" : ""}`} data-testid={`chip-${kind}`}><span aria-hidden="true">{c.mark}</span> {c.text}</span>;
 }

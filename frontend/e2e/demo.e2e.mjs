@@ -508,6 +508,35 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A4 item 1: a pair that passes statistically and the central floor but fails the cautious floor says so everywhere: headline, chip, this pair and the context line agree, with no upward arrow", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    // The fixture is a real live answer whose pairs are set to the Epsilon Indi B case: 8 sigma on photon noise, 6.2 with the central floor, 1.7 with the cautious floor.
+    await pg.route("**/api/analyze*", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      assert.ok(j.comparisons.length > 0, "the fixture needs at least one comparable pair");
+      for (const c of j.comparisons) Object.assign(c, { changed: true, significance: 8, significance_with_floor: 6.2, significance_with_floor_conservative: 1.7, flux_ratio: 1.2, control_check: "within_floor" });
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const head = (await pg.locator("#result-h").innerText()).trim();
+    assert.match(head, /statistically different, but not once the cautious calibration allowance is counted\. Not confirmed/i);
+    assert.doesNotMatch(head, /likely brighter|likely fainter|brightened|faded/i);
+    const chip = (await pg.getByTestId("chip-likely").innerText()).trim();
+    assert.equal(chip, "≈ Not confirmed", "a neutral chip, never an upward arrow for a pair that fails the floor");
+    const answer = await pg.getByTestId("plain-answer").innerText();
+    assert.match(answer, /does not hold once the cautious calibration allowance is counted/);
+    const side = await pg.getByTestId("side-panel").innerText();
+    assert.doesNotMatch(side, /Likely changed/);
+    const quick = pg.getByTestId("quick-look-note");
+    if (await quick.count()) assert.match(await quick.innerText(), /not a confirmation/, "the context line says it is not a confirmation either");
+    assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
+    await pg.close();
+  });
+
   test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
     for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
       const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });

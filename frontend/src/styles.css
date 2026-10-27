@@ -94,7 +94,7 @@ svg.wordmark { width: auto; aspect-ratio: 215 / 22; color: var(--text, currentCo
 .site-footer details.credits p { max-width: 90ch; }
 /* One chip for CHANGED / REFUSED / NOT SIGNIFICANT: a symbol and a word, coloured by token. */
 .chip { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid currentColor; white-space: nowrap; }
-.chip-changed { color: var(--warn); } .chip-likely { color: var(--warn); border-style: dashed; } .chip-refused { color: var(--bad); } .chip-notsig { color: var(--muted); }
+.chip-changed { color: var(--warn); } .chip-likely { color: var(--warn); border-style: dashed; } .chip-likely.chip-cautious { color: var(--muted); } .chip-refused { color: var(--bad); } .chip-notsig { color: var(--muted); }
 /* Figures: JetBrains Mono with tabular numbers, so columns line up. */
 .mono, .runtag, .pairs td, .cmp-table td, .heat td, .stats b, .fov-tag { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
