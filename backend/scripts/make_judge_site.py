@@ -218,7 +218,7 @@ def motion_section() -> str:
  (G 18.4 and 19.4) and one single-exposure detector hit. JPL finds no known object within 100″. A new degenerate-track
  check flags it; with this vetting switched on, the blind search on the same cutouts returns Kleopatra only
  (<a href='{REPO}/blob/main/submission/evidence/motion_followup.json'>follow-up evidence</a>).</p>
- <p><b>Limits:</b> three known asteroids, each over a few days; no wide search for unknown movers. For the fast Eros an
+ <p><b>Limits:</b> three known asteroids in the blind search (a fourth, Agnes, in a separate test of three fresh fields), each over a few days; no wide search for unknown movers. For the fast Eros an
  order-2 polynomial does not describe the apparent path well, although the residuals against Horizons stay small.
  3-visit tracks can be chance alignments.
  <b>HIPPARCHUS has not found Planet X.</b></p>
@@ -935,7 +935,7 @@ def glance_section() -> str:
         ("Blind test (pre-registered, real data)", f"failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
         ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED x2 steps."),
         ("Multiple comparisons", f"with many epochs a stable star shows a false change in {c['multi.any_pair_rate']} of random subsets; a Benjamini-Hochberg step flags {c['multi.bh_q05_rate']}."),
-        ("External check", f"ASAS-SN, a different telescope: a check found the same direction ({c['external.change_mar']} from September 2025 to March 2026, {c['external.change_sep']} to September 2026); a re-run found no usable rows. Direction only."),
+        ("External check", f"ASAS-SN, a different telescope: a check found the same direction ({c['external.change_mar']} from September 2025 to March 2026, {c['external.change_sep']} to September 2026); two other attempts (a ZTF query and the older ASAS-SN client) found no usable rows and are recorded only as attempts. Direction only."),
         ("Random sample, not a blind test", f"{c['random.sampled']} of {c['random.planned']} planned stars were drawn (the catalogue service failed); {c['random.no_usable']} had no usable epoch so we cannot tell, {c['random.valid_pairs']} could be compared and showed no clear change, {c['random.changed']} were called Changed."),
     ]
     lis = "".join(f"<li><b>{esc(k)}:</b> {esc(v)}</li>" for k, v in rows)
@@ -1248,7 +1248,7 @@ so nothing here waits for a live archive download.</p>
    <li>Astrometric check: centroid shift between epochs per pair (RW Aur 0.14–0.78″, well under a 6.15″ pixel)
    and proper-motion propagation of catalogue positions (Barnard's Star, 10″/yr)</li></ul></div>
   <div><h3>Future research (not done)</h3><ul>
-   <li>Searching many fields for unknown movers (our moving-object check below is validated on three known asteroids only)</li>
+   <li>Searching many fields for unknown movers (our moving-object check below is validated on four known asteroids only: Kleopatra, Tamriko, Eros and Agnes)</li>
    <li>Separating blended stars: our joint A/B fit below shows SPHEREx cannot separate RW Aur A and B</li>
    <li>Calibrating against many field stars with larger cutouts</li></ul>
    <p class='muted'>HIPPARCHUS has not found Planet X or any new object.</p></div>

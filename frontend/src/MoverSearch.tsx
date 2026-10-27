@@ -1,5 +1,5 @@
 // HIPPARCHUS: "Find moving objects in this field". Pipeline stage: Explain. Inputs: GET /explore/movers/{aid}. EXPERIMENTAL.
-// The same finder that recovered three known asteroids, run on the frames already loaded; the tracks are drawn on the player and listed here.
+// The same finder that recovered known asteroids (Kleopatra, Tamriko, Eros and Agnes in two tests), run on the frames already loaded; the tracks are drawn on the player and listed here.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { MoversAnswer, moversPath, moversSummary, trackLine, validMovers } from "./movers";

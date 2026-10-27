@@ -29,7 +29,7 @@ SPHEREx exposure of a position in the NASA/IPAC IRSA archive, checks each one (w
 quality flags, noise), compares only pairs that are truly comparable, measures the change with formal and systematic
 errors, and then tries to break its own result. When a comparison cannot be trusted, it refuses and says why. On three
 real targets it measured RW Aurigae 2.56× brighter in a year (371 days; likely, not confirmed, because a comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out), refused Barnard's Star (saturated in all 58 epochs) and
-found no significant change in WISE 0855−0714. We also validated a moving-object search on three known asteroids, matching JPL Horizons to 0.15–0.18″ for
+found no significant change in WISE 0855−0714. We also validated a moving-object search on known asteroids (Kleopatra, Tamriko, Eros and Agnes in two tests), matching JPL Horizons to 0.15–0.18″ for
 (216) Kleopatra. That search looks for main-belt speeds. A distant planet would move far more slowly and leave the
 small cutouts between visits, so it is not tested. HIPPARCHUS has not found Planet X.
 

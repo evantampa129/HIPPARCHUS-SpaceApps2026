@@ -30,7 +30,7 @@ def rows() -> list[tuple[str, str, str, str, str]]:
          "rw_aur_spherex-d1.json", LIGHTAMBER),
         ("Can Barnard's Star epochs be compared?", "Refused", f"{bar['n_usable']} of {bar['n_epochs']} epochs usable (saturation flags)", "barnard_spherex-d6.json", RED),
         ("Has WISE 0855 changed?", "No significant\nchange", f"{wise['n_comparisons']} pairs, largest {wise['max_abs_significance']:.2f} sigma; too faint to prove it constant", "wise0855_spherex-d6.json", AMBER),
-        ("Is the moving point a known asteroid?", "Supported", "(216) Kleopatra linked in 7 visits;\n0.15 and 0.18 arcsec rms vs JPL Horizons", "motion_check.json", GREEN),
+        ("Is the moving point a known asteroid?", "Supported", "(216) Kleopatra linked (31 detections, 7 visits);\n0.15 and 0.18 arcsec rms vs JPL Horizons", "motion_check.json", GREEN),
         ("Does image subtraction help?", "Not adopted", "PSF-matched and ZOGY failed the rule fixed before running", "psfsub_check.json", GREY),
         ("Can SPHEREx split RW Aur A and B?", "Not adopted", "Joint PSF fit: not separable at 6.15 arcsec pixels", "jointpsf_check.json", GREY),
     ]
