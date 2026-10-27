@@ -161,6 +161,24 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     assert.match(obs, /ra=279\.23&dec=38\.78/, `the exact typed position must be sent, got ${obs}`);
   });
 
+  test("round A4 item 6: a typed position on a stored star says a stored result exists and never says none is held", async () => {
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    try {
+      await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      // The offline server holds no stored cutouts of RW Aurigae; the page is told it holds some, as the deployed server does.
+      await ex.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of (j.targets ?? j)) if (t.id === "rw_aur") t.stored_epochs = 11; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("76.9562 30.4012");
+      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
+      await ex.getByTestId("open-stored-offer").waitFor({ timeout: 30000 });
+      const body = await ex.locator("body").innerText();
+      assert.match(await ex.getByTestId("position-offer-text").innerText(), /^A stored result exists for RW Aurigae; a live run of this position is also possible\./);
+      assert.doesNotMatch(body, /No stored result is held for this position/);
+      assert.match(body, /Open the stored result for RW Aurigae/);
+    } finally { await ex.close(); }
+  });
+
   test("a position that matches a stored analysis (WASP-18) opens the stored answer first, with the live run offered only as a labelled quick look", async () => {
     // RULE CHANGE (owner 2026-12-16, final fix round, item 2): stored analysis first, "Quick look" second. RULE CHANGE (owner 2026-12-17): the button no longer states a number; the answer states the number the run really used.
     const sent = [];

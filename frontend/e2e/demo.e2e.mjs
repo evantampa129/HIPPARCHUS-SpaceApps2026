@@ -537,6 +537,30 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A4 item 7: a ?star= link to a preset with no stored result says there is no stored result once, not twice", async () => {
+    for (const id of ["eps_indi_b", "r_dra"]) {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+      await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      await pg.goto(`${base}/?star=${id}`);
+      await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+      const body = await pg.locator("main").innerText();
+      assert.equal((body.match(/no stored result/gi) ?? []).length, 1, `${id}: the page says "no stored result" ${(body.match(/no stored result/gi) ?? []).length} times`);
+      await pg.close();
+    }
+  });
+
+  test("round A4 item 8: story screen 3 says the comparison star once, not twice", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?autorun=0`);
+    await pg.getByTestId("story-open-card").click();
+    await pg.getByTestId("story").waitFor();
+    for (let i = 0; i < 2; i++) await pg.getByTestId("story-next").click();
+    const t = await pg.getByTestId("story-text").innerText();
+    assert.equal((t.match(/comparison star/gi) ?? []).length, 1, t);
+    assert.equal((t.match(/14%/g) ?? []).length, 1, t);
+    await pg.close();
+  });
+
   test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
     for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
       const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });

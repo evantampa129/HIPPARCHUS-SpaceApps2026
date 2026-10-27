@@ -6,7 +6,7 @@ import { PLAIN_SENTENCES } from "./plain";
 export const STORY_SCREENS = [
   { h: "What is it?", t: "RW Aurigae is a young star in the constellation Auriga. It is still forming, so its brightness is known to change." },
   { h: "What SPHEREx saw", t: "NASA's SPHEREx telescope took two photos of the star, a year apart, in the same colour of infrared light. Watch them blink." },
-  { h: "What it means", t: `${PLAIN_SENTENCES.rw_aur} The change is clear on photon noise alone, but a comparison star differs too (14% ± 9%), so it stays unconfirmed.` },
+  { h: "What it means", t: `${PLAIN_SENTENCES.rw_aur} The change is clear on photon noise alone, but it stays unconfirmed.` },
 ] as const;
 
 export default function Story({ onBack, onOpen }: { onBack: () => void; onOpen: () => void }) {

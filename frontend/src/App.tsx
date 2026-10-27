@@ -683,13 +683,15 @@ export default function App() {
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>
       <p>{liveOffer.why}</p>
-      <p className="hint">This server has no stored result for this star, so nothing was started. A live run asks the NASA archive for its photos.</p>
+      <p className="hint">A live run asks the NASA archive for its photos.</p>
       <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); setAutoNote(`This server has no stored result for ${t.name}; the result below is a live quick look.`); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const positionOfferEl = positionOffer && !busy && !res ? (
     <section className="card" data-testid="position-offer" aria-labelledby="position-offer-h">
       <h2 id="position-offer-h">A position, not a star</h2>
-      <p className="hint">No stored result is held for this position, so nothing was started. A live run asks the NASA archive for its photos.</p>
+      {storedOffer
+        ? <p className="hint" data-testid="position-offer-text">A stored result exists for {storedOffer.t.name}; a live run of this position is also possible. A live run asks the NASA archive for its photos.</p>
+        : <p className="hint" data-testid="position-offer-text">No stored result is held for this position, so nothing was started. A live run asks the NASA archive for its photos.</p>}
       <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const o = positionOffer; setPositionOffer(null); const sig = startRequest(); void openPosition(o.at, o.name, sig, o.exact, true, false); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const typedNoteEl = typedNote && (busy || !res) ? <p className="hint" role="status" data-testid="typed-note">{typedNote}</p> : null;

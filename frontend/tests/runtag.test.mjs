@@ -49,3 +49,10 @@ test("the run label wraps: it never forces the page wider than a 320 px screen",
   assert.match(rule, /max-width:\s*100%/);
   assert.match(rule, /overflow-wrap:\s*anywhere/);
 });
+
+test("round A4 item 9: a stored result says stored result with no date, never cached with today's date", () => {
+  for (const extra of [{ stored_result: { id: "rw_aur" } }, { stored_example: { name: "Kleopatra" } }]) {
+    const i = m.runInfo({ analysis_id: "abcdef0123456789", generated_at: "2026-12-20T01:02:03+00:00", n_epochs: 7, archive_status: "cached", ...extra });
+    assert.equal(m.describeRun(i), "Run abcdef01 (stored result, 7 epochs)");
+  }
+});
