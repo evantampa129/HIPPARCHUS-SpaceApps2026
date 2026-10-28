@@ -667,6 +667,111 @@
    ]
   },
   {
+   "id": "blind.var_detected",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, variables with a valid pair that the unchanged pipeline flagged as changed (S1 needs at least 5 such variables, so it is inconclusive).",
+   "caveat": "Only one of 10 variables had a valid pair; the verdict is inconclusive, not a pass.",
+   "value": [
+    1,
+    1
+   ],
+   "display": "1 of 1",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.var_refused",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, Gaia variables the pipeline refused (no valid pair, mostly saturated bright red giants).",
+   "caveat": "A refusal is a result, not a failure to run.",
+   "value": [
+    9,
+    10
+   ],
+   "display": "9 of 10",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_flagged",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, unflagged Gaia stars with a valid pair that the pipeline flagged as changed WITHOUT a calibration floor (pre-registered S2 allows at most 25%: not met).",
+   "caveat": "Small sample (5); every flag came from pairs with large statistical significance and no floor.",
+   "value": [
+    3,
+    5
+   ],
+   "display": "3 of 5",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_floor_flagged",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, the same stable stars flagged once the 2.3% central floor is applied (pre-registered secondary analysis).",
+   "caveat": "Secondary, not the pass criterion; the floor was set before this test, but the sample is only 5.",
+   "value": [
+    0,
+    5
+   ],
+   "display": "0 of 5",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_refused",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, unflagged Gaia stars the pipeline refused.",
+   "caveat": "A refusal is a result.",
+   "value": [
+    5,
+    10
+   ],
+   "display": "5 of 10",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "refused.total",
    "status": "validated_real_observation",
    "claim": "Pairs of the three stars refused, each with its reason code.",
