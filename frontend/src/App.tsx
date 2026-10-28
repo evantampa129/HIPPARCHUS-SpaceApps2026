@@ -3,6 +3,7 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
+import { deltaMagText } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1623,7 +1624,7 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
           <div className="meaning" data-testid="pair-meaning"><b>What does this mean?</b>{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>
           {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
           <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
-          <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}</p>
+          <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}{deltaMagText(p.flux_ratio) ? ` (${deltaMagText(p.flux_ratio)})` : ""}</p>
           <p>Time between epochs: {fmt(p.dt_days, 1)} days</p>
           <p className={controlLine(p).tone === "ok" ? "okt" : controlLine(p).tone === "bad" ? "badt" : "warn"} data-testid="pair-control">
             {controlLine(p, p.control_star?.x, p.control_star?.y).text}
@@ -1683,7 +1684,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
                   const ok = c?.claim_holds ? c.claim_holds[first] : null;
                   return (
                     <td key={an.join("-")} className={ok === null || ok === undefined ? "na" : ok ? "ok" : "no"}
-                        title={c ? `${c.n_pairs} pairs; strongest ratio ${c.strongest_ratio?.toFixed(2)}; max |sigma| ${c.max_abs_sig?.toFixed(1)}` : ""}>
+                        title={c ? `${c.n_pairs} pairs; strongest ratio ${c.strongest_ratio?.toFixed(2)}${deltaMagText(c.strongest_ratio) ? ` (${deltaMagText(c.strongest_ratio)})` : ""}; max |sigma| ${c.max_abs_sig?.toFixed(1)}` : ""}>
                       {c?.strongest_ratio != null ? `×${c.strongest_ratio.toFixed(2)}` : "–"}
                       <br /><small>{c?.max_abs_sig != null ? `${c.max_abs_sig.toFixed(1)}σ` : ""}</small>
                     </td>);

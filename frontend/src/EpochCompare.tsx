@@ -1,5 +1,6 @@
 // HIPPARCHUS: Compares two epochs of one target after the compatibility check.
 // Pipeline stage: Challenge. Inputs: Analysis result, /explore/compat. Outputs: pair comparison view.
+import { deltaMagText } from "./magnitude";
 import { useEffect, useState } from "react";
 import { API, Analysis, Compat, CompatRow, Pair, observe } from "./api";
 import { prefersReducedMotion } from "./imaging";
@@ -213,7 +214,7 @@ function ChangePanel({ p }: { p: Pair }) {
           <p className={p.changed ? "badt big" : "okt big"}>
             {p.changed ? `Brightness-change flag: ${fmt(p.significance, 1)}σ (nominal)` : `No brightness-change flag (${fmt(p.significance, 1)}σ, nominal)`}
           </p>
-          <p>Later / earlier flux ratio: ×{fmt(p.flux_ratio, 2)} over {fmt(p.dt_days, 1)} days.</p>
+          <p>Later / earlier flux ratio: ×{fmt(p.flux_ratio, 2)} over {fmt(p.dt_days, 1)} days.{deltaMagText(p.flux_ratio) ? ` In magnitudes: ${deltaMagText(p.flux_ratio)}.` : ""}</p>
           <p>{p.control_star
             ? `Control star in the same cutout: ×${fmt(p.control_star.ratio, 2)} (${fmt(p.control_star.significance, 1)}σ).`
             : "No control star in this cutout: the flag rests on formal errors only."}</p>

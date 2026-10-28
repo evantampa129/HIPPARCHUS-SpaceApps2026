@@ -434,6 +434,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.match(t, /Independent check: RW Aurigae against ASAS-SN/);
     assert.match(t, /September 2025 to March 2026 the ground-based g-band light was brighter, by 0\.32 mag/);
     assert.match(t, /September 2025 to September 2026 .* by 0\.74 mag/);
+    assert.match(t, /Optical \(ASAS-SN\) and infrared \(SPHEREx\) magnitude changes are not directly comparable; the comparison is qualitative\./, "round 1 item 1.4: the note sits beside the ASAS-SN card");
     assert.match(t, /context, not a confirmation/); assert.doesNotMatch(t, /saturated_rows_after_mjd_60800|SATURATED_APERTURE/); assert.match(t, /rows flagged as saturated are not used in the main run; none of the rows after MJD 60800 carried that flag/); assert.match(t, /EXPERIMENTAL/);
     assert.ok(live.every((u) => u.startsWith(base)), "the card needs no request outside this server (stored evidence file)");
     await pg.close();
@@ -534,6 +535,24 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     const quick = pg.getByTestId("quick-look-note");
     if (await quick.count()) assert.match(await quick.innerText(), /not a confirmation/, "the context line says it is not a confirmation either");
     assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
+    await pg.close();
+  });
+
+  test("round 1 item 1.4: next to the brightness ratio the result says the change in magnitudes, after the plain sentence, and the two numbers agree", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.getByTestId("how-do-we-know").locator("summary").click();
+    const line = (await pg.getByTestId("mag-line").innerText()).trim();
+    assert.match(line, /^In magnitudes: [\u2212+]\d\.\d{2,3} mag, (brighter|fainter)/);
+    assert.doesNotMatch(line, /NaN|undefined|Infinity/);
+    const ratio = Number((await pg.getByTestId("side-number").innerText()).match(/\u00D7(\d+\.\d+)/)[1]);
+    const shown = Number(line.match(/([\u2212+]\d\.\d{2,3}) mag/)[1].replace("\u2212", "-"));
+    // The ratio on screen is rounded to two decimals, so the magnitude may differ from the one computed from it by that rounding.
+    const lo = -2.5 * Math.log10(ratio + 0.005) - 0.0011, hi = -2.5 * Math.log10(ratio - 0.005) + 0.0011;
+    assert.ok(shown >= lo && shown <= hi, `${shown} mag is not the change for a ratio of ${ratio}`);
+    const order = await pg.evaluate(() => document.querySelector('[data-testid="plain-answer"]').compareDocumentPosition(document.querySelector('[data-testid="mag-line"]')) & Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.ok(order, "the plain sentence stays first");
     await pg.close();
   });
 

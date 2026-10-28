@@ -13,6 +13,7 @@ export const GLOSSARY = {
   central: { term: "central floor", text: "The best single estimate of the calibration floor, taken from the control stars." },
   bh: { term: "Benjamini–Hochberg", text: "A standard way to keep false alarms down when many pairs of photos are tested at once." },
   pair: { term: "pair", text: "Two photos of the same star, taken on different dates, that we compare with each other." },
+  magnitude: { term: "magnitude", text: "The astronomers' scale for brightness. A smaller number means brighter, and every extra magnitude makes a star about two and a half times fainter." },
   saturated: { term: "saturated", text: "So bright that the detector is overfilled, so the true brightness cannot be read." },
 } as const;
 export type TermKey = keyof typeof GLOSSARY;

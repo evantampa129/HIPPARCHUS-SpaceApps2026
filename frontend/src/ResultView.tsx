@@ -21,6 +21,7 @@ import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
 import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
+import { abLine, deltaMagText, magLine } from "./magnitude";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -145,6 +146,8 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
       if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)} sigma (threshold 5 sigma)${withinNoise(p, kind) ? ", within the noise" : ""}`]);
       if (p.control_star) numbers.push(["Control star", `ratio ${f2(p.control_star.ratio)}`]);
+      const dmText = kind !== "refused" ? deltaMagText(p.flux_ratio) : null;
+      if (dmText) numbers.push(["Change in magnitude (later minus earlier)", dmText]);
       numbers.push(["Wavelength of the two photos", `${f2(p.lambda_a_um)} and ${f2(p.lambda_b_um)} µm`]);
     }
     numbers.push(["Photos", `${r.n_usable} usable of ${r.n_epochs}`]);
@@ -369,12 +372,14 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         </div>
       )}
       {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
+      {mode === "science" && kind !== "refused" && <MagLines p={p} />}
       {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
           {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
+          {kind !== "refused" && <MagLines p={p} />}
           <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>
           {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
           {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
@@ -424,6 +429,16 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
       {(displayOnly || kind) && !moving && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}
     </aside>
   );
+}
+
+/** The same change in magnitudes (display only): the change, its photon-noise error and the two floors; the absolute magnitudes where the pixel solid angle is known. The plain sentence above stays first. */
+function MagLines({ p }: { p: Pair | null }) {
+  const m = magLine(p), a = abLine(p);
+  if (!m) return null;
+  return <>
+    <p className="hint" data-testid="mag-line"><Terms text={m} /></p>
+    {a && <p className="hint" data-testid="ab-line">{a}</p>}
+  </>;
 }
 
 /** Before and after as two bars on one scale, with the pair's own uncertainty on each bar and, when the difference is inside it, the plain line saying so

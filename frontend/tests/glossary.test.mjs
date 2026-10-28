@@ -11,7 +11,8 @@ test("the five words of the brief are explained, each in one to three plain sent
   // RULE CHANGE (owner 2026-12-15, F3): the five words of the brief stay; eight more words of Show details are added, one sentence each
   const five = ["epoch", "floor", "refused", "sigma", "wavelength"];
   for (const k of five) assert.ok(k in G, k);
-  assert.deepEqual(Object.keys(G).sort(), [...five, "bh", "cautious", "central", "flux", "pair", "photon", "ratio", "saturated"].sort());
+  // RULE CHANGE (owner, improvement plan round 1, item 1.4): the glossary gains the word "magnitude".
+  assert.deepEqual(Object.keys(G).sort(), [...five, "bh", "cautious", "central", "flux", "magnitude", "pair", "photon", "ratio", "saturated"].sort());
   for (const g of Object.values(G)) {
     const n = g.text.split(/(?<=\.)\s/).length;
     assert.ok(n >= 1 && n <= 3 && g.text.length < 260, g.term);
