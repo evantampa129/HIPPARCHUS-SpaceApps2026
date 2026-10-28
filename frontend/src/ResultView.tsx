@@ -472,6 +472,8 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
   // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
   const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
+    // Round A5, item 1: a pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
+    : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, within the cautious calibration allowance: not confirmed`
     : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
     : "there is no clear change";
   const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;

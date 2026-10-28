@@ -536,6 +536,10 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.doesNotMatch(side, /Likely changed/);
     const quick = pg.getByTestId("quick-look-note");
     if (await quick.count()) assert.match(await quick.innerText(), /not a confirmation/, "the context line says it is not a confirmation either");
+    // Round A5, item 1: the chart caption follows the same display rule: no "likely" for a pair that fails the cautious floor.
+    const cap = (await pg.getByTestId("chart-lightcurve-text").innerText()).trim();
+    assert.match(cap, /; ×1\.20 brighter in this pair, within the cautious calibration allowance: not confirmed\.$/);
+    assert.doesNotMatch(cap, /likely/i);
     assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
     await pg.close();
   });
@@ -627,6 +631,24 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       assert.deepEqual(bad, [], `cramped headers at ${width}px`);
       const page = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(page <= 1, `the page scrolls sideways by ${page}px at ${width}px`);
+      // Round A5, item 2: no word of a header and no CADC id is broken inside itself (every word is drawn on one line), at both widths.
+      const broken = await pg.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll("[data-testid=neossat-table] th, [data-testid=neossat-table] td a")) {
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = w.nextNode(); n; n = w.nextNode()) {
+            for (const m of n.textContent.matchAll(/\S+/g)) {
+              const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+              const tops = new Set([...r.getClientRects()].map((q) => Math.round(q.top)));
+              if (tops.size > 1) out.push(m[0]);
+            }
+          }
+        }
+        return out;
+      });
+      assert.deepEqual(broken, [], `a word is broken inside itself at ${width}px`);
+      const idWrap = await pg.evaluate(() => getComputedStyle(document.querySelector("[data-testid=neossat-table] td a")).whiteSpace);
+      assert.equal(idWrap, "nowrap", "a CADC id never wraps");
       await pg.close();
     }
   });

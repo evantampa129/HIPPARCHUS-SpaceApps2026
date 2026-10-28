@@ -785,7 +785,9 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .neossat-table th { white-space: nowrap; }
 .neossat-fig { margin: 0; max-width: 120px; }
 .neossat-fig figcaption { margin: 2px 0 0; font-size: 0.78rem; line-height: 1.2; }
-@media (max-width: 600px) { .neossat-table th, .neossat-table td { padding: 4px 5px; font-size: 0.85rem; } .neossat-table th { white-space: normal; } .neossat-table img { width: 72px; height: 72px; } .neossat-fig { max-width: 78px; } .neossat-fig figcaption { font-size: 0.7rem; overflow-wrap: normal; } .neossat-table td a { overflow-wrap: anywhere; word-break: break-all; font-size: 0.75rem; } }
+@media (max-width: 600px) { .neossat-table th, .neossat-table td { padding: 4px 5px; font-size: 0.85rem; } .neossat-table th { white-space: normal; overflow-wrap: normal; word-break: normal; } .neossat-table img { width: 72px; height: 72px; } .neossat-fig { max-width: 78px; } .neossat-fig figcaption { font-size: 0.7rem; overflow-wrap: normal; } /* Round A5, item 2: a header wraps only between words. */ .neossat-table td a { font-size: 0.75rem; } }
+/* Round A5, item 2: the CADC id never breaks inside the number, at any width: it stays on one line and the table scrolls on its own. */
+.neossat-table td a { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .neossat-table td:first-child { white-space: nowrap; }
 
 /* Round 1 item 1.2: the fixed badge at the top of every result (stored result or live quick look). */
