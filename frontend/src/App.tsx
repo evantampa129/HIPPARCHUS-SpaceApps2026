@@ -254,7 +254,12 @@ export default function App() {
     const star = warmFromLink(u.star, u.autorun, embed);
     if (star && mayPrefetch((navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection)) warmNow(star);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { get<Target[]>("/targets", {}).then(setTargets).catch(() => setTargets([])).finally(() => setTargetsReady(true)); }, []);
+  // A typed position can arrive before the target list has (a stored star is then not recognised): openPosition waits for it, 5 s at most, and reads the list from the ref.
+  const targetsLatest = useRef<Target[] | null>(null);
+  const targetsLoaded = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    targetsLoaded.current = get<Target[]>("/targets", {}).then((t) => { targetsLatest.current = t; setTargets(t); }).catch(() => setTargets([])).finally(() => setTargetsReady(true));
+  }, []);
   useEffect(() => { get<FovLimits>("/fov", {}).then((l) => { setLimits(l); setLimitsState("ok"); }).catch(() => setLimitsState("missing")); }, []);
   useEffect(() => { get<ExploreMeta>("/explore/meta", {}).then(setMeta).catch(() => setMeta(null)); }, []);
   // The list of stored analyses is asked once at load. A position typed before it has arrived waits for it (listReady), so the stored answer is never missed for being quick.
@@ -493,10 +498,12 @@ export default function App() {
   };
   // The part of the name search after a position is known (resolved from a name, or typed as numbers): a stored star opens its stored answer, anything else is a live run.
   const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false, confirm = false) => {
-    const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
+    await settledWithin(targetsLoaded.current, STORED_LIST_WAIT_MS);
+    const known = targetsLatest.current ?? targets;
+    const t = known.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     // A stored-only server, or a preset that only exists as stored evidence, has nothing else to run: the stored result opens. Anywhere else a searched position is run live, and a star stored within 10 arcsec is offered as a button next to it (never opened silently).
     if (t && (limits?.stored_only || (t.evidence && !t.live))) { analyzeTarget(t); return; }
-    const near = nearStored(targets, at.ra, at.dec);
+    const near = nearStored(known, at.ra, at.dec);
     setStoredOffer(near && (near.stored_epochs ?? 0) > 0 ? { t: near, epochs: near.stored_epochs ?? 0 } : null); setStoredOfferNote(null); setAutoNote("");
     const shown = name.trim();
     const raText = exact?.ra ?? String(at.ra), decText = exact?.dec ?? String(at.dec);
