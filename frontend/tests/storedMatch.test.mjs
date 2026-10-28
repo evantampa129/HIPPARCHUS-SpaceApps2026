@@ -24,11 +24,10 @@ test("the distance is the sky distance: RA differences shrink with cos(dec)", ()
   assert.equal(M.storedAt(items, 24.354568 + 0.002, -45.677734, 4), null);
 });
 
-test("the quick-look sentence says it is a quick look, how many epochs it used, and that it may differ", () => {
-  const t = M.quickLookNote(30, items[0]);
-  assert.match(t, /^Quick look \(30 epochs\)/);
-  assert.match(t, /may differ from the full stored analysis: No clear change, 92 valid pairs/);
-  assert.match(t, /30 of the 78 epochs of WASP-18/);
+test("the quick-look sentence says what the full stored analysis found and that this verdict may differ; the count of this run is in the badge", () => {
+  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the note no longer repeats the words "Quick look" or the number of epochs used; the badge at the top carries them.
+  const t = M.quickLookNote(items[0]);
+  assert.match(t, /^The full stored analysis of WASP-18 uses all 78 epochs and says: No clear change, 92 valid pairs\. This verdict may differ from it\.$/);
 });
 
 test("the epoch count of a quick look is the server's own: epoch_cap.used, else the epochs returned, never a constant", () => {
@@ -38,9 +37,10 @@ test("the epoch count of a quick look is the server's own: epoch_cap.used, else 
   assert.notEqual(M.quickUsed({ epoch_cap: { used: 9, available: 20 }, n_epochs: 9 }), 8);
 });
 
-test("a live run of a preset whose stored evidence gives a verdict says what that is, with the real n and N, and that it is not a confirmation (both live presets)", () => {
-  assert.equal(M.liveTargetNote("Epsilon Indi B", "not measurable", 5, 8, "eps_indi_b"),
-    "The stored evidence for Epsilon Indi B says its brightness is not measurable. This live quick look uses only 5 of the 8 images, so it is not a confirmation.");
-  assert.equal(M.liveTargetNote("R Draconis", "not measurable", 3, 4, "r_dra"),
-    "The stored result for R Draconis says its brightness is not measurable. This live quick look uses only 3 of the 4 images, so it is not a confirmation.");
+test("a live run of a preset whose stored evidence gives a verdict says what that is and that it is not a confirmation (both live presets); n and N are in the badge", () => {
+  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the counts moved to the badge at the top of the result.
+  assert.equal(M.liveTargetNote("Epsilon Indi B", "not measurable", "eps_indi_b"),
+    "The stored evidence for Epsilon Indi B says its brightness is not measurable. This live result is not a confirmation.");
+  assert.equal(M.liveTargetNote("R Draconis", "not measurable", "r_dra"),
+    "The stored result for R Draconis says its brightness is not measurable. This live result is not a confirmation.");
 });

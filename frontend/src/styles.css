@@ -787,3 +787,8 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .neossat-fig figcaption { margin: 2px 0 0; font-size: 0.78rem; line-height: 1.2; }
 @media (max-width: 600px) { .neossat-table th, .neossat-table td { padding: 4px 5px; font-size: 0.85rem; } .neossat-table th { white-space: normal; } .neossat-table img { width: 72px; height: 72px; } .neossat-fig { max-width: 78px; } .neossat-fig figcaption { font-size: 0.7rem; overflow-wrap: normal; } .neossat-table td a { overflow-wrap: anywhere; word-break: break-all; font-size: 0.75rem; } }
 .neossat-table td:first-child { white-space: nowrap; }
+
+/* Round 1 item 1.2: the fixed badge at the top of every result (stored result or live quick look). */
+.result-badge { display: inline-block; margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; padding: 2px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--card); }
+.result-badge.stored { color: var(--accent); border-color: var(--accent); }
+.result-badge.live { color: var(--warn); border-style: dashed; border-color: var(--warn); }

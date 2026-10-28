@@ -240,7 +240,9 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.getByTestId("quick-look").click();
       const note = ex.getByTestId("quick-look-note");
       await note.waitFor({ timeout: 30000 });
-      assert.match(await note.innerText(), /^Quick look \(7 epochs\)/, "the sentence must carry the count of the response");
+      // RULE CHANGE (owner, improvement plan round 1, item 1.2): the count of the response is in the badge, not in the note.
+      assert.match(await ex.getByTestId("result-badge").innerText(), /^Live quick look \(7 of \d+ images\)$/, "the badge must carry the count of the response");
+      assert.doesNotMatch(await note.innerText(), /quick look|\b7\b/i, "the note does not repeat the badge");
       assert.equal(urls.length, 1);
       assert.equal(new URL(urls[0]).searchParams.has("limit"), false, "the page must not claim a limit it does not send");
     } finally { await ex.close(); }

@@ -504,7 +504,9 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.getByTestId("start-live-run").click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     const note = (await pg.getByTestId("autorun-note").innerText()).trim();
-    assert.equal(note, "This server has no stored result for Epsilon Indi B; the result below is a live quick look.");
+    // RULE CHANGE (owner, improvement plan round 1, item 1.2): "live quick look" is the badge at the top of the result, so the line says only why.
+    assert.equal(note, "This server has no stored result for Epsilon Indi B.");
+    assert.match((await pg.getByTestId("result-badge").innerText()).trim(), /^Live quick look \(\d+ of \d+ images\)$/);
     assert.doesNotMatch(await pg.locator("body").innerText(), /so no run was started/);
     await pg.close();
   });
@@ -535,6 +537,28 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     const quick = pg.getByTestId("quick-look-note");
     if (await quick.count()) assert.match(await quick.innerText(), /not a confirmation/, "the context line says it is not a confirmation either");
     assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
+    await pg.close();
+  });
+
+  test("round 1 item 1.2: a stored result carries the fixed badge Stored result at the top, and the notes do not repeat it", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    // This offline server holds no stored result files, so the fixture marks the answer the way the Space does for a stored star (stored_result); a plain answer is a live run.
+    let stored = true;
+    await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); if (stored) j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; else j.epoch_cap = { used: j.n_epochs, available: j.n_epochs + 3 }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const badge = pg.getByTestId("result-badge");
+    assert.equal((await badge.innerText()).trim(), "Stored result");
+    assert.equal(await badge.getAttribute("data-kind"), "stored");
+    const first = await pg.evaluate(() => document.querySelector('[data-testid="result-view"]').firstElementChild.getAttribute("data-testid"));
+    assert.equal(first, "result-badge", "the badge is the first thing of the result");
+    assert.equal(await pg.getByTestId("result-badge").count(), 1);
+    // A live run says so, with the server's own counts.
+    stored = false;
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const n = (await pg.getByTestId("result-badge").innerText()).trim().match(/^Live quick look \((\d+) of (\d+) images\)$/);
+    assert.ok(n && Number(n[2]) === Number(n[1]) + 3, "the badge carries n of N from the answer's own epoch_cap");
     await pg.close();
   });
 

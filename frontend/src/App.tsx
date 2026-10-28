@@ -50,7 +50,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
-import { StoredAnalysis, liveTargetNote, quickLookNote, quickUsed, storedAt } from "./storedMatch";
+import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
 import { cancelNoteFor, CANCEL_HONEST } from "./cancelRules";
 import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm, warmFromLink, warmNow } from "./prefetch";
@@ -276,10 +276,10 @@ export default function App() {
   // position that falls on the star). Audit 2026-12-16: tying this to the form text made the stored stability run vanish ("no stored stability run").
   const quickLook = res && !res.target_evidence ? (() => {
     const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec);
-    if (sa) return quickLookNote(quickUsed(res), sa);
+    if (sa) return quickLookNote(sa);
     // A live preset (Epsilon Indi B, R Draconis) whose stored evidence gives a verdict of its own: say what it is next to the live verdict, with the real n and N of this run.
     const lt = res.stored_result ? undefined : targets.find((t) => t.live && t.stored_verdict && t.detector === res.detector && Math.hypot((res.ra - t.ra) * Math.cos((res.dec * Math.PI) / 180), res.dec - t.dec) <= PRESET_RADIUS_DEG);
-    return lt ? liveTargetNote(lt.name, lt.stored_verdict!.verdict, quickUsed(res), res.epoch_cap?.available ?? res.n_epochs, lt.id) : undefined;
+    return lt ? liveTargetNote(lt.name, lt.stored_verdict!.verdict, lt.id) : undefined;
   })() : undefined;
   const storedPreset = preset ?? (res ? targets.find((t) => t.detector === res.detector && Math.hypot((res.ra - t.ra) * Math.cos((res.dec * Math.PI) / 180), res.dec - t.dec) <= PRESET_RADIUS_DEG) : undefined);
   const evidenceAnalysis = res?.target_evidence !== undefined;
@@ -699,7 +699,7 @@ export default function App() {
       <h2 id="live-offer-h">{liveOffer.name}</h2>
       <p>{liveOffer.why}</p>
       <p className="hint">A live run asks the NASA archive for its photos.</p>
-      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); setAutoNote(`This server has no stored result for ${t.name}; the result below is a live quick look.`); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
+      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); setAutoNote(`This server has no stored result for ${t.name}.`); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const positionOfferEl = positionOffer && !busy && !res ? (
     <section className="card" data-testid="position-offer" aria-labelledby="position-offer-h">

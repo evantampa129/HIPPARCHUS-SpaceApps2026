@@ -22,6 +22,7 @@ import { lightCurve } from "./series";
 import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
 import { abLine, deltaMagText, magLine } from "./magnitude";
+import { resultBadge } from "./resultBadge";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -128,6 +129,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   const kind = displayOnly || moving ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
   const title = moving ? movingHeadline(name, r.epochs.length) : displayOnly ? `${name}: images only` : resultTitle(name, kind!, p, kind === "likely" && likelyBecause(r) === "cautious");
+  const badge = resultBadge(r);
   const [note, setNote] = useState("");
   const [shareNote, setShareNote] = useState("");
   const share = async () => {
@@ -173,6 +175,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   };
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
+      <p className={`result-badge ${badge.kind}`} data-testid="result-badge" data-kind={badge.kind}>{badge.text}</p>
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
       {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={simbadLink(r.ra, r.dec, simbadId)} target="_blank" rel="noopener noreferrer" data-testid="open-simbad">SIMBAD</a>{" · "}<a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}
