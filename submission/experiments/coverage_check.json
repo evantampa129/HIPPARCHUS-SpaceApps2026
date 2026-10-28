@@ -1,0 +1,350 @@
+{
+ "title": "Phase 1 coverage check (SIA listings only, no cutouts; calibration data, not blind)",
+ "run_utc": "2026-12-13T19:23:37+00:00",
+ "route": "IRSA SIA (same listing the pipeline uses), releases spherex_dr1, spherex_qr3",
+ "rows": [
+  {
+   "name": "NEP-1",
+   "kind": "deep",
+   "ra": 270.0,
+   "dec": 66.6,
+   "abs_b_deg": 29.8,
+   "within_1deg_of_repository_position": true,
+   "n_exposures_total": 708,
+   "per_detector": {
+    "SPHEREx-D5": 355,
+    "SPHEREx-D2": 353
+   },
+   "n_exposures_largest_detector": 355,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "bf078097da85830e08c8bd472f2fe361566088da0294f5e088be0ed6bafaba46"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "fd978f0d4c4894b5b0b1b8edf440f8e9d831a28f4e7827a39cc7629664be74fd"
+    }
+   ]
+  },
+  {
+   "name": "NEP-2",
+   "kind": "deep",
+   "ra": 264.0,
+   "dec": 66.0,
+   "abs_b_deg": 32.2,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 882,
+   "per_detector": {
+    "SPHEREx-D6": 47,
+    "SPHEREx-D3": 50,
+    "SPHEREx-D2": 283,
+    "SPHEREx-D5": 281,
+    "SPHEREx-D4": 109,
+    "SPHEREx-D1": 112
+   },
+   "n_exposures_largest_detector": 283,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "3cc6aea3392a4df57490413159217960dbc2063a0035397631c8e4b02aedf100"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "a14cdea4934a75e1e9c2d49591f240f1ba74ca8f6c5ef91a4a48c1309226c70d"
+    }
+   ]
+  },
+  {
+   "name": "NEP-3",
+   "kind": "deep",
+   "ra": 276.0,
+   "dec": 67.2,
+   "abs_b_deg": 27.5,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 983,
+   "per_detector": {
+    "SPHEREx-D4": 86,
+    "SPHEREx-D1": 86,
+    "SPHEREx-D5": 312,
+    "SPHEREx-D2": 311,
+    "SPHEREx-D6": 95,
+    "SPHEREx-D3": 93
+   },
+   "n_exposures_largest_detector": 312,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "9735ab82100310cd10d1979b5e4d526a7ce2cf4209c490100fcf5ec13ac44e48"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "1f99188d9040ee32851ffa8e3bd227f5591ae87ed0836cfc98e81ddc0656fae8"
+    }
+   ]
+  },
+  {
+   "name": "SEP-1",
+   "kind": "deep",
+   "ra": 90.0,
+   "dec": -71.4,
+   "abs_b_deg": 29.7,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 1182,
+   "per_detector": {
+    "SPHEREx-D6": 262,
+    "SPHEREx-D3": 265,
+    "SPHEREx-D2": 142,
+    "SPHEREx-D5": 137,
+    "SPHEREx-D4": 182,
+    "SPHEREx-D1": 194
+   },
+   "n_exposures_largest_detector": 265,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "48ea793e554a4cc08c2687affe0bf00880473a083e4c65ad12f53e1bbd507ee9"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "42b65dd961aea50194c05766121d5f9b8f2f8666106f6aa5b568167495b394a1"
+    }
+   ]
+  },
+  {
+   "name": "SEP-2",
+   "kind": "deep",
+   "ra": 84.0,
+   "dec": -70.8,
+   "abs_b_deg": 31.7,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 1309,
+   "per_detector": {
+    "SPHEREx-D2": 217,
+    "SPHEREx-D5": 213,
+    "SPHEREx-D3": 290,
+    "SPHEREx-D6": 287,
+    "SPHEREx-D1": 155,
+    "SPHEREx-D4": 147
+   },
+   "n_exposures_largest_detector": 290,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "21e0fe609c9158aff51250674749500389e0854c988b8878b9b4a99eb4cebde3"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "5ca24ffd9f3a89184007c7463c1dad729149f73035e5cd1c8574dfdb9456efbe"
+    }
+   ]
+  },
+  {
+   "name": "SEP-3",
+   "kind": "deep",
+   "ra": 96.0,
+   "dec": -72.0,
+   "abs_b_deg": 27.8,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 1181,
+   "per_detector": {
+    "SPHEREx-D6": 239,
+    "SPHEREx-D3": 242,
+    "SPHEREx-D5": 118,
+    "SPHEREx-D2": 118,
+    "SPHEREx-D1": 234,
+    "SPHEREx-D4": 230
+   },
+   "n_exposures_largest_detector": 242,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "a64f94f1db8843f79f4b5cf16b365bb889cc284155efb5b9fa406d181d2e2bf5"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "df459926d09746c076810d378df129ae8ec11d020d32abda49260a95d7972aa7"
+    }
+   ]
+  },
+  {
+   "name": "sky-1",
+   "kind": "all-sky",
+   "ra": 150.0,
+   "dec": 35.0,
+   "abs_b_deg": 52.7,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 280,
+   "per_detector": {
+    "SPHEREx-D4": 48,
+    "SPHEREx-D1": 47,
+    "SPHEREx-D3": 52,
+    "SPHEREx-D6": 52,
+    "SPHEREx-D5": 40,
+    "SPHEREx-D2": 41
+   },
+   "n_exposures_largest_detector": 52,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "18f030cdaf8175ae9afb21e192a2fb25a6944aa3ebe82d29aff3ef48a059a45b"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "7708d6eb11cd03578814d2a79d16fc5eae303d18adff2b2b2a5108d69ca45dad"
+    }
+   ]
+  },
+  {
+   "name": "sky-2",
+   "kind": "all-sky",
+   "ra": 200.0,
+   "dec": 40.0,
+   "abs_b_deg": 75.8,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 468,
+   "per_detector": {
+    "SPHEREx-D6": 79,
+    "SPHEREx-D3": 79,
+    "SPHEREx-D2": 60,
+    "SPHEREx-D5": 60,
+    "SPHEREx-D1": 95,
+    "SPHEREx-D4": 95
+   },
+   "n_exposures_largest_detector": 95,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "691e81721e1205e022ffa6f8aa5a6eabfb98c37bcea98cb9625b2d4b946fbf0f"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "7ed7a0a724d89a9ca5a60fa2e16fb98d962c51da6156abb02c1bffe1fb63ae8c"
+    }
+   ]
+  },
+  {
+   "name": "sky-3",
+   "kind": "all-sky",
+   "ra": 330.0,
+   "dec": 30.0,
+   "abs_b_deg": 19.7,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 438,
+   "per_detector": {
+    "SPHEREx-D1": 69,
+    "SPHEREx-D4": 70,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D5": 56,
+    "SPHEREx-D6": 92,
+    "SPHEREx-D3": 94
+   },
+   "n_exposures_largest_detector": 94,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "029130387ca4110e032b53202035bb8f6c5a0fd0bb7bbafdfff10dce06c0585e"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "b607ab91802b3c32512c5723bb5142d5e044daf885896bec54e85687043a7c01"
+    }
+   ]
+  },
+  {
+   "name": "sky-4",
+   "kind": "all-sky",
+   "ra": 40.0,
+   "dec": -35.0,
+   "abs_b_deg": 65.5,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 388,
+   "per_detector": {
+    "SPHEREx-D4": 75,
+    "SPHEREx-D1": 73,
+    "SPHEREx-D5": 57,
+    "SPHEREx-D2": 57,
+    "SPHEREx-D3": 63,
+    "SPHEREx-D6": 63
+   },
+   "n_exposures_largest_detector": 75,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "9b55f3f5d3b02be3910b892130dfe57772e9e00ce0d1cba1456e72e55aa2d59a"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "c2194586c3dcd39c8c0b2d4a905aac451a5be46942c116ffd809efa62173779e"
+    }
+   ]
+  },
+  {
+   "name": "sky-5",
+   "kind": "all-sky",
+   "ra": 120.0,
+   "dec": -30.0,
+   "abs_b_deg": 0.0,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 457,
+   "per_detector": {
+    "SPHEREx-D4": 100,
+    "SPHEREx-D1": 101,
+    "SPHEREx-D2": 72,
+    "SPHEREx-D5": 72,
+    "SPHEREx-D6": 56,
+    "SPHEREx-D3": 56
+   },
+   "n_exposures_largest_detector": 101,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "4a8dbc23e3f53bb604e2c317c5a57a3ac170d7846993eed5266a50ffb9bd3448"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "99b77f5c763f13c0f6c06ddc84fa23d1df3d9e681f212f7cbe96da10bfd2e49a"
+    }
+   ]
+  },
+  {
+   "name": "sky-6",
+   "kind": "all-sky",
+   "ra": 235.0,
+   "dec": 28.0,
+   "abs_b_deg": 52.8,
+   "within_1deg_of_repository_position": false,
+   "n_exposures_total": 394,
+   "per_detector": {
+    "SPHEREx-D6": 60,
+    "SPHEREx-D3": 60,
+    "SPHEREx-D2": 80,
+    "SPHEREx-D5": 80,
+    "SPHEREx-D1": 58,
+    "SPHEREx-D4": 56
+   },
+   "n_exposures_largest_detector": 80,
+   "sources": [
+    {
+     "release": "spherex_dr1",
+     "sha256": "fab616796cf17a779ef3ae84420082016ceb6521482bb467d5fbfd949b3007e1"
+    },
+    {
+     "release": "spherex_qr3",
+     "sha256": "5bf4a2993dc70decbde31012bffa4508f4bbe4a81b7d2a174df31d11058f9e45"
+    }
+   ]
+  }
+ ],
+ "median_exposures_largest_detector": {
+  "deep": 286.5,
+  "all-sky": 87.0
+ },
+ "median_exposures_total": {
+  "deep": 1082.0,
+  "all-sky": 416.0
+ },
+ "ratio_deep_over_all_sky": 3.29,
+ "deviation_from_plan": "The SIA listing gives only the wavelength range of the whole detector; the wavelength at the target pixel is read from the cutout. The same-wavelength group therefore cannot be computed from listings. The go/no-go ratio is evaluated on the number of exposures on the best detector, the quantity the group size scales with in the baseline (groups of 4-5 from 64-86 exposures); phase 3 measures the real group size.",
+ "go": true
+}
