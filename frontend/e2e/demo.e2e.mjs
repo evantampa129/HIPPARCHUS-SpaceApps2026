@@ -571,6 +571,21 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round A6 item 3: every calibration floor shown as a percentage has its size in magnitudes beside it", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const table = await pg.getByTestId("err-table").innerText();
+    assert.match(table, /Central floor \d+\.\d% \(0\.0\d\d? mag\)/, "the central floor row");
+    assert.match(table, /Conservative floor \d+% \(0\.\d\d mag\)/, "the conservative floor row");
+    // The magnitude of each is the one the formula gives: 2.5 log10(1 + floor).
+    const pct = Number(table.match(/Central floor (\d+\.\d)%/)[1]) / 100, mag = Number(table.match(/Central floor [\d.]+% \((0\.\d+) mag\)/)[1]);
+    assert.ok(Math.abs(mag - 2.5 * Math.log10(1 + pct)) < 0.003, `${mag} mag for a floor of ${pct}`);
+    const body = await pg.locator("main").innerText();
+    for (const m of body.matchAll(/(\d+(?:\.\d)?)% (?:calibration allowance|calibration floor|floor)/g)) assert.match(body.slice(m.index, m.index + 80), /% \(\d\.\d+ mag\)/, `a floor of ${m[1]}% has no magnitude beside it`);
+    await pg.close();
+  });
+
   test("round 1 item 1.2: a stored result carries the fixed badge Stored result at the top, and the notes do not repeat it", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     // This offline server holds no stored result files, so the fixture marks the answer the way the Space does for a stored star (stored_result); a plain answer is a live run.

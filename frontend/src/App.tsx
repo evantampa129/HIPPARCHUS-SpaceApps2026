@@ -3,7 +3,7 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
-import { deltaMagText } from "./magnitude";
+import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1549,8 +1549,8 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
       <p className="hint" data-testid="flux-unit-note">Flux change: {unitLabel(unit)}. It is the aperture sum above the local sky, after removing the pipeline's zodiacal-light model. The significance does not depend on the unit.</p>
       {r.calibration_floor && (
         <p className="hint" data-testid="floor-note">
-          Calibration floor (EXPERIMENTAL): {(100 * r.calibration_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.interval_68[1]).toFixed(1)}%,
-          95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}%), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
+          Calibration floor (EXPERIMENTAL): {(100 * r.calibration_floor.floor).toFixed(1)}% ({fmtSize(floorMag(r.calibration_floor.floor) ?? NaN)} mag) (68% interval {(100 * r.calibration_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.interval_68[1]).toFixed(1)}%,
+          95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}% ({fmtSize(floorMag(r.calibration_floor.upper_95) ?? NaN)} mag)), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
           "Significant with floor" is decided with the conservative value, the 95% upper limit; the central value is shown beside it. Both sit next to the
           statistical significance and replace nothing; the detection rule is unchanged.
         </p>
@@ -1624,12 +1624,12 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
         <div className="verdict">
           <p className={`${verdictLine(p).tone === "bad" ? "badt" : verdictLine(p).tone === "ok" ? "okt" : "warn"} big`} data-testid="pair-verdict">{verdictLine(p).text}</p>
           <div className="meaning" data-testid="pair-meaning"><b>What does this mean?</b>{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>
-          {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
+          {floorLine(p) && <p data-testid="pair-floor">{floorsInMag(floorLine(p) ?? "", [p.calibration_floor, p.calibration_floor_conservative])}</p>}
           <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
           <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}{deltaMagText(p.flux_ratio) ? ` (${deltaMagText(p.flux_ratio)})` : ""}</p>
           <p>Time between epochs: {fmt(p.dt_days, 1)} days</p>
           <p className={controlLine(p).tone === "ok" ? "okt" : controlLine(p).tone === "bad" ? "badt" : "warn"} data-testid="pair-control">
-            {controlLine(p, p.control_star?.x, p.control_star?.y).text}
+            {floorsInMag(controlLine(p, p.control_star?.x, p.control_star?.y).text, [p.calibration_floor, p.calibration_floor_conservative])}
           </p>
           <p>Centroid shift: ΔRA {fmt(p.centroid_shift_arcsec.dra, 2)}″, ΔDec {fmt(p.centroid_shift_arcsec.ddec, 2)}″ (pixel = 6.15″)</p>
           {px && <p className="hint">{px.note}</p>}
@@ -1698,7 +1698,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
       )}
       {first && <p className="hint">Cells test: “{first}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
       {d.floors != null && (
-        <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {(100 * d.floors.central).toFixed(1)}% (central) and {(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit). {d.floor_note ?? ""} These labels follow a fixed rule and are not probabilities.</p>
+        <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {floorsInMag(`${(100 * d.floors.central).toFixed(1)}% (central) and ${(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit).`, [d.floors.central, d.floors.conservative])} {d.floor_note ?? ""} These labels follow a fixed rule and are not probabilities.</p>
       )}
     </section>
   );

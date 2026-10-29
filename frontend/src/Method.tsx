@@ -1,3 +1,4 @@
+import { floorsInMag } from "./magnitude";
 import m from "./methodPage.json";
 
 const REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/";
@@ -12,7 +13,7 @@ export default function Method({ onBack }: { onBack: () => void }) {
       <p className="mono" data-testid="method-formula">{m.formula.text}</p>
       <p>{m.formula.where} <a href={m.formula.code} target="_blank" rel="noreferrer">Code</a></p>
       <h3>Three verdict levels</h3>
-      <ul>{m.levels.map(([a, b]) => <li key={a}><b>{a}.</b> {b}</li>)}</ul>
+      <ul>{m.levels.map(([a, b]) => <li key={a}><b>{floorsInMag(a)}.</b> {b}</li>)}</ul>
       <p data-testid="method-rule">{m.rule} <a href={m.rule_code} target="_blank" rel="noreferrer">Code</a></p>
       <h3>When we refuse a pair</h3>
       <ul>{m.refusals.map((t) => <li key={t}>{t}</li>)}</ul>

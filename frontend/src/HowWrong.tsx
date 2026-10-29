@@ -1,3 +1,4 @@
+import { floorsInMag } from "./magnitude";
 import data from "./howWrong.json";
 
 const REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/";
@@ -18,7 +19,7 @@ export default function HowWrong({ onBack }: { onBack: () => void }) {
               {COLS.map(([k, l]) => (
                 <td key={k} data-label={l}>
                   {k === "evidence" ? <a href={REPO + r.evidence} target="_blank" rel="noreferrer">{r.evidence.split("/").pop()}</a>
-                    : k === "type" ? <span className={`wtype wtype-${r.type.split(" ")[0].toLowerCase()}`}>{r.type}</span> : (r as Record<string, string>)[k]}
+                    : k === "type" ? <span className={`wtype wtype-${r.type.split(" ")[0].toLowerCase()}`}>{r.type}</span> : floorsInMag((r as Record<string, string>)[k])}
                 </td>
               ))}
             </tr>

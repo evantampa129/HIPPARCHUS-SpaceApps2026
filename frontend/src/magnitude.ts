@@ -121,3 +121,22 @@ export function abLine(p: MagPair | null | undefined): string | null {
   if (!m?.ab) return null;
   return `${abLabel(m.ab.lambdaA)}: ${m.ab.a.toFixed(2)} earlier; ${abLabel(m.ab.lambdaB)}: ${m.ab.b.toFixed(2)} later.`;
 }
+
+/** The two calibration floors of the stored control stars (central 2.34%, conservative 10.03%), as fractions: the floors a page text names when it does not carry its own. */
+export const STANDARD_FLOORS: readonly number[] = [0.0234, 0.1003];
+
+/** Round A6, item 3: puts the size in magnitudes beside every percentage of a text that is one of the given floors ("2.3%" becomes "2.3% (0.025 mag)", "10%" becomes "10% (0.10 mag)").
+ *  Only the percentages of those floors are touched, each once (a text already carrying the magnitude is left as it is), so the sentences of the page and their tests keep their own wording. */
+export function floorsInMag(text: string, floors: readonly (number | null | undefined)[] = STANDARD_FLOORS): string {
+  let out = text;
+  for (const f of floors) {
+    const m = floorMag(f);
+    if (m == null || f == null) continue;
+    const forms = new Set([`${(100 * f).toFixed(1)}`, `${+(100 * f).toFixed(1)}`, ...(f >= 0.05 ? [`${(100 * f).toFixed(0)}`] : [])]);
+    for (const n of forms) {
+      const re = new RegExp(`(?<![\\d.])${n.replace(".", "\\.")}%(?![\\d]| \\()`, "g");
+      out = out.replace(re, (t) => `${t} (${fmtSize(m)} mag)`);
+    }
+  }
+  return out;
+}

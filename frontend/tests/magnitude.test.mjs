@@ -80,3 +80,14 @@ test("a pair with no floor or no error still gives the change and says nothing f
 test("the optical against infrared note is worded as the plan says", () => {
   assert.equal(M.OPTICAL_VS_INFRARED_NOTE, "Optical (ASAS-SN) and infrared (SPHEREx) magnitude changes are not directly comparable; the comparison is qualitative.");
 });
+
+test("floorsInMag puts the size in magnitudes beside each floor percentage, once, and touches nothing else", () => {
+  assert.equal(M.floorsInMag("central floor 2.3%, cautious 10.0%"), "central floor 2.3% (0.025 mag), cautious 10.0% (0.10 mag)");
+  assert.equal(M.floorsInMag("the cautious 10% calibration allowance and the 2.3% one"), "the cautious 10% (0.10 mag) calibration allowance and the 2.3% (0.025 mag) one");
+  assert.equal(M.floorsInMag("Within the calibration floor of 2.3%: stable at that level."), "Within the calibration floor of 2.3% (0.025 mag): stable at that level.");
+  const once = M.floorsInMag("floor 2.3%");
+  assert.equal(M.floorsInMag(once), once, "a text that already carries the magnitude is left as it is");
+  assert.equal(M.floorsInMag("68% interval, 12.3% and 42.3%, 5σ"), "68% interval, 12.3% and 42.3%, 5σ", "other percentages are not floors");
+  assert.equal(M.floorsInMag("floor 3.1%", [0.031]), "floor 3.1% (0.033 mag)", "a pair's own floor");
+  assert.equal(M.floorsInMag("floor 2.3%", [null, undefined, -1]), "floor 2.3%");
+});

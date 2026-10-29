@@ -21,7 +21,7 @@ import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
 import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
-import { abLine, deltaMagText, magLine } from "./magnitude";
+import { abLine, deltaMagText, floorsInMag, magLine } from "./magnitude";
 import { resultBadge } from "./resultBadge";
 
 export type StageMode = "split" | "opacity" | "difference";
@@ -376,14 +376,14 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
       )}
       {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
       {mode === "science" && kind !== "refused" && <MagLines p={p} />}
-      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>}
+      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
           {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
           {kind !== "refused" && <MagLines p={p} />}
-          <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>
+          <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>
           {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
           {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
           <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
@@ -404,8 +404,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
             <thead><tr><th scope="col">Error model</th><th scope="col">This pair</th><th scope="col">Pairs ≥{FLOOR_INFO.rule_sigma}σ</th></tr></thead>
             <tbody>
               <tr><th scope="row">Statistical only</th><td className="mono">{f1(p.significance)}σ</td><td className="mono">{k.stat} / {k.n}</td></tr>
-              <tr><th scope="row"><Terms text={`Central floor ${p.calibration_floor != null ? `${(p.calibration_floor * 100).toFixed(1)}%` : ""}`} /></th><td className="mono">{f1(p.significance_with_floor)}σ</td><td className="mono">{k.central ?? "n/a"} / {k.n}</td></tr>
-              <tr><th scope="row"><Terms text={`Conservative floor ${p.calibration_floor_conservative != null ? `${(p.calibration_floor_conservative * 100).toFixed(0)}%` : ""}`} /></th><td className="mono">{f1(p.significance_with_floor_conservative)}σ</td><td className="mono">{k.conservative ?? "n/a"} / {k.n}</td></tr>
+              <tr><th scope="row"><Terms text={floorsInMag(`Central floor ${p.calibration_floor != null ? `${(p.calibration_floor * 100).toFixed(1)}%` : ""}`, [p.calibration_floor])} /></th><td className="mono">{f1(p.significance_with_floor)}σ</td><td className="mono">{k.central ?? "n/a"} / {k.n}</td></tr>
+              <tr><th scope="row"><Terms text={floorsInMag(`Conservative floor ${p.calibration_floor_conservative != null ? `${(p.calibration_floor_conservative * 100).toFixed(0)}%` : ""}`, [p.calibration_floor_conservative])} /></th><td className="mono">{f1(p.significance_with_floor_conservative)}σ</td><td className="mono">{k.conservative ?? "n/a"} / {k.n}</td></tr>
             </tbody>
           </table>
           {splitText(p) && <p className="hint" data-testid="split-line"><Terms text={splitText(p) ?? ""} /></p>}
