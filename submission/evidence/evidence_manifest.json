@@ -186,6 +186,18 @@
    "written_by": "backend/scripts/reproduce_compat.py"
   },
   {
+   "file": "submission/evidence/deep_field_validation.json",
+   "sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
+   "bytes": 8865,
+   "written_by": "backend/scripts/deep_field_validate.py"
+  },
+  {
+   "file": "submission/evidence/dr4_relabel_calibration.json",
+   "sha256": "85aae0d6986d5282b4b704c7919c0a99dc493852db9a58dee1b26f9a728f5cf3",
+   "bytes": 23470,
+   "written_by": "backend/scripts/dr4_relabel.py"
+  },
+  {
    "file": "submission/evidence/ensemble_star_count.json",
    "sha256": "4164d480f77d0b8d0744ffec6a787f2adb21aecef08f20baa2563100ec4684be",
    "bytes": 1201,
@@ -276,6 +288,12 @@
    "written_by": "backend/scripts/extract_linking_observer_vectors.py"
   },
   {
+   "file": "submission/evidence/method_v2_validation.json",
+   "sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "bytes": 11131,
+   "written_by": "backend/scripts/method_v2_calibrate.py"
+  },
+  {
    "file": "submission/evidence/motion_check.json",
    "sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
    "bytes": 74309,
@@ -346,6 +364,12 @@
    "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f",
    "bytes": 60957,
    "written_by": "backend/scripts/reproduce_robustness.py"
+  },
+  {
+   "file": "submission/evidence/rw_aur_dr4.json",
+   "sha256": "49ceb9ad631dc17bd775b8d1a60819db3e245b9097306f45667d7bc90c5722e3",
+   "bytes": 1746,
+   "written_by": "backend/scripts/rw_aur_dr4.py"
   },
   {
    "file": "submission/evidence/rw_aur_spherex-d1.json",

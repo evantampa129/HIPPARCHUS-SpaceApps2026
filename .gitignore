@@ -19,6 +19,12 @@ report/*.out
 report/*.run.xml
 report/*.toc
 report/*.xdv
+report/*.lof
+report/*.lot
+report/*.synctex.gz
+report/*.nav
+report/*.snm
+report/*.vrb
 # archive downloads: large FITS stay in a local cache; small fixtures go under backend/tests/fixtures
 data/cache/
 *.fits
@@ -113,3 +119,6 @@ backend/tests/protected_names.local.txt
 
 # Manim TeX cache written at the repository root by the renders
 /media/
+
+# Local-only material (public-scope rule): drafts, outreach, posters, longer films, papers, plans and notes
+local/

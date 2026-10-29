@@ -772,6 +772,192 @@
    ]
   },
   {
+   "id": "calib.central_false",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields (4, not blind): Gaia-stable stars with a valid pair that the 2.3% central floor flagged as changed (the floor was set on RW Aur only).",
+   "caveat": "Gaia DR3 labels; 4 to 5 same-wavelength epochs per star; development data, not a blind test.",
+   "value": [
+    2,
+    85
+   ],
+   "display": "2 of 85",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.central_x2",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x2 steps (applied to real field stars) that the central-floor verdict recovered.",
+   "caveat": "SIMULATED steps on photometry, not on pixels.",
+   "value": [
+    40,
+    43
+   ],
+   "display": "40 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.central_x15",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x1.5 steps recovered by the central-floor verdict (the sensitivity limit with 4 to 5 epochs).",
+   "caveat": "SIMULATED steps on photometry, not on pixels.",
+   "value": [
+    15,
+    43
+   ],
+   "display": "15 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_false",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: Gaia-stable stars that the frozen ensemble-v2.1 verdict (EXPERIMENTAL) called changed, among the stars it evaluated.",
+   "caveat": "v2.1 does not beat the central floor; it refused many stars.",
+   "value": [
+    2,
+    43
+   ],
+   "display": "2 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_x2",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x2 steps that ensemble-v2.1 recovered.",
+   "caveat": "SIMULATED steps; v2.1 is EXPERIMENTAL.",
+   "value": [
+    16,
+    43
+   ],
+   "display": "16 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_refused",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: Gaia-stable stars that ensemble-v2.1 refused (too few epochs or too few comparison stars).",
+   "caveat": "A refusal is a result.",
+   "value": [
+    48,
+    91
+   ],
+   "display": "48 of 91",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "deep.epochs",
+   "status": "experimental_real_observation",
+   "claim": "Deep-field calibration position SEP-2 (not blind): same-wavelength epochs per star, each from a different visit (the 4 calibration fields have 4 to 5).",
+   "caveat": "Two positions only; one is crowded (near the LMC).",
+   "value": 12,
+   "display": "12 same-wavelength epochs",
+   "evidence": "submission/evidence/deep_field_validation.json",
+   "evidence_sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "deep.central_false",
+   "status": "experimental_real_observation",
+   "claim": "Deep-field positions: Gaia-stable stars with a valid pair flagged by the central floor (the 2.3% floor is not shown to hold with 12-epoch groups).",
+   "caveat": "Interval overlaps the baseline; crowded field; 66 pairs per star.",
+   "value": [
+    5,
+    32
+   ],
+   "display": "5 of 32",
+   "evidence": "submission/evidence/deep_field_validation.json",
+   "evidence_sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rwaur.dr4",
+   "status": "experimental_real_observation",
+   "claim": "Gaia DR4 (released 2 December 2026): bright Gaia sources at RW Aur flagged variable (both classified YSO). DR4 epochs predate SPHEREx.",
+   "caveat": "Checks that the star is strongly variable, not the specific SPHEREx change.",
+   "value": [
+    2,
+    2
+   ],
+   "display": "2 of 2",
+   "evidence": "submission/evidence/rw_aur_dr4.json",
+   "evidence_sha256": "49ceb9ad631dc17bd775b8d1a60819db3e245b9097306f45667d7bc90c5722e3",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "refused.total",
    "status": "validated_real_observation",
    "claim": "Pairs of the three stars refused, each with its reason code.",
