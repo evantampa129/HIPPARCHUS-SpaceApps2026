@@ -76,3 +76,47 @@ Made after the first phase-1 listing (`submission/experiments/coverage_check.jso
 - **What a listing can and cannot give.** The SIA listing carries only the wavelength range of the whole detector, so the same-wavelength group at a star cannot be computed from listings. The listing-level report (`coverage_check_detail.json`) gives exposures per position, per detector, DR1 and QR3 separately, the time span, and the fraction of epochs within 1 day of another. The same-wavelength group size is measured in phase 3 on real cutouts. The proxy used for the first decision (exposures on the best detector) is recorded as a proxy, and the baseline group-to-exposure ratio (4–5 of 64–86) is the only link between the two. If phase 3 finds a group-size ratio in a lower band than the proxy suggested, the lower band applies to the round-2 decision.
 - **Phase 3 additions.** The same-visit null test on clustered epochs (stated as partly correlated, because close epochs share systematics), and source confusion reported as stars with a neighbour within 2 pixels. Cap 3 GB and 3 hours.
 - **Round-2 design.** If the coverage rule does not select deep fields, round 2 stays all-sky.
+
+
+## Results (2026-12-13)
+
+Evidence: `submission/evidence/deep_field_validation.json` (frozen v2.1, same code as the baseline), `submission/evidence/dr4_relabel_calibration.json`, `submission/experiments/coverage_check.json`, `coverage_check_detail.json`, `coverage_visits.json`, `route_comparison.json`. Wilson 95% intervals in brackets or after the percentage.
+
+**Phase 1, coverage (listings).** Exposures on the best detector: deep median 286.5 against 87 all-sky (3.29×). Independent visits (exposures chained within 1 day): 59 against 11.5 (5.13×).
+
+**Phase 3, measured same-wavelength groups.** Both deep-field positions give 12 same-wavelength epochs per star, each from a different visit (12 independent visits), against 5, 5, 5 and 4 in the baseline fields (median 5): **2.4×**. The listing proxy (3.29× and 5.13×) overstated the gain because most exposures of a visit sit at other wavelengths. Applying Amendment 1: the measured ratio is in the **2× to 3×** band, the proxies are in the "3× or more" band, they disagree, so the lower band applies: **round-2 targets stay all-sky**; the deep-field run is used only to measure the floor.
+
+**Phase 2, route.** The AWS bucket read the same pixels (max difference 0) but took about 38 s and 8.4 MB per cutout against about 12 s and 4.0 MB. The cutout service stays.
+
+**Before/after, per metric.**
+
+| Metric | Baseline (4 calibration fields) | Deep fields (2 positions) |
+|---|---|---|
+| M1 same-wavelength epochs per star | 5, 5, 5, 4 | 12, 12 (12 independent visits each) |
+| Pairs per star | 10, 10, 10, 6 | 66, 66 |
+| M2 comparison stars (median per position) | 17, 23, 11, 25 | 25 (SEP-2), 8 (NEP-3) |
+| Stars measured / Gaia DR3-stable | 113 / 91 | 40 / 34 |
+| M3 central-floor false changes | 2 of 85 (2.4%, 0.6-8.2%) | 5 of 32 (15.6%, 6.9-31.8%) |
+| M3 statistical false changes | 5 of 85 (5.9%, 2.5-13.0%) | 5 of 32 (15.6%, 6.9-31.8%) |
+| M3 conservative-floor false changes | 1 of 85 (1.2%, 0.2-6.4%) | 1 of 32 (3.1%, 0.6-15.7%) |
+| M3 v2.1 false changes | 2 of 43 (4.7%, 1.3-15.5%) | 0 of 20 (0.0%, 0.0-16.1%) |
+| M4 recovery x1.2, central floor | 3 of 43 (7.0%, 2.4-18.6%) | 7 of 20 (35.0%, 18.1-56.7%) |
+| M4 recovery x1.5, central floor | 15 of 43 (34.9%, 22.4-49.8%) | 14 of 20 (70.0%, 48.1-85.5%) |
+| M4 recovery x1.5, v2.1 | 9 of 43 (20.9%, 11.4-35.2%) | 1 of 20 (5.0%, 0.9-23.6%) |
+| M5 v2.1 refusals | 48 of 91 (52.7%, 42.6-62.7%) | 14 of 34 (41.2%, 26.4-57.8%) |
+| M6 stars with a Gaia neighbour (RP < 18) within 2 pixels | not counted | 20 of 40 measured (19 of 31 at SEP-2, 1 of 9 at NEP-3) |
+
+Reading: nothing in the deep fields meets the "improvement" rule (intervals that do not overlap the baseline). The central-floor false-change rate is 6 times higher in the point estimate (15.6% against 2.4%) but the intervals overlap, so it is reported as "no demonstrated difference", not as a failure of the floor. Plausible causes, not tested: 66 pairs per star instead of 10 (a star is flagged if any pair passes), the crowded SEP-2 field (it lies about 1.5 degrees from the centre of the Large Magellanic Cloud; half of its measured stars have a Gaia neighbour within 2 pixels) and long-term variability. The 2.3% floor was calibrated on pairs from few epochs and is **not** shown to hold for 12-epoch groups. The same-visit null test could not be run: a same-wavelength group has no two epochs from one visit. NEP-3 gave only 9 measured stars, and v2.1 refused all 5 of its stable stars. SysRem was switched off for these runs: the frozen v2.1 has a shape defect in its SysRem branch (reached only with 10 or more epochs and 20 or more stars, never reached in the baseline). The frozen file was not edited. The JSON field `sysrem_applied_stars` counts stars where SysRem was applicable, not applied.
+
+**Gaia DR3 against DR4 labels (false changes among stars with a valid pair; v2.1 among evaluated stars).**
+
+| Set | Label | Central floor | Statistical | Conservative floor | v2.1 |
+|---|---|---|---|---|---|
+| 4 calibration fields | DR3-stable | 2 of 85 (2.4%, 0.6-8.2%) | 5 of 85 (5.9%, 2.5-13.0%) | 1 of 85 (1.2%, 0.2-6.4%) | 2 of 43 (4.7%, 1.3-15.5%) |
+| 4 calibration fields | DR4 not variable | 1 of 72 (1.4%, 0.2-7.5%) | 3 of 72 (4.2%, 1.4-11.5%) | 1 of 72 (1.4%, 0.2-7.5%) | 1 of 33 (3.0%, 0.5-15.3%) |
+| 4 calibration fields | DR4 not variable, scatter <= 1% | 1 of 37 (2.7%, 0.5-13.8%) | 2 of 37 (5.4%, 1.5-17.7%) | 1 of 37 (2.7%, 0.5-13.8%) | 1 of 18 (5.6%, 1.0-25.8%) |
+| 2 deep-field positions | DR3-stable | 5 of 32 (15.6%, 6.9-31.8%) | 5 of 32 (15.6%, 6.9-31.8%) | 1 of 32 (3.1%, 0.6-15.7%) | 0 of 20 (0.0%, 0.0-16.1%) |
+| 2 deep-field positions | DR4 not variable | 4 of 18 (22.2%, 9.0-45.2%) | 4 of 18 (22.2%, 9.0-45.2%) | 1 of 18 (5.6%, 1.0-25.8%) | 0 of 13 (0.0%, 0.0-22.8%) |
+| 2 deep-field positions | DR4 not variable, scatter <= 1% | 0 of 1 (0.0%, 0.0-79.3%) | 0 of 1 (0.0%, 0.0-79.3%) | 0 of 1 (0.0%, 0.0-79.3%) | none evaluated |
+
+DR4 covers mid-2014 to early 2020, before SPHEREx: a DR4 label is evidence of long-term behaviour, not of the SPHEREx epochs. The DR4 scatter is the fractional robust scatter of the G-band epoch flux (1.4826 × MAD / mean flux). Only 14 baseline stars and 1 deep-field star have scatter of 0.5% or less, so the scatter cut cannot be set tighter than 1% with this sample.
