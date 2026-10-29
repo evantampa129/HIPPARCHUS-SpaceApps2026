@@ -531,14 +531,18 @@ def irsa_tools_section() -> str:
     m = d["most"]["match"]
     # We fail the build if IRSA's tools ever stop agreeing with the published numbers.
     assert abs(s["median"] - 1) < 0.01 and m["only_most"] == []
+    # The sentence below says what the 2 extra exposures are: the same exposure on two detectors, each marked off_edge by our check and not measured.
+    assert len(m["only_ours"]) == 2 and len({e["obs_id"] for e in m["only_ours"]}) == 1 and all(e["our_quality_issues"] == ["off_edge"] and not e["we_measured_it"] for e in m["only_ours"])
+    assert m["n_both"] == m["n_most"] == 36 and m["n_ours"] == 38 and m["n_both_with_our_measurement"] == 31
     return f"""<section class='case'>
  <h2>Same answer as IRSA's own tools</h2>
  <p>We ran IRSA's <b>Source Discovery Tool</b>, unmodified, on exactly our exposures. For RW Aur at the same aperture
  its fluxes are {s['median']:.4f} × ours (scatter {100 * s['robust_sigma']:.1f}%, n = {s['n']}), and it calls the same
  8 pairs changed. For WISE 0855 it agrees that no pair changed. The ~1% difference in the RW Aur ratios comes from
  our reprojection of the second image, not from calibration.</p>
- <p>IRSA's <b>Moving Object Search Tool</b> lists {m['n_most']} SPHEREx images of (216) Kleopatra in our window; all
- {m['n_both']} are in our list, and our 2 extra entries are where we had already found the asteroid off the detector.
+ <p>IRSA's <b>Moving Object Search Tool</b> lists {m['n_most']} Kleopatra images, all among the {m['n_ours']} exposures of our blind search, and
+ {m['n_both_with_our_measurement']} of those {m['n_most']} carry our own measurement. The other {len(m['only_ours'])} exposures (one exposure on two detectors) are not on IRSA's list:
+ our quality check marked them off_edge, because the asteroid's position is too close to the edge of the detector for our aperture, so we did not measure them.
  Its positions differ from our measured ones by 0.33″ (median), far below the 6.15″ pixel.</p>
  <p>Not run: the SPHEREx Spectrophotometry Tool, which exists only inside IRSA's web interface.
  <a href='{REPO}/blob/main/submission/evidence/irsa_tools_check.json'>Evidence</a></p>

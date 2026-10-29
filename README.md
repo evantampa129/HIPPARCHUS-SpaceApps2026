@@ -376,7 +376,7 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 - **A photometric zero point.**
   *What:* tie the measured brightness of each exposure to a standard magnitude scale, using bright, isolated stars of known brightness.
-  *Why:* today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes.
+  *Why:* today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes. The app already shows the star's own AB magnitude (aperture only), computed from the archive's calibration; the zero point is still needed to state a detection limit in magnitudes for faint sources such as Planet X.
   *What it gives:* limits that every astronomer can read and compare, and a real statement for Planet X: "if it were this bright, SPHEREx would have seen it here".
 
 - **A calibration floor measured on many more control stars.**
@@ -414,17 +414,20 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ### Features
 
-- **Full NEOSSat images**, not only the list and the small CADC preview the app shows today, so the same patch of sky can be seen by a second telescope next to SPHEREx.
+- **Full NEOSSat images.**
+  *What:* show the full image of a NEOSSat observation next to the SPHEREx photos of the same spot.
+  *Why:* today the app lists what NEOSSat observed there and shows only the small raw preview that CADC serves.
+  *What it gives:* the same patch of sky seen by a second telescope next to SPHEREx, so a moving object can be looked for in two sets of data.
 
 - **One result card everywhere.**
   *What:* the same layout for stored and live results: the verdict in one word, one plain sentence, and two buttons, "Why?" and "How sure are we?".
   *Why:* the stored and the live view differ in small ways today.
   *What it gives:* a result that reads the same wherever it comes from, and a display rule that cannot drift between the page and the server.
 
-- **Clearer progress for a live run.**
-  *What:* show the stages the server already reports ("Downloading images 3 of 8", then "Measuring", then "Comparing"), an honest time left, and a Cancel button that is always visible.
-  *Why:* a live run can take minutes and the page says little while it works.
-  *What it gives:* less guessing and fewer abandoned runs.
+- **An honest time left for a live run.**
+  *What:* show an estimate of the time left, worked out from the stages the server reports, next to the progress that exists today.
+  *Why:* the app already shows "Step 1 of 4" to "Step 4 of 4" with the image counts of each step and a Cancel button, but it only says "about 5 minutes" before the run starts and gives no time left while it runs.
+  *What it gives:* a visitor can decide whether to wait, and fewer runs are abandoned.
 
 - **Download the data of a result.**
   *What:* the per-epoch photometry as a CSV and as a VOTable that opens in TOPCAT and Aladin, with the target, the position, the method version, the citation and the provenance in its header.
@@ -453,9 +456,20 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ### Community and education
 
-- **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one, so that language is not a barrier for younger students.
-- **More pilot groups and a structured feedback form**, with the results added to the evidence, so the tool improves from real use.
-- **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union**, added here when received.
+- **A Greek-language interface.**
+  *What:* a Greek version of the app and its texts, alongside the English one.
+  *Why:* the schools in Corinthia and across Greece work in Greek, and younger students may find English a barrier. The app is English only today.
+  *What it gives:* students and teachers can use the tool in their own language.
+
+- **More pilot groups and a structured feedback form.**
+  *What:* more schools and astronomy groups using the tool, and a short structured form for their feedback, with the results added to the evidence.
+  *Why:* so far the tool has been tried by one school and one astronomy group in Corinthia, and the improvements should follow real use.
+  *What it gives:* feedback from more kinds of users, in a form that can be counted and reported, and a tool that improves from it.
+
+- **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union.**
+  *What:* publish their responses here when they are received, whatever they say.
+  *Why:* the tool should be judged by astronomers outside the team, not only by us.
+  *What it gives:* an outside view of the method and the tool, with its criticism, next to our own evidence.
 
 ## Validation evidence table
 
@@ -726,7 +740,7 @@ A second pre-registered blind test will be fixed before any draw and stays all-s
   no refused usable pair reaches 70% overlap. A compatibility graph keeps every refused pair with its reason.
 - **Same answer as IRSA's own tools.** IRSA's Source Discovery Tool, run unmodified on the same exposures, gives
   RW Aur fluxes within 0.02% of ours (scatter 0.4%) and the same verdict on all 8 pairs; IRSA's Moving Object Search
-  Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search; 31 of those 36 carry our own measurement ([`irsa_tools_check.json`](submission/evidence/irsa_tools_check.json)). (The Spectrophotometry Tool is web-only; we did not run it.)
+  Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search, and 31 of those 36 carry our own measurement ([`irsa_tools_check.json`](submission/evidence/irsa_tools_check.json)). The other 2 exposures (one exposure on two detectors) are not on IRSA's list: our quality check marked them off_edge, because the asteroid's position is too close to the edge of the detector for our aperture, so we did not measure them. (The Spectrophotometry Tool is web-only; we did not run it.)
 - **Control stars** in the same images stay within ×0.86–1.07 while RW Aur likely changes by ×2.5 (not confirmed).
 - **Catalogue match.** SIMBAD and Gaia DR3 put all three target positions on the right star.
 - **Evidence graph.** Every number links back to its cutout checksum, the archive answer and the dataset DOI. A test
