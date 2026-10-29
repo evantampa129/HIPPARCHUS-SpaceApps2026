@@ -652,7 +652,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
 
   test("round A4 item 10: NEOSSat previews are labelled raw and unprocessed, and the table headers stay readable at 1300 and 390 px", async () => {
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-    const obs = [0, 1, 2, 3].map((i) => ({ observation_id: `2026${i}0101_NEOS_OBS_${i}`, date: `2026-0${i + 1}-01`, exposure_s: 100, url: `https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/search/?id=${i}`, preview_url: `https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/p${i}.png` }));
+    const obs = [0, 1, 2, 3].map((i) => ({ observation_id: i === 0 ? "2019337023456789012345_NEOS_SCI_2019337023456" : `2026${i}0101_NEOS_OBS_${i}`, date: `2026-0${i + 1}-01`, exposure_s: 100, url: `https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/search/?id=${i}`, preview_url: `https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/p${i}.png` }));
     for (const width of [1300, 390]) {
       const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
       await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -691,6 +691,15 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       assert.deepEqual(broken, [], `a word is broken inside itself at ${width}px`);
       const idWrap = await pg.evaluate(() => getComputedStyle(document.querySelector("[data-testid=neossat-table] td a")).whiteSpace);
       assert.equal(idWrap, "nowrap", "a CADC id never wraps");
+      // Round A6, item 4: nothing is clipped. Every CADC id is drawn whole inside the card, and the table needs no sideways scroll of its own.
+      const clipped = await pg.evaluate(() => {
+        const card = document.querySelector("[data-testid=neossat-card]").getBoundingClientRect(), out = [];
+        for (const a of document.querySelectorAll("[data-testid=neossat-table] td a")) { const r = a.getBoundingClientRect(); if (r.left < card.left - 1 || r.right > card.right + 1) out.push(a.textContent); }
+        const sc = document.querySelector(".neossat-scroll"); if (sc.scrollWidth > sc.clientWidth + 1) out.push("the table scrolls sideways inside the card");
+        return out;
+      });
+      if (width === 390) assert.deepEqual(clipped, [], "something is cut off at 390 px");
+      if (width === 390) assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector("[data-testid=neossat-table] tr")).display), "block", "at 390 px each observation is a stacked block");
       await pg.close();
     }
   });

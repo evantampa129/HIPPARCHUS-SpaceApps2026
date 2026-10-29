@@ -37,8 +37,8 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
         {a.observations.length > 0 && (() => { const { shown, more } = shownObservations(a); return (<>
           <div className="neossat-scroll"><table className="neossat-table" data-testid="neossat-table"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Exposure (s)</th><th scope="col">Preview</th><th scope="col">CADC page</th></tr></thead>
             <tbody>{shown.map((o) => (
-              <tr key={o.observation_id}><td>{o.date ?? "unknown"}</td><td>{o.exposure_s ?? "unknown"}</td><td><Preview o={o} /></td>
-                <td><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table></div>
+              <tr key={o.observation_id}><td data-label="Date (UTC)">{o.date ?? "unknown"}</td><td data-label="Exposure (s)">{o.exposure_s ?? "unknown"}</td><td data-label="Preview"><Preview o={o} /></td>
+                <td data-label="CADC page"><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table></div>
           {more && <p className="hint" data-testid="neossat-more">{more}</p>}</>); })()}
         <p className="hint">{a.note} {a.credit}</p>
       </>}

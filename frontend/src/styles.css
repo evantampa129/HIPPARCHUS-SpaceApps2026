@@ -786,7 +786,16 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .neossat-fig { margin: 0; max-width: 120px; }
 .neossat-fig figcaption { margin: 2px 0 0; font-size: 0.78rem; line-height: 1.2; }
 @media (max-width: 600px) { .neossat-table th, .neossat-table td { padding: 4px 5px; font-size: 0.85rem; } .neossat-table th { white-space: normal; overflow-wrap: normal; word-break: normal; } .neossat-table img { width: 72px; height: 72px; } .neossat-fig { max-width: 78px; } .neossat-fig figcaption { font-size: 0.7rem; overflow-wrap: normal; } /* Round A5, item 2: a header wraps only between words. */ .neossat-table td a { font-size: 0.75rem; } }
-/* Round A5, item 2: the CADC id never breaks inside the number, at any width: it stays on one line and the table scrolls on its own. */
+/* Round A6, item 4: at narrow widths each observation is a small stacked block (date, exposure, preview, CADC page), so nothing is cut off and no sideways scroll is needed. The header row stays in the page for screen readers, off screen. */
+@media (max-width: 600px) {
+  .neossat-table thead { position: absolute; left: -9999px; }
+  .neossat-table, .neossat-table tbody, .neossat-table tr, .neossat-table td { display: block; width: 100%; box-sizing: border-box; }
+  .neossat-table tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; padding: 6px; }
+  .neossat-table td { padding: 3px 6px; }
+  .neossat-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+  .neossat-table td:first-child { white-space: normal; }
+}
+/* Round A5, item 2: the CADC id never breaks inside the number, at any width: it stays on one line. */
 .neossat-table td a { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .neossat-table td:first-child { white-space: nowrap; }
 
