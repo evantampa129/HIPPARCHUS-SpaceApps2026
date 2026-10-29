@@ -198,6 +198,9 @@ def motion_section() -> str:
  movers, we checked that our detection, linking and astrometry work on a known one: the main-belt asteroid
  <b>(216) Kleopatra</b> in {len(d["exposures"])} real SPHEREx exposures, {d["exposures"][0]["date_obs"][:10]} to
  {d["exposures"][-1]["date_obs"][:10]}.</p>
+ <p>Which number belongs to which experiment: this blind search over the {len(d["exposures"])} exposures linked Kleopatra with {k["n_detections"]}
+ detections in {k["n_visits"]} visits; the P7 test in three fresh fields found Kleopatra again with 18 detections in 7 visits; the in-app example, which reads
+ seven stored Kleopatra frames, finds 7 detections in 3 visits. These are three separate runs, not one count.</p>
  <table>
   <tr><th>Check</th><th>Result</th></tr>
   <tr><td>Blind linking</td><td>{d["blind_search"]["n_detections"]} detections, {d["blind_search"]["n_static"]} stationary;

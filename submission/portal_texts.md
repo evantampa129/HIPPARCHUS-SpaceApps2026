@@ -80,7 +80,7 @@ only the instrument. HIPPARCHUS checks first, measures second, and then challeng
 **Validation.** Blank-sky null tests (scatter 0.91, ideal 1); SIMULATED injection-recovery (44% at S/N 5, 99% at S/N 7);
 control stars stay within ×0.86–1.07; SIMBAD and Gaia DR3 position matches. IRSA's own Source Discovery Tool, run
 unmodified on the same exposures, gives RW Aur fluxes within 0.02% of ours and the same verdict on all 8 pairs, and
-IRSA's Moving Object Search Tool lists the same 36 Kleopatra images we measured. Our pairing rule was also checked
+IRSA's Moving Object Search Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search; 31 of those 36 carry our own measurement. Our pairing rule was also checked
 against the spectral response it stands for. 183 automated tests (159 for the pipeline, most on real SPHEREx cutouts, and 24 for the animated scenes).
 
 **What we found about the data.** Our audit against the official SPHEREx CWAVE/CBAND calibration showed that astropy
