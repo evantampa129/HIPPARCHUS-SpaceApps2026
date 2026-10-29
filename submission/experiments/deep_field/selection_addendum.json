@@ -1,0 +1,16 @@
+{
+ "title": "Selection addendum, written before any deep-field cutout was downloaded",
+ "written_utc": "2026-12-13T19:42:10+00:00",
+ "problem": "The fixed rule (at least 55 non-variable Gaia DR3 stars RP 11-16 in the 0.10 degree cutout) was met by one position only, SEP-2 (104). The three NEP positions have 9, 10 and 18 such stars; SEP-1 31 and SEP-3 15.",
+ "decision": "Take the NEP position with the most Gaia stars (NEP-3, RA 276.0, Dec +67.2, 18 stars, detector D5, 312 exposures) as the second position, so that one position per deep field is measured. Expect most of its stars to be refused by v2.1 (it needs 8 comparison stars of similar brightness); that is a result about the NEP field, not a reason to change the rule.",
+ "caveat": "SEP-2 (RA 84.0, Dec -70.8) lies about 3 degrees from the LMC bar, so its star count includes LMC giants; crowding and source confusion are reported.",
+ "field": {
+  "name": "NEP-3",
+  "ra": 276.0,
+  "dec": 67.2,
+  "gaia_stars_rp11_16": 18,
+  "n_best_detector": 312,
+  "detector": "SPHEREx-D5",
+  "near_repository_position": false
+ }
+}

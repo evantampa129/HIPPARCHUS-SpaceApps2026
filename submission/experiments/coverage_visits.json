@@ -1,0 +1,101 @@
+{
+ "title": "Independent visits (exposures chained within 1 day) on the best detector, from SIA listings",
+ "rows": [
+  {
+   "name": "NEP-1",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D5",
+   "n_exposures": 355,
+   "n_independent_visits": 82
+  },
+  {
+   "name": "NEP-2",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D2",
+   "n_exposures": 283,
+   "n_independent_visits": 61
+  },
+  {
+   "name": "NEP-3",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D5",
+   "n_exposures": 312,
+   "n_independent_visits": 58
+  },
+  {
+   "name": "SEP-1",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D3",
+   "n_exposures": 265,
+   "n_independent_visits": 51
+  },
+  {
+   "name": "SEP-2",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D3",
+   "n_exposures": 290,
+   "n_independent_visits": 60
+  },
+  {
+   "name": "SEP-3",
+   "kind": "deep",
+   "best_detector": "SPHEREx-D3",
+   "n_exposures": 242,
+   "n_independent_visits": 45
+  },
+  {
+   "name": "sky-1",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D3",
+   "n_exposures": 52,
+   "n_independent_visits": 8
+  },
+  {
+   "name": "sky-2",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D1",
+   "n_exposures": 95,
+   "n_independent_visits": 16
+  },
+  {
+   "name": "sky-3",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D3",
+   "n_exposures": 94,
+   "n_independent_visits": 10
+  },
+  {
+   "name": "sky-4",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D4",
+   "n_exposures": 75,
+   "n_independent_visits": 9
+  },
+  {
+   "name": "sky-5",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D1",
+   "n_exposures": 101,
+   "n_independent_visits": 16
+  },
+  {
+   "name": "sky-6",
+   "kind": "all-sky",
+   "best_detector": "SPHEREx-D2",
+   "n_exposures": 80,
+   "n_independent_visits": 13
+  }
+ ],
+ "median_visits": {
+  "deep": 59.0,
+  "all-sky": 11.5
+ },
+ "median_exposures": {
+  "deep": 286.5,
+  "all-sky": 87.0
+ },
+ "ratio_visits": 5.13,
+ "ratio_exposures": 3.29,
+ "band_visits": "3x or more",
+ "note": "Per detector, not per same-wavelength group: the group's visit count is measured in the deep-field validation (item 6). Exposures and visits agree on the band; the lower band applies if they ever disagree."
+}
