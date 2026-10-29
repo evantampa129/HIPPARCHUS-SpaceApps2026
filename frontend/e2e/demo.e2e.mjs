@@ -288,7 +288,8 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     const note = pg.getByTestId("autorun-note");
     await note.waitFor();
-    assert.equal((await note.innerText()).trim(), "Opened the stored result of RW Aurigae. This view uses only stored files; the live run you started may still finish on the server.");
+    // RULE CHANGE (owner, round A6, item 2): the note no longer repeats the badge words "stored result"; it says "from this server's files".
+    assert.equal((await note.innerText()).trim(), "Opened RW Aurigae from this server's files. This view uses only stored files; the live run you started may still finish on the server.");
     assert.doesNotMatch(await pg.locator("body").innerText(), /Nothing was requested from the archive/, "the false sentence never appears on this path");
     await pg.close();
   });
@@ -390,7 +391,8 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     // ?star=<preset> in Explore: the note stays above the result.
     await pg.goto(`${base}/?star=rw_aur`);
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
-    assert.match(await pg.getByTestId("autorun-note").innerText(), /Opened the stored result of RW Aurigae\. Nothing was requested from the archive\./);
+    // RULE CHANGE (owner, round A6, item 2): "Opened <name> from this server's files." replaces "Opened the stored result of <name>."
+    assert.match(await pg.getByTestId("autorun-note").innerText(), /Opened RW Aurigae from this server's files\. Nothing was requested from the archive\./);
     assert.equal(await pg.getByTestId("mode-explore").count(), 0, "this is the Explore view");
     await pg.close();
   });
@@ -541,6 +543,31 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.match(cap, /; ×1\.20 brighter in this pair, within the cautious calibration allowance: not confirmed\.$/);
     assert.doesNotMatch(cap, /likely/i);
     assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
+    await pg.close();
+  });
+
+  test("round A6 item 1: after a star opened by its link, the example asteroid does not keep the note of the first result above it", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    // This offline server holds no stored asteroid frames, so the example's two answers are fixtures built from a real analysis, marked the way the Space marks the stored example.
+    let example = null;
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      Object.assign(j, { analysis_id: "a6exampleexample0", stored_example: { name: "(216) Kleopatra", kind: "asteroid" }, comparisons: [] }); example = j;
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", label: "Stored example", reason: null, n_frames: j.epochs.length, tracks: [], example: true, ra: j.ra, dec: j.dec, detector: j.detector }) });
+    });
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("autorun-note").innerText(), /Opened RW Aurigae from this server's files/, "the link's note is there first");
+    await pg.getByTestId("movers-example").scrollIntoViewIfNeeded();
+    await pg.getByTestId("movers-example").click();
+    await pg.waitForFunction(() => /Kleopatra/i.test(document.querySelector('[data-testid="result-view"]')?.textContent ?? ""), null, { timeout: 60000 });
+    assert.equal(await pg.getByTestId("autorun-note").count(), 0, "the note of the first result is gone");
+    assert.doesNotMatch(await pg.locator("main").innerText(), /Opened RW Aurigae from this server's files/);
     await pg.close();
   });
 

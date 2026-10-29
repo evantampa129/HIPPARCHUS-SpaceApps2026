@@ -354,6 +354,7 @@ export default function App() {
       const r = await get<Analysis>(moverExampleAnalysisPath, {});
       if (!r.stored_example || r.epochs.length !== ex.n_frames) { setExampleNote("The stored example is not available on this server, so nothing was opened."); return; }
       startRequest();   // ends any request still running: the example replaces what is on screen
+      setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);   // round A6, item 1: no note of the earlier result stays above the example
       pendingExample.current = ex;
       // The form moves to the example too, so no other target's name (or ?star=) is left on a result that is not that target's.
       setRa(String(ex.ra)); setDec(String(ex.dec)); setDetector(ex.detector); setEpoch(""); setPmRa(""); setPmDec(""); setHeld(null);
@@ -367,6 +368,7 @@ export default function App() {
     setStoredOfferNote(null);
     const liveWasRunning = afterLiveStart && !!busy;   // read before startRequest() ends the page's wait for the live run
     const signal = startRequest();   // a request still running is ended: the stored result replaces what is on screen
+    setAutoNote("");   // round A6, item 1: the note of the result that was open before does not stay above this one; a link sets its own note after this call
     setBusy("Loading a stored result. This usually takes under a minute."); setError(null);
     try {
       const r = await (takeWarm<Analysis>(storedPresetAnalysisPath(t.id)) ?? get<Analysis>(storedPresetAnalysisPath(t.id), {}, signal));
@@ -379,7 +381,7 @@ export default function App() {
       setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
       setRes(r);
       // The button after a live run was started: the sentence "Nothing was requested from the archive" would be false here (the live run did request it), so a different, true one is written.
-      if (afterLiveStart) setAutoNote(liveWasRunning ? `Opened the stored result of ${t.name}. This view uses only stored files; the live run you started may still finish on the server.` : `Opened the stored result of ${t.name}. This view uses only stored files.`);
+      if (afterLiveStart) setAutoNote(liveWasRunning ? `Opened ${t.name} from this server's files. This view uses only stored files; the live run you started may still finish on the server.` : `Opened ${t.name} from this server's files. This view uses only stored files.`);
       setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
     } catch (e) {
       if (signal.aborted) return;
@@ -558,7 +560,7 @@ export default function App() {
   // and when the stored result of this server (its own stored files) is opened. Any other case is a live run and says so.
   const openStarFromLink = (t: Target, storedNote: string) => {
     if (limits?.stored_only || (t.evidence && !t.live)) { setAutoNote(storedNote); analyzeTarget(t); return; }
-    if ((t.stored_epochs ?? 0) > 0) { setAutoNote(storedNote); void openStoredResult(t); return; }
+    if ((t.stored_epochs ?? 0) > 0) { void openStoredResult(t); setAutoNote(storedNote); return; }
     // Nothing stored here for this star: a link never starts a live run by itself. It says what the star is and offers the run.
     setAutoNote(`This server has no stored result for ${t.name}, so no run was started.`); setLiveOffer(t);
   };
@@ -581,7 +583,7 @@ export default function App() {
     // Item 13/15 (owner 2026-12-15): a stored star, named by ?star= or by its position, opens its stored result directly; no archive query is made.
     if (u.autorun && u.star) {
       const t = targets.find((x) => x.id === u.star);
-      if (t) { scrollToResult.current = true; openStarFromLink(t, `Opened the stored result of ${t.name}. Nothing was requested from the archive.`); return; }
+      if (t) { scrollToResult.current = true; openStarFromLink(t, `Opened ${t.name} from this server's files. Nothing was requested from the archive.`); return; }
       setAutoNote(`The link names a star we do not store (${u.star}), so nothing was started.`);
     }
     const hit = fromUrl.hasPosition && u.autorun && view === "analysis" ? autorunPlan({ hasUrlPosition: true, autorun: true, view, storedOnly: false, ra, dec, detector, fov, linkDetector: u.detector, presets: targets.map((t) => ({ id: t.id, ra: t.ra, dec: t.dec, detector: t.detector })) }) : null;
