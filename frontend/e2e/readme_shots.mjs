@@ -28,13 +28,14 @@ const shots = {
   },
   async series_player() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
-    await page.goto(`${base}/?ra=269.4463&dec=4.7667&detector=SPHEREx-D6&autorun=1`);
+    await page.goto(`${base}/?star=barnard`);   // Stage B4: the stored result of Barnard's Star, so the picture carries the stored label and no live-run wording
     await page.getByTestId("open-series").waitFor({ timeout: 120000 });
     await page.getByTestId("open-series").click();
     await page.getByTestId("epoch-section").waitFor();
     // a flagged frame: step until the FLAGGED label is drawn
     for (let i = 0; i < 60; i++) { if (await page.locator("[data-testid=frame-flagged], .frame-flag").count()) break; await page.getByTestId("step-forward").click(); }
     await page.waitForTimeout(600);
+    await page.addStyleTag({ content: ".runtag { display: none !important; }" });   // the run tag carries the date of this run: no development date goes into a public picture
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_series_player.png" });
     // The Gaia DR3 and CatWISE2020 overlay pictures need the live catalogues: readme_shots_catalogues.mjs takes them; this offline run must not overwrite them.
     await page.close();
