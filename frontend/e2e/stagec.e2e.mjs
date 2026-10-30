@@ -74,6 +74,26 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
     }
   });
 
+  test("D1: change in magnitude against wavelength is Tools-only, labelled EXPERIMENTAL, has the owner's caption, and says so when there are too few pairs", async () => {
+    const explore = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await explore.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await explore.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.equal(await explore.getByTestId("dm-lambda").count(), 0, "not in the plain view");
+    await explore.close();
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const card = pg.getByTestId("dm-lambda"); await card.waitFor();
+      assert.equal(await pg.getByTestId("dm-experimental").innerText(), "EXPERIMENTAL");
+      assert.equal(await pg.getByTestId("dm-caption").innerText(), "Dust passing in front of a star usually dims it more at short wavelengths; a change intrinsic to the star can look different. This plot shows the data, not the cause.");
+      const drawn = await card.locator("[data-testid=dm-point]").count(), few = await pg.getByTestId("dm-too-few").count();
+      assert.ok(drawn >= 3 || few === 1, "it draws at least three pairs or says there are too few");
+      assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `fits ${width}px`);
+      await pg.close();
+    }
+  });
+
   test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);

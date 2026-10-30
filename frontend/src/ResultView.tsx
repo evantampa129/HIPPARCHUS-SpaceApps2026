@@ -28,6 +28,7 @@ import { ReproduceResult } from "./ReproduceResult";
 import { DownloadData } from "./DownloadData";
 import { MagLightCurve } from "./MagLightCurve";
 import { ResultSummary } from "./ResultSummary";
+import { DmLambda } from "./DmLambda";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -221,6 +222,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
           <p className="hint" role="status" data-testid="stage-note">{note}</p>
           {mode === "explore" && !displayOnly && kind && kind !== "refused" && <LightCurveCard r={r} p={p} kind={kind} name={name} />}
           {!displayOnly && kind && kind !== "refused" && <MagLightCurve r={r} p={p} name={name} />}
+          {mode === "science" && !displayOnly && kind && kind !== "refused" && <DmLambda r={r} />}
         </div>
         <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} starId={starId} />
       </div>
