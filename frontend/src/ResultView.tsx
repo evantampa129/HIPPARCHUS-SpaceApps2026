@@ -25,6 +25,7 @@ import { abLine, deltaMagText, floorsInMag, magLine } from "./magnitude";
 import { resultBadge } from "./resultBadge";
 import { HowToRead, LimitationsLink } from "./HowToRead";
 import { ReproduceResult } from "./ReproduceResult";
+import { DownloadData } from "./DownloadData";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -223,6 +224,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       <HowToRead />
       <LimitationsLink />
       {r.stored_result && <ReproduceResult id={r.stored_result.id} />}
+      <DownloadData r={r} name={name} />
     </section>
   );
 }

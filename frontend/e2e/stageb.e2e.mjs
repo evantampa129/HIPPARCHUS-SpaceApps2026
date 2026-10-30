@@ -65,6 +65,16 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
     await pg.close();
   });
 
+  test("B1: an embedded page carries no link to the repository", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.goto(`${base}/?star=rw_aur&embed=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.equal(await pg.getByTestId("limitations-link").count(), 0);
+    assert.equal(await pg.locator('a[href*="HIPPARCHUS-SpaceApps2026"]').count(), 0);
+    await pg.close();
+  });
+
   test("B2: a live (not stored) result has no Reproduce card", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1`);

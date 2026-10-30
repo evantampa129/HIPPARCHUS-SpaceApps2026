@@ -19,5 +19,7 @@ export function HowToRead() {
 }
 /** Visible outside the fold, so a reader sees where the limits are listed without opening anything. */
 export function LimitationsLink() {
+  // An embedded page carries no link to the project's repository (the embed rule): there the card above still says what each number is and is not.
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("embed")) return null;
   return <p className="hint limitations-link" data-testid="limitations-link"><a href={LIMITATIONS_URL} target="_blank" rel="noreferrer">What this method cannot do: the limitations (new tab)</a></p>;
 }
