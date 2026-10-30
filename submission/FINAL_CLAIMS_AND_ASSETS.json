@@ -937,6 +937,64 @@
    ]
   },
   {
+   "id": "multi.any_pair_rate",
+   "status": "experimental_real_observation",
+   "claim": "Calibration stars of the deep fields (12 epochs): the any-pair central-floor false-change rate rises from 3 epochs (3 pairs) to 12 epochs (66 pairs). The any-pair rule needs a multiplicity correction when there are many epochs.",
+   "caveat": "Random epoch subsets of the same stars; the draws are not independent; Gaia-neighbour confusion in the same fields may add to the rise.",
+   "value": [
+    0.0527,
+    0.1562
+   ],
+   "display": "5.3 to 15.6 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "multi.bh_q05_rate",
+   "status": "experimental_real_observation",
+   "claim": "The same stars with 66 pairs: flagged by a Benjamini-Hochberg step at q = 0.05 over each star's pairs. This is more liberal than the 5-sigma any-pair rule, so it is not a correction at that level.",
+   "caveat": "Secondary verdict of the round-2 pre-registration, as specified by the owner; reported, not a pass criterion.",
+   "value": 0.2812,
+   "display": "28.1 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "multi.bh_5sigma_rate",
+   "status": "experimental_real_observation",
+   "claim": "The same stars with 66 pairs: flagged by the Benjamini-Hochberg step at the 5-sigma tail probability (a one-pair star is flagged exactly when the single-pair rule flags it).",
+   "caveat": "Variant added to the pre-registration as a second secondary verdict; same subsampling caveats.",
+   "value": 0.0938,
+   "display": "9.4 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "rwaur.dr4",
    "status": "experimental_real_observation",
    "claim": "Gaia DR4 (released 2 December 2026): bright Gaia sources at RW Aur flagged variable (both classified YSO). DR4 epochs predate SPHEREx.",

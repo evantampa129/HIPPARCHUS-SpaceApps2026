@@ -1,0 +1,58 @@
+"""SUBMISSION.md: every local link resolves, external links are well-formed, and the facts it states (film length, slide count, subtitles) are true."""
+import re
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+TEXT = (ROOT / "SUBMISSION.md").read_text()
+LINKS = re.findall(r"\]\(([^)\s]+)\)", TEXT) + re.findall(r"<(https?://[^>]+)>", TEXT)
+
+
+def test_it_is_the_first_link_of_the_readme_and_lists_every_required_item():
+    readme = (ROOT / "README.md").read_text()
+    assert readme.index("SUBMISSION.md") < readme.index("Judge Mode**](")
+    for needle in ("evantampa129-hipparchus.hf.space", "29.4 seconds", "English subtitles", "7 slides", ".tex", ".pdf", "Judge Mode",
+                   "./reproduce.sh", "SPHEREx", "RESOURCES_AND_ATTRIBUTIONS", "AI-use statement"):
+        assert needle in TEXT, needle
+
+
+def test_every_link_resolves():
+    assert len(LINKS) >= 20
+    for link in LINKS:
+        if link.startswith("http"):
+            assert re.fullmatch(r"https://[A-Za-z0-9.-]+(/[^\s]*)?", link), link
+            continue
+        path, _, anchor = link.partition("#")
+        if path:
+            assert (ROOT / path).exists(), link
+        if anchor:
+            target = (ROOT / path) if path else ROOT / "SUBMISSION.md"
+            heads = [re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s*(.+)$", target.read_text(), re.M)]
+            assert anchor in heads, link
+
+
+def test_the_deck_has_at_most_seven_slides_in_both_formats():
+    z = zipfile.ZipFile(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")
+    assert len([n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]) <= 7
+    if shutil.which("pdfinfo"):
+        out = subprocess.run(["pdfinfo", str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf")], capture_output=True, text=True).stdout
+        assert int(re.search(r"Pages:\s+(\d+)", out).group(1)) <= 7
+
+
+@pytest.mark.skipif(not shutil.which("ffprobe"), reason="ffprobe not installed")
+def test_the_demo_film_is_at_most_30_seconds_and_has_a_subtitle_file_with_the_burned_in_text():
+    f = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
+    assert d <= 30.0
+    assert "29.4 seconds" in TEXT and abs(d - 29.4) < 0.1
+    srt = (ROOT / "video" / "hipparchus_aethenova_29s.en.srt").read_text()
+    assert "SPHEREx photographs the same star many times." in srt
+
+
+def test_the_film_files_named_in_it_exist():
+    for ext in ("mp4", "en.srt", "en.vtt"):
+        assert (ROOT / "video" / f"hipparchus_aethenova_29s.{ext}").exists()

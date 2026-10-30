@@ -1,0 +1,288 @@
+{
+ "title": "Round 2, catalogue counts for the variable pools (counts only; no list read; no draw)",
+ "service": "https://gea.esac.esa.int/tap-server/tap/sync",
+ "generated_utc": "2026-12-14T06:58:25+00:00",
+ "pools": {
+  "rp_12_15": {
+   "lpv_g_amplitude_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "lpv_g_amplitude_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_amplitude_g_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": 415,
+    "sha256": "e6823f763b773af6c81495207d2a242d7948b4228f9822811a65d13bda376d1e"
+   }
+  },
+  "rp_11_15": {
+   "lpv_g_amplitude_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 11.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "lpv_g_amplitude_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 1.0 AND g.phot_rp_mean_mag BETWEEN 11.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_amplitude_g_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 11.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 ",
+    "n": 435,
+    "sha256": "9583baf0b1a4c3142faaefb4a8aa4a7d97214e585f3773f391d88d8706dfc4c9"
+   }
+  }
+ },
+ "cells": {
+  "0": {
+   "ra": [
+    0,
+    90
+   ],
+   "dec": [
+    -60,
+    -20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= -60 AND g.dec < -20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= -60 AND g.dec < -20",
+    "n": 0,
+    "sha256": "4faf10a245e3e66fcd73082bd500d87983f8ee368448e7de0b5a82c7b423fa41"
+   }
+  },
+  "1": {
+   "ra": [
+    90,
+    180
+   ],
+   "dec": [
+    -60,
+    -20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= -60 AND g.dec < -20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= -60 AND g.dec < -20",
+    "n": 12,
+    "sha256": "bf4ebc8c71d87f1e78ade8d4cfc7dec4670ba86f208eb382de7aaf82e49d38f2"
+   }
+  },
+  "2": {
+   "ra": [
+    180,
+    270
+   ],
+   "dec": [
+    -60,
+    -20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= -60 AND g.dec < -20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= -60 AND g.dec < -20",
+    "n": 41,
+    "sha256": "1186ada9683961aa681780b5c408e22eade513804787028c2a35d6367910c10a"
+   }
+  },
+  "3": {
+   "ra": [
+    270,
+    360
+   ],
+   "dec": [
+    -60,
+    -20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= -60 AND g.dec < -20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= -60 AND g.dec < -20",
+    "n": 3,
+    "sha256": "1804229309389d8e382d75a83167038e7ca82489e37ac6eea775ae27613ab3e8"
+   }
+  },
+  "4": {
+   "ra": [
+    0,
+    90
+   ],
+   "dec": [
+    -20,
+    20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= -20 AND g.dec < 20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= -20 AND g.dec < 20",
+    "n": 276,
+    "sha256": "9786832cf03c834229f2d11e7df79d4da44b334559ffde17065b0a4d176c779a"
+   }
+  },
+  "5": {
+   "ra": [
+    90,
+    180
+   ],
+   "dec": [
+    -20,
+    20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= -20 AND g.dec < 20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= -20 AND g.dec < 20",
+    "n": 18,
+    "sha256": "b33662928e9d5729898e0ef886d97b0015da5341e658591a878c0e151a1ae0cd"
+   }
+  },
+  "6": {
+   "ra": [
+    180,
+    270
+   ],
+   "dec": [
+    -20,
+    20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= -20 AND g.dec < 20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= -20 AND g.dec < 20",
+    "n": 10,
+    "sha256": "a6de7b0f6f2df16fa1f7af880986ed80fd0c3f60e6d017790606ea737dbd9ab8"
+   }
+  },
+  "7": {
+   "ra": [
+    270,
+    360
+   ],
+   "dec": [
+    -20,
+    20
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= -20 AND g.dec < 20",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= -20 AND g.dec < 20",
+    "n": 1,
+    "sha256": "6ff2d84956e507dade83da732a88aa6fa02712d03af8c515633f674de9fd42bd"
+   }
+  },
+  "8": {
+   "ra": [
+    0,
+    90
+   ],
+   "dec": [
+    20,
+    60
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= 20 AND g.dec < 60",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 0 AND g.ra < 90 AND g.dec >= 20 AND g.dec < 60",
+    "n": 40,
+    "sha256": "79c058f96aed4e2ec1ad559333fbb274ab046d5f208ef714a19b075f263942e7"
+   }
+  },
+  "9": {
+   "ra": [
+    90,
+    180
+   ],
+   "dec": [
+    20,
+    60
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= 20 AND g.dec < 60",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 90 AND g.ra < 180 AND g.dec >= 20 AND g.dec < 60",
+    "n": 0,
+    "sha256": "4faf10a245e3e66fcd73082bd500d87983f8ee368448e7de0b5a82c7b423fa41"
+   }
+  },
+  "10": {
+   "ra": [
+    180,
+    270
+   ],
+   "dec": [
+    20,
+    60
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= 20 AND g.dec < 60",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 180 AND g.ra < 270 AND g.dec >= 20 AND g.dec < 60",
+    "n": 0,
+    "sha256": "4faf10a245e3e66fcd73082bd500d87983f8ee368448e7de0b5a82c7b423fa41"
+   }
+  },
+  "11": {
+   "ra": [
+    270,
+    360
+   ],
+   "dec": [
+    20,
+    60
+   ],
+   "lpv_ge_2.5": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_long_period_variable AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.model_g_amplitude >= 2.5 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= 20 AND g.dec < 60",
+    "n": null,
+    "error": "HTTP 500: <VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\""
+   },
+   "yso_ge_1.0": {
+    "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id WHERE v.amplitude_g >= 1.0 AND g.phot_rp_mean_mag BETWEEN 12.0 AND 15.0 AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60  AND g.ra >= 270 AND g.ra < 360 AND g.dec >= 20 AND g.dec < 60",
+    "n": 14,
+    "sha256": "b9bc64be4aa6c4ed1d05c52a58080b49c8de1570addcfe24b0cea3b2488db44b"
+   }
+  }
+ },
+ "service_probe": {
+  "adql": "SELECT COUNT(*) AS n FROM gaiadr4.vari_yso",
+  "n": 218341,
+  "sha256": "b5d5cdb1ff2a426509f90f889dc72f109d6371eb44c2d02470eb8187b6046870"
+ }
+}

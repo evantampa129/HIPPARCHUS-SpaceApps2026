@@ -43,18 +43,21 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, report, app |
 | blind.var_detected | 1 of 1 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
 | blind.var_refused | 9 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
-| blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
-| blind.stable_floor_flagged | 0 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
+| blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report |
+| blind.stable_floor_flagged | 0 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report |
 | blind.stable_refused | 5 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
-| calib.central_false | 2 of 85 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| calib.central_x2 | 40 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| calib.central_x15 | 15 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| calib.v2_false | 2 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| calib.v2_x2 | 16 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| calib.v2_refused | 48 of 91 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode |
-| deep.epochs | 12 same-wavelength epochs | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode |
-| deep.central_false | 5 of 32 | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode |
-| rwaur.dr4 | 2 of 2 | `rw_aur_dr4.json` | experimental_real_observation | README, Judge Mode |
+| calib.central_false | 2 of 85 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.central_x2 | 40 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.central_x15 | 15 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.v2_false | 2 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.v2_x2 | 16 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.v2_refused | 48 of 91 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| deep.epochs | 12 same-wavelength epochs | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| deep.central_false | 5 of 32 | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| multi.any_pair_rate | 5.3 to 15.6 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
+| multi.bh_q05_rate | 28.1 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
+| multi.bh_5sigma_rate | 9.4 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
+| rwaur.dr4 | 2 of 2 | `rw_aur_dr4.json` | experimental_real_observation | README, Judge Mode, report |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
 | external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README |
