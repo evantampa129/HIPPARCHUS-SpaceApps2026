@@ -6,15 +6,16 @@ import { test } from "node:test";
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const judge = await readFile(new URL("../../docs/index.html", import.meta.url), "utf8");
 
-test("the logos are the cut-out files of docs/design, imported by one component, with alt text", async () => {
-  // owner 2026-12-08: cut-out logos, one footer disclosure
+test("the symbol is the cut-out file of docs/design with a visible AI-generated watermark; the wordmarks are SVG text; one component, alt text", async () => {
+  // RULE CHANGE (owner 2026-12-13): the earlier rule "one footer line, no per-image label" (2026-12-08) is replaced by a visible watermark on the AI symbol.
   const logos = await readFile(new URL("../src/Logos.tsx", import.meta.url), "utf8");
-  for (const k of ["hipparchus_mark", "hipparchus_wordmark", "aethenova_name"]) for (const v of ["light", "dark"]) {
-    await access(new URL(`../src/assets/logos/${k}_${v}.webp`, import.meta.url));
-    assert.ok(logos.includes(`./assets/logos/${k}_${v}.webp`), `${k}_${v}`);
+  for (const v of ["light", "dark"]) {
+    await access(new URL(`../src/assets/logos/hipparchus_mark_${v}.webp`, import.meta.url));
+    assert.ok(logos.includes(`./assets/logos/hipparchus_mark_${v}.webp`), `mark_${v}`);
   }
   assert.match(app, /import Logo from "\.\/Logos"/);
-  assert.ok(!/AI-generated\)/.test(app + logos), "no per-image AI-generated label");
+  assert.ok(logos.includes('data-testid="ai-watermark"') && logos.includes('AI_WATERMARK = "AI-generated"'), "the AI symbol carries the watermark");
+  assert.match(logos, /<text [^>]*fontFamily="Jost/);
 });
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
@@ -23,8 +24,7 @@ test("the header carries the same visible lines as Judge Mode, in the same order
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
-  // owner 2026-12-08: cut-out logos, one footer disclosure
-  assert.ok(!header.includes("AI-generated"), "the hero carries no logo label");
+  // RULE CHANGE (owner 2026-12-13): the watermark is drawn by the Logo component on the symbol; the footer still credits it once.
   assert.ok(app.includes("Logos are AI-generated."), "the footer credits say it once");
   assert.ok(judge.includes("OBSERVE → VERIFY → CHALLENGE → EXPLAIN"), "Judge Mode lacks the flow line");
 });

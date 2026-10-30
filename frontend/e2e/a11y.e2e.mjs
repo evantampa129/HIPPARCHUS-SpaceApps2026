@@ -269,7 +269,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
 
-  test("header: the visible cut-out logos load with alt text, the AI disclosure is in the footer only, and nothing in the header overflows at 390 px and 320 px", async () => {
+  test("header: the symbol loads with alt text and its AI-generated watermark, the wordmarks are SVG text, the footer credits it once, and nothing overflows at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(`${base}/`);
@@ -280,17 +280,21 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
         // owner 2026-12-08: cut-out logos, one footer disclosure. Only the logos of the current theme and width are shown (the others are display:none).
         const imgs = [...document.querySelectorAll("img.logo")].filter((i) => i.getClientRects().length > 0).map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0, right: i.getBoundingClientRect().right }));
         const text = h.textContent;
+        const marks = [...document.querySelectorAll("header .logo-mark-wrap")].filter((e) => e.getClientRects().length > 0).length;
+        const watermarks = [...document.querySelectorAll("header .logo-mark-wrap .ai-watermark")].filter((e) => e.getClientRects().length > 0 && /AI-generated/.test(e.textContent)).length;
         const footer = document.querySelector("footer").textContent;
         // The hero artwork (aria-hidden, clipped by the hero's overflow:hidden) is wider than the screen by design; the hero itself and everything with content must fit.
         const wide = [...h.querySelectorAll("*")].filter((e) => !e.closest(".hero-art") && e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName);
         if (h.getBoundingClientRect().right > window.innerWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1) wide.push("HEADER-OR-PAGE");
-        return { imgs, text, footer, wide, title: document.title };
+        return { imgs, marks, watermarks, text, footer, wide, title: document.title };
       });
-      assert.deepEqual(r.imgs.map((i) => i.alt), w >= 480 ? ["", "HIPPARCHUS", "by AETHENOVA"] : ["", "HIPPARCHUS"]);
+      // RULE CHANGE (owner 2026-12-13): only the symbol is an image now; the wordmarks are inline SVG text with aria-labels
+      assert.deepEqual(r.imgs.map((i) => i.alt), [""]);
+      assert.ok(r.marks >= 1 && r.watermarks >= 1, "the visible AI symbol must carry the watermark");
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       assert.ok(r.imgs.every((i) => i.right <= w + 1), "a logo is cut off");
       assert.ok(r.text.includes("OBSERVE → VERIFY → CHALLENGE → EXPLAIN"));
-      assert.ok(!/AI-generated/.test(r.text), "no label beside the logos or in the hero");
+      assert.ok(/AI-generated/.test(r.text), "the watermark is part of the hero's visible text");
       assert.equal(r.footer.split("Logos are AI-generated.").length - 1, 1, "the footer credits say it once");
       assert.ok(!r.text.includes("The universe is never still"), "U2: the team line is in the footer only");
       assert.deepEqual(r.wide, [], `header elements wider than the ${w}px viewport`);

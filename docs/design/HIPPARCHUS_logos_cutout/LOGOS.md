@@ -1,8 +1,10 @@
 # HIPPARCHUS / AETHENOVA — cut-out logos
 
 Derived from the original logos (same artwork), with the black background removed so they sit
-directly on the page background. No box, no tile, no per-image "AI-generated" strip.
-Disclosure: the logos are AI-generated; the page states this ONCE, in the footer ("Logos are AI-generated.").
+directly on the page background. No box, no tile.
+Disclosure (rule of 2026-12-13): the SYMBOL is AI-generated and is always shown with a visible "AI-generated" watermark (favicon under 64 px exempt); the wordmarks
+are typeset text (Jost), not these AI images, so the *wordmark*, *name* and *lockup* files below are kept as artwork but are no longer displayed anywhere.
+The footer still says "Logos are AI-generated." once. See docs/design/BRAND.md and docs/design/AI_ASSETS.json.
 Licence: the logos are released under the same MIT licence as the repository (owner decision, 2026-12-09).
 
 | File | Use |

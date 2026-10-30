@@ -336,19 +336,20 @@ export const SceneFrontier: React.FC<{ frontier: Frontier }> = ({ frontier }) =>
 };
 
 // ---------------------------------------------------------------- 7. FINAL IDENTITY
-// Both logos are AI-generated and carry their own "AI-generated" mark; an extra label is added
-// because the mark in the team logo is small at this size.
+// Owner rule 2026-12-13: only the SYMBOL is AI-generated and it is shown with a visible "AI-generated" watermark (presentation/make_brand_assets.py);
+// the wordmarks are typeset text (Jost).
 export const SceneIdentity: React.FC = () => {
   const f = useCurrentFrame();
   const a = ramp(f, 0, 14), b = ramp(f, 12, 26), out = 1 - ramp(f, 86, 102);
   const line: React.CSSProperties = { position: "absolute", left: 0, right: 0, textAlign: "center", fontFamily: FONT, letterSpacing: "0.14em", color: C.fg };
-  // The cut-out logos (docs/design/HIPPARCHUS_logos_cutout), light versions on the black end card.
+  // The watermarked symbol and the typeset wordmarks, light versions on the black end card.
   return (
     <AbsoluteFill style={{ background: "#000", opacity: out }}>
-      <Img src={img("brand/hipparchus_lockup_light.png")} style={{ position: "absolute", left: 710, top: 70, width: 500, opacity: a }} />
+      <Img src={img("brand/hipparchus_mark_light_watermarked.png")} style={{ position: "absolute", left: 640, top: 50, width: 320, opacity: a }} />
+      <Img src={img("brand/hipparchus_wordmark_light.png")} style={{ position: "absolute", left: 1000, top: 125, width: 300, opacity: a }} />
       <div style={{ ...line, top: 320, fontSize: 40, fontWeight: 600, opacity: a }}>THE UNIVERSE IS NEVER STILL.</div>
-      <Img src={img("brand/aethenova_wordmark_light.png")} style={{ position: "absolute", left: 560, top: 430, width: 800, opacity: b }} />
-      <div style={{ ...line, top: 720, fontSize: 28, fontWeight: 500, letterSpacing: "0.04em", opacity: b }}>Logos are AI-generated.</div>
+      <Img src={img("brand/aethenova_wordmark_light.png")} style={{ position: "absolute", left: 660, top: 450, width: 600, opacity: b }} />
+      <div style={{ ...line, top: 720, fontSize: 28, fontWeight: 500, letterSpacing: "0.04em", opacity: b }}>The symbol is AI-generated (watermarked). The wordmarks are typeset text.</div>
       <div style={{ ...line, top: 800, fontSize: 20, letterSpacing: "0.04em", color: C.muted, opacity: b }}>
         Team AETHENOVA · NASA Space Apps Challenge 2026 · “Planet X and SPHEREx” · independent project, not endorsed by NASA
       </div>

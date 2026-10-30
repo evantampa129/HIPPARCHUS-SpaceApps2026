@@ -37,6 +37,7 @@ BG, PANEL, TXT, MUTED, ACC, OK, WARN, BAD = (_h("bg"), _h("card"), _h("text"), _
 FONT = "Inter"
 TESTER = ROOT / "docs" / "img" / "tester"
 LOGOS = ROOT / "docs" / "design" / "HIPPARCHUS_logos_cutout" / "logos"
+BRAND = ROOT / "presentation" / "assets" / "brand"   # AI symbol WITH its watermark; wordmarks as typeset text (make_brand_assets.py)
 MEMBERS = "Evangelos Tampachaniotis"  # we add team members ourselves; the script never invents them
 
 ev = {p.stem: json.loads(p.read_text()) for p in EVID.glob("*.json")}
@@ -176,7 +177,8 @@ text(s, [("SPHEREx photographs the same star many times. Most comparisons betwee
          (f"Subtracting naively calls {naive['naive_changes']} of {naive['clean_pairs']} clean RW Aur pairs a change at 5σ, "
           f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 15, True)],
      0.6, 1.55, 6.7, 4.6, 16)
-pic(s, LOGOS / "hipparchus_lockup_light.png", 0.6, 5.9, w=2.6)
+pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 5.55, w=1.05)
+pic(s, BRAND / "hipparchus_wordmark_light.png", 1.75, 5.95, w=2.0)
 pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.6, w=2.2)
 pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.3, 1.6, w=2.2)
 pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.95, 4.4, w=2.2)
@@ -280,15 +282,16 @@ for tid in ("rw_aur", "wise0855", "barnard"):
 
 # 7. PRESENTATION and try it
 s = slide("Presentation: films, Judge Mode, pages for every reader", "7 · PRESENTATION · TRY IT")
-pic(s, LOGOS / "hipparchus_lockup_light.png", 0.6, 1.5, w=3.4)
-pic(s, LOGOS / "aethenova_wordmark_light.png", 0.6, 3.3, w=3.4)
-text(s, "Logos are AI-generated.", 0.6, 3.75, 3.4, 0.3, 10, color=MUTED)
+pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 1.4, w=1.7)
+pic(s, BRAND / "hipparchus_wordmark_light.png", 2.45, 1.75, w=1.7)
+pic(s, BRAND / "aethenova_wordmark_light.png", 0.6, 3.35, w=3.3)
+text(s, "The symbol is AI-generated (watermarked). The wordmarks are typeset text.", 0.6, 3.95, 3.5, 0.5, 10, color=MUTED)
 text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
          ("Film with English subtitles: 29.4 s.", TXT, 13),
          ("Judge Mode opens the stored evidence in a browser, no archive access needed. The app shows the same numbers.", TXT, 13),
          ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 13),
          ("HIPPARCHUS has not found Planet X; not seeing one does not rule it out.", TXT, 13),
-         ("AI use: logos (AI-generated), video assembly, and help with coding, method review and literature. "
+         ("AI use: the symbol (AI-generated, watermarked), video assembly, and help with coding, method review and literature. "
           "All measurements come from real NASA SPHEREx images and are checked by reproducible tests.", MUTED, 10)],
      4.3, 1.5, 4.8, 5.4, 13)
 panel(s, 9.35, 1.55, 3.4, 5.1)
