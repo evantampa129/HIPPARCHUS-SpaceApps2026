@@ -27,6 +27,7 @@ import { HowToRead, LimitationsLink } from "./HowToRead";
 import { ReproduceResult } from "./ReproduceResult";
 import { DownloadData } from "./DownloadData";
 import { MagLightCurve } from "./MagLightCurve";
+import { ResultSummary } from "./ResultSummary";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -180,6 +181,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
       <p className={`result-badge ${badge.kind}`} data-testid="result-badge" data-kind={badge.kind}>{badge.text}</p>
+      {kind && <ResultSummary r={r} kind={kind} />}
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
       {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={simbadLink(r.ra, r.dec, simbadId)} target="_blank" rel="noopener noreferrer" data-testid="open-simbad">SIMBAD</a>{" · "}<a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}

@@ -55,6 +55,25 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
     }
   });
 
+  test("C4: the card opens with one word and one sentence; Why? and How sure are we? build their text only when opened; 44 px targets at 390 px", async () => {
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+      await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const word = await pg.getByTestId("verdict-word").innerText();
+      assert.ok(["Changed", "Not confirmed", "No clear change", "Can't tell"].includes(word), word);
+      assert.ok((await pg.getByTestId("verdict-meaning").innerText()).length > 30);
+      const why = pg.getByTestId("summary-why");
+      assert.equal(await why.locator("p").count(), 0, "nothing is built before it is opened");
+      await why.locator("summary").click(); await why.locator("p").waitFor(); assert.equal(await why.locator("p").count(), 1);
+      const sure = pg.getByTestId("summary-sure");
+      if (await sure.count()) { await sure.locator("summary").click(); await sure.locator("p").waitFor(); assert.equal(await sure.locator("p").count(), 1); }
+      const h = (await why.locator("summary").boundingBox()).height; assert.ok(h >= 44, `touch target ${h}`);
+      assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `fits ${width}px`);
+      await pg.close();
+    }
+  });
+
   test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);

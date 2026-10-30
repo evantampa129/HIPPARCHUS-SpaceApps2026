@@ -19,7 +19,8 @@
      "control_check": "within_floor"
     }
    ],
-   "chip": "likely"
+   "chip": "likely",
+   "because": "cautious"
   },
   {
    "name": "a pair passes the cautious floor and its comparison star agrees",
@@ -52,7 +53,8 @@
      "control_check": "outside_floor"
     }
    ],
-   "chip": "likely"
+   "chip": "likely",
+   "because": "control"
   },
   {
    "name": "passes the cautious floor but there is no comparison star",
@@ -65,7 +67,8 @@
      "control_check": "no_control_star"
     }
    ],
-   "chip": "likely"
+   "chip": "likely",
+   "because": "control"
   },
   {
    "name": "photon noise only, nothing passes the central floor",
@@ -118,7 +121,8 @@
      "control_check": "outside_floor"
     }
    ],
-   "chip": "likely"
+   "chip": "likely",
+   "because": "control"
   }
  ]
 }

@@ -30,3 +30,11 @@ def run_verdict(pairs: list[dict[str, Any]]) -> str:
     if any(_ok(p.get("significance_with_floor")) and abs(p["significance_with_floor"]) >= SIGMA for p in pairs):
         return "likely"
     return "notsig"
+
+
+def likely_because(pairs: list[dict[str, Any]]) -> str:
+    """Why a "likely" chip is not "changed" (the same words as likelyBecause in frontend/src/verdict.ts): "control" when a pair passes 5 sigma with the conservative floor
+    but its comparison star does not agree (or no pair carries a conservative floor at all), "cautious" when no pair passes the conservative floor."""
+    cons = [p for p in pairs if _ok(p.get("significance_with_floor_conservative"))]
+    pass_cons = any(abs(p["significance_with_floor_conservative"]) >= SIGMA for p in cons)
+    return "control" if pass_cons or not cons else "cautious"

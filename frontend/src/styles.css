@@ -826,3 +826,8 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .download-data { margin: 8px 0; }
 .download-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .download-data .btn { min-height: 44px; min-width: 44px; }
+/* Stage C4: the one-word verdict at the top of the result card. */
+.result-summary { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.result-summary .verdict-word { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.result-summary .verdict-meaning { margin: 4px 0 8px; }
+.result-summary summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
