@@ -23,6 +23,8 @@ import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
 import { abLine, deltaMagText, floorsInMag, magLine } from "./magnitude";
 import { resultBadge } from "./resultBadge";
+import { HowToRead, LimitationsLink } from "./HowToRead";
+import { ReproduceResult } from "./ReproduceResult";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -218,6 +220,9 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
         <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} starId={starId} />
       </div>
       {starId && MEANING[starId] && <WhatItMeans id={starId} />}
+      <HowToRead />
+      <LimitationsLink />
+      {r.stored_result && <ReproduceResult id={r.stored_result.id} />}
     </section>
   );
 }

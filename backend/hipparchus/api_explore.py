@@ -790,6 +790,19 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         return pub
 
 
+@router.get("/stored_preset/{target_id}/reproduce")
+def stored_preset_reproduce(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}$")) -> dict:
+    """What is needed to repeat one stored result: method version, repository commit (null when this server does not know it), the SHA-256 of each stored input file and the README's commands. Read-only."""
+    from hipparchus import repro_card
+    t = next((x for x in _api().TARGETS if x["id"] == target_id), None)
+    if t is None:
+        raise HTTPException(404, "No such stored preset.")
+    card = repro_card.build(t)
+    if not card["inputs"]:
+        raise CodedHTTPException(503, "stored_unavailable", f"The stored files of {t['name']} are not available on this server.")
+    return card
+
+
 @router.get("/mover_example")
 def mover_example_answer() -> dict:
     """The stored example of the moving-object search: the known asteroid (216) Kleopatra in seven stored cutouts (EXPERIMENTAL; hipparchus/mover_example.py). Read-only and offline."""

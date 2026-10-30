@@ -805,3 +805,14 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .result-badge { display: inline-block; margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; padding: 2px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--card); }
 .result-badge.stored { color: var(--accent); border-color: var(--accent); }
 .result-badge.live { color: var(--warn); border-style: dashed; border-color: var(--warn); }
+/* Stage B1: "How to read this result". */
+.how-to-read { margin: 8px 0; }
+.how-to-read summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.how-to-read dt { font-weight: 600; margin-top: 8px; }
+.how-to-read dd { margin: 2px 0 0 0; }
+.limitations-link a { display: inline-block; min-height: 44px; line-height: 44px; }
+/* Stage B2: "Reproduce this result". */
+.reproduce-result { margin: 8px 0; }
+.reproduce-result summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.repro-pre { overflow-x: auto; max-width: 100%; font-size: 0.78rem; padding: 6px; background: var(--card, #f4f4f4); border-radius: 6px; }
+.reproduce-result .btn { min-height: 44px; min-width: 44px; }
