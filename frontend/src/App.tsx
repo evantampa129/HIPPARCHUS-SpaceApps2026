@@ -978,6 +978,7 @@ export default function App() {
               <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
               <a className="linkish" href={PAGE_HASH.method} data-testid="foot-method">Method in one page</a>
               <a className="linkish" href={PAGE_HASH.tour} data-testid="judge-tour-open">60-second tour</a>
+              <a className="linkish" href="/api/docs" target="_blank" rel="noopener noreferrer" data-testid="foot-api">API</a>
             </nav>
             <div className="foot-cols">
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>

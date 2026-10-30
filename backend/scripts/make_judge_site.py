@@ -1209,7 +1209,8 @@ so nothing here waits for a live archive download.</p>
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>
  <a href='report.pdf'>Research report (PDF)</a> ·
  <a href='{REPO}/blob/main/report/hipparchus_live_qa_report.pdf'>Live QA report (AETHENOVA-TR-2026-03)</a><br>
- <a href='{REPO}#reproduce-the-results'>Reproduce every number</a></p></div>
+ <a href='{REPO}#reproduce-the-results'>Reproduce every number</a> ·
+ <a href='{REPO}/blob/main/docs/API.md'>API (example calls with real responses)</a></p></div>
 </section>
 <section class='cards' aria-label='Results at a glance'>
 {''.join(f"""<article class='rc {cls}'><a class='cimg' href='#{tid}'><img src='{img}' alt='{esc(alt)}'></a>

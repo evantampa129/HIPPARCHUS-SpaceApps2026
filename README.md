@@ -546,6 +546,8 @@ cd ../report && ./reproduce_report.sh    # report PDF
 cd .. && backend/.venv/bin/python presentation/build_deck.py   # seven-slide deck
 ```
 
+**API.** The app serves its own interactive API reference at `/api/docs` (on the public demonstration: [evantampa129-hipparchus.hf.space/api/docs](https://evantampa129-hipparchus.hf.space/api/docs)). [`docs/API.md`](docs/API.md) shows three example calls with real responses from stored data (the target list, the stored result of one star, how to reproduce it); none of them starts a live run. `python scripts/make_api_page.py` rewrites it.
+
 To check your own pair of exposures with the same rule (fields as stored in our evidence files):
 
 ```python
