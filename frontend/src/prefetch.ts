@@ -7,6 +7,9 @@ import { storedPresetAnalysisPath } from "./movers";
 import { PREFETCH_IDS } from "./prefetchRules";
 export { idsToPrefetch, mayPrefetch, warmFromLink } from "./prefetchRules";
 const warm = new Map<string, Promise<unknown>>();
+let engaged = false;
+/** The visitor has started something (a result, a run, a link): the idle warm-up asks for nothing more, so it never competes with a page action or a navigation. */
+export function stopWarmUp(): void { engaged = true; }
 
 /** Ask for the stored results one after the other (never in parallel), when the browser is idle. Returns a function that stops it. */
 export function startPrefetch(ids: string[]): () => void {
@@ -14,7 +17,7 @@ export function startPrefetch(ids: string[]): () => void {
   const idle = (fn: () => void) => ("requestIdleCallback" in window ? (window as unknown as { requestIdleCallback: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback(fn, { timeout: 4000 }) : globalThis.setTimeout(fn, 1500) as unknown as number);
   const run = async () => {
     for (const id of ids) {
-      if (stopped) return;
+      if (stopped || engaged) return;
       const path = storedPresetAnalysisPath(id);
       if (warm.has(path)) continue;
       const p = get<unknown>(path, {});
@@ -22,7 +25,7 @@ export function startPrefetch(ids: string[]): () => void {
       try { await p; } catch { warm.delete(path); }   // a miss changes nothing: the click then asks as before
     }
   };
-  idle(() => { if (!stopped) void run(); });
+  idle(() => { if (!stopped && !engaged) void run(); });
   return () => { stopped = true; };
 }
 

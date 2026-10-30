@@ -53,7 +53,7 @@ import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
 import { cancelNoteFor, CANCEL_HONEST } from "./cancelRules";
-import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm, warmFromLink, warmNow } from "./prefetch";
+import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm, warmFromLink, warmNow, stopWarmUp } from "./prefetch";
 import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
@@ -328,6 +328,7 @@ export default function App() {
   };
 
   const startRequest = () => {
+    stopWarmUp();   // the idle warm-up of stored results never runs once the visitor has started anything
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
