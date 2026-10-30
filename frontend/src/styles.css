@@ -816,3 +816,13 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .reproduce-result summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .repro-pre { overflow-x: auto; max-width: 100%; font-size: 0.78rem; padding: 6px; background: var(--card, #f4f4f4); border-radius: 6px; }
 .reproduce-result .btn { min-height: 44px; min-width: 44px; }
+/* Stage C1: the stage trail of a live run. */
+.progress-trail ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; margin: 8px 0; }
+.progress-trail li { padding: 4px 8px; border-radius: 12px; border: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.progress-trail li[data-state="now"] { color: inherit; font-weight: 600; border-color: currentColor; }
+.progress-trail li[data-state="done"]::before { content: "\2713 "; }
+.progress-trail li:not(:last-child)::after { content: " \2192"; }
+/* Stage C2: "Download data". */
+.download-data { margin: 8px 0; }
+.download-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.download-data .btn { min-height: 44px; min-width: 44px; }

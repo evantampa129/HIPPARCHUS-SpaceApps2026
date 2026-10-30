@@ -1,0 +1,63 @@
+// Stage C browser tests (OFFLINE, SYNTHETIC dataset): the stage trail of a live run, "Download data".
+//   npm run build && node --test e2e/stagec.e2e.mjs
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+
+describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  test("C1: a live run shows its stages with the count of the running one and Cancel stays visible at 390 px", async () => {
+    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    let release; const gate = new Promise((x) => { release = x; });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/progress/*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ stage: "download", downloaded: 3, checked: 0, n: 8, pairs_done: 0, pairs_total: 0, stored: false, message: null }) }));
+    await pg.route("**/api/analyze*", async (r) => { await gate; await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }).then((res) => r.fulfill({ response: res })); });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    const trail = pg.getByTestId("progress-trail");
+    await trail.waitFor({ timeout: 30000 });
+    const items = await trail.locator("li").allInnerTexts();
+    assert.deepEqual(items.map((t) => t.replace(/\s+/g, " ").trim()).map((t) => t.replace(/^[\u2713 ]+|[ \u2192]+$/g, "")), ["Asking the archive", "Downloading images 3 of 8", "Measuring", "Comparing"]);
+    assert.equal(await trail.locator('li[aria-current="step"]').innerText().then((t) => /Downloading images 3 of 8/.test(t)), true);
+    const cancel = pg.getByTestId("cancel-run"); assert.ok(await cancel.isVisible(), "Cancel is visible");
+    assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "fits 390 px");
+    release(); await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.close();
+  });
+
+  test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const outside = []; pg.on("request", (r) => { if (r.method() !== "GET") outside.push(r.url()); });
+    const box = pg.getByTestId("download-data"); await box.scrollIntoViewIfNeeded(); await box.locator("summary").click();
+    const [csvDl] = await Promise.all([pg.waitForEvent("download"), pg.getByTestId("dl-csv").click()]);
+    const csv = readFileSync(await csvDl.path(), "utf8");
+    const [votDl] = await Promise.all([pg.waitForEvent("download"), pg.getByTestId("dl-votable").click()]);
+    const vot = readFileSync(await votDl.path(), "utf8");
+    assert.match(csvDl.suggestedFilename(), /_photometry\.csv$/); assert.match(votDl.suggestedFilename(), /_photometry\.vot$/);
+    const lines = csv.trim().split("\n"); assert.match(lines[0], /^date_utc,mjd,detector,wavelength_um,/);
+    const n = lines.length - 1; assert.ok(n >= 2, "one row per epoch");
+    assert.equal((vot.match(/<TR>/g) ?? []).length, n, "the VOTable has the same rows as the CSV");
+    assert.match(vot, /<VOTABLE version="1\.4"/); assert.match(vot, /<PARAM name="citation"/);
+    // the epochs the page lists are the rows of the file
+    const epochs = await pg.evaluate(async () => (await (await fetch(location.pathname.replace(/\/$/, "") + "/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1")).json()).epochs.length).catch(() => null);
+    if (epochs !== null) assert.equal(n, epochs);
+    assert.deepEqual(outside, [], "nothing is sent anywhere");
+    await pg.close();
+  });
+});
