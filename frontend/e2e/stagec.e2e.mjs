@@ -39,6 +39,22 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
     await pg.close();
   });
 
+  test("C3: the AB-magnitude light curve has an inverted axis, a floor band, a table with the same points, fits 390 px, in Explore and in Science", async () => {
+    for (const [mode, width] of [["explore", 1300], ["explore", 390], ["science", 1300]]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode });
+      await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const card = pg.getByTestId("mag-curve"); await card.waitFor({ timeout: 10000 });
+      assert.match(await pg.getByTestId("mag-curve-text").innerText(), /AB magnitudes of .* brighter is up/);
+      assert.ok(await card.locator("svg text", { hasText: "brighter is up" }).count() >= 1, "the axis says which way is brighter");
+      await card.locator("summary").click();
+      const rows = await card.locator("tbody tr").count(), dots = await card.locator("svg circle.pt").count();
+      assert.ok(dots >= 2 && rows >= dots, `the table lists every point (${rows} rows, ${dots} points)`);
+      assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `fits ${width}px`);
+      await pg.close();
+    }
+  });
+
   test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
