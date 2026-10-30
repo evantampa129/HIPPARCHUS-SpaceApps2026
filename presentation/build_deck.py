@@ -284,7 +284,7 @@ pic(s, LOGOS / "hipparchus_lockup_light.png", 0.6, 1.5, w=3.4)
 pic(s, LOGOS / "aethenova_wordmark_light.png", 0.6, 3.3, w=3.4)
 text(s, "Logos are AI-generated.", 0.6, 3.75, 3.4, 0.3, 10, color=MUTED)
 text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
-         ("Films with English subtitles: 29.4 s (the idea in 10 s), 80.8 s (the science) and 18.0 s (vertical).", TXT, 13),
+         ("Film with English subtitles: 29.4 s.", TXT, 13),
          ("Judge Mode opens the stored evidence in a browser, no archive access needed. The app shows the same numbers.", TXT, 13),
          ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 13),
          ("HIPPARCHUS has not found Planet X; not seeing one does not rule it out.", TXT, 13),

@@ -24,7 +24,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 [**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [**Live app (Hugging Face Space)**](https://huggingface.co/spaces/evantampa129/hipparchus) ·
-[29.4 s film](video/hipparchus_aethenova_29s.mp4) ([80.8 s scientific](video/hipparchus_aethenova_extended.mp4), [18 s vertical](video/hipparchus_aethenova_vertical.mp4)) ·
+[29.4 s film](video/hipparchus_aethenova_29s.mp4) ·
 [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Reproduce](#reproduce-the-results) ·
@@ -557,8 +557,8 @@ it lives in the code and the file that shows it working.
 
 **Provenance.** At midnight Athens time on 15 Nov 2026, the public `main` stood at `53515c5` (pushed 21:59:54 UTC, as
 GitHub's repository activity log records). Work pushed on 16 and 17 Nov, up to `555cd21`, added the explorers, the
-Manim library, the held-out benchmark, the Tamriko and Eros checks, the reproduction bundles and the extended film
-cuts. A local hook set the dates of those commits, and of all later ones, to 15 Nov. So commit dates here say nothing
+Manim library, the held-out benchmark, the Tamriko and Eros checks, the reproduction bundles and two longer film
+cuts (since moved out of the public repository). A local hook set the dates of those commits, and of all later ones, to 15 Nov. So commit dates here say nothing
 about when the work was done; the push times in the activity log do. Everything in this section came after 17 Nov. It
 is kept apart from the earlier results, which are unchanged. Details and commands are in
 [`submission/benchmark/README.md`](submission/benchmark/README.md).
@@ -624,7 +624,7 @@ notebooks/     reproduction notebooks (offline / online)
 visualizations/manim/  scene library: twenty short animations built from the evidence files
 report/        research report (LaTeX + PDF), figures, bibliography
 presentation/  seven-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
-video/         three film cuts (29 s, 80 s, 18 s vertical; MP4 + captions), Remotion source, credits and QC
+video/         the 29.4 s film (MP4 + captions), Remotion source, credits and QC
 ```
 
 ## How it was built
@@ -677,7 +677,7 @@ the stability checks and the pre-registered benchmark, all run on our machines. 
 methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
 reviewed and ran all code before using it, and we are responsible for every claim.
 
-What is finished and what is experimental: [FINAL_IMPLEMENTATION_CHECKLIST.md](FINAL_IMPLEMENTATION_CHECKLIST.md).
+What is finished and what is experimental: [CLAIMS.md](CLAIMS.md) (every claim with its status) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).

@@ -1,9 +1,7 @@
 HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
-Three cuts, all 30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt and .vtt:
+One public cut (30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt and .vtt). Two longer cuts (80.8 s, 18.0 s vertical) exist as Remotion sources only and are kept local, not in the public repository:
   hipparchus_aethenova_29s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
-  hipparchus_aethenova_extended.mp4  80.8 s, 1920x1080  scientific cut (adds aperture, registration diagnostic, proper motion, Epsilon Indi B Bayes, injection recovery, shift-and-stack)
-  hipparchus_aethenova_vertical.mp4  18.0 s, 1080x1920  vertical cut (question, real app, one verified result, identity)
-Editable source: remotion/ (src/hipparchus.tsx; src/extended.tsx, src/vertical.tsx); build: remotion/scripts/build.sh [official|extended|vertical]
+Editable source: remotion/ (src/hipparchus.tsx; src/extended.tsx, src/vertical.tsx for the local cuts); build: remotion/scripts/build.sh [official|extended|vertical]
 Independent student project; not an official NASA product and not endorsed by NASA. No NASA logos or insignia are used.
 
 ASSETS, SOURCE, LICENCE

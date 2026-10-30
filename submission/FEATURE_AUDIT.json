@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "statuses": [
   "IMPLEMENTED_AND_VERIFIED",
   "IMPLEMENTED_EXPERIMENTAL",
@@ -9,9 +9,9 @@
   "NOT_APPLICABLE"
  ],
  "test_totals": {
-  "backend": 3580,
+  "backend": 3651,
   "manim": 42,
-  "all": 3622
+  "all": 3693
  },
  "status_counts": {
   "IMPLEMENTED_AND_VERIFIED": 24,
@@ -164,7 +164,7 @@
     "backend/tests/test_graph.py",
     "backend/tests/test_claims_drift.py"
    ],
-   "n_tests": 46,
+   "n_tests": 63,
    "public_url": "",
    "limitations": "",
    "next_step": ""
@@ -505,7 +505,7 @@
    "next_step": ""
   },
   {
-   "feature": "Three film cuts: 29.4 s official, 80.8 s scientific, 18 s vertical (Manim scenes + real app recording, Remotion)",
+   "feature": "Film: 29.4 s official cut (Manim scenes + real app recording, Remotion); two longer cuts are local only",
    "status": "IMPLEMENTED_AND_VERIFIED",
    "source": [
     "video/remotion/src/",
@@ -513,8 +513,6 @@
    ],
    "evidence": [
     "video/hipparchus_aethenova_29s.mp4",
-    "video/hipparchus_aethenova_extended.mp4",
-    "video/hipparchus_aethenova_vertical.mp4",
     "video/qc/ffprobe.txt"
    ],
    "tests": [],
