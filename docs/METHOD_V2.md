@@ -49,7 +49,7 @@ Two deep-field positions give 12 same-wavelength epochs per star. On them the ce
 
 ## Known defect (not fixed, by the freeze)
 
-The SysRem branch of `_series` corrects all comparison columns with a correction fitted on the used subset only, which raises a shape error when SysRem is applicable (at least 20 used stars and 10 epochs). It was never reached on the 4 calibration fields. The deep-field runs call the frozen function with its own argument `sysrem_on=False`, so the file is unedited; the field `sysrem_applied_stars` in the deep-field evidence counts stars where SysRem was applicable, not applied. A fix would change the frozen hash and needs a new version name, a new validation and the owner's decision.
+The SysRem branch of `_series` corrects all comparison columns with a correction fitted on the used subset only, which raises a shape error when SysRem is applicable (at least 20 used stars and 10 epochs). It was never reached on the 4 calibration fields. The deep-field runs call the frozen function with its own argument `sysrem_on=False`, so the file is unedited; the field `sysrem_applied_stars` in the deep-field evidence counts stars where SysRem was applicable, not applied. A fix would change the frozen hash and needs a new version name, a new validation and the owner's decision. The planned, unreleased fix is described in [`METHOD_V2_2_PLAN.md`](METHOD_V2_2_PLAN.md).
 
 ## References
 

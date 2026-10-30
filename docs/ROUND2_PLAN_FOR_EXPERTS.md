@@ -20,7 +20,7 @@ We pre-registered a blind test and ran the unchanged pipeline once on 10 Gaia DR
 ## Round 2 design (all fixed before any draw)
 
 - **Primary verdict:** the central-floor verdict (|S_f| ≥ 5 with 2.3%). **Secondary, all reported:** statistical, conservative floor (10.0%), v2.1.
-- **Targets:** Gaia DR4, RP 12 to 15, isolated. 24 variables (DR4 classification with a published amplitude of at least 1 mag) and 24 controls (no DR4 classification, fractional epoch scatter ≤ 1%), controls matched within 0.5 mag in the same sky cell as their variable; controls in at least 5 cells at least 10 degrees apart.
+- **Targets:** Gaia DR4, RP 12 to 15, isolated. 24 variables (Amendment 1: DR4 long-period variables with a G amplitude of at least 2.5 mag, or DR4 young stellar objects with an amplitude of at least 1 mag) and 24 controls (no DR4 classification, fractional epoch scatter ≤ 1%), controls matched within 0.5 mag in the same sky cell as their variable; controls in at least 5 cells at least 10 degrees apart.
 - **Size:** 48 targets, at most 30 exposures each, cutouts of 0.10 degrees. Expected valid pairs: about 7 per class at round 1's rate; fewer than 5 gives "inconclusive", not a pass.
 - **Criteria:** S1, at least 70% of valid variables detected; S2, at most 25% of valid controls detected; refusals listed and counted in neither.
 - **Exclusions:** every round-1 target, every repository position, every calibration field and deep-field position, and the protected holdout.
@@ -28,6 +28,8 @@ We pre-registered a blind test and ran the unchanged pipeline once on 10 Gaia DR
 - **Limit:** DR4 labels describe 2014 to 2020, before SPHEREx.
 
 ## One open question
+
+**Is the amplitude cut of 2.5 mag for long-period variables a sensible stand-in for a near-infrared change of at least ×1.5?** We derived it from Smith et al. (2002, arXiv:astro-ph/0111151), who find about 0.20 mag at 1.25 µm per magnitude in V for Miras, treating G as V and assuming Miras; at 2.5 mag that is about ×1.58 at 1.25 µm and about ×1.38 at 4.9 µm. Catalogue counts (numbers only) show at least 185 long-period variables and 415 young stellar objects at RP 12 to 15, so the quota is filled and the magnitude range stays 12 to 15. We also pre-registered two secondary Benjamini-Hochberg verdicts over each star's pairs; the q = 0.05 one is more liberal than the 5σ rule on our calibration tables, so it is information only.
 
 **Is a catalogue variability label from 2014 to 2020 a fair truth label for stars observed by SPHEREx in 2025 to 2026, and if not, what is the least-bad stand-in?** Alternatives we considered: (a) using only classes with large amplitudes at near-infrared wavelengths (long-period variables), at the price of few targets; (b) requiring overlapping ground-based light curves (ZTF, ASAS-SN, NEOWISE), at the price of far fewer targets; (c) accepting the label as a consistency check only, as written. We would value an expert's view on which of these makes the test most informative.
 

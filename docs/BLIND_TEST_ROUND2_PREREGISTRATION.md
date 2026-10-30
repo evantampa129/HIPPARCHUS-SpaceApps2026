@@ -39,7 +39,12 @@ Catalogue: Gaia DR4 through the ESA TAP service. Candidate lists are ordered by 
 
 **Sky cells.** The sky is cut into 12 fixed cells: four 90-degree bands of right ascension (0 to 90, 90 to 180, 180 to 270, 270 to 360 degrees) times three declination bands (-60 to -20, -20 to +20, +20 to +60 degrees). Candidates are visited cell by cell in a fixed round-robin order (cells numbered row by row), so the targets spread over the sky. A cell with no passing candidate is skipped.
 
-**Variable candidates.** DR4 sources with a DR4 variability classification and a **published amplitude**: rows of `gaiadr4.vari_long_period_variable` with `model_g_amplitude` ≥ 1.0 mag, joined to `gaiadr4.gaia_source`, with `phot_rp_mean_mag` between 12 and 15, absolute galactic latitude ≥ 10 degrees. If fewer than 24 variables can be found this way after the checks, rows of `gaiadr4.vari_cepheid` and `gaiadr4.vari_rrlyrae` are added in that order (their published amplitude column is `fund_freq1_harmonic_ampl_g`, at least 0.3 mag) and the class is recorded per target. [A feasibility count of the catalogue could not be obtained on 13 December 2026 (the archive returned a server error), so the number of passing candidates is not known; if the pool is too small, the test runs with fewer targets and says so.]
+**Variable candidates (as amended by Amendment 1, below).** DR4 sources in either of two classes, joined to `gaiadr4.gaia_source`, with `phot_rp_mean_mag` between 12 and 15, absolute galactic latitude ≥ 10 degrees:
+
+- **long-period variables**: rows of `gaiadr4.vari_long_period_variable` whose G-band amplitude is **≥ 2.5 mag**, the amplitude being the epoch peak-to-peak 2.5 log10(`phot_g_flux_max` / `phot_g_flux_min`) from `gaiadr4.all_source_photometry` (with `phot_g_flux_min` > 0);
+- **young stellar objects**: rows of `gaiadr4.vari_yso` with `amplitude_g` ≥ **1.0 mag**.
+
+The class is recorded per target. If fewer than 24 variables pass the checks, the test runs with fewer and says so.
 
 **Stable candidates ("controls").** `gaiadr4.gaia_source` rows with
 
@@ -113,7 +118,23 @@ The round-2 script provides the same `check-private` command for its list (the c
 ## Disclosure of what was looked at before this file
 
 - The calibration and deep-field results above, and the DR4 re-labelling of their stars, were read before writing this file (they are not blind).
-- Gaia DR4 was queried for the structure of its tables and for RW Aur only. No list of round-2 candidates was read. A catalogue count of the variable candidates was attempted on 13 December 2026 and failed with server errors, so no count was obtained.
+- Gaia DR4 was queried for the structure of its tables and for RW Aur only. No list of round-2 candidates was read. A first catalogue count on 13 December 2026 failed with server errors. After Amendment 1, COUNT queries only were run on 14 December 2026 ([`round2_catalogue_counts.json`](../submission/evidence/round2_catalogue_counts.json)); they return numbers, not sources, and no row was read.
+
+## Amendment 1 (14 December 2026, before any draw)
+
+Made on the owner's decision, before the draw script was run and with no candidate list read. It replaces the variable rule above; nothing else changes.
+
+**What changes.** The variable pool is (a) DR4 long-period variables with a G-band amplitude of at least **2.5 mag**, or (b) DR4 young stellar objects with `amplitude_g` of at least **1.0 mag**. The earlier rule (any long-period variable with amplitude ≥ 1.0 mag, then Cepheids and RR Lyrae) is withdrawn.
+
+**Why 2.5 mag.** Round 1 found that near-infrared changes smaller than about ×1.5 are not reliably detectable with 4 or 5 same-wavelength epochs ([`METHOD_V2.md`](METHOD_V2.md)), and variables are optically selected while SPHEREx observes at 0.75 to 5 µm. For Mira variables the near-infrared amplitude is a fraction of the optical one: Smith, Leisawitz, Castelaz and Luttermoser (2002, arXiv:astro-ph/0111151, COBE DIRBE) report on average 0.20 ± 0.01 mag at 1.25 µm and 0.14 ± 0.01 mag at 4.9 µm for each magnitude of variation in V. Applied to G ≥ 2.5 mag this gives about 0.5 mag at 1.25 µm (a flux ratio of about ×1.58, just above the ×1.5 limit) and about 0.35 mag at 4.9 µm (about ×1.38, below it). Applied to G ≥ 1.0 mag it gives about 0.2 mag (about ×1.2, below the limit). **Stated assumptions:** the relation is for V-band amplitudes of Miras, and G is treated as V; the sample here is not restricted to Miras; the relation is a mean, with scatter. So even at 2.5 mag a quiet outcome at the longer wavelengths is expected for some variables, and the test says so. The YSO class has no such published relation and its 1.0 mag threshold is the owner's choice, not derived.
+
+**Correction to how the long-period amplitude is read.** In `gaiadr4.vari_long_period_variable` the column `model_g_amplitude` is an array (`real[]`); the archive refuses a comparison on it and ADQL has no index into it. The amplitude is therefore taken from the epoch flux range above. The rule and the runner use that definition.
+
+**Counts (queries returning only numbers; [`round2_catalogue_counts.json`](../submission/evidence/round2_catalogue_counts.json)).** At RP 12 to 15, the archive returned for long-period variables with G amplitude ≥ 2.5 mag **at least 185** (9 of 12 sky windows answered; the other three returned server errors, which can only raise the count) and for young stellar objects with `amplitude_g` ≥ 1.0 mag **415**. Quota of 24 variables: filled by counts. **The magnitude range stays RP 12 to 15; it is not widened to 11 to 15.** Whether 24 survive the sky-cell, isolation, coverage and never-measured checks is decided at selection and is not known now.
+
+**Secondary verdicts (added).** Besides the statistical, conservative-floor (10.0%) and v2.1 verdicts, two secondary verdicts are computed from the central floor over each star's pairs: Benjamini-Hochberg at q = 0.05, and Benjamini-Hochberg at the tail probability of the 5σ rule. The first is **more liberal** than the 5σ any-pair rule on the calibration tables (28.1% against 15.6% of stable stars flagged at 66 pairs, [`multiplicity_by_pairs.json`](../submission/evidence/multiplicity_by_pairs.json)), so it is not a correction; the second is the stricter one (9.4%). Both are information only; the primary verdict is unchanged.
+
+**If the archive fails again.** If the TAP service cannot be reached when the owner runs the selection, the run stops and says so; that is the first owner step, and nothing is drawn.
 
 ## Deviations
 
