@@ -57,6 +57,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | multi.any_pair_rate | 5.3 to 15.6 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
 | multi.bh_q05_rate | 28.1 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
 | multi.bh_5sigma_rate | 9.4 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
+| distant.feasible | 2 of 4 distant bodies | `distant_bodies_feasibility.json` | experimental_real_observation | report |
 | rwaur.dr4 | 2 of 2 | `rw_aur_dr4.json` | experimental_real_observation | README, Judge Mode, report |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
 | external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |

@@ -35,6 +35,7 @@ WRITER = {
     "method_v2_validation.json": "backend/scripts/method_v2_calibrate.py",
     "deep_field_validation.json": "backend/scripts/deep_field_validate.py",
     "multiplicity_by_pairs.json": "backend/scripts/multiplicity_by_pairs.py",
+    "round2_catalogue_counts.json": "backend/scripts/round2_catalogue_counts.py",
     "dr4_relabel_calibration.json": "backend/scripts/dr4_relabel.py",
     "rw_aur_dr4.json": "backend/scripts/rw_aur_dr4.py",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",

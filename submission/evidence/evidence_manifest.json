@@ -192,6 +192,12 @@
    "written_by": "backend/scripts/deep_field_validate.py"
   },
   {
+   "file": "submission/evidence/distant_bodies_feasibility.json",
+   "sha256": "d91d885357bf53a85aea78d973733e02c7fb61c3349217efa3c5b59a532d0ba3",
+   "bytes": 41842,
+   "written_by": null
+  },
+  {
    "file": "submission/evidence/dr4_relabel_calibration.json",
    "sha256": "85aae0d6986d5282b4b704c7919c0a99dc493852db9a58dee1b26f9a728f5cf3",
    "bytes": 23470,
@@ -370,6 +376,12 @@
    "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f",
    "bytes": 60957,
    "written_by": "backend/scripts/reproduce_robustness.py"
+  },
+  {
+   "file": "submission/evidence/round2_catalogue_counts.json",
+   "sha256": "d94a8bc08b6fc23f568fa5fa1fc7f22d957dc9dda12280dd44812b68099ea776",
+   "bytes": 7121,
+   "written_by": "backend/scripts/round2_catalogue_counts.py"
   },
   {
    "file": "submission/evidence/rw_aur_dr4.json",
