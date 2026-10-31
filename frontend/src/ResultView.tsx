@@ -16,12 +16,13 @@ import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
 import { SaveInfo, csvFile, printHtml, textFile } from "./saveResult";
+import { allowanceSentence, noiseKind } from "./noiseNote";
 import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
 import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
-import { abLine, deltaMagText, floorsInMag, magLine } from "./magnitude";
+import { abLine, deltaMagText, floorMag, floorsInMag, fmtSize, magLine } from "./magnitude";
 import { resultBadge } from "./resultBadge";
 import { HowToRead, LimitationsLink } from "./HowToRead";
 import { ReproduceResult } from "./ReproduceResult";
@@ -154,7 +155,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const numbers: [string, string][] = [];
     if (p) {
       if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
-      if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)} sigma (threshold 5 sigma)${withinNoise(p, kind) ? ", within the noise" : ""}`]);
+      if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)} sigma (threshold 5 sigma)${withinNoise(p, kind) ? (noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: true, ruleSigma: FLOOR_INFO.rule_sigma }) === "allowance" ? ", clear on photon noise but within the calibration allowance, not a confirmed change" : ", within the noise") : ""}`]);
       if (p.control_star) numbers.push(["Control star", `ratio ${f2(p.control_star.ratio)}`]);
       const dmText = kind !== "refused" ? deltaMagText(p.flux_ratio) : null;
       if (dmText) numbers.push(["Change in magnitude (later minus earlier)", dmText]);
@@ -364,10 +365,20 @@ function StageTimeline({ r, p, onPick, explore }: { r: Analysis; p: Pair | null;
   );
 }
 
+
+/** A7 item 2: the line for a pair inside the noise: "within the noise" only where photon noise itself is below the rule; otherwise the allowance sentence. */
+function noiseLine(p: Pair, kind: ChipKind | null, explore: boolean): string | null {
+  const nk = noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: withinNoise(p, kind, FLOOR_INFO.rule_sigma), ruleSigma: FLOOR_INFO.rule_sigma });
+  if (nk === null) return null;
+  if (nk === "noise") return NOISE_LINE;
+  return allowanceSentence({ significance: p.significance!, significanceWithFloor: p.significance_with_floor!, floorPercent: ((p.calibration_floor ?? FLOOR_INFO.central) * 100).toFixed(1), floorMagText: floorMag(p.calibration_floor ?? FLOOR_INFO.central) == null ? null : fmtSize(floorMag(p.calibration_floor ?? FLOOR_INFO.central)!) }, explore);
+}
+
 /** The words after the big ratio. Audit Q8/H6: a ratio that is within the noise is never worded as "fainter" or "brighter"; it says so. */
 function bigNumUnit(p: Pair, kind: ChipKind | null): string {
   const d = Math.round(p.dt_days);
-  return withinNoise(p, kind, FLOOR_INFO.rule_sigma) ? `between two photos ${d} days apart. ${NOISE_LINE}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
+  const nl = noiseLine(p, kind, false);
+  return nl ? `between two photos ${d} days apart. ${nl}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
 }
 
 function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
@@ -466,13 +477,14 @@ function BeforeAfter({ p, kind }: { p: Pair; kind: ChipKind | null }) {
   const b = brightnessBarsWithError(p);
   if (!b) return null;
   const noise = withinNoise(p, kind, FLOOR_INFO.rule_sigma);
+  const noteText = noiseLine(p, kind, true) ?? NOISE_LINE;
   const whisk = (v: number, e: number) => ({ left: `${Math.max(0, v - e)}%`, width: `${Math.max(0.5, Math.min(100, v + e) - Math.max(0, v - e))}%` });
   return (
     <div className={`ba${noise ? " noise" : ""}`} data-testid="before-after" role="img"
-      aria-label={`Brightness before: ${Math.round(b.before)} out of 100, give or take ${Math.round(b.beforeErr)}. After: ${Math.round(b.after)} out of 100, give or take ${Math.round(b.afterErr)}.${noise ? ` ${NOISE_LINE}` : ""}`}>
+      aria-label={`Brightness before: ${Math.round(b.before)} out of 100, give or take ${Math.round(b.beforeErr)}. After: ${Math.round(b.after)} out of 100, give or take ${Math.round(b.afterErr)}.${noise ? ` ${noteText}` : ""}`}>
       <div className="ba-row"><span>Before</span><span className="ba-track"><span className="ba-fill before" style={{ width: `${b.before}%` }} /><span className="ba-err" data-testid="ba-err-before" style={whisk(b.before, b.beforeErr)} /></span></div>
       <div className="ba-row"><span>After</span><span className="ba-track"><span className="ba-fill after" style={{ width: `${b.after}%` }} /><span className="ba-err" data-testid="ba-err-after" style={whisk(b.after, b.afterErr)} /></span></div>
-      <p className="hint ba-note">{noise ? NOISE_LINE : "The thin line on each bar is the uncertainty."}</p>
+      <p className="hint ba-note" data-testid="ba-note">{noise ? noteText : "The thin line on each bar is the uncertainty."}</p>
     </div>
   );
 }

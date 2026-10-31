@@ -64,4 +64,41 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.doesNotMatch(body, /You can run another live analysis now|Capacity:|You already have a request running/);
     await pg.close();
   });
+
+  test("A7 item 2: a pair that is clear on photon noise but inside the calibration allowance never says 'within the noise'", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 });
+    await pg.route("**/api/analyze?*", async (r) => {
+      const res = await r.fetch(); const j = await res.json();
+      for (const c of j.comparisons) { c.significance = 18.5; c.significance_with_floor = 3.6; c.significance_with_floor_conservative = 1.5; c.calibration_floor = 0.0234; c.changed = true; c.flux_ratio = 0.915; }
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const num = pg.getByTestId("side-number");
+    await num.waitFor({ timeout: 60000 });
+    const t = (await num.locator("xpath=..").innerText()).replace(/\s+/g, " ");
+    assert.match(t, /Statistically clear \(18\.5σ on photon noise\), but within the calibration allowance \(3\.6σ with the 2\.3% \(0\.025 mag\) floor\): not a confirmed change\./);
+    assert.doesNotMatch(t, /within the noise/);
+    await pg.getByTestId("to-explore").click();
+    const note = pg.getByTestId("ba-note");
+    await note.waitFor({ timeout: 30000 });
+    assert.match(await note.innerText(), /^Clear on the photos' own noise, but within the calibration allowance \(2\.3%, 0\.025 mag\): not a confirmed change\.$/);
+    assert.doesNotMatch(await pg.locator("body").innerText(), /The difference is within the noise/);
+    await pg.close();
+  });
+
+  test("A7 item 2: where photon noise itself is below the rule, 'within the noise' stays", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 });
+    await pg.route("**/api/analyze?*", async (r) => {
+      const res = await r.fetch(); const j = await res.json();
+      for (const c of j.comparisons) { c.significance = 1.2; c.significance_with_floor = 0.8; c.changed = false; c.flux_ratio = 1.01; }
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const num = pg.getByTestId("side-number");
+    await num.waitFor({ timeout: 60000 });
+    assert.match((await num.locator("xpath=..").innerText()).replace(/\s+/g, " "), /The difference is within the noise\./);
+    await pg.close();
+  });
 });
