@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Analysis } from "./api";
+import { Listen } from "./Listen";
 import { magCurve, yScale } from "./magCurve";
 import { mjdDate } from "./series";
 
@@ -33,6 +34,7 @@ export function MagLightCurve({ r, p, name }: { r: Analysis; p: Pair | null; nam
         </svg>
         <figcaption className="hint" data-testid="mag-curve-text">{text} The light band is the calibration allowance in magnitudes. A photo that was not used has no measurement; the reason is shown on hover and in the table.</figcaption>
       </figure>
+      <Listen curve={c} />
       <details className="mag-table" data-testid="mag-table">
         <summary>The same numbers as a table</summary>
         <table><caption className="sr-only">AB magnitude of {name} at each used photo, and the photos that were not used</caption>

@@ -94,6 +94,37 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
     }
   });
 
+  test("D2: Listen never plays by itself, plays on Play, stops on Stop, has a volume control and works from the keyboard", async () => {
+    const pg = await suite.newPage({ width: 390, height: 1000 }, { mode: "explore" });
+    await pg.addInitScript(() => {
+      window.__audio = { made: 0, closed: 0, osc: 0 };
+      class Fake { constructor() { window.__audio.made++; this.currentTime = 0; this.sampleRate = 8000; this.destination = {}; }
+        createGain() { return { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect(x) { return x; } }; }
+        createOscillator() { window.__audio.osc++; return { frequency: { value: 0 }, connect(x) { return x; }, start() {}, stop() {} }; }
+        createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) }; }
+        createBufferSource() { return { connect(x) { return x; }, start() {} }; }
+        close() { window.__audio.closed++; return Promise.resolve(); } }
+      window.AudioContext = Fake;
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const box = pg.getByTestId("listen"); await box.scrollIntoViewIfNeeded();
+    await pg.waitForTimeout(1500);
+    assert.equal(await pg.evaluate(() => window.__audio.made), 0, "nothing is played before the visitor asks");
+    const toggle = pg.getByTestId("listen-toggle");
+    assert.ok((await toggle.boundingBox()).height >= 44, "44 px target");
+    await toggle.focus(); await pg.keyboard.press("Enter");
+    await pg.waitForFunction(() => window.__audio.made === 1);
+    assert.ok(await pg.evaluate(() => window.__audio.osc) >= 2, "one tone per point");
+    assert.equal(await toggle.innerText(), "Stop");
+    assert.ok(await pg.getByTestId("listen-volume").isVisible());
+    await pg.keyboard.press("Enter");
+    await pg.waitForFunction(() => window.__audio.closed === 1);
+    assert.equal(await toggle.innerText(), "Play");
+    assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "fits 390 px");
+    await pg.close();
+  });
+
   test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
