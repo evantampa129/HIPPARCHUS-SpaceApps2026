@@ -655,12 +655,12 @@ def verdicts_section() -> str:
          f"constant. {link('wise0855_spherex-d6.json')}"),
         ("Barnard's Star", barn["verdict"], f"0 of {bn['n_epochs']} epochs usable, flagged pixels on the star in all {bn['n_epochs']}. "
          f"{link('barnard_spherex-d6.json')}"),
-        ("Epsilon Indi B", "not measurable (brightness, stored evidence); a live run shows \"Likely changed, not confirmed\" (central floor only)",
+        ("Epsilon Indi B", "not measurable (brightness, stored evidence); a live run shows \"Not confirmed\" (it passes the central 2.3% floor but not the cautious 10.0% one)",
          f"no valid pair in the stored evidence; motion measured two ways, both EXPERIMENTAL and not blind (see the proper-motion table "
          f"below): Bayes-script free fit ({m2(en['mu_fit_arcsec_per_yr']['E'])}, {m2(en['mu_fit_arcsec_per_yr']['N'])}) ± "
          f"{en['mu_err_arcsec_per_yr']:.2f} arcsec/yr, centroid fit ({m2(fit['mu_E_arcsec_yr'])}, {m2(fit['mu_N_arcsec_yr'])}) ± "
          f"{fit['mu_E_err']:.2f}, against Gaia DR3 / SIMBAD ({m2(en['mu_simbad_arcsec_per_yr'][0])}, {m2(en['mu_simbad_arcsec_per_yr'][1])}). "
-         f"{link('eps_ind_b_bayes_factor.json')} A live run applies the same display rule as for every star: a live run shows \"Likely changed, not confirmed\" (central floor only), never \"Changed\"."),
+         f"{link('eps_ind_b_bayes_factor.json')} A live run applies the same display rule as for every star: a pair that passes the central 2.3% floor but not the cautious 10.0% one shows \"Not confirmed\", never \"Changed\"."),
         ("R Draconis", rdra["verdict"], f"all {rdra['numbers']['forced_photometry_cutouts']} stored cutouts fail the quality loader, so it "
          f"stays an abstention. {link('forced_photometry_gaia.json')} {RDRA_NUMBERS}"),
     ]
