@@ -6,8 +6,10 @@ import { type TrailProgress, timeLeftText, trail } from "./progressTrail";
 export function ProgressTrail({ progress }: { progress: TrailProgress | null }) {
   const start = useRef(Date.now());
   const [, tick] = useState(0);
-  useEffect(() => { const t = window.setInterval(() => tick((n) => n + 1), 2000); return () => window.clearInterval(t); }, []);
   const steps = trail(progress);
+  const shown = steps !== null;
+  // The clock only runs while the trail is on screen, so a card that has no trail yet costs no re-render.
+  useEffect(() => { if (!shown) return; const t = window.setInterval(() => tick((n) => n + 1), 2000); return () => window.clearInterval(t); }, [shown]);
   if (!steps) return null;
   const left = timeLeftText(progressFraction(progress as never), (Date.now() - start.current) / 1000);
   return (
