@@ -1,0 +1,67 @@
+// Round A7 browser tests (OFFLINE, SYNTHETIC dataset). Each test names its A7 item.
+//   npm run build && node --test e2e/stagea7.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+
+describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  const liveRun = async (answer) => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/cancel/*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) }));
+    await pg.route("**/api/analyze*", () => { /* never answered: a live run in progress */ });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    await pg.getByTestId("busy").waitFor();
+    await pg.getByTestId("cancel-run").click();
+    await pg.getByTestId("cancel-note").waitFor();
+    return pg;
+  };
+
+  test("A7 item 1: a confirmed stop says so and shows no countdown; an unconfirmed one shows ONE countdown that ticks", async () => {
+    const a = await liveRun({ status: "cancelled" });
+    await a.waitForFunction(() => /^Cancelled\. The server stopped this run\.$/.test(document.querySelector("[data-testid=cancel-note]")?.textContent?.trim() ?? ""));
+    assert.equal(await a.getByTestId("cancel-wait").count(), 0, "the slot is free: no wait");
+    assert.doesNotMatch(await a.locator("body").innerText(), /still finishing|You already have a request running/);
+    await a.close();
+    const b = await liveRun({ status: "not_confirmed" });
+    const wait = b.getByTestId("cancel-wait");
+    await wait.waitFor({ timeout: 10000 });
+    const first = await wait.innerText();
+    assert.match(first, /^Your previous run is still finishing on the server; you can start another in \d+ s\.$/);
+    await b.waitForFunction((t) => document.querySelector("[data-testid=cancel-wait]")?.textContent !== t, first, { timeout: 5000 });
+    const body = await b.locator("body").innerText();
+    assert.equal((body.match(/still finishing on the server/g) ?? []).length, 1, "said once");
+    assert.doesNotMatch(body, /You can run another live analysis now|You already have a request running/);
+    await b.close();
+  });
+
+  test("A7 item 1: a refusal because a request is still running is ONE message with a countdown, never 'run another now' beside it", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/analyze*", (r) => r.fulfill({ status: 429, headers: { "retry-after": "30" }, contentType: "application/json", body: JSON.stringify({ detail: "You already have a request running; wait for it to finish.", code: "request_running" }) }));
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    const one = pg.getByTestId("running-notice");
+    await one.waitFor({ timeout: 15000 });
+    assert.match(await one.innerText(), /^Your previous run is still finishing on the server; you can start another in \d+ s\.$/);
+    const body = await pg.locator("body").innerText();
+    assert.doesNotMatch(body, /You can run another live analysis now|Capacity:|You already have a request running/);
+    await pg.close();
+  });
+});

@@ -74,6 +74,8 @@ import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsP
 import TargetChecks from "./TargetChecks";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
+import { RunStillFinishing } from "./RunStillFinishing";
+import { FINISH_WAIT_SECONDS } from "./stillFinishing";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { STORED_LIST_WAIT_MS, settledWithin } from "./raceTimeout";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
@@ -169,6 +171,7 @@ export default function App() {
   // Round A2: a position typed in the name box that is not a stored star is not run at once; the card offers the live run and waits for the click.
   const [positionOffer, setPositionOffer] = useState<{ at: Resolved; name: string; exact?: { ra: string; dec: string } } | null>(null);
   const [cancelNote, setCancelNote] = useState<string | null>(null);
+  const [cancelUntil, setCancelUntil] = useState<number | null>(null);   // A7: when the server did not confirm the stop, the run is still finishing: one countdown
   const inputs: PositionInputs = { ra, dec, epoch, pmRa, pmDec };
   const position = usePosition(inputs, fovParams);
   const [obs, setObs] = useState<Observations | null>(null);
@@ -694,9 +697,10 @@ export default function App() {
   const liveJob = useRef<string | null>(null);   // the progress id of the live run on screen: the job id the server can cancel
   const cancelWaiting = () => {
     const job = liveJob.current;
-    cancelRequest(); setAutoNote(""); setCancelNote(CANCEL_HONEST);
-    // The server is asked to stop the run. Only a confirmed stop changes the words; anything else keeps the honest text.
-    if (job) void fetch(`${API}/cancel/${job}`, { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.status === "cancelled") setCancelNote(cancelNoteFor(j.status)); }).catch(() => undefined);
+    cancelRequest(); setAutoNote(""); setCancelNote(CANCEL_HONEST); setCancelUntil(null);
+    // The server is asked to stop the run. Only a confirmed stop changes the words (and frees the slot at once); anything else keeps the honest text and says, once, that the run is still finishing.
+    if (job) void fetch(`${API}/cancel/${job}`, { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.status === "cancelled") setCancelNote(cancelNoteFor(j.status)); else setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000); }).catch(() => setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000));
+    else setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000);
   };
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
@@ -714,7 +718,7 @@ export default function App() {
       <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const o = positionOffer; setPositionOffer(null); const sig = startRequest(); void openPosition(o.at, o.name, sig, o.exact, true, false); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const typedNoteEl = typedNote && (busy || !res) ? <p className="hint" role="status" data-testid="typed-note">{typedNote}</p> : null;
-  const cancelNoteEl = cancelNote && !busy ? <p className="hint" role="status" data-testid="cancel-note">{cancelNote}</p> : null;
+  const cancelNoteEl = cancelNote && !busy ? <p className="hint" role="status" data-testid="cancel-note">{cancelNote}{cancelUntil && cancelNote === CANCEL_HONEST && <> <RunStillFinishing until={cancelUntil} testid="cancel-wait" /></>}</p> : null;
   // Round 1b: the searched position is a star whose result this server stores. The visitor chooses; nothing is opened for them.
   const storedOfferEl = storedOffer && !res?.stored_result ? (
     <p className="hint stored-offer" data-testid="stored-offer">
@@ -1172,6 +1176,8 @@ const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? des
 
 function ErrorCard({ msg, code = null, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; code?: string | null; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
+  // A7: "You already have a request running" is ONE message with one countdown (never the line that says a live run can start now beside it).
+  if (capacity?.kind === "running") return <div className="card err" role="alert" data-testid="running-notice"><RunStillFinishing until={waitUntil} /></div>;
   const archive = /IRSA|archive|50[234]|Bad Gateway|timed? ?out|Failed to fetch|NetworkError/i.test(msg) && !/needs a live archive request/.test(msg);
   if (explore && !waitUntil) {
     const pe = plainError(msg, code);

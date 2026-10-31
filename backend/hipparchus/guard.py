@@ -115,6 +115,7 @@ def rate_key(address: str) -> str:
 
 
 SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search"}
+CANCEL_PATH_RE = re.compile(r"/api/cancel/[0-9a-fA-F]{8,32}")
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
 ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
 
@@ -520,6 +521,11 @@ class PublicGuard:
             if msg["type"] == "http.response.start":
                 self.stats.record(_g, msg["status"])
             await inner_send(msg)
+        if scope["method"] == "POST" and CANCEL_PATH_RE.fullmatch(scope["path"]):
+            # The one write the public demo accepts: a visitor stopping their own live run (the page's random progress id is the job id). It changes no data and
+            # without it the run goes on and holds the visitor's slot until it ends. Counted against the light budget like any other route.
+            wait = self.limiter.check(self.client_key(scope), "other")
+            return await (self._rate_refused(send, wait) if wait else self.app(scope, receive, send))
         if scope["method"] not in ("GET", "HEAD"):
             return await self._send_json(send, 405, "This public demo is read-only.",
                                          [(b"allow", b"GET, HEAD")], code="read_only")
