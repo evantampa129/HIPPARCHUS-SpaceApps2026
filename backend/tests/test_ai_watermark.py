@@ -88,3 +88,54 @@ def test_docs_state_the_rule():
     for f in ("docs/design/BRAND.md", "docs/design/HIPPARCHUS_logos_cutout/LOGOS.md"):
         t = read(f)
         assert "watermark" in t.lower() and "typeset" in t.lower(), f
+
+
+# --- the rendered deck (pptx and pdf) and the film end card, checked as pictures (owner, 2026-12-14) ---
+import shutil
+import pytest
+import subprocess
+import tempfile
+
+_NEED = pytest.mark.skipif(not all(shutil.which(t) for t in ("pdftoppm", "tesseract", "ffmpeg", "ffprobe")),
+                           reason="needs pdftoppm, tesseract, ffmpeg (environment tools, present on the build machine)")
+
+
+def _ocr(png: Path) -> str:
+    return subprocess.run(["tesseract", str(png), "-", "--psm", "11"], capture_output=True, text=True).stdout.lower().replace(" ", "")
+
+
+@_NEED
+@pytest.mark.parametrize("page", [1, 7])
+def test_deck_pdf_pages_with_the_symbol_show_the_watermark(page):
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["pdftoppm", "-r", "200", "-f", str(page), "-l", str(page), "-png", str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"), f"{d}/p"], check=True)
+        png, = Path(d).glob("p*.png")
+        assert re.search(r"a[il1|]-?generated", _ocr(png)), f"deck page {page}: no visible AI-generated watermark"
+
+
+def test_deck_pptx_slides_with_the_symbol_embed_the_watermarked_picture():
+    from pptx import Presentation
+    want = hashlib.sha256((ROOT / "presentation" / "assets" / "brand" / "hipparchus_mark_light_watermarked.png").read_bytes()).hexdigest()
+    prs = Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
+    assert len(prs.slides) <= 7
+    found = []
+    for i, slide in enumerate(prs.slides, 1):
+        for sh in slide.shapes:
+            if sh.shape_type == 13 and hashlib.sha256(sh.image.blob).hexdigest() == want:
+                found.append(i)
+    assert 1 in found and 7 in found
+    for i, slide in enumerate(prs.slides, 1):  # no AI symbol picture without the watermark anywhere in the deck
+        for sh in slide.shapes:
+            if sh.shape_type == 13:
+                assert "lockup" not in (sh.name or "").lower()
+
+
+@_NEED
+def test_film_end_card_frame_shows_the_watermark_and_the_film_is_short():
+    film = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(film)], capture_output=True, text=True).stdout)
+    assert dur <= 30.0
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "end.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur - 0.8:.2f}", "-i", str(film), "-frames:v", "1", str(out)], check=True)
+        assert re.search(r"a[il1|]-?generated", _ocr(out)), "the end card has no visible AI-generated watermark"

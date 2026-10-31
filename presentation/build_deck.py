@@ -177,8 +177,8 @@ text(s, [("SPHEREx photographs the same star many times. Most comparisons betwee
          (f"Subtracting naively calls {naive['naive_changes']} of {naive['clean_pairs']} clean RW Aur pairs a change at 5σ, "
           f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 15, True)],
      0.6, 1.55, 6.7, 4.6, 16)
-pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 5.55, w=1.05)
-pic(s, BRAND / "hipparchus_wordmark_light.png", 1.75, 5.95, w=2.0)
+pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 5.45, w=1.6)
+pic(s, BRAND / "hipparchus_wordmark_light.png", 2.4, 5.95, w=2.0)
 pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.6, w=2.2)
 pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.3, 1.6, w=2.2)
 pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.95, 4.4, w=2.2)
@@ -281,7 +281,7 @@ for tid in ("rw_aur", "wise0855", "barnard"):
         vy += 0.32
 
 # 7. PRESENTATION and try it
-s = slide("Presentation: films, Judge Mode, pages for every reader", "7 · PRESENTATION · TRY IT")
+s = slide("Presentation: film, Judge Mode, pages for every reader", "7 · PRESENTATION · TRY IT")
 pic(s, BRAND / "hipparchus_mark_light_watermarked.png", 0.6, 1.4, w=1.7)
 pic(s, BRAND / "hipparchus_wordmark_light.png", 2.45, 1.75, w=1.7)
 pic(s, BRAND / "aethenova_wordmark_light.png", 0.6, 3.35, w=3.3)
