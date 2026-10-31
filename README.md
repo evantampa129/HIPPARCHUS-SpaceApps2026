@@ -407,11 +407,6 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *Why:* today only RW Aurigae, Barnard's Star and WISE 0855 have a stored result in the app.
   *What it gives:* the gallery and "Surprise me" can include both, and each is published as it comes out, including "no measurement" or "can't tell".
 
-- **Colour of a change (EXPERIMENTAL).**
-  *What:* plot the change in magnitude between the two compared epochs against wavelength, from 0.75 to 5 µm, with errors and the calibration allowance.
-  *Why:* dust passing in front of a star usually dims it more at short wavelengths, while a change in the star itself can look different.
-  *What it gives:* a look at the data, not at the cause. With too few good channels the app says so instead of drawing a curve.
-
 ### Features
 
 - **Full NEOSSat images.**
@@ -419,40 +414,15 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *Why:* today the app lists what NEOSSat observed there and shows only the small raw preview that CADC serves.
   *What it gives:* the same patch of sky seen by a second telescope next to SPHEREx, so a moving object can be looked for in two sets of data.
 
-- **One result card everywhere.**
-  *What:* the same layout for stored and live results: the verdict in one word, one plain sentence, and two buttons, "Why?" and "How sure are we?".
-  *Why:* the stored and the live view differ in small ways today.
-  *What it gives:* a result that reads the same wherever it comes from, and a display rule that cannot drift between the page and the server.
-
-- **An honest time left for a live run.**
-  *What:* show an estimate of the time left, worked out from the stages the server reports, next to the progress that exists today.
-  *Why:* the app already shows "Step 1 of 4" to "Step 4 of 4" with the image counts of each step and a Cancel button, but it only says "about 5 minutes" before the run starts and gives no time left while it runs.
-  *What it gives:* a visitor can decide whether to wait, and fewer runs are abandoned.
-
-- **Download the data of a result.**
-  *What:* the per-epoch photometry as a CSV and as a VOTable that opens in TOPCAT and Aladin, with the target, the position, the method version, the citation and the provenance in its header.
-  *Why:* today only the pair table can be saved.
-  *What it gives:* anyone can check the numbers or reuse them in their own tools.
-
-- **A light curve in magnitudes.**
-  *What:* the light curve in AB magnitude, brighter up, with error bars, the calibration allowance as a band, flagged epochs marked and explained, and a data table for screen readers.
-  *Why:* astronomers read brightness in magnitudes, and the current curve is in flux.
-  *What it gives:* a curve that can be read and compared at a glance.
-
-- **Listen to a light curve.**
-  *What:* a sound version of the light curve, higher for brighter, with a soft click for each flagged epoch, played in the browser with a Stop button and a volume control.
-  *Why:* not everyone can look at a chart, and some people understand a curve better by ear.
-  *What it gives:* a second way into the data, for listening instead of looking.
-
-- **Share a result as a picture.**
-  *What:* a small image card with the verdict, the number, the badge and the link, made in the browser.
-  *Why:* a result is easier to pass on in a chat or a class as one picture.
-  *What it gives:* a shareable card; nothing is uploaded.
-
 - **A PDF report compiled on our server.**
   *What:* the same LaTeX source as the existing export, compiled to a PDF with a TeX engine kept inside the app image, one compile at a time and cached.
   *Why:* today the LaTeX source is downloadable but the PDF must be built by the reader.
   *What it gives:* a finished report in one click, if it fits the free server; if a compile takes too long or the image grows too large, this stays here.
+
+- **A phone-first reading pass.**
+  *What:* sit with a few users on small screens and watch where they get lost in the result view, then fix the order and wording from what we see.
+  *Why:* the result view has grown new sections (reading guide, light curve in magnitudes, downloads), and we have only checked it with automated tests and our own eyes.
+  *What it gives:* a result that is easy to read for the people it is meant for, with the changes backed by real observation.
 
 ### Community and education
 
@@ -790,6 +760,8 @@ or test one on fairly.
    variances, so it checks the method rather than giving independent evidence.
 4. **Explain.** Each result comes with formal and systematic errors, the reasons for any refusal, and an evidence file
    that rebuilds it.
+
+**Also in the app (display only; none of it changes a result).** The result card opens with the verdict in one word and one sentence, with "Why?" and "How sure are we?" folds. A short reading guide and a link to the limitations sit under it, and a stored result has a "Reproduce this result" card with the exact commands. A live run shows its four stages with an honest time left only once the run's own pace means something. The light curve is also drawn in AB magnitudes (brighter up, error bars, the calibration allowance as a band, flagged epochs marked, a table of the same numbers), can be played as sound on request only (never automatically), and the per-epoch photometry downloads as CSV or VOTable. A result can be saved as a picture made in the browser (nothing is uploaded). In Tools mode, an EXPERIMENTAL plot shows the change in magnitude against wavelength; it is a look at the data, not at the cause. The API has an example page with real responses: [`docs/API.md`](docs/API.md).
 
 ![HIPPARCHUS pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](docs/img/pipeline.png)
 
