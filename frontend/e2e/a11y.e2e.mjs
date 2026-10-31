@@ -279,9 +279,11 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
         const h = document.querySelector("header");
         // owner 2026-12-08: cut-out logos, one footer disclosure. Only the logos of the current theme and width are shown (the others are display:none).
         const imgs = [...document.querySelectorAll("img.logo")].filter((i) => i.getClientRects().length > 0).map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0, right: i.getBoundingClientRect().right }));
-        const text = h.textContent;
-        const marks = [...document.querySelectorAll("header .logo-mark-wrap")].filter((e) => e.getClientRects().length > 0).length;
-        const watermarks = [...document.querySelectorAll("header .logo-mark-wrap .ai-watermark")].filter((e) => e.getClientRects().length > 0 && /AI-generated/.test(e.textContent)).length;
+        const bar = document.querySelector("[data-testid=topbar]");
+        const text = h.textContent + " " + bar.textContent;
+        // the logos are in the top bar; the hero <header> carries the heading and the flow line
+        const marks = [...document.querySelectorAll("[data-testid=topbar] .logo-mark-wrap")].filter((e) => e.getClientRects().length > 0).length;
+        const watermarks = [...document.querySelectorAll("[data-testid=topbar] .logo-mark-wrap .ai-watermark")].filter((e) => e.getClientRects().length > 0 && /AI-generated/.test(e.textContent)).length;
         const footer = document.querySelector("footer").textContent;
         // The hero artwork (aria-hidden, clipped by the hero's overflow:hidden) is wider than the screen by design; the hero itself and everything with content must fit.
         const wide = [...h.querySelectorAll("*")].filter((e) => !e.closest(".hero-art") && e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName);
