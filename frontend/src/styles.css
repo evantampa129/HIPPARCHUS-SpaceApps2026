@@ -814,7 +814,7 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 /* Stage B2: "Reproduce this result". */
 .reproduce-result { margin: 8px 0; }
 .reproduce-result summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
-.repro-pre { overflow-x: auto; max-width: 100%; font-size: 0.78rem; padding: 6px; background: var(--card, #f4f4f4); border-radius: 6px; }
+.repro-pre { overflow-x: auto; max-width: 100%; font-size: 0.78rem; padding: 6px; background: var(--card); border-radius: 6px; }
 .reproduce-result .btn { min-height: 44px; min-width: 44px; }
 /* Stage C1: the stage trail of a live run. */
 .progress-trail ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; margin: 8px 0; }

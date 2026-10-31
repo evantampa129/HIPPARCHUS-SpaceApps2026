@@ -790,7 +790,23 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         return pub
 
 
-@router.get("/stored_preset/{target_id}/reproduce")
+class ReproduceInput(BaseModel):
+    file: str
+    sha256: str
+    bytes: int
+
+
+class ReproduceCard(BaseModel):
+    """The shape of the reproduce card (hipparchus/repro_card.py)."""
+    id: str
+    name: str
+    method_version: str
+    repo_commit: str | None = None
+    inputs: list[ReproduceInput]
+    commands: list[str]
+
+
+@router.get("/stored_preset/{target_id}/reproduce", response_model=ReproduceCard)
 def stored_preset_reproduce(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}$")) -> dict:
     """What is needed to repeat one stored result: method version, repository commit (null when this server does not know it), the SHA-256 of each stored input file and the README's commands. Read-only."""
     from hipparchus import repro_card

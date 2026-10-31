@@ -25,7 +25,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | validation.null_scatter | 0.91 | `validation.json` | validated_real_observation | README, Judge Mode, report, portal |
 | validation.injection_snr5 | 44% | `validation.json` | synthetic_test | README, Judge Mode, portal |
 | validation.injection_snr7 | 99% | `validation.json` | synthetic_test | README, portal |
-| kleopatra.rms_ra | 0.15 | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
+| kleopatra.rms_ra | 0.15 | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, app, portal |
 | kleopatra.rms_dec | 0.18 | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
 | kleopatra.track_detections | 31 detections | `motion_check.json` | experimental_real_observation | README, Judge Mode, report |
 | kleopatra.track_visits | 7 visits | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
