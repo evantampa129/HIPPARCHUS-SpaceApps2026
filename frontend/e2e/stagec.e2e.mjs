@@ -125,6 +125,23 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
     await pg.close();
   });
 
+  test("D3: Share as image saves a 1200 by 630 PNG made in the browser and sends nothing anywhere", async () => {
+    const pg = await suite.newPage({ width: 390, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const sent = []; pg.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+    const btn = pg.getByTestId("share-image"); await btn.scrollIntoViewIfNeeded();
+    assert.ok((await btn.boundingBox()).height >= 44, "44 px target");
+    const [dl] = await Promise.all([pg.waitForEvent("download"), btn.click()]);
+    const png = readFileSync(await dl.path());
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], "a PNG file");
+    assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
+    assert.match(dl.suggestedFilename(), /_card\.png$/);
+    assert.match(await pg.getByTestId("share-image-note").innerText(), /Nothing was uploaded/);
+    assert.deepEqual(sent, []);
+    await pg.close();
+  });
+
   test("C2: Download data gives a CSV and a VOTable whose numbers are the page's, and uploads nothing", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
