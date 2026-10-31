@@ -37,7 +37,7 @@ def _lazy(fn):
 EVID = ROOT / "submission" / "evidence"
 OUT = ROOT / "docs"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
-LIVE_APP = "https://huggingface.co/spaces/evantampa129/hipparchus"
+LIVE_APP = "https://evantampa129-hipparchus.hf.space"
 
 
 def cached_query(ra, dec, **_):
@@ -90,11 +90,11 @@ SUMMARY = {
 CARDS = [
     ("rw_aur", "RW Aurigae", "MEASURED VARIABILITY", "ok", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
      "The young star is brighter one year later at the same wavelength, while a control star in the same images is not.",
-     "×2.56 at 0.763/0.770 µm · 175σ statistical, 25.7σ central floor, 6.1σ conservative floor",
+     "×2.56 at 0.763/0.770 µm · 25.7σ central floor, 6.1σ conservative floor · 175σ is statistical only",
      "Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery."),
     ("barnard", "Barnard's Star", "COMPARISON REJECTED", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
      "The star saturates the detector, so any brightness difference would be an artefact; HIPPARCHUS refuses to compare.",
-     "58 of 58 epochs flagged at the star (OVERFLOW in 56) · 0 valid pairs",
+     "flagged pixels on the star in all 58 epochs (saturation and related flags) · 0 valid pairs",
      "Says nothing about whether the star varies; a fainter-limit detector or other data would be needed."),
     ("wise0855", "WISE 0855-0714", "NO SIGNIFICANT CHANGE DETECTED", "neutral", "img/wise0855_z.png",
      "significance map of the most extreme pair",
@@ -936,6 +936,7 @@ main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
+.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
 .tag{{font-size:13px;padding:2px 8px;border-radius:12px;vertical-align:middle}} .tag.ok{{background:var(--ok)}} .tag.warn{{background:var(--warn)}} .tag.neutral{{background:var(--na)}}
@@ -974,7 +975,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .check .chip{{font-size:11px;font-weight:600;letter-spacing:.05em;padding:1px 7px;border-radius:12px;border:1px solid var(--line)}}
 .check-bar{{height:8px;margin:4px 0;background:var(--line);border-radius:10px;overflow:hidden}} .check-bar span{{display:block;height:100%;background:var(--acc)}} .check-value,.check-why{{font-size:14px}}
 </style></head><body><main>
-<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29.4 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the three cases open at once from the baked image; other targets still download their cutouts, about 7 minutes for a large one, capped at 30 epochs).</p>
+
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
@@ -986,17 +987,23 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
 <p class='team'>Team AETHENOVA · The universe is never still.</p>
 </div></div></div>
+<div class='bigbuttons' role='navigation' aria-label='Start here'>
+<a class='bigbtn' href='#film'><b>Watch the 29 s film</b><span>real screen recordings, English captions</span></a>
+<a class='bigbtn' href='#cases'><b>See the three cases</b><span>RW Aur, Barnard's Star, WISE 0855</span></a>
+<a class='bigbtn' href='#reproduce'><b>Reproduce</b><span>every number, one command</span></a>
+</div>
+<p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
 so nothing here waits for a live archive download.</p>
-<nav><a href='#rw_aur'>RW Aurigae</a><a href='#barnard'>Barnard's Star</a><a href='#wise0855'>WISE 0855</a>
-<a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report (PDF)</a>
-<a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides (PDF)</a>
-<a href='{LIVE_APP}'>Live app</a><a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
-<a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a></nav>
+<nav aria-label='Sections'><a href='#cases'>Cases</a><a href='#film'>Film</a>
+<a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report</a>
+<a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides</a>
+<a href='#reproduce'>Reproduce</a></nav>
+<p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
-{verdicts_section()}{proper_motion_section()}{false_colour_section()}
+<span id='cases'></span>{verdicts_section()}{proper_motion_section()}{false_colour_section()}
 <section id='film' class='case media' aria-label='Film, slides and report'>
  <video controls preload='metadata' poster='img/film_poster.png'><source src='media/{film.name}' type='video/mp4'>
  {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
@@ -1025,7 +1032,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
    <em>RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
-   <em>175σ statistical → 25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); binary unresolved</em></li>
+   <em>25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); 175σ is statistical only; binary unresolved</em></li>
  </ol>
 </section>
 

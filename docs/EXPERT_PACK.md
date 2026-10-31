@@ -48,7 +48,7 @@ Open the live app (link below). The Home page has three cards; press **Open the 
 
 ## Links
 
-- Live app: <https://huggingface.co/spaces/evantampa129/hipparchus>
+- Live app: <https://evantampa129-hipparchus.hf.space>
 - Judge Mode (static, stored results): <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>
 - Code, evidence and reports: <https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026>
 - Answers, corrections and criticism, please: **[FORM LINK]**

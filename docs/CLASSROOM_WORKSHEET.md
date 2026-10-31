@@ -2,7 +2,7 @@
 
 For students aged about 14 and over, about 25 minutes, one browser per pair (a phone is fine). No account and nothing to install. The teacher fills in **[FORM LINK]** (optional feedback form) and **[YOUR NAME]** before handing it out.
 
-Open the app: <https://huggingface.co/spaces/evantampa129/hipparchus>. If it is busy or asleep, use Judge Mode, a static page with the same stored results: <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>.
+Open the app: <https://evantampa129-hipparchus.hf.space>. If it is busy or asleep, use Judge Mode, a static page with the same stored results: <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>.
 
 ## Background (read aloud, 1 minute)
 
