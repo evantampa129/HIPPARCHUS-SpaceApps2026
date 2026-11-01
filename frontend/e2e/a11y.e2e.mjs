@@ -295,7 +295,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       assert.ok(r.marks >= 1 && r.watermarks >= 1, "the visible AI symbol must carry the watermark");
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       assert.ok(r.imgs.every((i) => i.right <= w + 1), "a logo is cut off");
-      assert.ok(r.text.includes("OBSERVE → VERIFY → CHALLENGE → EXPLAIN"));
+      assert.ok(r.text.includes("Pick a star") && r.text.includes("60-second tour"));   // RULE CHANGE (owner 2026-12-14): the hero has two buttons instead of the four-word flow line
       assert.ok(/AI-generated/.test(r.text), "the watermark is part of the hero's visible text");
       assert.equal(r.footer.split("Logos are AI-generated.").length - 1, 1, "the footer credits say it once");
       assert.ok(!r.text.includes("The universe is never still"), "U2: the team line is in the footer only");

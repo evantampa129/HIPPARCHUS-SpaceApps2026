@@ -20,7 +20,8 @@ test("the symbol is the cut-out file of docs/design with a visible AI-generated 
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
   const header = app.slice(app.indexOf('<header className="hero">'), app.indexOf("</header>"));
-  const order = ["<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN"];
+  // RULE CHANGE (owner 2026-12-14, easy front door): the app header is the title, the tagline, one plain sentence and two buttons; the four-word flow line stays in Judge Mode only.
+  const order = ["<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "Pick a star", "60-second tour"];
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
