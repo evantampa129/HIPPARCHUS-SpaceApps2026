@@ -1,7 +1,7 @@
 // HIPPARCHUS: other archives, NEOSSat (CADC). Pipeline stage: Explain. Inputs: GET /explore/neossat (metadata only). Fetched only when the button is pressed.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
-import { NeossatAnswer, NeossatObs, neossatErrorText, neossatPath, neossatSummary, safePreview, shownObservations, validNeossat } from "./neossat";
+import { NeossatAnswer, NeossatObs, exposureText, neossatErrorText, neossatPath, neossatSummary, safePreview, shownObservations, validNeossat } from "./neossat";
 
 // One preview, loaded by the browser from CADC itself. When there is none, or it fails to load, the cell says "unavailable" in words.
 function Preview({ o }: { o: NeossatObs }) {
@@ -30,14 +30,14 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
       <h2>Other archives: NEOSSat (CADC)</h2>
       <p className="hint">NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.</p>
       {!ask && <button type="button" className="btn" onClick={() => setAsk(true)} data-testid="neossat-ask">List NEOSSat observations</button>}
-      {ask && !a && !err && <p className="hint" role="status">Asking the CADC archive… this can take up to a minute.</p>}
+      {ask && !a && !err && <p className="hint" role="status">Asking the CADC archive… this can take a minute or two.</p>}
       {err && <p className="warn" role="status" data-testid="neossat-error">NEOSSat observations could not be listed: {neossatErrorText(err)}</p>}
       {a && <>
         <p className="hint" role="status" data-testid="neossat-summary">{neossatSummary(a)}</p>
         {a.observations.length > 0 && (() => { const { shown, more } = shownObservations(a); return (<>
-          <div className="neossat-scroll"><table className="neossat-table" data-testid="neossat-table"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Exposure (s)</th><th scope="col">Preview</th><th scope="col">CADC page</th></tr></thead>
+          <div className="neossat-scroll"><table className="neossat-table" data-testid="neossat-table"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Exposure</th><th scope="col">Preview</th><th scope="col">CADC page</th></tr></thead>
             <tbody>{shown.map((o) => (
-              <tr key={o.observation_id}><td data-label="Date (UTC)">{o.date ?? "unknown"}</td><td data-label="Exposure (s)">{o.exposure_s ?? "unknown"}</td><td data-label="Preview"><Preview o={o} /></td>
+              <tr key={o.observation_id}><td data-label="Date (UTC)">{o.date ?? "unknown"}</td><td data-label="Exposure">{exposureText(o.exposure_s)}</td><td data-label="Preview"><Preview o={o} /></td>
                 <td data-label="CADC page"><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table></div>
           {more && <p className="hint" data-testid="neossat-more">{more}</p>}</>); })()}
         <p className="hint">{a.note} {a.credit}</p>

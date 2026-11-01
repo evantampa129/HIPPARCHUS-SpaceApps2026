@@ -227,4 +227,27 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.doesNotMatch(await pg.locator("body").innerText(), /CACHED listing \(archive offline\)/);
     await pg.close();
   });
+
+  test("A7 item 12: NEOSSat says 'a minute or two' while it asks, and shows the exposure as a rounded number with its unit", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    let release; const gate = new Promise((x) => { release = x; });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });
+    await pg.route("**/api/explore/neossat*", async (r) => { await gate; await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", reason: null, archive: "CADC", credit: "CADC", note: "Metadata only.", radius_deg: 0.1, observations: [{ observation_id: "A_NEOS_SCI_1", date: "2026-01-01", exposure_s: 1.0999999, url: "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/search/?id=1" }] }) }); });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.getByTestId("neossat-ask").scrollIntoViewIfNeeded();
+    await pg.getByTestId("neossat-ask").click();
+    await pg.getByText(/Asking the CADC archive/).waitFor();
+    const asking = await pg.getByText(/Asking the CADC archive/).innerText();
+    assert.match(asking, /this can take a minute or two\./);
+    assert.doesNotMatch(asking, /up to a minute/);
+    release();
+    await pg.getByTestId("neossat-table").waitFor({ timeout: 30000 });
+    assert.match(await pg.getByTestId("neossat-table").innerText(), /\b1\.1 s\b/);
+    assert.doesNotMatch(await pg.getByTestId("neossat-table").innerText(), /1\.0999/);
+    await pg.close();
+  });
 });

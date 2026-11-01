@@ -32,3 +32,10 @@ export function neossatErrorText(message: string | null): string {
   if (/^5\d\d\b/.test(m) || /unavailable|timeout|timed out|Failed to fetch/i.test(m)) return "The CADC archive is unavailable at the moment. Try again later.";
   return m.length > 0 && m.length < 160 ? m : "The NEOSSat list is unavailable at the moment.";
 }
+
+/** The exposure as a rounded number with its unit ("1.1 s"), or "unknown" (A7 item 12). Display only. */
+export function exposureText(s: number | null | undefined): string {
+  if (s == null || !Number.isFinite(s)) return "unknown";
+  const r = s >= 100 ? Math.round(s) : Math.round(s * 10) / 10;
+  return `${Number.isInteger(r) ? r : r.toFixed(1)} s`;
+}
