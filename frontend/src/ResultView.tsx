@@ -17,6 +17,7 @@ import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
 import { SaveInfo, csvFile, printHtml, textFile } from "./saveResult";
 import { allowanceSentence, noiseKind } from "./noiseNote";
+import { simpleMagLine } from "./simpleMag";
 import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
@@ -396,6 +397,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         <div className="plain-card" data-testid="plain-card">
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
           {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={kind} />}
+          {!displayOnly && (kind === "changed" || kind === "likely") && p && p.flux_ratio != null && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
           {!displayOnly && scopeNote(r, kind) && <p className="hint" data-testid="scope-note">{scopeNote(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}

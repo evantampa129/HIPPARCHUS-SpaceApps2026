@@ -123,4 +123,22 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.match(await pg.getByTestId("check-control").locator(".check-value").innerText(), /\(floor ±2\.3% \(0\.025 mag\)\)/);
     await pg.close();
   });
+
+  test("A7 item 5: the Simple view shows the ratio and its magnitude in one line without opening details", async () => {
+    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
+      const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
+      if (!ct.includes("json")) return r.fulfill({ response: res });
+      const j = await res.json();
+      for (const c of j.comparisons ?? []) { c.significance = 175; c.significance_with_floor = 25.7; c.significance_with_floor_conservative = 6.1; c.calibration_floor = 0.0234; c.calibration_floor_conservative = 0.1003; c.control_check = "within_floor"; c.changed = true; c.flux_ratio = 2.56; }
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?autorun=0`);
+    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    const line = pg.getByTestId("plain-mag");
+    await line.waitFor({ timeout: 60000 });
+    assert.equal((await line.innerText()).trim(), "×2.56 is −1.02 mag (brighter)");
+    assert.equal(await pg.getByTestId("how-do-we-know").evaluate((d) => d.open), false, "details stay closed");
+    await pg.close();
+  });
 });
