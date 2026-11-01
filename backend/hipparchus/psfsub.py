@@ -1,5 +1,9 @@
 """PSF-matched difference imaging, tried against our direct difference.
 
+Pipeline stage: CHALLENGE (experimental PSF-matched difference imaging).
+Inputs : Two aligned epochs on a common pixel grid.
+Outputs: Alternative difference images to compare with the direct difference; nothing published uses them.
+
 EXPERIMENTAL (R&D). Nothing published uses this. compare.py subtracts epoch a from
 epoch b after putting b on a's grid with bilinear reprojection, without matching
 the PSFs. Here we try three alternatives on the same aligned pixels:
@@ -119,6 +123,7 @@ def gaussian_kernel(cov, half=KERNEL_HALF):
         k = np.zeros_like(u)
         k[half, half] = 1
         return k
+    # We add a tiny diagonal term so a near-singular covariance still inverts.
     ci = np.linalg.inv(cov + 1e-6 * np.eye(2))
     k = np.exp(-0.5 * (ci[0, 0] * u * u + 2 * ci[0, 1] * u * v + ci[1, 1] * v * v))
     return k / k.sum()
@@ -152,8 +157,10 @@ def al_basis(half=KERNEL_HALF, basis=AL_BASIS):
 def al_match(p_sharp, p_broad, half=KERNEL_HALF, ridge=AL_RIDGE):
     """Least-squares AL kernel with p_sharp (x) K ~ p_broad on the model stamps (no noise involved)."""
     B = al_basis(half)
+    # We fit only the non-constant basis kernels to the residual of the base kernel, so the kernel keeps unit sum.
     target = (p_broad - _conv(p_sharp, B[0])).ravel()
     X = np.stack([_conv(p_sharp, b).ravel() for b in B[1:]], 1)
+    # We regularise the normal equations in proportion to their scale, so the ridge does not depend on stamp flux.
     c = np.linalg.solve(X.T @ X + ridge * np.trace(X.T @ X) / X.shape[1] * np.eye(X.shape[1]), X.T @ target)
     return B[0] + np.tensordot(c, np.array(B[1:]), 1)
 
@@ -255,6 +262,7 @@ def _dilate(mask, k, frac=0.01):
     A masked pixel is filled with the sky median before convolving, so a pixel that
     gets weight w from it is off by w * (true - sky); below 1% we accept that.
     """
+    # We keep only the kernel footprint that carries a non-negligible share of the weight.
     foot = (np.abs(k) >= frac * np.abs(k).sum()).astype(float)
     return fftconvolve(mask.astype(float), foot, mode="same") > 0.5
 
@@ -282,6 +290,7 @@ class Pair:
         self.p_b = mean_psf(epsf_b, self.jac, n_phase)
         self.tkern = bilinear_tkernel(a.wcs, b.wcs, self.shape)
         ma, mb = second_moments(self.p_a), second_moments(self.p_b)
+        # We convolve the sharper epoch's PSF towards the broader one, never the reverse, so the match stays well-conditioned.
         self.sharper = "a" if np.trace(ma) < np.trace(mb) else "b"
         ps, pb_ = (self.p_a, self.p_b) if self.sharper == "a" else (self.p_b, self.p_a)
         self.k_gauss = gauss_match(ps, pb_)
