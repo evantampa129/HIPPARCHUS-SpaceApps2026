@@ -89,6 +89,7 @@ export function nullTestText(r: { null_tests: unknown[]; null_test_status?: { po
   const ran = st ? st.ran : r.null_tests.length;
   if (ran > 0) return { ran: true, headline: `${ran} same-visit null test${ran === 1 ? "" : "s"}`, detail: "" };
   // The server text counts with fixed plurals ("1 have"); the frozen pipeline code is not edited, so the singular is set here.
-  const why = (st?.reason ?? "exposures of one visit see the star at different wavelengths, so they fail the half-channel wavelength rule and cannot be compared").replace(/\b1 fall at /g, "1 falls at ").replace(/\b1 have /g, "1 has ");
+  // A7 item 13: "because of 136 same-visit pairs, 135 fall ..." is two clauses run together; a colon joins them.
+  const why = (st?.reason ?? "exposures of one visit see the star at different wavelengths, so they fail the half-channel wavelength rule and cannot be compared").replace(/\b1 fall at /g, "1 falls at ").replace(/\b1 have /g, "1 has ").replace(/^(of \d+ same-visit pairs), /, "$1: ");
   return { ran: false, headline: "null test not possible", detail: `Null test not possible for this target, because ${why}. No null test was run, so this is not a pass: the noise level is not checked against a same-visit pair here.` };
 }

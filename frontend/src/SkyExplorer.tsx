@@ -298,7 +298,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
         <h3>Legend: what you are looking at</h3>
         <ul>
           <li><span className="sw sx" aria-hidden="true" /> <b>SPHEREx (NASA/IPAC IRSA)</b>: the official DR1 all-sky HiPS cube{sx?.properties?.hips_release_date ? ` (released ${sx.properties.hips_release_date.slice(0, 10)})` : ""}.
-            It is a <b>visual mosaic</b> of many exposures, one frame per channel: <b>not a time series</b>, and hipparchus never measures anything on it.
+            It is a <b>visual mosaic</b> of many exposures, one frame per channel: <b>not a time series</b>, and HIPPARCHUS never measures anything on it.
             Its pixels are {sx?.hips_pixel_arcsec ? `${sx.hips_pixel_arcsec.toFixed(1)}″` : "12.9″"}; SPHEREx's own pixels are {hips?.native_pixel_arcsec ?? 6.15}″.
             Zooming in further only enlarges the pixels; there is no finer detail in the data.</li>
           <li><span className="sw ctx" aria-hidden="true" /> <b>Context layers (2MASS, AllWISE, DSS2) are not SPHEREx.</b> Their pixels are 0.8–1.6″, much sharper than SPHEREx:

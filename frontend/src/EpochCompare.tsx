@@ -59,7 +59,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
     <section className="card" aria-labelledby="cmp-h">
       <h2 id="cmp-h">Compare two epochs</h2>
       <p className="hint">Choose a first epoch here or in the timeline, then a second one. Epochs that cannot be compared with the first are greyed out
-        and say why: hipparchus refuses the pair instead of drawing a difference that could be the star's spectrum.</p>
+        and say why: HIPPARCHUS refuses the pair instead of drawing a difference that could be the star's spectrum.</p>
       <label>First epoch
         <select value={refId ?? ""} onChange={(e) => e.target.value && onRef(e.target.value)} className="wide-select">
           <option value="">Select an epoch…</option>

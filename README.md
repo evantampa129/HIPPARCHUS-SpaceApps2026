@@ -1,4 +1,4 @@
-# hipparchus
+# HIPPARCHUS
 
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
@@ -261,11 +261,11 @@ HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: 
 
 The longer objective-by-objective table is under [How hipparchus meets the challenge](#how-hipparchus-meets-the-challenge-objective-by-objective), and the limits are in [Known limits](#known-limits).
 
-## How hipparchus helps the search for Planet X
+## How HIPPARCHUS helps the search for Planet X
 
 HIPPARCHUS does not find Planet X and does not claim to. A search for it needs three things, and the table says what the repository already does for each and where it stops. Every number is from a stored evidence file.
 
-| A search needs | What hipparchus already does | Evidence |
+| A search needs | What HIPPARCHUS already does | Evidence |
 |---|---|---|
 | **A moving point followed across epochs** | A blind search over 38 real exposures linked three known asteroids and matched JPL Horizons: (216) Kleopatra (31 detections in 7 visits; 0.15″ and 0.18″ rms), (2052) Tamriko (0.54″, 0.56″) and the fast (433) Eros (≈72″/h; 0.15″, 0.20″). SIMULATED movers at S/N ≥ 7 are recovered in 75–100% of trials. An EXPERIMENTAL centroid proper motion of Barnard's Star, (−0.63 ± 0.40, +10.28 ± 0.25) arcsec/yr, matches Gaia DR3 within 0.4σ, though that star is saturated and its scatter is larger than the fit errors. | [`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json), [`proper_motion.json`](submission/evidence/proper_motion.json) |
 | **Faint flux** | Injection-recovery on real ε Indi B cutouts (SIMULATED, 57 injections): a point source is recovered at S/N > 3 about half the time at 3.8 times the local flux error and every time from 10 times. A body 400 to 1000 AU away moves by parallax about 0.6 to 1.4 pixels per day, so it is fixed within one exposure and travels several pixels between visits. | [`injection_recovery_real_cutouts.json`](submission/evidence/injection_recovery_real_cutouts.json), [Planet X figure](report/figures/planet_x_detectability.png) |
@@ -660,7 +660,7 @@ wavelength and flux of every exposure.
 <img src="docs/img/explorer_spectral_desktop.png" width="48%" alt="Spectral Explorer: per-exposure wavelength and flux">
 </p>
 
-*All images are SPHEREx data from NASA/IPAC IRSA, processed by hipparchus, or screenshots of the app.*
+*All images are SPHEREx data from NASA/IPAC IRSA, processed by HIPPARCHUS, or screenshots of the app.*
 
 ## Blind test (pre-registered, real data): it did not pass
 
@@ -772,7 +772,7 @@ Each objective and suggested consideration of the
 [*Planet X and SPHEREx* challenge](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/), where
 it lives in the code and the file that shows it working.
 
-| Challenge asks for | In hipparchus | Evidence |
+| Challenge asks for | In HIPPARCHUS | Evidence |
 |---|---|---|
 | A public-facing web tool for SPHEREx images | React app with an offline Judge Mode on GitHub Pages | [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) |
 | Users enter RA and Dec | Position form and `/position`, `/analyze` (`backend/hipparchus/api_position.py`, `api.py`) | [`test_position.py`](backend/tests/test_position.py) |

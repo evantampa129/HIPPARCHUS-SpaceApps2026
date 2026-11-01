@@ -79,6 +79,7 @@ import { FINISH_WAIT_SECONDS } from "./stillFinishing";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { STORED_LIST_WAIT_MS, settledWithin } from "./raceTimeout";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
+import { typo } from "./typography";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, matchPreset, parseUrl, positionLink, shareLink, starLink } from "./urlstate";
 import { VideoModal } from "./VideoModal";
@@ -1271,7 +1272,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       {!nullTestText(r).ran && <p className="hint" data-testid="null-test-status">{nullTestText(r).detail}</p>}
       {r.comparisons.length === 0 && (
         <p className="refuse">
-          <b>No valid comparison.</b> hipparchus will not compare these observations, for the reasons below. That is a result, not a failure.
+          <b>No valid comparison.</b> HIPPARCHUS will not compare these observations, for the reasons below. That is a result, not a failure.
         </p>
       )}
       <ul className="refusals">
@@ -1684,7 +1685,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
       <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
       <ul>
         {d.claims.map((c) => (
-          <li key={c.claim}><b>{c.verdict}</b>: {c.claim} (holds in {c.n_holding} of {c.n_checks} checks){checkBreakdown(c) && <span className="hint" data-testid="stability-breakdown"> {checkBreakdown(c)}</span>}</li>
+          <li key={c.claim}><b>{c.verdict}</b>: {typo(c.claim)} (holds in {c.n_holding} of {c.n_checks} checks){checkBreakdown(c) && <span className="hint" data-testid="stability-breakdown"> {checkBreakdown(c)}</span>}</li>
         ))}
         {d.claims.length === 0 && <li>{d.verdict}</li>}
       </ul>

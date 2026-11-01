@@ -2,6 +2,7 @@
 // Inputs: GET /optical_check/{id} (stored ASAS-SN g-band daily medians on SPHEREx dates). Draws nothing when none exists. Context only, never a confirmation.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
+import { typo } from "./typography";
 import { OPTICAL_VS_INFRARED_NOTE } from "./magnitude";
 import { OpticalCheck as Optical, opticalPoints, opticalSentence, validOptical } from "./opticalCheck";
 
@@ -17,7 +18,7 @@ export default function OpticalCheck({ id }: { id: string }) {
   return (
     <section className="card" aria-label="Optical check" data-testid="optical-check">
       <h2>{o.name} against ASAS-SN optical data {o.label && <span className="chip">{o.label}</span>}</h2>
-      <p className="big" data-testid="optical-sentence">{opticalSentence(o)}</p>
+      <p className="big" data-testid="optical-sentence">{typo(opticalSentence(o))}</p>
       <svg viewBox={`-52 -8 ${W + 64} ${H + 40}`} role="img" aria-label={`ASAS-SN g magnitude of ${o.name} on ${o.n_clean_dates} dates, from ${o.first.date} to ${o.last.date}; brighter is higher`} style={{ width: "100%", maxHeight: 200 }} data-testid="optical-chart">
         <polyline fill="none" stroke="currentColor" strokeWidth="1.2" points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
         {pts.map((p) => <circle key={p.date} cx={p.x} cy={p.y} r="3"><title>{`${p.date}: g ${p.g.toFixed(2)}`}</title></circle>)}
@@ -32,7 +33,7 @@ export default function OpticalCheck({ id }: { id: string }) {
       </svg>
       <p className="hint" data-testid="optical-dates-note">R Draconis numbers: 4 stored cutouts, none usable because every epoch is saturated or flagged; 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data (see docs/VALIDATION.md).</p>
       <p className="hint" data-testid="optical-context">Context, not a confirmation: SPHEREx gave no measurement of this star, so this optical curve is not checked against one. It comes from a stored evidence file (nothing was fetched for this page).</p>
-      <p className="hint">{o.n_clean_dates} dates with clean optical data ({o.n_clean_measurements} measurements). Source: {o.source}. The raw ASAS-SN table is not in the repository; this card shows the stored daily medians. {o.caveat}</p>
+      <p className="hint">{o.n_clean_dates} dates with clean optical data ({o.n_clean_measurements} measurements). Source: {typo(o.source)}. The raw ASAS-SN table is not in the repository; this card shows the stored daily medians. {typo(o.caveat)}</p>
       <p className="hint" data-testid="optical-vs-infrared-note">{OPTICAL_VS_INFRARED_NOTE}</p>
       {o.acknowledgement && <p className="hint" data-testid="optical-ack">{o.acknowledgement}</p>}
     </section>

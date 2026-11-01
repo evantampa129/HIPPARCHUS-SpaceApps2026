@@ -73,13 +73,13 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   const k = ruleCounts(r);
   if (kind === "refused") return r.n_usable === 0 ? "No epoch passed the quality checks, so nothing was compared and nothing is said about the star." : "No pair of exposures can be compared, so nothing is said about the star.";
   // RULE CHANGE (owner 2026-12-16): pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
-  if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
+  if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
   // RULE CHANGE (owner 2026-12-17): "likely" also covers a change that holds with the central floor but not with the cautious one.
-  if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still do with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
-  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is not confirmed.`;
-  const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still do with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
-  return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
+  if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still ${(k.central ?? 0) === 1 ? "does" : "do"} with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
+  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is not confirmed.`;
+  const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still ${k.conservative === 1 ? "does" : "do"} with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
+  return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
 
 /** E2 (owner 2026-12-15): a three-level "How sure are we" line made only from the counts the result already carries. */
