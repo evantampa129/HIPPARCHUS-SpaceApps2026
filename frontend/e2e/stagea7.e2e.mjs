@@ -165,4 +165,33 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.match(await moving.innerText(), /moving object[\s\S]*does not apply/);
     await pg.close();
   });
+
+  test("A7 item 8: opening the moving-object example is a history step, and Back returns to the result before it", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 150.5, dec: 2.5, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
+    });
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      j.stored_example = { name: "Kleopatra", kind: "asteroid" }; j.analysis_id = "ffffffffffffffff"; j.comparisons = []; j.ra = 150.5; j.dec = 2.5;
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await pg.getByTestId("target-checks").waitFor({ timeout: 60000 });
+    await pg.waitForTimeout(900);   // the address settles (the page rewrites its own query after 400 ms)
+    const n = await pg.evaluate(() => history.length);
+    const before = pg.url();
+    await pg.getByTestId("movers-example").first().click();
+    await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
+    assert.equal(await pg.evaluate(() => history.length), n + 1, "the example added a history entry");
+    await pg.goBack();
+    await pg.getByTestId("target-checks").waitFor({ timeout: 30000 });
+    assert.ok(pg.url().startsWith(base), "still in the app");
+    assert.equal(await pg.getByTestId("target-checks-moving").count(), 0, "the example is gone");
+    assert.match(pg.url(), /star=rw_aur/);
+    assert.ok(before.length > 0);
+    await pg.close();
+  });
 });
