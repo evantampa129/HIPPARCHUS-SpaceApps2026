@@ -730,7 +730,7 @@ def mover_example_analysis() -> dict:
         if len(r["_epochs"]) != len(d["exposures"]) or r["failed_downloads"]:
             raise CodedHTTPException(503, "example_unavailable", "The stored example could not be read completely on this server, so it was not opened.")
         r["stored_example"] = {"name": d["object"], "kind": d["kind"]}
-        aid = api._finish_analysis(r, d["size_deg"])
+        aid = api._finish_analysis(r, d["size_deg"], aid=api.stable_aid("stored_example", _EXAMPLE_KEY, *sorted(e["obs_id"] for e in d["exposures"])))
         pub = api._public(r)
         with api._LOCK:
             api._RESULTS[aid] = {"request": _EXAMPLE_KEY, "full": r, "public": pub, "expires_at": time.monotonic() + api._COMPLETE_TTL}
@@ -781,7 +781,7 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         if not r["_epochs"] or r["failed_downloads"]:
             raise CodedHTTPException(503, "stored_unavailable", f"The stored result of {t['name']} could not be read completely on this server, so it was not opened.")
         r["stored_result"] = {"id": t["id"], "name": t["name"]}
-        aid = api._finish_analysis(r, cutouts.DEFAULT_SIZE_DEG)
+        aid = api._finish_analysis(r, cutouts.DEFAULT_SIZE_DEG, aid=api.stable_aid("stored_preset", target_id, *[f"{n}:{(cutouts.CACHE_DIR / n).stat().st_size}" for n in sorted(names)]))
         pub = api._public(r)
         with api._LOCK:
             api._RESULTS[aid] = {"request": key, "full": r, "public": pub, "expires_at": time.monotonic() + api._COMPLETE_TTL}

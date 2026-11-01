@@ -14,6 +14,7 @@ import threading
 import time
 from concurrent.futures import Future
 from datetime import UTC, datetime
+import hashlib
 from uuid import uuid4
 
 import astropy
@@ -382,9 +383,15 @@ def _stored_preset(ra: float, dec: float, detector: str) -> bool:
     return False
 
 
-def _finish_analysis(r: dict, size_deg: float) -> str:
-    """The steps every finished analysis gets before it is stored: an id, the time, the configuration, the pair numbers and the calibration floor. Returns the id."""
-    aid = uuid4().hex[:16]
+def stable_aid(*parts: object) -> str:
+    """An analysis id that depends only on what the result is made of (A7 item 7): a stored result keeps the same id on every visit, after a restart and after the memory cache expired."""
+    return hashlib.sha256("|".join(str(p) for p in parts).encode()).hexdigest()[:16]
+
+
+def _finish_analysis(r: dict, size_deg: float, aid: str | None = None) -> str:
+    """The steps every finished analysis gets before it is stored: an id, the time, the configuration, the pair numbers and the calibration floor. Returns the id.
+    A live analysis gets a fresh random id; a stored result passes its own stable one."""
+    aid = aid or uuid4().hex[:16]
     r["analysis_id"] = aid
     r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     r["config"] = _config(size_deg)
