@@ -141,4 +141,28 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.equal(await pg.getByTestId("how-do-we-know").evaluate((d) => d.open), false, "details stay closed");
     await pg.close();
   });
+
+  test("A7 item 6: the Why not? card belongs to the result on screen: a moving-object example never shows the counts of the star opened before", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 76.956, dec: 30.401, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
+    });
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      j.stored_example = { name: "Kleopatra", kind: "asteroid" }; j.analysis_id = "ffffffffffffffff"; j.comparisons = [];
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const before = pg.getByTestId("target-checks");
+    await before.waitFor({ timeout: 60000 });
+    assert.match(await before.locator("summary").innerText(), /\d+ passed/);
+    await pg.getByTestId("movers-example").first().click();
+    const moving = pg.getByTestId("target-checks-moving");
+    await moving.waitFor({ timeout: 30000 });
+    assert.equal(await pg.getByTestId("target-checks").count(), 0, "no counts of the earlier result");
+    assert.match(await moving.innerText(), /moving object[\s\S]*does not apply/);
+    await pg.close();
+  });
 });

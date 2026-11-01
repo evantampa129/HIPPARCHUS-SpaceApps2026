@@ -5,7 +5,7 @@ import { STATE, barPercent, rowLabel, tally, type CheckRow, type TargetChecksAns
 
 // "Why not?" for a whole target: every check the claim has to survive, in one picture, with the evidence value next to it.
 // The rows come from the server's /analysis/{id}/checks, which only re-reads outputs the analysis already has.
-export default function TargetChecks({ aid, target, open }: { aid: string; target?: string | null; open: boolean }) {
+export default function TargetChecks({ aid, target, open, moving = false }: { aid: string; target?: string | null; open: boolean; moving?: boolean }) {
   const [d, setD] = useState<TargetChecksAnswer | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -13,6 +13,8 @@ export default function TargetChecks({ aid, target, open }: { aid: string; targe
     const q = target ? `?target=${encodeURIComponent(target)}` : "";
     return observe<TargetChecksAnswer>(`/analysis/${aid}/checks${q}`, setD, setErr);
   }, [aid, target]);
+  // A7 item 6: a moving object has no brightness pairs, so the brightness checklist does not apply to it (and never shows another target's counts).
+  if (moving) return <section className="card checks" data-testid="target-checks-moving"><h2>Why not? Every check for this target</h2><p className="hint">This is a moving object. No brightness comparison is made for it, so the brightness checklist does not apply here.</p></section>;
   if (err) return <section className="card checks" data-testid="target-checks"><h2>Why not? Every check for this target</h2><p className="hint" role="status">The checklist could not be built: {err}</p></section>;
   if (!d) return null;
   const t = tally(d.rows);
