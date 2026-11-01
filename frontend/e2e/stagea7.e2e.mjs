@@ -101,4 +101,26 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.match((await num.locator("xpath=..").innerText()).replace(/\s+/g, " "), /The difference is within the noise\./);
     await pg.close();
   });
+
+  test("A7 item 4: the Calibration floors card and the Control star line carry the size in magnitudes beside every floor percentage", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 });
+    await pg.addInitScript(() => localStorage.setItem("hipparchus.mode", "science"));
+    await pg.route("**/api/analysis/*/checks*", async (r) => {
+      const res = await r.fetch(); const j = await res.json();
+      for (const row of j.rows) {
+        if (row.id === "floors") { row.state = "passed"; row.value = "25.7σ statistical → 25.7σ with 2.3% → 6.1σ with 10.0%"; row.why = "The change stays at least 5σ with both floors."; }
+        if (row.id === "control") { row.state = "passed"; row.value = "control ratio 1.012 (floor ±2.3%)"; }
+      }
+      if (!j.rows.some((x) => x.id === "floors")) j.rows.push({ id: "floors", title: "Calibration floors", state: "passed", fraction: 1, value: "25.7σ statistical → 25.7σ with 2.3% → 6.1σ with 10.0%", why: "x", source: "s" });
+      if (!j.rows.some((x) => x.id === "control")) j.rows.push({ id: "control", title: "Control star", state: "passed", fraction: 1, value: "control ratio 1.012 (floor ±2.3%)", why: "x", source: "s" });
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const floors = pg.getByTestId("check-floors");
+    await floors.waitFor({ timeout: 60000 });
+    assert.match(await floors.locator(".check-value").innerText(), /with 2\.3% \(0\.025 mag\) → 6\.1σ with 10\.0% \(0\.10 mag\)/);
+    assert.match(await pg.getByTestId("check-control").locator(".check-value").innerText(), /\(floor ±2\.3% \(0\.025 mag\)\)/);
+    await pg.close();
+  });
 });

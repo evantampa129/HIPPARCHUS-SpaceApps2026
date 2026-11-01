@@ -416,8 +416,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
           <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
         </details>
       )}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={sureLine(r)} /></p>}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={bhText(r)} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={floorsInMag(sureLine(r))} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={floorsInMag(bhText(r))} /></p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
@@ -494,7 +494,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const lc = useMemo(() => lightCurve(r.epochs, r.comparisons, p), [r, p]);
   if (!lc) return null;
   const mid = [...lc.points].map((q) => q.y).sort((a, b) => a - b)[Math.floor(lc.points.length / 2)];
-  const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: `Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness` } : undefined;
+  const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: floorsInMag(`Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness`, [lc.floor]) } : undefined;
   const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
   const times = p?.flux_ratio != null ? (p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2) : "";
   const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";

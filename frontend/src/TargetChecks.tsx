@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { observe } from "./api";
+import { floorsInMag } from "./magnitude";
 import { STATE, barPercent, rowLabel, tally, type CheckRow, type TargetChecksAnswer } from "./targetChecks";
 
 // "Why not?" for a whole target: every check the claim has to survive, in one picture, with the evidence value next to it.
@@ -31,15 +32,15 @@ function Row({ r }: { r: CheckRow }) {
   const pct = barPercent(r.fraction);
   const s = STATE[r.state];
   return (
-    <li className={`check check-${r.state}`} data-testid={`check-${r.id}`} aria-label={rowLabel(r)}>
+    <li className={`check check-${r.state}`} data-testid={`check-${r.id}`} aria-label={floorsInMag(rowLabel(r))}>
       <span className="check-mark" aria-hidden="true">{s.mark}</span>
       <div className="check-body">
         <div className="check-head"><b>{r.title}</b> <span className={`chip chip-state-${r.state}`}>{s.text}</span></div>
         {pct != null && (
           <div className="check-bar" role="img" aria-label={`${pct}% of the pairs or exposures pass this check`}><span style={{ width: `${pct}%` }} /></div>
         )}
-        <div className="mono check-value">{r.value}</div>
-        <div className="check-why">{r.why}</div>
+        <div className="mono check-value">{floorsInMag(r.value)}</div>
+        <div className="check-why">{floorsInMag(r.why)}</div>
       </div>
     </li>
   );

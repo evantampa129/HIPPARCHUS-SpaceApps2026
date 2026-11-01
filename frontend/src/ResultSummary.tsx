@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Analysis } from "./api";
+import { floorsInMag } from "./magnitude";
 import { explainSentence, sureLine } from "./ResultView";
 import { VERDICT_MEANING, VERDICT_WORD, type WordKind } from "./verdictWord";
 
@@ -13,12 +14,12 @@ export function ResultSummary({ r, kind }: { r: Analysis; kind: WordKind }) {
       <p className="verdict-meaning" data-testid="verdict-meaning">{VERDICT_MEANING[kind]}</p>
       <details onToggle={(e) => setWhy((e.currentTarget as HTMLDetailsElement).open)} data-testid="summary-why">
         <summary>Why?</summary>
-        {why && <p>{explainSentence(r, kind)}</p>}
+        {why && <p>{floorsInMag(explainSentence(r, kind))}</p>}
       </details>
       {kind !== "refused" && (
         <details onToggle={(e) => setSure((e.currentTarget as HTMLDetailsElement).open)} data-testid="summary-sure">
           <summary>How sure are we?</summary>
-          {sure && <p>{sureLine(r)}</p>}
+          {sure && <p>{floorsInMag(sureLine(r))}</p>}
         </details>
       )}
     </div>
