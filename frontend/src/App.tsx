@@ -1154,10 +1154,12 @@ function RunTag({ info }: { info: RunInfo }) {
   return <span className="runtag" data-testid="run-tag" data-run={info.id} data-source={info.source}>{describeRun(info)}</span>;
 }
 
-function Badge({ status, stored = false }: { status: string; stored?: boolean }) {
+function Badge({ status, stored = false, usesStoredFiles = false }: { status: string; stored?: boolean; usesStoredFiles?: boolean }) {
   // The badge is how the user knows whether they are looking at a live archive
   // answer or at a listing saved earlier while IRSA was unreachable.
   if (stored) return <span className="badge partial">STORED evidence (operator directory)</span>;
+  // A7 item 10: a stored result reads its stored listing on purpose; it must not suggest that the archive is down.
+  if (usesStoredFiles && status === "cached") return <span className="badge partial" data-testid="stored-listing-badge">Stored listing (this result uses stored files)</span>;
   return <span className={`badge ${status}`}>{status === "live" ? "LIVE archive" : status === "cached" ? "CACHED listing (archive offline)" : status.toUpperCase()}</span>;
 }
 
@@ -1257,7 +1259,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
   const rc = ruleCounts(r);
   return (
     <section className="card">
-      <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
+      <h2>{r.target_evidence ? `${r.target_evidence.name}, ${r.detector}` : r.detector} at RA {r.ra}, Dec {r.dec} <Badge status={r.archive_status} stored={!!r.target_evidence} usesStoredFiles={!!(r.stored_result || r.stored_example)} /> <span className="fov-tag" data-testid="result-fov">Field of view {fovWords(fovArcmin, defaultArcmin)}</span></h2>
       <p className="hint"><RunTag info={runInfo(r)} /></p>
       <div className="stats" data-testid="run-stats">
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
@@ -1448,6 +1450,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
               <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
               {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
+            {(te || formPm) && showMotion && motion && motion.objects.length > 0 && (ep.shape ?? geoms[ep.obs_id]?.shape) && <p className="hint" data-testid="motion-note">Dashed path: predicted from the stored proper motion of this star, not a detection.</p>}
             {showGaia && gaia && <p className="hint" data-testid="gaia-caption">{gaiaCaption(gaia)}</p>}
             {showWise && wise && <p className="hint" data-testid="catwise-caption">{gaiaCaption(wise, "CatWISE2020")}</p>}
             {showGaia && overlayStatus("Gaia DR3", gaia, gaiaFailed, !ep.usable) && <p className="hint" role="status" data-testid="gaia-status">{overlayStatus("Gaia DR3", gaia, gaiaFailed, !ep.usable)}</p>}

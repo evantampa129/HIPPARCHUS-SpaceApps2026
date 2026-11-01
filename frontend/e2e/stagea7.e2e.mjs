@@ -194,4 +194,37 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.ok(before.length > 0);
     await pg.close();
   });
+
+  test("A7 item 9: the prediction note is visible text under the frame, short, and covers nothing, also at 390 px", async () => {
+    for (const w of [1300, 390]) {
+      const pg = await suite.newPage({ width: w, height: 1000 }, { mode: "science" });
+      await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+      await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+      const note = pg.getByTestId("motion-note");
+      await note.waitFor({ timeout: 60000 });
+      const text = (await note.innerText()).trim();
+      assert.match(text, /predicted from the stored proper motion of this star, not a detection/i);
+      assert.ok(text.length < 100, "short");
+      const frame = await pg.getByTestId("epoch-frame").boundingBox(), nb = await note.boundingBox();
+      assert.ok(nb.y >= frame.y + frame.height - 1, `the note is under the frame at ${w} px`);
+      assert.ok(nb.x >= 0 && nb.x + nb.width <= w + 1, "inside the page width");
+      await pg.close();
+    }
+  });
+
+  test("A7 item 10: a stored result says 'Stored listing', never 'CACHED listing (archive offline)'", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.route("**/api/analyze?*", async (r) => {
+      const res = await r.fetch(); const j = await res.json();
+      j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; j.archive_status = "cached";
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const b = pg.getByTestId("stored-listing-badge");
+    await b.waitFor({ timeout: 60000 });
+    assert.equal((await b.innerText()).trim(), "Stored listing (this result uses stored files)");
+    assert.doesNotMatch(await pg.locator("body").innerText(), /CACHED listing \(archive offline\)/);
+    await pg.close();
+  });
 });
