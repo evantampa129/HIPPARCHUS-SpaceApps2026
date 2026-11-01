@@ -285,7 +285,7 @@ SPEC = [
     ("distant.feasible", "experimental_real_observation", "distant_bodies_feasibility.json",
      lambda d: (len(d["plausibly_detectable_bodies"]), len(d["bodies"])), lambda x: f"{x[0]} of {x[1]} distant bodies", ["report"],
      "Feasibility only (SIA listings, Horizons ephemerides, a pre-launch SPHEREx depth): Makemake and Haumea are plausibly detectable in a single exposure, Eris marginal, Sedna not. No cutout was downloaded and nothing was detected.",
-     "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size source (Alvarez-Candal et al. 2020, arXiv:2008.01472) was not re-verified."),
+     "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size and albedo are quoted from Ortiz et al. 2012 as printed in Alvarez-Candal et al. 2020 (arXiv:2008.01472, checked against the paper text on 2026-12-14)."),
     ("rwaur.dr4", "experimental_real_observation", "rw_aur_dr4.json",
      lambda d: (sum(c["phot_variable_flag"] == "VARIABLE" for c in d["components"]), len(d["components"])), lambda x: f"{x[0]} of {x[1]}", ["readme", "site"],
      "Gaia DR4 (released 2 December 2026): bright Gaia sources at RW Aur flagged variable (both classified YSO). DR4 epochs predate SPHEREx.",
