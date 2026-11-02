@@ -10,6 +10,6 @@ const frame = (catalogue) => ({ label: "x", catalogue, epoch_year: 2026.05, shap
 test("round A7 item 14c: each overlay's note says the shape the code draws for its fast movers", () => {
   assert.match(G.gaiaCaption(frame("Gaia DR3 (gaiadr3.gaia_source)")), /1 fast-moving, drawn as squares\)/);
   const w = G.gaiaCaption(frame("CatWISE2020 (catwise_2020)"), "CatWISE2020");
-  assert.match(w, /1 fast-moving, drawn as purple diamonds, the same shape as the other CatWISE sources\)/);
-  assert.doesNotMatch(w, /squares/);
+  assert.match(w, /1 fast-moving, drawn as purple squares\)/);
+  assert.doesNotMatch(w, /diamond/);
 });
