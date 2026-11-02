@@ -13,10 +13,12 @@ the cached per-object results and adds what the Wilson intervals there cannot gi
   It is reported next to the primary result, never instead of it.
 
 Run after run_benchmark.py:  python scripts/benchmark_stats.py
-Writes submission/benchmark/stats.json.
+Recomputes the published statistics from the versioned pair measurements.
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import math
 import random
@@ -30,11 +32,32 @@ SEED = 20261117
 N_BOOT = 5000
 
 
-def pairs_of(oid: str) -> list[dict] | None:
-    f = CACHE / f"{oid}.json"
-    if not f.exists():
-        return None
-    return json.loads(f.read_text()).get("comparisons", [])
+PAIR_FIELDS = ("a", "b", "changed", "flux_ratio", "delta_flux", "delta_flux_err",
+               "significance", "lambda_a_um", "lambda_b_um")
+PAIR_CATEGORIES = {"stable_control", "known_variable"}
+
+
+def dataset(manifest, results):
+    return {o["id"]: results["objects"][o["id"]]["n_valid_pairs"]
+            for o in manifest["objects"]
+            if o["source"] == "archive" and o["category"] in PAIR_CATEGORIES
+            and results["objects"][o["id"]]["status"] == "measured"}
+
+
+def export_cached_pairs(path: Path) -> None:
+    manifest, results = (json.loads((BENCH / name).read_text()) for name in ("manifest.json", "results.json"))
+    pairs = {}
+    for oid, n in dataset(manifest, results).items():
+        source = CACHE / f"{oid}.json"
+        if not source.exists():
+            source = ROOT / results["objects"][oid]["source"]
+        rows = json.loads(source.read_text())["comparisons"]
+        if len(rows) != n or sum(row["changed"] for row in rows) != results["objects"][oid]["n_changed"]:
+            raise ValueError(f"{oid}: cached pair counts differ from the published results")
+        pairs[oid] = [{key: row[key] for key in PAIR_FIELDS} for row in rows]
+    archive = {"schema_version": 1, "results_sha256": hashlib.sha256((BENCH / "results.json").read_bytes()).hexdigest(),
+               "objects": pairs}
+    path.write_text(json.dumps(archive, indent=1, allow_nan=False) + "\n")
 
 
 def floor_sig(c: dict, floor: float) -> float:
@@ -45,6 +68,21 @@ def floor_sig(c: dict, floor: float) -> float:
         return c["significance"]
     fa = d / (r - 1)                       # earlier flux, from delta = fa * (r - 1)
     return d / math.hypot(e, floor * abs(fa))
+
+
+def floor_sig_mean(c: dict, floor: float) -> float:
+    """Significance with the floor scaled by the mean pair flux, the definition fitted by run_calibration_followup.py.
+
+    We recover the earlier flux from delta = fa * (r - 1); the later flux is r * fa,
+    so the mean pair flux is fa * (1 + r) / 2. Method C uses this; floor_sig keeps the
+    published method B unchanged.
+    """
+    r = c.get("flux_ratio")
+    d, e = c["delta_flux"], c["delta_flux_err"]
+    if not r or r <= 0 or r == 1:
+        return c["significance"]
+    fa = d / (r - 1)
+    return d / math.hypot(e, floor * abs(fa) * (1 + r) / 2)
 
 
 def cluster_boot(groups: list[list], stat, n=N_BOOT, seed=SEED) -> dict:
@@ -62,9 +100,18 @@ def cluster_boot(groups: list[list], stat, n=N_BOOT, seed=SEED) -> dict:
     return {"lo": vals[int(0.025 * len(vals))], "hi": vals[int(0.975 * len(vals)) - 1], "n_boot": len(vals)}
 
 
-def main() -> dict:
+def calculate(pairs_path: Path = BENCH / "pairs.json") -> dict:
     res = json.loads((BENCH / "results.json").read_text())
     man = json.loads((BENCH / "manifest.json").read_text())
+    data = json.loads(pairs_path.read_text())
+    if data.get("schema_version") != 1 or data.get("results_sha256") != hashlib.sha256((BENCH / "results.json").read_bytes()).hexdigest():
+        raise ValueError("pair data does not match the published benchmark results")
+    expected = dataset(man, res)
+    pairs_by_id = data["objects"]
+    if expected != {oid: len(rows) for oid, rows in pairs_by_id.items()}:
+        raise ValueError("pair data does not cover every measured stable or variable object")
+    if any(sum(row["changed"] for row in rows) != res["objects"][oid]["n_changed"] for oid, rows in pairs_by_id.items()):
+        raise ValueError("pair change counts differ from the published results")
     floor = json.loads((ROOT / "submission" / "evidence" / "robustness.json").read_text())
     floor = next(v for v in _walk(floor, "systematic_floor") if isinstance(v, (int, float)))
     objs = {o["id"]: o for o in man["objects"]}
@@ -76,15 +123,15 @@ def main() -> dict:
         sel = [o for o in objs.values() if split == "all" or o["split"] == split]
         stable, variable = [], []
         for o in sel:
-            ps = pairs_of(o["id"])
+            ps = pairs_by_id.get(o["id"])
             if not ps:
                 continue
             if o["category"] == "stable_control":
                 stable.append((o["id"], ps))
             elif o["category"] == "known_variable":
                 variable.append((o["id"], ps))
-        frac = lambda g: (sum(c["changed"] for _, ps in g for c in ps) / n) if (n := sum(len(ps) for _, ps in g)) else None  # noqa: E731
-        bias = lambda g: statistics.median(c["flux_ratio"] - 1 for _, ps in g for c in ps) if g else None  # noqa: E731
+        frac = lambda g: (sum(c["changed"] for _, ps in g for c in ps) / n) if (n := sum(len(ps) for _, ps in g)) else None
+        bias = lambda g: statistics.median(c["flux_ratio"] - 1 for _, ps in g for c in ps) if g else None
         fp_pairs = [{"object": oid, "a": c["a"], "b": c["b"], "flux_ratio": c["flux_ratio"],
                      "significance": c["significance"], "significance_with_floor": floor_sig(c, floor),
                      "dlambda_nm": 1000 * abs(c["lambda_b_um"] - c["lambda_a_um"])}
@@ -113,7 +160,6 @@ def main() -> dict:
         }
         out["splits"][split] = s
     out["primary_metrics_held_out"] = res["metrics"]["held_out"]
-    (BENCH / "stats.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     return out
 
 
@@ -129,7 +175,23 @@ def _walk(x, key):
 
 
 if __name__ == "__main__":
-    o = main()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--pairs", type=Path, default=BENCH / "pairs.json")
+    parser.add_argument("--output", type=Path, default=CACHE.parent / "stats.rerun.json")
+    parser.add_argument("--export-cached-pairs", type=Path, help="export the compact pair data from verified local results")
+    args = parser.parse_args()
+    if args.output.resolve().is_relative_to(BENCH) or args.output.resolve() == args.pairs.resolve():
+        parser.error("choose an output outside the published benchmark directory, distinct from --pairs")
+    if args.export_cached_pairs:
+        export_path = args.export_cached_pairs.resolve()
+        if export_path.is_relative_to(BENCH) or export_path == args.output.resolve():
+            parser.error("choose a separate export path outside the published benchmark directory")
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+        export_cached_pairs(export_path)
+        args.pairs = export_path
+    o = calculate(args.pairs)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(o, indent=1, allow_nan=False) + "\n")
     for sp, s in o["splits"].items():
         print(sp, "pairFPR", s["pair_fpr"]["k"], "/", s["pair_fpr"]["n"], s["pair_fpr"]["ci95_cluster_bootstrap"],
               "| flagged stable", s["stable_objects_flagged"], "of", len(s["stable_objects_with_pairs"]),

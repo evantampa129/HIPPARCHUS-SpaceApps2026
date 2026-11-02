@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hipparchus import bundle, minireport  # noqa: E402
+from hipparchus import bundle, minireport
 
 
 def main(argv=None):

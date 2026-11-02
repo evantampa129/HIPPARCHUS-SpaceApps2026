@@ -55,7 +55,7 @@ FEATURES = [
     ("Comparison with IRSA's own tools (Source Discovery Tool, MOST)", "IMPLEMENTED_AND_VERIFIED",
      ["backend/scripts/compare_irsa_tools.py"], [E + "irsa_tools_check.json"], [T + "test_irsa_tools.py"], "",
      "The Spectrophotometry Tool is web-only and was not run.", ""),
-    ("ePSF photometry (second, independent measurement)", "IMPLEMENTED_EXPERIMENTAL",
+    ("ePSF photometry (second measurement on the same pixels)", "IMPLEMENTED_EXPERIMENTAL",
      [B + "psf_photometry.py"], [E + "epsf_check.json"], [T + "test_psf_photometry.py", T + "test_epsf_options.py"], "",
      "χ²_ν 4–18 on bright cores; not used by any published number.", "Model field stars and sky structure in the fit."),
     ("PSF-matched / ZOGY image subtraction benchmark", "IMPLEMENTED_EXPERIMENTAL",
@@ -99,6 +99,23 @@ FEATURES = [
      "Held-out: recall 3/3, but the formal 5σ rule flags 2/4 stable stars (5/248 pairs, 6.5–8.7% changes at the "
      "calibration-systematic level). No saturated star in the held-out split (5/5 refused in calibration/dev).",
      "Calibrate the error floor on a separate, larger set of stable stars before changing the rule."),
+    # Post-hackathon follow-up (19-23 Nov 2026). Public main stood at 53515c5 at midnight Athens time on 15 Nov.
+    ("Calibration floor v2, fitted on independent D1 standards (post-hackathon)", "BLOCKED_BY_EXTERNAL_SERVICE",
+     ["backend/scripts/run_calibration_followup.py"], ["submission/benchmark/calibration_followup_result.json"],
+     [T + "test_science_followup.py"], "",
+     "Not validated by its pre-registered rule: the archive has D1 data for only 3 of 5 holdout standards, and they share "
+     "40 exposures with the fit stars. No floor was fitted; the 12.5% floor stays a labelled conservative choice.",
+     "Holdout standards in fields away from the fit stars, with disjoint exposures."),
+    ("Completeness on empty sky over 100 real pairs (SIMULATED, post-hackathon)", "IMPLEMENTED_AND_VERIFIED",
+     ["backend/scripts/run_injection_completeness.py"], ["submission/benchmark/injection_completeness.json"],
+     [T + "test_science_followup.py"], "",
+     "Formal-S/N units; Gaussian profile, no shot noise; intervals assume independent positions. Field sources reach "
+     "abs(z) >= 5 in 22 of 62 cases, cause untested.", "Per-position wavelength check for field sources."),
+    ("Native-grid photometry against the resampling bias (post-hackathon)", "IMPLEMENTED_EXPERIMENTAL",
+     [B + "compare.py", "backend/scripts/diagnose_reprojection_bias.py"], ["submission/benchmark/reprojection_bias.json"],
+     [T + "test_native_photometry.py"], "",
+     "Production carries a 0.2-1.5% resampling bias; native grid reduces it but fails the acceptance test "
+     "(abs median < 0.3%, z spread no worse). Not used by any published number.", "Centroiding and sub-pixel apertures."),
     ("Manim scene library (M01–M15)", "IMPLEMENTED_AND_VERIFIED",
      ["visualizations/manim/scenes/", "visualizations/manim/hviz/"], ["visualizations/manim/MANIFEST.json", "docs/media/manim/"],
      ["visualizations/manim/tests/"], "#scenes", "Full render takes about 40 min. M15 (identity card) is labelled CONCEPTUAL.", ""),

@@ -41,7 +41,6 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import importlib
-import io
 import json
 import platform
 import re
@@ -107,7 +106,7 @@ _BUDGET = {"spent_s": 0.0}
 
 
 def utc_now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 # --------------------------------------------------------------------------
@@ -207,7 +206,7 @@ def sky_offset_arcsec(ra1, dec1, ra2, dec2) -> dict:
 # --------------------------------------------------------------------------
 
 def mjd_to_most_time(mjd: float) -> str:
-    t = dt.datetime(1858, 11, 17, tzinfo=dt.timezone.utc) + dt.timedelta(days=mjd)
+    t = dt.datetime(1858, 11, 17, tzinfo=dt.UTC) + dt.timedelta(days=mjd)
     return t.strftime("%Y %m %d %H:%M:%S")
 
 
