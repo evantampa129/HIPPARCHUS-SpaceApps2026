@@ -6,7 +6,6 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
 from hipparchus import api, api_explore, compare, quality
 
 FX = Path(__file__).parent / "fixtures"

@@ -3,8 +3,8 @@
 import math
 
 import numpy as np
-
-from hipparchus import jointpsf as J, psf_photometry as P
+from hipparchus import jointpsf as J
+from hipparchus import psf_photometry as P
 
 
 def _gauss_epsf(fwhm_px=1.4, ovs=5, n=33):

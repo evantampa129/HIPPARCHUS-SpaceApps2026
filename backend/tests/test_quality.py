@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import numpy as np
-
 from hipparchus import quality
 
 FX = Path(__file__).parent / "fixtures"
@@ -68,3 +67,14 @@ def test_ra_wraps_around_zero():
     for ra in (359.999, -0.001):
         x, y = quality.target_pixel(w, ra, 10.0)
         assert abs(x - 15 - 2 * 0.001 * 3600 * 0.985 / 6.2) < 0.2 and abs(y - 15) < 0.1
+
+
+def test_plane_bits_is_the_public_form_of_the_old_private_helper_and_reads_the_file_header():
+    from astropy.io import fits
+    hdr = fits.Header()
+    hdr["MSKN0000"], hdr["MSKM0000"] = "TRANSIENT", 1
+    hdr["MSKN0010"], hdr["MSKM0010"] = " HOT ", 1024            # whitespace in the name is stripped
+    hdr["MSKN0020"] = "NOBIT"                                   # a name without a bit value is skipped
+    assert quality.plane_bits(hdr) == {"TRANSIENT": 1, "HOT": 1024}
+    assert quality._plane_masks is quality.plane_bits            # the private name is the same function
+    assert quality.plane_bits(fits.Header()) == {}

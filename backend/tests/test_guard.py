@@ -9,8 +9,14 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
-
-from hipparchus.guard import PublicGuard, RateLimiter, Settings, prune_cache, prune_manifests, validate_query
+from hipparchus.guard import (
+    PublicGuard,
+    RateLimiter,
+    Settings,
+    prune_cache,
+    prune_manifests,
+    validate_query,
+)
 
 
 def _stub(delay: float = 0.0):
@@ -163,3 +169,11 @@ def test_manifest_pruning_keeps_presets(tmp_path):
         os.utime(p, (i, i))
     assert prune_manifests(tmp_path, 3, {"obs_0.json"}) == 3
     assert sorted(p.name for p in tmp_path.glob("*.json")) == ["obs_0.json", "obs_4.json", "obs_5.json"]
+
+
+def test_public_analysis_supports_the_api_wavelength_sources():
+    query = "ra=1&dec=1&detector=SPHEREx-D1"
+    for source in ("wcs", "wcs_nosip", "cwave"):
+        error, forwarded = validate_query("analyze", f"{query}&wavelength_source={source}", 60)
+        assert error is None and f"wavelength_source={source}" in forwarded
+    assert validate_query("analyze", f"{query}&wavelength_source=invalid", 60)[0]

@@ -2,7 +2,6 @@
 
 import numpy as np
 from astropy.wcs import WCS
-
 from hipparchus import motion as M
 
 SCALE = 6.15
