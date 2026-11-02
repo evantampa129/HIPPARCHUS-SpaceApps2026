@@ -7,11 +7,11 @@ is, and which Gaia stars fall inside the 2-pixel photometry aperture.
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hipparchus import api, catalogs  # noqa: E402
+from hipparchus import api, catalogs
 
 OUT = Path(__file__).resolve().parents[2] / "submission" / "evidence" / "catalog_match.json"
 # SIMBAD main identifiers of the presets.
@@ -21,7 +21,7 @@ SIMBAD_NAME = {"rw_aur": "V* RW Aur", "barnard": "NAME Barnard's star",
 # has to be wider than 120".
 SIMBAD_RADIUS = 360.0
 
-result = {"queried_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+result = {"queried_at": datetime.now(UTC).isoformat(timespec="seconds"),
           "note": "CDS Strasbourg offline after a cybersecurity incident (cds.unistra.fr notice, 9 Nov 2026); "
                   "mirrors used as recommended by CDS. Gaia DR3 epoch 2016.0 and SIMBAD epoch 2000.0 positions "
                   f"moved to {catalogs.SPHEREX_EPOCH} with their proper motions.",
