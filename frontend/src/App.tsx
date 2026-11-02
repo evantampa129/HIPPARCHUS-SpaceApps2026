@@ -699,7 +699,7 @@ function BusyCard({ text, progress, explore = false, onExample }: { text: string
       {step && <p className="hint" data-testid="progress-step">{step}</p>}
       {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
       {explore && (!step || frac === null) && <progress className="bar" aria-label="Working" data-testid="progress-bar-wait" />}
-      {explore && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
+      {explore && /^Downloading/.test(text) && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
         <button type="button" className="linkish" onClick={onExample} data-testid="busy-example">see a ready example</button>.</p>}
     </div>
   );
