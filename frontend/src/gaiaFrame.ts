@@ -24,7 +24,7 @@ export function gaiaCaption(g: GaiaFrame, name = "Gaia DR3"): string {
   const capped = g.n_in_frame != null && g.n_in_frame > n ? ` (the ${n} brightest of ${g.n_in_frame}; the overlay is capped at ${n})` : "";
   // The proper-motion values and the 500 mas per year limit are correct; but beside a very bright, fast star (Barnard's Star) CatWISE lists many spurious entries of its glare that carry the star's own motion.
   const spuriousNote = name.startsWith("CatWISE") && moving >= 10 && moving >= 0.25 * n ? " Many fast-moving entries here are probably spurious fits of the glare of one very bright, fast star, not separate stars." : "";
-  return `${g.catalogue}: ${n} source${n === 1 ? "" : "s"}${capped} in this frame, moved to ${g.epoch_year.toFixed(2)} with their proper motion${moving ? ` (${moving} fast-moving, drawn as squares)` : ""}. Display only.${spuriousNote}`;
+  return `${g.catalogue}: ${n} source${n === 1 ? "" : "s"}${capped} in this frame, moved to ${g.epoch_year.toFixed(2)} with their proper motion${moving ? ` (${moving} fast-moving, ${name.startsWith("CatWISE") ? "drawn as purple diamonds, the same shape as the other CatWISE sources" : "drawn as squares"})` : ""}. Display only.${spuriousNote}`;
 }
 
 // The radius of a source mark in pixels of the frame: brighter sources are larger, between 0.6 and 1.6 pixels.
