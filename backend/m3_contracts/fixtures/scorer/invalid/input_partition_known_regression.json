@@ -1,0 +1,62 @@
+{
+ "fixture_version": 1,
+ "contract": "scorer.input",
+ "kind": "invalid",
+ "rule_ids": [
+  "SC-14"
+ ],
+ "spec_sha256": {
+  "pre-pilot/STATISTICS.md": "fc2d71e33d3498f9165480586dd3138d88ddee6f33a71587e8b153c3111b2380",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c",
+  "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4"
+ },
+ "document": {
+  "record_kind": "scorer_input",
+  "schema_version": "m3.scorer.input/1",
+  "run_id": "FIXTURE-RUN-0",
+  "partition": "known-regression",
+  "raw_results": {
+   "sha256": "d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde",
+   "frozen": true
+  },
+  "truth": {
+   "manifest_sha256": "c5c4bad89ee44b4da0321344964f145dd3023fc1ab0d9c2473e2716b788481ae",
+   "access_granted_after_freeze": true
+  },
+  "freeze": {
+   "raw_results_frozen_at": "2000-01-01T00:00:00Z",
+   "truth_opened_at": "2000-01-01T00:05:00Z"
+  },
+  "known_object_rows_excluded": true,
+  "ledger": [
+   {
+    "job_id": "j1",
+    "block_id": "null/nominal/static_uniform/0",
+    "family": "main",
+    "arm": "grid_1",
+    "status": "OK",
+    "false_tracklets": 0,
+    "input_sha256": "865ab0d317f36965e43d20d275b545a6773137adad19db1d61ecb8032f473e0b"
+   },
+   {
+    "job_id": "j2",
+    "block_id": "null/nominal/static_uniform/0",
+    "family": "main",
+    "arm": "grid_full",
+    "status": "OK",
+    "false_tracklets": 2,
+    "input_sha256": "865ab0d317f36965e43d20d275b545a6773137adad19db1d61ecb8032f473e0b"
+   },
+   {
+    "job_id": "j3",
+    "block_id": "null/nominal/static_uniform/1",
+    "family": "main",
+    "arm": "grid_1",
+    "status": "TIMEOUT",
+    "false_tracklets": null,
+    "input_sha256": null
+   }
+  ]
+ },
+ "expect_error_substring": "must equal"
+}
