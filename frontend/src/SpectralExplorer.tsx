@@ -1,6 +1,9 @@
+// HIPPARCHUS: Spectral view of an analysis, per channel, with survey context.
+// Pipeline stage: Observe. Inputs: /explore/spectrum/<id>, /explore/hips. Outputs: spectrum plots.
 import { useEffect, useMemo, useState } from "react";
-import { Analysis, HipsStatus, SpecPoint, Spectrum, Target, get } from "./api";
+import { Analysis, HipsStatus, SpecPoint, Spectrum, Target, get, observe } from "./api";
 import { lut } from "./imaging";
+import CoaddSpectrum from "./CoaddSpectrum";
 
 // Spectral Explorer: where in wavelength each single SPHEREx exposure caught the
 // star, and what it measured there. Every point is one exposure; nothing here
@@ -65,14 +68,16 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
   useEffect(() => {
     setSpec(null); setErr(null);
     if (!res) return;
-    get<Spectrum>(`/explore/spectrum/${res.analysis_id}`, {}).then(setSpec).catch((e) => setErr(String((e as Error).message)));
+    return observe<Spectrum>(`/explore/spectrum/${res.analysis_id}`, setSpec, setErr);
   }, [res]);
 
   const band = spec ? Number(spec.detector.replace(/\D/g, "")) : 1;
   const bandCh = channels ? channels.um.slice((band - 1) * 17, band * 17) : [];
 
   // Default channel: the one that holds the most usable epochs, so the band is not empty.
-  const pts = spec?.points ?? [];
+  // An epoch whose wavelength lookup failed (the quality rule's bad_wavelength) has no position on the plots: it is drawn nowhere, listed in the table, and counted.
+  const allPts = spec?.points ?? [];
+  const pts = allPts.filter((p) => p.wavelength_um != null && p.bandwidth_um != null);
   useEffect(() => {
     if (!bandCh.length || !pts.length) return;
     const best = bandCh.map((c, k) => [k, pts.filter((p) => p.usable && Math.abs(p.wavelength_um - c) <= 0.5 * p.bandwidth_um).length])
@@ -99,6 +104,17 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
     );
   }
 
+  // A display-only stored target (every epoch flagged) has no measurable flux: the explorer says so, with the reason, instead of drawing empty plots.
+  if (res.target_evidence?.display_only) {
+    const why = res.target_evidence.policy.disabled.find((d) => d.feature === "spectrum_points")?.reason ?? "No epoch is usable.";
+    return (
+      <section className="card disabled-panel" aria-labelledby="spec-h" data-testid="spectrum-disabled">
+        <h2 id="spec-h">Spectral Explorer · {res.target_evidence.name} <span className="badge partial">DISABLED</span></h2>
+        <p><b>No spectrum is offered for this target.</b> {why}</p>
+        <p className="hint">The co-added spectrum is disabled for the same reason. The images of the flagged epochs are in the Analysis view, labelled as images and not as measurements.</p>
+      </section>
+    );
+  }
   const meas = pts.filter((p) => p.measured);
   const val = (p: SpecPoint) => (unit === "native" ? p.flux : p.flux_mjy) ?? NaN;
   const errv = (p: SpecPoint) => (unit === "native" ? p.flux_err : p.flux_err_mjy) ?? 0;
@@ -115,6 +131,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
   const dateTicks = ticks(tr[0], tr[1], 4);
 
   return (
+    <>
     <section className="card" aria-labelledby="spec-h">
       <h2 id="spec-h">Spectral Explorer · {spec?.detector ?? res.detector} at RA {res.ra}, Dec {res.dec}</h2>
       {err && <p className="err-inline" role="alert">Could not load the per-epoch measurements: {err}</p>}
@@ -124,19 +141,25 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
           {res.archive_status !== "live" && (
             <p className="err-inline">Archive answer: <b>{res.archive_status}</b>. {res.archive_status === "partial"
               ? "One SPHEREx release could not be queried (IRSA returned an error), so exposures from it are missing here."
-              : "IRSA was unreachable; these exposures come from a listing saved earlier."}</p>
+              : res.archive_errors?.some((e) => /offline mode/i.test(e))
+                ? "Offline mode: IRSA is not queried; these exposures come from a stored listing."
+                : "IRSA was unreachable; these exposures come from a listing saved earlier."}</p>
+          )}
+          {res.target_evidence && (
+            <p className="notice" data-testid="spectrum-evidence-note"><b>Stored evidence, {res.target_evidence.name}.</b> The points come from exposures on different detectors taken on different dates (up to {Math.round(Math.max(...pts.map((p) => p.mjd)) - Math.min(...pts.map((p) => p.mjd)))} days apart),
+              so they are not a simultaneous spectrum, and the values are not a validated flux calibration. {allPts.length - allPts.filter((p) => p.measured).length} flagged epochs are listed without flux.</p>
           )}
           <p className="notice"><b>Single exposures only.</b> Each point is one SPHEREx exposure of {spec.detector}, measured on its own pixels
             (aperture {spec.aperture_radius_px} px, sky annulus {spec.sky_annulus_px.join("–")} px). Nothing is co-added, so the time axis is real.
-            {" "}{pts.length - meas.length} of {pts.length} epochs were rejected by the quality checks and have no flux.</p>
+            {" "}{allPts.length - meas.length} of {allPts.length} epochs were rejected by the quality checks and have no flux.</p>
 
           <div className="row spec-controls">
-            <label>Channel ({spec.detector}, centres from {channels?.source ?? "IRSA HiPS"})
+            {!res.target_evidence && <label>Channel ({spec.detector}, centres from {channels?.source ?? "IRSA HiPS"})
               <select value={chan ?? ""} onChange={(e) => setChan(e.target.value === "" ? null : Number(e.target.value))} disabled={!bandCh.length}>
                 <option value="">none</option>
                 {bandCh.map((um, k) => <option key={k} value={k}>ch {k + 1} — {um.toFixed(3)} µm</option>)}
               </select>
-            </label>
+            </label>}
             <fieldset className="units"><legend>Flux unit</legend>
               <label className="check"><input type="radio" name="unit" checked={unit === "native"} onChange={() => setUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
               <label className="check"><input type="radio" name="unit" checked={unit === "mjy"} onChange={() => setUnit("mjy")} /> mJy (converted)</label>
@@ -196,15 +219,16 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
           <WhyNotPaired tol={tol} refused={spec.refused_pairs} nPairs={spec.comparisons.length} />
 
           <details className="epochs">
-            <summary>All {pts.length} exposures (table)</summary>
+            <summary>All {allPts.length} exposures (table)</summary>
             <div className="scroll">
-              <table className="pairs">
+              <table className="pairs" tabIndex={0}>
+                <caption className="sr-only">Every exposure of this analysis with its wavelength, flux and status</caption>
                 <thead><tr><th>Exposure</th><th>Detector</th><th>Date (UTC)</th><th>λ at star (µm)</th><th>Channel width (µm)</th><th>Flux ({unitLabel})</th><th>Status</th></tr></thead>
                 <tbody>
-                  {pts.map((p) => (
+                  {allPts.map((p) => (
                     <tr key={p.obs_id} className={sel === p.obs_id ? "sel" : ""} onClick={() => setSel(p.obs_id)}>
                       <td className="mono">{p.obs_id}</td><td>{p.detector}</td><td>{p.date_obs.replace("T", " ").slice(0, 19)}</td>
-                      <td>{p.wavelength_um.toFixed(4)}</td><td>{p.bandwidth_um.toFixed(4)}</td>
+                      <td>{p.wavelength_um == null ? "n/a" : p.wavelength_um.toFixed(4)}</td><td>{p.bandwidth_um == null ? "n/a" : p.bandwidth_um.toFixed(4)}</td>
                       <td>{p.measured ? `${val(p).toPrecision(5)} ± ${errv(p).toPrecision(2)}` : "—"}</td>
                       <td className={p.usable ? "okt" : "badt"}>{p.usable ? "usable" : `rejected: ${p.reasons.join(", ").replace(/_/g, " ")}`}</td>
                     </tr>
@@ -216,6 +240,8 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
         </>
       )}
     </section>
+    {spec && <CoaddSpectrum res={res} />}
+    </>
   );
 }
 

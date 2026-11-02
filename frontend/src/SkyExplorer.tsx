@@ -1,3 +1,5 @@
+// HIPPARCHUS: All-sky view with name resolution (Aladin Lite, HiPS surveys).
+// Pipeline stage: Observe. Inputs: /explore/hips and /explore/resolve. Outputs: sky view and chosen position.
 import { useEffect, useRef, useState } from "react";
 import { ExploreMeta, HipsLayer, HipsStatus, Resolved, get } from "./api";
 import { ALADIN_VERSION, AladinNS, loadAladin } from "./aladin";
@@ -42,9 +44,10 @@ interface Props {
   frame: number;
   onFrame: (f: number) => void;
   onExplore: (ra: number, dec: number) => void;
+  embed?: boolean;   // the embedded layout carries no link to the static Judge Mode page
 }
 
-export default function SkyExplorer({ meta, frame, onFrame, onExplore }: Props) {
+export default function SkyExplorer({ meta, frame, onFrame, onExplore, embed = false }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const al = useRef<AladinNS>(null);
   const A = useRef<AladinNS>(null);
@@ -180,13 +183,13 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore }: Props) 
 
       {hipsErr && (
         <p className="err-inline" role="alert">Could not ask the backend which sky layers are available ({hipsErr}).
-          The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result without the live services.</p>
+          {!embed && <>The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result without the live services.</>}</p>
       )}
       {sxDown && sx && (
         <p className="err-inline" role="alert">
           <b>The SPHEREx sky layer is unavailable right now.</b> {sx.status.message} We are not showing a substitute for it.
           {layer && layer.kind === "context" ? <> The view below is a <b>context layer, not SPHEREx</b>.</> : null}{" "}
-          The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page has all results and images without needing IRSA.
+          {!embed && <>The static <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a> page has all results and images without needing IRSA.</>}
         </p>
       )}
 
@@ -197,7 +200,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore }: Props) 
           {viewer === "error" && (
             <div className="sky-overlay err-inline" role="alert">
               The sky viewer could not be loaded ({viewerErr}). The coordinate and name tools on the right still work.
-              Results without any live service: <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a>.
+              {!embed && <>Results without any live service: <a href={judge} target="_blank" rel="noreferrer">Judge Mode</a>.</>}
             </div>
           )}
           <div className="sky-nav" role="group" aria-label="Pan and zoom">
@@ -270,7 +273,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore }: Props) 
         <h3>Legend: what you are looking at</h3>
         <ul>
           <li><span className="sw sx" aria-hidden="true" /> <b>SPHEREx (NASA/IPAC IRSA)</b>: the official DR1 all-sky HiPS cube{sx?.properties?.hips_release_date ? ` (released ${sx.properties.hips_release_date.slice(0, 10)})` : ""}.
-            It is a <b>visual mosaic</b> of many exposures, one frame per channel: <b>not a time series</b>, and HIPPARCHUS never measures anything on it.
+            It is a <b>visual mosaic</b> of many exposures, one frame per channel: <b>not a time series</b>, and hipparchus never measures anything on it.
             Its pixels are {sx?.hips_pixel_arcsec ? `${sx.hips_pixel_arcsec.toFixed(1)}″` : "12.9″"}; SPHEREx's own pixels are {hips?.native_pixel_arcsec ?? 6.15}″.
             Zooming in further only enlarges the pixels; there is no finer detail in the data.</li>
           <li><span className="sw ctx" aria-hidden="true" /> <b>Context layers (2MASS, AllWISE, DSS2) are not SPHEREx.</b> Their pixels are 0.8–1.6″, much sharper than SPHEREx:
