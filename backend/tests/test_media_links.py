@@ -1,0 +1,41 @@
+"""The film and the report are easy to find (owner, 2026-12-14): Judge Mode shows the film first with three buttons, the app footer and the README link them,
+every target exists, and the film is at most 30 s."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = (ROOT / "docs" / "index.html").read_text()
+REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/"
+FILM = ROOT / "video" / "hipparchus_aethenova_29s.mp4"
+REPORT = ROOT / "report" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
+SLIDES = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
+
+
+def test_film_and_papers_exist_and_the_film_is_at_most_30_seconds_and_light():
+    for f in (FILM, REPORT, SLIDES, ROOT / "docs" / "media" / FILM.name, ROOT / "docs" / "media" / (FILM.stem + ".en.vtt"), ROOT / "docs" / "img" / "film_poster.png"):
+        assert f.is_file() and f.stat().st_size > 100, f
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(FILM)], capture_output=True, text=True, check=True).stdout
+    assert float(json.loads(out)["format"]["duration"]) <= 30.0
+    assert FILM.stat().st_size < 15 * 1024 * 1024, "over 15 MB: make a web copy for the page"
+
+
+def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
+    head = PAGE[: PAGE.index("id='cases'")]
+    i = head.index("id='starthere-h'")
+    assert head.index("<h1>HIPPARCHUS</h1>") < i
+    block = head[i: head.index("</section>", i)]
+    assert re.search(r"<video controls preload='metadata' playsinline poster='img/film_poster\.(png|webp)'", block)
+    assert "media/hipparchus_aethenova_29s.mp4" in block and "kind='captions'" in block and "AI-generated" in block
+    assert re.findall(r"<b>([^<]+)</b>", block) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]
+    assert REPO + "report/HIPPARCHUS_AETHENOVA_FINAL.pdf" in block and "https://evantampa129-hipparchus.hf.space" in block
+    assert PAGE.count("<video controls preload='metadata'") == 1, "one film player on the page (the scene clips use preload none)"
+
+
+def test_app_footer_and_readme_link_the_film_and_report():
+    app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
+    assert "Watch the 30-second video" in app and "Read the report (PDF)" in app and "#film" in app
+    first = "\n".join((ROOT / "README.md").read_text().splitlines()[:20])
+    for t in ("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "video/hipparchus_aethenova_29s.mp4", "https://evantampa129-hipparchus.hf.space"):
+        assert t in first, t
