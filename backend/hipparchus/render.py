@@ -1,4 +1,9 @@
-"""Turn epoch images and comparison arrays into PNGs for the browser."""
+"""Turn epoch images and comparison arrays into PNGs for the browser.
+
+Pipeline stage: EXPLAIN (draws images for the browser).
+Inputs : epoch image arrays and comparison arrays (numpy).
+Outputs: PNG bytes at 320 px.
+"""
 
 from __future__ import annotations
 

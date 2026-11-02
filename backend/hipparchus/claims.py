@@ -1,5 +1,9 @@
 """One registry for every number we quote in public.
 
+Pipeline stage: EXPLAIN (public numbers).
+Inputs : evidence files under submission/evidence.
+Outputs: one registry of quoted claims and the outputs that quote them.
+
 Each claim is computed from the evidence files, formatted once, and listed with
 the outputs that quote it (README, Judge Mode, report, portal texts). The drift
 test rebuilds every claim and checks that each listed output still contains the
@@ -24,15 +28,26 @@ CHANNELS = {
     "site": "docs/index.html",
     "report": "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
     "portal": "submission/portal_texts.md",
+    "bench": "submission/benchmark/README.md",
 }
 
 
+def _path(name: str) -> Path:
+    # Plain names live in submission/evidence; post-hackathon results are named
+    # relative to submission/ (e.g. "benchmark/injection_completeness.json").
+    return ROOT / "submission" / name if "/" in name else EV / name
+
+
 def _load(name: str) -> dict:
-    return json.loads((EV / name).read_text())
+    return json.loads(_path(name).read_text())
 
 
 def _sha(name: str) -> str:
-    return hashlib.sha256((EV / name).read_bytes()).hexdigest()
+    return hashlib.sha256(_path(name).read_bytes()).hexdigest()
+
+
+def _empty_sky(c, snr):
+    return next(r["completeness"] for r in c["completeness_vs_snr"] if r["formal_snr_injected"] == snr)
 
 
 def _rw_best(ev):
@@ -112,6 +127,29 @@ SPEC = [
      lambda m: (m["pipeline_flag_finding"]["n_with_outlier"], m["pipeline_flag_finding"]["n_exposures"]),
      lambda x: f"{x[0]} of {x[1]}", ["site", "report", "portal"],
      "Exposures where the SPHEREx pipeline flags the asteroid as OUTLIER.", ""),
+    # Post-hackathon follow-up (16-23 Nov 2026). None of these changes a submitted number.
+    ("followup.empty_sky_snr5", "synthetic_test", "benchmark/injection_completeness.json",
+     lambda c: _empty_sky(c, 5), lambda x: f"{100 * x:.0f}%", ["readme", "bench"],
+     "SIMULATED completeness on empty sky at formal S/N 5, 100 real pairs.",
+     "Formal-error units; intervals assume independent positions."),
+    ("followup.empty_sky_snr6", "synthetic_test", "benchmark/injection_completeness.json",
+     lambda c: _empty_sky(c, 6), lambda x: f"{100 * x:.0f}%", ["readme", "bench"],
+     "SIMULATED completeness on empty sky at formal S/N 6.", ""),
+    ("followup.empty_sky_snr7", "synthetic_test", "benchmark/injection_completeness.json",
+     lambda c: _empty_sky(c, 7), lambda x: f"{100 * x:.1f}%", ["readme", "bench"],
+     "SIMULATED completeness on empty sky at formal S/N 7.", ""),
+    ("followup.empty_sky_null_robust_sd", "experimental_real_observation", "benchmark/injection_completeness.json",
+     lambda c: c["null_empty_sky"]["robust_sd"], lambda x: f"{x:.2f}", ["readme", "bench", "report"],
+     "Robust spread of the uninjected comparison on empty sky (ideal 1).",
+     "Formal errors exceed the real scatter on empty sky."),
+    ("followup.field_sources_ge5", "experimental_real_observation", "benchmark/injection_completeness.json",
+     lambda c: (c["null_field_sources"]["abs_ge_5"], c["null_field_sources"]["n_positions"]),
+     lambda x: f"{x[0]} of {x[1]}", ["readme", "report"],
+     "Field-source positions reaching |z| >= 5 before injection.",
+     "A few field stars measured in many pairs; cause untested."),
+    ("followup.holdout_stars", "experimental_real_observation", "benchmark/calibration_followup_result.json",
+     lambda r: r["held_out_stars"], lambda x: f"{x}", [],
+     "Usable holdout standards in the calibration follow-up (rule needs 5).", "v2 not validated."),
 ]
 
 
@@ -125,7 +163,7 @@ def build() -> dict:
             "id": cid, "status": status, "claim": text, "caveat": caveat,
             "value": list(value) if isinstance(value, tuple) else value,
             "display": fmt(value) if value is not None else None,
-            "evidence": f"submission/evidence/{src}", "evidence_sha256": _sha(src),
+            "evidence": str(_path(src).relative_to(ROOT)), "evidence_sha256": _sha(src),
             "datasets": DOIS, "quoted_in": [CHANNELS[c] for c in chans],
         })
     return {

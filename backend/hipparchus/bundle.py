@@ -1,5 +1,9 @@
 """Reproduction bundles: one small, self-contained package per validated case.
 
+Pipeline stage: EXPLAIN (reproducibility packaging).
+Inputs : Stored evidence JSON, source-file hashes, archive query records and pinned environment.
+Outputs: One self-contained reproduction bundle per validated case (no FITS data).
+
 A bundle holds the evidence JSON for the case, a manifest of every dataset DOI,
 archive query and cutout URL with its sha256, the pinned environment, the exact
 commands, the sha256 of each source file the result came from, the parameters,
@@ -25,7 +29,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,7 +108,7 @@ def sha256_file(p: Path) -> str:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------- what goes in
@@ -346,6 +350,7 @@ def verify(bundle_path, network: bool = False, cache_dir: Path | None = None, fe
     report = {"case": man["case"], "checked_at": _now(), "mode": "network" if network else "cache",
               "bundle_files": [], "items": [], "source_files": []}
 
+    # We first check the bundle's own files, so a damaged bundle is reported before any input is compared.
     for name, want in man["files"].items():
         try:
             got = sha256_bytes(b.read(name))
@@ -353,6 +358,7 @@ def verify(bundle_path, network: bool = False, cache_dir: Path | None = None, fe
             got = None
         report["bundle_files"].append({"file": name, "status": "match" if got == want else ("missing" if got is None else "DRIFT")})
 
+    # We index the local cache only in cache mode, so network mode never silently reuses stale files.
     idx = cache_index(cache_dir) if (cache_dir and not network) else {}
     items = man["archive_queries"] + man["cutouts"]
     if limit:
@@ -373,12 +379,14 @@ def verify(bundle_path, network: bool = False, cache_dir: Path | None = None, fe
                 continue
             rec["local_file"] = str(local)
             data = local.read_bytes()
+        # We compare checksums and keep any drift visible instead of treating a changed archive file as a match.
         got = sha256_bytes(data)
         rec["got_sha256"] = got
         rec["status"] = "match" if got == it["sha256"] else "DRIFT"
         if rec["status"] == "DRIFT":
             rec["note"] = DRIFT_NOTE
         report["items"].append(rec)
+    # We list ephemeris queries without a checksum, because the service output is not byte-stable.
     for it in man.get("external", []):
         report["items"].append({"kind": it["kind"], "url": it["url"], "status": "no_checksum"})
 

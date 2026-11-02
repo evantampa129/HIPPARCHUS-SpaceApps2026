@@ -1,5 +1,9 @@
 """Mini scientific report per validated case, generated from the evidence JSON.
 
+Pipeline stage: EXPLAIN (per-case report).
+Inputs : Evidence JSON under submission/evidence.
+Outputs: One self-contained HTML mini report, plus a PDF when headless Chrome is available.
+
 Every number on the page is read from submission/evidence at build time; the
 prose around it holds none. Output is one self-contained HTML file (CSS and
 figures inline). If headless Chrome/Chromium is installed we also print it to
@@ -18,7 +22,7 @@ import json
 import shutil
 import subprocess
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
@@ -97,6 +101,7 @@ def figures(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, bytes]:
             x = list(range(len(comps)))
             ax.errorbar(x, [c["delta_flux"] for c in comps], yerr=[c["delta_flux_err"] for c in comps],
                         fmt="o", ms=4, c="#1f4e79", label="target: flux_b - flux_a")
+            # We plot a nearby control star beside the target so a shared systematic shows up in both.
             ctrl = [(i, c["control_star"]["flux_b"] - c["control_star"]["flux_a"]) for i, c in enumerate(comps)
                     if c.get("control_star")]
             if ctrl:
@@ -139,6 +144,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     vt = next((t for t in val.get("targets", []) if t["id"] == spec["target_id"]), None)
     rob = (_load("robustness.json", evidence_dir) or {}).get("targets", {}).get(spec["target_id"])
     comps = ev["comparisons"]
+    # We keep only the pairs that passed every check and exceeded the threshold; the rest stay as 'no change'.
     changed = [c for c in comps if c["changed"]]
     dates = sorted(e["date_obs"] for e in ev["epochs"])
     dois = Counter((e["provenance"]["obs"]["release"], e["provenance"]["obs"]["doi"]) for e in ev["epochs"])
@@ -156,6 +162,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
               + _table(["archive query", "sha256 of the raw answer"],
                        [[_link(q["url"], q["release"]), f"<code>{_e(q['sha256'])}</code>"] for q in ev["archive_queries"]])))
 
+    # We count only reject-level issues, so warnings do not inflate the list of excluded exposures.
     issues = Counter(i["code"] for e in ev["epochs"] for i in e["issues"] if i["severity"] == "reject")
     s.append(("Filtering and refusals",
               f"<p>{_f(ev['n_usable'])} of {_f(ev['n_epochs'])} exposures are usable. A pair is compared only "
@@ -178,6 +185,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     u = ["<p>Each pair's error combines both epochs' pipeline variances, propagated through the aperture "
          "and the reprojection.</p>"]
     nt = (vt or {}).get("null_test", {})
+    # We state explicitly when no same-visit pair exists, because then the noise check cannot be made.
     if vt and not nt.get("n"):
         u.append(f"<p>Null test: no usable same-visit pair (n = {_f(nt.get('n', 0))}), so no noise check is possible here.</p>")
     if nt.get("n"):
@@ -288,7 +296,7 @@ def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
     body = "".join(f"<h2>{_e(t)}</h2>{c}" + (imgs if t == "Measurement" else "") for t, c in secs)
     src = evidence_dir / spec["evidence"]
     sha = hashlib.sha256(src.read_bytes()).hexdigest()
-    gen = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    gen = datetime.now(UTC).isoformat(timespec="seconds")
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
             f"content=\"width=device-width,initial-scale=1\"><title>{_e(spec['title'])}</title><style>{CSS}</style></head>"
             f"<body><h1>{_e(spec['title'])}</h1><p class=\"banner\">{_e(BANNER)} Source: "
