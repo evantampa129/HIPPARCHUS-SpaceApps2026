@@ -1,0 +1,180 @@
+{
+ "name": "hipparchus_validation_protocol",
+ "version": "1",
+ "status": "REJECTED_FOR_FREEZING_BY_INDEPENDENT_REVIEW",
+ "created": "2026-11-24",
+ "purpose": "One frozen procedure for the first evaluation of the blind-discovery pipeline on a field that was not used to develop it. Nothing in this file has been applied to any data.",
+ "not_retroactive": [
+  "It is NOT applied to the development field wd_0947p857 (that field was used to build the pipeline and to investigate its two candidates).",
+  "Results of the development field are exploratory and are never reported as validation under this protocol."
+ ],
+ "inherited_unchanged_from_the_development_run": {
+  "detection": {
+   "nsigma": 5.0,
+   "smooth_sigma_px": 1.0,
+   "min_pixels": 3,
+   "edge_px": 9,
+   "background": "21 px running median",
+   "note": "set before the development run, not tuned on it"
+  },
+  "pair_rule": "compare.compatibility(a, b) comparable and kind == comparison (different visits), plus the wavelength rule at the source in both epochs",
+  "photometry": "production compare.photometry, unchanged",
+  "flag_threshold_abs_z": 5.0,
+  "visit_definition": "a gap of more than 0.5 d between consecutive exposures starts a new visit"
+ },
+ "changes_motivated_by_development_diagnostics": [
+  {
+   "change": "A candidate needs at least two flagged pairs with disjoint exposure sets AND at least two distinct exposures showing the excess",
+   "evidence": "candidate hc-6f2e8ca680bf: four flagged pairs, all sharing exposure 2026W38_1A_0673_1 (one independent exposure); candidate_investigation.json"
+  },
+  {
+   "change": "The simultaneous exposure of another detector at the same instant is measured and recorded for every flagged measurement",
+   "evidence": "candidate1_simultaneous_d4.json: D4 shows no excess while D1 is 25 times above its usual value; every D1 exposure of the 38 fields has a simultaneous exposure of another detector (independent_field_candidates.json / archive manifests)"
+  },
+  {
+   "change": "Pipeline flags in the neighbourhood of the aperture are recorded for every flagged measurement",
+   "evidence": "candidate_investigation.json: TRANSIENT, HALO and OUTLIER pixels at 2.8 to 5.1 px from the position, in several exposures, none inside the aperture"
+  },
+  {
+   "change": "The null for a candidate is built from matched stable stars of the same field, not from blank sky",
+   "evidence": "discovery_prototype.json: blank-sky robust scale 0.70 (95% 0.61 to 0.77) against 0.98 for detected sources, 11 of 612 detected-source measurements beyond 5 sigma against 0 of 1187 blank positions"
+  },
+  {
+   "change": "Reference stars for a per-exposure common-mode estimate must number at least 10 in the field, so cutouts are 0.2 degrees, not 0.1",
+   "evidence": "candidate_investigation.json: 2 of 84 pairs of the development field had 3 or more valid reference stars; Gaia density is about 300 isolated G <= 15.5 stars per square degree"
+  }
+ ],
+ "dataset": {
+  "field_choice": "from independent_field_candidates.json, chosen by its recorded criteria; the choice, the exposure list and the development-exposure registry hash are written down BEFORE any cutout is measured",
+  "exposures": "all D1 exposures the archive lists for the field up to a stated maximum, minus the development registry; none dropped after viewing",
+  "cutout_size_deg": 0.2,
+  "centre_must_be": "a calibration FIT star, never a holdout star, not saturated (G >= 11)"
+ },
+ "quality_exclusions": [
+  "epochs with a reject issue of quality.load",
+  "apertures with any BAD_PLANES flag (production rule)",
+  "sources whose wavelength rule fails in either epoch"
+ ],
+ "neighbouring_pixel_flag_policy": {
+  "planes": [
+   "TRANSIENT",
+   "HALO",
+   "OUTLIER",
+   "GHOST",
+   "GHOST_EXT",
+   "GHOST_FPA",
+   "STREAK",
+   "BLOOM",
+   "SNOWBALL",
+   "PERSIST"
+  ],
+  "radius_px": 4,
+  "action": "record for every measurement; a flagged measurement with any such pixel within the radius carries neighbour_flag_warning",
+  "effect_on_classification": "a candidate whose independent flagged exposures ALL carry the warning cannot be better than REQUIRES_REVIEW",
+  "justification": "4 px covers the nearest flagged pixels seen at candidate 1 (2.8 to 4.3 px) and lies inside the 7 px sky annulus; it is a choice, to be confirmed by the reviewer, not a measured optimum"
+ },
+ "independent_observation_requirements": {
+  "unit_of_dependence": "visit of epoch a, and every exposure shared between pairs",
+  "minimum_for_any_candidate_above_INCONCLUSIVE": "two flagged pairs with disjoint exposures, flux excess present in at least two distinct exposures, same sign",
+  "pairs_are_not_independent_realisations": true
+ },
+ "null_construction": {
+  "statistic": "max over the place's pairs of |nominal significance|",
+  "controls": "isolated Gaia stars of the same field, G <= 15.5, not the candidate, measured in the same pairs with the same rules; matched to the candidate by S/N within a factor of 2 where enough exist",
+  "assumption_stable_controls": "the controls are assumed non-variable; a variable among them makes the null conservative, not liberal",
+  "independent_unit": "visit of epoch a",
+  "p_value": "falsealarm.empirical_pvalues with null_groups = visits (floor 1 / (1 + units))",
+  "exchangeability": "to be argued in writing in the null evidence before any p-value is called valid (falsealarm.p_value_record); never inferred by code"
+ },
+ "multiple_testing_family": {
+  "family": "the distinct places detected in the field BEFORE any pair statistic is computed (count M known from detections only)",
+  "fixed_before_data": true,
+  "required_independent_null_units_for_alpha": "ceil(M / alpha) - 1 for Bonferroni or Holm at alpha",
+  "consequence": "with M of the order of 50 and alpha = 0.05 this is about 1000 independent units, and one field gives about 20 visits: a single field cannot support SUPPORTED_CANDIDATE; the first field tests calibration (scale and tails of the matched null), not discovery"
+ },
+ "error_control_procedure": {
+  "primary": {
+   "procedure": "holm",
+   "controls": "FWER at alpha = 0.05, any dependence",
+   "needs": "valid p-values and the resolution rule above"
+  },
+  "secondary_reported_only": [
+   "benjamini_yekutieli (FDR, any dependence)",
+   "bonferroni"
+  ],
+  "benjamini_hochberg": "reported only if independence or PRDS is argued; shared exposures normally rule it out",
+  "when_resolution_is_insufficient": "the candidate is INCONCLUSIVE, whatever its nominal significance"
+ },
+ "candidate_classification": {
+  "categories": [
+   "UNCALIBRATED",
+   "INCONCLUSIVE",
+   "REQUIRES_REVIEW",
+   "SUPPORTED_CANDIDATE",
+   "REJECTED"
+  ],
+  "rule": "falsealarm.reliability, with controls_passed defined below and the neighbour policy above",
+  "controls_passed": "TO_BE_SET_BY_REVIEW before freezing: the tolerance on the matched null's robust scale and on its 5-sigma exceedance. No value is proposed here because none can be justified from the development data.",
+  "review_state": "stays NEW until a human reviewer changes it; no category means a confirmed discovery"
+ },
+ "required_independent_evidence_before_any_claim": [
+  "a second, independent observation of the position (a different exposure set, or another survey)",
+  "consistency of the simultaneous other-detector exposure",
+  "catalogue check (Gaia, SIMBAD, WISE) with failures kept apart from non-matches",
+  "JPL small-body identification, two-pass, at the epoch of each flagged exposure",
+  "human inspection of the stamps, variance and flags",
+  "repeat after the uncertainty model has been validated on held-out calibration stars"
+ ],
+ "parameters_to_be_set_by_the_reviewer_before_freezing": [
+  "controls_passed tolerances",
+  "radius_px confirmation",
+  "alpha",
+  "the field",
+  "minimum matched controls per candidate",
+  "maximum exposures"
+ ],
+ "prohibited": [
+  "changing any parameter after looking at the field",
+  "dropping exposures, pairs or fields after viewing",
+  "applying the protocol to the development field and calling it validation",
+  "using blank sky as the null for bright sources",
+  "calling a p-value valid without a written exchangeability argument",
+  "commit, push or deploy without authorisation"
+ ],
+ "freeze_procedure": [
+  "independent review of this draft",
+  "reviewer or maintainer sets the TO_BE_SET parameters",
+  "record the SHA-256 of the canonical JSON below as the frozen hash",
+  "only then acquire and measure the field"
+ ],
+ "independent_review_2026-11-24": {
+  "verdict": "reject v1 as a document to freeze; v2 needs a second review",
+  "critical": [
+   "statistic, null and unit of dependence do not fit together: the null must be the control PLACE (p = (1+#{control places with max >= t})/(1+K)), not visit groups",
+   "S/N matching \"within a factor of 2 where enough exist\" is anti-conservative and discretionary; need a tight stratum, hard minimum K, and UNCALIBRATED when unmet",
+   "no numeric pass/fail for the first field; the inherited statistic is already known to fail for bright stars (robust scale 2.10 at S/N > 60)",
+   "code (exclude_shared_null_groups) and protocol (controls measured in the same pairs) contradict each other"
+  ],
+  "high": [
+   "visit of epoch a is not an independent unit (visit 17 is epoch b in 51 of 115 pairs)",
+   "family/procedure in code (Bonferroni over rows) differs from protocol (Holm over places)",
+   "ceil(M/alpha)-1 is right but counts exchangeable control places, not visits (about 80 fields at 12 stars each)",
+   "neighbouring-pixel policy does not discriminate (41% of detected-source apertures have a policy-plane pixel within 4 px)",
+   "\"two distinct exposures\" is undefined and can be met by an artefact"
+  ],
+  "accepted_by_the_author": "all items above; none disputed. Candidate-1 single-pixel finding reproduced independently (candidate1_single_pixel_check.json).",
+  "required_before_any_freeze": [
+   "a per-measurement statistic calibrated independently of S/N, validated on data already in hand",
+   "place-level null with identical pair set and tight S/N stratum",
+   "family = places, Holm, numeric sign and two-exposure rules",
+   "first-field pass/fail in numbers",
+   "PSF-consistency and variance-plane tests replace the neighbour-flag ceiling",
+   "independent_field_candidates.json; alpha, visit definition and canonical hash form written in the text",
+   "code hash frozen with the protocol"
+  ],
+  "not_approved": true
+ },
+ "draft_sha256_before_review": "9c0c304e0955e1adf6283f728ec7816c1d97c081d4ba210a0d72ec86f8ed1d09",
+ "canonical_form_of_hash": "json.dumps(document without the hash field, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False) encoded as UTF-8, SHA-256",
+ "draft_sha256_of_canonical_json": "cb8de7b446f4142e491d556052cdcfd3d16601d603520a85e7ddeb12726a6abf"
+}

@@ -1,0 +1,4522 @@
+{
+ "schema_version": 1,
+ "label": "SIMULATED injections into real SPHEREx D1 cutouts (every row simulated=True); EXPERIMENTAL",
+ "rule": "recovered = significance >= 5.0 (frozen benchmark rule)",
+ "preregistered_question": "The ePSF/shot-noise model changes completeness at S/N 5 by more than the cluster-bootstrap interval.",
+ "answer_at_snr5": {
+  "epsf_noshot": {
+   "difference_at_snr5": 0.0,
+   "bootstrap95_over_stars": [
+    -0.008869179600886918,
+    0.014164305949008499
+   ],
+   "bootstrap95_over_earlier_exposures": [
+    -0.012988424618859401,
+    0.013700201080809354
+   ],
+   "changes_completeness_beyond_star_bootstrap": false,
+   "changes_completeness_beyond_exposure_bootstrap": false
+  },
+  "epsf_shot_image_only": {
+   "difference_at_snr5": 0.0,
+   "bootstrap95_over_stars": [
+    -0.0087527352297593,
+    0.014164305949008499
+   ],
+   "bootstrap95_over_earlier_exposures": [
+    -0.02722884788478848,
+    0.02799101091531712
+   ],
+   "changes_completeness_beyond_star_bootstrap": false,
+   "changes_completeness_beyond_exposure_bootstrap": false
+  },
+  "epsf_shot_image_and_variance": {
+   "difference_at_snr5": -0.03773584905660377,
+   "bootstrap95_over_stars": [
+    -0.06442577030812324,
+    -0.00646551724137931
+   ],
+   "bootstrap95_over_earlier_exposures": [
+    -0.06880924622458541,
+    -0.005494129158512719
+   ],
+   "changes_completeness_beyond_star_bootstrap": true,
+   "changes_completeness_beyond_exposure_bootstrap": true
+  }
+ },
+ "seed": 20261123,
+ "objects": [
+  "p330e",
+  "p177d",
+  "g191b2b",
+  "gd71",
+  "gd153"
+ ],
+ "n_pairs": 100,
+ "pair_selection_identical_to_published": true,
+ "pairs": [
+  "p330e:2025W30_1B_0610_1->2026W07_1A_0482_4",
+  "p330e:2025W30_1B_0610_3->2026W06_2A_0626_3",
+  "p330e:2025W30_1B_0610_3->2026W07_1A_0539_2",
+  "p330e:2025W30_1B_0610_3->2026W31_1B_0208_2",
+  "p330e:2025W30_2B_0102_1->2025W31_1A_0255_2",
+  "p330e:2025W30_2B_0102_1->2025W36_1A_0238_1",
+  "p330e:2025W30_2B_0255_1->2026W06_2A_0079_3",
+  "p330e:2025W31_1A_0255_2->2026W31_2A_0286_4",
+  "p330e:2025W31_1A_0255_3->2026W07_1A_0197_1",
+  "p330e:2025W36_1A_0238_1->2026W31_2A_0286_4",
+  "p330e:2025W36_1A_0239_1->2026W07_1A_0197_2",
+  "p330e:2025W36_1A_0239_1->2026W30_2A_0635_2",
+  "p330e:2025W36_1A_0239_1->2026W36_2A_0370_1",
+  "p330e:2026W06_2A_0303_1->2026W31_1B_0256_2",
+  "p330e:2026W06_2A_0388_1->2026W30_2A_0698_1",
+  "p330e:2026W07_1A_0116_1->2026W31_2A_0206_1",
+  "p330e:2026W07_1A_0197_1->2026W30_2A_0635_2",
+  "p330e:2026W07_1A_0317_1->2026W07_1A_0671_4",
+  "p330e:2026W07_1A_0482_1->2026W30_2A_0698_2",
+  "p330e:2026W07_1A_0671_3->2026W31_1B_0256_1",
+  "p177d:2025W28_1B_0517_2->2026W02_2A_0805_4",
+  "p177d:2025W28_1B_0517_3->2026W28_2A_0650_3",
+  "p177d:2025W28_1B_0517_4->2026W28_2A_0650_4",
+  "p177d:2025W28_2A_0114_3->2026W02_2A_0805_1",
+  "p177d:2025W28_2A_0114_3->2026W03_2A_0238_1",
+  "p177d:2025W28_2A_0265_3->2026W02_2A_0150_2",
+  "p177d:2025W28_2A_0265_3->2026W29_1A_0099_2",
+  "p177d:2025W28_2A_0289_1->2026W02_2A_0150_4",
+  "p177d:2025W28_2A_0289_2->2026W03_1A_0500_3",
+  "p177d:2025W28_2A_0289_2->2026W29_1A_0255_1",
+  "p177d:2025W28_2A_0460_2->2026W28_2A_0626_1",
+  "p177d:2026W02_2A_0150_4->2026W03_1A_0500_2",
+  "p177d:2026W02_2A_0400_4->2026W29_1A_0445_2",
+  "p177d:2026W02_2A_0805_4->2026W28_2A_0650_2",
+  "p177d:2026W03_1A_0145_2->2026W28_2A_0650_4",
+  "p177d:2026W03_1A_0145_3->2026W29_1A_0126_1",
+  "p177d:2026W03_1A_0500_3->2026W29_1A_0255_1",
+  "p177d:2026W03_2A_0018_1->2026W29_1A_0255_3",
+  "p177d:2026W03_2A_0018_3->2026W28_2A_0626_1",
+  "p177d:2026W03_2A_0018_3->2026W29_1A_0445_2",
+  "g191b2b:2025W36_1A_0320_1->2026W36_1A_0676_4",
+  "g191b2b:2025W36_1A_0320_3->2026W36_1A_0660_1",
+  "g191b2b:2025W36_1A_0334_1->2025W36_2B_0024_1",
+  "g191b2b:2025W36_1A_0334_1->2025W38_1A_0275_1",
+  "g191b2b:2025W36_1A_0334_1->2026W36_2A_0641_1",
+  "g191b2b:2025W36_1A_0334_2->2026W09_2A_0322_4",
+  "g191b2b:2025W36_1A_0756_1->2026W36_1A_0676_3",
+  "g191b2b:2025W36_1A_0773_3->2026W36_2A_0674_1",
+  "g191b2b:2025W36_1A_0773_3->2026W36_2A_0689_2",
+  "g191b2b:2025W36_1A_0773_4->2026W09_1A_0134_1",
+  "g191b2b:2025W36_1A_0773_4->2026W36_2A_0674_1",
+  "g191b2b:2025W36_2B_0012_3->2026W36_2A_0657_1",
+  "g191b2b:2025W36_2B_0024_1->2026W36_2A_0641_1",
+  "g191b2b:2025W36_2B_0024_1->2026W36_2A_0656_1",
+  "g191b2b:2025W37_2A_0309_1->2026W09_2A_0406_4",
+  "g191b2b:2025W37_2A_0309_1->2026W36_1A_0660_1",
+  "g191b2b:2026W09_1A_0134_1->2026W36_2A_0674_1",
+  "g191b2b:2026W09_2A_0322_4->2026W36_1A_0676_2",
+  "g191b2b:2026W10_1A_0261_2->2026W36_2A_0765_1",
+  "g191b2b:2026W10_1A_0261_4->2026W36_2A_0674_1",
+  "gd71:2025W37_2A_0067_1->2026W37_2A_0400_1",
+  "gd71:2025W37_2A_0067_2->2026W12_1A_0384_4",
+  "gd71:2025W37_2A_0141_1->2026W12_2A_0119_3",
+  "gd71:2025W37_2A_0141_2->2026W37_2A_0529_2",
+  "gd71:2025W37_2A_0141_3->2026W12_2A_0340_1",
+  "gd71:2025W37_2A_0156_1->2026W11_2A_0492_2",
+  "gd71:2025W37_2A_0156_2->2026W11_2A_0492_3",
+  "gd71:2025W37_2A_0156_2->2026W37_2A_0568_3",
+  "gd71:2025W37_2A_0156_3->2026W12_1A_0079_1",
+  "gd71:2025W37_2A_0156_3->2026W37_2A_0679_1",
+  "gd71:2025W37_2A_0186_3->2026W12_1A_0002_3",
+  "gd71:2025W37_2A_0186_3->2026W37_2A_0542_3",
+  "gd71:2025W37_2A_0201_1->2026W12_1A_0002_4",
+  "gd71:2025W37_2A_0201_2->2026W37_2A_0667_2",
+  "gd71:2026W11_2A_0492_2->2026W37_2A_0568_1",
+  "gd71:2026W11_2A_0492_4->2026W37_2A_0568_3",
+  "gd71:2026W12_1A_0002_4->2026W37_2A_0667_1",
+  "gd71:2026W12_1A_0079_1->2026W37_2A_0679_1",
+  "gd71:2026W12_2A_0119_2->2026W37_2A_0486_2",
+  "gd71:2026W37_2A_0400_1->2026W37_2A_0667_4",
+  "gd153:2025W22_2B_0403_1->2026W23_2A_0221_3",
+  "gd153:2025W22_2B_0488_1->2025W51_1A_0230_1",
+  "gd153:2025W22_2B_0488_1->2026W23_2A_0027_3",
+  "gd153:2025W22_2B_0488_2->2025W51_1A_0230_2",
+  "gd153:2025W22_2B_0488_3->2025W27_2A_0146_1",
+  "gd153:2025W22_2B_0546_2->2025W51_1A_0344_2",
+  "gd153:2025W22_2B_0546_2->2026W23_2A_0063_4",
+  "gd153:2025W22_2B_0546_3->2025W51_1A_0344_3",
+  "gd153:2025W22_2B_0546_3->2026W23_2A_0209_1",
+  "gd153:2025W22_2B_0546_4->2026W23_2A_0209_2",
+  "gd153:2025W22_2B_0580_3->2025W51_1A_0169_3",
+  "gd153:2025W22_2B_0580_3->2026W24_1A_0364_1",
+  "gd153:2025W23_2B_0709_1->2026W23_2A_0027_1",
+  "gd153:2025W23_2B_0738_1->2025W51_1A_0169_4",
+  "gd153:2025W23_2B_0738_1->2026W23_2A_0027_2",
+  "gd153:2025W27_2A_0229_1->2025W51_1A_0344_3",
+  "gd153:2025W27_2A_0229_1->2026W23_2A_0209_1",
+  "gd153:2025W51_1A_0153_1->2026W23_2A_0115_1",
+  "gd153:2025W51_1A_0169_2->2026W23_2A_0497_4",
+  "gd153:2026W23_2A_0027_1->2026W24_1A_0364_1"
+ ],
+ "positions": {
+  "empty_sky_candidates": 575,
+  "after_independent_thinning": 424,
+  "max_per_pair": 8,
+  "grid_step_px": 5,
+  "rule": "no (exposure, grid cell) used twice; empty sky = |S/N|<3 in both epochs and uninjected |z|<5",
+  "positions_with_all_variants": 424
+ },
+ "shot_noise": {
+  "model": "per-pixel Gaussian, variance = k * signal (signal in MJy/sr); k from VARIANCE vs IMAGE slope",
+  "k_MJy_per_sr_used": 0.0012307562812518698,
+  "n_files_fitted": 84,
+  "n_files_trusted": 44,
+  "k_p16_p50_p84": [
+   0.0011803169884963046,
+   0.0012307562812518698,
+   0.0013171136835299362
+  ],
+  "k_min_max": [
+   0.0010991603459832467,
+   0.0013968858396361705
+  ],
+  "no_gain_keyword_in_file": true,
+  "caveat": "k is an empirical slope of the pipeline's VARIANCE plane; it is not a calibrated detector gain. The IMAGE plane is used with the zodiacal light still in."
+ },
+ "snr_units": "Injected S/N is in units of the formal comparison error at that position, not a calibrated depth.",
+ "completeness": {
+  "gaussian": [
+   {
+    "formal_snr_injected": 3,
+    "n_positions": 424,
+    "recovered": 4,
+    "completeness": 0.009433962264150943,
+    "wilson95_positions_independent": [
+     0.003674626763816814,
+     0.024002585520047887
+    ],
+    "bootstrap95_over_stars": [
+     0.0,
+     0.02304147465437788
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.0022026431718061676,
+     0.019951371571072324
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.0022371364653243847,
+     0.01927710843373494
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03847558844130279
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.016129032258064516,
+      "wilson95_positions_independent": [
+       0.002852867137080904,
+       0.08586720347720223
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       3.469446951953614e-18,
+       0.04872384321400895
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03735321263509084
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.03260869565217391,
+      "wilson95_positions_independent": [
+       0.01115117732423098,
+       0.09153360018406106
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.024032931807440552
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.005780346820809248,
+      "wilson95_positions_independent": [
+       0.0010211029299696354,
+       0.03201107695731037
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.031578947368421054,
+      "wilson95_positions_independent": [
+       0.010797139390441246,
+       0.08877098710913962
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.014184397163120567,
+      "wilson95_positions_independent": [
+       0.003898531457683343,
+       0.050239689338079443
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.007042253521126761,
+      "wilson95_positions_independent": [
+       0.0012442142128018113,
+       0.038809272128489586
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0070921985815602835,
+      "wilson95_positions_independent": [
+       0.0012530461802062638,
+       0.03907697345929029
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 4,
+    "n_positions": 424,
+    "recovered": 29,
+    "completeness": 0.06839622641509434,
+    "wilson95_positions_independent": [
+     0.048040829473862706,
+     0.09650210248742211
+    ],
+    "bootstrap95_over_stars": [
+     0.03367875647668394,
+     0.10411622276029056
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.04611448737367467,
+     0.09131455276623045
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.04121177903901584,
+     0.09852470963076786
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.08333333333333333,
+      "wilson95_positions_independent": [
+       0.042830623930888996,
+       0.15589903310352998
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.08064516129032258,
+      "wilson95_positions_independent": [
+       0.03493834676486676,
+       0.17528571443417862
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.02666666666666667,
+      "wilson95_positions_independent": [
+       0.007343688940032171,
+       0.09211488263589632
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.020202020202020204,
+      "wilson95_positions_independent": [
+       0.005557720060754841,
+       0.07069031226584749
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.13043478260869565,
+      "wilson95_positions_independent": [
+       0.07621480338452338,
+       0.2142801369708703
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.05128205128205128,
+      "wilson95_positions_independent": [
+       0.026211493319364926,
+       0.09792062496936378
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.05202312138728324,
+      "wilson95_positions_independent": [
+       0.027607830248910503,
+       0.09590087081850705
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.12631578947368421,
+      "wilson95_positions_independent": [
+       0.0737565416691749,
+       0.2079214019428503
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.1347517730496454,
+      "wilson95_positions_independent": [
+       0.08799312332897968,
+       0.20088451712330913
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.028169014084507043,
+      "wilson95_positions_independent": [
+       0.01100774172608444,
+       0.07018630948629447
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0425531914893617,
+      "wilson95_positions_independent": [
+       0.019646160310260015,
+       0.08972486511056771
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 5,
+    "n_positions": 424,
+    "recovered": 167,
+    "completeness": 0.3938679245283019,
+    "wilson95_positions_independent": [
+     0.34851268720001394,
+     0.4411290173806298
+    ],
+    "bootstrap95_over_stars": [
+     0.3419354838709677,
+     0.45691906005221933
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.34923332018057957,
+     0.43733380614657213
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.3363912623601285,
+     0.45146022549326653
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.3229166666666667,
+      "wilson95_positions_independent": [
+       0.23775841342434073,
+       0.42170169081528724
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.43548387096774194,
+      "wilson95_positions_independent": [
+       0.3194258881899315,
+       0.5590701212253062
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.41333333333333333,
+      "wilson95_positions_independent": [
+       0.3087772905499778,
+       0.5263348422737838
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.3333333333333333,
+      "wilson95_positions_independent": [
+       0.2482381635057818,
+       0.4308795740392486
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.4891304347826087,
+      "wilson95_positions_independent": [
+       0.3894871244253905,
+       0.5896450797027093
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.358974358974359,
+      "wilson95_positions_independent": [
+       0.28792070406346,
+       0.4368065331129976
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.3699421965317919,
+      "wilson95_positions_independent": [
+       0.30155505687973616,
+       0.443979727301127
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.49473684210526314,
+      "wilson95_positions_independent": [
+       0.39637578746815194,
+       0.5935070004700456
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.45390070921985815,
+      "wilson95_positions_independent": [
+       0.37403335448922276,
+       0.5362133379950467
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.3732394366197183,
+      "wilson95_positions_independent": [
+       0.2980104853960944,
+       0.45514612537738053
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.3546099290780142,
+      "wilson95_positions_independent": [
+       0.28046146395251087,
+       0.4364704123440312
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 6,
+    "n_positions": 424,
+    "recovered": 401,
+    "completeness": 0.9457547169811321,
+    "wilson95_positions_independent": [
+     0.9199201031989036,
+     0.9635847375623926
+    ],
+    "bootstrap95_over_stars": [
+     0.9,
+     0.9851485148514851
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9158848226721301,
+     0.9723505198805086
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9202565897622142,
+     0.9694117647058823
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9791666666666666,
+      "wilson95_positions_independent": [
+       0.9271928642112758,
+       0.9942680301991423
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.967741935483871,
+      "wilson95_positions_independent": [
+       0.8897953031592839,
+       0.9911086285802423
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.9393939393939394,
+      "wilson95_positions_independent": [
+       0.8740321255723794,
+       0.9719302027179956
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.8586956521739131,
+      "wilson95_positions_independent": [
+       0.7731141972131329,
+       0.9155230665595732
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9358974358974359,
+      "wilson95_positions_independent": [
+       0.8860316676722677,
+       0.9648114174186815
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9364161849710982,
+      "wilson95_positions_independent": [
+       0.8897439260930198,
+       0.9641282425445283
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.9789473684210527,
+      "wilson95_positions_independent": [
+       0.9264588044363116,
+       0.9942074931877127
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9148936170212766,
+      "wilson95_positions_independent": [
+       0.8571335142347399,
+       0.9506462534068348
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9577464788732394,
+      "wilson95_positions_independent": [
+       0.9108856912857256,
+       0.9804932142545036
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.9645390070921985,
+      "wilson95_positions_independent": [
+       0.9196773519173863,
+       0.984759823818052
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 7,
+    "n_positions": 424,
+    "recovered": 422,
+    "completeness": 0.9952830188679245,
+    "wilson95_positions_independent": [
+     0.9829665661727169,
+     0.998705479117612
+    ],
+    "bootstrap95_over_stars": [
+     0.9912087912087912,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9877750611246944,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9879227053140096,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9895833333333334,
+      "wilson95_positions_independent": [
+       0.9433338231810273,
+       0.9981588298035302
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.98989898989899,
+      "wilson95_positions_independent": [
+       0.9449846847785951,
+       0.9982146927405587
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9935897435897436,
+      "wilson95_positions_independent": [
+       0.9645871351870126,
+       0.9988675346953859
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9942196531791907,
+      "wilson95_positions_independent": [
+       0.9679889230426895,
+       0.9989788970700302
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9859154929577465,
+      "wilson95_positions_independent": [
+       0.9501040082229695,
+       0.9961289838120433
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 8,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 10,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 12,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   }
+  ],
+  "epsf_noshot": [
+   {
+    "formal_snr_injected": 3,
+    "n_positions": 424,
+    "recovered": 4,
+    "completeness": 0.009433962264150943,
+    "wilson95_positions_independent": [
+     0.003674626763816814,
+     0.024002585520047887
+    ],
+    "bootstrap95_over_stars": [
+     0.0,
+     0.02304147465437788
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.0022026431718061676,
+     0.019951371571072324
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.0022371364653243847,
+     0.01927710843373494
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03847558844130279
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.016129032258064516,
+      "wilson95_positions_independent": [
+       0.002852867137080904,
+       0.08586720347720223
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       3.469446951953614e-18,
+       0.04872384321400895
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03735321263509084
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.03260869565217391,
+      "wilson95_positions_independent": [
+       0.01115117732423098,
+       0.09153360018406106
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.024032931807440552
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.005780346820809248,
+      "wilson95_positions_independent": [
+       0.0010211029299696354,
+       0.03201107695731037
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.031578947368421054,
+      "wilson95_positions_independent": [
+       0.010797139390441246,
+       0.08877098710913962
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.014184397163120567,
+      "wilson95_positions_independent": [
+       0.003898531457683343,
+       0.050239689338079443
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.007042253521126761,
+      "wilson95_positions_independent": [
+       0.0012442142128018113,
+       0.038809272128489586
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0070921985815602835,
+      "wilson95_positions_independent": [
+       0.0012530461802062638,
+       0.03907697345929029
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 4,
+    "n_positions": 424,
+    "recovered": 29,
+    "completeness": 0.06839622641509434,
+    "wilson95_positions_independent": [
+     0.048040829473862706,
+     0.09650210248742211
+    ],
+    "bootstrap95_over_stars": [
+     0.03367875647668394,
+     0.10411622276029056
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.04611448737367467,
+     0.09131455276623045
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.04121177903901584,
+     0.09852470963076786
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.08333333333333333,
+      "wilson95_positions_independent": [
+       0.042830623930888996,
+       0.15589903310352998
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.08064516129032258,
+      "wilson95_positions_independent": [
+       0.03493834676486676,
+       0.17528571443417862
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.02666666666666667,
+      "wilson95_positions_independent": [
+       0.007343688940032171,
+       0.09211488263589632
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.020202020202020204,
+      "wilson95_positions_independent": [
+       0.005557720060754841,
+       0.07069031226584749
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.13043478260869565,
+      "wilson95_positions_independent": [
+       0.07621480338452338,
+       0.2142801369708703
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.05128205128205128,
+      "wilson95_positions_independent": [
+       0.026211493319364926,
+       0.09792062496936378
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.05202312138728324,
+      "wilson95_positions_independent": [
+       0.027607830248910503,
+       0.09590087081850705
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.12631578947368421,
+      "wilson95_positions_independent": [
+       0.0737565416691749,
+       0.2079214019428503
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.1347517730496454,
+      "wilson95_positions_independent": [
+       0.08799312332897968,
+       0.20088451712330913
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.028169014084507043,
+      "wilson95_positions_independent": [
+       0.01100774172608444,
+       0.07018630948629447
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0425531914893617,
+      "wilson95_positions_independent": [
+       0.019646160310260015,
+       0.08972486511056771
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 5,
+    "n_positions": 424,
+    "recovered": 167,
+    "completeness": 0.3938679245283019,
+    "wilson95_positions_independent": [
+     0.34851268720001394,
+     0.4411290173806298
+    ],
+    "bootstrap95_over_stars": [
+     0.33763440860215055,
+     0.4621409921671018
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.34859978189749186,
+     0.43921669483430087
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.3387024952803086,
+     0.45135185684437557
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.3125,
+      "wilson95_positions_independent": [
+       0.22850954579087288,
+       0.41091879987461555
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.46774193548387094,
+      "wilson95_positions_independent": [
+       0.3490883288657838,
+       0.5901596758418349
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.41333333333333333,
+      "wilson95_positions_independent": [
+       0.3087772905499778,
+       0.5263348422737838
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.3333333333333333,
+      "wilson95_positions_independent": [
+       0.2482381635057818,
+       0.4308795740392486
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.4782608695652174,
+      "wilson95_positions_independent": [
+       0.3791213815069779,
+       0.5791430267492217
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.358974358974359,
+      "wilson95_positions_independent": [
+       0.28792070406346,
+       0.4368065331129976
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.37572254335260113,
+      "wilson95_positions_independent": [
+       0.3069908203380313,
+       0.44985352899034897
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.4842105263157895,
+      "wilson95_positions_independent": [
+       0.38630057658063754,
+       0.5833477872339552
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.45390070921985815,
+      "wilson95_positions_independent": [
+       0.37403335448922276,
+       0.5362133379950467
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.3732394366197183,
+      "wilson95_positions_independent": [
+       0.2980104853960944,
+       0.45514612537738053
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.3546099290780142,
+      "wilson95_positions_independent": [
+       0.28046146395251087,
+       0.4364704123440312
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 6,
+    "n_positions": 424,
+    "recovered": 400,
+    "completeness": 0.9433962264150944,
+    "wilson95_positions_independent": [
+     0.9171595487248189,
+     0.9616706632493804
+    ],
+    "bootstrap95_over_stars": [
+     0.8977777777777778,
+     0.9801980198019802
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9132397430232162,
+     0.9698378784875654
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9176463857854354,
+     0.9667407081650173
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9791666666666666,
+      "wilson95_positions_independent": [
+       0.9271928642112758,
+       0.9942680301991423
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.967741935483871,
+      "wilson95_positions_independent": [
+       0.8897953031592839,
+       0.9911086285802423
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.9866666666666667,
+      "wilson95_positions_independent": [
+       0.928266343718021,
+       0.9976424488870104
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.9393939393939394,
+      "wilson95_positions_independent": [
+       0.8740321255723794,
+       0.9719302027179956
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.8586956521739131,
+      "wilson95_positions_independent": [
+       0.7731141972131329,
+       0.9155230665595732
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9358974358974359,
+      "wilson95_positions_independent": [
+       0.8860316676722677,
+       0.9648114174186815
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9364161849710982,
+      "wilson95_positions_independent": [
+       0.8897439260930198,
+       0.9641282425445283
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.968421052631579,
+      "wilson95_positions_independent": [
+       0.9112290128908604,
+       0.9892028606095589
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9148936170212766,
+      "wilson95_positions_independent": [
+       0.8571335142347399,
+       0.9506462534068348
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9577464788732394,
+      "wilson95_positions_independent": [
+       0.9108856912857256,
+       0.9804932142545036
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.9574468085106383,
+      "wilson95_positions_independent": [
+       0.9102751348894322,
+       0.98035383968974
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 7,
+    "n_positions": 424,
+    "recovered": 421,
+    "completeness": 0.9929245283018868,
+    "wilson95_positions_independent": [
+     0.9794065739390352,
+     0.9975908425641971
+    ],
+    "bootstrap95_over_stars": [
+     0.9894736842105263,
+     0.9973890339425587
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9842336415362731,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9845132743362832,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9895833333333334,
+      "wilson95_positions_independent": [
+       0.9433338231810273,
+       0.9981588298035302
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.98989898989899,
+      "wilson95_positions_independent": [
+       0.9449846847785951,
+       0.9982146927405587
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.9891304347826086,
+      "wilson95_positions_independent": [
+       0.9409721432543667,
+       0.9980786709811413
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9871794871794872,
+      "wilson95_positions_independent": [
+       0.9544651886122291,
+       0.9964770829600085
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9942196531791907,
+      "wilson95_positions_independent": [
+       0.9679889230426895,
+       0.9989788970700302
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9929078014184397,
+      "wilson95_positions_independent": [
+       0.9609230265407096,
+       0.9987469538197937
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9859154929577465,
+      "wilson95_positions_independent": [
+       0.9501040082229695,
+       0.9961289838120433
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 8,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 10,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 12,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   }
+  ],
+  "epsf_shot_image_only": [
+   {
+    "formal_snr_injected": 3,
+    "n_positions": 424,
+    "recovered": 4,
+    "completeness": 0.009433962264150943,
+    "wilson95_positions_independent": [
+     0.003674626763816814,
+     0.024002585520047887
+    ],
+    "bootstrap95_over_stars": [
+     0.0022522522522522522,
+     0.017326732673267328
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.0022471910112359553,
+     0.019371635440419387
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.002257209240843552,
+     0.01909307875894988
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.010416666666666666,
+      "wilson95_positions_independent": [
+       0.0018411701964697394,
+       0.056666176818972576
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.016129032258064516,
+      "wilson95_positions_independent": [
+       0.002852867137080904,
+       0.08586720347720223
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       3.469446951953614e-18,
+       0.04872384321400895
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03735321263509084
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.021739130434782608,
+      "wilson95_positions_independent": [
+       0.005982041175027729,
+       0.07583494046136413
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.024032931807440552
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.005780346820809248,
+      "wilson95_positions_independent": [
+       0.0010211029299696354,
+       0.03201107695731037
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.031578947368421054,
+      "wilson95_positions_independent": [
+       0.010797139390441246,
+       0.08877098710913962
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.0070921985815602835,
+      "wilson95_positions_independent": [
+       0.0012530461802062638,
+       0.03907697345929029
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.007042253521126761,
+      "wilson95_positions_independent": [
+       0.0012442142128018113,
+       0.038809272128489586
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.014184397163120567,
+      "wilson95_positions_independent": [
+       0.003898531457683343,
+       0.050239689338079443
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 4,
+    "n_positions": 424,
+    "recovered": 28,
+    "completeness": 0.0660377358490566,
+    "wilson95_positions_independent": [
+     0.04608129130324298,
+     0.09378701187094504
+    ],
+    "bootstrap95_over_stars": [
+     0.03686635944700461,
+     0.09360730593607305
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.046228710462287104,
+     0.08695907928388748
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.040268456375838924,
+     0.09487179487179487
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.09375,
+      "wilson95_positions_independent": [
+       0.05010810796843602,
+       0.1686533076401225
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.08064516129032258,
+      "wilson95_positions_independent": [
+       0.03493834676486676,
+       0.17528571443417862
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.02666666666666667,
+      "wilson95_positions_independent": [
+       0.007343688940032171,
+       0.09211488263589632
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.030303030303030304,
+      "wilson95_positions_independent": [
+       0.01035863949788586,
+       0.0853368026744722
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.09782608695652174,
+      "wilson95_positions_independent": [
+       0.052323756835206625,
+       0.17556779590448654
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.04487179487179487,
+      "wilson95_positions_independent": [
+       0.021903337373769545,
+       0.08971638260479814
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.06358381502890173,
+      "wilson95_positions_independent": [
+       0.03587175745547172,
+       0.11025607390698022
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.10526315789473684,
+      "wilson95_positions_independent": [
+       0.058188523982418104,
+       0.18302057138239722
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.11347517730496454,
+      "wilson95_positions_independent": [
+       0.07106584262892773,
+       0.17638719435456235
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.035211267605633804,
+      "wilson95_positions_independent": [
+       0.01513218920905482,
+       0.07977538362701993
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.04964539007092199,
+      "wilson95_positions_independent": [
+       0.024253530191887168,
+       0.0989256963852068
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 5,
+    "n_positions": 424,
+    "recovered": 167,
+    "completeness": 0.3938679245283019,
+    "wilson95_positions_independent": [
+     0.34851268720001394,
+     0.4411290173806298
+    ],
+    "bootstrap95_over_stars": [
+     0.33763440860215055,
+     0.4621409921671018
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.3504613678452991,
+     0.43764720264633966
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.33923615214754455,
+     0.4488923948220065
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.3229166666666667,
+      "wilson95_positions_independent": [
+       0.23775841342434073,
+       0.42170169081528724
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.46774193548387094,
+      "wilson95_positions_independent": [
+       0.3490883288657838,
+       0.5901596758418349
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.41333333333333333,
+      "wilson95_positions_independent": [
+       0.3087772905499778,
+       0.5263348422737838
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.32323232323232326,
+      "wilson95_positions_independent": [
+       0.23920000584238,
+       0.4204703218568947
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.4782608695652174,
+      "wilson95_positions_independent": [
+       0.3791213815069779,
+       0.5791430267492217
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.36538461538461536,
+      "wilson95_positions_independent": [
+       0.2938990610799988,
+       0.4433405744066197
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.3815028901734104,
+      "wilson95_positions_independent": [
+       0.3124371638368938,
+       0.45571675063900374
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.4631578947368421,
+      "wilson95_positions_independent": [
+       0.3662764274826483,
+       0.5629030880847345
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.44680851063829785,
+      "wilson95_positions_independent": [
+       0.36724143575901325,
+       0.5291970555689899
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.4084507042253521,
+      "wilson95_positions_independent": [
+       0.33104955651875,
+       0.4906746623732041
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.3262411347517731,
+      "wilson95_positions_independent": [
+       0.25435808900408474,
+       0.4073409826673924
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 6,
+    "n_positions": 424,
+    "recovered": 396,
+    "completeness": 0.9339622641509434,
+    "wilson95_positions_independent": [
+     0.906212988129055,
+     0.9539187086967571
+    ],
+    "bootstrap95_over_stars": [
+     0.8822222222222222,
+     0.9756756756756757
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9012041105598866,
+     0.9633258234232389
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9047562222979885,
+     0.9602826884953053
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.96875,
+      "wilson95_positions_independent": [
+       0.9121132061243772,
+       0.9893159297119013
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.967741935483871,
+      "wilson95_positions_independent": [
+       0.8897953031592839,
+       0.9911086285802423
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.9866666666666667,
+      "wilson95_positions_independent": [
+       0.928266343718021,
+       0.9976424488870104
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.9292929292929293,
+      "wilson95_positions_independent": [
+       0.8611851485384827,
+       0.9653297699061363
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.8369565217391305,
+      "wilson95_positions_independent": [
+       0.7482715693609903,
+       0.8986301026679155
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9294871794871795,
+      "wilson95_positions_independent": [
+       0.8781570883686094,
+       0.9601735984121789
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.930635838150289,
+      "wilson95_positions_independent": [
+       0.8826838612740994,
+       0.9598787422159315
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.9473684210526315,
+      "wilson95_positions_independent": [
+       0.882651138158741,
+       0.9773118870944684
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.8936170212765957,
+      "wilson95_positions_independent": [
+       0.8318911749830831,
+       0.9344639891896929
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9507042253521126,
+      "wilson95_positions_independent": [
+       0.9017466538508463,
+       0.9759187300656873
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.9574468085106383,
+      "wilson95_positions_independent": [
+       0.9102751348894322,
+       0.98035383968974
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 7,
+    "n_positions": 424,
+    "recovered": 418,
+    "completeness": 0.9858490566037735,
+    "wilson95_positions_independent": [
+     0.9694747441983743,
+     0.9934987859435672
+    ],
+    "bootstrap95_over_stars": [
+     0.9789473684210527,
+     0.9947780678851175
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9748254819958442,
+     0.9953054391925323
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9707314326521643,
+     0.9976800823049679
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9791666666666666,
+      "wilson95_positions_independent": [
+       0.9271928642112758,
+       0.9942680301991423
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.9797979797979798,
+      "wilson95_positions_independent": [
+       0.9293096877341527,
+       0.9944422799392454
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.9782608695652174,
+      "wilson95_positions_independent": [
+       0.9241650595386359,
+       0.9940179588249722
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9743589743589743,
+      "wilson95_positions_independent": [
+       0.9359329409553758,
+       0.9899845339965394
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9884393063583815,
+      "wilson95_positions_independent": [
+       0.9588343605639902,
+       0.9968238944012127
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9858156028368794,
+      "wilson95_positions_independent": [
+       0.9497603106619206,
+       0.9961014685423166
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9788732394366197,
+      "wilson95_positions_independent": [
+       0.9397300907177382,
+       0.9927893796935789
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.9929078014184397,
+      "wilson95_positions_independent": [
+       0.9609230265407096,
+       0.9987469538197937
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 8,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 10,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 12,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   }
+  ],
+  "epsf_shot_image_and_variance": [
+   {
+    "formal_snr_injected": 3,
+    "n_positions": 424,
+    "recovered": 2,
+    "completeness": 0.0047169811320754715,
+    "wilson95_positions_independent": [
+     0.0012945208823880242,
+     0.01703343382728307
+    ],
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0106951871657754
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.012285012285012284
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.0,
+     0.01207802575709724
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03847558844130279
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.016129032258064516,
+      "wilson95_positions_independent": [
+       0.002852867137080904,
+       0.08586720347720223
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       3.469446951953614e-18,
+       0.04872384321400895
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.03735321263509084
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.010869565217391304,
+      "wilson95_positions_independent": [
+       0.0019213290188586155,
+       0.05902785674563305
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.024032931807440552
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.021722614739762815
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.021052631578947368,
+      "wilson95_positions_independent": [
+       0.00579250681228731,
+       0.07354119556368863
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.0070921985815602835,
+      "wilson95_positions_independent": [
+       0.0012530461802062638,
+       0.03907697345929029
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.007042253521126761,
+      "wilson95_positions_independent": [
+       0.0012442142128018113,
+       0.038809272128489586
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0,
+      "wilson95_positions_independent": [
+       0.0,
+       0.026521818483230312
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 4,
+    "n_positions": 424,
+    "recovered": 25,
+    "completeness": 0.0589622641509434,
+    "wilson95_positions_independent": [
+     0.04025349441911591,
+     0.08559092239378169
+    ],
+    "bootstrap95_over_stars": [
+     0.02849740932642487,
+     0.09395973154362416
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.03836102987065432,
+     0.08139595572170705
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.03333333333333333,
+     0.08764138133020928
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.07291666666666667,
+      "wilson95_positions_independent": [
+       0.03576758111501758,
+       0.1429303173452619
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.04838709677419355,
+      "wilson95_positions_independent": [
+       0.016591685721436947,
+       0.1328803801852273
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.02666666666666667,
+      "wilson95_positions_independent": [
+       0.007343688940032171,
+       0.09211488263589632
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.020202020202020204,
+      "wilson95_positions_independent": [
+       0.005557720060754841,
+       0.07069031226584749
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.11956521739130435,
+      "wilson95_positions_independent": [
+       0.06809134778748734,
+       0.2015357966960062
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.038461538461538464,
+      "wilson95_positions_independent": [
+       0.01774443205521191,
+       0.08136288961319477
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.046242774566473986,
+      "wilson95_positions_independent": [
+       0.023615435848300427,
+       0.08858370007159991
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.11578947368421053,
+      "wilson95_positions_independent": [
+       0.0658985755200546,
+       0.19554494396836566
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.10638297872340426,
+      "wilson95_positions_independent": [
+       0.06553601081030708,
+       0.1681088250169168
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.028169014084507043,
+      "wilson95_positions_independent": [
+       0.01100774172608444,
+       0.07018630948629447
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.0425531914893617,
+      "wilson95_positions_independent": [
+       0.019646160310260015,
+       0.08972486511056771
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 5,
+    "n_positions": 424,
+    "recovered": 151,
+    "completeness": 0.3561320754716981,
+    "wilson95_positions_independent": [
+     0.31203106924786167,
+     0.4028165747392332
+    ],
+    "bootstrap95_over_stars": [
+     0.30952380952380953,
+     0.40444444444444444
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.31346324045533613,
+     0.39900395724304266
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.305309202688904,
+     0.40874125043784915
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.28125,
+      "wilson95_positions_independent": [
+       0.20107410783337887,
+       0.378258962109691
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.3548387096774194,
+      "wilson95_positions_independent": [
+       0.247427327770993,
+       0.47918869341329196
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.36,
+      "wilson95_positions_independent": [
+       0.2606492883885767,
+       0.4729933877113459
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.35353535353535354,
+      "wilson95_positions_independent": [
+       0.2664485286892047,
+       0.45156402854733707
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.43478260869565216,
+      "wilson95_positions_independent": [
+       0.3381156877965489,
+       0.53667753697205
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.28846153846153844,
+      "wilson95_positions_independent": [
+       0.2231278112172329,
+       0.36396304454745343
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.35260115606936415,
+      "wilson95_positions_independent": [
+       0.2853122567452348,
+       0.42629383199307674
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.47368421052631576,
+      "wilson95_positions_independent": [
+       0.37626742062928326,
+       0.5731465190617044
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.3900709219858156,
+      "wilson95_positions_independent": [
+       0.31349773397488695,
+       0.47247514810298635
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.3380281690140845,
+      "wilson95_positions_independent": [
+       0.2654038834706395,
+       0.4191851191843562
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.3404255319148936,
+      "wilson95_positions_independent": [
+       0.2673724582733821,
+       0.42194301571062753
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 6,
+    "n_positions": 424,
+    "recovered": 388,
+    "completeness": 0.9150943396226415,
+    "wilson95_positions_independent": [
+     0.8846932706330313,
+     0.9380413958960063
+    ],
+    "bootstrap95_over_stars": [
+     0.8438818565400844,
+     0.9677711850242354
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.8806289163871132,
+     0.9467038809998073
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.8822106605903804,
+     0.9457558355064684
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9375,
+      "wilson95_positions_independent": [
+       0.8702905342555145,
+       0.9710433258583455
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 0.967741935483871,
+      "wilson95_positions_independent": [
+       0.8897953031592839,
+       0.9911086285802423
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 0.9866666666666667,
+      "wilson95_positions_independent": [
+       0.928266343718021,
+       0.9976424488870104
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.9292929292929293,
+      "wilson95_positions_independent": [
+       0.8611851485384827,
+       0.9653297699061363
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.782608695652174,
+      "wilson95_positions_independent": [
+       0.6879299882179883,
+       0.8546327044514166
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9166666666666666,
+      "wilson95_positions_independent": [
+       0.8626515408126029,
+       0.9506543493478633
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.8901734104046243,
+      "wilson95_positions_independent": [
+       0.8348412265846702,
+       0.9285544208727404
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 0.9578947368421052,
+      "wilson95_positions_independent": [
+       0.8966912221247999,
+       0.9835062272520144
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.8368794326241135,
+      "wilson95_positions_independent": [
+       0.7671140194375023,
+       0.8887755354851439
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9507042253521126,
+      "wilson95_positions_independent": [
+       0.9017466538508463,
+       0.9759187300656873
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 0.9574468085106383,
+      "wilson95_positions_independent": [
+       0.9102751348894322,
+       0.98035383968974
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 7,
+    "n_positions": 424,
+    "recovered": 418,
+    "completeness": 0.9858490566037735,
+    "wilson95_positions_independent": [
+     0.9694747441983743,
+     0.9934987859435672
+    ],
+    "bootstrap95_over_stars": [
+     0.9746543778801844,
+     0.9973190348525469
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9727272727272728,
+     0.9975186104218362
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9720812182741116,
+     0.9974161871653481
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 0.9791666666666666,
+      "wilson95_positions_independent": [
+       0.9271928642112758,
+       0.9942680301991423
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 0.98989898989899,
+      "wilson95_positions_independent": [
+       0.9449846847785951,
+       0.9982146927405587
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.967391304347826,
+      "wilson95_positions_independent": [
+       0.9084663998159388,
+       0.988848822675769
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9743589743589743,
+      "wilson95_positions_independent": [
+       0.9359329409553758,
+       0.9899845339965394
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 0.9884393063583815,
+      "wilson95_positions_independent": [
+       0.9588343605639902,
+       0.9968238944012127
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9787234042553191,
+      "wilson95_positions_independent": [
+       0.939315521868043,
+       0.9927380561799278
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 0.9788732394366197,
+      "wilson95_positions_independent": [
+       0.9397300907177382,
+       0.9927893796935789
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 8,
+    "n_positions": 424,
+    "recovered": 423,
+    "completeness": 0.9976415094339622,
+    "wilson95_positions_independent": [
+     0.9867631269610351,
+     0.9995835471163907
+    ],
+    "bootstrap95_over_stars": [
+     0.9930875576036866,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     0.9927531845457416,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     0.9925737967717367,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 0.9891304347826086,
+      "wilson95_positions_independent": [
+       0.9409721432543667,
+       0.9980786709811413
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 0.9935897435897436,
+      "wilson95_positions_independent": [
+       0.9645871351870126,
+       0.9988675346953859
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 0.9929078014184397,
+      "wilson95_positions_independent": [
+       0.9609230265407096,
+       0.9987469538197937
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 10,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   },
+   {
+    "formal_snr_injected": 12,
+    "n_positions": 424,
+    "recovered": 424,
+    "completeness": 1.0,
+    "wilson95_positions_independent": [
+     0.9910213028645225,
+     1.0
+    ],
+    "bootstrap95_over_stars": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_earlier_exposures": [
+     1.0,
+     1.0
+    ],
+    "bootstrap95_over_star_and_cell": [
+     1.0,
+     1.0
+    ],
+    "per_star": {
+     "p330e": {
+      "n": 96,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9615244115586972,
+       1.0
+      ]
+     },
+     "p177d": {
+      "n": 62,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9416559270319074,
+       1.0
+      ]
+     },
+     "g191b2b": {
+      "n": 75,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9512761567859912,
+       1.0
+      ]
+     },
+     "gd71": {
+      "n": 99,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9626467873649092,
+       1.0
+      ]
+     },
+     "gd153": {
+      "n": 92,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9599186101074083,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_distance_from_centre_tercile": {
+     "near": {
+      "n": 156,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9759670681925594,
+       1.0
+      ]
+     },
+     "mid": {
+      "n": 173,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.978277385260237,
+       0.9999999999999999
+      ]
+     },
+     "far": {
+      "n": 95,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.961135145871234,
+       1.0
+      ]
+     },
+     "tercile_edges_px": [
+      10.816653826391969,
+      12.529964086141668
+     ]
+    },
+    "by_local_sky_tercile": {
+     "low": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "mid": {
+      "n": 142,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9736600352824045,
+       1.0
+      ]
+     },
+     "high": {
+      "n": 141,
+      "completeness": 1.0,
+      "wilson95_positions_independent": [
+       0.9734781815167696,
+       0.9999999999999999
+      ]
+     },
+     "tercile_edges_MJy_per_sr": [
+      0.037345251545310015,
+      0.0934806617870927
+     ]
+    }
+   }
+  ]
+ },
+ "paired_difference_vs_gaussian": {
+  "epsf_noshot": {
+   "3": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "4": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "5": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     -0.008869179600886918,
+     0.014164305949008499
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.012988424618859401,
+     0.013700201080809354
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "6": {
+    "n_positions": 424,
+    "difference": -0.0023584905660377358,
+    "bootstrap95_over_stars": [
+     -0.007772020725388601,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.007634074622215298,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "7": {
+    "n_positions": 424,
+    "difference": -0.0023584905660377358,
+    "bootstrap95_over_stars": [
+     -0.0069124423963133645,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.007353392831334008,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "8": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "10": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "12": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   }
+  },
+  "epsf_shot_image_only": {
+   "3": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     -0.006666666666666667,
+     0.006493506493506494
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.007009345794392523,
+     0.006896551724137931
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "4": {
+    "n_positions": 424,
+    "difference": -0.0023584905660377358,
+    "bootstrap95_over_stars": [
+     -0.018433179723502304,
+     0.008791208791208791
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.016471559378468368,
+     0.010373848143557688
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "5": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     -0.0087527352297593,
+     0.014164305949008499
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.02722884788478848,
+     0.02799101091531712
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "6": {
+    "n_positions": 424,
+    "difference": -0.01179245283018868,
+    "bootstrap95_over_stars": [
+     -0.017777777777777778,
+     -0.005555555555555556
+    ],
+    "excludes_zero_over_stars": true,
+    "bootstrap95_over_earlier_exposures": [
+     -0.027398114303282886,
+     0.0023923444976076554
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "7": {
+    "n_positions": 424,
+    "difference": -0.009433962264150943,
+    "bootstrap95_over_stars": [
+     -0.016129032258064516,
+     -0.0026109660574412533
+    ],
+    "excludes_zero_over_stars": true,
+    "bootstrap95_over_earlier_exposures": [
+     -0.01847681977589599,
+     -0.0022624434389140274
+    ],
+    "excludes_zero_over_earlier_exposures": true
+   },
+   "8": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "10": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "12": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   }
+  },
+  "epsf_shot_image_and_variance": {
+   "3": {
+    "n_positions": 424,
+    "difference": -0.0047169811320754715,
+    "bootstrap95_over_stars": [
+     -0.013824884792626729,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.011990407673860911,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "4": {
+    "n_positions": 424,
+    "difference": -0.009433962264150943,
+    "bootstrap95_over_stars": [
+     -0.019830028328611898,
+     -0.0022522522522522522
+    ],
+    "excludes_zero_over_stars": true,
+    "bootstrap95_over_earlier_exposures": [
+     -0.018780447390223696,
+     -0.00228310502283105
+    ],
+    "excludes_zero_over_earlier_exposures": true
+   },
+   "5": {
+    "n_positions": 424,
+    "difference": -0.03773584905660377,
+    "bootstrap95_over_stars": [
+     -0.06442577030812324,
+     -0.00646551724137931
+    ],
+    "excludes_zero_over_stars": true,
+    "bootstrap95_over_earlier_exposures": [
+     -0.06880924622458541,
+     -0.005494129158512719
+    ],
+    "excludes_zero_over_earlier_exposures": true
+   },
+   "6": {
+    "n_positions": 424,
+    "difference": -0.030660377358490566,
+    "bootstrap95_over_stars": [
+     -0.0576036866359447,
+     -0.007556675062972292
+    ],
+    "excludes_zero_over_stars": true,
+    "bootstrap95_over_earlier_exposures": [
+     -0.05121951219512195,
+     -0.011961722488038277
+    ],
+    "excludes_zero_over_earlier_exposures": true
+   },
+   "7": {
+    "n_positions": 424,
+    "difference": -0.009433962264150943,
+    "bootstrap95_over_stars": [
+     -0.02237136465324385,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.02132701421800948,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "8": {
+    "n_positions": 424,
+    "difference": -0.0023584905660377358,
+    "bootstrap95_over_stars": [
+     -0.0069124423963133645,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     -0.007246815454258343,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "10": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   },
+   "12": {
+    "n_positions": 424,
+    "difference": 0.0,
+    "bootstrap95_over_stars": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_stars": false,
+    "bootstrap95_over_earlier_exposures": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero_over_earlier_exposures": false
+   }
+  }
+ },
+ "limitations": [
+  "Shot noise is Gaussian with variance k*signal, k empirical (see shot_noise); real Poisson statistics at these counts would be close but not identical.",
+  "Thinning removes reuse of one (exposure, cell) patch, but neighbouring cells overlap in their sky annuli (step 5 px, annulus out to 7 px) and the same star field and detector systematics are shared; intervals over stars/exposures/(star, cell) are therefore the honest ones and the Wilson interval is shown only as the independence-assuming reference.",
+  "Five stable stars, D1 only; the star bootstrap has five clusters, so its interval is coarse and itself uncertain.",
+  "The injected profile is the ePSF of the later epoch only; the earlier epoch's real star is not touched.",
+  "Empty-sky selection uses the same |S/N| < 3 rule as the published run; faint field sources below that remain."
+ ],
+ "runtime_s": 631.6,
+ "interpretation_after_review": {
+  "snr_convention": "The -3.8 point difference at S/N 5 follows from the S/N convention, not from the ePSF. The injected amplitude is set from the pre-injection formal error; adding shot variance to the variance map raises the error that the detection statistic divides by (median +1.1% at S/N 5, 0.04 to 3.6% by position), so the expected S/N is about 4.95 and the 15-17 lost positions are the same positions with and without image noise. An independent reviewer rescaled the amplitude to an expected S/N of 5.00 under the updated variance and found -0.2 points (star bootstrap -3.1 to +2.7): no effect. That rescaled run is the reviewer's, in scratch, and is not in this file.",
+  "equal_flux_definition": "All variants are compared at equal flux inside the r = 2 px aperture. The ePSF puts 0.974 of its flux in that aperture (0.965-0.980) and the Gaussian 0.999, so at equal formal S/N the ePSF source carries about 2.5% more total flux. 'ePSF = Gaussian' holds by this construction.",
+  "knife_edge": "Completeness at S/N 5 equals the threshold, so it counts how many empty-sky positions have a positive baseline noise term (96.7% agreement). Scaling the Gaussian amplitude by 0.98 / 1.00 / 1.02 gives 31.1 / 39.4 / 65.1%. Differences of a few points at S/N 5 are inside the effect of a 1% convention choice; a curve shift or the S/N at 50% completeness is the defined quantity.",
+  "intervals": "The star bootstrap has five clusters and under-covers. Per-star differences are -5.3, -5.4, +2.0, -8.1, -4.2 points; a t interval on them is -8.9 to +0.5 (4 df). 'excludes zero' in this file is not a robust statement. Several variants and S/N levels were tested without correction.",
+  "wording_corrections": "'Pre-registered' means the question was written in the script before the run; no commit predates the run, so this is not externally verifiable. Thinning leaves 19 same-exposure position pairs closer than 4 px (38 of 424 positions), so 'no patch used twice' holds for the (exposure, 5 px cell) key only. The shot-noise fit rejected 40 of 84 files, 33 because fewer than 200 pixels were unflagged and 7 on correlation; k is the same without the cut. The ePSF table is 6.6 px wide, so real wings in the 4-7 px annulus are not tested. Completeness is lower near the target and on bright sky for the Gaussian as well, because the baseline z of the positions varies the same way."
+ }
+}

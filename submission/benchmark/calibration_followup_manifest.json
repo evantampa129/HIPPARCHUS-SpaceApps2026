@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "scope": "D1-only follow-up. New stars, disjoint from the original benchmark targets.",
+ "selection": "SPHEREx Table 26 standard stars absent from the original benchmark, excluding the distinct BD+29 2091 nonlinearity challenge. Fixed fit and holdout lists before fetching observations.",
+ "coordinate_epoch": 2026,
+ "references": [
+  "https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp.pdf",
+  "https://www.stsci.edu/hst/instrumentation/reference-data-for-calibration-and-tools/astronomical-catalogs/calspec.html"
+ ],
+ "objects": [
+  {
+   "id": "calspec_1732526",
+   "name": "1732526",
+   "detector": "SPHEREx-D1",
+   "split": "fit",
+   "ra": 263.219297,
+   "dec": 71.078625,
+   "j2000": [
+    263.2192916666667,
+    71.07864444444444
+   ],
+   "pm_masyr": [
+    0.22,
+    -2.71
+   ]
+  },
+  {
+   "id": "calspec_1802271",
+   "name": "1802271",
+   "detector": "SPHEREx-D1",
+   "split": "fit",
+   "ra": 270.613242,
+   "dec": 60.726537,
+   "j2000": [
+    270.6132,
+    60.726552777777776
+   ],
+   "pm_masyr": [
+    2.82,
+    -2.24
+   ]
+  },
+  {
+   "id": "agk81_266",
+   "name": "AGK+81 266",
+   "detector": "SPHEREx-D1",
+   "split": "fit",
+   "ra": 140.329339,
+   "dec": 81.723971,
+   "j2000": [
+    140.32990416666667,
+    81.72434166666667
+   ],
+   "pm_masyr": [
+    -11.26,
+    -51.26
+   ]
+  },
+  {
+   "id": "feige110",
+   "name": "Feige 110",
+   "detector": "SPHEREx-D1",
+   "split": "fit",
+   "ra": 349.993256,
+   "dec": -5.165601,
+   "j2000": [
+    349.99333333333334,
+    -5.165602777777778
+   ],
+   "pm_masyr": [
+    -10.68,
+    0.31
+   ]
+  },
+  {
+   "id": "grw70_5824",
+   "name": "GRW+70 5824",
+   "detector": "SPHEREx-D1",
+   "split": "fit",
+   "ra": 204.701717,
+   "dec": 70.285278,
+   "j2000": [
+    204.71032499999998,
+    70.28545555555556
+   ],
+   "pm_masyr": [
+    -402.08,
+    -24.56
+   ]
+  },
+  {
+   "id": "calspec_1743045",
+   "name": "1743045",
+   "detector": "SPHEREx-D1",
+   "split": "holdout",
+   "ra": 265.768712,
+   "dec": 66.917108,
+   "j2000": [
+    265.76869166666665,
+    66.91712777777778
+   ],
+   "pm_masyr": [
+    1.12,
+    -2.71
+   ]
+  },
+  {
+   "id": "calspec_1757132",
+   "name": "1757132",
+   "detector": "SPHEREx-D1",
+   "split": "holdout",
+   "ra": 269.305149,
+   "dec": 67.061229,
+   "j2000": [
+    269.30513333333334,
+    67.06132222222222
+   ],
+   "pm_masyr": [
+    0.84,
+    -12.94
+   ]
+  },
+  {
+   "id": "calspec_1805292",
+   "name": "1805292",
+   "detector": "SPHEREx-D1",
+   "split": "holdout",
+   "ra": 271.371954,
+   "dec": 64.464554,
+   "j2000": [
+    271.37198333333333,
+    64.46447777777779
+   ],
+   "pm_masyr": [
+    -1.75,
+    10.56
+   ]
+  },
+  {
+   "id": "calspec_1808347",
+   "name": "1808347",
+   "detector": "SPHEREx-D1",
+   "split": "holdout",
+   "ra": 272.144825,
+   "dec": 69.458039,
+   "j2000": [
+    272.14473333333336,
+    69.45797777777778
+   ],
+   "pm_masyr": [
+    4.43,
+    8.52
+   ]
+  },
+  {
+   "id": "calspec_1812095",
+   "name": "1812095",
+   "detector": "SPHEREx-D1",
+   "split": "holdout",
+   "ra": 273.039928,
+   "dec": 63.495082,
+   "j2000": [
+    273.0398625,
+    63.49507222222222
+   ],
+   "pm_masyr": [
+    4.07,
+    1.31
+   ]
+  },
+  {
+   "id": "bd29_2091",
+   "name": "BD+29 2091",
+   "detector": "SPHEREx-D1",
+   "split": "saturation",
+   "ra": 161.84797,
+   "dec": 28.392912,
+   "j2000": [
+    161.8465125,
+    28.398869444444443
+   ],
+   "pm_masyr": [
+    177.5,
+    -824.83
+   ]
+  }
+ ]
+}

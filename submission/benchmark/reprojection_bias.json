@@ -1,0 +1,65 @@
+{
+ "schema_version": 2,
+ "label": "MEASURED on real SPHEREx D1 cutouts; native photometry is EXPERIMENTAL",
+ "objects": [
+  "p330e",
+  "p177d",
+  "g191b2b",
+  "gd71",
+  "gd153"
+ ],
+ "per_star": {
+  "p330e": {
+   "pairs": 128,
+   "reprojected_median_ratio_minus_1_pct": -0.9343340530254651,
+   "reprojected_swapped_median_ratio_minus_1_pct": -0.8591921086931353,
+   "native_median_ratio_minus_1_pct": 0.04971285150398019,
+   "reprojected_flagged": 0,
+   "native_flagged": 0,
+   "reprojected_z_robust_sd": 0.29949531443088434,
+   "native_z_robust_sd": 0.2977901636461725
+  },
+  "p177d": {
+   "pairs": 71,
+   "reprojected_median_ratio_minus_1_pct": -0.9568019534196726,
+   "reprojected_swapped_median_ratio_minus_1_pct": -0.6287280401257367,
+   "native_median_ratio_minus_1_pct": -0.33238683976867245,
+   "reprojected_flagged": 2,
+   "native_flagged": 2,
+   "reprojected_z_robust_sd": 1.8822280072201623,
+   "native_z_robust_sd": 1.827108046512008
+  },
+  "g191b2b": {
+   "pairs": 55,
+   "reprojected_median_ratio_minus_1_pct": -1.5003320501717043,
+   "reprojected_swapped_median_ratio_minus_1_pct": -1.048678659261859,
+   "native_median_ratio_minus_1_pct": -0.5961395761893029,
+   "reprojected_flagged": 3,
+   "native_flagged": 1,
+   "reprojected_z_robust_sd": 2.4483586425328734,
+   "native_z_robust_sd": 1.575479834251893
+  },
+  "gd71": {
+   "pairs": 48,
+   "reprojected_median_ratio_minus_1_pct": -1.4627304172279865,
+   "reprojected_swapped_median_ratio_minus_1_pct": 0.186216816751561,
+   "native_median_ratio_minus_1_pct": -0.6415329300412553,
+   "reprojected_flagged": 0,
+   "native_flagged": 0,
+   "reprojected_z_robust_sd": 0.786369607858221,
+   "native_z_robust_sd": 0.949281333992019
+  },
+  "gd153": {
+   "pairs": 61,
+   "reprojected_median_ratio_minus_1_pct": -0.15568704961915758,
+   "reprojected_swapped_median_ratio_minus_1_pct": -1.946354066811773,
+   "native_median_ratio_minus_1_pct": 0.4902314071011604,
+   "reprojected_flagged": 0,
+   "native_flagged": 0,
+   "reprojected_z_robust_sd": 1.4189260560763106,
+   "native_z_robust_sd": 1.6463661079981846
+  }
+ },
+ "native_status": "EXPERIMENTAL: removes the resampling but has no centroiding and whole-pixel apertures; per-star medians are not all below 0.3% and its robust z spread is not better than production.",
+ "note": "The published benchmark and detection rule use compare(). This comparison includes held-out stable stars, so it is descriptive and does not select a method."
+}
