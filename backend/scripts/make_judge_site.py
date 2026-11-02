@@ -1188,7 +1188,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 </div></div></div>
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
-<video id='film-video' controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+<video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
 <div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
 <p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
