@@ -8,3 +8,14 @@ export const VERDICT_MEANING: Record<WordKind, string> = {
   notsig: "The photos differ by no more than the calibration allows, so we see no clear change.",
   refused: "No two photos can be compared fairly, so nothing is said about the star.",
 };
+
+/** Round A8, item 1: the word follows the SAME display result as the chip. A "likely" run is "Likely changed" when a pair passes the cautious floor but its comparison star does not agree,
+ *  and "Not confirmed" (the cautious chip) when no pair passes the cautious floor. `cautious` is likelyBecause(r) === "cautious" from verdict.ts, the value the chip is built from. */
+export function wordFor(kind: WordKind, cautious: boolean): string {
+  return kind === "likely" && !cautious ? "Likely changed" : VERDICT_WORD[kind];
+}
+export function meaningFor(kind: WordKind, cautious: boolean): string {
+  return kind === "likely" && !cautious
+    ? "A pair passes the strict rule even with the cautious calibration allowance, but the comparison star also changed, so a calibration shift cannot be ruled out. We call it likely, not confirmed."
+    : VERDICT_MEANING[kind];
+}

@@ -1,0 +1,76 @@
+// Round A8 browser tests (OFFLINE, SYNTHETIC dataset). Each test names its A8 item.
+//   npm run build && node --test e2e/stagea8.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+
+describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  // Opens the stored result "case-rw_aur" with every comparison replaced by the given numbers (or none), and returns the page.
+  const openStored = async (patch, { width = 1300 } = {}) => {
+    const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+    await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
+      const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
+      if (!ct.includes("json")) return r.fulfill({ response: res });
+      const j = await res.json();
+      patch(j);
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?autorun=0`);
+    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    return pg;
+  };
+  const numbers = (o) => (j) => { for (const c of j.comparisons ?? []) Object.assign(c, { changed: true, significance: 175, flux_ratio: 2.56, calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 }, o); };
+
+  test("A8 item 1: the one-word verdict and the chip agree for every kind (both floors pass, central only, no change, refused)", async () => {
+    const cases = [
+      ["both floors pass, comparison star disagrees (RW Aurigae)", numbers({ significance_with_floor: 25.7, significance_with_floor_conservative: 6.1, control_check: "outside_floor" }), "Likely changed", "chip-likely"],
+      ["central floor only (Epsilon Indi B live)", numbers({ significance_with_floor: 6.1, significance_with_floor_conservative: 1.7, control_check: "within_floor" }), "Not confirmed", "chip-likely"],
+      ["no change (WISE 0855)", (j) => { for (const c of j.comparisons ?? []) Object.assign(c, { changed: false, significance: 1.3, significance_with_floor: 0.5, significance_with_floor_conservative: 0.1 }); }, "No clear change", "chip-notsig"],
+      ["refused (Barnard's Star)", (j) => { j.comparisons = []; }, "Can't tell", "chip-refused"],
+    ];
+    for (const [name, patch, word, chipId] of cases) {
+      const pg = await openStored(patch);
+      const top = (await pg.getByTestId("verdict-word").innerText()).trim();
+      const chip = (await pg.getByTestId("result-view").locator(`[data-testid^="chip-"]`).first().innerText()).replace(/^[▲≈✕\s]+/, "").trim();
+      assert.equal(top, word, name);
+      assert.equal(await pg.getByTestId("result-view").locator(`[data-testid="${chipId}"]`).count() > 0, true, `${name}: ${chipId}`);
+      assert.equal(top === "Can't tell" ? "We can't tell" : top, chip, `${name}: word ${top} versus chip ${chip}`);
+      await pg.close();
+    }
+  });
+
+  test("A8 item 1: a moving object (the Kleopatra example) has no verdict word and no chip, so there is nothing to disagree", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 76.956, dec: 30.401, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
+    });
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      j.stored_example = { name: "Kleopatra", kind: "asteroid" }; j.analysis_id = "ffffffffffffffff"; j.comparisons = [];
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.getByTestId("movers-example").first().click();
+    await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
+    assert.equal(await pg.getByTestId("verdict-word").count(), 0);
+    assert.equal(await pg.getByTestId("result-view").locator(`[data-testid^="chip-"]`).count(), 0);
+    await pg.close();
+  });
+});

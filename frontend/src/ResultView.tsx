@@ -32,7 +32,7 @@ import { MagLightCurve } from "./MagLightCurve";
 import { ResultSummary } from "./ResultSummary";
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
-import { VERDICT_WORD } from "./verdictWord";
+import { wordFor } from "./verdictWord";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -235,7 +235,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       <LimitationsLink />
       {r.stored_result && <ReproduceResult id={r.stored_result.id} />}
       <DownloadData r={r} name={name} />
-      {kind && <ShareImage input={{ name, word: VERDICT_WORD[kind], ratio: p?.flux_ratio ?? null, dmText: deltaMagText(p?.flux_ratio), badge: badge.text, link: shareUrl ?? window.location.href, showNumber: kind === "changed" || kind === "likely" }} />}
+      {kind && <ShareImage input={{ name, word: wordFor(kind, kind === "likely" && likelyBecause(r) === "cautious"), ratio: p?.flux_ratio ?? null, dmText: deltaMagText(p?.flux_ratio), badge: badge.text, link: shareUrl ?? window.location.href, showNumber: kind === "changed" || kind === "likely" }} />}
     </section>
   );
 }
