@@ -979,7 +979,18 @@ def fold_sections(page: str) -> str:
     toc_html = ("<div class='toc' role='group' aria-label='Contents'><b>Contents</b> " + " · ".join(f"<a href='#{f if has_id else 'fold-' + f}'>{esc(t)}</a>" for f, t, has_id in toc) + "</div>")
     page = page[:start] + folded + page[end:]
     script = ("<script>function openFor(){var h=location.hash.slice(1);var e=h&&document.getElementById(h);while(e){if(e.tagName==='DETAILS')e.open=true;e=e.parentElement}}"
-              "addEventListener('hashchange',openFor);openFor();</script>")
+              "addEventListener('hashchange',openFor);openFor();"
+              # The browser's own film controls sit on top of the burned-in captions. With scripts on, they are replaced by a bar BELOW the picture (the film file is not changed);
+              # without scripts the native controls stay, so the film can always be played.
+              "(function(){var v=document.getElementById('film-video'),b=document.getElementById('film-bar');if(!v||!b)return;"
+              "var p=document.getElementById('film-play'),r=document.getElementById('film-seek'),t=document.getElementById('film-time');"
+              "function f(x){x=isFinite(x)?Math.floor(x):0;return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}"
+              "function u(){var d=v.duration||0;t.textContent=f(v.currentTime)+' / '+f(d);if(d&&document.activeElement!==r)r.value=Math.round(1000*v.currentTime/d)}"
+              "function s(){var q=v.paused;p.textContent=q?'Play':'Pause';p.setAttribute('aria-label',q?'Play':'Pause')}"
+              "v.removeAttribute('controls');b.hidden=false;"
+              "p.addEventListener('click',function(){v.paused?v.play():v.pause()});v.addEventListener('click',function(){v.paused?v.play():v.pause()});"
+              "r.addEventListener('input',function(){if(v.duration)v.currentTime=v.duration*r.value/1000;u()});"
+              "['timeupdate','loadedmetadata','durationchange'].forEach(function(e){v.addEventListener(e,u)});['play','pause','ended'].forEach(function(e){v.addEventListener(e,s)});u();s()})();</script>")
     return page.replace("<!--TOC-->", toc_html).replace("</main></body></html>", script + "</main></body></html>")
 
 
@@ -1121,7 +1132,8 @@ main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
-.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .starthere{{margin:14px 0}} .starthere video{{width:100%;max-height:60vh;background:#000;border-radius:10px}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}} .glance{{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:14px 0;background:var(--card)}} .glance h3{{margin:4px 0 6px}} .glance ul{{margin:0;padding-left:20px;font-size:15px}} .toc{{font-size:14px;margin:10px 0;line-height:1.9}} .toc a{{overflow-wrap:anywhere}} details.fold{{border-top:1px solid var(--line);margin:0}} details.fold>summary{{cursor:pointer;font-size:20px;font-weight:600;padding:14px 0;min-height:44px}} details.fold>section>h2:first-child{{display:none}}
+.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .starthere{{margin:14px 0}} .filmbar{{display:flex;align-items:center;gap:10px;margin:6px 0 2px}} .filmbar[hidden]{{display:none}} .filmbar input{{flex:1;min-width:0}} .filmbar button{{min-width:4.5em;min-height:2.2em;cursor:pointer}} .filmbar span{{font-variant-numeric:tabular-nums;white-space:nowrap}}
+.starthere video{{width:100%;max-height:60vh;background:#000;border-radius:10px}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}} .glance{{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:14px 0;background:var(--card)}} .glance h3{{margin:4px 0 6px}} .glance ul{{margin:0;padding-left:20px;font-size:15px}} .toc{{font-size:14px;margin:10px 0;line-height:1.9}} .toc a{{overflow-wrap:anywhere}} details.fold{{border-top:1px solid var(--line);margin:0}} details.fold>summary{{cursor:pointer;font-size:20px;font-weight:600;padding:14px 0;min-height:44px}} details.fold>section>h2:first-child{{display:none}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
 .tag{{font-size:13px;padding:2px 8px;border-radius:12px;vertical-align:middle}} .tag.ok{{background:var(--ok)}} .tag.warn{{background:var(--warn)}} .tag.neutral{{background:var(--na)}}
@@ -1176,8 +1188,9 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 </div></div></div>
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
-<video controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+<video id='film-video' controls preload='metadata' playsinline poster='img/film_poster.png' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
+<div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
 <p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
