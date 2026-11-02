@@ -37,6 +37,18 @@ def _stability_parts(cl: dict) -> str:
             f"(central and conservative) and {wl[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.")
 
 
+def _no_detection(pair: dict[str, Any]) -> bool:
+    """True when the target's flux is below the detection threshold (flux over its error) in BOTH epochs of the pair. Reads the pair's own flux numbers."""
+    snr = []
+    for k in ("flux_a", "flux_b"):
+        f = pair.get(k) or {}
+        fl, er = f.get("flux"), f.get("flux_err")
+        if not isinstance(fl, (int, float)) or not isinstance(er, (int, float)) or er <= 0:
+            return False
+        snr.append(fl / er)
+    return all(x < DETECTION_SIGMA for x in snr)
+
+
 def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, floor: Any = "load") -> dict[str, Any]:
     n_epochs = int(analysis.get("n_epochs") or 0)
     n_usable = int(analysis.get("n_usable") or 0)
@@ -109,6 +121,10 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
     elif best_sig >= DETECTION_SIGMA:
         rows.append(_row("significance", "Statistical significance", "passed", min(best_sig / DETECTION_SIGMA, 1.0), f"largest {best_sig:.1f}σ, at least 5σ",
                          "Statistical significance alone is not a verdict; the next checks test it.", "comparisons.significance"))
+    elif _no_detection(best):
+        # Round A7, item 11: nothing is detected in either epoch of the strongest pair, so there is no source to compute a significance for. That is not a refusal.
+        rows.append(_row("significance", "Statistical significance", "na", None, f"no detection in either epoch (largest pair {best_sig:.2f}σ)",
+                         "No detection in either epoch, so no significance can be computed.", "comparisons.significance"))
     else:
         rows.append(_row("significance", "Statistical significance", "refused", best_sig / DETECTION_SIGMA, f"largest {best_sig:.2f}σ, below 5σ",
                          "No pair reaches the 5σ detection threshold, so no change is claimed.", "comparisons.significance"))

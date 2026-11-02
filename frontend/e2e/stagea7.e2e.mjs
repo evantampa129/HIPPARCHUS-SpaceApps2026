@@ -250,4 +250,25 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.doesNotMatch(await pg.getByTestId("neossat-table").innerText(), /1\.0999/);
     await pg.close();
   });
+  test("A7 item 11: a target with no detection shows the significance row as NOT AVAILABLE with its reason, never REFUSED", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 });
+    await pg.addInitScript(() => localStorage.setItem("hipparchus.mode", "science"));
+    await pg.route("**/api/analysis/*/checks*", async (r) => {
+      const res = await r.fetch(); const j = await res.json();
+      const row = { id: "significance", title: "Statistical significance", state: "na", fraction: null, value: "no detection in either epoch (largest pair 1.93σ)", why: "No detection in either epoch, so no significance can be computed.", source: "comparisons.significance" };
+      const k = j.rows.findIndex((x) => x.id === "significance");
+      if (k >= 0) j.rows[k] = row; else j.rows.push(row);
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await pg.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const row = pg.getByTestId("check-significance");
+    await row.waitFor({ timeout: 60000 });
+    const text = await row.innerText();
+    assert.match(text, /NOT AVAILABLE/);
+    assert.doesNotMatch(text, /REFUSED/);
+    assert.match(text, /No detection in either epoch, so no significance can be computed\./);
+    assert.match(await row.getAttribute("aria-label"), /^NOT AVAILABLE: Statistical significance/);
+    await pg.close();
+  });
 });
