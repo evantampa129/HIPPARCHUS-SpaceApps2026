@@ -42,7 +42,7 @@ export function StarSearch({ onSearch, busy }: { onSearch: (name: string) => voi
   );
 }
 
-export function Gallery({ targets, onOpen }: { targets: Target[]; onOpen: (t: Target) => void }) {
+export function Gallery({ targets, onOpen, busy = false }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean }) {
   const others = targets.filter((t) => !HOME_CASES.some((c) => c.id === t.id));
   return (
     <section id="pick-a-star" className="home-cases" aria-labelledby="gallery-h" data-testid="home-cases" tabIndex={-1}>
@@ -55,7 +55,7 @@ export function Gallery({ targets, onOpen }: { targets: Target[]; onOpen: (t: Ta
               <h3>{c.title}</h3>
               <p><Chip kind={c.kind} /></p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
-              <button type="button" className="btn" disabled={!t} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>
+              <button type="button" className="btn" disabled={!t || busy} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>
               <details className="more"><summary>More</summary><p className="eyebrow">{c.eyebrow.split("µm")[0]}<span className="nu">µm</span></p><p className="hint">{c.key}. {c.detail}</p></details>
             </article>
           );
@@ -63,7 +63,7 @@ export function Gallery({ targets, onOpen }: { targets: Target[]; onOpen: (t: Ta
       </div>
       {others.length > 0 && (
         <details className="more" data-testid="more-stars"><summary>More stars</summary>
-          <p>{others.map((t) => <button key={t.id} type="button" className="btn" onClick={() => onOpen(t)}>{t.name}</button>)}</p>
+          <p>{others.map((t) => <button key={t.id} type="button" className="btn" disabled={busy} onClick={() => onOpen(t)}>{t.name}</button>)}</p>
         </details>
       )}
     </section>

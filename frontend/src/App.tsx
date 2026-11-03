@@ -453,7 +453,7 @@ export default function App() {
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!science && !res && !embed && <Gallery targets={targets} onOpen={analyzeTarget} />}
+      {!science && !res && !embed && <Gallery targets={targets} onOpen={analyzeTarget} busy={!!busy} />}
       {isHome && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
           <p><button type="button" className="btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button></p>

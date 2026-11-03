@@ -183,4 +183,14 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await page.close();
   });
 
+  test("while an analysis is running the star buttons are off, so a second click cannot silently restart it", async () => {
+    const page = await home({ width: 390, height: 844 });
+    await page.route("**/api/analyze*", () => { /* held: a download in progress */ });
+    await page.route("**/target-evidence/**", () => { /* held: a stored read in progress */ });
+    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("busy").waitFor();
+    for (const id of ["rw_aur", "barnard", "wise0855"]) assert.equal(await page.getByTestId(`case-${id}`).getByRole("button", { name: /Open/ }).isDisabled(), true, id);
+    await page.close();
+  });
+
 });
