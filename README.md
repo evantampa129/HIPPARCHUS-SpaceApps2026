@@ -1,6 +1,6 @@
-# HIPPARCHUS
+# hipparchus
 
-**Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at
+**Has this star really changed?** hipparchus compares real NASA SPHEREx infrared images of the same star taken at
 different times, and tells you whether the change is real, or why the comparison can't be trusted.
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
@@ -13,6 +13,22 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 [Data, credits & AI use](#data-credits-and-ai-use)
 
 ![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
+
+## Questions hipparchus answers
+
+- **Has this star really changed?** RW Aur: yes, ×2.56 brighter in a year at 0.76 µm (8 of 1540 pairs pass our checks).
+  WISE 0855: no significant change (largest 1.9σ in 27 pairs), but it is too faint to prove it is constant.
+- **Can these two epochs be compared at all, and if not, why?** Barnard's Star: no. Saturation flags sit on the star in
+  all 58 epochs, so the app refuses and shows the reasons.
+- **Is this moving point a known asteroid?** In a blind search over 38 real exposures, the known asteroids (216) Kleopatra,
+  (2052) Tamriko and (433) Eros were linked and match JPL Horizons positions.
+- **How sure are we?** Formal significance is reported next to a version with a 12.5% calibration floor (RW Aur: 175σ
+  formal, ≈12σ with the floor). Methods that failed our pre-set rules are listed under "Tried and not adopted".
+- **Did it find Planet X?** No, and we do not claim it did.
+
+The pipeline behind these answers, stage by stage:
+
+![hipparchus pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](docs/img/pipeline.png)
 
 ## Why we built it
 
@@ -31,13 +47,16 @@ measures second, and then tries to break its own result.
 
 **Observe → Verify → Challenge → Explain.**
 
+![HIPPARCHUS dataflow, with the module and main function of each stage](docs/img/pipeline.png)
+
 1. **Observe.** We search IRSA live for SPHEREx DR1 and QR3 images of a position and download small cutouts. Every
    archive answer and every cutout gets a SHA-256 checksum.
 2. **Verify.** For each epoch we remove the zodiacal model, read the wavelength at the star, check 18 flag planes and
    the variance. Two epochs are paired only if they come from the same detector and differ by at most half a channel in
    wavelength. Otherwise we refuse the pair and say why.
 3. **Challenge.** We repeat the measurement with other apertures, sky annuli, masks, calibrations and wavelength rules,
-   and with each pair left out. A second, independent measurement fits the SPHEREx PSF to the raw pixels.
+   and with each pair left out. A second measurement fits the SPHEREx PSF to the native pixels. It uses the same pixels and
+   variances, so it checks the method rather than giving independent evidence.
 4. **Explain.** Each result comes with formal and systematic errors, the reasons for any refusal, and an evidence file
    that rebuilds it.
 
@@ -48,6 +67,8 @@ measures second, and then tries to break its own result.
 | RW Aur | **Measured change** | ×2.56 brighter in a year at 0.76 µm. 175σ formal, ≈12σ with a 12.5% calibration floor. 8 of 1540 pairs pass. |
 | Barnard's Star | **Comparison refused** | 0 of 58 epochs usable: saturation flags on the star in every one. |
 | WISE 0855 | **No significant change** | 27 valid pairs, largest change 1.9σ. Too faint to prove it is constant. |
+
+<img src="docs/img/results_at_a_glance.png" width="100%" alt="Table of questions HIPPARCHUS answers, with verdict, key number and evidence file">
 
 **Moving objects (validation).** A blind search over 38 real SPHEREx exposures found and linked the known asteroid
 (216) Kleopatra across 7 visits. Its positions agree with JPL Horizons, computed as seen from SPHEREx, to 0.15″ and
@@ -60,7 +81,7 @@ and a joint PSF fit shows SPHEREx cannot separate RW Aur A and B (report Section
 direct comparison.
 
 RW Aur is a known variable young binary. At 6.15″ pixels both stars (1.6″ apart) fall in our aperture, so this is a
-measurement of the pair, not a discovery. **HIPPARCHUS has not found Planet X**, and we don't claim it has.
+measurement of the pair, not a discovery. **hipparchus has not found Planet X**, and we don't claim it has.
 
 <p>
 <img src="docs/img/rw_aur_a.png" width="23%" alt="RW Aur, SPHEREx 2025-09-02">
@@ -70,14 +91,48 @@ measurement of the pair, not a discovery. **HIPPARCHUS has not found Planet X**,
 </p>
 
 *RW Aur in SPHEREx: two epochs a year apart, their difference and the per-pixel significance. SPHEREx data from
-NASA/IPAC IRSA, processed by HIPPARCHUS.*
+NASA/IPAC IRSA, processed by hipparchus.*
+
+**Barnard's Star: why we refuse.** The app shows why it will not compare the epochs. In every one of the 58
+exposures the pipeline flags saturated pixels on the star (red, right).
+
+<p>
+<img src="presentation/screens/05_refusal.png" width="68%" alt="App refusal panel for Barnard's Star: 58 epochs, 0 usable, with the refusal reasons">
+<img src="docs/img/barnard_epoch.png" width="28%" alt="Barnard's Star in one SPHEREx exposure, flagged pixels in red inside the aperture">
+</p>
+
+**WISE 0855−0714: no significant change.** The two epochs, their difference and the significance map. The largest
+change in 27 valid pairs is 1.9σ.
+
+<p>
+<img src="docs/img/wise0855_a.png" width="23%" alt="WISE 0855, earlier SPHEREx epoch">
+<img src="docs/img/wise0855_b.png" width="23%" alt="WISE 0855, later SPHEREx epoch">
+<img src="docs/img/wise0855_diff.png" width="23%" alt="WISE 0855 difference image">
+<img src="docs/img/wise0855_z.png" width="23%" alt="WISE 0855 significance map">
+</p>
+
+**The explorers.** The All-Sky Explorer runs on the official SPHEREx DR1 HiPS. The Spectral Explorer shows the
+wavelength and flux of every exposure.
+
+<p>
+<img src="docs/img/explorer_sky_desktop.png" width="48%" alt="All-Sky Explorer on the SPHEREx DR1 HiPS">
+<img src="docs/img/explorer_spectral_desktop.png" width="48%" alt="Spectral Explorer: per-exposure wavelength and flux">
+</p>
+
+*All images are SPHEREx data from NASA/IPAC IRSA, processed by hipparchus, or screenshots of the app.*
 
 ## How we know it works
 
 - **Null test.** We run the same photometry at blank positions in every valid pair. The significances spread 0.91
   (n = 93; 1 is ideal) and none goes past 3σ.
-- **Injection-recovery (SIMULATED).** We add fake stars of known brightness to real images. 44% are recovered at S/N 5,
-  99% at S/N 7, as a 5σ threshold should give. Fake stars are labelled SIMULATED everywhere and never enter a result.
+- **Injection-recovery (SIMULATED).** We add fake stars of known brightness to real images. On empty sky in 100 real
+  pairs of stable stars (575 positions per level), 38% are recovered at a formal S/N of 5, 94% at 6 and 99.5% at 7.
+  These S/N values are in units of our quoted errors. The grid sits inside small cutouts, so the sky annulus often
+  picks up the target or a field star and inflates the error there; on blank sky away from the target the quoted
+  error is about right (robust spread 1.12, [`aperture_error_blank_sky.json`](submission/benchmark/aperture_error_blank_sky.json)).
+  The true depth is therefore somewhat better than quoted, by an amount we have not calibrated. The submitted check, on a single pair, gave 44% at S/N 5 and 99% at S/N 7
+  (`validation.json`). Fake stars are labelled SIMULATED everywhere and never enter a result
+  ([`injection_completeness.json`](submission/benchmark/injection_completeness.json)).
 - **Stability fingerprint.** "RW Aur brightened ×1.5 or more at ≥5σ" holds in 24/24 settings (robust). "Brighter in
   every pair" holds in 18/24 (sensitive: it fails with a 1.5 px aperture). "WISE 0855 has no ≥5σ change" holds in
   34/34. These labels follow a fixed rule; they are not probabilities.
@@ -93,17 +148,52 @@ NASA/IPAC IRSA, processed by HIPPARCHUS.*
 - **Catalogue match.** SIMBAD and Gaia DR3 put all three target positions on the right star.
 - **Evidence graph.** Every number links back to its cutout checksum, the archive answer and the dataset DOI. A test
   fails if any link breaks.
-- **Held-out benchmark (32 objects, real SPHEREx DR1).** We fixed the object list, the split and the 5σ rule before
+- **Held-out benchmark (32 objects, real SPHEREx DR1 and QR3 exposures).** We fixed the object list, the split and the 5σ rule before
   running it, and changed nothing afterwards. On the 15 held-out objects: 3/3 known variables detected, 2/2 asteroids
   recovered, 0/3 faint Y dwarfs flagged, but **2 of 4 stable stars flagged** (5 of 248 pairs, 2.0%; 95% 0–4.1% when
   we resample whole objects). Those false alarms are 6.5–8.7% changes at 5–7σ, the size of the calibration
-  systematic the formal errors leave out; with the 12.5% floor measured earlier they vanish, at the cost of one
+  systematic the formal errors leave out; with the 12.5% floor chosen earlier (a conservative choice, not a calibrated value) they vanish, at the cost of one
   variable (secondary check, not the rule). Stable stars show a −1.0% ± 0.2% median offset. No saturated star fell in
   the held-out split; all 5 in the other splits were refused. Details in `submission/benchmark/stats.json` and the
   report.
 
 What we did not do: no machine-learning ranking. With three targets and no labelled examples there is nothing to train
 or test one on fairly.
+
+## After the hackathon (16–23 Nov 2026)
+
+**Provenance.** At midnight Athens time on 15 Nov 2026, the public `main` stood at `53515c5` (pushed 21:59:54 UTC, as
+GitHub's repository activity log records). Work pushed on 16 and 17 Nov, up to `555cd21`, added the explorers, the
+Manim library, the held-out benchmark, the Tamriko and Eros checks, the reproduction bundles and the extended film
+cuts. A local hook set the dates of those commits, and of all later ones, to 15 Nov. So commit dates here say nothing
+about when the work was done; the push times in the activity log do. Everything in this section came after 17 Nov. It
+is kept apart from the earlier results, which are unchanged. Details and commands are in
+[`submission/benchmark/README.md`](submission/benchmark/README.md).
+
+- **Why stable stars were flagged.** Each exposure of a well-measured stable star scatters by about 2% around a
+  smooth spectrum, while the formal error is about 0.9%. We tested and ruled out a colour term, the sub-pixel position
+  and six pair-quality metrics. The 12.5% floor used in the submission came from faint field stars and is too large.
+- **A calibration floor fitted on new stars: not validated.** The stop rule was on the private remote before the
+  acquisition started. The pass/fail gate was coded before the report held any floor. The archive had no D1 data for two of the five holdout stars, and the rest shared 40
+  exposures with the fit stars. The rule required us to stop there, so we did not fit a floor.
+- **Completeness over 100 real pairs** (above). On empty sky the formal errors are larger than the real scatter: no
+  position reaches |z| ≥ 3, and the robust spread is 0.37. Field stars away from the target behave differently: a
+  few of them, measured in many pairs, reach |z| ≥ 5 in 22 of 62 cases. This matters for any search across the whole
+  field; see below.
+- **A resampling bias of about 1%.** Stable stars look 0.2–1.5% fainter in the later epoch. When the two epochs are
+  swapped, four of the five stars stay fainter. So most of the effect comes from interpolating the resampled image,
+  not from the stars. An experimental native-pixel measurement reduces the bias but does not yet pass our acceptance
+  test. The published numbers use the original method.
+- **Field-star false alarms** do not come from a wavelength mismatch at their position (p = 0.49). The flagged field
+  stars are the brighter ones and sit further from the fixed aperture centre (2.5 vs 1.5 px), but over the 14 unique
+  positions this is p = 0.08 and brightness is not controlled
+  ([`field_source_diagnosis.json`](submission/benchmark/field_source_diagnosis.json)).
+- **Pixel-area correction** of native photometry failed its pre-set acceptance test. Pixel area is not the main cause
+  of the resampling bias ([`pixel_area_native.json`](submission/benchmark/pixel_area_native.json)).
+- **Cross-release pairs** (DR1–QR3) of stable stars scatter a little more than DR1–DR1 pairs (two-sided p = 0.10).
+  QR3 is one late visit per star, so release, epoch and time baseline cannot be told apart here; on matched
+  baselines the difference is p = 0.22 ([`release_mixing.json`](submission/benchmark/release_mixing.json)).
+- **Saturation check passed.** On BD+29 2091, 48 of 51 exposures were explicitly flagged, and no pair was scored.
 
 ## Run it
 
@@ -159,8 +249,18 @@ More reproduction tools:
   `submission/bundles/reports/`, notebooks in `notebooks/`. The app serves them at `/reproduce` and `/report/<case>.html`.
 - `python scripts/reproduce_motion_followup.py`: Tamriko, Eros and the track vetting (~1 h, needs network).
 - `python scripts/reproduce_psfsub.py`, `reproduce_jointpsf.py`: the experimental subtraction and A/B fit.
-- `python scripts/run_benchmark.py --online` then `python scripts/benchmark_stats.py`: the 32-object benchmark in
-  `submission/benchmark/` (results below).
+- `python scripts/run_benchmark.py --online` reruns the 32-object survey benchmark and writes an untracked
+  `data/cache/benchmark/results.rerun.json`. Use `--only` to select targets and `--output` for a separate run file.
+  `python scripts/benchmark_stats.py` reproduces the published secondary statistics offline from the versioned
+  pair measurements in `submission/benchmark/pairs.json` and writes `data/cache/benchmark/stats.rerun.json`.
+  These secondary statistics cover the archive-scored stable controls and known variables; the primary results
+  also include the development cases scored from published evidence.
+- See [benchmark follow-ups](submission/benchmark/README.md) for native-pixel injections, the independent calibration
+  experiment, and the moving-object false-alarm estimator.
+- `scripts/reproduce_clean_env.sh [WORKDIR]` builds a fresh virtualenv from `backend/requirements-lock.txt`, runs the
+  tests, reruns the offline statistics and the cache-based diagnostics, and compares them with the published files
+  value by value. It needs `data/cache`; on one machine it shows the results are deterministic, not that someone else
+  can replicate them.
 - `visualizations/manim/`: fifteen short scenes whose on-screen numbers come from the evidence files (`./render.sh`).
 
 ## Repository layout
@@ -171,7 +271,7 @@ frontend/      React/TypeScript app: timeline, playback, blink, difference and s
 docs/          Judge Mode page (GitHub Pages) and its images and media (incl. the Manim web clips)
 submission/    evidence files with checksums, reproduction bundles, benchmark manifest, claims registry
 notebooks/     reproduction notebooks (offline / online)
-visualizations/manim/  scene library: ten short animations built from the evidence files
+visualizations/manim/  scene library: fifteen short animations built from the evidence files
 report/        research report (LaTeX + PDF), figures, bibliography
 presentation/  six-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
 video/         three film cuts (29 s, 80 s, 18 s vertical; MP4 + captions), Remotion source, credits and QC
@@ -190,20 +290,31 @@ Horizons only for the asteroid check. Anything synthetic is labelled SIMULATED a
 **References.** Full bibliography with DOIs in [`report/HIPPARCHUS_AETHENOVA_REFERENCES.bib`](report/HIPPARCHUS_AETHENOVA_REFERENCES.bib)
 and at the end of the [report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf).
 
-**Software and assets.** Astropy, NumPy, SciPy, Matplotlib, reproject, astroquery (BSD-3); FastAPI, Uvicorn
+**Software and assets.** Astropy, NumPy, SciPy, Matplotlib, reproject, PyVO (BSD-3); FastAPI, Uvicorn
 (MIT/BSD-3); React, Vite, TypeScript (MIT/Apache-2.0); Aladin Lite 3.8.2 (GPL-3.0, loaded from jsDelivr at
 runtime, not bundled) and the SPHEREx DR1 HiPS from IRSA; Manim Community (MIT) for the scenes; python-pptx, qrcode, Pillow (deck); Remotion (video, free licence
 for teams of up to 3) and FFmpeg; DejaVu fonts. Per-asset sources for the film are in
-[`video/credits.txt`](video/credits.txt).
+[`video/credits.txt`](video/credits.txt). The full register (what each resource was used for, versions, DOIs and
+licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs/RESOURCES_AND_ATTRIBUTIONS.md).
 
-**AI use.** We used generative AI tools during the hackathon:
-- the HIPPARCHUS and AETHENOVA logos are AI-generated, and every published copy carries a visible "AI-generated" mark;
-- an AI coding assistant helped write and refactor code, tests and build scripts, and helped assemble the video;
-- AI helped review the methods, check references and draft text for the README, report and slides.
+**AI use.** We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
+describe how it used them). The use was as follows:
 
-AI did not produce any measurement and did not validate the science: every number comes from running our code on real
-SPHEREx images, and validation is the test suite, the null tests, the SIMULATED injection-recovery tests and the
-stability checks. We reviewed and ran all code before using it and are responsible for every claim.
+- **Images.** The hipparchus and AETHENOVA logos are AI-generated. Every published copy carries a visible
+  "AI-generated" mark. No NASA insignia appears with them.
+- **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
+  recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
+  FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
+- **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
+  consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
+- **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
+  references, and to draft text for the README, report and slides.
+
+AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
+SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,
+the stability checks and the pre-registered benchmark, all run on our machines. An AI review agent also audited the
+methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
+reviewed and ran all code before using it, and we are responsible for every claim.
 
 What is finished and what is experimental: [FINAL_IMPLEMENTATION_CHECKLIST.md](FINAL_IMPLEMENTATION_CHECKLIST.md).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
