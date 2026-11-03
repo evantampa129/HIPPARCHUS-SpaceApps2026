@@ -39,3 +39,13 @@ export function timeLeftText(fraction: number | null, elapsedSeconds: number): s
   const t = halves < 1 ? "under a minute" : `about ${halves % 1 ? halves.toFixed(1) : halves} minute${halves === 1 ? "" : "s"}`;
   return `${t[0].toUpperCase()}${t.slice(1)} left, by this run's own pace; this can change.`;
 }
+
+/** Round A8, item 8: the line under a LIVE run's trail. Until the run's own pace can be told it says so ("Time left: estimating…"); then the estimate of timeLeftText; near the end, nothing. */
+export const ESTIMATING_TEXT = "Time left: estimating…";
+export function timeLeftLine(fraction: number | null, elapsedSeconds: number, live: boolean): string | null {
+  const est = timeLeftText(fraction, elapsedSeconds);
+  if (est) return est;
+  if (!live) return null;
+  const nearEnd = fraction !== null && Number.isFinite(fraction) && fraction >= 0.995;
+  return nearEnd ? null : ESTIMATING_TEXT;
+}

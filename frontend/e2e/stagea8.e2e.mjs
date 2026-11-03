@@ -134,4 +134,25 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await pg.close(); await sci.close();
     });
   }
+  test("A8 item 8: a slow live run says 'Time left: estimating…' from the start and then gives the estimate", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 900 }, { mode: "explore" });
+    let release; const gate = new Promise((x) => { release = x; });
+    let started = false;
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    await pg.route("**/api/progress/*", (r) => started
+      ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ stage: "download", downloaded: 4, checked: 0, n: 8, pairs_done: 0, pairs_total: 0, stored: false, message: null }) })
+      : r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+    await pg.route("**/api/analyze*", async (r) => { await gate; await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }).then((res) => r.fulfill({ response: res })); });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
+    await pg.getByTestId("start-live-run").click();
+    const left = pg.getByTestId("time-left");
+    await left.waitFor({ timeout: 10000 });
+    assert.equal((await left.innerText()).trim(), "Time left: estimating…", "estimating from the start, before any step reports");
+    started = true;
+    await pg.waitForFunction(() => /left, by this run's own pace/.test(document.querySelector('[data-testid="time-left"]')?.textContent ?? ""), null, { timeout: 40000 });
+    assert.match(await left.innerText(), /left, by this run's own pace; this can change\./);
+    release(); await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.close();
+  });
 });

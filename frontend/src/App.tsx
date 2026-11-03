@@ -1140,7 +1140,7 @@ function BusyCard({ text, progress, explore = false, onExample, onCancel }: { te
       <div className="busy-logo" data-testid="busy-logo"><Logo kind="mark" alt="" className="busy-mark" /></div>
       {text}
       {step && <p className="hint" data-testid="progress-step">{step}</p>}
-      <ProgressTrail progress={progress} />
+      <ProgressTrail progress={progress} live={/^Live run/.test(text)} />
       {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
       {explore && (!step || frac === null) && <progress className="bar" aria-label="Working" data-testid="progress-bar-wait" />}
       {explore && /Downloading/.test(text) && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
