@@ -20,9 +20,7 @@ export default function GaiaOverlay({ gaia, kind = "gaia" }: { gaia: GaiaFrame; 
             <g key={s.id}>
               <title>{`${name} ${s.id}${s.g != null ? `, ${wise ? "W1" : "G"} ${s.g.toFixed(1)}` : ""}${s.moves ? ", fast proper motion" : ""}`}</title>
               {wise
-                ? (s.moves
-                  ? <rect className="wise-mark moving" x={x - r} y={y - r} width={2 * r} height={2 * r} />
-                  : <polygon className="wise-mark" points={`${x},${y - 1.3 * r} ${x + 1.3 * r},${y} ${x},${y + 1.3 * r} ${x - 1.3 * r},${y}`} />)
+                ? <polygon className={`wise-mark${s.moves ? " moving" : ""}`} points={`${x},${y - 1.3 * r} ${x + 1.3 * r},${y} ${x},${y + 1.3 * r} ${x - 1.3 * r},${y}`} />
                 : s.moves ? <rect className="gaia-mark moving" x={x - r} y={y - r} width={2 * r} height={2 * r} /> : <circle className="gaia-mark" cx={x} cy={y} r={r} />}
             </g>
           );
