@@ -25,7 +25,7 @@ export function ReproduceResult({ id }: { id: string }) {
       {!card && !err && open && <p role="status">Loading…</p>}
       {card && (
         <div>
-          <p className="hint">Method version <b data-testid="repro-method">{card.method_version}</b>. Repository commit: <b data-testid="repro-commit">{card.repo_commit ?? (new URLSearchParams(window.location.search).has("embed") ? "see the public main branch" : <>see the <a href="https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/tree/main" target="_blank" rel="noopener noreferrer">public main branch</a></>)}</b>.</p>
+          <p className="hint">Method version <b data-testid="repro-method">{card.method_version}</b>. Repository commit: <b data-testid="repro-commit">{card.repo_commit ?? (new URLSearchParams(window.location.search).has("embed") ? "see the public main branch (not recorded by this server)" : <>see the <a href="https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/tree/main" target="_blank" rel="noopener noreferrer">public main branch</a> (not recorded by this server)</>)}</b>.</p>
           <pre className="repro-pre" data-testid="repro-commands" tabIndex={0}>{card.commands.join("\n")}</pre>
           <p className="hint">SHA-256 of the {card.inputs.length} stored input files (compare with <code>sha256sum</code>):</p>
           <pre className="repro-pre" data-testid="repro-hashes" tabIndex={0}>{card.inputs.map((i) => `${i.sha256}  ${i.file}`).join("\n")}</pre>
