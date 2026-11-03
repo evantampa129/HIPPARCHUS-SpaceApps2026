@@ -169,4 +169,18 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await p2.close();
   });
 
+  test("a candidate photo the server does not store says so in plain words (no raw error, no broken image)", async () => {
+    const page = await home({ width: 390, height: 844 });
+    await page.route("**/candidates/*/cutouts/*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "no such cutout" }) }));
+    await page.getByRole("tab", { name: "Candidates" }).click();
+    const first = page.locator("main").getByRole("button", { name: /^hc-/ }).first();
+    await first.waitFor({ timeout: 30000 });
+    await first.click();
+    const m = page.getByTestId("cutout-missing");
+    await m.waitFor({ timeout: 30000 });
+    assert.match(await m.innerText(), /This photo is not stored on this server/);
+    assert.equal(await page.getByText(/Could not load the cutout/).count(), 0);
+    await page.close();
+  });
+
 });

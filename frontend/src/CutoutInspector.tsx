@@ -2,7 +2,7 @@
 // Pipeline stage: Verify. Inputs: /candidates/<id>/cutouts. Outputs: cutout stamps.
 import ExposureLinks from "./ExposureLinks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { get } from "./api";
+import { ApiError, get } from "./api";
 import { SEQUENTIAL_MAPS, STRETCHES, Stretch, lut, percentile, stretch } from "./imaging";
 
 // Pixel inspector for the stored development-field cutouts of one candidate. The backend decodes the
@@ -30,6 +30,7 @@ export default function CutoutInspector({ candidateId }: { candidateId: string }
   const [obs, setObs] = useState("");
   const [stamp, setStamp] = useState<Stamp | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);   // the server has no stored photo for this exposure (a 404): say so in plain words instead of a raw error
   const [on, setOn] = useState<Set<string>>(new Set());
   const [cmap, setCmap] = useState("viridis");
   const [st, setSt] = useState<Stretch>("asinh");
@@ -48,10 +49,10 @@ export default function CutoutInspector({ candidateId }: { candidateId: string }
   useEffect(() => {
     if (!obs) { setStamp(null); return; }
     const c = new AbortController();
-    setStamp(null); setErr(null); setHover(null);
+    setStamp(null); setErr(null); setMissing(false); setHover(null);
     get<Stamp>(`/candidates/${candidateId}/cutouts/${obs}`, {}, c.signal)
       .then((s) => { if (!c.signal.aborted) setStamp(s); })
-      .catch((e) => { if (!c.signal.aborted) setErr(String(e.message)); });
+      .catch((e) => { if (!c.signal.aborted) { if (e instanceof ApiError && e.status === 404) setMissing(true); else setErr(String(e.message)); } });
     return () => c.abort();
   }, [candidateId, obs]);
 
@@ -122,6 +123,7 @@ export default function CutoutInspector({ candidateId }: { candidateId: string }
       <p role="note" style={{ borderLeft: "3px solid var(--warn)", paddingLeft: 10 }} data-testid="flag-note">
         {stamp?.flag_note ?? "TRANSIENT, HALO and the other flag planes are pipeline flags set by the SPHEREx processing. They are not proof of an astrophysical event and not a measurement of one."}
       </p>
+      {missing && <p className="err-inline" role="status" data-testid="cutout-missing"><b>This photo is not stored on this server.</b> Pick another exposure in the list, or open the candidate's evidence file.</p>}
       {err && <p className="err-inline" role="alert">Could not load the cutout: {err}</p>}
       {!list && !err && <p role="status">Loading the list of exposures...</p>}
       {list && list.cutouts.length === 0 && <p role="status">No local development-field cutout is listed for this candidate.</p>}
@@ -140,7 +142,7 @@ export default function CutoutInspector({ candidateId }: { candidateId: string }
           </label>
         </div>
       )}
-      {obs && !stamp && !err && <p role="status">Loading the stamp...</p>}
+      {obs && !stamp && !err && !missing && <p role="status">Loading the stamp...</p>}
       {stamp && (
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "flex-start" }}>
           <div>
