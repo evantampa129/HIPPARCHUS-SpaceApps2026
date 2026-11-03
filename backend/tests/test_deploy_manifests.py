@@ -175,3 +175,11 @@ def test_live_dockerfile_passes_the_deployment_check_without_errors():
     env["HIPPARCHUS_RUNTIME_MANIFEST_DIR"] = "/nonexistent-root/data/runtime/manifests"
     findings = [f for f in deploycheck.check(env) if f.severity == "error" and f.rule != "BUDGET-FILE"]
     assert findings == []
+
+
+def test_images_carry_the_staged_commit_for_the_reproduce_card():
+    """Round A8, item 6: the image has no .git, so the staging script writes COMMIT and both Dockerfiles copy it where repro_card.repo_commit() reads it."""
+    script = (ROOT / "deploy" / "deploy_space.sh").read_text()
+    assert 'rev-parse HEAD' in script and '"$OUT/COMMIT"' in script
+    for name in ("Dockerfile", "Dockerfile.live"):
+        assert "COPY COMMIT /app/COMMIT" in (ROOT / "deploy" / name).read_text(), name

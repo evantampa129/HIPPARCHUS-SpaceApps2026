@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from pathlib import Path
 
 from hipparchus import cutouts, manifest
@@ -26,6 +27,13 @@ def repo_commit() -> str | None:
     env = os.environ.get("HIPPARCHUS_COMMIT", "").strip()
     if env:
         return env
+    # Round A8, item 6: the staging script (deploy/deploy_space.sh) writes the commit it staged into a COMMIT file at the root of the image; the image has no .git.
+    try:
+        txt = (Path(__file__).resolve().parents[2] / "COMMIT").read_text().strip()
+        if re.fullmatch(r"[0-9a-f]{7,40}", txt):
+            return txt
+    except OSError:
+        pass
     try:
         return manifest.git_commit()
     except Exception:  # noqa: BLE001 - no git on the server is normal
