@@ -126,3 +126,28 @@ for ax, tid in zip(axs, ("rw_aur", "wise0855")):
 cb = fig.colorbar(sc, ax=axs[1], shrink=0.85); cb.set_label("days since 2025-01-01")
 fig.savefig(OUT / "spectra.pdf"); plt.close(fig)
 print("figures written to", OUT)
+
+# Figure: post-hackathon follow-up. Left: SIMULATED completeness over 100 real pairs with Wilson 95% intervals.
+# Right: stable-star median flux ratio - 1 for the production comparison and for native-grid photometry
+# measured both ways round (real data). Both panels read the committed benchmark JSON files.
+BM = ROOT / "submission" / "benchmark"
+comp = json.loads((BM / "injection_completeness.json").read_text())
+bias = json.loads((BM / "reprojection_bias.json").read_text())
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw={"width_ratios": [1, 1.1]})
+c = comp["completeness_vs_snr"]  # empty-sky positions only (schema 2)
+s = np.array([r["formal_snr_injected"] for r in c]); f = np.array([r["completeness"] for r in c])
+lo = f - np.array([r["wilson95_positions_independent"][0] for r in c]); hi = np.array([r["wilson95_positions_independent"][1] for r in c]) - f
+a1.errorbar(s, f, yerr=[np.clip(lo, 0, None), np.clip(hi, 0, None)], fmt="o-", color="k", ms=3, capsize=2)
+a1.axvline(5, color="0.6", ls=":", lw=0.8)
+a1.set_xlabel("injected S/N (formal-error units)"); a1.set_ylabel("recovered at $|z|\\geq5$")
+a1.set_title("SIMULATED injections on empty sky, 100 real pairs", fontsize=8)
+a1.set_ylim(-0.03, 1.05)
+ps = bias["per_star"]; names = list(ps); xi = np.arange(len(names))
+a2.bar(xi - 0.27, [ps[n]["reprojected_median_ratio_minus_1_pct"] for n in names], 0.27, color="0.35", label="production, b resampled")
+a2.bar(xi, [ps[n]["reprojected_swapped_median_ratio_minus_1_pct"] for n in names], 0.27, color="0.65", label="production, swapped (a resampled)")
+a2.bar(xi + 0.27, [ps[n]["native_median_ratio_minus_1_pct"] for n in names], 0.27, color="0.85", edgecolor="0.4", lw=0.5, label="native grid (EXPERIMENTAL)")
+a2.axhline(0, color="k", lw=0.6)
+a2.set_xticks(xi); a2.set_xticklabels([n.upper().replace("G191B2B", "G191-B2B").replace("GD", "GD ") for n in names], fontsize=7, rotation=30, ha="right")
+a2.set_ylabel("median ratio $-$ 1 (%)"); a2.set_title("Stable stars, real D1 pairs", fontsize=8)
+a2.legend(fontsize=6, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+fig.tight_layout(); fig.savefig(OUT / "followup.pdf", bbox_inches="tight"); plt.close(fig)
