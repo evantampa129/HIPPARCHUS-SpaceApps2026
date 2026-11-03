@@ -226,7 +226,12 @@ if epsf:
                   f"{epsf['targets']['rw_aur']['n_pairs']} RW Aur ratios within {100 * dev:.0f}%.", TXT, 14))
 bm = json.loads((ROOT / "submission" / "benchmark" / "results.json").read_text())["metrics"]["held_out"]
 fs, fp = bm["false_positive_rate_objects_stable"], bm["false_positive_rate_pairs_stable"]
-lines += [("Blank-sky null test and SIMULATED injection-recovery confirm the error bars.", TXT, 14),
+# We quote the post-hackathon follow-up from its evidence files so the slide cannot drift from them.
+comp = json.loads((ROOT / "submission" / "benchmark" / "injection_completeness.json").read_text())
+c6 = next(c for c in comp["completeness_vs_snr"] if c["formal_snr_injected"] == 6)
+lines += [(f"SIMULATED stars injected on empty sky in 100 real pairs: {100 * c6['completeness']:.0f}% recovered at "
+           "formal S/N 6. After the hackathon, an independent calibration floor could not be validated (too few "
+           "holdout stars), and we found a ~1% resampling bias.", TXT, 14),
           (f"Held-out benchmark (fixed in advance, real data): {bm['completeness']['k']}/{bm['completeness']['n']} variables "
            f"found, but {fs['k']}/{fs['n']} stable stars flagged ({fp['k']}/{fp['n']} pairs, ~7% changes): "
            "formal errors miss the calibration systematic.", WARN, 14),
