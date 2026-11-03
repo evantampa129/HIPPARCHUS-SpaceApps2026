@@ -1,0 +1,30 @@
+"""Round A8, item 2 (guard G3): README, Judge Mode and the docs never pair the central floor with "Likely changed".
+Display rule: both floors pass (comparison star disagrees) -> "Likely changed"; central floor only -> "Not confirmed"."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs").glob("*.md"))]
+HISTORY = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md"}  # the pre-registration record keeps its original sentence; its addendum states the current wording
+
+
+def _segments(text):
+    text = re.sub(r"<[^>]+>", " ", text)
+    return re.split(r"[.;|\n]", text)
+
+
+def test_no_sentence_pairs_central_with_likely_changed():
+    bad = []
+    for f in FILES:
+        if f.name in HISTORY:
+            continue
+        for seg in _segments(f.read_text()):
+            low = seg.lower()
+            if "central" in low and "likely changed" in low:
+                bad.append(f"{f.name}: {seg.strip()[:160]}")
+    assert not bad, bad
+
+
+def test_readme_states_both_cases():
+    t = (ROOT / "README.md").read_text()
+    assert "▲ Likely changed" in t and "≈ Not confirmed" in t
