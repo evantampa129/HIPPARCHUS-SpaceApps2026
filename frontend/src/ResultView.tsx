@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { Chip, ChipKind, chipFor } from "./Chip";
 import { MEANING } from "./whatItMeans";
-import { headlinePair, likelyBecause, runVerdict, withinAllowance } from "./verdict";
+import { headlinePair, likelyBecause, pairView, runVerdict, withinAllowance } from "./verdict";
 import { scopeNote } from "./liveScope";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
@@ -138,6 +138,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   const moving = !!r.stored_example;
   const kind = displayOnly || moving ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
+  const { pkind, pr } = pairView(r, p, kind);
   const title = moving ? movingHeadline(name, r.epochs.length) : displayOnly ? `${name}: images only` : resultTitle(name, kind!, p, kind === "likely" && likelyBecause(r) === "cautious");
   const badge = resultBadge(r);
   const [note, setNote] = useState("");
@@ -152,7 +153,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   const saveInfo = (): SaveInfo => {
     const link = shareUrl ?? window.location.href;
     const base = p ? `${new URL(API, window.location.href).href.replace(/\/$/, "")}/analysis/${r.analysis_id}/pair/${p.pair_id}` : "";
-    const answer = moving ? MOVING_SENTENCE : displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r);
+    const answer = moving ? MOVING_SENTENCE : displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, pkind!, p, pr);
     const numbers: [string, string][] = [];
     if (p) {
       if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
@@ -383,6 +384,7 @@ function bigNumUnit(p: Pair, kind: ChipKind | null): string {
 }
 
 function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
+  const { pkind, pr } = pairView(r, p, kind);
   const moving = !!r.stored_example;
   const refused = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1]);
   const possible = (r.n_epochs * (r.n_epochs - 1)) / 2;
@@ -395,22 +397,22 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
       {moving && <p className="plain-answer" data-testid="plain-answer">{MOVING_SENTENCE}</p>}
       {mode === "explore" && (
         <div className="plain-card" data-testid="plain-card">
-          {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
-          {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={kind} />}
+          {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, pkind!, p, pr)}</p>}
+          {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={pkind} />}
           {!displayOnly && (kind === "changed" || kind === "likely") && p && p.flux_ratio != null && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
           {!displayOnly && scopeNote(r, kind) && <p className="hint" data-testid="scope-note">{scopeNote(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
         </div>
       )}
-      {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
+      {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
       {mode === "science" && kind !== "refused" && <MagLines p={p} />}
       {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
-          {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
+          {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
           {kind !== "refused" && <MagLines p={p} />}
           <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>
           {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
@@ -458,7 +460,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         {mode === "explore" && !moving && refused.length > 0 && <button type="button" className="btn" onClick={() => onScience("trust-h")} data-testid="why-others">Why not the others?</button>}
         {mode === "science" && <><a className="btn" href={evidence} data-testid="stage-evidence">Evidence JSON</a><a className="btn" href={tex} data-testid="stage-latex">LaTeX report</a></>}
       </div>
-      {(displayOnly || kind) && !moving && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}
+      {(displayOnly || kind) && !moving && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, pkind!, p, pr)} />}
     </aside>
   );
 }

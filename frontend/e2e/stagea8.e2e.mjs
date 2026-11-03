@@ -73,4 +73,35 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.equal(await pg.getByTestId("result-view").locator(`[data-testid^="chip-"]`).count(), 0);
     await pg.close();
   });
+  test("A8 item 4: a pair picked from the suggested list shows its OWN reason, not the comparison-star sentence of the headline pair", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
+      const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
+      if (!ct.includes("json")) return r.fulfill({ response: res });
+      const j = await res.json();
+      const base = j.comparisons[0];
+      const head = { ...base, pair_id: 9001, changed: true, significance: 175, flux_ratio: 2.56, calibration_floor: 0.0234, calibration_floor_conservative: 0.1003,
+        significance_with_floor: 25.7, significance_with_floor_conservative: 6.1, control_check: "outside_floor", control_star: { ratio: 1.14, ratio_err: 0.09 } };
+      const second = { ...base, pair_id: 9002, changed: true, significance: 18.5, flux_ratio: 1.3, calibration_floor: 0.0234, calibration_floor_conservative: 0.1003,
+        significance_with_floor: 3.6, significance_with_floor_conservative: 1.4, control_check: "no_control_star", control_star: null, lambda_b_um: base.lambda_a_um };
+      head.lambda_b_um = base.lambda_a_um;
+      j.comparisons = [head, second];
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?autorun=0`);
+    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("plain-answer").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("plain-answer").innerText(), /comparison star differs/, "the headline pair keeps its own sentence");
+    const buttons = pg.getByTestId("suggested-pair");
+    await buttons.first().waitFor();
+    const n = await buttons.count();
+    let picked = false;
+    for (let i = 0; i < n; i++) {
+      await buttons.nth(i).click();
+      const t = await pg.getByTestId("plain-answer").innerText();
+      if (/cautious calibration allowance|within the calibration allowance/.test(t) && !/comparison star differs/.test(t)) { picked = true; break; }
+    }
+    assert.equal(picked, true, "the second pair shows its own reason");
+    await pg.close();
+  });
 });
