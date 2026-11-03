@@ -659,6 +659,14 @@ for teams of up to 3) and FFmpeg; DejaVu fonts. Per-asset sources for the film a
 [`video/credits.txt`](video/credits.txt). The full register (what each resource was used for, versions, DOIs and
 licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs/RESOURCES_AND_ATTRIBUTIONS.md).
 
+### Use of AI
+
+Claude (Anthropic) assisted with the code and the text. An AI image generator made the HIPPARCHUS symbol; it is shown with a visible "AI-generated" watermark and no other image carries one. A human directed and checked the work. Every science number comes from the pipeline and the stored evidence files, not from AI. (Tool name of the image generator: OWNER-TO-FILL.)
+
+**Credits for AI-generated assets:** the HIPPARCHUS symbol and the raw logo files `docs/img/hipparchus-logo_ai.png` and `docs/img/aethenova-logo_ai.png` (each carries its own burned-in "AI-generated" mark). Nothing else in this repository is an AI-made image.
+
+Automated usability checks: monkey + persona journeys (see `frontend/e2e`). They are scripts, not human feedback.
+
 **AI use.** We used generative AI tools (called Super Intelligence, SI, in the 2026 Space Apps rules, which ask every team to
 describe how it used them). The use was as follows:
 
