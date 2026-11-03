@@ -127,7 +127,7 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
                          "No detection in either epoch, so no significance can be computed.", "comparisons.significance"))
     else:
         rows.append(_row("significance", "Statistical significance", "refused", best_sig / DETECTION_SIGMA, f"largest {best_sig:.2f}σ, below 5σ",
-                         "No pair reaches the 5σ detection threshold, so no change is claimed.", "comparisons.significance"))
+                         f"No pair reaches the 5σ detection threshold, so no change is claimed. The largest pair is {best_sig:.2f}σ, below the 5σ needed to call a change.", "comparisons.significance"))
 
     # 6. Calibration floors (central and conservative), on the strongest pair, by the same function as the app
     f_row = None
