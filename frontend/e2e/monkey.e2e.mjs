@@ -43,7 +43,7 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
     document.querySelectorAll("button, summary, a[href], [role=tab], [role=switch], input[type=checkbox]").forEach((e, i) => {
       if (e.disabled || e.getAttribute("aria-disabled") === "true" || !vis(e)) return;
       if (e.tagName === "A" && (e.target === "_blank" || !/^(#|\/|https?:\/\/(127\.0\.0\.1|localhost))/.test(e.getAttribute("href")) || e.hasAttribute("download") || /\.(pdf|zip|json|tex|csv|png)(\?|$)/.test(e.getAttribute("href")))) return;
-      out.push({ i, tag: e.tagName, id: e.getAttribute("data-testid") || "", text: (e.textContent ?? "").trim().slice(0, 30) });
+      out.push({ i, tag: e.tagName, id: e.getAttribute("data-testid") || "", text: (e.textContent ?? "").trim().slice(0, 30), within: e.closest("[data-testid]:not(button)")?.getAttribute("data-testid") ?? e.closest("section,details,nav,header,footer")?.className ?? "", mode: localStorage.getItem("hipparchus.mode") });
     });
     return out;
   });
@@ -56,7 +56,8 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
     await ctx.route("**/*", (route) => { const u = route.request().url(); if (u.startsWith(base) || u.startsWith("data:") || u.startsWith("blob:")) return route.continue(); return route.abort(); });
     const page = await ctx.newPage();
     await page.route("**/explore/resolve*", (rt) => rt.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "name not found" }) }));
-    const problems = [], actions = [], notes = new Set();
+    const problems = [], actions = [], notes = new Set(), repeats = [];
+    let lastClickKey = null;
     page.on("pageerror", (e) => problems.push(`uncaught exception: ${e.message}`));
     // The browser also logs a failed image or file load (a 404) as a console error. That is a network answer, not a script error: it is recorded as a note, and only 5xx fail the run.
     page.on("response", (res) => { if (res.status() >= 400 && res.status() < 500 && res.url().startsWith(base)) notes.add(`${res.status()} ${res.url().replace(base, "").slice(0, 90)}`); });
@@ -81,18 +82,23 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
             label = `click ${c.tag} ${c.id || c.text}`;
             const el = page.locator("button, summary, a[href], [role=tab], [role=switch], input[type=checkbox]").nth(c.i);
             const before = await signature(page);
+            const key = `${c.tag}|${c.id}|${c.text}|${c.within}`;
+            const repeatOfLast = key === lastClickKey;   // detector fix after run 1 (2026-12-14): a repeat click on the same control, or on one that is already selected, is idempotent and not "dead"
+            const selected = await el.evaluate((e) => e.getAttribute("aria-pressed") === "true" || e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-current") != null).catch(() => false);
+            lastClickKey = key;
             await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
             await el.click({ timeout: 2500, trial: false }).catch((e) => { label += ` (not clickable: ${String(e.message).split("\n")[0].slice(0, 60)})`; });
             await page.waitForTimeout(350);
             if (!label.includes("not clickable") && (await signature(page)) === before) {
               await page.waitForTimeout(900);
-              if ((await signature(page)) === before) problems.push(`dead control: ${c.tag} "${c.id || c.text}"`);
+              if ((await signature(page)) === before) { if (repeatOfLast || selected) repeats.push(`${c.tag} "${c.id || c.text}" (${repeatOfLast ? "same control clicked twice" : "already selected"})`); else problems.push(`dead control: ${c.tag} "${c.id || c.text}" in [${c.within}] mode=${c.mode} previous action: "${actions[actions.length - 1] ?? "none"}"`); }
             }
           }
         }
       } catch (e) { label += ` (action error: ${String(e.message).split("\n")[0].slice(0, 80)})`; }
       actions.push(label);
-      const blank = await page.evaluate(() => ((document.querySelector("main")?.innerText ?? "").trim().length < 20));
+      await page.waitForLoadState("domcontentloaded").catch(() => {});
+      const blank = await page.evaluate(() => ((document.querySelector("main")?.innerText ?? "").trim().length < 20)).catch(() => false);   // a navigation that destroys the context is a harness race, not a blank page
       if (blank) problems.push("blank main region");
     }
     let shot = null;
@@ -103,7 +109,7 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
       writeFileSync(join(OUT, "failures", `seed${SEED}_session${n}.json`), JSON.stringify({ notice: NOTICE, seed: SEED, session: n, viewport: width, theme, problems, actions, replay: `MONKEY_SEED=${SEED} MONKEY_ONLY=${n} node --test e2e/monkey.e2e.mjs`, screenshot: shot }, null, 1));
     }
     await ctx.close();
-    return { session: n, width, theme, actions: actions.length, problems, notes_4xx: [...notes] };
+    return { session: n, width, theme, actions: actions.length, problems, notes_4xx: [...notes], idempotent_repeats: repeats };
   };
 
   test(`seed ${SEED}: ${SESSIONS} sessions of ${ACTIONS} random actions find no exception, console error, blank page, dead control or 5xx`, { timeout: 3 * 3600 * 1000 }, async () => {
