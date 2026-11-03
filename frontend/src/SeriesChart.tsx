@@ -1,9 +1,10 @@
 // HIPPARCHUS: small SVG scatter of one quantity against time (no chart library). A point is a real epoch: click or press Enter to open it. Pipeline stage: Explain.
 // Display only: the points come from series.ts, which reads the analysis the page already holds.
 import { SeriesPoint, frame, mjdDate, wrapLabel } from "./series";
+import { chartHeight, useChartWidth } from "./useChartWidth";
 
-const W = 900, H = 230, M0 = { l: 62, r: 16, t: 12, b: 34 };
-const LABEL_CHARS = 34, LINE_PX = 13;   // the plot is 184 px high: about 34 characters of the tick font fit along it
+const M0 = { l: 62, r: 16, t: 12, b: 40 };
+const LINE_PX = 15, CHAR_PX = 6.8;   // 12 px labels: about 6.8 px a character along the plot height
 const fmtTick = (v: number) => (Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-2) ? v.toExponential(1) : String(+v.toPrecision(4)));
 
 // Optional (the light curve of the Explore result): dates on the x axis, a light band for the calibration allowance, points that are not buttons, a text alternative.
@@ -11,15 +12,19 @@ export interface ChartExtras { dateAxis?: boolean; xLabel?: string; band?: { lo:
 export default function SeriesChart({ id, title, yLabel, points, selected, highlighted, onSelect, note, dateAxis, xLabel, band, readOnly, text }: {
   id: string; title: string; yLabel: string; points: SeriesPoint[]; selected: string | null; highlighted: string[]; onSelect: (id: string) => void; note?: string;
 } & ChartExtras) {
-  const lines = wrapLabel(yLabel, LABEL_CHARS);
+  const [W, ref] = useChartWidth();
+  const H = chartHeight(W);   // at least 250 units high (300 on a phone): the plot itself is never smaller than 190 px
+  const lines = wrapLabel(yLabel, Math.floor((H - M0.t - M0.b) / CHAR_PX));
   const M = { ...M0, l: M0.l + LINE_PX * (lines.length - 1) };   // one more line of label, one more line of margin
-  const f = frame(points, W, H, M);
+  const f = frame(points, W, H, M, W < 520 ? 3 : 4);
   if (!f) return <p className="hint" role="status" data-testid={`${id}-empty`}>{title}: nothing to draw, no epoch has this quantity.</p>;
   return (
-    <figure className="series" data-testid={id}>
+    <figure className="series" data-testid={id} ref={ref as React.RefObject<HTMLElement>}>
       <figcaption><b>{title}</b>{note ? <span className="hint"> {note}</span> : null}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role={readOnly ? "img" : "group"} aria-label={readOnly ? (text ?? title) : `${title}. ${points.length} points; each is an epoch you can open.`}>
         {band && <rect className="band" x={M.l} width={W - M.l - M.r} y={Math.max(M.t, Math.min(f.y(band.hi), f.y(band.lo)))} height={Math.max(0, Math.min(H - M.b, Math.max(f.y(band.hi), f.y(band.lo))) - Math.max(M.t, Math.min(f.y(band.hi), f.y(band.lo))))}><title>{band.label}</title></rect>}
+        {band && (() => { const top = Math.max(M.t, Math.min(f.y(band.hi), f.y(band.lo))); const bot = Math.min(H - M.b, Math.max(f.y(band.hi), f.y(band.lo))); const above = top - 5 > M.t + 12;
+          return <text x={W - M.r - 4} y={above ? top - 5 : bot + 14} textAnchor="end" className="tick band-label" data-testid={`${id}-band-label`}>calibration allowance around the median level</text>; })()}
         {f.yTicks.map((v) => (
           <g key={`y${v}`}><line x1={M.l} x2={W - M.r} y1={f.y(v)} y2={f.y(v)} className="grid" /><text x={M.l - 6} y={f.y(v) + 4} textAnchor="end" className="tick">{fmtTick(v)}</text></g>
         ))}

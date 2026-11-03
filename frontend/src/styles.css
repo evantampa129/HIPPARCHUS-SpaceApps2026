@@ -839,3 +839,7 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .listen .btn { min-height: 44px; min-width: 88px; }
 .listen-vol { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .listen-vol input { min-height: 44px; }
+
+/* Round A8, item 5: chart labels are at least 12 px on screen (the SVG is drawn at scale 1, see useChartWidth.ts), with a halo so a label over a gridline stays readable. */
+.series .tick { font-size: 12px; paint-order: stroke; stroke: var(--card, var(--bg)); stroke-width: 3px; stroke-linejoin: round; }
+.series .band-label { fill: var(--muted); }

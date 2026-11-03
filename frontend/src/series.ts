@@ -63,7 +63,7 @@ const niceTicks = (lo: number, hi: number, n = 4): number[] => {
 };
 
 /** The mapping from data to a W×H drawing with a margin, y padded by 8 % (and by the error bars) so no point sits on the edge. Null when there is nothing to draw. */
-export function frame(points: SeriesPoint[], W: number, H: number, m: { l: number; r: number; t: number; b: number }): Frame | null {
+export function frame(points: SeriesPoint[], W: number, H: number, m: { l: number; r: number; t: number; b: number }, xCount = 4): Frame | null {
   if (points.length === 0) return null;
   const xs = points.map((p) => p.mjd);
   const lo = Math.min(...points.map((p) => p.y - (p.err ?? 0))), hi = Math.max(...points.map((p) => p.y + (p.err ?? 0)));
@@ -79,7 +79,7 @@ export function frame(points: SeriesPoint[], W: number, H: number, m: { l: numbe
   return {
     x: (v) => m.l + ((v - xs0) / (xs1 - xs0)) * (W - m.l - m.r),
     y: (v) => H - m.b - ((v - yMin) / (yMax - yMin)) * (H - m.t - m.b),
-    xTicks: niceTicks(xs0, xs1, 4), yTicks: niceTicks(yMin, yMax, 4), yMin, yMax, xMin: xs0, xMax: xs1,
+    xTicks: niceTicks(xs0, xs1, xCount), yTicks: niceTicks(yMin, yMax, 4), yMin, yMax, xMin: xs0, xMax: xs1,
   };
 }
 

@@ -104,4 +104,34 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.equal(picked, true, "the second pair shows its own reason");
     await pg.close();
   });
+  // Every chart: drawn at about scale 1, labels at least 12 px on screen, nothing clipped, a plot at least 190 px high.
+  const chartAudit = (pg) => pg.evaluate(() => [...document.querySelectorAll(".series svg")].map((svg) => {
+    const vb = svg.viewBox.baseVal, scale = svg.getBoundingClientRect().width / vb.width;
+    const texts = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBoundingClientRect(), o = svg.getBoundingClientRect(); return { t: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * scale, out: b.left < o.left - 1 || b.top < o.top - 1 || b.right > o.right + 1 || b.bottom > o.bottom + 1 }; });
+    return { id: svg.closest("figure")?.dataset.testid ?? "mag", scale, height: svg.getBoundingClientRect().height, texts };
+  }));
+  for (const width of [1300, 390]) {
+    test(`A8 item 5: the light curves are readable at ${width} px (labels >= 12 px on screen, none clipped, a plot at least 190 px high, the band is labelled)`, async () => {
+      const pg = await openStored(numbers({ significance_with_floor: 25.7, significance_with_floor_conservative: 6.1, control_check: "within_floor" }), { width });
+      await pg.getByTestId("light-curve").waitFor({ timeout: 60000 });
+      const sci = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await sci.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+      await sci.getByRole("button", { name: "2. Analyze epochs" }).click();
+      await sci.getByTestId("chart-flux").waitFor({ timeout: 60000 });
+      for (const [name, page] of [["simple", pg], ["tools", sci]]) {
+        await page.waitForTimeout(400);
+        const audit = await chartAudit(page);
+        assert.ok(audit.length >= 1, `${name}: a chart is drawn`);
+        for (const c of audit) {
+          assert.ok(c.scale > 0.9 && c.scale < 1.1, `${name} ${c.id}: drawn at scale ${c.scale.toFixed(2)}`);
+          assert.ok(c.height - 52 >= 190, `${name} ${c.id}: plot height ${c.height - 52}`);
+          for (const t of c.texts) { assert.ok(t.px >= 11.9, `${name} ${c.id}: "${t.t}" is ${t.px.toFixed(1)} px`); assert.equal(t.out, false, `${name} ${c.id}: "${t.t}" is clipped`); }
+        }
+      }
+      assert.equal(await pg.getByTestId("chart-lightcurve-band-label").count(), 1);
+      assert.match(await pg.getByTestId("chart-lightcurve-band-label").textContent(), /calibration allowance around the median level/);
+      assert.match(await pg.getByTestId("chart-lightcurve").locator("figcaption").innerText(), /light band is the calibration allowance/);
+      await pg.close(); await sci.close();
+    });
+  }
 });
