@@ -351,7 +351,7 @@ export default function App() {
     finally { if (!signal.aborted) setBusy(null); }
   };
 
-  const openMoverExample = async () => {
+  const openMoverExample = async (push = true) => {
     setExampleNote(null);
     try {
       // Both answers come from the stored files of this server. Nothing on the page changes until both have arrived: if the stored example is not there, the button only says so.
@@ -362,7 +362,8 @@ export default function App() {
       startRequest();   // ends any request still running: the example replaces what is on screen
       setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);   // round A6, item 1: no note of the earlier result stays above the example
       // A7 item 8: opening the example is a step in the history, like opening a star, so Back returns to the result before it instead of leaving the app.
-      { const q = new URLSearchParams(window.location.search); for (const k of ["star", "ra", "dec", "detector"]) q.delete(k); q.set("ra", String(ex.ra)); q.set("dec", String(ex.dec)); q.set("detector", ex.detector);
+      // A8 item 9: the step has its own query value (?example=moving), so Forward after Back can find it again and reopen the example instead of the home page.
+      if (push) { const q = new URLSearchParams(window.location.search); for (const k of ["star", "ra", "dec", "detector"]) q.delete(k); q.set("example", "moving");
         const next = `${window.location.pathname}?${q.toString()}`; if (next !== window.location.pathname + window.location.search) history.pushState(null, "", next); }
       pendingExample.current = ex;
       // The form moves to the example too, so no other target's name (or ?star=) is left on a result that is not that target's.
@@ -556,6 +557,7 @@ export default function App() {
       const id = new URLSearchParams(window.location.search).get("star");
       const t = id ? targets.find((x) => x.id === id) : undefined;
       if (t) { if (shownStar?.id !== t.id) analyzeTarget(t, false); }
+      else if (new URLSearchParams(window.location.search).get("example") === "moving") { if (!res?.stored_example) void openMoverExample(false); }
       else if (shownStar || res?.stored_example) clearResult();
     };
     window.addEventListener("popstate", on);
