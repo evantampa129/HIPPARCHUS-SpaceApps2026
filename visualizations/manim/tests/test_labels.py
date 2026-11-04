@@ -25,6 +25,10 @@ MUST_SHOW = {
     "M12WCS": ["RA 76.956°, Dec +30.401°", "RA---TAN-SIP", "(x, y) → (RA, Dec)", "RA (°, east ←)"],
     "M13Uncertainty": ["12.4σ", "floor 12.5%", "formal σ = √(0.47² + 0.58²) = 0.74", "175σ formal"],
     "M14BarnardRefusal": ["COMPARISON REFUSED", "usable: 0/58", "OVERFLOW", "56/58", "INVALID", "saturates"],
+    "M16EpsIndBayes": ["EXPERIMENTAL", "ln B = 56.7", "ln B = 41.7", "ln B = 15.0"],
+    "M17InjectionRecovery": ["SIMULATED", "S/N 1", "S/N 20", "14%", "100%"],
+    "M18ForcedPhotometry": ["EXPERIMENTAL", "45/52", "15/55", "33/44", "R Draconis"],
+    "M19RegistrationDiagnostic": ["EXPERIMENTAL", "0.08", "0.22", "9 stars", "46 stars"],
     "M15Identity": ["HIPPARCHUS", "THE UNIVERSE IS NEVER STILL.", "AETHENOVA", "OBSERVE", "VERIFY", "CHALLENGE",
                     "EXPLAIN"],
 }

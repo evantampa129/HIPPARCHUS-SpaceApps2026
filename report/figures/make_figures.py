@@ -151,3 +151,22 @@ a2.set_xticks(xi); a2.set_xticklabels([n.upper().replace("G191B2B", "G191-B2B").
 a2.set_ylabel("median ratio $-$ 1 (%)"); a2.set_title("Stable stars, real D1 pairs", fontsize=8)
 a2.legend(fontsize=6, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
 fig.tight_layout(); fig.savefig(OUT / "followup.pdf", bbox_inches="tight"); plt.close(fig)
+
+
+# ---- v1.0 figure: injection-recovery of the repository aperture on real cutouts (SIMULATED) ----
+# We plot the stored completeness against injected S/N; the injected Gaussian width (1.2 px) is an
+# assumption, not the ePSF, so the median recovered/injected ratio below 1 is a PSF-mismatch effect.
+inj = json.loads((EV / "injection_recovery_real_cutouts.json").read_text())["data"]["injection_real"]
+snr = sorted(inj, key=float)
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.5))
+a1.plot([float(k) for k in snr], [inj[k]["completeness_snr3"] for k in snr], "o-", color="k", ms=3)
+a1.set_xscale("log"); a1.set_ylim(-0.03, 1.05)
+a1.set_xlabel("injected S/N"); a1.set_ylabel("recovered at S/N $\\geq$ 3")
+a1.set_title("SIMULATED injections on real cutouts", fontsize=8)
+a2.errorbar([float(k) for k in snr], [inj[k]["median_ratio"] for k in snr],
+            yerr=[[inj[k]["median_ratio"] - inj[k]["q1"] for k in snr], [inj[k]["q3"] - inj[k]["median_ratio"] for k in snr]],
+            fmt="o-", color="0.35", ms=3, capsize=2)
+a2.axhline(1, color="0.6", ls=":", lw=0.8); a2.set_xscale("log")
+a2.set_xlabel("injected S/N"); a2.set_ylabel("median recovered / injected flux")
+a2.set_title("Ratio < 1: assumed Gaussian vs aperture", fontsize=8)
+fig.tight_layout(); fig.savefig(OUT / "injection_recovery_real.png", dpi=200, bbox_inches="tight"); plt.close(fig)
