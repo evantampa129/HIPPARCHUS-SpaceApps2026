@@ -232,3 +232,15 @@ test("auto-run rule: autorun=0, another view and an unusable field start nothing
     assert.equal(U.autorunPlan(ctx({ storedOnly, fov: "abc" })).run, "none");
   }
 });
+
+test("A8 item 9: the stored example is named by ?example=moving alone, never with star, ra, dec or detector, and any other result drops it", () => {
+  const base = share({ ra: "150.5", dec: "2.5", star: "rw_aur" });
+  const ex = U.buildSearch("?star=rw_aur&ra=1&dec=2&detector=SPHEREx-D1", { ...base, example: true }, { view: false });
+  assert.equal(new URLSearchParams(ex).get("example"), "moving");
+  for (const k of ["star", "ra", "dec", "detector"]) assert.equal(new URLSearchParams(ex).has(k), false, k);
+  const next = U.buildSearch("?example=moving", { ...base, example: false }, { view: false });
+  assert.equal(new URLSearchParams(next).has("example"), false);
+  assert.equal(new URLSearchParams(next).get("star"), "rw_aur");
+  const pos = U.buildSearch("?example=moving", share({ ra: "10", dec: "20" }), { view: false });
+  assert.equal(new URLSearchParams(pos).has("example"), false);
+});

@@ -170,9 +170,9 @@ export function parseUrl(search: string, hash = ""): UrlParse {
 
 // ---------------------------------------------------------------- writing the address
 
-export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null }
+export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null; example?: boolean }
 
-const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun"] as const;
+const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun", "example"] as const;
 
 // The query for `s`, written over `current`: our keys are replaced or removed, every other key stays where it was. `view` goes into a link, not into the
 // page's own address (the #hash keeps the view there).
@@ -183,7 +183,9 @@ export function buildSearch(current: string, s: ShareState, opts: { view: boolea
   const put = (k: string, v: string) => { const t = v.trim(); if (t && t.length <= MAX_VALUE && !CONTROL.test(t)) q.set(k, t); };
   const hasPosition = s.ra.trim() !== "" && s.dec.trim() !== "";
   // Audit H1/M5: a shown stored star is named by its id alone, for every star (RW Aur too), instead of by a position.
-  if (s.star && /^[a-z0-9_]{1,40}$/i.test(s.star)) q.set("star", s.star);
+  // A8 item 9: the stored moving-object example is named by ?example=moving ALONE; it is never written together with star, ra, dec or detector.
+  if (s.example) q.set("example", "moving");
+  else if (s.star && /^[a-z0-9_]{1,40}$/i.test(s.star)) q.set("star", s.star);
   else { put("ra", s.ra); put("dec", s.dec); if (hasPosition) put("detector", s.detector); }
   const f = checkFov(s.fov);
   if (f.ok && !f.isDefault) q.set("fov", String(f.arcmin));

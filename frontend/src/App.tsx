@@ -385,7 +385,7 @@ export default function App() {
       if (signal.aborted) return;
       if (!r.stored_result || r.stored_result.id !== t.id) throw new Error("The stored result is not available on this server, so nothing was opened.");
       setStoredOffer(null); setStoredHit(null);
-      if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
+      if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector", "example"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
       pick(t);
       setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
       setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
@@ -545,7 +545,7 @@ export default function App() {
   };
   const analyzeTarget = (t: Target, push = true) => {
     // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
-    if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
+    if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector", "example"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
     // A preset whose result this (not stored-only) server stores opens through the stored route, whatever way it is opened (gallery, ready example, ?star= link, Back/Forward); only a real live run says "Live run".
     if (!limits?.stored_only && !t.evidence && (t.stored_epochs ?? 0) > 0) { void openStoredResult(t, false, true); return; }
     pick(t);
@@ -591,6 +591,8 @@ export default function App() {
   useEffect(() => {
     if (autoran.current || !targetsReady || limitsState === "loading") return;
     autoran.current = true;
+    // A8 item 9: a link, a refresh or a pasted ?example=moving opens the stored moving-object example, read-only, exactly as its button does. A link that also names a star or a position follows that instead.
+    if (!u.star && !fromUrl.hasPosition && new URLSearchParams(window.location.search).get("example") === "moving") { void openMoverExample(false); return; }
     // Item 13/15 (owner 2026-12-15): a stored star, named by ?star= or by its position, opens its stored result directly; no archive query is made.
     if (u.autorun && u.star) {
       const t = targets.find((x) => x.id === u.star);
@@ -622,7 +624,7 @@ export default function App() {
   // The stored star on screen (its id goes into the address). Defined here because the address effect below reads it.
   const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
   // "all" (the stored-evidence presets) is not a detector a link can carry: the link then names the first one and opens on the same position.
-  const shareState = { ra, dec, epoch, pmRa, pmDec, detector: detector === "all" ? "SPHEREx-D1" : detector, fov, view, embed, autorun: u.autorun, star: shownStar?.id ?? null };
+  const shareState = { ra, dec, epoch, pmRa, pmDec, detector: detector === "all" ? "SPHEREx-D1" : detector, fov, view, embed, autorun: u.autorun, star: shownStar?.id ?? null, example: !!res?.stored_example && !shownStar };
   useEffect(() => {
     if (view === "candidates") return;
     if (!shownStar && !res && !obs && !science && view === "analysis" && !new URLSearchParams(window.location.search).has("star")) return;   // the Explore front door writes nothing until something is shown
