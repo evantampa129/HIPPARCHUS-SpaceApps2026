@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Analysis } from "./api";
-import { DM_CAPTION, DM_MIN_POINTS, baselines, bandHalf, defaultBaseline, dmPoints, enough, lamRange, spanCaption, type DmPair, type DmPoint } from "./dmLambda";
+import { DM_CAPTION, DM_MIN_POINTS, baselines, bandHalf, defaultBaseline, dmPoints, enough, fallbackCaption, lamRange, spanCaption, type DmPair, type DmPoint } from "./dmLambda";
 import { ticks } from "./magCurve";
 import { chartHeight, useChartWidth } from "./useChartWidth";
 import { headlinePair } from "./verdict";
@@ -14,17 +14,21 @@ export function DmLambda({ r }: { r: Analysis }) {
   const hp = headlinePair(r);
   const def = defaultBaseline(groups, hp ? `${hp.a}|${hp.b}` : null);
   const [picked, setPicked] = useState<number | null>(null);
-  const cur = groups.find((g) => g.days === picked) ?? def;
+  const cur = groups.find((g) => g.days === picked) ?? def?.group ?? null;
   const pts = cur?.points ?? [];
   const band = bandHalf(pts);
+  const fell = !!def && def.fellBack && cur === def.group;
+  const most = groups.reduce((m, g) => Math.max(m, g.points.length), 0);
   return (
     <section className="dm-lambda" data-testid="dm-lambda" aria-labelledby="dml-h">
       <h3 id="dml-h" className="cases-h">Change in magnitude against wavelength <span className="exp-tag" data-testid="dm-experimental">EXPERIMENTAL</span></h3>
-      {!enough(pts) ? <p className="hint" role="status" data-testid="dm-too-few">Too few good pairs to draw this: it needs at least {DM_MIN_POINTS} pairs at two or more wavelengths, and this result has {pts.length}.</p> : <>
-        <Plot pts={pts} band={band} />
-        <p className="hint" data-testid="dm-span">{spanCaption(cur!.days, pts.length)}{groups.length > 1 || noGap > 0 ? ` Pairs with a different time gap are not mixed in${noGap > 0 ? `; ${noGap} pair${noGap === 1 ? " has" : "s have"} no stored time gap and ${noGap === 1 ? "is" : "are"} not drawn` : ""}.` : ""}</p>
-        {groups.length > 1 && <div role="group" aria-label="Time gap shown" className="seg dm-baselines">{groups.map((g) => <button key={g.days} type="button" data-testid={`dm-baseline-${g.days}`} aria-pressed={g.days === cur!.days} onClick={() => setPicked(g.days)}>{g.days} days ({g.points.length})</button>)}</div>}
-      </>}
+      {!cur || !enough(pts)
+        ? <p className="hint" role="status" data-testid="dm-too-few">{cur ? `Too few good pairs at this time gap (${cur.label}): ` : "Too few good pairs at any single time gap: "}drawing needs at least {DM_MIN_POINTS} pairs at two or more wavelengths with the same time gap, and {cur ? `this time gap has ${pts.length}` : `the largest has ${most}`}.</p>
+        : <>
+          <Plot pts={pts} band={band} />
+          <p className="hint" data-testid="dm-span">{fell && def?.headlineLabel ? `${fallbackCaption(def.headlineLabel, cur.label, pts.length)} ` : ""}{spanCaption(cur.label, pts.length)}{groups.length > 1 || noGap > 0 ? ` Pairs with a different time gap are not mixed in${noGap > 0 ? `; ${noGap} pair${noGap === 1 ? " has" : "s have"} no stored time gap and ${noGap === 1 ? "is" : "are"} not drawn` : ""}.` : ""}</p>
+        </>}
+      {groups.length > 1 && <div role="group" aria-label="Time gap shown" className="seg dm-baselines">{groups.map((g) => <button key={g.days} type="button" data-testid={`dm-baseline-${g.days}`} aria-pressed={g.days === cur?.days} onClick={() => setPicked(g.days)}>{g.label} ({g.points.length})</button>)}</div>}
       <p className="hint" data-testid="dm-caption">{DM_CAPTION}</p>
     </section>
   );

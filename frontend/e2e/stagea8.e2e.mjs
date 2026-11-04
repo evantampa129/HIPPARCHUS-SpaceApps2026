@@ -1,6 +1,7 @@
 // Round A8 browser tests (OFFLINE, SYNTHETIC dataset). Each test names its A8 item.
 //   npm run build && node --test e2e/stagea8.e2e.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { lint, openEverything, visibleText } from "./renderedLint.mjs";
@@ -212,7 +213,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       const card = pg.getByTestId("dm-lambda"); await card.waitFor();
       assert.equal(await pg.getByTestId("dm-too-few").count(), 0, "the stubbed pairs are enough to draw");
       const span = await pg.getByTestId("dm-span").innerText();
-      assert.match(span, /time gap of \d+ days? between the two photos/);
+      assert.match(span, /same time gap, \d+(?:\u2013\d+)? days, between the two photos/);
       assert.match(span, /not mixed in/, "another time gap exists and the caption says it is not mixed in");
       const m = await card.locator("svg").evaluate((svg) => {
         const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
@@ -243,5 +244,27 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       }
     }
     assert.deepEqual([...new Set(problems)], [], "rendered text breaks the typography rules");
+  });
+
+  test("A8 item 10 (stored data): the stored RW Aurigae pairs draw the plot in Tools at 1300 and 390 px, from the 182\u2013188 day group, and the caption says why", async () => {
+    const real = JSON.parse(readFileSync(new URL("./fixtures/rwaur_pairs.json", import.meta.url), "utf8")).comparisons;
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
+        const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
+        if (!ct.includes("json")) return r.fulfill({ response: res });
+        const j = await res.json(); j.comparisons = real;
+        await r.fulfill({ response: res, body: JSON.stringify(j) });
+      });
+      await pg.goto(`${base}/?star=rw_aur`);
+      await pg.getByTestId("dm-lambda").waitFor({ timeout: 60000 });
+      assert.equal(await pg.getByTestId("dm-too-few").count(), 0, `drawn, not "too few", at ${width} px`);
+      assert.ok(await pg.locator("[data-testid=dm-point]").count() >= 3);
+      const span = await pg.getByTestId("dm-span").innerText();
+      assert.match(span, /the headline pair \(371 days\) has too few pairs; showing 182\u2013188 days \(6 pairs\)/);
+      assert.match(span, /Drawn: 6 pairs with the same time gap, 182\u2013188 days, between the two photos/);
+      assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `fits ${width}px`);
+      await pg.close();
+    }
   });
 });

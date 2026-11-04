@@ -1,0 +1,455 @@
+{
+ "comparisons": [
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W10_2B_0591_3",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": -0.16062521863631218,
+    "dra": 0.019767218819175918,
+    "total": 0.16183696673445247
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 2.4444219022989273,
+    "flux_b": 2.3170026461822677,
+    "ratio": 0.9478734599797095,
+    "significance": -0.5241628215705723,
+    "x": 15.0,
+    "y": 25.0
+   },
+   "delta_flux": 49.85694708171633,
+   "delta_flux_err": 0.6211423001813269,
+   "dt_days": 187.6454640860029,
+   "flux_a": {
+    "flux": 80.32510790228844,
+    "flux_err": 0.40205422433223925,
+    "n_bad": 0,
+    "n_pix": 14,
+    "n_sky": 102,
+    "sky": 0.08293253183364868
+   },
+   "flux_b": {
+    "flux": 130.18205498400476,
+    "flux_err": 0.4734661104779844,
+    "n_bad": 0,
+    "n_pix": 14,
+    "n_sky": 96,
+    "sky": 0.09222399383337349
+   },
+   "flux_ratio": 1.6206894504563238,
+   "lambda_a_um": 0.7453958220635862,
+   "lambda_b_um": 0.7390348771553458,
+   "max_abs_z": 71.40661514909313,
+   "pair_id": 0,
+   "significance": 80.26654611537782,
+   "significance_with_floor": 16.036629973837428,
+   "significance_with_floor_conservative": 3.8140184012821177,
+   "snr_a": 199.78675273390843,
+   "snr_b": 274.9553813948381,
+   "sr_per_pixel": 8.899032150868777e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W37_1A_0234_2",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": 0.06160816587765794,
+    "dra": 0.12590108877711917,
+    "total": 0.14016650904575265
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 2.4444219022989273,
+    "flux_b": 2.6163305978557263,
+    "ratio": 1.0703269330859466,
+    "significance": 0.7160453903239322,
+    "x": 15.0,
+    "y": 25.0
+   },
+   "delta_flux": 120.77533734902181,
+   "delta_flux_err": 0.6962112681139899,
+   "dt_days": 371.24501934,
+   "flux_a": {
+    "flux": 80.32510790228844,
+    "flux_err": 0.40205422433223925,
+    "n_bad": 0,
+    "n_pix": 14,
+    "n_sky": 102,
+    "sky": 0.08293253183364868
+   },
+   "flux_b": {
+    "flux": 201.10044525131025,
+    "flux_err": 0.5683858993197239,
+    "n_bad": 0,
+    "n_pix": 14,
+    "n_sky": 92,
+    "sky": 0.11156774107446206
+   },
+   "flux_ratio": 2.5035813894696424,
+   "lambda_a_um": 0.7453958220635862,
+   "lambda_b_um": 0.752182758171844,
+   "max_abs_z": 138.5258108979482,
+   "pair_id": 1,
+   "significance": 173.47512584247258,
+   "significance_with_floor": 25.38911277699529,
+   "significance_with_floor_conservative": 5.98419505406403,
+   "snr_a": 199.78675273390843,
+   "snr_b": 353.80970128217206,
+   "sr_per_pixel": 8.899032150868777e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W10_2B_0591_4",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": -0.4809766183157649,
+    "dra": 0.03589772517851531,
+    "total": 0.48231437262377036
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 3.230363190174103,
+    "flux_b": 2.9120695195059856,
+    "ratio": 0.9014681470999047,
+    "significance": -1.0832223738900901,
+    "x": 14.0,
+    "y": 24.0
+   },
+   "delta_flux": 55.56381641883212,
+   "delta_flux_err": 0.6584629676296042,
+   "dt_days": 187.64546409800096,
+   "flux_a": {
+    "flux": 83.22029829025269,
+    "flux_err": 0.4666843741835808,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 93,
+    "sky": 0.09064435958862305
+   },
+   "flux_b": {
+    "flux": 138.7841147090848,
+    "flux_err": 0.46452037052476486,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 93,
+    "sky": 0.09688939929504983
+   },
+   "flux_ratio": 1.6676714402661559,
+   "lambda_a_um": 0.7632065851123939,
+   "lambda_b_um": 0.756644297476894,
+   "max_abs_z": 128.48696647314335,
+   "pair_id": 2,
+   "significance": 84.38411748325935,
+   "significance_with_floor": 16.768262458265824,
+   "significance_with_floor_conservative": 3.9871817306172423,
+   "snr_a": 178.32244423404697,
+   "snr_b": 298.76863000066396,
+   "sr_per_pixel": 8.899830791513544e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W37_1A_0234_3",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": -0.008331225731694758,
+    "dra": 0.59123554401316,
+    "total": 0.5912942396360121
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 3.230363190174103,
+    "flux_b": 2.794038400661598,
+    "ratio": 0.8649301134808348,
+    "significance": -1.4424759917410652,
+    "x": 14.0,
+    "y": 24.0
+   },
+   "delta_flux": 129.70511434051406,
+   "delta_flux_err": 0.7408439180460845,
+   "dt_days": 371.2450193640034,
+   "flux_a": {
+    "flux": 83.22029829025269,
+    "flux_err": 0.4666843741835808,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 93,
+    "sky": 0.09064435958862305
+   },
+   "flux_b": {
+    "flux": 212.92541263076674,
+    "flux_err": 0.5753741441868527,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 86,
+    "sky": 0.1120402626103508
+   },
+   "flux_ratio": 2.558575455811674,
+   "lambda_a_um": 0.7632065851123939,
+   "lambda_b_um": 0.7700237543094984,
+   "max_abs_z": 209.5009825160591,
+   "pair_id": 3,
+   "significance": 175.07751792388433,
+   "significance_with_floor": 25.749284477927585,
+   "significance_with_floor_conservative": 6.069704112674706,
+   "snr_a": 178.32244423404697,
+   "snr_b": 370.064269974598,
+   "sr_per_pixel": 8.899830791513544e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2025W36_1A_0446_1",
+   "b": "2026W11_1A_0285_1",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": -0.3130010084205992,
+    "dra": 0.04285839688221338,
+    "total": 0.3159216254953518
+   },
+   "changed": true,
+   "control_check": "no_control_star",
+   "control_star": null,
+   "delta_flux": 40.466877229618404,
+   "delta_flux_err": 0.7358894896064611,
+   "dt_days": 188.46204701399984,
+   "flux_a": {
+    "flux": 99.88192674517632,
+    "flux_err": 0.5001170965986687,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 104,
+    "sky": 0.09380881488323212
+   },
+   "flux_b": {
+    "flux": 140.34880397479472,
+    "flux_err": 0.5398298163337921,
+    "n_bad": 0,
+    "n_pix": 12,
+    "n_sky": 77,
+    "sky": 0.09807643246487835
+   },
+   "flux_ratio": 1.4051471427144122,
+   "lambda_a_um": 0.7808499207509608,
+   "lambda_b_um": 0.7742239913473395,
+   "max_abs_z": 54.08854199966188,
+   "pair_id": 4,
+   "significance": 54.99042696106351,
+   "significance_with_floor": 12.023679254284804,
+   "significance_with_floor_conservative": 2.870763625690711,
+   "snr_a": 199.71708110856494,
+   "snr_b": 259.9871287732152,
+   "sr_per_pixel": 8.898136012934251e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2025W36_1A_0606_2",
+   "b": "2026W10_1A_0445_2",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": 0.20768491443732273,
+    "dra": -0.16867103052798776,
+    "total": 0.26754988361838516
+   },
+   "changed": true,
+   "control_check": "no_control_star",
+   "control_star": null,
+   "delta_flux": 14.27214789021184,
+   "delta_flux_err": 0.7708793006862982,
+   "dt_days": 181.60572346099798,
+   "flux_a": {
+    "flux": 167.79359984397888,
+    "flux_err": 0.5398260297801557,
+    "n_bad": 0,
+    "n_pix": 13,
+    "n_sky": 92,
+    "sky": 0.10146364569664001
+   },
+   "flux_b": {
+    "flux": 182.06574773419072,
+    "flux_err": 0.5503115061475551,
+    "n_bad": 0,
+    "n_pix": 13,
+    "n_sky": 92,
+    "sky": 0.10282889451390453
+   },
+   "flux_ratio": 1.085057760865031,
+   "lambda_a_um": 0.8784873156882116,
+   "lambda_b_um": 0.8779813308350701,
+   "max_abs_z": 90.78335631621503,
+   "pair_id": 5,
+   "significance": 18.51411482641399,
+   "significance_with_floor": 3.296473875838628,
+   "significance_with_floor_conservative": 0.7808606486716929,
+   "snr_a": 310.8290274781912,
+   "snr_b": 330.8412520914535,
+   "sr_per_pixel": 8.889238527555086e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2026W10_2B_0591_4",
+   "b": "2026W37_1A_0234_2",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": 0.7128422478601237,
+    "dra": 0.24569807470256072,
+    "total": 0.7539970916700005
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 27.193750649690628,
+    "flux_b": 26.4819718000292,
+    "ratio": 0.9738256462364994,
+    "significance": -2.1951935613511675,
+    "x": 3.0,
+    "y": 7.0
+   },
+   "delta_flux": 59.8047574241607,
+   "delta_flux_err": 0.7450640773247814,
+   "dt_days": 183.59806299699994,
+   "flux_a": {
+    "flux": 140.866568043828,
+    "flux_err": 0.49995229301475935,
+    "n_bad": 0,
+    "n_pix": 13,
+    "n_sky": 104,
+    "sky": 0.09668610990047455
+   },
+   "flux_b": {
+    "flux": 200.6713254679887,
+    "flux_err": 0.5524202965397923,
+    "n_bad": 0,
+    "n_pix": 13,
+    "n_sky": 93,
+    "sky": 0.1121552223626751
+   },
+   "flux_ratio": 1.4245489774802604,
+   "lambda_a_um": 0.756644297476894,
+   "lambda_b_um": 0.752182758171844,
+   "max_abs_z": 142.92958943431856,
+   "pair_id": 6,
+   "significance": 80.26793834819547,
+   "significance_with_floor": 12.578688540470257,
+   "significance_with_floor_conservative": 2.969286668009442,
+   "snr_a": 281.7600199298804,
+   "snr_b": 363.25842248182823,
+   "sr_per_pixel": 8.895796542251932e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  },
+  {
+   "a": "2026W11_1A_0285_1",
+   "b": "2026W37_1A_0234_3",
+   "barely_detected": false,
+   "calibration_floor": 0.0234,
+   "calibration_floor_conservative": 0.1003,
+   "centroid_shift_arcsec": {
+    "ddec": 0.47615295595022644,
+    "dra": 0.6159189572966459,
+    "total": 0.778509986716629
+   },
+   "changed": true,
+   "control_check": "outside_floor",
+   "control_star": {
+    "flux_a": 3.485550582408905,
+    "flux_b": 3.11589223345864,
+    "ratio": 0.8939454929112549,
+    "significance": -1.0998800443441428,
+    "x": 14.0,
+    "y": 3.0
+   },
+   "delta_flux": 70.55174728273482,
+   "delta_flux_err": 0.8323727600966817,
+   "dt_days": 181.83723826400092,
+   "flux_a": {
+    "flux": 141.05417712032795,
+    "flux_err": 0.5733298318948546,
+    "n_bad": 0,
+    "n_pix": 11,
+    "n_sky": 86,
+    "sky": 0.10149209201335907
+   },
+   "flux_b": {
+    "flux": 211.60592440306277,
+    "flux_err": 0.6034379136335285,
+    "n_bad": 0,
+    "n_pix": 11,
+    "n_sky": 79,
+    "sky": 0.10852752177791475
+   },
+   "flux_ratio": 1.5001748173862999,
+   "lambda_a_um": 0.7742239913473395,
+   "lambda_b_um": 0.7700237543094984,
+   "max_abs_z": 145.91483143905683,
+   "pair_id": 7,
+   "significance": 84.75979833186769,
+   "significance_with_floor": 14.051184943327938,
+   "significance_with_floor_conservative": 3.3215843500325333,
+   "snr_a": 246.02623005704064,
+   "snr_b": 350.66726770431654,
+   "sr_per_pixel": 8.894161608897133e-10,
+   "verdict": {
+    "codes": [],
+    "comparable": true,
+    "kind": "comparison",
+    "reasons": []
+   }
+  }
+ ],
+ "note": "The 8 stored pairs of the RW Aurigae result as the Space serves them; used by the e2e test of the change-in-magnitude plot."
+}

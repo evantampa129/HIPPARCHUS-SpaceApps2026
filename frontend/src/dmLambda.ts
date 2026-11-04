@@ -33,21 +33,27 @@ export function bandHalf(points: DmPoint[]): number | null {
   return f.length ? Math.max(...f) : null;
 }
 
-/** Round A8, item 10: the points of ONE time baseline at a time. Pairs are grouped by their days apart (whole days); pairs with no stored time gap are never drawn and are counted instead. */
-export interface Baseline { days: number; points: DmPoint[] }
+/** Round A8, item 10: the points of ONE time gap at a time. Pairs are grouped by their days apart, each group spanning at most GAP_TOLERANCE_DAYS from its smallest value (so 182, 184 and 188 days are one group);
+ *  pairs with no stored time gap are never drawn and are counted instead. */
+export const GAP_TOLERANCE_DAYS = 10;
+export interface Baseline { days: number; maxDays: number; label: string; points: DmPoint[] }
+export const gapLabel = (lo: number, hi: number): string => (lo === hi ? `${lo} days` : `${lo}\u2013${hi} days`);
 export function baselines(points: DmPoint[]): { groups: Baseline[]; noGap: number } {
-  const by = new Map<number, DmPoint[]>();
-  let noGap = 0;
-  for (const p of points) {
-    if (p.dtDays === null) { noGap++; continue; }
-    const k = Math.round(p.dtDays);
-    by.set(k, [...(by.get(k) ?? []), p]);
+  const timed = points.filter((p) => p.dtDays !== null).sort((a, b) => Math.round(a.dtDays!) - Math.round(b.dtDays!));
+  const groups: Baseline[] = [];
+  for (const p of timed) {
+    const d = Math.round(p.dtDays!), g = groups[groups.length - 1];
+    if (g && d - g.days <= GAP_TOLERANCE_DAYS) { g.points.push(p); g.maxDays = d; g.label = gapLabel(g.days, d); }
+    else groups.push({ days: d, maxDays: d, label: gapLabel(d, d), points: [p] });
   }
-  return { groups: [...by.entries()].map(([days, pts]) => ({ days, points: pts })).sort((a, b) => b.points.length - a.points.length || a.days - b.days), noGap };
+  return { groups: groups.sort((a, b) => b.points.length - a.points.length || a.days - b.days), noGap: points.length - timed.length };
 }
-/** The default baseline: the one holding the headline pair (id "a|b"), else the one with the most points. */
-export function defaultBaseline(groups: Baseline[], headlineId: string | null): Baseline | null {
-  return groups.find((g) => headlineId !== null && g.points.some((p) => p.id === headlineId)) ?? groups[0] ?? null;
+/** The group to draw first. The group holding the headline pair (id "a|b") if it has enough points; otherwise the largest group that has enough, and `fellBack` says so. Null when no group has enough. */
+export function defaultBaseline(groups: Baseline[], headlineId: string | null): { group: Baseline; fellBack: boolean; headlineLabel: string | null } | null {
+  const head = headlineId === null ? undefined : groups.find((g) => g.points.some((p) => p.id === headlineId));
+  if (head && enough(head.points)) return { group: head, fellBack: false, headlineLabel: head.label };
+  const ok = groups.find((g) => enough(g.points));
+  return ok ? { group: ok, fellBack: !!head, headlineLabel: head?.label ?? null } : null;
 }
 /** The wavelength range of the drawn points with a small margin (a tenth of the span, at least 0.1 µm), never below 0. */
 export function lamRange(points: DmPoint[]): [number, number] {
@@ -55,4 +61,5 @@ export function lamRange(points: DmPoint[]): [number, number] {
   const pad = Math.max(0.1, (hi - lo) * 0.1);
   return [Math.max(0, lo - pad), hi + pad];
 }
-export const spanCaption = (days: number, n: number): string => `Drawn: ${n} pair${n === 1 ? "" : "s"} with the same time gap of ${days} day${days === 1 ? "" : "s"} between the two photos.`;
+export const spanCaption = (label: string, n: number): string => `Drawn: ${n} pair${n === 1 ? "" : "s"} with the same time gap, ${label}, between the two photos.`;
+export const fallbackCaption = (headlineLabel: string, label: string, n: number): string => `The time gap of the headline pair (${headlineLabel}) has too few pairs; showing ${label} (${n} pairs).`;

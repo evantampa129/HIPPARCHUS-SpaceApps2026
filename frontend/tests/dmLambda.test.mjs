@@ -25,17 +25,34 @@ test("too few pairs or one wavelength is not enough; the band is the central flo
 });
 test("the caption is the owner's sentence", () => assert.equal(D.DM_CAPTION, "Dust passing in front of a star usually dims it more at short wavelengths; a change intrinsic to the star can look different. This plot shows the data, not the cause."));
 
-test("A8 item 10: one time baseline at a time, default holds the headline pair, never mixed", () => {
+test("A8 item 10: time gaps within 10 days are one group labelled by its range; never mixed; no stored gap is counted", () => {
   const mk = (a, lam, dt) => ({ ...pr(a, a + "x", lam, 1.1), dt_days: dt });
-  const pts = D.dmPoints([mk("a", 1, 100), mk("b", 2, 100), mk("c", 3, 100), mk("d", 4, 30), mk("e", 5, null)]);
+  const pts = D.dmPoints([mk("a", 1, 182), mk("b", 2, 184), mk("c", 3, 188), mk("d", 4, 371), mk("e", 5, 371), mk("f", 2, null)]);
   const { groups, noGap } = D.baselines(pts);
-  assert.equal(noGap, 1); assert.deepEqual(groups.map((g) => g.days), [100, 30]);
-  assert.equal(D.defaultBaseline(groups, "d|dx").days, 30);
-  assert.equal(D.defaultBaseline(groups, null).days, 100);
+  assert.equal(noGap, 1);
+  assert.deepEqual(groups.map((g) => [g.label, g.points.length]), [["182\u2013188 days", 3], ["371 days", 2]]);
+});
+test("A8 item 10: the headline group is the default when it has enough points; otherwise the largest enough group, said so; null when none", () => {
+  const mk = (a, lam, dt) => ({ ...pr(a, a + "x", lam, 1.1), dt_days: dt });
+  const pts = D.dmPoints([mk("a", 1, 182), mk("b", 2, 184), mk("c", 3, 188), mk("d", 4, 371), mk("e", 5, 371)]);
+  const { groups } = D.baselines(pts);
+  const own = D.defaultBaseline(groups, "a|ax");
+  assert.equal(own.group.label, "182\u2013188 days"); assert.equal(own.fellBack, false);
+  const fb = D.defaultBaseline(groups, "d|dx");
+  assert.equal(fb.group.label, "182\u2013188 days"); assert.equal(fb.fellBack, true); assert.equal(fb.headlineLabel, "371 days");
+  assert.match(D.fallbackCaption(fb.headlineLabel, fb.group.label, 3), /^The time gap of the headline pair \(371 days\) has too few pairs; showing 182\u2013188 days \(3 pairs\)\.$/);
+  assert.equal(D.defaultBaseline(D.baselines(D.dmPoints([mk("a", 1, 10), mk("b", 2, 400)])).groups, "a|ax"), null);
 });
 test("A8 item 10: wavelength range fits the data with a small margin", () => {
   const pts = D.dmPoints([pr("a", "b", 1.2, 1.1), pr("c", "d", 2.4, 1.1), pr("e", "f", 3.2, 1.1)]);
   const [lo, hi] = D.lamRange(pts);
   assert.ok(lo < 1.2 && lo > 0.9 && hi > 3.2 && hi < 3.5);
-  assert.equal(D.spanCaption(100, 3), "Drawn: 3 pairs with the same time gap of 100 days between the two photos.");
+  assert.equal(D.spanCaption("100 days", 3), "Drawn: 3 pairs with the same time gap, 100 days, between the two photos.");
+});
+test("A8 item 10: on the stored RW Aurigae pairs (8 pairs at 182, 184, 188, 371, 371 days...) the headline's own gap has too few, so the largest enough group is drawn", () => {
+  const mk = (a, lam, dt) => ({ ...pr(a, a + "x", lam, 1.1), dt_days: dt });
+  const rw = [[1.0, 188], [2.0, 188], [3.0, 188], [1.5, 182], [2.5, 182], [3.5, 184], [1.2, 371.2], [2.2, 371.2]].map(([l, d], i) => mk("p" + i, l, d));
+  const { groups } = D.baselines(D.dmPoints(rw));
+  assert.deepEqual(groups.map((g) => [g.label, g.points.length]), [["182\u2013188 days", 6], ["371 days", 2]]);
+  assert.equal(D.defaultBaseline(groups, "p6|p6x").fellBack, true);
 });
