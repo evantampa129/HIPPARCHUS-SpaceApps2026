@@ -12,6 +12,7 @@ from typing import Any
 
 from hipparchus import calibration_floor
 from hipparchus.compare import SAME_VISIT_DAYS
+from hipparchus.typography import typo
 
 LABEL = "EXPERIMENTAL: re-reads the outputs of this analysis and the stored stability run; it adds no new measurement."
 DETECTION_SIGMA = 5.0
@@ -21,7 +22,7 @@ NULL_LIMIT_SIGMA = 3.0
 def _row(rid: str, title: str, state: str, fraction: float | None, value: str, why: str, source: str) -> dict[str, Any]:
     if fraction is not None:
         fraction = max(0.0, min(1.0, float(fraction)))
-    return {"id": rid, "title": title, "state": state, "fraction": fraction, "value": value, "why": why, "source": source}
+    return {"id": rid, "title": title, "state": state, "fraction": fraction, "value": typo(value), "why": typo(why), "source": source}
 
 
 def _pct(x: float) -> str:

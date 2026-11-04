@@ -21,7 +21,7 @@ export function ResultSummary({ r, kind }: { r: Analysis; kind: WordKind }) {
       {kind !== "refused" && (
         <details onToggle={(e) => setSure((e.currentTarget as HTMLDetailsElement).open)} data-testid="summary-sure">
           <summary>How sure are we?</summary>
-          {sure && <p>{floorsInMag(sureLine(r))}</p>}
+          {sure && <p>{floorsInMag(sureLine(r).replace(/^How sure are we: /, ""))}</p>}
         </details>
       )}
     </div>

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { lint, openEverything, visibleText } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const missing = missingPrerequisite();
@@ -180,6 +181,18 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
     assert.match(pg.url(), /example=moving/);
     assert.ok(pg.url().startsWith(base), "still in the app");
+    // A8 item 9 (owner correction): the example is never in the address together with a star or a position, and a reload on it shows the example again, read-only.
+    const noMix = (u) => { const q = new URL(u).searchParams; assert.ok(!(q.has("example") && (q.has("star") || q.has("ra") || q.has("dec"))), `example with star/ra/dec in ${u}`); };
+    noMix(pg.url());
+    const live = []; pg.on("request", (rq) => { if (/\/api\/(analyze|explore\/(search|live))/.test(rq.url())) live.push(rq.url()); });
+    await pg.reload();
+    await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
+    assert.match(pg.url(), /example=moving/); noMix(pg.url());
+    await pg.waitForTimeout(1500);
+    assert.deepEqual(live.filter((u) => !/mover_example/.test(u)), [], "nothing live started by the reload");
+    for (const b of lint(await (async () => { await openEverything(pg); return visibleText(pg); })())) assert.fail(`Kleopatra example: ${b}`);
+    await pg.waitForTimeout(900);   // the address follows the form after 400 ms: it must still name the example alone
+    assert.match(new URL(pg.url()).search, /^\?example=moving$/, `the address names the example alone: ${pg.url()}`);
     await pg.close();
   });
 
@@ -212,5 +225,23 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
       await pg.close();
     }
+  });
+
+  test("G1: the visible text of every stored result (all folds and tabs open, Simple and Tools view) follows the typography rules", async () => {
+    const problems = [];
+    for (const mode of ["explore", "science"]) {
+      for (const star of ["rw_aur", "barnard", "wise0855"]) {
+        const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+        // The offline dataset has no WISE 0855 files, so for it the page gets the RW Aurigae numbers: this test reads the TEXT the page draws around a result, not the star's numbers (those are checked in pytest).
+        await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch({ url: star === "wise0855" ? `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` : r.request().url() }); await r.fulfill({ response: res }); });
+        if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+        await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+        await pg.waitForTimeout(900);
+        await openEverything(pg);
+        for (const b of lint(await visibleText(pg))) problems.push(`[${mode} ${star}] ${b}`);
+        await pg.close();
+      }
+    }
+    assert.deepEqual([...new Set(problems)], [], "rendered text breaks the typography rules");
   });
 });
