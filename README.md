@@ -136,6 +136,8 @@ epochs before they are stacked.
 *Figure: SIMULATED injection-recovery on real cutouts (left) and the parallax motion of a distant body (right; the
 400–1000 AU span is illustrative). Data: [`injection_recovery_real_cutouts.json`](submission/evidence/injection_recovery_real_cutouts.json); feasibility only.*
 
+Per-channel reliability of the stored epochs: [`report/figures/channel_reliability.png`](report/figures/channel_reliability.png) (data: [`channel_reliability.json`](submission/evidence/channel_reliability.json)).
+
 RW Aur is a known variable young binary. At 6.15″ pixels both stars (1.6″ apart) fall in our aperture, so this is a
 measurement of the pair, not a discovery. **hipparchus has not found Planet X**, and we don't claim it has.
 
