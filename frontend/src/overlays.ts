@@ -5,7 +5,7 @@ import type { EpochOverlays, FlagPlaneOverlay, OverlayGeometry, UncertaintyMap }
 
 export const overlaysPath = (aid: string, obsId: string) => `/explore/pixels/${aid}/epoch/${obsId}/overlays`;
 
-export const SIGMA_LABEL = "Uncertainty (1-sigma) map";
+export const SIGMA_LABEL = "Uncertainty (1σ) map";
 export const FLAG_LABEL = "Quality-flag overlay";
 export const SIGMA_DISCLAIMER = "Display of the stored variance (square root), not a measurement and not a calibrated error bar.";
 export const SIGMA_CMAP = "viridis";

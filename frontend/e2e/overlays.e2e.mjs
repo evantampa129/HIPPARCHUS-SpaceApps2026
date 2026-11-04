@@ -125,7 +125,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.equal(overlayCalls.length, 0, "no overlay request before the user opts in");
     assert.equal((await status(page).innerText()).trim(), "");
     const text = await box.innerText();
-    assert.match(text, /Uncertainty \(1-sigma\) map/);
+    assert.match(text, /Uncertainty \(1σ\) map/);  // RULE CHANGE: owner-approved typography, A8 item 12
     assert.match(text, /not a measurement and not a calibrated error bar/);
     assert.match(text, /Quality-flag overlay/);
     assert.equal(await page.getByTestId("ov-plane").count(), 0, "the plane selector exists only when the overlay is on");
@@ -145,7 +145,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.equal(await status(page).getAttribute("aria-live"), "polite");
     assert.equal(await status(page).getAttribute("role"), "status");
     assert.match(await status(page).innerText(), /Showing the stored 1-sigma uncertainty, [0-9.e-]+ to [0-9.e-]+ MJy\/sr\. Display of the stored variance/);
-    assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1-sigma\) map of the stored variance: /);
+    assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1σ\) map of the stored variance: /);  // RULE CHANGE: owner-approved typography, A8 item 12
     const shown = await canvas.screenshot();
     assert.ok(!before.equals(shown), "the canvas changes when the map is on");
     assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1-sigma values/);
@@ -252,7 +252,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
         assert.ok(bb && bb.x >= 0 && bb.x + bb.width <= w + 1, `${id} fits the screen (${JSON.stringify(bb)})`);
       }
       // every control has exactly one accessible name
-      assert.equal(await page.getByLabel("Uncertainty (1-sigma) map", { exact: true }).count(), 1);
+      assert.equal(await page.getByLabel("Uncertainty (1σ) map", { exact: true }).count(), 1);
       assert.equal(await page.getByLabel("Quality-flag overlay", { exact: true }).count(), 1);
       assert.equal(await page.getByLabel("Flag plane (one at a time)").count(), 1);
       await page.close();

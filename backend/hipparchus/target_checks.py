@@ -34,7 +34,7 @@ def _stability_parts(cl: dict) -> str:
     g, lo, wl = cl.get("settings_grid"), cl.get("leave_one_pair_out"), cl.get("wavelength_rule")
     if not (g and lo and wl and cl.get("with_current_floors")):
         return "Stored run over aperture, annulus, mask, calibration and leave-one-pair-out."
-    return (f"The {cl['n_checks']} checks are the {g[1]} aperture x annulus cells of the table, {lo[1]} leave-one-pair-out runs, 2 calibration floors "
+    return (f"The {cl['n_checks']} checks are the {g[1]} aperture × annulus cells of the table, {lo[1]} leave-one-pair-out runs, 2 calibration floors "
             f"(central and conservative) and {wl[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.")
 
 
@@ -89,7 +89,7 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
     else:
         st, why = "refused", "No pair survived the quality and wavelength rules, so no change can be claimed."
     rows.append(_row("pairs", "Pair compatibility", st, len(comps) / total_pairs if total_pairs else 0.0,
-                     f"{len(comps)} of {total_pairs:,} pairs comparable", why + (" Other reasons for refusing pairs (a pair can have more than one): " + ", ".join(f"{k.replace('_', ' ')} in {v:,}" for k, v in other_reasons.items()) + "." if other else ""),
+                     f"{len(comps)} of {total_pairs:,} pairs comparable", why + (" Other reasons for refusing pairs (a pair can have more than one): " + ", ".join(f"{k.replace('_', ' ').replace('nan pixels', 'pixels with no data (NaN)')} in {v:,}" for k, v in other_reasons.items()) + "." if other else ""),
                      "comparisons, refused_pairs"))
 
     # 4. Same-visit null test

@@ -126,7 +126,7 @@ def test_rw_aur_null_row_says_136_same_visit_pairs_exist_but_none_is_comparable(
 def test_the_25_checks_are_broken_down_so_they_agree_with_the_12_cell_table():
     # Audit 2026-12-16: "25 of 25" next to a table of 12 cells: 12 cells + 8 leave-one-pair-out + 2 floors + 3 wavelength rules = 25.
     row = _by(_build("rw_aur_spherex-d1.json", "rw_aur"))["stability"]
-    assert "The 25 checks are the 12 aperture x annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]
+    assert "The 25 checks are the 12 aperture × annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]  # RULE CHANGE: owner-approved typography, A8 item 12
     assert "2 calibration floors" in row["why"] and "3 wavelength rules" in row["why"]
     assert 12 + 8 + 2 + 3 == 25
 

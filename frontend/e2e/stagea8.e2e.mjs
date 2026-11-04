@@ -194,6 +194,13 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     for (const b of lint(await (async () => { await openEverything(pg); return visibleText(pg); })())) assert.fail(`Kleopatra example: ${b}`);
     await pg.waitForTimeout(900);   // the address follows the form after 400 ms: it must still name the example alone
     assert.match(new URL(pg.url()).search, /^\?example=moving$/, `the address names the example alone: ${pg.url()}`);
+    // The path a visitor takes: the logo goes home, RW Aurigae is opened from the gallery, and the address names the star and no longer the example.
+    await pg.getByTestId("brand-home").click();
+    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.waitForTimeout(900);
+    assert.ok(new URL(pg.url()).searchParams.get("star") === "rw_aur" && !new URL(pg.url()).searchParams.has("example"), `star=rw_aur and no example= in ${pg.url()}`);
+    noMix(pg.url());
     await pg.close();
   });
 
