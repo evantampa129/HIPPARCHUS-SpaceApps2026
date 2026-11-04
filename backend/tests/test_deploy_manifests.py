@@ -182,4 +182,4 @@ def test_images_carry_the_staged_commit_for_the_reproduce_card():
     script = (ROOT / "deploy" / "deploy_space.sh").read_text()
     assert 'rev-parse HEAD' in script and '"$OUT/COMMIT"' in script
     for name in ("Dockerfile", "Dockerfile.live"):
-        assert "COPY COMMIT /app/COMMIT" in (ROOT / "deploy" / name).read_text(), name
+        assert "COPY COMMI[T] /app/" in (ROOT / "deploy" / name).read_text(), name
