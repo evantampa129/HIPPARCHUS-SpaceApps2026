@@ -1,7 +1,7 @@
 // HIPPARCHUS: the Explore front door. One plain sentence, two buttons, three steps, a star search and a gallery of stars that already have photos stored.
 // Display only: nothing is measured here and nothing new is downloaded; a card opens the same stored analysis as before.
-import { FormEvent, useState } from "react";
-import { Chip } from "./Chip";
+import { FormEvent, ReactNode, useState } from "react";
+import thumbs from "./caseThumbs.json";
 import { HOME_CASES } from "./Home";
 import { PLAIN_SENTENCES } from "./plain";
 import type { Target } from "./api";
@@ -42,26 +42,53 @@ export function StarSearch({ onSearch, busy }: { onSearch: (name: string) => voi
   );
 }
 
-export function Gallery({ targets, onOpen, busy = false }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean }) {
+// The real pictures: two exposures from the stored SPHEREx cutouts (backend/scripts/make_case_thumbs.py). Never synthetic, never AI-made.
+const THUMBS = thumbs.cases as unknown as Record<string, { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; note: string }>;
+const IMG = import.meta.glob("./assets/cases/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const src = (file: string) => IMG[`./assets/cases/${file}`];
+const PLAIN_LABEL: Record<string, string> = { changed: "Changed", notsig: "No clear change", refused: "We can't tell" };
+// Order of the three cards: changed, no clear change, we cannot tell.
+const ORDER = ["rw_aur", "wise0855", "barnard"];
+
+/** A slow before/after blink of the real RW Aurigae cutouts, labelled with the star and both dates. With reduced motion the two pictures sit side by side. */
+export function HeroBlink() {
+  const t = THUMBS.rw_aur;
+  return (
+    <figure className="blink" data-testid="hero-blink">
+      <div className="blink-stack">
+        <img className="blink-a" src={src(t.a.file)} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.a.date}`} />
+        <img className="blink-b" src={src(t.b.file)} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.b.date}, brighter`} />
+      </div>
+      <figcaption>{t.star} · SPHEREx photos from {t.a.date} and {t.b.date} · {t.wavelength_um.toFixed(2)} µm</figcaption>
+    </figure>
+  );
+}
+
+export function Gallery({ targets, onOpen, busy = false, search }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode }) {
   const others = targets.filter((t) => !HOME_CASES.some((c) => c.id === t.id));
+  const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
   return (
     <section id="pick-a-star" className="home-cases" aria-labelledby="gallery-h" data-testid="home-cases" tabIndex={-1}>
-      <h2 id="gallery-h" className="cases-h">Stars with ready answers</h2>
+      <h2 id="gallery-h" className="cases-h">Pick a star</h2>
       <div className="cases">
-        {HOME_CASES.map((c) => {
+        {cases.map((c) => {
           const t = targets.find((x) => x.id === c.id);
+          const th = THUMBS[c.id];
           return (
             <article key={c.id} className="case card" data-testid={`case-${c.id}`}>
-              <h3>{c.title}</h3>
-              <p className="case-star hint" data-testid={`case-star-${c.id}`}>{c.star}</p>
-              <p><Chip kind={c.kind} /></p>
+              <div className="thumbs" data-testid={`thumbs-${c.id}`}>
+                <figure><img src={src(th.a.file)} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.a.date}${c.id === "barnard" ? ", flagged pixels in red" : ""}`} /><figcaption>{th.a.date}</figcaption></figure>
+                <figure><img src={src(th.b.file)} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.b.date}${c.id === "barnard" ? ", flagged pixels in red" : ""}`} /><figcaption>{th.b.date}</figcaption></figure>
+              </div>
+              <h3><span className={`chip chip-${c.kind}`} data-testid={`chip-${c.kind}`}>{PLAIN_LABEL[c.kind]}</span></h3>
+              <p className="case-star" data-testid={`case-star-${c.id}`}>{c.star}</p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
               <button type="button" className="btn" disabled={!t || busy} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>
-              <details className="more"><summary>More</summary><p className="eyebrow">{c.eyebrow.split("µm")[0]}<span className="nu">µm</span></p><p className="hint">{c.key}. {c.detail}</p></details>
             </article>
           );
         })}
       </div>
+      {search}
       {others.length > 0 && (
         <details className="more" data-testid="more-stars"><summary>More stars</summary>
           <p>{others.map((t) => <button key={t.id} type="button" className="btn" disabled={busy} onClick={() => onOpen(t)}>{t.name}</button>)}</p>

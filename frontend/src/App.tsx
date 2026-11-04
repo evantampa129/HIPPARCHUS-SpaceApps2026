@@ -1,5 +1,6 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
+import HowWrong from "./HowWrong";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { Chip } from "./Chip";
@@ -19,18 +20,17 @@ import TrustMap from "./TrustMap";
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
 import JudgeTour from "./JudgeTour";
-import { Gallery, HowItWorks, StarSearch } from "./ExploreHome";
+import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
 import { plainError } from "./plain";
 import ResultView, { headlinePair } from "./ResultView";
 import { FeedbackLink, feedbackOn } from "./Feedback";
-import { Mode, applyPaper, loadPaper, setMode, useMode } from "./mode";
+import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import Logo from "./Logos";
-import heroArt from "./assets/hero_art.svg?raw";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
@@ -127,7 +127,8 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mode: Mode = useMode();
   const science = mode === "science";
-  const [paper, setPaper] = useState<boolean>(loadPaper);
+  const [wrong, setWrong] = useState(false);   // "How we can be wrong" page
+  const [about, setAbout] = useState(false);   // "About the name" page (Explore); in Tools it is inline
   const [tourOpen, setTourOpen] = useState(false);
   const [judgeTour, setJudgeTour] = useState(false);
   const [edited, setEdited] = useState(false);   // Explore shows the "Read as ..." lines only for a position the visitor typed (or when there is a warning)
@@ -349,7 +350,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !about && !wrong;
   const tabsNav = (
     <nav className="tabs" role="tablist" aria-label="Views">
       {VIEWS.map((v, i) => (
@@ -368,7 +369,7 @@ export default function App() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); setBusy(null); setProgress(null);
-    setJudgeTour(false); setMode("explore"); setView("analysis");
+    setJudgeTour(false); setAbout(false); setWrong(false); setMode("explore"); setView("analysis");
     history.replaceState(null, "", window.location.pathname);
     window.scrollTo({ top: 0 });
   };
@@ -386,20 +387,23 @@ export default function App() {
               <a className="brand-home" href={window.location.pathname} aria-label="HIPPARCHUS, home" data-testid="brand-home" onClick={goHome}>
                 <Logo kind="mark" alt="" className="mark" />
                 {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
+                <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
               </a>
-              <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
             </span>
           </div>
-          {tabsNav}
+          {(science || view !== "analysis") && tabsNav}
           <div className="top-tools">
-            <div role="group" aria-label="Level of detail" className="seg">
-              <button type="button" aria-pressed={!science} onClick={() => setMode("explore")} data-testid="mode-explore">Explore</button>
-              <button type="button" aria-pressed={science} onClick={() => setMode("science")} data-testid="mode-science">Science</button>
-            </div>
-            <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
-              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
-            <button type="button" className="theme-toggle" data-testid="paper-toggle" aria-pressed={paper} title="Set the page in the report typeface"
-              onClick={() => { setPaper(!paper); applyPaper(!paper); }}>Aa Paper</button>
+            {science
+              ? <button type="button" className="nav-link" data-testid="mode-explore" onClick={() => setMode("explore")}>Simple view</button>
+              : <button type="button" className="nav-link" data-testid="mode-science" onClick={() => { setAbout(false); setMode("science"); }}>Tools</button>}
+            <button type="button" className="icon-btn theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
+              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                {theme === "dark"
+                  ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+                  : <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+              </svg>
+            </button>
           </div>
         </div>
       )}
@@ -410,22 +414,15 @@ export default function App() {
           {tabsNav}
         </>
       ) : isHome && (
-        <header className="hero">
-          <div className="hero-art" aria-hidden="true">
-            <div className="hero-stars" /><div className="hero-limb" /><div className="hero-sun" />
-            <span dangerouslySetInnerHTML={{ __html: heroArt }} />
-          </div>
-          <div className="hero-inner">
-            <div className="hero-scrim">
-              <h1>HIPPARCHUS</h1>
-              <p className="tagline">Ancient curiosity. Infinite discovery.</p>
-              <p className="sub" data-testid="hero-sentence">Did this star get brighter or fainter? See what NASA's photos say.</p>
-              <div className="hero-actions">
-                <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
-                <button type="button" className="hero-btn" data-testid="judge-tour-open" onClick={() => setJudgeTour(true)}>60-second tour</button>
-              </div>
+        <header className="hero" data-testid="hero">
+          <div className="hero-copy">
+            <h1>Has this star really changed?</h1>
+            <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
+            <div className="hero-actions">
+              <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
           </div>
+          <HeroBlink />
         </header>
       )}
 
@@ -433,7 +430,8 @@ export default function App() {
       {science && !embed && <ChallengePanel />}
       {science && !embed && <FeasibilityPanel />}
       {science && !embed && <PlanetXMapPanel />}
-      {!embed && (science || isHome) && <NameStory collapsed={!science} />}
+      {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={() => setAbout(false)}>← Back</button></div>}
+      {!embed && (science || about) && <NameStory collapsed={false} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
       <main>
@@ -457,17 +455,17 @@ export default function App() {
       )}
       {view === "analysis" && <>
       {isHome && judgeTour && <JudgeTour onExit={() => setJudgeTour(false)} />}
-      {isHome && !science && <HowItWorks />}
-      {isHome && !science && <StarSearch onSearch={findStar} busy={!!busy} />}
-      {isHome && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
+      {isHome && science && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
           <p className="hint"><b>Some parts of the link were not used.</b></p>
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!science && !res && !embed && <Gallery targets={targets} onOpen={analyzeTarget} busy={!!busy} />}
-      {isHome && (
+      {!embed && wrong && <HowWrong onBack={() => setWrong(false)} />}
+      {!science && !res && !embed && !about && !wrong && view === "analysis" && <Gallery targets={targets} onOpen={analyzeTarget} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
+      {!science && !res && !embed && isHome && <HowItWorks />}
+      {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
           <p><button type="button" className="btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button></p>
           {!science && <p className="hint">The coordinate form, the detector choice and every number are in the Science view (top right).</p>}
@@ -532,7 +530,7 @@ export default function App() {
       {res && (
         <>
           <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? "This position"} mode={mode} pair={pairSel} onPair={setPairSel}
-            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} />
+            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => setMode("explore")} />
           {science && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={science} />
@@ -557,11 +555,13 @@ export default function App() {
           </>}
         </>
       )}
+      {!(isHome && !science) && (
       <Provenance dois={meta?.release_dois} note={res?.target_evidence
         ? "Cutouts retrieved earlier from the IRSA SPHEREx collections and read from the operator's evidence directory, each checked against its SHA-256 in the ledger; their redistribution terms are unverified (register L-31)."
         : res
         ? `Exposures ${res.epochs.length ? `${res.epochs[0].obs_id} … ${res.epochs[res.epochs.length - 1].obs_id}` : "(none)"} from the IRSA archive (${res.archive_status}); each cutout's URL and sha256 are in the evidence file.`
         : "Archive listings and cutouts come from the IRSA SPHEREx collections; checksums are kept in the evidence file of each analysis."} />
+      )}
       </>}
       </div>
       </main>
@@ -571,6 +571,12 @@ export default function App() {
           "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
         ) : (
           <>
+            <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
+              <button type="button" className="linkish" data-testid="foot-tools" onClick={() => { setAbout(false); setMode("science"); window.scrollTo({ top: 0 }); }}>Tools</button>
+              <button type="button" className="linkish" data-testid="foot-about" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); history.replaceState(null, "", window.location.pathname); setAbout(true); window.scrollTo({ top: 0 }); }}>About the name</button>
+              <button type="button" className="linkish" data-testid="foot-wrong" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setWrong(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>How we can be wrong</button>
+              <button type="button" className="linkish" data-testid="judge-tour-open" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setAbout(false); setView("analysis"); history.replaceState(null, "", window.location.pathname); setJudgeTour(true); window.scrollTo({ top: 0 }); }}>60-second tour</button>
+            </nav>
             <div className="foot-cols">
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>

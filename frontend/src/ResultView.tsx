@@ -1,6 +1,7 @@
 // HIPPARCHUS: the result view of the redesign. A large compare stage (Split, Opacity, Difference) for the chosen pair, the epoch timeline under it, and a side panel.
 // Explore says the answer in plain words with one number; Science adds the three error models, the floor note and the "Why not the other pairs?" bars.
 // Pipeline stage: Explain. Display only: every number is one the analysis already holds (nothing is measured here), and the images are the server's pair images.
+import { bhLine } from "./bh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { Chip, ChipKind } from "./Chip";
@@ -52,6 +53,21 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
 
+/** E2 (owner 2026-12-15): a three-level "How sure are we" line made only from the counts the result already carries. */
+export function bhText(r: Pick<Analysis, "comparisons">): string {
+  const sig = r.comparisons.map((c) => c.significance_with_floor).filter((x): x is number => x != null && Number.isFinite(x));
+  const k = ruleCounts(r);
+  const main = (k.central ?? k.stat) > 0;
+  return bhLine(sig, main);
+}
+
+export function sureLine(r: Pick<Analysis, "comparisons">): string {
+  const k = ruleCounts(r);
+  const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
+  const level = k.n === 0 ? "Nothing to judge" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
+  return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
+}
+
 interface Props {
   r: Analysis;
   name: string;
@@ -62,9 +78,10 @@ interface Props {
   displayOnly: boolean;
   onNew: () => void;
   onScience: (anchor?: string) => void;
+  onSimple: () => void;
 }
 
-export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience }: Props) {
+export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple }: Props) {
   const kind = displayOnly ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
   const title = displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
@@ -78,6 +95,10 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
         {kind && <Chip kind={kind} />}
         {mode === "science" && <span className="runline">{runTag}</span>}
         <button type="button" className="btn" onClick={onNew} data-testid="new-target">← All cases</button>
+        {/* One toggle per result: the plain answer, or every table and check (nothing is removed from the detailed view). */}
+        {mode === "explore"
+          ? <button type="button" className="btn" aria-expanded={false} onClick={() => onScience()} data-testid="to-science">Show details</button>
+          : <button type="button" className="btn" aria-expanded={true} onClick={onSimple} data-testid="to-explore">Hide details</button>}
       </div>
       <div className="result-grid">
         <div className="result-main">
@@ -207,6 +228,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
           <p className="hint"><a href={evidence} data-testid="how-evidence">Open the evidence file</a>. Every check and number is also in the Science view.</p>
         </details>
       )}
+      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="sure-line">{sureLine(r)}</p>}
+      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="bh-line">{bhText(r)}</p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
@@ -241,7 +264,6 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
       )}
       <div className="side-actions">
         {mode === "explore" && refused.length > 0 && <button type="button" className="btn" onClick={() => onScience("trust-h")} data-testid="why-others">Why not the others?</button>}
-        {mode === "explore" && <button type="button" className="btn primary" onClick={() => onScience()} data-testid="to-science">Science view</button>}
         {mode === "science" && <><a className="btn" href={evidence} data-testid="stage-evidence">Evidence JSON</a><a className="btn" href={tex} data-testid="stage-latex">LaTeX report</a></>}
       </div>
       {(displayOnly || kind) && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}

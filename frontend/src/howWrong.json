@@ -1,0 +1,96 @@
+{
+ "title": "How we can be wrong, and what we did about it",
+ "intro": "SPHEREx is the core data. Other surveys are used only to check it.",
+ "types": [
+  "Fixed",
+  "Improves with more data",
+  "Limit of the instrument or data"
+ ],
+ "rows": [
+  {
+   "problem": "The error allowance rests on very few stars.",
+   "why": "The calibration floor uses N=6 control ratios, all from one field.",
+   "type": "Improves with more data",
+   "now": "We show a central floor (2.3%) and a cautious one (10.0%). Thresholds stay frozen.",
+   "next": "More control stars from more SPHEREx fields.",
+   "evidence": "submission/evidence/floor_pair_table.json"
+  },
+  {
+   "problem": "Our first blind test failed.",
+   "why": "Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor.",
+   "type": "Improves with more data",
+   "now": "We published the failure as it was. Round 2 is pre-registered.",
+   "next": "Run round 2 on new data.",
+   "evidence": "submission/evidence/blind_test.json"
+  },
+  {
+   "problem": "Many pairs give many chances for a false alarm.",
+   "why": "The false-alarm rate rises (5.3 to 15.6 per cent) as pairs grow from 3 to 66.",
+   "type": "Fixed",
+   "now": "Show details adds a Benjamini–Hochberg check beside the verdict. The verdict itself is unchanged.",
+   "next": "Use it as the main rule only if round 2 supports it.",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json"
+  },
+  {
+   "problem": "Bright stars saturate the detector.",
+   "why": "Bright red giants and Barnard's Star are too bright. 9 of 10 blind-test variables were refused.",
+   "type": "Limit of the instrument or data",
+   "now": "We refuse them and say so. Refusing is the correct answer.",
+   "next": "Nothing to fix.",
+   "evidence": "submission/evidence/blind_test.json"
+  },
+  {
+   "problem": "Few photos of the same colour per star.",
+   "why": "Of 1540 RW Aur pairs, only 8 could be compared. 1,532 were refused.",
+   "type": "Improves with more data",
+   "now": "We keep only fair pairs and list every refusal with its reason.",
+   "next": "Each new SPHEREx release adds visits.",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json"
+  },
+  {
+   "problem": "Crowded deep fields blur neighbours together.",
+   "why": "SPHEREx pixels are large. The floor flagged 5 of 32 quiet stars in the deep fields.",
+   "type": "Limit of the instrument or data",
+   "now": "We do not claim the floor holds there.",
+   "next": "Planned: measure with Gaia star positions.",
+   "evidence": "submission/evidence/deep_field_validation.json"
+  },
+  {
+   "problem": "Method v2.1 did not beat the simple floor.",
+   "why": "It flagged 2 of 43 quiet stars and refused 48 of 91. A known SysRem defect also exists.",
+   "type": "Improves with more data",
+   "now": "The simple floor stays the main answer. v2.1 is labelled experimental.",
+   "next": "A fix is planned. It needs a new name and a new test.",
+   "evidence": "submission/evidence/method_v2_validation.json"
+  },
+  {
+   "problem": "WISE 0855 is very faint.",
+   "why": "It is detected in only 21 of 45 epochs, so its motion is uncertain.",
+   "type": "Limit of the instrument or data",
+   "now": "Its motion fit is experimental and compared with the published value.",
+   "next": "More epochs would tighten it.",
+   "evidence": "submission/evidence/wise0855_position_check.json"
+  },
+  {
+   "problem": "Automated checks found bugs in our app.",
+   "why": "Scripts click through the app in odd ways that people may not.",
+   "type": "Fixed",
+   "now": "Each bug was fixed and its test kept. These runs are not user feedback.",
+   "next": "Real feedback once the form is live.",
+   "evidence": "docs/UI_CHECKS.md"
+  },
+  {
+   "problem": "The independent optical check of RW Aur found nothing.",
+   "why": "Public ZTF data has no RW Aur rows on the two SPHEREx dates.",
+   "type": "Limit of the instrument or data",
+   "now": "We report it as no overlapping data. We do not claim confirmation.",
+   "next": "Try another public source later.",
+   "evidence": "submission/evidence/rw_aur_external_check.json"
+  }
+ ],
+ "bh": {
+  "rw_aur": "8 pairs: change flagged",
+  "wise0855": "27 pairs: no change flagged",
+  "barnard": "no pair to test"
+ }
+}

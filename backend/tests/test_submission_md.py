@@ -15,8 +15,9 @@ LINKS = re.findall(r"\]\(([^)\s]+)\)", TEXT) + re.findall(r"<(https?://[^>]+)>",
 def test_it_is_the_first_link_of_the_readme_and_lists_every_required_item():
     readme = (ROOT / "README.md").read_text()
     # RULE CHANGE (owner 2026-12-14): the app link comes first, then Judge Mode and SUBMISSION.md, all three on the line under the title
-    top = "\n".join(readme.splitlines()[:5])
-    assert top.index("Open the app") < top.index("Judge Mode") < top.index("SUBMISSION.md")
+    # RULE CHANGE (owner 2026-12-15): title, one sentence, the large "Open the live app" link, then Judge Mode, film, report, slides and SUBMISSION.md
+    top = "\n".join(readme.splitlines()[:14])
+    assert top.index("Open the live app") < top.index("Judge Mode") < top.index("SUBMISSION.md")
     for needle in ("evantampa129-hipparchus.hf.space", "29.4 seconds", "English subtitles", "7 slides", ".tex", ".pdf", "Judge Mode",
                    "./reproduce.sh", "SPHEREx", "RESOURCES_AND_ATTRIBUTIONS", "AI-use statement"):
         assert needle in TEXT, needle

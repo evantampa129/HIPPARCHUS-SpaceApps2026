@@ -35,7 +35,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
   const isFrontDoor = async (page) => {
     await page.getByTestId("pick-star").waitFor({ timeout: 10000 });
     assert.equal(await page.getByTestId("plain-answer").count(), 0, "no result is left on the front door");
-    assert.equal(await page.getByTestId("mode-explore").getAttribute("aria-pressed"), "true", "the front door is the Explore one");
+    assert.equal(await page.getByTestId("mode-explore").count(), 0, "the front door is the simple one (RULE CHANGE 2026-12-15: no switch, the Simple view button exists only in Tools)");
     assert.equal(new URL(page.url()).hash, "", "no tab in the address");
   };
 
@@ -70,6 +70,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
       await page.getByTestId("mode-science").click();
       await page.getByTestId("brand-home").click();
       await isFrontDoor(page);
+      await page.getByTestId("mode-science").click();   // RULE CHANGE (2026-12-15): the tabs live behind Tools
       // 3. another tab
       await page.getByRole("tab", { name: "Candidates" }).click();
       assert.equal(new URL(page.url()).hash, "#candidates");

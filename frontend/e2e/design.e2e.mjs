@@ -47,8 +47,9 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     const n = await bodyWords(page);
     console.log(`Home (Explore, without footer): ${n} words`); if (n > 180) console.log(await visibleText(page));
     assert.ok(n <= 180, `Home has ${n} words, the budget is 180`);
-    await page.getByTestId("case-rw_aur").locator("summary").click();   // RULE CHANGE (owner 2026-12-14): the wavelength line of a card sits behind its More
-    assert.match(await page.getByTestId("case-rw_aur").locator(".eyebrow").innerText(), /0\.76 µm$/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
+    // RULE CHANGE (owner 2026-12-15): the cards carry two real thumbnails with dates and no More line; the µm unit is checked in the hero caption
+    assert.equal(await page.getByTestId("home-cases").locator("article.case img").count() >= 6, true, "every card shows a real before and after thumbnail");
+    assert.match(await page.getByTestId("hero").innerText(), /0\.76 µm/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     await page.close();
   });
 
@@ -100,8 +101,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     assert.ok(n <= 60, `the panel has ${n} words, the budget is 60: ${side}`);
     assert.ok(await page.getByTestId("stage-timeline").count() >= 0);
     await page.getByTestId("to-science").click();
-    await page.getByTestId("mode-science").waitFor();
-    assert.equal(await page.getByTestId("mode-science").getAttribute("aria-pressed"), "true");
+    await page.getByTestId("mode-explore").waitFor();   // RULE CHANGE (owner 2026-12-15): Show details switches to the Tools layout, whose back button is "Simple view"
     await page.close();
   });
 

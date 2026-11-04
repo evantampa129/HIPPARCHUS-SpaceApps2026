@@ -42,5 +42,6 @@ test("the README tells the same three paragraphs", () => {
 });
 
 test("the app shows it outside the embed view", () => {
-  assert.match(app, /\{!embed && \(science \|\| isHome\) && <NameStory collapsed=\{!science\} \/>\}/);   // D1: full story in Science, collapsed on Home, hidden in embed and on Explore results
+  // RULE CHANGE (owner 2026-12-15, simple and clean UI): the story is OFF the home; it is the full story in Tools (Science) and on the "About the name" page reached from the footer, hidden in embed and on results.
+  assert.match(app, /\{!embed && \(science \|\| about\) && <NameStory collapsed=\{false\} \/>\}/);
 });

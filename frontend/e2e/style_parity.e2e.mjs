@@ -109,7 +109,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     const page = await ctx.newPage();
     if (which === "app") {
       await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
-      await page.getByRole("tab", { selected: true }).waitFor();
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
     } else {
       await page.goto(`${siteBase}/index.html`);
       await page.waitForLoadState("load");
