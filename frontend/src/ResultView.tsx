@@ -2,6 +2,9 @@
 // Explore says the answer in plain words with one number; Science adds the three error models, the floor note and the "Why not the other pairs?" bars.
 // Pipeline stage: Explain. Display only: every number is one the analysis already holds (nothing is measured here), and the images are the server's pair images.
 import { bhLine } from "./bh";
+import { Terms } from "./Term";
+import { pairsCsv, splitText } from "./pairs";
+import { download } from "./imaging";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { Chip, ChipKind } from "./Chip";
@@ -228,8 +231,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
           <p className="hint"><a href={evidence} data-testid="how-evidence">Open the evidence file</a>. Every check and number is also in the Science view.</p>
         </details>
       )}
-      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="sure-line">{sureLine(r)}</p>}
-      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="bh-line">{bhText(r)}</p>}
+      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={sureLine(r)} /></p>}
+      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={bhText(r)} /></p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
@@ -243,10 +246,12 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
             <thead><tr><th scope="col">Error model</th><th scope="col">This pair</th><th scope="col">Pairs ≥{FLOOR_INFO.rule_sigma}σ</th></tr></thead>
             <tbody>
               <tr><th scope="row">Statistical only</th><td className="mono">{f1(p.significance)}σ</td><td className="mono">{k.stat} / {k.n}</td></tr>
-              <tr><th scope="row">Central floor {p.calibration_floor != null ? `${(p.calibration_floor * 100).toFixed(1)}%` : ""}</th><td className="mono">{f1(p.significance_with_floor)}σ</td><td className="mono">{k.central ?? "n/a"} / {k.n}</td></tr>
-              <tr><th scope="row">Conservative floor {p.calibration_floor_conservative != null ? `${(p.calibration_floor_conservative * 100).toFixed(0)}%` : ""}</th><td className="mono">{f1(p.significance_with_floor_conservative)}σ</td><td className="mono">{k.conservative ?? "n/a"} / {k.n}</td></tr>
+              <tr><th scope="row"><Terms text={`Central floor ${p.calibration_floor != null ? `${(p.calibration_floor * 100).toFixed(1)}%` : ""}`} /></th><td className="mono">{f1(p.significance_with_floor)}σ</td><td className="mono">{k.central ?? "n/a"} / {k.n}</td></tr>
+              <tr><th scope="row"><Terms text={`Conservative floor ${p.calibration_floor_conservative != null ? `${(p.calibration_floor_conservative * 100).toFixed(0)}%` : ""}`} /></th><td className="mono">{f1(p.significance_with_floor_conservative)}σ</td><td className="mono">{k.conservative ?? "n/a"} / {k.n}</td></tr>
             </tbody>
           </table>
+          {splitText(p) && <p className="hint" data-testid="split-line"><Terms text={splitText(p) ?? ""} /></p>}
+          <p><button type="button" className="btn" data-testid="pairs-csv" onClick={() => download(new Blob([pairsCsv(r.comparisons, name, new Date().toISOString())], { type: "text/csv" }), `hipparchus_pairs_${name.replace(/[^A-Za-z0-9]+/g, "_")}.csv`)}>Download the pair table (CSV)</button></p>
           <p className="hint" data-testid="floor-note">{FLOOR_INFO.note}{significantWithFloor(p) === null ? " No floor was applied to this run." : ""}</p>
         </>
       )}

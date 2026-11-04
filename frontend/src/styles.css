@@ -80,7 +80,7 @@ svg.wordmark { width: auto; aspect-ratio: 215 / 22; color: var(--text, currentCo
 .logo.on-light { display: none; }
 :root[data-theme="light"] .logo.on-light { display: block; }
 :root[data-theme="light"] .logo.on-dark { display: none; }
-@media (max-width: 479px) { .top-logos .by-wrap { display: none; } }
+
 .site-footer { border-top: 1px solid var(--line); padding-top: var(--sp-4); }
 .foot-brand { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .foot-brand img { height: 64px; width: auto; max-width: 100%; }
@@ -607,7 +607,8 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .brand-home .by-wrap { margin: 0 0 .9px; display: flex; align-items: flex-end; }
 .brand-home .logo-aethenova { height: 11px; opacity: 1; color: var(--muted); }
 .ai-watermark { position: absolute; left: 0; top: 100%; transform: none; margin-top: 2px; padding: 0; border-radius: 0; background: none; font: 400 9px/1 var(--font-sans); letter-spacing: 0; color: var(--muted); }
-@media (max-width: 479px) { .brand-home .by-wrap { display: none; } }
+/* owner 2026-12-15 (A3b): the whole lockup stays on narrow screens, only smaller */
+@media (max-width: 479px) { .brand-home { gap: 8px; } .brand-home .logo-mark { height: 28px; } .brand-home .logo-wordmark { height: 12px; } .brand-home .logo-aethenova { height: 8px; } }
 /* Pick a star: three real pictures with one sentence each */
 .home-cases { margin: 24px 0 8px; }
 .cases-h { margin: 0 0 24px; font: 600 var(--fs-3)/1.2 var(--font-sans); }

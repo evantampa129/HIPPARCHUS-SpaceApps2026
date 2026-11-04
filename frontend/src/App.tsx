@@ -1,6 +1,8 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 import HowWrong from "./HowWrong";
+import Method from "./Method";
+import Story from "./Story";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { Chip } from "./Chip";
@@ -127,6 +129,8 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mode: Mode = useMode();
   const science = mode === "science";
+  const [story, setStory] = useState(false);   // the RW Aur story
+  const [method, setMethod] = useState(false);   // "Method in one page"
   const [wrong, setWrong] = useState(false);   // "How we can be wrong" page
   const [about, setAbout] = useState(false);   // "About the name" page (Explore); in Tools it is inline
   const [tourOpen, setTourOpen] = useState(false);
@@ -350,7 +354,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error && !about && !wrong;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !about && !wrong && !method && !story;
   const tabsNav = (
     <nav className="tabs" role="tablist" aria-label="Views">
       {VIEWS.map((v, i) => (
@@ -369,7 +373,7 @@ export default function App() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); setBusy(null); setProgress(null);
-    setJudgeTour(false); setAbout(false); setWrong(false); setMode("explore"); setView("analysis");
+    setJudgeTour(false); setAbout(false); setWrong(false); setMethod(false); setStory(false); setMode("explore"); setView("analysis");
     history.replaceState(null, "", window.location.pathname);
     window.scrollTo({ top: 0 });
   };
@@ -463,7 +467,9 @@ export default function App() {
         </div>
       )}
       {!embed && wrong && <HowWrong onBack={() => setWrong(false)} />}
-      {!science && !res && !embed && !about && !wrong && view === "analysis" && <Gallery targets={targets} onOpen={analyzeTarget} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
+      {!embed && method && <Method onBack={() => setMethod(false)} />}
+      {!embed && story && <Story onBack={() => setStory(false)} onOpen={() => { setStory(false); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && view === "analysis" && <Gallery targets={targets} onOpen={analyzeTarget} onStory={() => { setStory(true); window.scrollTo({ top: 0 }); }} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
@@ -574,7 +580,8 @@ export default function App() {
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
               <button type="button" className="linkish" data-testid="foot-tools" onClick={() => { setAbout(false); setMode("science"); window.scrollTo({ top: 0 }); }}>Tools</button>
               <button type="button" className="linkish" data-testid="foot-about" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); history.replaceState(null, "", window.location.pathname); setAbout(true); window.scrollTo({ top: 0 }); }}>About the name</button>
-              <button type="button" className="linkish" data-testid="foot-wrong" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setWrong(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>How we can be wrong</button>
+              <button type="button" className="linkish" data-testid="foot-wrong" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setMethod(false); setWrong(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>How we can be wrong</button>
+              <button type="button" className="linkish" data-testid="foot-method" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setWrong(false); setMethod(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>Method in one page</button>
               <button type="button" className="linkish" data-testid="judge-tour-open" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setAbout(false); setView("analysis"); history.replaceState(null, "", window.location.pathname); setJudgeTour(true); window.scrollTo({ top: 0 }); }}>60-second tour</button>
             </nav>
             <div className="foot-cols">

@@ -5,5 +5,14 @@ export const GLOSSARY = {
   wavelength: { term: "wavelength", text: "The colour of infrared light, in micrometres (µm). SPHEREx sees a star at a different wavelength on each visit, so two visits can only be compared when their wavelengths are close." },
   floor: { term: "calibration floor", text: "The smallest brightness change the instrument itself can be trusted to show. A change below this level could come from the instrument, so a conclusion is checked against it." },
   refused: { term: "refused pair", text: "Two visits the tool will not compare, because a difference between them could be something other than the star changing. The reason is always given." },
+  // F3 (owner 2026-12-15): every other technical word that can appear in Show details. One plain sentence each; no numbers.
+  flux: { term: "flux", text: "How much light the star sends us, measured in the same units in every photo." },
+  ratio: { term: "flux ratio", text: "The brightness in the second photo divided by the brightness in the first; above one means brighter." },
+  photon: { term: "photon noise", text: "The random scatter that comes from counting a finite number of light particles; it is the smallest error any photo can have." },
+  cautious: { term: "cautious floor", text: "A safer version of the calibration floor that is set high enough to hold in almost every case we measured." },
+  central: { term: "central floor", text: "The best single estimate of the calibration floor, taken from the control stars." },
+  bh: { term: "Benjamini–Hochberg", text: "A standard way to keep false alarms down when many pairs of photos are tested at once." },
+  pair: { term: "pair", text: "Two photos of the same star, taken on different dates, that we compare with each other." },
+  saturated: { term: "saturated", text: "So bright that the detector is overfilled, so the true brightness cannot be read." },
 } as const;
 export type TermKey = keyof typeof GLOSSARY;
