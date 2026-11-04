@@ -38,6 +38,11 @@ EVID = ROOT / "submission" / "evidence"
 OUT = ROOT / "docs"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
 LIVE_APP = "https://evantampa129-hipparchus.hf.space"
+# The feedback form (owner 2026-12-14): the address lives in frontend/src/feedbackConfig.json, the same file the app reads. Empty address = no link at all (no dead link).
+_FB = json.loads((ROOT / "frontend" / "src" / "feedbackConfig.json").read_text())
+_FB_URL = (_FB.get("FEEDBACK_FORM_URL") or "").strip()
+FEEDBACK_HTML = (f"<p class='small' data-testid='judge-feedback'><a href='{html.escape(_FB_URL, quote=True)}' target='_blank' rel='noopener noreferrer'>Give feedback (2 min)</a> "
+                 "· Opens a Google Form. Optional; no data is stored by this page.</p>") if _FB_URL.startswith("https://") else ""
 
 
 def cached_query(ra, dec, **_):
@@ -958,7 +963,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
-.brand{{display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-11px;font-size:9px;line-height:1;letter-spacing:.02em;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff;white-space:nowrap}}
+.brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-11px;font-size:9px;line-height:1;letter-spacing:.02em;padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff;white-space:nowrap}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
 .media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
@@ -976,10 +981,10 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .check-bar{{height:8px;margin:4px 0;background:var(--line);border-radius:10px;overflow:hidden}} .check-bar span{{display:block;height:100%;background:var(--acc)}} .check-value,.check-why{{font-size:14px}}
 </style></head><body><main>
 
-<header><div class='hero'>
+<header id='top'><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<div class='brand'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 215 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>AETHENOVA</text></svg></span></div>
+<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 215 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>AETHENOVA</text></svg></span></a>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
 <p class='tagline'>Ancient curiosity. Infinite discovery.</p>
@@ -997,6 +1002,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <a class='bigbtn' href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
+{FEEDBACK_HTML}
 </section>
 <p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be

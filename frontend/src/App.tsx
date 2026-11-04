@@ -22,6 +22,7 @@ import JudgeTour from "./JudgeTour";
 import { Gallery, HowItWorks, StarSearch } from "./ExploreHome";
 import { plainError } from "./plain";
 import ResultView, { headlinePair } from "./ResultView";
+import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, applyPaper, loadPaper, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
@@ -362,6 +363,15 @@ export default function App() {
     setMode("science");
     if (anchor) window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 80);
   };
+  // The logo: back to the Explore front door from any view (a result, Science, another tab, the judge tour). A modified click (new tab) keeps its normal link behaviour.
+  const goHome = (e: React.MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); setBusy(null); setProgress(null);
+    setJudgeTour(false); setMode("explore"); setView("analysis");
+    history.replaceState(null, "", window.location.pathname);
+    window.scrollTo({ top: 0 });
+  };
   const clearResult = () => { cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
   return (
@@ -372,8 +382,11 @@ export default function App() {
         <div className="topbar" data-testid="topbar" role={isHome ? undefined : "banner"}>
           <div className="top-brand">
             <span className="top-logos">
-              <Logo kind="mark" alt="" className="mark" />
-              {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
+              {/* The mark and the wordmark are one link to the Explore front door from every view; it never reloads the page. */}
+              <a className="brand-home" href={window.location.pathname} aria-label="HIPPARCHUS, home" data-testid="brand-home" onClick={goHome}>
+                <Logo kind="mark" alt="" className="mark" />
+                {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
+              </a>
               <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
             </span>
           </div>
@@ -562,7 +575,7 @@ export default function App() {
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
                 <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated.</p>
-                <p className="foot-line" data-testid="foot-media"><a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-video">Watch the 30-second video</a> · <a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a></p></section>
+                <p className="foot-line" data-testid="foot-media"><a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-video">Watch the 30-second video</a> · <a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a>{feedbackOn && <> · <FeedbackLink testid="foot-feedback" /></>}</p></section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
                 <details className="privacy" data-testid="privacy-details"><summary>Privacy</summary><p data-testid="privacy-note">{PRIVACY_NOTE}</p></details></section>
