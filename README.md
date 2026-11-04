@@ -661,7 +661,7 @@ licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs
 
 ### Use of AI
 
-Claude (Anthropic) assisted with the code and the text. An AI image generator made the HIPPARCHUS symbol; it is shown with a visible "AI-generated" watermark and no other image carries one. A human directed and checked the work. Every science number comes from the pipeline and the stored evidence files, not from AI. The name of the image generator is not recorded in this repository.
+Claude (Anthropic) assisted with the code and the text. The HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited. It is shown with a visible "AI-generated" watermark and no other image carries one. A human directed and checked the work. Every science number comes from the pipeline and the stored evidence files, not from AI.
 
 **Credits for AI-generated assets:** the HIPPARCHUS symbol and the raw logo files `docs/img/hipparchus-logo_ai.png` and `docs/img/aethenova-logo_ai.png` (each carries its own burned-in "AI-generated" mark). Nothing else in this repository is an AI-made image.
 

@@ -1,7 +1,7 @@
 {
   "title": "HIPPARCHUS",
   "upload_type": "software",
-  "description": "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; an AI image generator made the HIPPARCHUS symbol (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files.",
+  "description": "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; the HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files.",
   "version": "1.1.0",
   "publication_date": "OWNER-TO-FILL",
   "license": "MIT",
