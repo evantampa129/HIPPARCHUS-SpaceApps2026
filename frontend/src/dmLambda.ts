@@ -32,3 +32,27 @@ export function bandHalf(points: DmPoint[]): number | null {
   const f = points.map((p) => p.floor).filter((x): x is number => x !== null);
   return f.length ? Math.max(...f) : null;
 }
+
+/** Round A8, item 10: the points of ONE time baseline at a time. Pairs are grouped by their days apart (whole days); pairs with no stored time gap are never drawn and are counted instead. */
+export interface Baseline { days: number; points: DmPoint[] }
+export function baselines(points: DmPoint[]): { groups: Baseline[]; noGap: number } {
+  const by = new Map<number, DmPoint[]>();
+  let noGap = 0;
+  for (const p of points) {
+    if (p.dtDays === null) { noGap++; continue; }
+    const k = Math.round(p.dtDays);
+    by.set(k, [...(by.get(k) ?? []), p]);
+  }
+  return { groups: [...by.entries()].map(([days, pts]) => ({ days, points: pts })).sort((a, b) => b.points.length - a.points.length || a.days - b.days), noGap };
+}
+/** The default baseline: the one holding the headline pair (id "a|b"), else the one with the most points. */
+export function defaultBaseline(groups: Baseline[], headlineId: string | null): Baseline | null {
+  return groups.find((g) => headlineId !== null && g.points.some((p) => p.id === headlineId)) ?? groups[0] ?? null;
+}
+/** The wavelength range of the drawn points with a small margin (a tenth of the span, at least 0.1 µm), never below 0. */
+export function lamRange(points: DmPoint[]): [number, number] {
+  const lo = Math.min(...points.map((p) => p.lam)), hi = Math.max(...points.map((p) => p.lam));
+  const pad = Math.max(0.1, (hi - lo) * 0.1);
+  return [Math.max(0, lo - pad), hi + pad];
+}
+export const spanCaption = (days: number, n: number): string => `Drawn: ${n} pair${n === 1 ? "" : "s"} with the same time gap of ${days} day${days === 1 ? "" : "s"} between the two photos.`;

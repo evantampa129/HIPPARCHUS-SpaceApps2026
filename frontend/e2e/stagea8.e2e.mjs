@@ -182,4 +182,35 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.ok(pg.url().startsWith(base), "still in the app");
     await pg.close();
   });
+
+  test("A8 item 10: the Δm(λ) plot fits its x axis to the data, draws one time gap at a time and says the gap in days (1300 and 390 px)", async () => {
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await pg.route("**/api/analyze*", async (r) => {
+        const res = await r.fetch(); const j = await res.json();
+        const base0 = j.comparisons[0];
+        const mk = (n, lam, dt) => ({ ...base0, a: `${base0.a}-${n}`, b: `${base0.b}-${n}`, pair_id: `${base0.pair_id}-${n}`, lambda_a_um: lam, lambda_b_um: lam, dt_days: dt });
+        j.comparisons = [base0, mk(1, 1.3, base0.dt_days ?? 100), mk(2, 2.2, base0.dt_days ?? 100), mk(3, 3.1, base0.dt_days ?? 100), mk(4, 4.0, 7)];
+        j.comparisons[0] = { ...base0, lambda_a_um: 1.0, lambda_b_um: 1.0 };
+        await r.fulfill({ response: res, body: JSON.stringify(j), contentType: "application/json" });
+      });
+      await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const card = pg.getByTestId("dm-lambda"); await card.waitFor();
+      assert.equal(await pg.getByTestId("dm-too-few").count(), 0, "the stubbed pairs are enough to draw");
+      const span = await pg.getByTestId("dm-span").innerText();
+      assert.match(span, /time gap of \d+ days? between the two photos/);
+      assert.match(span, /not mixed in/, "another time gap exists and the caption says it is not mixed in");
+      const m = await card.locator("svg").evaluate((svg) => {
+        const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+        const xs = [...svg.querySelectorAll("text.tick")].map((t) => ({ t: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * (r.width / vb.width), box: t.getBoundingClientRect() }));
+        return { scale: r.width / vb.width, ticks: xs, left: r.left, right: r.right };
+      });
+      assert.ok(Math.abs(m.scale - 1) < 0.02, `drawn at scale 1 (got ${m.scale})`);
+      for (const t of m.ticks) { assert.ok(t.px >= 11.9, `label ${t.t} is ${t.px}px`); assert.ok(t.box.left >= m.left - 1 && t.box.right <= m.right + 1, `label ${t.t} inside the chart`); }
+      assert.ok(await card.locator("[data-testid=dm-point]").count() <= 4, "the other time gap is not drawn");
+      assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+      await pg.close();
+    }
+  });
 });

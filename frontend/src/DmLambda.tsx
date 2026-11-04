@@ -1,35 +1,49 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Analysis } from "./api";
-import { DM_CAPTION, DM_MIN_POINTS, LAM_MAX, LAM_MIN, bandHalf, dmPoints, enough, type DmPair } from "./dmLambda";
+import { DM_CAPTION, DM_MIN_POINTS, baselines, bandHalf, defaultBaseline, dmPoints, enough, lamRange, spanCaption, type DmPair, type DmPoint } from "./dmLambda";
 import { ticks } from "./magCurve";
+import { chartHeight, useChartWidth } from "./useChartWidth";
+import { headlinePair } from "./verdict";
 
-const W = 900, H = 260, M = { l: 62, r: 16, t: 14, b: 40 };
+const M = { l: 62, r: 16, t: 14, b: 44 };
 
 /** EXPERIMENTAL (Tools only): the change in magnitude of each pair against wavelength, with its error and the calibration allowance as a band. It shows the data, not the cause. */
 export function DmLambda({ r }: { r: Analysis }) {
-  const pts = useMemo(() => dmPoints(r.comparisons as unknown as DmPair[]), [r]);
+  const all = useMemo(() => dmPoints(r.comparisons as unknown as DmPair[]), [r]);
+  const { groups, noGap } = useMemo(() => baselines(all), [all]);
+  const hp = headlinePair(r);
+  const def = defaultBaseline(groups, hp ? `${hp.a}|${hp.b}` : null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const cur = groups.find((g) => g.days === picked) ?? def;
+  const pts = cur?.points ?? [];
   const band = bandHalf(pts);
   return (
     <section className="dm-lambda" data-testid="dm-lambda" aria-labelledby="dml-h">
       <h3 id="dml-h" className="cases-h">Change in magnitude against wavelength <span className="exp-tag" data-testid="dm-experimental">EXPERIMENTAL</span></h3>
-      {!enough(pts) ? <p className="hint" role="status" data-testid="dm-too-few">Too few good pairs to draw this: it needs at least {DM_MIN_POINTS} pairs at two or more wavelengths, and this result has {pts.length}.</p> : <Plot pts={pts} band={band} />}
+      {!enough(pts) ? <p className="hint" role="status" data-testid="dm-too-few">Too few good pairs to draw this: it needs at least {DM_MIN_POINTS} pairs at two or more wavelengths, and this result has {pts.length}.</p> : <>
+        <Plot pts={pts} band={band} />
+        <p className="hint" data-testid="dm-span">{spanCaption(cur!.days, pts.length)}{groups.length > 1 || noGap > 0 ? ` Pairs with a different time gap are not mixed in${noGap > 0 ? `; ${noGap} pair${noGap === 1 ? " has" : "s have"} no stored time gap and ${noGap === 1 ? "is" : "are"} not drawn` : ""}.` : ""}</p>
+        {groups.length > 1 && <div role="group" aria-label="Time gap shown" className="seg dm-baselines">{groups.map((g) => <button key={g.days} type="button" data-testid={`dm-baseline-${g.days}`} aria-pressed={g.days === cur!.days} onClick={() => setPicked(g.days)}>{g.days} days ({g.points.length})</button>)}</div>}
+      </>}
       <p className="hint" data-testid="dm-caption">{DM_CAPTION}</p>
     </section>
   );
 }
 
-function Plot({ pts, band }: { pts: ReturnType<typeof dmPoints>; band: number | null }) {
+function Plot({ pts, band }: { pts: DmPoint[]; band: number | null }) {
+  const [W, ref] = useChartWidth(), H = chartHeight(W, 260), [LAM_MIN, LAM_MAX] = lamRange(pts);
   const lo = Math.min(...pts.map((p) => p.dm - (p.err ?? 0)), -(band ?? 0)), hi = Math.max(...pts.map((p) => p.dm + (p.err ?? 0)), band ?? 0);
   const pad = (hi - lo || 0.1) * 0.1, yMin = lo - pad, yMax = hi + pad;
   const x = (l: number) => M.l + ((l - LAM_MIN) / (LAM_MAX - LAM_MIN)) * (W - M.l - M.r);
   const y = (m: number) => M.t + ((yMax - m) / (yMax - yMin)) * (H - M.t - M.b);   // a positive change in magnitude is a dimming: it is drawn lower
-  const text = `${pts.length} pairs, change in AB magnitude against wavelength from ${LAM_MIN} to ${LAM_MAX} micrometres. Positive means the star is fainter in the later photo.`;
+  const text = `${pts.length} pairs, change in AB magnitude against wavelength from ${LAM_MIN.toFixed(1)} to ${LAM_MAX.toFixed(1)} µm. Positive means the star is fainter in the later photo.`;
+  const xt = ticks(LAM_MIN, LAM_MAX, W < 520 ? 3 : 5);
   return (
-    <figure className="series">
+    <figure className="series" ref={ref as React.RefObject<HTMLElement>}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={text}>
         {band !== null && <rect className="band" x={M.l} width={W - M.l - M.r} y={y(band)} height={Math.max(0, y(-band) - y(band))} data-testid="dm-band" />}
         {ticks(yMin, yMax).map((v) => <g key={`y${v}`}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="grid" /><text x={M.l - 6} y={y(v) + 4} textAnchor="end" className="tick">{v.toFixed(2)}</text></g>)}
-        {[1, 2, 3, 4, 5].map((l) => <g key={l}><line x1={x(l)} x2={x(l)} y1={M.t} y2={H - M.b} className="grid" /><text x={x(l)} y={H - M.b + 16} textAnchor="middle" className="tick">{l}</text></g>)}
+        {xt.map((l) => <g key={l}><line x1={x(l)} x2={x(l)} y1={M.t} y2={H - M.b} className="grid" /><text x={x(l)} y={H - M.b + 16} textAnchor="middle" className="tick">{+l.toFixed(2)}</text></g>)}
         <text x={(M.l + W - M.r) / 2} y={H - 4} textAnchor="middle" className="tick">Wavelength (µm)</text>
         <text transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} textAnchor="middle" className="tick">Change in AB magnitude (fainter is down)</text>
         {pts.map((p) => <g key={p.id}>
