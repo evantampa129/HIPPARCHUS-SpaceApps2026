@@ -36,15 +36,15 @@ def build() -> dict:
     n_pairs = floor["n_pairs"]
     rule = f"{floor['rule_sigma']:g}"
     cases = [
-        {"id": "rw_aur", "kind": "changed", "label": "CHANGED", "eyebrow": f"RW AURIGAE · D1 · {best['lambda_a_um']:.2f} µm",
+        {"id": "rw_aur", "star": "RW Aurigae", "kind": "changed", "label": "CHANGED", "eyebrow": f"RW AURIGAE · D1 · {best['lambda_a_um']:.2f} µm",
          "title": "A young star that brightened",
          "key": f"Change supported ×{rw_n['max_flux_ratio']:.2f} at {best['lambda_a_um']:.2f} µm",
          "detail": f"{round(best['dt_days'])} days apart · {at['central']}/{n_pairs} pairs ≥{rule}σ with the central floor · {at['conservative']}/{n_pairs} with the conservative floor · {at['stat']}/{n_pairs} statistical only"},
-        {"id": "barnard", "kind": "refused", "label": "REFUSED", "eyebrow": f"BARNARD'S STAR · D6 · {um(bar)}",
+        {"id": "barnard", "star": "Barnard's Star", "kind": "refused", "label": "REFUSED", "eyebrow": f"BARNARD'S STAR · D6 · {um(bar)}",
          "title": "Why we say no",
          "key": f"Comparison refused, 0/{bar_n['n_epochs']} usable",
          "detail": f"Flagged pixels on the star in all {bar_n['n_epochs']} epochs (saturation and related flags); {len(bar['comparisons'])} of {bar_n['n_epochs'] * (bar_n['n_epochs'] - 1) // 2:,} possible pairs can be compared; the reason is shown for each"},
-        {"id": "wise0855", "kind": "notsig", "label": "NOT SIGNIFICANT", "eyebrow": f"WISE 0855-0714 · D6 · {um(wise)}",
+        {"id": "wise0855", "star": "WISE 0855−0714", "kind": "notsig", "label": "NOT SIGNIFICANT", "eyebrow": f"WISE 0855-0714 · D6 · {um(wise)}",
          "title": "Our coldest neighbour",
          "key": f"{wise_n['n_comparisons']} valid pairs, no change ≥{rule}σ",
          "detail": f"Largest change {wise_n['max_abs_significance']:.1f}σ; median S/N {statistics.median(sn):.1f} in the {len(sn)} aperture sums, so faint; measured motion {pm['mu_total_arcsec_yr']:.1f} ± {pm['mu_total_err']:.1f}″ per year (experimental), published {pub['published_mu_total_arcsec_yr']:.1f}″ per year (Luhman 2014)"},

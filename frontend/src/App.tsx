@@ -575,7 +575,7 @@ export default function App() {
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
                 <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated.</p>
-                <p className="foot-line" data-testid="foot-media"><a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-video">Watch the 30-second video</a> · <a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a>{feedbackOn && <> · <FeedbackLink testid="foot-feedback" /></>}</p></section>
+                <p className="foot-line" data-testid="foot-media"><a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-video">Video and report</a>{feedbackOn && <> · <FeedbackLink testid="foot-feedback" /></>}</p></section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
                 <details className="privacy" data-testid="privacy-details"><summary>Privacy</summary><p data-testid="privacy-note">{PRIVACY_NOTE}</p></details></section>

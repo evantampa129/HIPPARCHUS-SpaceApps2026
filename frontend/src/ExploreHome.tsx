@@ -13,7 +13,7 @@ const STEP_ICONS = [
 ];
 const STEPS = [
   ["Pick a star", "Type a name or pick one."],
-  ["We line up its photos", "NASA took many photos. We keep the fair ones."],
+  ["We line up its photos", "We keep only the fair photos."],
   ["You see the answer", "Brighter, fainter, or no change. Or a clear no."],
 ];
 
@@ -53,6 +53,7 @@ export function Gallery({ targets, onOpen, busy = false }: { targets: Target[]; 
           return (
             <article key={c.id} className="case card" data-testid={`case-${c.id}`}>
               <h3>{c.title}</h3>
+              <p className="case-star hint" data-testid={`case-star-${c.id}`}>{c.star}</p>
               <p><Chip kind={c.kind} /></p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
               <button type="button" className="btn" disabled={!t || busy} aria-label={`Open the case: ${c.title}`} onClick={() => t && onOpen(t)}>Open</button>

@@ -35,7 +35,8 @@ def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
 
 def test_app_footer_and_readme_link_the_film_and_report():
     app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
-    assert "Watch the 30-second video" in app and "Read the report (PDF)" in app and "#film" in app
+    # RULE CHANGE (owner 2026-12-14): one footer link "Video and report" to the Start-here block, instead of two links (the report one did not open the report)
+    assert "Video and report" in app and "Read the report (PDF)" not in app and "#film" in app
     first = "\n".join((ROOT / "README.md").read_text().splitlines()[:20])
     for t in ("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "video/hipparchus_aethenova_29s.mp4", "https://evantampa129-hipparchus.hf.space"):
         assert t in first, t
