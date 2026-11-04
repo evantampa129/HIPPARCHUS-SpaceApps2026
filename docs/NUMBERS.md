@@ -10,9 +10,9 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | rw_aur.flux_ratio | 2.56 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | rw_aur.formal_sigma | 175 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, portal |
 | rw_aur.valid_pairs | 8 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
-| rw_aur.all_pairs | 1540 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, portal |
-| wise0855.detected_epochs | 21 of 45 | `wise0855_position_check.json` | experimental_real_observation | README, Judge Mode, report |
-| rw_aur.refused_pairs | 1,532 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report |
+| rw_aur.all_pairs | 1540 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, app, portal |
+| wise0855.detected_epochs | 21 of 45 | `wise0855_position_check.json` | experimental_real_observation | README, Judge Mode, report, app |
+| rw_aur.refused_pairs | 1,532 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, app |
 | barnard.epochs | 58 | `barnard_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | barnard.usable | 0 | `barnard_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | wise0855.valid_pairs | 27 | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
@@ -29,32 +29,32 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | kleopatra.rate_sigma | 0.74σ | `motion_check.json` | experimental_real_observation | README, Judge Mode |
 | barnard.pm_epochs_used | 46 of 58 | `proper_motion.json` | experimental_real_observation | README, Judge Mode, report |
 | kleopatra.outlier_flagged | 35 of 38 | `motion_check.json` | validated_real_observation | Judge Mode, report, portal |
-| floor.central | 2.3% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |
-| floor.conservative | 10.0% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, portal |
+| floor.central | 2.3% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, app, portal |
+| floor.conservative | 10.0% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, app, portal |
 | floor.pairs_stat | 8 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_central | 7 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_conservative | 2 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
-| floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, portal |
+| floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, app, portal |
 | rw_aur.sigma_central | 25.7σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | rw_aur.sigma_conservative | 6.1σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | wise0855.max_sigma_2dp | 1.93σ | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode |
 | planetx.sim_half_recovery | 4 to 6 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
 | planetx.sim_full_recovery | 6 to 8 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
 | planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, report, app |
-| blind.var_detected | 1 of 1 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
-| blind.var_refused | 9 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
-| blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report |
+| blind.var_detected | 1 of 1 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |
+| blind.var_refused | 9 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |
+| blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |
 | blind.stable_floor_flagged | 0 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report |
 | blind.stable_refused | 5 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode |
 | calib.central_false | 2 of 85 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
 | calib.central_x2 | 40 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
 | calib.central_x15 | 15 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
-| calib.v2_false | 2 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.v2_false | 2 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report, app |
 | calib.v2_x2 | 16 of 43 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
-| calib.v2_refused | 48 of 91 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report |
+| calib.v2_refused | 48 of 91 | `method_v2_validation.json` | experimental_real_observation | README, Judge Mode, report, app |
 | deep.epochs | 12 same-wavelength epochs | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode, report |
-| deep.central_false | 5 of 32 | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode, report |
-| multi.any_pair_rate | 5.3 to 15.6 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
+| deep.central_false | 5 of 32 | `deep_field_validation.json` | experimental_real_observation | README, Judge Mode, report, app |
+| multi.any_pair_rate | 5.3 to 15.6 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report, app |
 | multi.bh_q05_rate | 28.1 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
 | multi.bh_5sigma_rate | 9.4 per cent | `multiplicity_by_pairs.json` | experimental_real_observation | README, Judge Mode, report |
 | distant.feasible | 2 of 4 distant bodies | `distant_bodies_feasibility.json` | experimental_real_observation | report |
@@ -65,11 +65,14 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | external.window_days | ±10 days | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode |
 | followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode |
-| followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README, Judge Mode, slides |
+| followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README, slides |
 | followup.empty_sky_snr7 | 99.5% | `injection_completeness.json` | synthetic_test | README |
 | followup.empty_sky_null_robust_sd | 0.37 | `injection_completeness.json` | experimental_real_observation | README, report |
 | followup.field_sources_ge5 | 22 of 62 | `injection_completeness.json` | experimental_real_observation | README, report |
 | followup.holdout_stars | 3 | `calibration_followup_result.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
+| bh.rw_aur | 8 pairs: change flagged | `rw_aur_spherex-d1.json` | experimental_real_observation | Judge Mode, report, app |
+| bh.wise0855 | 27 pairs: no change flagged | `wise0855_spherex-d6.json` | experimental_real_observation | Judge Mode, report, app |
+| bh.barnard | no pair to test | `barnard_spherex-d6.json` | experimental_real_observation | Judge Mode, report, app |
 
 ## 2. Target verdicts (`target_verdicts.json`, built by `make_target_verdicts.py`)
 
@@ -117,8 +120,8 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 
 | Number | Shown | Found in |
 |---|---|---|
-| central floor | 2.3% | README, Judge Mode, slides, portal |
-| conservative floor | 10.0% | README, Judge Mode, slides, portal |
+| central floor | 2.3% | README, Judge Mode, slides, app, portal |
+| conservative floor | 10.0% | README, Judge Mode, slides, app, portal |
 | control-star ratios | N=6 | README, Judge Mode, report, slides, app, portal |
 | detection rule | 5σ | README, Judge Mode, slides, app, portal |
 

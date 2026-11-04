@@ -1231,6 +1231,66 @@
     "QR3": "10.26131/IRSA662"
    },
    "quoted_in": []
+  },
+  {
+   "id": "bh.rw_aur",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for RW Aur.",
+   "caveat": "Display only; pre-registered for round 2; the primary verdict is unchanged.",
+   "value": [
+    8,
+    true
+   ],
+   "display": "8 pairs: change flagged",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "bh.wise0855",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for WISE 0855.",
+   "caveat": "Display only; pre-registered for round 2; the primary verdict is unchanged.",
+   "value": [
+    27,
+    false
+   ],
+   "display": "27 pairs: no change flagged",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "bh.barnard",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05) for Barnard's Star, which has no valid pair.",
+   "caveat": "Display only; the pair is refused, so there is nothing to test.",
+   "value": [
+    0,
+    false
+   ],
+   "display": "no pair to test",
+   "evidence": "submission/evidence/barnard_spherex-d6.json",
+   "evidence_sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
   }
  ]
 }

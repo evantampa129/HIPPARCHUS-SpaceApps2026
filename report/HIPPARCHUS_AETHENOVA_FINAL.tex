@@ -880,6 +880,22 @@ $5\sigma$ threshold with a control star is the baseline any such model would hav
 discovery, and should be confirmed independently, for example against other surveys.
 \end{itemize}
 
+\subsection{How we can be wrong, and what we did about it}\label{sec:wrong}
+SPHEREx is the core data. Other surveys are used only to check it. The same list is in the application and in Judge Mode; every number comes from the claims registry.
+Secondary check, pre-registered for round 2 (Benjamini--Hochberg at $q=0.05$ over a star's pairs; the main verdict is unchanged): RW Aur, 8 pairs: change flagged; WISE 0855, 27 pairs: no change flagged; Barnard's Star, no pair to test.
+\begin{itemize}
+\item \textbf{The error allowance rests on very few stars.} (Improves with more data). The calibration floor uses N=6 control ratios, all from one field. We show a central floor (2.3\%) and a cautious one (10.0\%). Thresholds stay frozen. More control stars from more SPHEREx fields.
+\item \textbf{Our first blind test failed.} (Improves with more data). Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor. We published the failure as it was. Round 2 is pre-registered. Run round 2 on new data.
+\item \textbf{Many pairs give many chances for a false alarm.} (Fixed). The false-alarm rate rises (5.3 to 15.6 per cent) as pairs grow from 3 to 66. Show details adds a Benjamini--Hochberg check beside the verdict. The verdict itself is unchanged. Use it as the main rule only if round 2 supports it.
+\item \textbf{Bright stars saturate the detector.} (Limit of the instrument or data). Bright red giants and Barnard's Star are too bright. 9 of 10 blind-test variables were refused. We refuse them and say so. Refusing is the correct answer. Nothing to fix.
+\item \textbf{Few photos of the same colour per star.} (Improves with more data). Of 1540 RW Aur pairs, only 8 could be compared. 1,532 were refused. We keep only fair pairs and list every refusal with its reason. Each new SPHEREx release adds visits.
+\item \textbf{Crowded deep fields blur neighbours together.} (Limit of the instrument or data). SPHEREx pixels are large. The floor flagged 5 of 32 quiet stars in the deep fields. We do not claim the floor holds there. Planned: measure with Gaia star positions.
+\item \textbf{Method v2.1 did not beat the simple floor.} (Improves with more data). It flagged 2 of 43 quiet stars and refused 48 of 91. A known SysRem defect also exists. The simple floor stays the main answer. v2.1 is labelled experimental. A v2.2 plan needs a new name and a new test.
+\item \textbf{WISE 0855 is very faint.} (Limit of the instrument or data). It is detected in only 21 of 45 epochs, so its motion is uncertain. Its motion fit is experimental and compared with the published value. More epochs would tighten it.
+\item \textbf{Automated checks found bugs in our app.} (Fixed). Scripts click through the app in odd ways that people may not. Each bug was fixed and its test kept. These runs are not user feedback. Real feedback once the form is live.
+\item \textbf{The independent optical check of RW Aur found nothing.} (Limit of the instrument or data). Public ZTF data has no RW Aur rows on the two SPHEREx dates. We report it as no overlapping data. We do not claim confirmation. Try another public source later.
+\end{itemize}
+
 \section{What is validated, what is experimental, what is not demonstrated}\label{sec:status}
 Table~\ref{tab:status} sums up the status of each part of HIPPARCHUS. ``Validated'' means checked by the tests and
 evidence files named in the table, on real SPHEREx data; it does not mean the results are free of the limitations listed
