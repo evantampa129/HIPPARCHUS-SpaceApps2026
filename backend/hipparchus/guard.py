@@ -1,5 +1,9 @@
 """Limits for running the demo on a public, no-login host.
 
+Pipeline stage: EXPLAIN (protection of the public demo).
+Inputs : the client address and the requested route.
+Outputs: pass-through, or a 429/503 refusal when limits are exceeded.
+
 Off by default: serve.py only adds this when HIPPARCHUS_PUBLIC=1, so local use
 and the tests behave exactly as before. On a free host the danger is not data
 leaks (everything here is public SPHEREx data and every route is a GET) but one
@@ -23,19 +27,91 @@ It is plain ASGI (not BaseHTTPMiddleware) so a timed-out request can answer
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import math
 import os
 import re
+import stat
 import time
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
+from hipparchus import fov as fovmod
+from hipparchus.quality import WAVELENGTH_SOURCES
+
+
+def environment_flag(env, name: str) -> bool:
+    value = env.get(name, "").strip().lower()
+    if value in ("1", "true", "yes", "on"):
+        return True
+    if value in ("", "0", "false", "no", "off"):
+        return False
+    raise RuntimeError(f"invalid boolean setting for {name}")
+
+
+MAX_FORWARDED_BYTES = 4096
+
+
+def _parse_ip(text: str):
+    """An IP address from one X-Forwarded-For entry (also 'a.b.c.d:port' and '[v6]:port'), or None. IPv4-mapped IPv6 becomes IPv4; a zone id is dropped."""
+    text = text.strip()
+    if text.startswith("["):
+        end = text.find("]")
+        host = text[1:end] if end > 0 else ""
+    elif text.count(":") == 1 and "." in text:
+        host = text.split(":")[0]
+    else:
+        host = text
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if isinstance(ip, ipaddress.IPv6Address):
+        ip = ip.ipv4_mapped or ipaddress.IPv6Address(int(ip))
+    return ip
+
+
+def forwarded_address(headers, peer, hops: int) -> str:
+    """The client address, given how many trusted proxies sit in front of us. Shared by the public guard and the operator authentication.
+
+    With hops = 0 the header is ignored and the socket peer is the client. With hops = n > 0 we read the n-th entry FROM THE RIGHT of the combined
+    X-Forwarded-For: each trusted proxy appends the address it saw, so everything further left was written by the client and could be forged. We
+    fail to the socket peer, never to a client-written value, when the chain does not look like n trusted proxies produced it:
+      * several X-Forwarded-For header lines are one list (RFC 9110, 5.3), so we join them; the first line alone could be a forged one while the
+        proxy's own entry sits in a later line;
+      * fewer than n entries means the request did not pass through all n proxies (for instance a direct connection): the peer is the client;
+      * an entry that is not an IP address cannot have been written by a proxy: the peer is the client.
+    The result is the canonical text of the address (reported in the audit log as such)."""
+    peer_text = str(peer[0]) if peer else "unknown"
+    peer_ip = _parse_ip(peer_text)
+    peer_addr = str(peer_ip) if peer_ip is not None else peer_text
+    if not hops:
+        return peer_addr
+    lines = [v for k, v in headers if k == b"x-forwarded-for"]
+    if sum(map(len, lines)) > MAX_FORWARDED_BYTES:        # no proxy chain writes this much; splitting millions of entries would be a cost the client chooses
+        return peer_addr
+    entries = [e.strip() for v in lines for e in v.decode("latin-1").split(",") if e.strip()]
+    if len(entries) < hops:
+        return peer_addr
+    ip = _parse_ip(entries[-hops])
+    return str(ip) if ip is not None else peer_addr
+
+
+def rate_key(address: str) -> str:
+    """The key under which limits are counted: an IPv4 address as is, an IPv6 address as its /64 (one subscriber holds a whole /64 and could
+    otherwise rotate through 2**64 addresses to get a fresh quota each time)."""
+    ip = _parse_ip(address)
+    if isinstance(ip, ipaddress.IPv6Address):
+        return str(ipaddress.ip_network((ip, 64), strict=False))
+    return address
+
+
 SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search"}
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
-ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit"}, "search": {"ra", "dec"}}
+ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin"}, "search": {"ra", "dec", "fov_arcmin"}}
 
 
 def _env_int(name: str, default: int) -> int:
@@ -67,11 +143,12 @@ class Settings:
     max_manifests: int = 500
     max_results: int = 12          # finished analyses kept in memory for their images
     max_query_len: int = 256
+    max_header_bytes: int = 16384  # all request header lines together; larger -> 431 (the server in front of us has no reliable limit of its own)
     trusted_proxy_hops: int = 1    # 0: ignore X-Forwarded-For
     cors_origins: tuple[str, ...] = ()
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         s = cls()
         s.rates = {
             "analyze": _rate(os.environ.get("HIPPARCHUS_RATE_ANALYZE", ""), s.rates["analyze"]),
@@ -86,6 +163,7 @@ class Settings:
         s.cache_max_bytes = _env_int("HIPPARCHUS_CACHE_MAX_MB", s.cache_max_bytes // 1024**2) * 1024**2
         s.max_manifests = _env_int("HIPPARCHUS_MAX_MANIFESTS", s.max_manifests)
         s.max_results = max(1, _env_int("HIPPARCHUS_MAX_RESULTS", s.max_results))
+        s.max_header_bytes = max(1024, _env_int("HIPPARCHUS_MAX_HEADER_BYTES", s.max_header_bytes))
         s.trusted_proxy_hops = max(0, _env_int("HIPPARCHUS_TRUSTED_PROXY_HOPS", s.trusted_proxy_hops))
         s.cors_origins = tuple(o.strip() for o in os.environ.get("HIPPARCHUS_CORS_ORIGINS", "").split(",")
                                if o.strip())
@@ -99,6 +177,7 @@ class RateLimiter:
         self.rates = rates
         self.clock = clock
         self.hits: dict[tuple[str, str], deque] = {}
+        self._last_scan = float("-inf")
 
     def check(self, client: str, bucket: str) -> float:
         """Record a hit and return 0, or return the seconds to wait if over the limit."""
@@ -110,10 +189,26 @@ class RateLimiter:
         if len(q) >= n:
             return max(1.0, q[0] + window - now)
         q.append(now)
-        if len(self.hits) > 20000:  # we forget idle clients so the table cannot grow forever
-            for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.rates[k[1]][1]]:
-                del self.hits[k]
+        self._forget_idle(now)
         return 0.0
+
+    MAX_KEYS = 20000
+
+    def _forget_idle(self, now: float) -> None:
+        """We bound the table. Above MAX_KEYS we scan (at most once per second, so the scan cannot become a CPU cost per request) and drop idle keys;
+        above twice the cap we scan at once and, if live keys alone are too many (an attacker rotating through addresses), drop the oldest ones too.
+        A scan then frees at least MAX_KEYS entries, so the cost per request stays constant on average."""
+        n = len(self.hits)
+        if n <= self.MAX_KEYS or (n <= 2 * self.MAX_KEYS and now - self._last_scan < 1.0):
+            return
+        self._scan(now)
+
+    def _scan(self, now: float) -> None:
+        self._last_scan = now
+        for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.rates[k[1]][1]]:
+            del self.hits[k]
+        for k in list(self.hits)[:max(0, len(self.hits) - self.MAX_KEYS)]:     # dicts keep insertion order: the first keys are the oldest
+            del self.hits[k]
 
 
 def validate_query(kind: str, query: str, max_epochs: int) -> tuple[str | None, str]:
@@ -142,9 +237,16 @@ def validate_query(kind: str, query: str, max_epochs: int) -> tuple[str | None, 
             return "'ra' must be in [0, 360) degrees.", query
         if k == "dec" and not -90 <= x <= 90:
             return "'dec' must be in [-90, 90] degrees.", query
+    if "fov_arcmin" in params:
+        try:
+            fovmod.parse_fov(params["fov_arcmin"])
+        except fovmod.FovError as e:
+            return str(e), query
     if kind == "analyze":
         if not DETECTOR_RE.match(params.get("detector", "")):
             return "'detector' must be one of SPHEREx-D1 ... SPHEREx-D6.", query
+        if "wavelength_source" in params and params["wavelength_source"] not in WAVELENGTH_SOURCES:
+            return "'wavelength_source' must be wcs, wcs_nosip, or cwave.", query
         if "limit" in params:
             try:
                 lim = int(params["limit"])
@@ -159,20 +261,43 @@ def validate_query(kind: str, query: str, max_epochs: int) -> tuple[str | None, 
     return None, urlencode(params)
 
 
-def prune_cache(cache_dir: Path, max_bytes: int) -> int:
+ORPHAN_TEMP_AGE_S = 3600.0
+
+
+def _sweep_orphan_temp_files(directory: Path, max_age_s: float = ORPHAN_TEMP_AGE_S, now: float | None = None) -> int:
+    """Remove `.<name>.<random>.tmp` files that cache_io.atomic_write leaves behind when a process is killed between writing and renaming.
+    Only old ones: a young one may belong to a write in progress in another thread or worker."""
+    now = time.time() if now is None else now
+    removed = 0
+    for p in directory.glob(".*.tmp"):
+        try:
+            st = p.lstat()
+            if stat.S_ISREG(st.st_mode) and now - st.st_mtime > max_age_s:
+                p.unlink()
+                removed += 1
+        except FileNotFoundError:
+            continue
+    return removed
+
+
+def prune_cache(cache_dir: Path, max_bytes: int, protected=frozenset()) -> int:
     """Delete least-recently-used cutouts (FITS + its JSON) until under 80 % of the cap.
 
-    We only touch top-level cutout files; calibration/ and sia/ stay.
+    We only touch top-level cutout files; calibration/ and sia/ stay. `protected` are file names (e.g. the preset targets' cutouts) that are never
+    deleted; they still count towards the size.
     Returns the number of cutouts removed.
     """
     if max_bytes <= 0 or not cache_dir.is_dir():
         return 0
+    _sweep_orphan_temp_files(cache_dir)
     items = []
     total = 0
     for p in cache_dir.glob("*.fits"):
         try:
-            st = p.stat()
+            st = p.lstat()                    # never follow a link: a planted symlink must not inflate the size or make us stat outside the cache
         except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(st.st_mode):
             continue
         items.append((max(st.st_atime, st.st_mtime), st.st_size, p))
         total += st.st_size
@@ -182,6 +307,8 @@ def prune_cache(cache_dir: Path, max_bytes: int) -> int:
     for _, size, p in sorted(items):
         if total <= 0.8 * max_bytes:
             break
+        if p.name in protected:
+            continue
         for f in (p, p.with_suffix(".json")):
             try:
                 f.unlink()
@@ -196,8 +323,15 @@ def prune_manifests(manifest_dir: Path, keep: int, protected: set[str]) -> int:
     """Keep at most `keep` saved archive listings; the preset targets' are never deleted."""
     if keep <= 0 or not manifest_dir.is_dir():
         return 0
-    files = sorted((p for p in manifest_dir.glob("obs_*.json") if p.name not in protected),
-                   key=lambda p: p.stat().st_mtime)
+    found = []
+    for p in manifest_dir.glob("obs_*.json"):
+        if p.name in protected:
+            continue
+        try:
+            found.append((p.lstat().st_mtime, p))       # another worker may delete a listing between glob and stat
+        except FileNotFoundError:
+            continue
+    files = [p for _, p in sorted(found)]
     extra = len(files) + len(protected) - keep
     for p in files[:max(0, extra)]:
         p.unlink(missing_ok=True)
@@ -207,7 +341,8 @@ def prune_manifests(manifest_dir: Path, keep: int, protected: set[str]) -> int:
 class PublicGuard:
     def __init__(self, app, settings: Settings | None = None, *, cache_dir: Path | None = None,
                  manifest_dir: Path | None = None, protected_manifests: set[str] | None = None,
-                 results: dict | None = None, results_lock=None, clock=time.monotonic):
+                 results: dict | None = None, results_lock=None, clock=time.monotonic,
+                 budget=None, presets=(), protected_cutouts=frozenset()):
         self.app = app
         self.s = settings or Settings.from_env()
         self.limiter = RateLimiter(self.s.rates, clock)
@@ -216,6 +351,10 @@ class PublicGuard:
         self.protected = protected_manifests or set()
         self.results = results
         self.results_lock = results_lock
+        # Bounded-live budget (hipparchus/budget.py): None = off (default). presets = (ra, dec, detector) of the stored targets: never charged.
+        self.budget = budget
+        self.presets = [(float(a), float(b), d) for a, b, d in presets]
+        self.protected_cutouts = protected_cutouts        # a set of cutout file names, or a callable returning one (evaluated when pruning)
         self.active = {"analyze": 0, "search": 0}
         self.active_by_client: dict[str, int] = {}
         self.caps = {"analyze": self.s.max_analyses, "search": self.s.max_searches}
@@ -223,16 +362,8 @@ class PublicGuard:
 
     # -- helpers ----------------------------------------------------------
     def client_ip(self, scope) -> str:
-        if self.s.trusted_proxy_hops:
-            for name, value in scope.get("headers", []):
-                if name == b"x-forwarded-for":
-                    hops = [h.strip() for h in value.decode("latin-1").split(",") if h.strip()]
-                    # We take the address added by the outermost trusted proxy; anything
-                    # further left was written by the client and could be forged.
-                    if hops:
-                        return hops[-min(self.s.trusted_proxy_hops, len(hops))]
-        client = scope.get("client")
-        return client[0] if client else "unknown"
+        """The key of the client for every limit: the address from forwarded_address(), aggregated by rate_key()."""
+        return rate_key(forwarded_address(scope.get("headers", []), scope.get("client"), self.s.trusted_proxy_hops))
 
     @staticmethod
     async def _send_json(send, status: int, detail: str, extra: list | None = None):
@@ -266,7 +397,12 @@ class PublicGuard:
         # We only delete cutouts when no analysis could be reading them right now.
         # This runs on the event loop thread, so no analysis can start meanwhile.
         if not self.active["analyze"] and self.cache_dir is not None:
-            prune_cache(self.cache_dir, self.s.cache_max_bytes)
+            try:
+                protected = self.protected_cutouts() if callable(self.protected_cutouts) else self.protected_cutouts
+            except Exception:  # a failing lookup must never turn into deleting protected files: skip pruning this time
+                protected = None
+            if protected is not None:
+                prune_cache(self.cache_dir, self.s.cache_max_bytes, protected)
         if kind == "search" and self.manifest_dir is not None:
             prune_manifests(self.manifest_dir, self.s.max_manifests, self.protected)
 
@@ -283,6 +419,32 @@ class PublicGuard:
             if lock:
                 lock.release()
 
+    def _is_preset(self, kind: str, query: str) -> bool:
+        p = dict(parse_qsl(query))
+        try:
+            ra, dec = float(p["ra"]), float(p["dec"])
+        except (KeyError, ValueError):
+            return False
+        # A non-default field of view of an analysis is never "the stored analysis": it needs a download, so it is charged and limited like any live request.
+        if kind == "analyze" and "fov_arcmin" in p:
+            try:
+                if not fovmod.parse_fov(p["fov_arcmin"]).is_default:
+                    return False
+            except fovmod.FovError:
+                return False
+        return any(ra == a and dec == b and (kind == "search" or p.get("detector") == d) for a, b, d in self.presets)
+
+    def _live_limit(self, kind: str, original: str, query: str):
+        """Bounded-live: a non-preset analysis may ask for at most budget.live_limit epochs. Returns (error, query)."""
+        cap = self.budget.live_limit
+        params = dict(parse_qsl(query))
+        if "limit" in dict(parse_qsl(original)):
+            if int(params["limit"]) > cap:
+                return f"'limit' must be between 2 and {cap} for live analysis of a position that is not a stored target.", query
+            return None, query
+        params["limit"] = str(cap)
+        return None, urlencode(params)
+
     # -- ASGI -------------------------------------------------------------
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -293,6 +455,8 @@ class PublicGuard:
                                          [(b"allow", b"GET, HEAD")])
         if len(scope.get("query_string", b"")) > self.s.max_query_len:
             return await self._send_json(send, 414, "Query string too long.")
+        if sum(len(k) + len(v) + 4 for k, v in scope.get("headers", [])) > self.s.max_header_bytes:
+            return await self._send_json(send, 431, "Request header fields too large.")
 
         path = scope["path"]
         kind = SLOW_ROUTES.get(path.rstrip("/"))
@@ -315,6 +479,16 @@ class PublicGuard:
             return await self._send_json(
                 send, 503, "The server is busy with other analyses; please try again in a minute.",
                 [(b"retry-after", b"60")])
+
+        if self.budget is not None and not self._is_preset(kind, query):
+            if kind == "analyze":
+                err, query = self._live_limit(kind, scope.get("query_string", b"").decode("latin-1"), query)
+                if err:
+                    return await self._send_json(send, 422, err)
+            # charged last, so a request refused above (429/503/422) costs nothing
+            d = self.budget.reserve("analyses" if kind == "analyze" else "searches")
+            if not d.ok:
+                return await self._send_json(send, 503, d.message, [(b"retry-after", str(d.retry_after).encode())])
 
         scope = {**scope, "query_string": query.encode()}
         self.active[kind] += 1
