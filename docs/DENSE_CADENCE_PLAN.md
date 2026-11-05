@@ -28,7 +28,7 @@ Of the 18 usable RW Aur epochs, 66 of the 153 pairs are 10 days apart or less (a
 
 1. **Count, offline, on the stored cutouts.** For each target, how many exposures lie within the longest gap of each distance in the table, and at what wavelengths. No download.
 2. **State what would be asked of a future observation.** From the table and the count: how many visits within how many days, at what wavelength spacing, would let a shift-and-stack follow a mover at 400 to 1000 AU. This is a requirement written from our own numbers, not a prediction of what SPHEREx will do.
-3. **Rule fixed in advance.** The 5 sigma rule and the stored evidence stay unchanged. The result is labelled EXPERIMENTAL and says "needs" and "would need", never "will find".
+3. **Rule fixed in advance.** The 5σ rule and the stored evidence stay unchanged. The result is labelled EXPERIMENTAL and says "needs" and "would need", never "will find".
 
 ## Limits already known
 
@@ -38,7 +38,7 @@ Of the 18 usable RW Aur epochs, 66 of the 153 pairs are 10 days apart or less (a
 
 ## Step 1: pre-registration (written 7 December 2026, before the run)
 
-The owner approved running step 1, offline, on the cached cutouts, with no download. This is a diagnostic only: no validity rule, threshold or the 5 sigma rule is changed.
+The owner approved running step 1, offline, on the cached cutouts, with no download. This is a diagnostic only: no validity rule, threshold or the 5σ rule is changed.
 
 **The exact question.** For the 66 pairs of the 18 usable RW Aur epochs that are 10 days apart or less, which validity rule refuses each one, and how many pairs are refused for each reason?
 

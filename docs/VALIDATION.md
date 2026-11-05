@@ -135,37 +135,37 @@ P2 provided 0/3 useful comparisons at G 6–8, 0/2 at 8–10, 0/2 at 10–12 and
 
 ## Parallax and proper-motion references
 
-Generated from submission/evidence/proper_motion_parallax.json (read only) and P7_stellar.csv. Source strings are copied exactly from the JSON. Proper motions in mas/yr are in the catalogue frame (pmRA includes cos(dec)); fitted values in arcsec/yr are the SPHEREx motion fits with the fixed catalogue parallax removed. Fit errors are 1 sigma.
+Generated from submission/evidence/proper_motion_parallax.json (read only) and P7_stellar.csv. Source strings are copied exactly from the JSON. Proper motions in mas/yr are in the catalogue frame (pmRA includes cos(dec)); fitted values in arcsec/yr are the SPHEREx motion fits with the fixed catalogue parallax removed. Fit errors are 1σ.
 
 ### Barnard's Star
 
-- Parallax: 546.9759 +/- 0.0401 mas (reliable: True).
+- Parallax: 546.9759 ± 0.0401 mas (reliable: True).
 - Parallax source: Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085
-- Catalogue proper motion (Gaia DR3, reliable: True): pmRA cos(dec) = -801.551 +/- 0.032, pmDec = 10362.394 +/- 0.036 mas/yr; total 10.393 arcsec/yr.
+- Catalogue proper motion (Gaia DR3, reliable: True): pmRA cos(dec) = -801.551 ± 0.032, pmDec = 10362.394 ± 0.036 mas/yr; total 10.393 arcsec/yr.
   - Source: Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085, G 8.19
-  - Fitted minus catalogue: E +0.111 (+0.43 sigma), N -0.097 (-0.38 sigma) arcsec/yr; within 3 sigma on both axes: True.
-- Fitted (SPHEREx, n=46 centroids, baseline 370 d): mu_E = -0.691 +/- 0.256, mu_N = 10.266 +/- 0.256 arcsec/yr; total 10.29 +/- 0.26 arcsec/yr; parallax removed 0.5470 arcsec; reduced chi2 E/N 15.3/18.1.
+  - Fitted minus catalogue: E +0.111 (+0.43σ), N -0.097 (-0.38σ) arcsec/yr; within 3σ on both axes: True.
+- Fitted (SPHEREx, n=46 centroids, baseline 370 d): mu_E = -0.691 ± 0.256, mu_N = 10.266 ± 0.256 arcsec/yr; total 10.29 ± 0.26 arcsec/yr; parallax removed 0.5470 arcsec; reduced chi2 E/N 15.3/18.1.
 
 ### Epsilon Indi B
 
-- Parallax: 274.8431 +/- 0.0956 mas (reliable: True).
-- Parallax source: Gaia DR3 6412595290592307840 (epsilon Indi A, the bright primary at the same distance), Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.148, G 4.32. The Gaia DR3 row of epsilon Indi B itself (6412596012146801152) has RUWE 4.30 and a parallax of 270.658 +/- 0.690 mas, so it is not used
-- Catalogue proper motion (Gaia DR3 (unreliable: RUWE 4.30, unresolved brown-dwarf binary), reliable: False): pmRA cos(dec) = 3981.977 +/- 0.602, pmDec = -2466.832 +/- 0.626 mas/yr; total 4.684 arcsec/yr.
+- Parallax: 274.8431 ± 0.0956 mas (reliable: True).
+- Parallax source: Gaia DR3 6412595290592307840 (epsilon Indi A, the bright primary at the same distance), Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.148, G 4.32. The Gaia DR3 row of epsilon Indi B itself (6412596012146801152) has RUWE 4.30 and a parallax of 270.658 ± 0.690 mas, so it is not used
+- Catalogue proper motion (Gaia DR3 (unreliable: RUWE 4.30, unresolved brown-dwarf binary), reliable: False): pmRA cos(dec) = 3981.977 ± 0.602, pmDec = -2466.832 ± 0.626 mas/yr; total 4.684 arcsec/yr.
   - Source: Gaia DR3 6412596012146801152, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 4.30, G 18.03
-  - Fitted minus catalogue: E -0.050 (-0.45 sigma), N -0.079 (-0.66 sigma) arcsec/yr; within 3 sigma on both axes: True.
-- Catalogue proper motion (Chen et al. 2022 (orbit fit of the B system), reliable: True): pmRA cos(dec) = 3987.410 +/- 0.120, pmDec = -2505.350 +/- 0.100 mas/yr; total 4.709 arcsec/yr.
+  - Fitted minus catalogue: E -0.050 (-0.45σ), N -0.079 (-0.66σ) arcsec/yr; within 3σ on both axes: True.
+- Catalogue proper motion (Chen et al. 2022 (orbit fit of the B system), reliable: True): pmRA cos(dec) = 3987.410 ± 0.120, pmDec = -2505.350 ± 0.100 mas/yr; total 4.709 arcsec/yr.
   - Source: Chen, Li, Brandt, Dupuy, Cardoso, McCaughrean 2022, arXiv:2205.08077, Table 4
-  - Fitted minus catalogue: E -0.055 (-0.50 sigma), N -0.040 (-0.34 sigma) arcsec/yr; within 3 sigma on both axes: True.
-- Fitted (SPHEREx, n=10 centroids, baseline 533 d): mu_E = 3.932 +/- 0.109, mu_N = -2.545 +/- 0.119 arcsec/yr; total 4.68 +/- 0.11 arcsec/yr; parallax removed 0.2748 arcsec; reduced chi2 E/N 7.3/9.4.
+  - Fitted minus catalogue: E -0.055 (-0.50σ), N -0.040 (-0.34σ) arcsec/yr; within 3σ on both axes: True.
+- Fitted (SPHEREx, n=10 centroids, baseline 533 d): mu_E = 3.932 ± 0.109, mu_N = -2.545 ± 0.119 arcsec/yr; total 4.68 ± 0.11 arcsec/yr; parallax removed 0.2748 arcsec; reduced chi2 E/N 7.3/9.4.
 
 ### WISE 0855-0714
 
-- Parallax: 439.0000 +/- 2.4000 mas (reliable: True).
+- Parallax: 439.0000 ± 2.4000 mas (reliable: True).
 - Parallax source: Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5 (Spitzer astrometry)
-- Catalogue proper motion (Kirkpatrick et al. 2021, reliable: True): pmRA cos(dec) = -8123.700 +/- 1.300, pmDec = 673.200 +/- 1.300 mas/yr; total 8.152 arcsec/yr.
+- Catalogue proper motion (Kirkpatrick et al. 2021, reliable: True): pmRA cos(dec) = -8123.700 ± 1.300, pmDec = 673.200 ± 1.300 mas/yr; total 8.152 arcsec/yr.
   - Source: Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5
-  - Fitted minus catalogue: E -0.015 (-0.01 sigma), N +0.575 (+0.51 sigma) arcsec/yr; within 3 sigma on both axes: True.
-- Fitted (SPHEREx, n=21 centroids, baseline 180 d): mu_E = -8.139 +/- 1.052, mu_N = 1.248 +/- 1.125 arcsec/yr; total 8.23 +/- 1.05 arcsec/yr; parallax removed 0.4390 arcsec; reduced chi2 E/N 1.5/1.6.
+  - Fitted minus catalogue: E -0.015 (-0.01σ), N +0.575 (+0.51σ) arcsec/yr; within 3σ on both axes: True.
+- Fitted (SPHEREx, n=21 centroids, baseline 180 d): mu_E = -8.139 ± 1.052, mu_N = 1.248 ± 1.125 arcsec/yr; total 8.23 ± 1.05 arcsec/yr; parallax removed 0.4390 arcsec; reduced chi2 E/N 1.5/1.6.
 
 ### Asteroid ephemeris references (P7 fresh recoveries)
 

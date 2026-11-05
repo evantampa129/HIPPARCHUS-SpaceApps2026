@@ -29,7 +29,7 @@ Open the app: <https://evantampa129-hipparchus.hf.space>. If it is busy or aslee
 3. "Track 1: 4.8 arcsec per hour toward the north." In 1 hour: 4.8″. In 24 hours: 4.8 × 24 = 115.2″, which is 115.2 ÷ 60 = 1.92 arcminutes.
 4. "7 detections in 3 visits."
 5. "Matches a known small body: (216) Kleopatra (0.4 arcsec from the fitted position); a match, not a discovery." The track agrees with a catalogue object that was already known, so the search found something that is already known, not something new.
-6. "5 sigma detections, static sources removed, 1.5 to 120 arcsec per hour, at least three visits." 4.8 is between 1.5 and 120, so yes.
+6. "5σ detections, static sources removed, 1.5 to 120 arcsec per hour, at least three visits." 4.8 is between 1.5 and 120, so yes.
 7. "It finds point sources in every usable frame, removes the ones that stay put, and keeps those that move along a straight, steady line over at least three visits."
 
 ## Talk about it

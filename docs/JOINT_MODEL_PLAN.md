@@ -1,6 +1,6 @@
 # Plan: a joint model of all epochs beside the refusal rule
 
-**Status: PLAN ONLY. Nothing here has been run, and no number in the project depends on it. The refusal rule, the 5 sigma rule and the stored evidence stay as they are; this would sit beside them as an EXPERIMENTAL second view.**
+**Status: PLAN ONLY. Nothing here has been run, and no number in the project depends on it. The refusal rule, the 5σ rule and the stored evidence stay as they are; this would sit beside them as an EXPERIMENTAL second view.**
 
 ## The problem
 
@@ -22,10 +22,10 @@ where S(λ) is one spectrum shared by all epochs and g(t) is a brightness factor
 
 ## Validation, fixed in advance
 
-1. **Injected signal.** Multiply the stored fluxes of real epochs by a known g(t) (a step of 10%, 30% and 100%, and a ramp), add nothing else, and recover g. The method counts as working only if the recovered change is within its own 1 sigma interval of the injected one in at least 90% of the injections of each size, and the interval is not wider than half the injected change at 30%.
-2. **Null.** With g = 1 injected, the fitted change must be consistent with zero (|change| below 3 sigma) in every trial.
+1. **Injected signal.** Multiply the stored fluxes of real epochs by a known g(t) (a step of 10%, 30% and 100%, and a ramp), add nothing else, and recover g. The method counts as working only if the recovered change is within its own 1σ interval of the injected one in at least 90% of the injections of each size, and the interval is not wider than half the injected change at 30%.
+2. **Null.** With g = 1 injected, the fitted change must be consistent with zero (|change| below 3σ) in every trial.
 3. **Real data.** On RW Aur the joint fit is compared with the pair-check result (×2.56 at 0.76 µm, and the ASAS-SN direction): it counts as consistent if it has the same sign. A difference in size is reported, not tuned away.
-4. **No change to the rules.** The result is written beside the pair check and labelled EXPERIMENTAL; the 5 sigma rule and every stored file stay unchanged.
+4. **No change to the rules.** The result is written beside the pair check and labelled EXPERIMENTAL; the 5σ rule and every stored file stay unchanged.
 
 ## Cost
 

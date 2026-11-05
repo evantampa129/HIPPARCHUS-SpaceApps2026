@@ -27,7 +27,7 @@ Open the app: <https://evantampa129-hipparchus.hf.space>. If it is busy or aslee
 2. "Moves 10.3″ per year toward north."
 3. 46 SPHEREx positions over 370 days, after removing the yearly parallax shift (547.0 mas).
 4. 10.29 × 10 = 102.9 arcseconds, which is about 1.7 arcminutes (102.9 ÷ 60 = 1.715).
-5. The difference is 10.39 − 10.29 = 0.10 arcseconds per year. That is smaller than the ± 0.26 of the fit, so the fit agrees with Gaia. (The app says: agrees with the fit; largest difference on one axis +0.4 sigma.)
+5. The difference is 10.39 − 10.29 = 0.10 arcseconds per year. That is smaller than the ± 0.26 of the fit, so the fit agrees with Gaia. (The app says: agrees with the fit; largest difference on one axis +0.4σ.)
 6. The core of the star is saturated in all 46 frames, but the centroid is measured from the unflagged pixels in the wings around the core, so the position can be used even though the brightness cannot.
 7. It is a measurement from SPHEREx positions of a bright star, checked against Gaia but not part of the main brightness comparison. A refusal on brightness and a measurement of motion can both be true at the same time.
 

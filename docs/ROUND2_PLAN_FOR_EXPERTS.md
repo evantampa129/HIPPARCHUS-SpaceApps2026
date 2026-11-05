@@ -7,7 +7,7 @@ HIPPARCHUS compares SPHEREx exposures of the same star at the same wavelength an
 We pre-registered a blind test and ran the unchanged pipeline once on 10 Gaia DR3 long-period variables and 10 unflagged stars of similar brightness (Gaia RP 9 to 13, one patch of sky).
 
 - **Variables: inconclusive.** 1 of 1 variables with a valid pair was flagged; 9 of 10 were refused (mostly bright red giants with flagged pixels). The criterion needed at least 5 with a valid pair.
-- **Unflagged stars: not met.** 3 of 5 with a valid pair were flagged by the statistical verdict alone (12 to 24 sigma); 0 of 5 with the 2.3% floor. 5 of 10 were refused.
+- **Unflagged stars: not met.** 3 of 5 with a valid pair were flagged by the statistical verdict alone (12 to 24σ); 0 of 5 with the 2.3% floor. 5 of 10 were refused.
 
 ## What we did after round 1 (calibration data, not blind)
 

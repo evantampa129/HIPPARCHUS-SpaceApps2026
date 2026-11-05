@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from hipparchus import api, archive
+from hipparchus.typography import typo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_qa_findings  # noqa: E402
 import make_design_tokens as design_tokens  # noqa: E402
@@ -493,10 +494,10 @@ def heatmap(rob: dict, settings: dict, show_ratio: bool = True) -> str:
             tds.append(f"<td class='{cls}'>{txt}</td>")
         rows.append(f"<tr><th>{r}{' (used)' if r == 2 else ''}</th>{''.join(tds)}</tr>")
     head = "".join(f"<th>{a[0]}–{a[1]}</th>" for a in settings["annuli_px"])
-    lis = "".join(f"<li><b class='lab {esc(c['verdict'])}'>{esc(c['verdict'])}</b> {esc(c['claim'])} "
+    lis = "".join(f"<li><b class='lab {esc(c['verdict'])}'>{esc(c['verdict'])}</b> {esc(typo(c['claim']))} "
                   f"<span class='muted'>({c['n_holding']}/{c['n_checks']} checks)</span></li>" for c in claims)
     return (f"<ul class='claims'>{lis}</ul><table class='heat'><tr><th>aperture px \\ sky annulus px</th>{head}</tr>"
-            f"{''.join(rows)}</table><p class='muted'>Cells test “{esc(first)}”: green holds, red fails, grey = "
+            f"{''.join(rows)}</table><p class='muted'>Cells test “{esc(typo(first))}”: green holds, red fails, grey = "
             f"some pair not measurable. Value: {'strongest ratio and ' if show_ratio else ''}largest formal |σ| (no "
             f"calibration floor). Labels follow a fixed rule "
             f"(robust = all checks, sensitive = at least half); they are not probabilities.</p>")
@@ -796,9 +797,9 @@ def lessons_section() -> str:
     c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur", "multi")}
     return ("<section class='case' id='lessons'><h2>Calibration round (not blind): lessons after the blind test</h2>"
             "<p class='small'><b>REAL data, not blind; the steps are SIMULATED.</b> Labels are Gaia DR3 stable stars.</p><ul class='small'>"
-            f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED x2 steps.</li>"
-            f"<li><b>The experimental ensemble-v2.1 verdict does not beat the floor.</b> It called {c['calib.v2_false']} stable stars changed, recovered {c['calib.v2_x2']} SIMULATED x2 steps and refused {c['calib.v2_refused']} stars. It stays EXPERIMENTAL.</li>"
-            f"<li><b>A sensitivity limit.</b> With 4 to 5 same-wavelength epochs per star, changes below about x1.5 are not reliably detectable by any of these verdicts; the central floor recovered {c['calib.central_x15']} SIMULATED x1.5 steps.</li>"
+            f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED ×2 steps.</li>"
+            f"<li><b>The experimental ensemble-v2.1 verdict does not beat the floor.</b> It called {c['calib.v2_false']} stable stars changed, recovered {c['calib.v2_x2']} SIMULATED ×2 steps and refused {c['calib.v2_refused']} stars. It stays EXPERIMENTAL.</li>"
+            f"<li><b>A sensitivity limit.</b> With 4 to 5 same-wavelength epochs per star, changes below about ×1.5 are not reliably detectable by any of these verdicts; the central floor recovered {c['calib.central_x15']} SIMULATED ×1.5 steps.</li>"
             f"<li><b>Deep fields give more epochs, not a better floor.</b> {c['deep.epochs'].capitalize()} per star at the deep-field position SEP-2 (4 or 5 elsewhere), but the central floor flagged {c['deep.central_false']} stable stars there. Not shown to hold; the position is crowded.</li>"
             f"<li><b>RW Aur in Gaia DR4 agrees:</b> {c['rwaur.dr4']} bright Gaia sources flagged variable, both classified YSO. DR4 epochs (2014 to 2020) predate SPHEREx, so this shows that the star is strongly variable, not that the SPHEREx change is real.</li>"
             f"<li><b>More epochs need a multiplicity correction.</b> On the deep-field stars, random subsets of 3 to 12 epochs (3 to 66 pairs) give a central-floor false-change rate of {c['multi.any_pair_rate']}. A Benjamini-Hochberg step at q = 0.05 flags {c['multi.bh_q05_rate']} of the same stars with 66 pairs (more liberal than the 5&sigma; rule, so not a correction); at the 5&sigma; tail probability it flags {c['multi.bh_5sigma_rate']}. Round 2 reports both as secondary verdicts; no threshold changed. The three cases are not affected: RW Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE 0855 27.</li>"
@@ -940,7 +941,7 @@ def glance_section() -> str:
     rows = [
         ("Held-out benchmark", f"real SPHEREx stars, split and rule fixed before the run: known variables detected {comp['k']}/{comp['n']}, stable stars flagged {fp['k']}/{fp['n']}."),
         ("Blind test (pre-registered, real data)", f"failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
-        ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED x2 steps."),
+        ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED ×2 steps."),
         ("Multiple comparisons", f"with many epochs a stable star shows a false change in {c['multi.any_pair_rate']} of random subsets; a Benjamini-Hochberg step flags {c['multi.bh_q05_rate']}."),
         ("External check", f"ASAS-SN, a different telescope: a check found the same direction ({c['external.change_mar']} from September 2025 to March 2026, {c['external.change_sep']} to September 2026); two other attempts (a ZTF query and the older ASAS-SN client) found no usable rows and are recorded only as attempts. Direction only."),
         ("Random sample, not a blind test", f"{c['random.sampled']} of {c['random.planned']} planned stars were drawn (the catalogue service failed); {c['random.no_usable']} had no usable epoch so we cannot tell, {c['random.valid_pairs']} could be compared and showed no clear change, {c['random.changed']} were called Changed."),
@@ -1084,7 +1085,7 @@ def main():
         snr = [c["flux_a"]["flux"] / c["flux_a"]["flux_err"] for c in d["comparisons"]]
         low_snr = bool(snr) and sorted(snr)[len(snr) // 2] < 5  # median S/N below 5: ratios are not meaningful
         head, cls, text = SUMMARY[tid]
-        refused = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in d["refused_pairs"].items())
+        refused = ", ".join(f"{k.replace('_', ' ').replace('nan pixels', 'pixels with no data (NaN)')} {v}" for k, v in d["refused_pairs"].items())
         q = "".join(f"<li><a href='{esc(x['url'])}'>{esc(x['release'])} archive query</a> "
                     f"<code>sha256 {esc(x['sha256'][:16])}…</code></li>" for x in d["archive_queries"])
         unc = ""

@@ -42,7 +42,7 @@ significance.
 
 ## Closure-estimator and tail-rival simulations (synthetic only)
 
-- An event is reliably separated from a heavy-tail rival only from about 8 sigma (82% at 6 sigma, 48% at 5 sigma). The result depends strongly on the
+- An event is reliably separated from a heavy-tail rival only from about 8σ (82% at 6σ, 48% at 5σ). The result depends strongly on the
   assumed tail scale, which is a real sensitivity.
 - The simulated variability was a per-epoch exposure offset, which cancels in loops. The closure estimator is therefore not shown to absorb real
   per-pair variability. This is open.
