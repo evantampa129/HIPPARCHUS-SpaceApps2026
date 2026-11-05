@@ -19,6 +19,11 @@ from hipparchus.candidates_api import router as candidates_router
 from hipparchus.evidence_api import router as evidence_router
 from hipparchus.guard import environment_flag
 
+# Live public deployments: refuse every outbound host name except the listed ones (hipparchus/egress.py). Off unless the variable is set.
+if os.environ.get("HIPPARCHUS_EGRESS_ALLOW", "").strip():
+    from hipparchus import egress
+    egress.install(egress.parse(os.environ["HIPPARCHUS_EGRESS_ALLOW"]))
+
 # Public deployments: log unsafe setting combinations (never raises; see hipparchus/deploycheck.py). Runs first so the findings are logged even
 # when a later import refuses to start (e.g. a jobs database without the read-only switch).
 if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
