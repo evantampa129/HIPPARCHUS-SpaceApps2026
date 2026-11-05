@@ -1,0 +1,91 @@
+Skip to content
+AI-generated
+HIPPARCHUS
+by AETHENOVA
+Tools
+Has this star really changed?
+We line up NASA's photos of a star from different dates and tell you plainly what we see.
+Pick a star
+RW Aurigae
+· SPHEREx photos from
+2025-09-02
+and
+2026-09-08
+·
+0.76
+µm
+Stars with ready answers
+Surprise me
+Show ignored pixels
+2025-09-02
+2026-09-08
+▲
+Likely changed
+RW Aurigae
+RW Aurigae looks 2.6 times brighter. This is not confirmed. A comparison star differs by 14% ± 9%, so the readings may have shifted.
+Open
+The story in 3 screens
+2025-11-10
+2026-04-23
+≈
+No clear change
+WISE 0855−0714
+A faint, cold star. None of its photos shows a clear change.
+Open
+2025-08-15
+2026-08-20
+✕
+We can't tell
+Barnard's Star
+A very bright star. Its photos are overloaded, so we refuse to compare them.
+Open
+Pick a star.
+Press a card to open its answer.
+Slide to compare.
+Drag the line over the two photos.
+Show details.
+Every number and check is one press away.
+Got it
+Be the astronomer
+Here are two photos of the same star, taken months apart. Did it change?
+Photo A
+Photo B
+It got brighter or fainter
+It looks the same
+I cannot tell
+Skip
+Star name
+Find star
+More stars: all five presets are here
+Epsilon Indi B
+R Draconis
+How it works
+1
+.
+Choose a star
+Type a name or pick one.
+2
+.
+We line up its photos
+We keep only the fair photos.
+3
+.
+You see the answer
+Brighter, fainter, or no change. Or a clear no.
+About the name
+How we can be wrong
+Method in one page
+60-second tour
+API
+DATA
+NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.
+CREDITS
+·
+. Logos are AI-generated.
+For judges & experts
+For teachers
+PRIVACY
+No cookies, no accounts, no analytics.
+Privacy
+NOT NASA
+Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.

@@ -1,0 +1,398 @@
+Skip to content
+AI-generated
+HIPPARCHUS
+by AETHENOVA
+Analysis
+All-Sky Explorer
+Spectral Explorer
+Candidates
+Simple view
+Has this star really changed?
+We line up NASA's photos of a star from different dates and tell you plainly what we see.
+Pick a star
+RW Aurigae
+· SPHEREx photos from
+2025-09-02
+and
+2026-09-08
+·
+0.76
+µm
+Offline demonstration data.
+SYNTHETIC offline demonstration dataset: generated pixels that imitate the layout of SPHEREx cutouts. NOT SPHEREx data and NOT scientific evidence; it exists only so that the application and its browser tests can run offline and deterministically.
+Synthetic pixels cannot validate a method or support any astrophysical statement. Nothing here validates a method.
+Integrity:
+all 11 files match their recorded SHA-256
+.
+What is available and what is not
+All-Sky Explorer: the sky viewer and its HiPS layers need the network; offline it shows its own unavailable message.
+Any target other than RW Aurigae and Barnard's Star, and any exposure not listed in DEMO_MANIFEST.json: no stored listing or cutout.
+Candidate hc-8df9b490a668: only the 3 of its 65 exposures that it shares with candidate 1 are included; its other cutouts are unavailable. Its stored evidence is shown in full.
+WISE 0855-0714 (a preset): not included; the analysis reports that no stored listing exists offline.
+Live archive queries and new cutouts: disabled in offline mode (HIPPARCHUS_OFFLINE=1).
+The observation records in manifests/ are metadata of stored IRSA listings of SPHEREx (NASA/IPAC Infrared Science Archive); every pixel is synthetic.
+Redistribution terms:
+UNVERIFIED
+.
+Target
+Exposure
+Role
+SHA-256
+Check
+rw_aur
+2025W36_1A_0233_2
+preset_epoch
+verified
+rw_aur
+2026W10_2B_0591_3
+preset_epoch
+verified
+rw_aur
+2026W37_1A_0234_2
+preset_epoch
+verified
+rw_aur
+2026W10_2B_0591_4
+preset_epoch
+verified
+barnard
+2025W33_2C_0321_1
+preset_epoch
+verified
+barnard
+2025W33_2C_0321_2
+preset_epoch
+verified
+hc-6f2e8ca680bf
+2025W37_1A_0541_2
+candidate_exposure
+verified
+hc-6f2e8ca680bf
+2025W38_1A_0320_1
+candidate_exposure
+verified
+hc-6f2e8ca680bf
+2025W42_1A_0776_2
+candidate_exposure
+verified
+hc-6f2e8ca680bf
+2026W37_2A_0030_2
+candidate_exposure
+verified
+hc-6f2e8ca680bf
+2026W38_1A_0673_1
+candidate_exposure
+verified
+How HIPPARCHUS answers the Planet X and SPHEREx challenge
+HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: it says which SPHEREx exposures may be compared, how sure a change is, and where its own limits are.
+The left column is our paraphrase of what the challenge asks, not a quotation. The official text is on the challenge page.
+.
+The challenge asks
+What HIPPARCHUS does
+Evidence
+Follow a faint point that moves between visits
+A blind search over 38 real exposures linked three known asteroids (Kleopatra, Tamriko, Eros) and matched JPL Horizons; three fresh fields recovered Kleopatra, Tamriko and Agnes. Motion of a star is measured from its centroids.
+motion_check.json
+Know when two images can be compared at all
+The pair check refuses mismatched wavelength, flagged or missing pixels and different detectors, and gives the reason. For RW Aur 8 of 1,540 pairs pass.
+rw_aur_spherex-d1.json
+Say how sure a change is
+Every change carries its statistical significance and, beside it, a calibration floor measured from control stars. The floor rests on six ratios, so it is poorly constrained.
+floor_pair_table.json
+Say how faint a source can be and still be seen
+Simulated point sources injected into real cutouts are found a third of the time at 3 times the local flux error and every time from 10 times. There is no calibrated limiting magnitude yet, only limits in flux-error units.
+injection_recovery_real_cutouts.json
+Check a result against something independent
+An ASAS-SN check found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); two other attempts found no usable rows and are recorded only as attempts, not as results (a ZTF query, because RW Aur saturates ZTF, and the older ASAS-SN client, whose catalogue list came back empty). The ASAS-SN Sky Patrol V3 check is the result. It confirms direction and order of magnitude only.
+external_check_rw_aur.json
+Let anyone try it and see the refusals
+A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence.
+refused_pairs.csv
+Feasibility illustration: could a distant planet be caught or refused?
+Feasibility illustration, not a detection limit. It uses geometry and our stored SIMULATED injection test, in flux-error units: there is no calibrated zero point, so no magnitudes. HIPPARCHUS has not found Planet X.
+Distance:
+500
+AU
+Time between the two exposures:
+182
+days
+Source strength at 400 AU:
+20
+local flux errors
+refused for a static pair: moves too far
+Reflex motion:
+7.1
+arcsec/day,
+1.15
+px/day (6.15 arcsec pixels). At this distance it
+moves 210 px in 182 days, so it has left the 29-pixel cutout and a static pair cannot be compared
+.
+Brightness:
+0.41
+times its 400 AU brightness (reflected light, inverse fourth power: an assumption). It is
+8.2 flux errors at this distance: 92% recovered in the simulation
+.
+The 8 accepted RW Aur pairs are
+182
+to
+371
+days apart. A body that leaves the
+29
+-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. The body's own orbital motion is neglected (about 5% of the reflex motion at 400 AU, less beyond).
+SIMULATED: what the stored cutouts could and could not show of a slow distant mover
+Every figure and number here is SIMULATED: artificial point sources injected into the real RW Aur cutouts. It is a map of the recovered fraction, not a detection limit, and HIPPARCHUS has not found Planet X.
+What the map does not claim.
+No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a mover at 400 to 1000 AU leaves the cutout in 21 to 48 days; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.
+Why the name Hipparchus?
+Hipparchus (190 to 120 BC) discovered precession: at least 1° a century (about 36″ a year, per Ptolemy); now 50.29″ a year (IAU 2006).
+Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BC; whether it was a nova or a comet is uncertain). Historians read the story with caution.
+Precession shows only on equal terms; HIPPARCHUS likewise first checks that looks match in wavelength.
+Two thousand years of proper motion (education only)
+Education only: this is not a result of HIPPARCHUS and is used in no measurement.
+In 1717 Edmond Halley compared the positions of Aldebaran, Sirius and Arcturus in the old catalogue of Ptolemy (epoch 137 AD) with his own and suspected that the stars move. Today we know the motions precisely from Hipparcos. The table gives, for each star, the catalogue position, the motion expected over
+1854
+years, and the size of the catalogue's own errors.
+Star
+Ptolemy 137 AD (ecliptic longitude, latitude)
+Proper motion today
+Expected motion since then
+Arcturus
+177:00.0
+,
++31:30
+2.28
+arcsec/yr
+70.4
+arcmin (
+2.0
+times the catalogue error width)
+Sirius
+077:40.0
+,
+-39:10
+1.34
+arcsec/yr
+41.4
+arcmin (
+1.2
+times the catalogue error width)
+Aldebaran
+042:40.0
+,
+-05:10
+0.20
+arcsec/yr
+6.2
+arcmin (
+0.2
+times the catalogue error width)
+Known errors: Ptolemy's positions scatter by about
+27
+arcmin in longitude and
+23
+arcmin in latitude (Gaussian widths), and his longitudes are on average about 1 degree too small. So only the largest motion, Arcturus, stands clearly above the catalogue noise for a single star; Sirius is marginal and Aldebaran is hidden. The catalogue's epoch is also debated (137 AD is the one used by the cited authors; some argue for earlier). The motions are Hipparcos 1991.25 values applied unchanged over the whole baseline, a straight-line approximation. A 2019 paper argues that Halley's own data held no significant evidence of motion.
+Sources:
+Halley, E. 1717, "Considerations on the Change of the Latitudes of Some of the Principal Fixt Stars", Philosophical Transactions 30, 736-738 (volume for 1717-1719)
+;
+Verbunt, F. & van Gent, R. H. 2012, A&A 544, A31, 'The star catalogues of Ptolemaios and Ulugh Beg: machine-readable versions and comparison with the modern Hipparcos Catalogue' (editions of Toomer 1998 and Knobel 1917)
+;
+van Leeuwen, F. 2007, A&A 474, 653 (Hipparcos, the New Reduction)
+.
+Sources:
+MacTutor
+;
+Hilton 2006
+;
+Pliny, Natural History 2.95
+;
+Schironi 2024
+;
+Gysembergh 2022
+.
+First time here? Four steps
+Step 1 of 4
+Pick a target
+.
+Press one of the preset targets, or enter coordinates and a detector.
+Analyze epochs
+.
+hipparchus checks every pair of exposures before it measures anything.
+Read the trust map
+.
+Green pairs can be compared; refused pairs say why. Then open a comparison.
+Ask Why not?
+.
+Click a refused square, or pick a pair from the list, to see a drawing of why it was refused.
+Back
+Next
+Skip the tour
+More
+How it works?
+RW Aurigae
+Barnard's Star
+WISE 0855-0714
+Epsilon Indi B
+R Draconis
+ⓘ
+Preset positions are approximate and only centre the cutout; the star is measured in the images.
+RA (deg)
+or e.g. 12h30m00s
+ⓘ
+RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.
+Dec (deg)
+or e.g. -20d30m00s
+Detector
+SPHEREx-D1
+SPHEREx-D2
+SPHEREx-D3
+SPHEREx-D4
+SPHEREx-D5
+SPHEREx-D6
+1. Search archive
+2. Analyze epochs
+Epoch and proper motion (optional)
+Use these when your coordinates come from a catalogue at an older epoch. We move the position in a straight line to 2026.0, the epoch of the presets and of the SPHEREx observations. The RA motion is the one catalogues print (mu_alpha cos delta), in milliarcseconds per year; give both components and the epoch, or none.
+Epoch (decimal year)
+PM RA, mu_alpha cos delta (mas/yr)
+PM Dec (mas/yr)
+Read as RA 76.9560000° (degrees) and Dec 30.4010000° (degrees), epoch 2026 (none given, so taken as 2026): 05h07m49.440s, +30d24m03.60s.
+No epoch and proper motion given: the position is used as typed and is taken to be at 2026, the epoch of the presets.
+Field of view of the image series
+Field of view, slider (arcmin)
+Field of view (arcmin)
+Use the default (
+3
+arcmin)
+2
+–
+12
+arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer. A larger field can also reduce the epochs that can be used, and so change the answer: the default (
+3
+arcmin) is the one we recommend.
+The field you choose is used the next time you press Analyse (or open a star); the images and the answer on the page do not change until then.
+Copy link
+Link to this view
+Official test targets
+The
+5
+challenge targets and what this tool has for each.
+ⓘ
+It is a coverage list, not a claim that the challenge is met.
+Show the five targets and their coverage
+Barnard's Star
+refused by design (saturated)
+The star is too bright for SPHEREx: 58 of 58 stored epochs have flagged pixels on the target (BLOOM, COLD, HALO, NONFUNC, OVERFLOW, SUR_ERROR, TRANSIENT), 0 epochs are usable and 0 comparisons are valid, so the tool refuses to compare it, with reasons.
+Evidence:
+submission/evidence/barnard_spherex-d6.json
+submission/evidence/catalog_match.json
+Epsilon Indi B
+see the levels below
+No stored cutouts on this server: No stored cutouts of this target are available on this server. Per-epoch quality rules decide what is measured; the values are single exposures at different dates, not validated flux calibration. Whether the source is the brown dwarf rests on positional agreement with its proper motion, which is consistent with but does not prove identity. This server is in stored-only/offline mode: name resolution and live analysis are disabled here, so it cannot be tried on this server beyond the stored evidence.
+Search works
+:
+no
+SIMBAD identity, J2000 position and proper motion are stored (backend/hipparchus/target_catalog.json). The name was found with the CDS Sesame resolver when the evidence was collected; the live name resolver was not run for this target here. But this server is in stored-only/offline mode and holds no verified stored listing of the target, so a search at its position answers 'archive unavailable'.
+Observations available
+:
+no
+Not on this server: No stored cutouts of this target are available on this server.
+Time series checked
+:
+no
+Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Spectrum checked
+:
+no
+Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Brightness measurement validated
+:
+no
+Not validated: the values were not checked against an independent spectrum or catalogue magnitude, and the single exposures are at different dates.
+Evidence:
+backend/hipparchus/target_catalog.json
+WISE 0855
+stored result available
+The preset is the 2026.0 position (RA 133.76, Dec -7.2424); the stored run has 45 epochs, 37 usable and 27 valid pairs. The official coordinates are an older-epoch position of a fast mover: typed as decimal degrees without proper motion they miss the cutout. The button fills the form with them, a derived epoch and the stored SIMBAD proper motion.
+Official coordinates (as published, epoch not stated): RA
+08h55m10.831s
+, Dec
+-7d14m42.53s
+.
+Use the official coordinates
+Fills the form with them, epoch
+2010.5
+and the stored SIMBAD proper motion.
+DERIVED: not published; chosen so that the stored SIMBAD proper motion carries the official coordinates onto the preset
+. Propagated, they land
+0.7
+arcsec from the preset (
+derived consistency check, not a published fact
+).
+Evidence:
+submission/evidence/wise0855_spherex-d6.json
+submission/evidence/catalog_match.json
+RW Aurigae
+stored result available
+Preset with a stored run: 56 epochs, 18 usable, 8 valid pairs.
+Evidence:
+submission/evidence/rw_aur_spherex-d1.json
+submission/evidence/catalog_match.json
+R Draconis
+see the levels below
+No stored cutouts on this server: No stored cutouts of this target are available on this server. Every stored epoch is saturated, so the images are shown with their flags and nothing is measured: no photometry, brightness ratio or variability measure. This server is in stored-only/offline mode: name resolution and live analysis are disabled here, so it cannot be tried on this server beyond the stored evidence.
+Search works
+:
+no
+SIMBAD identity, J2000 position and proper motion are stored (backend/hipparchus/target_catalog.json). The name was found with the CDS Sesame resolver when the evidence was collected; the live name resolver was not run for this target here. But this server is in stored-only/offline mode and holds no verified stored listing of the target, so a search at its position answers 'archive unavailable'.
+Observations available
+:
+no
+Not on this server: No stored cutouts of this target are available on this server.
+Time series checked
+:
+no
+Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Spectrum checked
+:
+no
+Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Brightness measurement validated
+:
+no
+Not validated and not obtainable from these cutouts: every epoch is saturated, so no photometry exists.
+Evidence:
+backend/hipparchus/target_catalog.json
+This server runs in stored-only mode: only the presets can be analysed here.
+Data provenance
+Data: NASA/IPAC Infrared Science Archive (IRSA), SPHEREx.
+Releases:
+spherex_dr1
+doi:
+10.26131/IRSA678
+;
+spherex_qr3
+doi:
+10.26131/IRSA662
+.
+Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of NASA/IPAC IRSA (
+,
+). The code is our own. Student project, not NASA.
+Where these data come from
+Archive listings and cutouts come from the IRSA SPHEREx collections; checksums are kept in the evidence file of each analysis.
+About the name
+How we can be wrong
+Method in one page
+60-second tour
+API
+DATA
+NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.
+CREDITS
+·
+. Logos are AI-generated.
+For judges & experts
+For teachers
+PRIVACY
+No cookies, no accounts, no analytics.
+Privacy
+NOT NASA
+Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.

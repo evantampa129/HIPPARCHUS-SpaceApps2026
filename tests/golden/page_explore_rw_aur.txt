@@ -1,0 +1,579 @@
+Skip to content
+AI-generated
+HIPPARCHUS
+by AETHENOVA
+Tools
+Live quick look (4 of 4 images)
+No clear change
+The photos differ by no more than the calibration allows, so we see no clear change.
+Why?
+None of the 3 comparable pairs changes by 5σ or more.
+How sure are we?
+No change seen. Photon noise only: 0 of 3 pairs. Central floor: 0 of 3 pairs. Cautious floor: 0 of 3 pairs.
+RW AURIGAE
+·
+SPHEREx D1
+· 1.10
+µm
+Open this position in:
+·
+·
+(opens in a new tab, on another site)
+External tools; they may be offline.
+RW Aurigae: no clear change
+≈
+No clear change
+Run <ID> (cached, <DATE>, 4 epochs)
+← All cases
+Share this result
+⬇ Save this result
+More formats
+Text (.txt)
+·
+Table (.csv)
+·
+LaTeX (.zip)
+·
+Evidence (.json)
+Hide details
+A · 2026-03-08 · λ 1.10 µm
+B · 2026-09-08 · λ 1.10 µm
+‹ ›
+Wavelength difference Δλ
+0.000
+µm, within the ±
+0.011
+µm tolerance.
+Split
+Opacity
+Difference
+Cyan ring: measurement aperture. Both epochs share one grid and one brightness scale.
+4 epochs · 4 usable · pick one to compare
+2025-09-02
+2026-09-08
+The same curve in AB magnitudes
+calibration allowance around the median level
+13.62
+13.64
+13.66
+AB magnitude (brighter is up)
+2025-09-02
+2026-03-06
+2026-09-08
+2025-09-02: m = 13.633 ± 0.009
+2026-03-08: m = 13.617 ± 0.010
+2026-09-08: m = 13.644 ± 0.010
+3 AB magnitudes of RW Aurigae from 2025-09-02 to 2026-09-08, all at 1.10 µm, measured close to the star only; brighter is up.
+The light band is the calibration allowance around the median level, in magnitudes. A photo that was not used has no measurement; the reason is shown on hover and in the table.
+Hear the curve in about
+10
+seconds: a higher note is a brighter star, and a soft click marks a photo that was not used. It never plays by itself.
+Play
+Volume
+The same numbers as a table
+AB magnitude of
+RW Aurigae
+at each used photo, and the photos that were not used
+Date
+AB magnitude
+Error (mag)
+Used
+2025-09-02
+13.633
+0.009
+yes
+2026-03-08
+13.617
+0.010
+yes
+2026-09-08
+13.644
+0.010
+yes
+Change in magnitude against wavelength
+EXPERIMENTAL
+Too few good pairs at any single time gap:
+drawing needs at least
+3
+pairs at two or more wavelengths with the same time gap, and
+the largest has 2
+.
+184–188 days
+(
+2
+)
+371 days
+(
+1
+)
+Dust passing in front of a star usually dims it more at short wavelengths; a change intrinsic to the star can look different. This plot shows the data, not the cause.
+This pair
+×0.95
+between two photos 184 days apart. The difference is within the noise.
+In
+magnitudes
+magnitude
+.
+The astronomers' scale for brightness. A smaller number means brighter, and every extra magnitude makes a star about two and a half times fainter.
+: +0.061 mag, fainter, ±0.014 mag from
+photon noise
+photon noise
+.
+The random scatter that comes from counting a finite number of light particles; it is the smallest error any photo can have.
+. Calibration allowance: 0.025 mag (central), 0.10 mag (cautious).
+AB magnitude at λ = 1.10 µm (SPHEREx), aperture only: 13.55 earlier; AB magnitude at λ = 1.10 µm (SPHEREx), aperture only: 13.61 later.
+None of the 3 comparable pairs changes by 5σ or more.
+How sure are we: No change seen.
+Photon noise
+photon noise
+.
+The random scatter that comes from counting a finite number of light particles; it is the smallest error any photo can have.
+only: 0 of 3
+pairs
+pair
+.
+Two photos of the same star, taken on different dates, that we compare with each other.
+.
+Central floor
+central floor
+.
+The best single estimate of the calibration floor, taken from the control stars.
+: 0 of 3 pairs.
+Cautious floor
+cautious floor
+.
+A safer version of the calibration floor that is set high enough to hold in almost every case we measured.
+: 0 of 3 pairs.
+Secondary check, pre-registered for round 2: with a
+Benjamini–Hochberg
+Benjamini–Hochberg
+.
+A standard way to keep false alarms down when many pairs of photos are tested at once.
+test at q = 0.05 over this star's 3
+pairs
+pair
+.
+Two photos of the same star, taken on different dates, that we compare with each other.
+, no change is flagged.
+What does this mean?
+The difference between the two exposures is smaller than the noise would let us call real (below 5σ).
+That is not proof that nothing happened: a change smaller than the uncertainty cannot be seen.
+Significance of this pair under three error models
+Error model
+This pair
+Pairs ≥
+5
+σ
+Statistical only
+-4.6
+σ
+0
+/
+3
+Central floor
+central floor
+.
+The best single estimate of the calibration floor, taken from the control stars.
+2.3% (0.025 mag)
+-2.2
+σ
+0
+/
+3
+Conservative floor
+cautious floor
+.
+A safer version of the calibration floor that is set high enough to hold in almost every case we measured.
+10% (0.10 mag)
+-0.6
+σ
+0
+/
+3
+Error of the
+brightness ratio
+flux ratio
+.
+The brightness in the second photo divided by the brightness in the first; above one means brighter.
+0.95:
+photon noise
+photon noise
+.
+The random scatter that comes from counting a finite number of light particles; it is the smallest error any photo can have.
+±0.012;
+calibration floor
+calibration floor
+.
+The smallest brightness change the instrument itself can be trusted to show. A change below this level could come from the instrument, so a conclusion is checked against it.
+±0.022 (central) or ±0.095 (cautious). The two add in quadrature.
+Download the pair table (CSV)
+The floor rests on N = 6 control-star ratios, so it is poorly constrained. The 5σ rule is unchanged.
+Why not the other
+3
+pairs?
+wavelength mismatch
+3
+A pair can carry more than one reason.
+Evidence JSON
+LaTeX report
+What does this mean?
+RW Aurigae is a young pair of stars that dimmed deeply twice in recent years.
+[
+1
+]
+It also changes on time scales as short as hours, most likely because gas falls onto the star unevenly.
+[
+1
+]
+So a real brightness change between two SPHEREx visits would not be surprising, but one comparison cannot confirm it (our reading).
+Bozhinova et al. 2016, Monthly Notices of the Royal Astronomical Society 463, “The disappearing act: a dusty wind eclipsing RW Aur”
+.
+How to read this result
+Stored result or live quick look
+It is:
+Where the result comes from: files kept on this server, or a quick live look at some of the images.
+It does not mean:
+A confirmation by another telescope. A quick look uses only part of the images.
+The verdict
+It is:
+One word from a fixed rule that compares the brightness ratio of two photos with the calibration floor and the control star.
+It does not mean:
+Proof that the star itself changed, or a discovery.
+The ratio and the change in magnitudes
+It is:
+How many times brighter or fainter the star is in the second photo, and the same change on the astronomers' magnitude scale.
+It does not mean:
+The star's brightness in absolute terms, or a measure of how important the change is.
+The calibration floor
+It is:
+The smallest change this setting can tell from instrument noise, found from stars that do not vary.
+It does not mean:
+An error bar on this one star.
+The control star
+It is:
+A steady star measured in the same way: if it moves by a similar amount, the instrument is the likely cause.
+It does not mean:
+A second target, or a guarantee that no other star was affected.
+The light curve
+It is:
+One point for each usable photo, in time order.
+It does not mean:
+A complete record: gaps are the times SPHEREx did not look at this spot.
+Download data
+One row per epoch: date (ISO and MJD), detector, wavelength, flux and its error, AB magnitude (aperture only) and its error, the quality flag in plain words, and whether the epoch was used. Epochs that were not used have no flux.
+Table (CSV)
+VOTable (TOPCAT, Aladin)
+Share as image
+SPHEREx-D1
+at RA
+76.956
+, Dec
+30.401
+CACHED listing (archive offline)
+Field of view
+3 arcmin (default)
+Run <ID> (cached, <DATE>, 4 epochs)
+4
+epochs downloaded
+4
+passed quality checks
+3
+valid comparisons
+0
+changes ≥ 5
+σ
+σ (sigma)
+.
+A measure of how sure a change is. It is the size of the change divided by its uncertainty. The higher it is, the less likely the change is just noise; this tool calls a change real only from 5σ.
+(photon noise only)
+0
+pass the central floor,
+0
+the conservative floor
+none
+null test not possible
+Null test not possible for this target, because of 1 same-visit pairs: 1 falls at wavelengths further apart than half a channel; exposures of one visit see the star at different wavelengths, so none could be compared. No null test was run, so this is not a pass: the noise level is not checked against a same-visit pair here.
+✕
+We can't tell
+3
+pairs refused:
+wavelength mismatch
+.
+The star fell at a different wavelength in each visit. SPHEREx's filters change wavelength across the detector, so a brightness difference could just be the star's spectrum.
+Download evidence (JSON)
+Every identifier, checksum, setting and number behind this page.
+Download LaTeX source
+A zip with report.tex and its figures. The server does not run TeX: compile it yourself with
+.
+Independent check:
+RW Aurigae
+against ASAS-SN ground-based data
+EXPERIMENTAL
+A second telescope that did not take part in this analysis. It is context, not a confirmation.
+From September 2025 to March 2026 the ground-based g-band light was brighter, by 0.32 mag; the direction agrees with SPHEREx (brighter).
+From September 2025 to September 2026 the ground-based g-band light was brighter, by 0.74 mag; the direction agrees with SPHEREx (brighter).
+Source:
+ASAS-SN Sky Patrol V3
+(stored evidence file, nothing was fetched for this page).
+The measuring circle (2 pixels of 8 arcsec each) holds both RW Aur A and B and a neighbour; Sky Patrol estimates 57 % of the light in it comes from neighbours (blend of the binary). A star this bright can saturate, so rows flagged as saturated are not used in the main run; none of the rows after MJD 60800 carried that flag. ASAS-SN g band (about 0.4 to 0.55 µm) differs from SPHEREx D1 (0.75 to 1.12 µm): direction and order of magnitude only.
+Optical (ASAS-SN) and infrared (SPHEREx) magnitude changes are not directly comparable; the comparison is qualitative.
+ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205. Cite Shappee et al. 2014 (ApJ 788, 48) and Kochanek et al. 2017 (PASP 129, 104502).
+Why not? Every check for this target
+4
+passed ·
+0
+partly ·
+1
+refused ·
+3
+not available
+3 valid pairs; none changes by 5σ (largest 4.62σ). 4 of 8 checks passed, 3 not available.
+✓
+Quality flags
+PASSED
+4 of 4 exposures usable
+Most exposures have clean pixels around the target.
+✓
+Wavelength rule
+PASSED
+3 of 6 pairs refused for wavelength mismatch
+Pairs whose wavelengths differ by more than half a band were refused; the rest compare like with like.
+✓
+Pair compatibility
+PASSED
+3 of 6 pairs comparable
+These pairs have the same detector, a valid wavelength match and clean pixels in both exposures.
+–
+Same-visit null test
+NOT AVAILABLE
+1 same-visit pairs, none comparable
+There are 1 pairs taken within 0.5 days, but none can be compared: exposures of one visit see the star at different wavelengths or have flagged pixels. This is not a pass.
+✕
+Statistical significance
+REFUSED
+largest 4.62σ, below 5σ
+No pair reaches the 5σ detection threshold, so no change is claimed. The largest pair is 4.62σ, below the 5σ needed to call a change.
+–
+Calibration floors
+NOT AVAILABLE
+nothing to test
+No pair reaches 5σ, so there is no change for the floors to test.
+–
+Control star
+NOT AVAILABLE
+no control star or no change to test
+No control star was measured for the strongest pair. This is not a pass.
+✓
+Stability
+PASSED
+25 of 25 analysis settings hold
+Claim: brightened by at least ×1.5 at ≥ 5σ in some pair. The 25 checks are the 12 aperture × annulus cells of the table, 8 leave-one-pair-out runs, 2 calibration floors (central and conservative) and 3 wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.
+EXPERIMENTAL: re-reads the outputs of this analysis and the stored stability run; it adds no new measurement.
+Image series
+Play the SPHEREx images of this position in time order, step through them, blink or combine two of them
+. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.
+Hide the image series
+Co-added spectrum
+Copy citation
+Suggested pairs at the same wavelength
+2025-09-02 and 2026-09-08, 1.100 µm, wavelengths equal
+2025-09-02 and 2026-03-08, 1.100 µm, wavelengths equal
+2026-03-08 and 2026-09-08, 1.100 µm, wavelengths equal
+Hide the co-added images
+Median of 4 epochs, detector D1
+Median of the usable epochs of one detector, each moved onto the grid of the first one with the comparison's own reprojection. The epochs differ in wavelength, so this image shows what is there at every wavelength (the stars), not a brightness at one wavelength.
+Detector D2: no co-added image, no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here.
+Detector D3: no co-added image, no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here.
+Detector D4: no co-added image, no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here.
+Detector D5: no co-added image, no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here.
+Detector D6: no co-added image, no stored epochs: this analysis loaded the exposures of another detector, and none of this one is stored here.
+Find moving objects in this field
+Try an example: a known asteroid
+Other archives: NEOSSat (CADC)
+NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.
+List NEOSSat observations
+Epoch
+epoch
+.
+One visit: the moment SPHEREx looked at the star. Each epoch is a separate exposure with its own date and wavelength.
+2025W36_1A_0233_2
+Run <ID> (cached, <DATE>, 4 epochs)
+the position analysed: expected positions at 4 epochs, 0.02 arcsec between the first and the last
+2025W36_1A_0233_2, 2025-09-02
+2026W10_2B_0591_3, 2026-03-08
+2026W10_2B_0591_4, 2026-03-08
+2026W37_1A_0234_2, 2026-09-08
+predicted shift 0.02″ over 1.0 yr
+N
+E
+60″
+2025-09-02
+Dashed path: predicted from the stored proper motion of this star, not a detection.
+Frame 1 of 4, 2025-09-02 UTC.
+Field of view
+3 arcmin
+(the cutout is this wide, centred on the position).
+Show the predicted position (stored proper motion)
+Play all epochs in time order (flagged ones are labelled)
+◀ Step
+Step ▶
+Inspect native pixels
+Download as animation
+MP4
+Keyboard: Space play or pause, ◀ ▶ step, L loop.
+Speed
+0.5×
+1×
+2×
+4×
+Show Gaia DR3 positions at this frame's date
+Show CatWISE2020 positions at this frame's date
+Loop
+Crossfade between frames
+Observed (UTC)
+2025-09-02T00:44:21.552
+MJD
+60920.03081
+Wavelength at star
+1.1000
+µm (channel width
+0.0220
+µm)
+Status
+usable
+Release
+spherex_dr1
+(doi:
+10.26131/IRSA678
+)
+Source file
+IRSA cutout
+sha256
+a0b61607a360
+…
+Prediction from the stored proper motion of this star, not a detection
+.
+Dashed track and arrow: the expected position at each chosen epoch, from
+the stored proper motion
+(straight line, no parallax).
+the position analysed
+: proper motion
+7.23
+mas/yr in RA·cos δ,
+-20.33
+mas/yr in Dec (
+the proper motion stored in the repository for this star
+). Expected shift between the first and the last chosen epoch:
+0.02
+arcsec over
+1.02
+years.
+Compare two epochs
+Choose a first epoch here or in the timeline, then a second one. Epochs that cannot be compared with the first are greyed out and say why: HIPPARCHUS refuses the pair instead of drawing a difference that could be the star's spectrum.
+First epoch
+Select an epoch…
+2025W36_1A_0233_2
+·
+2025-09-02
+·
+1.100
+µm ·
+usable
+2026W10_2B_0591_3
+·
+2026-03-08
+·
+1.100
+µm ·
+usable
+2026W10_2B_0591_4
+·
+2026-03-08
+·
+1.250
+µm ·
+usable
+2026W37_1A_0234_2
+·
+2026-09-08
+·
+1.100
+µm ·
+usable
+No epoch selected yet.
+Combine epochs (exploratory)
+Exploratory visualisation, not a measurement.
+This view adds, averages or subtracts the images of any epochs after resampling them onto one pixel grid, to look at them. It does not apply the rule that makes two exposures comparable; the measurements of this tool are only the valid pairs of the comparison above.
+Epochs to combine (
+0
+chosen)
+2025W36_1A_0233_2
+·
+2025-09-02
+·
+1.100
+µm
+2026W10_2B_0591_3
+·
+2026-03-08
+·
+1.100
+µm
+2026W10_2B_0591_4
+·
+2026-03-08
+·
+1.250
+µm
+2026W37_1A_0234_2
+·
+2026-09-08
+·
+1.100
+µm
+Operation
+Sum (co-add)
+Mean
+Difference A − B
+Significance map
+Background level
+remove each image's median (difference, significance)
+keep as is
+Common brightness scale with the epochs
+Show
+inverse-variance weighted co-add when every pixel has a variance
+.
+Choose epochs, an operation, then press Show.
+Data provenance
+Data: NASA/IPAC Infrared Science Archive (IRSA), SPHEREx.
+Releases:
+spherex_dr1
+doi:
+10.26131/IRSA678
+;
+spherex_qr3
+doi:
+10.26131/IRSA662
+.
+Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of NASA/IPAC IRSA (
+,
+). The code is our own. Student project, not NASA.
+Where these data come from
+Exposures 2025W36_1A_0233_2 … 2026W37_1A_0234_2 from the IRSA archive (cached); each cutout's URL and sha256 are in the evidence file.
+About the name
+How we can be wrong
+Method in one page
+60-second tour
+API
+DATA
+NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.
+CREDITS
+·
+. Logos are AI-generated.
+For judges & experts
+For teachers
+PRIVACY
+No cookies, no accounts, no analytics.
+Privacy
+NOT NASA
+Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.
