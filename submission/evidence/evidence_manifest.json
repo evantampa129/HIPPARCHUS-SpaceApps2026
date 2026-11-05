@@ -340,6 +340,18 @@
    "sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
    "bytes": 83276,
    "written_by": "backend/scripts/reproduce_evidence.py"
+  },
+  {
+   "file": "submission/evidence/zero_point.json",
+   "sha256": "a76cdb2fd545442dc385ba7e036824565b8374ef118ef2bac09030cba52e30cd",
+   "bytes": 929,
+   "written_by": "backend/scripts/zero_point_2mass.py"
+  },
+  {
+   "file": "submission/evidence/zero_point_2mass_stars.json",
+   "sha256": "3b6982b054c6bcbf1d9fb1225c6612e285ee7bd4ebd283f9d304a0f02bcdfd3c",
+   "bytes": 1004852,
+   "written_by": "backend/scripts/zero_point_2mass.py"
   }
  ]
 }
