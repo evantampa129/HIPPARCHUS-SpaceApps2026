@@ -1,6 +1,6 @@
 # Resources and attributions
 
-Checked on 23 Nov 2026. The machine-readable version of this list is
+Checked on 23 Nov 2026; the 2MASS, Cohen, Luhman, Linder & Mordasini and SPHEREx mission paper entries were added on 5 Dec 2026 (their DOIs resolve in Crossref, a read-only query). The machine-readable version of this list is
 [`submission/resources.json`](../submission/resources.json). Each service and software URL below returned HTTP 200 on
 that date. Publisher DOIs (AAS, A&A, Nature, IOP and others) answer automated checkers with 403; they resolved through
 doi.org when we checked the titles earlier the same day. The Space Apps FAQ timed out on the second check.
@@ -26,7 +26,10 @@ result depends on it.
 | IRSA Moving Object Search Tool | Independent check of the Kleopatra image list | <https://irsa.ipac.caltech.edu/applications/MOST/> |
 | JPL Horizons API | Ephemerides of Kleopatra, Tamriko and Eros as seen from SPHEREx, used for validation only | <https://ssd.jpl.nasa.gov/horizons/> |
 | SIMBAD (CfA mirror) | Target identification and positions | <https://simbad.cfa.harvard.edu/simbad/>, Wenger et al. 2000, [doi:10.1051/aas:2000332](https://doi.org/10.1051/aas:2000332) |
-| Gaia DR3 via VizieR (CfA mirror) | Positions and proper motions for the target match | <https://www.cosmos.esa.int/web/gaia/dr3>, [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940) |
+| Gaia DR3 via VizieR (CfA mirror) | Positions and proper motions for the target match, and the published motions that the centroid proper motions of Barnard's Star and Epsilon Indi B are compared with | <https://www.cosmos.esa.int/web/gaia/dr3>, [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940) |
+| 2MASS Point Source Catalog via the IRSA TAP service (read-only cone queries, run on 5 Dec 2026) | The star list of the zero-point attempt (`submission/evidence/zero_point_2mass_stars.json`) | <https://irsa.ipac.caltech.edu/Missions/2mass.html>, Skrutskie et al. 2006, [doi:10.1086/498708](https://doi.org/10.1086/498708) |
+| Cohen, Wheaton & Megeath 2003, absolute calibration of 2MASS | The zero-magnitude flux densities (1594, 1024 and 666.7 Jy) used to turn 2MASS magnitudes into expected flux | [doi:10.1086/376474](https://doi.org/10.1086/376474) |
+| Luhman 2014, WISE 0855−0714 | The published proper motion (8.1 ± 0.1 arcsec/yr) that the WISE 0855 centroid motion is compared with | [doi:10.1088/2041-8205/786/2/L18](https://doi.org/10.1088/2041-8205/786/2/L18) |
 
 We queried SIMBAD on the CfA mirror because CDS Strasbourg was offline on 15 Nov 2026.
 
@@ -69,7 +72,8 @@ The versions come from `backend/.venv`, `visualizations/manim/requirements.txt` 
 
 - Doré et al. 2014, SPHEREx mission concept (arXiv:1412.4872).
 - Rodriguez et al. 2013, RW Aur dimming, [doi:10.1088/0004-6256/146/5/112](https://doi.org/10.1088/0004-6256/146/5/112).
-- Luhman 2014, WISE 0855−0714, [doi:10.1088/2041-8205/786/2/L18](https://doi.org/10.1088/2041-8205/786/2/L18).
+- Linder & Mordasini 2016, evolution and magnitudes of candidate Planet Nine, [doi:10.1051/0004-6361/201628350](https://doi.org/10.1051/0004-6361/201628350). We cite it as the reason a magnitude conversion would need a zero point; no number of ours depends on it.
+- Bock et al. 2026, the SPHEREx mission paper, [doi:10.3847/1538-4357/ae2be2](https://doi.org/10.3847/1538-4357/ae2be2). Cited for the survey depth; no number of ours depends on it.
 - Batygin & Brown 2016, the Planet Nine hypothesis, [doi:10.3847/0004-6256/151/2/22](https://doi.org/10.3847/0004-6256/151/2/22). HIPPARCHUS does not test it.
 - Trujillo & Sheppard 2014, [doi:10.1038/nature13156](https://doi.org/10.1038/nature13156).
 - Padmanabhan et al. 2008, ubercalibration, [doi:10.1086/524677](https://doi.org/10.1086/524677). Future work.
