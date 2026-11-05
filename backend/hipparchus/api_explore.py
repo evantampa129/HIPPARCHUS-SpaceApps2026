@@ -29,6 +29,7 @@ import httpx
 import numpy as np
 from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
+from pydantic import BaseModel
 
 from hipparchus import archive, compare, cutouts, overlays, quality
 
@@ -452,6 +453,58 @@ def compat(aid: str = AID, ref: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}
         })
     return {"analysis_id": aid, "ref": ref, "others": out,
             "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION}
+
+
+class TrustEpoch(BaseModel):
+    obs_id: str
+    date_obs: str
+    mjd: float | None
+    wavelength_um: float | None
+    usable: bool
+
+
+class TrustCell(BaseModel):
+    i: int
+    j: int
+    kind: str
+    codes: list[str]
+    reasons: list[str]
+
+
+class TrustMap(BaseModel):
+    analysis_id: str
+    n_epochs: int
+    counts: dict[str, int]
+    epochs: list[TrustEpoch]
+    cells: list[TrustCell]
+
+
+@router.get("/trust_map/{aid}", response_model=TrustMap)
+def trust_map(aid: str = AID) -> dict:
+    """Every pair of epochs of the analysis, classified by compare.compatibility() itself (the rule is not copied).
+
+    kind is "comparison" (compatible, measured), "null_test" (same visit, measured), "refused" (the rule says no: codes and reasons follow) or
+    "not_measured" (the rule says yes but the analysis holds no measurement of that pair, for example because the pixels could not be aligned).
+    Display data only; the epochs are in time order, and cell (i, j) with i < j is the pair of epochs i and j.
+    """
+    api = _api()
+    r = api._get(aid)
+    eps = sorted(r["_epochs"], key=lambda e: e.mjd)
+    measured = {frozenset((c["a"], c["b"])): "null_test" if c in r["null_tests"] else "comparison" for c in r["comparisons"] + r["null_tests"]}
+    cells = []
+    for i in range(len(eps)):
+        for j in range(i + 1, len(eps)):
+            a, b = eps[i], eps[j]
+            v = compare.compatibility(a, b)
+            m = measured.get(frozenset((a.obs_id, b.obs_id)))
+            kind = m if (v.comparable and m) else ("not_measured" if v.comparable else "refused")
+            cells.append({"i": i, "j": j, "kind": kind, "codes": list(v.codes), "reasons": list(v.reasons)})
+    counts: dict[str, int] = {}
+    for c in cells:
+        counts[c["kind"]] = counts.get(c["kind"], 0) + 1
+    return {"analysis_id": aid, "n_epochs": len(eps), "counts": counts,
+            "epochs": [{"obs_id": e.obs_id, "date_obs": e.date_obs, "mjd": _num(e.mjd, 10), "wavelength_um": _num(e.wavelength_um), "usable": e.usable} for e in eps],
+            "cells": cells}
 
 
 # ---------------------------------------------------------------- native pixels
