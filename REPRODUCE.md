@@ -73,7 +73,7 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | ε Indi B: ln B ≈ +57 for the SIMBAD motion against independent sources (1″ systematic, 180″ window) and the free-motion fit | `submission/evidence/eps_ind_b_bayes_factor.json` (part `eps_ind_bayes`) | `python scripts/eps_ind_bayes.py --data DIR --check` (about 3 s) | The v1.0 cutouts |
 | Forced photometry at Gaia DR3 positions, rank correlation of −G with flux | `submission/evidence/forced_photometry_gaia.json` | `python scripts/forced_phot_gaia.py --data DIR --check` (about 5 s) | The v1.0 cutouts |
 | SIMULATED injection-recovery on the real wide cutouts | `submission/evidence/injection_recovery_real_cutouts.json` | `python scripts/injection_real.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
-| Registration offsets beyond the WCS, 0.08–0.22 px | `submission/evidence/registration_diagnostic_wide.json` | `python scripts/registration_diag_wide.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
+| Registration offsets beyond the WCS, 0.07–0.22 px | `submission/evidence/registration_diagnostic_wide.json` | `python scripts/registration_diag_wide.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
 | The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all four) | none | `pytest tests/test_v1_scripts.py` | Offline |
 
 ## Figures and pages
