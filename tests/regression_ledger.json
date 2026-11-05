@@ -1,0 +1,340 @@
+{
+ "entries": [
+  {
+   "id": "a7-cancel-reaches-server",
+   "description": "Cancel works on the public demo and a still-running earlier run shows one message with one countdown",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 1: a confirmed stop says so"
+    },
+    {
+     "file": "backend/tests/test_guard_cancel.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a7-photon-noise-wording",
+   "description": "A pair clear on photon noise but inside the calibration allowance never says within the noise",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 2: a pair that is clear on photon noise"
+    }
+   ]
+  },
+  {
+   "id": "a7-magnitude-beside-floors",
+   "description": "The size in magnitudes sits beside every floor percentage",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 4: the Calibration floors card"
+    }
+   ]
+  },
+  {
+   "id": "a7-ratio-in-one-line",
+   "description": "The Simple view shows the ratio and its magnitude in one line",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 5: the Simple view"
+    }
+   ]
+  },
+  {
+   "id": "a7-why-not-belongs-to-result",
+   "description": "The Why not? card belongs to the result on screen",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 6: the Why not? card"
+    }
+   ]
+  },
+  {
+   "id": "a7-stable-stored-id",
+   "description": "A stored result has an id that depends only on its stored files",
+   "tests": [
+    {
+     "file": "backend/tests/test_stable_stored_id.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a7-example-is-a-history-step",
+   "description": "Opening the moving-object example is a history step and Back returns to the result before it",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 8: opening the moving-object example"
+    }
+   ]
+  },
+  {
+   "id": "a7-prediction-note-visible",
+   "description": "The prediction note is visible text under the frame",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 9: the prediction note"
+    }
+   ]
+  },
+  {
+   "id": "a7-stored-listing-wording",
+   "description": "A stored result says Stored listing",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 10: a stored result says"
+    }
+   ]
+  },
+  {
+   "id": "a7-neossat-wording",
+   "description": "The NEOSSat query says a minute or two and shows the exposure with its unit",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 12: NEOSSat says"
+    }
+   ]
+  },
+  {
+   "id": "a7-no-detection-not-available",
+   "description": "A target with no detection in either epoch shows the significance row as not available with its reason",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea7.e2e.mjs",
+     "name": "A7 item 11: a target with no detection"
+    },
+    {
+     "file": "backend/tests/test_target_checks_no_detection.py",
+     "name": "def test_no_detection_is_not_available"
+    }
+   ]
+  },
+  {
+   "id": "a7-overlay-note-shapes",
+   "description": "Each overlay note names the shape drawn for its fast movers",
+   "tests": [
+    {
+     "file": "frontend/tests/overlayShapes.test.mjs",
+     "name": "round A7 item 14c"
+    }
+   ]
+  },
+  {
+   "id": "a7-film-controls-below-picture",
+   "description": "The film controls sit below the picture",
+   "tests": [
+    {
+     "file": "backend/tests/test_judge_film_controls.py",
+     "name": "def test_film_has_a_control_bar_below_the_picture"
+    }
+   ]
+  },
+  {
+   "id": "a7-every-e2e-file-is-run",
+   "description": "Every e2e file is run by some script",
+   "tests": [
+    {
+     "file": "frontend/tests/e2eListed.test.mjs",
+     "name": "test("
+    }
+   ]
+  },
+  {
+   "id": "a7-typography-stored-cards",
+   "description": "Stored-evidence cards show µm, × and ≥",
+   "tests": [
+    {
+     "file": "frontend/tests/typography.test.mjs",
+     "name": "stored strings show"
+    }
+   ]
+  },
+  {
+   "id": "a8-word-matches-chip",
+   "description": "The one-word verdict shows the same result as the chip",
+   "tests": [
+    {
+     "file": "frontend/tests/verdictParity.test.mjs",
+     "name": "test("
+    },
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 1: the one-word verdict and the chip agree"
+    }
+   ]
+  },
+  {
+   "id": "a8-display-rule-wording",
+   "description": "The README and Judge Mode say the same display rule",
+   "tests": [
+    {
+     "file": "backend/tests/test_display_rule_wording.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a8-wise-refused-with-reason",
+   "description": "WISE 0855 significance stays refused and carries its reason on the same row",
+   "tests": [
+    {
+     "file": "backend/tests/test_target_checks_no_detection.py",
+     "name": "def test_stored_wise0855_stays_refused_with_its_reason"
+    },
+    {
+     "file": "backend/tests/test_target_checks_no_detection.py",
+     "name": "def test_a_refused_significance_row_carries_its_reason"
+    }
+   ]
+  },
+  {
+   "id": "a8-pair-own-reason",
+   "description": "A pair picked from the list shows its own reason",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 4:"
+    }
+   ]
+  },
+  {
+   "id": "a8-light-curves-readable",
+   "description": "Light curves are drawn at screen scale with labels of at least 12 px",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 5:"
+    }
+   ]
+  },
+  {
+   "id": "a8-reproduce-commit",
+   "description": "The Reproduce card names the commit of the staged build",
+   "tests": [
+    {
+     "file": "backend/tests/test_repro_commit_file.py",
+     "name": "def test_"
+    },
+    {
+     "file": "frontend/tests/reproCommit.test.mjs",
+     "name": "test("
+    }
+   ]
+  },
+  {
+   "id": "a8-image-copies-commit-safely",
+   "description": "The image copies COMMIT with a wildcard so a missing file never fails the build",
+   "tests": [
+    {
+     "file": "backend/tests/test_deploy_manifests.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a8-api-docs-description",
+   "description": "The API docs have a description and examples",
+   "tests": [
+    {
+     "file": "backend/tests/test_api_docs_description.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a8-time-left-estimating",
+   "description": "A live run says Time left estimating from the start",
+   "tests": [
+    {
+     "file": "frontend/tests/timeLeftLine.test.mjs",
+     "name": "test("
+    },
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 8:"
+    }
+   ]
+  },
+  {
+   "id": "a8-forward-after-back",
+   "description": "Forward after Back reopens the moving-object example, which stays alone in the address",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 9:"
+    },
+    {
+     "file": "frontend/tests/urlstate.test.mjs",
+     "name": "A8 item 9"
+    }
+   ]
+  },
+  {
+   "id": "a8-dm-plot-fits-data",
+   "description": "The change-in-magnitude plot fits its data and draws one time gap at a time",
+   "tests": [
+    {
+     "file": "frontend/tests/dmLambda.test.mjs",
+     "name": "A8 item 10"
+    },
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "A8 item 10 (stored data)"
+    }
+   ]
+  },
+  {
+   "id": "a8-rendered-text-lint",
+   "description": "The visible text of the stored results follows the typography rules",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "G1:"
+    },
+    {
+     "file": "backend/tests/test_typography.py",
+     "name": "def test_"
+    }
+   ]
+  },
+  {
+   "id": "a8-prose-typography",
+   "description": "README, docs and Judge Mode follow the typography rules",
+   "tests": [
+    {
+     "file": "backend/tests/test_prose_typography.py",
+     "name": "def test_readme_and_docs_follow"
+    }
+   ]
+  },
+  {
+   "id": "a8-catwise-diamonds",
+   "description": "CatWISE fast movers are purple diamonds and Gaia fast movers are squares",
+   "tests": [
+    {
+     "file": "frontend/tests/overlayShapes.test.mjs",
+     "name": "test("
+    }
+   ]
+  },
+  {
+   "id": "a8-live-smoke-is-read-only",
+   "description": "The live smoke check sends only GET requests and has --help",
+   "tests": [
+    {
+     "file": "backend/tests/test_live_smoke.py",
+     "name": "def test_only_get_requests_are_made"
+    }
+   ]
+  }
+ ]
+}
