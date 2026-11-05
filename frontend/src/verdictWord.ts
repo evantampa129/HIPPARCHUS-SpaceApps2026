@@ -16,6 +16,6 @@ export function wordFor(kind: WordKind, cautious: boolean): string {
 }
 export function meaningFor(kind: WordKind, cautious: boolean): string {
   return kind === "likely" && !cautious
-    ? "A pair passes the strict rule even with the cautious calibration allowance, but the comparison star also changed, so a calibration shift cannot be ruled out. We call it likely, not confirmed."
+    ? "A pair passes the strict rule even with the cautious calibration allowance, but the comparison star differs too, so a calibration shift cannot be ruled out. We call it likely, not confirmed."
     : VERDICT_MEANING[kind];
 }

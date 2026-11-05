@@ -28,7 +28,7 @@ SPHEREx splits the light of every star into many colours, one per image. Two ima
 
 1. A: 2025-09-02, 0.76 µm. B: 2026-09-08, 0.77 µm. "Wavelength difference Δλ 0.007 µm, within the ±0.009 µm tolerance." The pair is accepted because the difference is inside the tolerance.
 2. "0 of 55 other epochs can be compared with 2025W36_1A_0095_1." (The rule is: same detector, wavelength at the star within 0.5 of a channel width, no rejected pixels.)
-3. "The target was observed at 1.069 µm and 1.094 µm. The shift of 0.026 µm is larger than the 0.014 µm allowed, so a change in brightness could just be the spectrum."
+3. "The target was observed at 1.069 um and 1.094 um. The shift of 0.026 um is larger than the 0.014 um allowed, so a change in brightness could just be the spectrum."
 4. 1.094 − 1.069 = 0.025. The wavelengths printed are rounded to three decimals, so the difference of the exact values can differ from your subtraction by 0.001.
 5. "refused: flagged pixels, wavelength mismatch": the epoch has flagged pixels and its wavelength is too far from the first one (Δλ 0.051 against a limit of 0.014).
 6. A star's light is different at different colours. If two photos are in different colours, a difference in brightness may come from the colour, not from the star, so the comparison would measure the spectrum, not a change.

@@ -141,6 +141,9 @@ def test_every_copy_source_of_the_dockerfiles_is_a_file_or_a_non_empty_directory
         sources = _copy_sources((staged / "Dockerfile").read_text())
         assert sources, mode
         for s in sources:
+            if any(c in s for c in "*?["):   # RULE CHANGE: owner-ordered wildcard COPY (COMMI[T]) in A8 item 6: resolve the pattern, it must match a file in the staged tree
+                assert [m for m in staged.glob(s) if m.is_file()], f"{mode}: COPY source {s} matches nothing in the staged tree"
+                continue
             p = staged / s.rstrip("/")
             if p.is_dir():
                 assert any(f.is_file() for f in p.rglob("*")), f"{mode}: COPY source {s} is an empty directory (it would not be uploaded)"

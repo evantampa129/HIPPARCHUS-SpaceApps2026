@@ -108,7 +108,7 @@ Deploy to the staging Space before the public one, and re-run the live QA after 
 
 `HIPPARCHUS_DRY_RUN=1` prints the target without pushing.
 
-After a publish, the owner can check the live Space read-only (GET requests only, PASS or FAIL per line): `python scripts/live_smoke.py` (add `--base URL` for another address; `--help` lists the options).
+After a publish, the owner can check the live Space read-only (GET requests only, PASS or FAIL per line): from `backend/`: `python scripts/live_smoke.py` (add `--base URL` for another address; `--help` lists the options).
 
 ## Not reproducible from this repository alone
 

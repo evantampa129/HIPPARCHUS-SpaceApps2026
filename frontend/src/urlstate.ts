@@ -172,7 +172,7 @@ export function parseUrl(search: string, hash = ""): UrlParse {
 
 export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null; example?: boolean }
 
-const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun", "example"] as const;
+const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun"] as const;
 
 // The query for `s`, written over `current`: our keys are replaced or removed, every other key stays where it was. `view` goes into a link, not into the
 // page's own address (the #hash keeps the view there).
@@ -180,6 +180,7 @@ export function buildSearch(current: string, s: ShareState, opts: { view: boolea
   let q: URLSearchParams;
   try { q = new URLSearchParams(current.length <= MAX_QUERY ? current : ""); } catch { q = new URLSearchParams(); }
   for (const k of OWN_KEYS) q.delete(k);
+  q.delete("example");   // A8 item 9: written below only for the stored example, never beside a star or a position
   const put = (k: string, v: string) => { const t = v.trim(); if (t && t.length <= MAX_VALUE && !CONTROL.test(t)) q.set(k, t); };
   const hasPosition = s.ra.trim() !== "" && s.dec.trim() !== "";
   // Audit H1/M5: a shown stored star is named by its id alone, for every star (RW Aur too), instead of by a position.

@@ -3,8 +3,8 @@
 
 Only GET requests are sent: nothing is started, written or uploaded. Each line says PASS or FAIL; the exit code is 0 only when every line passes.
 
-    python scripts/live_smoke.py                       # the public Space
-    python scripts/live_smoke.py --base https://example.hf.space   # another address (a staging Space, or a local server)
+    python backend/scripts/live_smoke.py                       # the public Space
+    python backend/scripts/live_smoke.py --base https://example.hf.space   # another address (a staging Space, or a local server)
 
 Checks: the verdict word and the chip agree for every stored gallery result; the WISE 0855 significance row is REFUSED with its reason ("below the 5σ");
 the Reproduce card names a commit; /api/docs has a description; the README on the public main branch carries the "Results at a glance" heading.
