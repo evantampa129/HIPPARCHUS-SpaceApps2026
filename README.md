@@ -382,7 +382,7 @@ More reproduction tools:
   tests, reruns the offline statistics and the cache-based diagnostics, and compares them with the published files
   value by value. It needs `data/cache`; on one machine it shows the results are deterministic, not that someone else
   can replicate them.
-- `visualizations/manim/`: fifteen short scenes whose on-screen numbers come from the evidence files (`./render.sh`).
+- `visualizations/manim/`: twenty short scenes whose on-screen numbers come from the evidence files (`./render.sh`).
 
 ## After the hackathon (16–23 Nov 2026)
 
@@ -447,7 +447,7 @@ frontend/      React/TypeScript app: timeline, playback, blink, difference and s
 docs/          Judge Mode page (GitHub Pages) and its images and media (incl. the Manim web clips)
 submission/    evidence files with checksums, reproduction bundles, benchmark manifest, claims registry
 notebooks/     reproduction notebooks (offline / online)
-visualizations/manim/  scene library: fifteen short animations built from the evidence files
+visualizations/manim/  scene library: twenty short animations built from the evidence files
 report/        research report (LaTeX + PDF), figures, bibliography
 presentation/  six-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
 video/         three film cuts (29 s, 80 s, 18 s vertical; MP4 + captions), Remotion source, credits and QC
