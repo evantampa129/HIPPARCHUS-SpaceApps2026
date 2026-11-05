@@ -335,6 +335,30 @@
      "name": "def test_only_get_requests_are_made"
     }
    ]
+  },
+  {
+   "id": "a8-golden-text",
+   "description": "The visible text of the stored results, the home pages, README, API page and Judge Mode equals its golden file",
+   "tests": [
+    {
+     "file": "backend/tests/test_golden_text.py",
+     "name": "def test_readme_matches_golden"
+    },
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "G5:"
+    }
+   ]
+  },
+  {
+   "id": "a8-refusal-reason-order",
+   "description": "The other refusal reasons of a result are listed largest first and in a fixed order",
+   "tests": [
+    {
+     "file": "backend/tests/test_golden_text.py",
+     "name": "def test_stored_check_rows_match_golden"
+    }
+   ]
   }
  ]
 }
