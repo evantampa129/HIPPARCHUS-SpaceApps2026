@@ -592,7 +592,7 @@ export default function App() {
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
                 <details className="privacy" data-testid="privacy-details"><summary>Privacy</summary><p data-testid="privacy-note">{PRIVACY_NOTE}</p></details></section>
-              <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
+              <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Ancient curiosity. Infinite discovery. Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
             </div>
           </>
         )}
