@@ -71,6 +71,118 @@ def _under(path: str, prefixes) -> bool:
     return any(p == q or p.startswith(q + os.sep) for q in prefixes)
 
 
+def _check_modes(env, add, flags):
+    public, live, offline = flags["HIPPARCHUS_PUBLIC"], flags["HIPPARCHUS_PUBLIC_LIVE"], flags["HIPPARCHUS_OFFLINE"]
+    synthetic = env.get("HIPPARCHUS_SYNTHETIC_CUTOUTS", "").strip().lower() in ("1", "true", "yes", "on")
+    cache_dir = env.get("HIPPARCHUS_CACHE_DIR", "").strip()
+    marked = bool(cache_dir) and (Path(cache_dir) / "SYNTHETIC_CUTOUTS.json").is_file()
+    if synthetic and (public or not offline):
+        add("SYNTHETIC-CUTOUTS", "error", "HIPPARCHUS_SYNTHETIC_CUTOUTS=1 serves generated test pixels: it is refused in public mode and needs HIPPARCHUS_OFFLINE=1. "
+            "Unset it on any deployment.")
+    elif marked and not synthetic:
+        add("SYNTHETIC-CUTOUTS", "error", "HIPPARCHUS_CACHE_DIR holds the synthetic cutout marker (SYNTHETIC_CUTOUTS.json): point it at real data, or set "
+            "HIPPARCHUS_SYNTHETIC_CUTOUTS=1 in an offline test run. The application refuses to start otherwise.")
+    if live and not public:
+        add("LIVE-WITHOUT-PUBLIC", "warning", "HIPPARCHUS_PUBLIC_LIVE is set without HIPPARCHUS_PUBLIC=1: it has no effect.")
+    if offline and live:
+        add("OFFLINE-AND-LIVE", "error", "HIPPARCHUS_OFFLINE and HIPPARCHUS_PUBLIC_LIVE are both set: offline wins and live access never happens.")
+
+
+def _check_public(env, add, flags, sev_live, public_live, budget):
+    hops_raw = env.get("HIPPARCHUS_TRUSTED_PROXY_HOPS", "").strip()
+    try:
+        hops = int(hops_raw) if hops_raw else None
+    except ValueError:
+        hops = None
+        add("PROXY-UNDECLARED", sev_live, "HIPPARCHUS_TRUSTED_PROXY_HOPS is not an integer; the default (1, trust X-Forwarded-For) applies.")
+    if hops_raw == "":
+        add("PROXY-UNDECLARED", sev_live, "HIPPARCHUS_TRUSTED_PROXY_HOPS is unset: the default of 1 trusts X-Forwarded-For. Declare the topology "
+            "(0 = no proxy, n = number of trusted proxies).")
+    effective = 1 if hops is None else hops
+    if effective >= 1 and not flags["HIPPARCHUS_PROXY_DECLARED"]:
+        add("PROXY-NOT-DECLARED", sev_live, f"{effective} trusted proxy hop(s) are assumed but HIPPARCHUS_PROXY_DECLARED=1 is not set. If the server "
+            "is reachable without that proxy, clients can forge X-Forwarded-For and defeat the per-client limits.")
+
+    if public_live and not budget:
+        add("LIVE-NO-BUDGET", "warning", "Public live mode without HIPPARCHUS_LIVE_BUDGET=1: no daily cap on analyses or downloaded bytes.")
+
+    if env.get("HIPPARCHUS_JOBS_DB"):
+        add("JOBS-DB-PUBLIC", "error", "HIPPARCHUS_JOBS_DB is set in public mode: the application refuses to start, because even the read-only snapshot "
+            "(HIPPARCHUS_JOBS_PUBLIC_READONLY=1) would show job ids, names, timings, errors and policy to anonymous clients. Use a non-public "
+            "server behind HIPPARCHUS_OPERATOR_TOKEN_FILE for the job API.")
+
+    cache = env.get("HIPPARCHUS_CACHE_DIR", "").strip()
+    if not cache:
+        add("CACHE-NOT-PERSISTENT", "warning", "HIPPARCHUS_CACHE_DIR is unset: the cache lives inside the application tree and is lost with the "
+            "container; stored presets need their cutouts on a persistent volume.")
+    elif _under(cache, TEMP_PREFIXES):
+        add("CACHE-NOT-PERSISTENT", "warning", "HIPPARCHUS_CACHE_DIR points into a temporary directory that does not survive a restart.")
+
+    if env.get("HIPPARCHUS_OPERATOR_TOKEN_FILE"):
+        add("OPERATOR-TOKEN-PUBLIC", "warning", "HIPPARCHUS_OPERATOR_TOKEN_FILE is ignored in public mode: operator authentication is never mounted "
+            "on a public server.")
+
+    for item in (x.strip() for x in env.get("HIPPARCHUS_CORS_ORIGINS", "").split(",")):
+        if item == "*":
+            add("CORS-WILDCARD", "warning", "HIPPARCHUS_CORS_ORIGINS contains '*'; list explicit origins.")
+            break
+
+    manifest = env.get("HIPPARCHUS_RUNTIME_MANIFEST_DIR", "").strip()
+    if manifest and Path(manifest).resolve() == TRACKED_MANIFEST_DIR.resolve():
+        add("MANIFEST-DIR-TRACKED", sev_live, "HIPPARCHUS_RUNTIME_MANIFEST_DIR is the tracked data/manifests directory: live listings would be "
+            "written and pruned next to the published evidence.")
+
+    for key, default in RATE_DEFAULT_PER_HOUR.items():
+        spec = env.get(f"HIPPARCHUS_RATE_{key}", "").strip()
+        if not spec:
+            continue
+        try:
+            n, w = spec.split("/")
+            n, w = int(n), int(w)
+        except ValueError:
+            add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r} is malformed (expected N/SECONDS): the default applies.")
+            continue
+        if n <= 0 or w <= 0:
+            add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r}: zero or negative values are treated as 1, not as 'off'.")
+        elif n * 3600 / w > RATE_HIGH_FACTOR * default:
+            add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r} allows over {RATE_HIGH_FACTOR}x the default rate per hour: effectively no limit.")
+
+    try:
+        if int(env.get("HIPPARCHUS_MAX_ANALYSES", "2")) > 4:
+            add("MAX-ANALYSES-HIGH", "warning", "HIPPARCHUS_MAX_ANALYSES above 4 can exhaust a small host (2 vCPU / 16 GB).")
+    except ValueError:
+        pass
+
+
+def _check_budget(env, add, public_live):
+    if not public_live:
+        add("BUDGET-NOT-LIVE", "warning", "HIPPARCHUS_LIVE_BUDGET=1 has no effect outside public live mode.")
+    else:
+        bfile = env.get("HIPPARCHUS_LIVE_BUDGET_FILE", "").strip()
+        runtime = env.get("HIPPARCHUS_RUNTIME_MANIFEST_DIR", "").strip()
+        directory = Path(bfile).parent if bfile else (Path(runtime).parent if runtime else DEFAULT_RUNTIME_DIR)
+        probe = directory
+        while not probe.exists() and probe != probe.parent:
+            probe = probe.parent
+        if not (probe.is_dir() and os.access(probe, os.W_OK | os.X_OK)):
+            add("BUDGET-FILE", "error", "The directory for the live budget state is not writable: live access would be refused (fail closed).")
+
+
+def _check_token(env, add, public):
+    token = env.get("HIPPARCHUS_OPERATOR_TOKEN_FILE", "").strip()
+    if token and not public:
+        try:
+            st = os.stat(token, follow_symlinks=False)
+            if not stat.S_ISREG(st.st_mode):
+                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is not a regular file.")
+            elif st.st_mode & 0o077:
+                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is accessible by group or others; use mode 0600.")
+            elif st.st_uid != os.getuid():
+                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is not owned by the user running the server.")
+        except OSError:
+            add("OPERATOR-TOKEN-FILE", "error", "The operator token file does not exist or cannot be read.")
+
+
 def check(env=None) -> list[Finding]:
     env = os.environ if env is None else env
     out: list[Finding] = []
@@ -89,111 +201,12 @@ def check(env=None) -> list[Finding]:
     budget = flags["HIPPARCHUS_LIVE_BUDGET"]
     public_live = public and live
     sev_live = "error" if public_live else "warning"
-
-    synthetic = env.get("HIPPARCHUS_SYNTHETIC_CUTOUTS", "").strip().lower() in ("1", "true", "yes", "on")
-    cache_dir = env.get("HIPPARCHUS_CACHE_DIR", "").strip()
-    marked = bool(cache_dir) and (Path(cache_dir) / "SYNTHETIC_CUTOUTS.json").is_file()
-    if synthetic and (public or not offline):
-        add("SYNTHETIC-CUTOUTS", "error", "HIPPARCHUS_SYNTHETIC_CUTOUTS=1 serves generated test pixels: it is refused in public mode and needs HIPPARCHUS_OFFLINE=1. "
-            "Unset it on any deployment.")
-    elif marked and not synthetic:
-        add("SYNTHETIC-CUTOUTS", "error", "HIPPARCHUS_CACHE_DIR holds the synthetic cutout marker (SYNTHETIC_CUTOUTS.json): point it at real data, or set "
-            "HIPPARCHUS_SYNTHETIC_CUTOUTS=1 in an offline test run. The application refuses to start otherwise.")
-    if live and not public:
-        add("LIVE-WITHOUT-PUBLIC", "warning", "HIPPARCHUS_PUBLIC_LIVE is set without HIPPARCHUS_PUBLIC=1: it has no effect.")
-    if offline and live:
-        add("OFFLINE-AND-LIVE", "error", "HIPPARCHUS_OFFLINE and HIPPARCHUS_PUBLIC_LIVE are both set: offline wins and live access never happens.")
-
+    _check_modes(env, add, flags)
     if public:
-        hops_raw = env.get("HIPPARCHUS_TRUSTED_PROXY_HOPS", "").strip()
-        try:
-            hops = int(hops_raw) if hops_raw else None
-        except ValueError:
-            hops = None
-            add("PROXY-UNDECLARED", sev_live, "HIPPARCHUS_TRUSTED_PROXY_HOPS is not an integer; the default (1, trust X-Forwarded-For) applies.")
-        if hops_raw == "":
-            add("PROXY-UNDECLARED", sev_live, "HIPPARCHUS_TRUSTED_PROXY_HOPS is unset: the default of 1 trusts X-Forwarded-For. Declare the topology "
-                "(0 = no proxy, n = number of trusted proxies).")
-        effective = 1 if hops is None else hops
-        if effective >= 1 and not flags["HIPPARCHUS_PROXY_DECLARED"]:
-            add("PROXY-NOT-DECLARED", sev_live, f"{effective} trusted proxy hop(s) are assumed but HIPPARCHUS_PROXY_DECLARED=1 is not set. If the server "
-                "is reachable without that proxy, clients can forge X-Forwarded-For and defeat the per-client limits.")
-
-        if public_live and not budget:
-            add("LIVE-NO-BUDGET", "warning", "Public live mode without HIPPARCHUS_LIVE_BUDGET=1: no daily cap on analyses or downloaded bytes.")
-
-        if env.get("HIPPARCHUS_JOBS_DB"):
-            add("JOBS-DB-PUBLIC", "error", "HIPPARCHUS_JOBS_DB is set in public mode: the application refuses to start, because even the read-only snapshot "
-                "(HIPPARCHUS_JOBS_PUBLIC_READONLY=1) would show job ids, names, timings, errors and policy to anonymous clients. Use a non-public "
-                "server behind HIPPARCHUS_OPERATOR_TOKEN_FILE for the job API.")
-
-        cache = env.get("HIPPARCHUS_CACHE_DIR", "").strip()
-        if not cache:
-            add("CACHE-NOT-PERSISTENT", "warning", "HIPPARCHUS_CACHE_DIR is unset: the cache lives inside the application tree and is lost with the "
-                "container; stored presets need their cutouts on a persistent volume.")
-        elif _under(cache, TEMP_PREFIXES):
-            add("CACHE-NOT-PERSISTENT", "warning", "HIPPARCHUS_CACHE_DIR points into a temporary directory that does not survive a restart.")
-
-        if env.get("HIPPARCHUS_OPERATOR_TOKEN_FILE"):
-            add("OPERATOR-TOKEN-PUBLIC", "warning", "HIPPARCHUS_OPERATOR_TOKEN_FILE is ignored in public mode: operator authentication is never mounted "
-                "on a public server.")
-
-        for item in (x.strip() for x in env.get("HIPPARCHUS_CORS_ORIGINS", "").split(",")):
-            if item == "*":
-                add("CORS-WILDCARD", "warning", "HIPPARCHUS_CORS_ORIGINS contains '*'; list explicit origins.")
-                break
-
-        manifest = env.get("HIPPARCHUS_RUNTIME_MANIFEST_DIR", "").strip()
-        if manifest and Path(manifest).resolve() == TRACKED_MANIFEST_DIR.resolve():
-            add("MANIFEST-DIR-TRACKED", sev_live, "HIPPARCHUS_RUNTIME_MANIFEST_DIR is the tracked data/manifests directory: live listings would be "
-                "written and pruned next to the published evidence.")
-
-        for key, default in RATE_DEFAULT_PER_HOUR.items():
-            spec = env.get(f"HIPPARCHUS_RATE_{key}", "").strip()
-            if not spec:
-                continue
-            try:
-                n, w = spec.split("/")
-                n, w = int(n), int(w)
-            except ValueError:
-                add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r} is malformed (expected N/SECONDS): the default applies.")
-                continue
-            if n <= 0 or w <= 0:
-                add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r}: zero or negative values are treated as 1, not as 'off'.")
-            elif n * 3600 / w > RATE_HIGH_FACTOR * default:
-                add("RATE-LIMIT", "warning", f"HIPPARCHUS_RATE_{key}={spec!r} allows over {RATE_HIGH_FACTOR}x the default rate per hour: effectively no limit.")
-
-        try:
-            if int(env.get("HIPPARCHUS_MAX_ANALYSES", "2")) > 4:
-                add("MAX-ANALYSES-HIGH", "warning", "HIPPARCHUS_MAX_ANALYSES above 4 can exhaust a small host (2 vCPU / 16 GB).")
-        except ValueError:
-            pass
-
+        _check_public(env, add, flags, sev_live, public_live, budget)
     if budget:
-        if not public_live:
-            add("BUDGET-NOT-LIVE", "warning", "HIPPARCHUS_LIVE_BUDGET=1 has no effect outside public live mode.")
-        else:
-            bfile = env.get("HIPPARCHUS_LIVE_BUDGET_FILE", "").strip()
-            runtime = env.get("HIPPARCHUS_RUNTIME_MANIFEST_DIR", "").strip()
-            directory = Path(bfile).parent if bfile else (Path(runtime).parent if runtime else DEFAULT_RUNTIME_DIR)
-            probe = directory
-            while not probe.exists() and probe != probe.parent:
-                probe = probe.parent
-            if not (probe.is_dir() and os.access(probe, os.W_OK | os.X_OK)):
-                add("BUDGET-FILE", "error", "The directory for the live budget state is not writable: live access would be refused (fail closed).")
-
-    token = env.get("HIPPARCHUS_OPERATOR_TOKEN_FILE", "").strip()
-    if token and not public:
-        try:
-            st = os.stat(token, follow_symlinks=False)
-            if not stat.S_ISREG(st.st_mode):
-                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is not a regular file.")
-            elif st.st_mode & 0o077:
-                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is accessible by group or others; use mode 0600.")
-            elif st.st_uid != os.getuid():
-                add("OPERATOR-TOKEN-FILE", "error", "The operator token file is not owned by the user running the server.")
-        except OSError:
-            add("OPERATOR-TOKEN-FILE", "error", "The operator token file does not exist or cannot be read.")
+        _check_budget(env, add, public_live)
+    _check_token(env, add, public)
     return out
 
 

@@ -13,7 +13,7 @@ Passing tests is engineering verification, not independent scientific acceptance
 | PSF-aware deblending (ADV-08) | planned, experimental | A simultaneous linear PSF fit of Gaia sources at fixed positions, compared with single-source forced photometry |
 | Shift-and-stack slice (ADV-17) | planned | A velocity-grid stack on simulated movers injected into real cutouts |
 | Proper-motion astrometry (ADV-05) | partial | The proper-motion part is done as an EXPERIMENTAL centroid fit (`proper_motion.json`); the parallax term needs a new Gaia query, because the stored cones carry no parallax (D-39) |
-| Graph association (ADV-16) | partial | The synthetic comparison exists; the real-field comparison needs stored detections and Horizons ephemerides (D-41) |
+| Graph association (ADV-16) | partial | EXPERIMENTAL `assoc_graph.py`, compared on 15 simulated fields (`assoc_graph_comparison.json`): the graph-pruned variant finds 43/45 movers like the default (about 30% faster here), the chains-only variant finds 0/45, neither makes a false tracklet. The default linking stays default; the real-field comparison needs stored detections and Horizons ephemerides (D-41) |
 | Provenance chain (ADV-03) | partial | The chain exists; wiring it into every new evidence file needs a safe call site (D-40) |
 | Baselines for ADV-11 and ADV-14 | blocked | A definition of the minimal baseline from the owner (D-36) |
 | Shared mask contract (ADV-02) | blocked | A decision on how unnamed quality-flag bits are treated (D-25, D-30) |
@@ -41,7 +41,7 @@ Passing tests is engineering verification, not independent scientific acceptance
 
 | Item | Status | What it needs |
 |---|---|---|
-| Pipeline code health (S4) | partial | The pipeline diagram is done; refactoring the most complex functions into smaller named ones, with identical outputs |
+| Pipeline code health (S4) | partial | The pipeline diagram is done; one of the longest functions (`deploycheck.check`, 124 lines) is split into four named helpers, with identical findings on 4,000 random environments; the other long functions (`api_jobs.build_router`, `target_evidence._build`, `jobs._operator_main`) are not refactored yet |
 | Code-comment pass (S3) | partial | Module headers are done; inline reasoning comments in the scientific core remain |
 | Test coverage | planned | Tests for the lowest-coverage modules, with no production code change |
 | Ruff findings | open | Only the safe automatic fixes are applied; the remaining style findings are to be fixed in batches, each with a full regression (D-21) |
