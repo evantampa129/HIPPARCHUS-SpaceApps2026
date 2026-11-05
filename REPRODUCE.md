@@ -81,7 +81,7 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | Report figures, including the Planet X panel and the parallax curve (3548 / distance in AU) | `python ../report/figures/make_figures.py` | Offline |
 | Judge Mode page | `python scripts/make_judge_site.py` (it rewrites `docs/img` and `docs/media`, so check `git status` after) | Offline, and `ffmpeg` |
 | Report PDF | `cd ../report && ./reproduce_report.sh` | LaTeX |
-| Six-slide deck | `python ../presentation/build_deck.py` | Offline |
+| Seven-slide deck | `python ../presentation/build_deck.py` | Offline |
 | A fresh virtualenv, the tests, and a value-by-value comparison with the published files | `scripts/reproduce_clean_env.sh [WORKDIR]` | Cache; it shows determinism on one machine, not replication by someone else |
 
 ## Not reproducible from this repository alone

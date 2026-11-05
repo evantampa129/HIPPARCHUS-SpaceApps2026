@@ -1,4 +1,4 @@
-"""Build the final 6-slide deck (editable PPTX) and its PDF.
+"""Build the final 7-slide deck (editable PPTX) and its PDF.
 
     backend/.venv/bin/python presentation/build_deck.py
 
@@ -146,41 +146,37 @@ call = next(v for k, v in claims.items() if "every" in k)
 cw = rob["wise0855"]["claims"][0]
 n_tests = 194  # 159 backend + 35 Manim (pytest, 17 Nov 2026)
 
-# 1. Identity
-s = slide()
-pic(s, ASSETS / "hipparchus-logo_ai.png", 0.6, 0.45, w=7.4)
-text(s, "Has this star really changed?", 0.6, 4.3, 7.7, 0.7, 32, bold=True)
-text(s, ["Careful multi-epoch comparison of real NASA SPHEREx infrared images",
-         ("THE UNIVERSE IS NEVER STILL.", ACC, 16, True)], 0.6, 5.0, 7.7, 1.2, 18, color=MUTED)
-text(s, [f"Team AETHENOVA · {MEMBERS}", ("Athens · Challenge: Planet X and SPHEREx", MUTED, 13)],
-     0.6, 6.05, 7.7, 0.8, 15)
-pic(s, ASSETS / "aethenova-logo_ai.png", 8.55, 1.2, w=4.2)
-text(s, ["ANCIENT CURIOSITY.", "INFINITE DISCOVERY."], 8.55, 4.15, 4.2, 0.9, 15, bold=True, color=ACC)
-text(s, "Both logos: AI-generated (watermarked)", 8.55, 5.1, 4.2, 0.3, 10, color=MUTED)
+naive = ev["naive_baseline"]["targets"]["rw_aur"]["naive_on_clean_epochs"]
+pix = ev["naive_baseline_pixels"]["totals"]
+pm = ev["proper_motion"]["targets"]
+verdict = {t["id"]: t for t in ev["target_verdicts"]["targets"]}
+bar = ev["barnard_spherex-d6"]
+wi = ev["wise0855_spherex-d6"]
 
-# 2. Challenge
-s = slide("A difference is not always a discovery", "THE PLANET X AND SPHEREx CHALLENGE")
+# 1. The problem
+s = slide("A difference is not always a discovery", "1 · THE PROBLEM · HIPPARCHUS · PLANET X AND SPHEREx")
 text(s, [("SPHEREx maps the whole sky every six months in 102 infrared colours (0.75–5 µm). Anything that moves or "
           "changes, from variable stars to a distant planet, shows up only by comparing epochs. But most differences are "
           "the instrument, not the sky:", TXT, 17),
          ("•  Each visit sees the star at a different wavelength (linear variable filters).", TXT, 16),
-         ("•  Bright stars saturate: Barnard's Star is flagged in every one of its 58 epochs.", TXT, 16),
+         (f"•  Bright stars saturate: Barnard's Star is flagged in all {bar['n_epochs']} of its epochs.", TXT, 16),
          ("•  Zodiacal light changes with the season.", TXT, 16),
-         ("We built the step a search needs first: decide whether two epochs can be compared, and how far a measured "
-          "change can be trusted.", ACC, 17, True)], 0.6, 1.55, 6.7, 5.3, 17)
-pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.6, w=2.55)
-pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.25, 1.6, w=2.55)
-pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.9, 4.3, w=2.55)
+         (f"Subtracting naively calls {naive['naive_changes']} of {naive['clean_pairs']} clean RW Aur pairs a change at 5σ, "
+          f"{naive['naive_changes_within_same_visit']} of {naive['same_visit_pairs']} taken minutes apart in one visit.", WARN, 16, True),
+         (f"Team AETHENOVA · {MEMBERS} · Athens", MUTED, 12)], 0.6, 1.55, 6.7, 5.3, 17)
+pic(s, ROOT / "docs" / "img" / "rw_aur_a.png", 7.6, 1.9, w=2.55)
+pic(s, ROOT / "docs" / "img" / "rw_aur_b.png", 10.25, 1.9, w=2.55)
+pic(s, ROOT / "docs" / "img" / "barnard_epoch.png", 8.9, 4.5, w=2.55)
 dates = {e["obs_id"]: e["date_obs"][:10] for e in rw["epochs"]}
-text(s, f'RW Aur, {dates[best["a"]]} vs {dates[best["b"]]} (real SPHEREx cutouts)', 7.6, 4.0, 5.2, 0.3, 10, color=MUTED)
-text(s, "Barnard's Star: saturated, refused", 8.9, 6.7, 3, 0.3, 10, color=WARN)
+text(s, f'RW Aur, {dates[best["a"]]} vs {dates[best["b"]]} (real SPHEREx cutouts)', 7.6, 4.2, 5.2, 0.3, 10, color=MUTED)
+text(s, "Barnard's Star: saturated, refused", 8.9, 6.75, 3, 0.3, 10, color=WARN)
 
-# 3. Method
-s = slide("Observe → Verify → Challenge → Explain", "HOW HIPPARCHUS WORKS")
+# 2. Our idea
+s = slide("Check first, then compare", "2 · OUR IDEA · OBSERVE → VERIFY → CHALLENGE → EXPLAIN")
 steps = [("OBSERVE", "Live IRSA search of SPHEREx DR1 + QR3; server-side FITS cutouts with SHA-256 checksums.",
           "RW Aur: 56 epochs on detector 1"),
          ("VERIFY", "Zodiacal light removed, wavelength read at the star, 18 flag planes, variance. Pair only same "
-                    "detector and |Δλ| ≤ ½ channel.", "RW Aur: 8 of 1540 pairs pass · Barnard: 0 of 58 epochs"),
+                    "detector and |Δλ| ≤ ½ channel.", f"RW Aur: 8 of 1540 pairs pass · Barnard: 0 of {bar['n_epochs']} epochs"),
          ("CHALLENGE", "Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair; "
                        "fit the SPHEREx ePSF as a second measurement.", f'"×1.5 at ≥5σ": {c15["n_holding"]}/{c15["n_checks"]} checks hold'),
          ("EXPLAIN", "Result with formal and systematic error, refusal reasons and an evidence file that rebuilds it.",
@@ -191,86 +187,110 @@ for i, (h, body, ex) in enumerate(steps):
     text(s, h, x + 0.2, 1.85, 2.5, 0.5, 18, bold=True, color=ACC)
     text(s, body, x + 0.2, 2.45, 2.55, 2.7, 14)
     text(s, ex, x + 0.2, 5.25, 2.55, 1.0, 12, color=OK)
-text(s, f"Python · FastAPI · Astropy · reproject · React/TypeScript · {n_tests} automated tests · MIT licence",
-     0.6, 6.5, 12.1, 0.4, 13, color=MUTED)
+text(s, "A refusal is a result: every pair that fails a check comes back with its reason, never as a silent gap.",
+     0.6, 6.5, 12.1, 0.4, 14, color=ACC, bold=True)
 
-# 4. Results
-s = slide("Three real stars, three honest answers", "RESULTS")
-pic(s, png("rwaur_pair"), 0.6, 1.55, w=6.6)
-panel(s, 7.45, 1.55, 5.3, 1.75)
-text(s, [("RW Aur: measured change", OK, 17, True),
-         (f'×{best["flux_ratio"]:.2f} brighter in a year at {best["lambda_a_um"]:.3f} µm. {best["significance"]:.0f}σ formal, '
-          f'≈{sig_floor:.0f}σ with calibration floor. Known variable; the 1.6″ binary is unresolved.', TXT, 13)],
-     7.6, 1.6, 5.05, 1.7)
-panel(s, 7.45, 3.45, 5.3, 1.45)
-text(s, [("Barnard's Star: comparison refused", WARN, 17, True),
-         ("0 of 58 epochs usable: saturation flags on the star in every one. The refusal is the result.", TXT, 13)],
-     7.6, 3.5, 5.05, 1.4)
-panel(s, 7.45, 5.05, 5.3, 1.75)
-wmax = max(abs(p["sig"]) for p in rob["wise0855"]["pairs"])
-text(s, [("WISE 0855: no significant change", MUTED, 17, True),
-         (f"{len(rob['wise0855']['pairs'])} valid pairs, largest change {wmax:.1f}σ. Too faint (S/N < 5) to prove it is "
-          "constant, and we say so.", TXT, 13)], 7.6, 5.1, 5.05, 1.7)
-text(s, "Real SPHEREx cutouts of RW Aur, two epochs, difference and significance map.", 0.6, 5.2, 6.6, 0.3, 10, color=MUTED)
-
-# 5. Validation and novelty
-s = slide("We try to break our own result", "VALIDATION AND WHAT IS NEW")
+# 3. Proof
+s = slide("We try to break our own result", "3 · PROOF")
 pic(s, stability_png(), 0.6, 1.55, w=5.6)
-val = ev["validation"]
-lines = [("Stability fingerprint: the claim is re-measured under every reasonable choice.", TXT, 14),
-         (f'"RW Aur ×1.5 at ≥5σ": robust ({c15["n_holding"]}/{c15["n_checks"]}). "Brighter in every pair": '
-          f'sensitive ({call["n_holding"]}/{call["n_checks"]}). "WISE 0855 no ≥5σ change": robust ({cw["n_holding"]}/{cw["n_checks"]}).', OK, 14)]
-if epsf:
-    dev = max(abs(r["ratio_epsf"] / r["ratio_aperture"] - 1) for r in epsf["targets"]["rw_aur"]["pairs"])
-    lines.append((f"Second measurement (experimental): fitting the SPHEREx ePSF to native pixels reproduces all "
-                  f"{epsf['targets']['rw_aur']['n_pairs']} RW Aur ratios within {100 * dev:.0f}%.", TXT, 14))
 bm = json.loads((ROOT / "submission" / "benchmark" / "results.json").read_text())["metrics"]["held_out"]
 fs, fp = bm["false_positive_rate_objects_stable"], bm["false_positive_rate_pairs_stable"]
-# We quote the post-hackathon follow-up from its evidence files so the slide cannot drift from them.
 comp = json.loads((ROOT / "submission" / "benchmark" / "injection_completeness.json").read_text())
 c6 = next(c for c in comp["completeness_vs_snr"] if c["formal_snr_injected"] == 6)
-lines += [(f"SIMULATED stars injected on empty sky in 100 real pairs: {100 * c6['completeness']:.0f}% recovered at "
-           "formal S/N 6. After the hackathon, an independent calibration floor could not be validated (too few "
-           "holdout stars), and we found a ~1% resampling bias.", TXT, 14),
-          (f"Held-out benchmark (fixed in advance, real data): {bm['completeness']['k']}/{bm['completeness']['n']} variables "
-           f"found, but {fs['k']}/{fs['n']} stable stars flagged ({fp['k']}/{fp['n']} pairs, ~7% changes): "
-           "formal errors miss the calibration systematic.", WARN, 14),
-          ("What is ours: not forced photometry itself, but the refusal rules, the self-challenge and an evidence "
-           "file for every number.", ACC, 14, True)]
-text(s, lines, 6.5, 1.55, 6.3, 5.2, 14)
+lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_holding"]}/{c15["n_checks"]} settings; '
+          f'"WISE 0855 no ≥5σ change" in {cw["n_holding"]}/{cw["n_checks"]}. "Brighter in every pair" is sensitive '
+          f'({call["n_holding"]}/{call["n_checks"]}), and we say so.', OK, 14),
+         (f"Against plain differencing: on the cutout pixels it gives {pix['naive_detections']:,} detections at 5σ in "
+          f"{pix['pairs']:,} pairs, {pix['naive_detections_on_refused_pairs']:,} of them on pairs the rule refused "
+          "(unreliable, not false).", TXT, 14),
+         (f"SIMULATED stars injected into 100 real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 14),
+         (f"Held-out benchmark (fixed in advance): {bm['completeness']['k']}/{bm['completeness']['n']} variables found, but "
+          f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 14),
+         ("Experimental checks stay labelled EXPERIMENTAL. What is ours: the refusal rules, the self-challenge and an "
+          "evidence file for every number.", ACC, 14, True)]
+text(s, lines, 6.5, 1.55, 6.3, 5.3, 14)
 text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness.json).",
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
 
-# 6. Impact and next frontier
-s = slide("From changing stars to moving worlds", "IMPACT, NEXT STEPS AND LIVE DEMO")
-if motion:
-    mr = motion["residuals_vs_horizons_spherex_arcsec"]["all_detections_near_prediction"]
-    mline = (f"Moving objects (validated on known asteroids): our blind search linked (216) Kleopatra across "
-             f"7 SPHEREx visits; positions match JPL Horizons to {mr['rms_ra_cosdec']:.2f}″/{mr['rms_dec']:.2f}″ rms. "
-             f"It also linked the fainter (2052) Tamriko and the fast (433) Eros.", OK, 15)
-else:
-    mline = ("Moving objects: linking detections across epochs is the next step toward a Planet X search; "
-             "not yet validated on real data. FUTURE WORK.", WARN, 15)
-text(s, [("Impact: anyone can ask SPHEREx whether a star changed, and get an answer that respects the instrument, "
-          "or a clear refusal with reasons.", TXT, 15),
-         mline,
-         ("Planet X: a distant planet would move only arcseconds per day and be faint. SPHEREx can constrain bright "
-          "candidates; not seeing one does not rule Planet X out. HIPPARCHUS has not found Planet X.", TXT, 15),
-         ("Next: science-grade wavelength calibration everywhere, wide searches for unknown movers, larger fields for "
-          "calibration stars.", MUTED, 14),
-         ("AI use: logos (watermarked), video assembly, and help with coding, method review and literature. "
-          "All measurements come from real NASA SPHEREx images and are checked by reproducible tests.", MUTED, 12)],
-     0.6, 1.55, 8.4, 5.3, 15)
+# 4. NASA data
+s = slide("Real NASA SPHEREx images", "4 · NASA DATA · NOTHING SIMULATED IN THE RESULTS")
+rows = [("Target", "Epochs", "Usable", "What the data allow"),
+        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: a measured change"),
+        ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no significant change"),
+        ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
+for r, row in enumerate(rows):
+    y = 1.65 + r * 0.62
+    panel(s, 0.6, y, 7.6, 0.54, PANEL if r else "1B2547")
+    for c, (v, x, w) in enumerate(zip(row, (0.75, 3.1, 4.2, 5.2), (2.3, 1.0, 1.0, 3.0))):
+        text(s, str(v), x, y + 0.06, w, 0.4, 14, bold=(r == 0), color=ACC if r == 0 else TXT)
+text(s, [("SPHEREx: all-sky survey, 102 colours from 0.75 to 5 µm, every six months. Linear variable filters mean each "
+          "pixel sees a different wavelength at each visit.", TXT, 14),
+         ("Retrieval: NASA/IPAC IRSA search of the archive, then small FITS cutouts cut on the server; every cutout is "
+          "stored with its SHA-256 checksum, so a result can be rebuilt from the same pixels.", TXT, 14),
+         ("Credit: SPHEREx DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), NASA/IPAC IRSA. Independent "
+          "project, not endorsed by NASA.", MUTED, 12)], 0.6, 4.35, 7.6, 2.6, 14)
+pic(s, ROOT / "docs" / "img" / "false_colour_rw_aur.png", 8.9, 1.65, w=3.6)
+text(s, "RW Aur in false colour from three wavelength ranges (display only, not a measurement).", 8.9, 6.2, 3.8, 0.6, 10, color=MUTED)
+
+# 5. Results
+s = slide("Five targets, five honest answers", "5 · RESULTS")
+pic(s, png("rwaur_pair"), 0.6, 1.55, w=6.4)
+vcol = {"changed": OK, "no significant change": MUTED, "refused": WARN, "not measurable": WARN}
+vy = 1.55
+for tid in ("rw_aur", "wise0855", "barnard", "eps_ind_b", "r_dra"):
+    v = verdict.get(tid)
+    if not v:
+        continue
+    panel(s, 7.25, vy, 5.55, 0.82)
+    text(s, [(f'{v["name"]}: {v["verdict"]}', vcol.get(v["verdict"], TXT), 14, True), (v["reasons"][0][:118], TXT, 10)],
+         7.4, vy + 0.03, 5.3, 0.8, 12)
+    vy += 0.9
+b, w_, e = pm["barnard"], pm["wise0855"], pm["eps_ind_b"]
+text(s, [(f"Proper motion (EXPERIMENTAL): Barnard {b['fit']['mu_N_arcsec_yr']:+.2f} ± {b['fit']['mu_N_err']:.2f} arcsec/yr north "
+          f"against Gaia DR3 {b['published']['published_mu_N_arcsec_yr']:+.2f}; WISE 0855 {w_['fit']['mu_total_arcsec_yr']:.1f} ± "
+          f"{w_['fit']['mu_total_err']:.1f} against a published {w_['published']['published_mu_total_arcsec_yr']:.1f}; "
+          f"Epsilon Indi B is {abs(e['published']['diff_E_sigma']):.1f}σ from Gaia in east, so we do not call it a match.", TXT, 12)],
+     0.6, 5.0, 6.4, 1.9, 12)
+
+# 6. Who it helps
+s = slide("Who it helps", "6 · WHO IT HELPS")
+who = [("SPHEREx researchers", f"Avoid false variability: {pix['naive_detections_on_refused_pairs']:,} of {pix['naive_detections']:,} naive "
+        "detections fall on pairs the rule refuses."),
+       ("Anyone checking their own pairs", "Download all 4,148 refused pairs of the three stars with reason codes (CSV, VOTable), "
+        "or call check_pair(a, b)."),
+       ("Citizen-science volunteers", "A pair check says whether two exposures can be compared at all, and why not. "
+        "Not yet tested with a volunteer project."),
+       ("Students and teachers", "Every step runs on real data in Judge Mode or offline; every refusal explains itself."),
+       ("Follow-up teams", "Learn whether a comparison is valid before spending telescope time."),
+       ("Other missions with linear variable filters", "The pair rule could be adapted; we have only tested it on SPHEREx.")]
+for i, (h, body) in enumerate(who):
+    x, y = 0.6 + (i % 2) * 6.15, 1.6 + (i // 2) * 1.75
+    panel(s, x, y, 5.95, 1.6)
+    text(s, [(h, ACC, 16, True), (body, TXT, 13)], x + 0.2, y + 0.1, 5.55, 1.45, 13)
+
+# 7. Try it
+s = slide("Try it", "7 · TRY IT")
+pic(s, ASSETS / "hipparchus-logo_ai.png", 0.6, 1.5, w=4.4)
+text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
+         ("Judge Mode opens the stored evidence in a browser, with no archive access needed. Start from the Judge path box "
+          "at the top of the README.", TXT, 14),
+         ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 14),
+         ("Planet X: a distant planet would move only arcseconds per day and be faint. HIPPARCHUS has not found Planet X; "
+          "not seeing one does not rule it out.", TXT, 14),
+         ("AI use: logos (watermarked, AI-generated), video assembly, and help with coding, method review and literature. "
+          "All measurements come from real NASA SPHEREx images and are checked by reproducible tests.", MUTED, 11)],
+     5.3, 1.5, 3.9, 5.4, 14)
 panel(s, 9.35, 1.55, 3.4, 5.1)
 pic(s, qr_png(), 9.75, 1.75, w=2.6)
 text(s, [("Live demo", ACC, 16, True), ("evantampa129.github.io/\nHIPPARCHUS-SpaceApps2026", TXT, 12),
          ("Code: github.com/evantampa129/\nHIPPARCHUS-SpaceApps2026", MUTED, 11)], 9.55, 4.45, 3.1, 2.1, 12)
+pic(s, ASSETS / "aethenova-logo_ai.png", 0.9, 4.7, w=3.2)
 
 cp = prs.core_properties
 cp.author = cp.last_modified_by = MEMBERS
 cp.title = "HIPPARCHUS — Team AETHENOVA"
 prs.save(OUT)
-assert len(prs.slides) == 6
+assert len(prs.slides) == 7
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", str(OUT), "--outdir", str(HERE)], check=True,
                capture_output=True)
 print(OUT, len(prs.slides), "slides")
