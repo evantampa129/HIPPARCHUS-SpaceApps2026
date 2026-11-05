@@ -7,14 +7,17 @@ const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const chip = await readFile(new URL("../src/Chip.tsx", import.meta.url), "utf8");   // D1: the chip component moved out of App.tsx
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
 
-test("the top bar has the mark, the wordmark and a muted 12 px byline that hides under 480 px", () => {
+test("the top bar has the mark, the wordmark and a muted byline that stays under 480 px (smaller)", () => {
   assert.match(app, /className="topbar"/);
 // owner 2026-12-13: the symbol carries a visible AI-generated watermark (rule change from 2026-12-08)
   assert.match(app, /<Logo kind="mark" alt=""/);
   assert.match(app, /<Logo kind="wordmark" alt="HIPPARCHUS" \/>/);
   assert.match(app, /<Logo kind="aethenova" alt="by AETHENOVA" \/>/);
   assert.match(css, /\.logo-aethenova \{ height: 11px; opacity: \.7; \}/);   // smaller and dimmer than HIPPARCHUS
-  assert.match(css, /@media \(max-width: 479px\) \{ \.top-logos \.by-wrap \{ display: none; \} \}/);
+  // RULE CHANGE (owner 2026-12-15, A3b): the byline no longer hides under 480 px; the whole lockup stays and gets smaller
+  assert.doesNotMatch(css, /\.by-wrap \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 479px\) \{ \.brand-home \{ gap: 8px; \}/);
+  assert.match(css, /\.brand-home \.logo-aethenova \{ height: 8px; \}/);
 });
 
 test("U2: the footer is two lines: disclaimers, and a privacy summary with the full text under it; the full text is kept", async () => {
