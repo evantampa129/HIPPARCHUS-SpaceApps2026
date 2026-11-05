@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { observe } from "./api";
 import Term from "./Term";
 import WhyNot from "./WhyNot";
+import { typo } from "./typography";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
 import { refusedPicker } from "./whyNot";
 
@@ -32,7 +33,7 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
             {d.cells.map((c) => (
               <rect key={`${c.i}-${c.j}`} className={`tm-${c.kind}${c.kind === "refused" ? " tm-pick" : ""}${sel === `${c.i}-${c.j}` ? " tm-sel" : ""}`} x={c.i} y={c.j} width={0.94} height={0.94} data-testid="tm-cell"
               onClick={c.kind === "refused" ? () => setSel(`${c.i}-${c.j}`) : undefined}
-              onMouseEnter={() => onHover?.([d.epochs[c.i].obs_id, d.epochs[c.j].obs_id])} onMouseLeave={() => onHover?.([])}><title>{cellTitle(d, c)}</title></rect>
+              onMouseEnter={() => onHover?.([d.epochs[c.i].obs_id, d.epochs[c.j].obs_id])} onMouseLeave={() => onHover?.([])}><title>{typo(cellTitle(d, c))}</title></rect>
             ))}
           </svg>
           {picker.reasons.length > 0 && (
@@ -41,12 +42,12 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
               {picker.reasons.length > 1 && (
                 <select id="why-reason" data-testid="why-reason" aria-label="Narrow the list to one reason" value={why} onChange={(e) => { setWhy(e.target.value); setSel(""); }}>
                   <option value="">All reasons ({picker.reasons.reduce((n, r) => n + r.count, 0).toLocaleString("en-US")} pairs)</option>
-                  {picker.reasons.map((r) => <option key={r.reason} value={r.reason}>{r.reason} ({r.count.toLocaleString("en-US")})</option>)}
+                  {picker.reasons.map((r) => <option key={r.reason} value={r.reason}>{typo(r.reason)} ({r.count.toLocaleString("en-US")})</option>)}
                 </select>
               )}
               <select id="why-select" data-testid="why-select" value={sel} onChange={(e) => setSel(e.target.value)}>
                 <option value="">Choose a refused pair…</option>
-                {pairs.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                {pairs.map((p) => <option key={p.key} value={p.key}>{typo(p.label)}</option>)}
               </select>
               {picker.total > pairs.length && <p className="hint" data-testid="why-cap">Showing the first {pairs.length.toLocaleString("en-US")} of {picker.total.toLocaleString("en-US")} refused pairs{why ? "" : "; narrow the list to one reason, or click a refused square"}.</p>}
             </div>

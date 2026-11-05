@@ -1504,7 +1504,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
           </tbody></table>
           <FlagExplainer e={ep} glossary={glossaryOf} stored={!!te} />
           {ep.issues.length > 0 && (
-            <ul className="issues">{ep.issues.map((i, k) => <li key={k} className={i.severity}>{i.severity === "reject" ? "✗" : "!"} {i.message}</li>)}</ul>
+            <ul className="issues">{ep.issues.map((i, k) => <li key={k} className={i.severity}>{i.severity === "reject" ? "✗" : "!"} {typo(i.message)}</li>)}</ul>
           )}
         </div>
       </div>
@@ -1717,7 +1717,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
           </tbody>
         </table>
       )}
-      {first && <p className="hint">Cells test: “{first}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
+      {first && <p className="hint">Cells test: “{typo(first)}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
       {d.floors != null && (
         <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {floorsInMag(`${(100 * d.floors.central).toFixed(1)}% (central) and ${(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit).`, [d.floors.central, d.floors.conservative])} {d.floor_note ?? ""} These labels follow a fixed rule and are not probabilities.</p>
       )}

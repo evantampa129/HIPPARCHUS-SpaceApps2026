@@ -82,7 +82,7 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
 
     # 3. Pair compatibility
     # A pair can carry several refusal reasons, so the reasons are listed one by one and never added up (they used to sum to more than the number of pairs).
-    other_reasons = {k: int(v) for k, v in refused.items() if k != "wavelength_mismatch" and int(v) > 0}
+    other_reasons = dict(sorted(((k, int(v)) for k, v in refused.items() if k != "wavelength_mismatch" and int(v) > 0), key=lambda kv: (-kv[1], kv[0])))   # largest first; equal counts by name, so the sentence never changes order between runs
     other = len(other_reasons)
     if comps:
         st, why = "passed", "These pairs have the same detector, a valid wavelength match and clean pixels in both exposures."

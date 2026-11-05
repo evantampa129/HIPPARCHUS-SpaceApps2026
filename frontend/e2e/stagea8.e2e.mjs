@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { checkGolden } from "./golden.mjs";
 import { lint, openEverything, visibleText } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
@@ -273,5 +274,51 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `fits ${width}px`);
       await pg.close();
     }
+  });
+
+  test("G5: the visible text of the home pages and of every stored result, with all folds and tabs open, equals its golden file", async () => {
+    const problems = [];
+    const snap = async (mode, name, open) => {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res }); });
+      await open(pg);
+      await pg.waitForTimeout(900);
+      await openEverything(pg);
+      const bad = checkGolden(`page_${mode}_${name}`, await visibleText(pg));
+      if (bad) problems.push(bad);
+      await pg.close();
+    };
+    for (const mode of ["explore", "science"]) {
+      await snap(mode, "home", async (pg) => { await pg.goto(`${base}/?autorun=0`); await pg.waitForTimeout(1500); });
+      for (const star of ["rw_aur", "barnard"]) {
+        await snap(mode, star, async (pg) => {
+          if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+          await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+        });
+      }
+    }
+    {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 150.5, dec: 2.5, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
+    });
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      j.stored_example = { name: "Kleopatra", kind: "asteroid" }; j.analysis_id = "ffffffffffffffff"; j.comparisons = []; j.ra = 150.5; j.dec = 2.5;
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(j) });
+    });
+      await pg.goto(`${base}/?star=rw_aur`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      await pg.waitForTimeout(900);
+      await pg.getByTestId("movers-example").first().click();
+      await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
+      await pg.waitForTimeout(900);
+      await openEverything(pg);
+      const bad = checkGolden("page_science_kleopatra_example", await visibleText(pg));
+      if (bad) problems.push(bad);
+      await pg.close();
+    }
+    assert.deepEqual(problems, [], "golden text differs (re-record only for text an item of the round changed on purpose)");
   });
 });

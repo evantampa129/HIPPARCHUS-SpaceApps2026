@@ -5,14 +5,20 @@ export const RULES = [
   [/undefined/, "undefined"],
 ];
 // Visible labels that an EXISTING test pins word for word (the tests are not edited): reported to the owner as a question, not changed.
-export const PINNED = [/1-sigma/, /largest difference on one axis [+\u2212-]?[\d.]+ sigma/];
-/** Opens every <details>, clicks every tab and returns the visible text of the page, split into lines. */
+export const PINNED = [/1-sigma/];
+// Named exceptions (reported to the owner as questions): the glossary entry that names the symbol, and the run tag of a live or cached run, which carries the day it was made.
+export const ALLOWED = [["GLOSSARY_SYMBOL_NAME", /^σ \(sigma\)$/], ["RUN_TAG_DATE", /^Run [0-9a-f]{8} \(/]];
+/** Opens every <details> and every collapsed disclosure button (aria-expanded="false") inside the page body, never the top navigation, and returns when nothing new opens. */
 export async function openEverything(pg) {
-  for (let round = 0; round < 3; round++) {
-    await pg.evaluate(() => document.querySelectorAll("details:not([open])").forEach((d) => { d.open = true; }));
-    const tabs = pg.locator("[role=tab]");
-    const n = await tabs.count();
-    for (let i = 0; i < n; i++) { await tabs.nth(i).click({ timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(120); await pg.evaluate(() => document.querySelectorAll("details:not([open])").forEach((d) => { d.open = true; })); }
+  for (let round = 0; round < 4; round++) {
+    const opened = await pg.evaluate(() => {
+      let n = 0;
+      document.querySelectorAll("details:not([open])").forEach((d) => { d.open = true; n++; });
+      document.querySelectorAll("main [aria-expanded=false]:not(summary), #main [aria-expanded=false]:not(summary)").forEach((b) => { if (b.tagName === "BUTTON" && !b.closest("nav,[role=tablist]")) { b.click(); n++; } });
+      return n;
+    });
+    await pg.waitForTimeout(250);
+    if (!opened) break;
   }
 }
 export async function visibleText(pg) {
@@ -31,6 +37,7 @@ export function lint(lines) {
   const bad = [];
   lines.forEach((l, i) => { if (/^How sure are we\??$/.test(l) && /^How sure are we/i.test(lines[i + 1] ?? "")) bad.push(`duplicated How sure are we: ${lines[i + 1].slice(0, 100)}`); });
   for (const l of lines) {
+    if (ALLOWED.some(([, re]) => re.test(l))) continue;
     for (const [re, why] of RULES) if (re.test(l) && !(re.source.includes("sigma") && PINNED.some((p) => p.test(l)))) bad.push(`${why}: ${l.slice(0, 140)}`);
     if (/hipparchus/.test(l) && !/hipparchus[-/_.]|\.hipparchus|\/hipparchus/i.test(l)) bad.push(`lowercase hipparchus: ${l.slice(0, 140)}`);
     if (/\bNaN\b/.test(l) && !/\(NaN\)/.test(l)) bad.push(`NaN: ${l.slice(0, 140)}`);

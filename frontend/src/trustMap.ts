@@ -10,7 +10,7 @@ export interface TrustMapData { analysis_id: string; n_epochs: number; counts: R
 export const KINDS: { kind: CellKind; label: string; meaning: string }[] = [
   { kind: "comparison", label: "Comparison", meaning: "Valid pair: same detector, matching wavelength, clean pixels. Measured." },
   { kind: "null_test", label: "Null test", meaning: "Two exposures of the same visit, minutes apart: nothing should change, so this checks the method." },
-  { kind: "refused", label: "Refused", meaning: "hipparchus will not compare these two exposures; the reason is on hover." },
+  { kind: "refused", label: "Refused", meaning: "HIPPARCHUS will not compare these two exposures; the reason is on hover." },
   { kind: "not_measured", label: "Not measured", meaning: "The rules allow it but no measurement was stored for this pair." },
 ];
 

@@ -1,5 +1,6 @@
 // HIPPARCHUS: Lets a reader inspect the stored cutouts of a candidate pixel by pixel.
 // Pipeline stage: Verify. Inputs: /candidates/<id>/cutouts. Outputs: cutout stamps.
+import { typo } from "./typography";
 import ExposureLinks from "./ExposureLinks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, get } from "./api";
@@ -180,7 +181,7 @@ export default function CutoutInspector({ candidateId }: { candidateId: string }
       {stamp && stamp.quality_issues.length > 0 && (
         <>
           <h4>Checks of this exposure (hipparchus.quality)</h4>
-          <ul>{stamp.quality_issues.map((q, i) => <li key={i}>{q.severity}: {q.message}</li>)}</ul>
+          <ul>{stamp.quality_issues.map((q, i) => <li key={i}>{q.severity}: {typo(q.message)}</li>)}</ul>
         </>
       )}
       {stamp && <p className="sub cx-wrap">Source file <code className="cx-wrap">{stamp.provenance.path}</code>, sha256 (as listed in the manifest) <code className="cx-wrap">{stamp.provenance.sha256}</code>. Image: {stamp.image_unit}.</p>}
