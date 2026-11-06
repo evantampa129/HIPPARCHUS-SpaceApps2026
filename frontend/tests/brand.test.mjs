@@ -20,12 +20,14 @@ test("the top bar has the mark, the wordmark and a muted byline that stays under
   assert.match(css, /\.brand-home \.logo-aethenova \{ height: 8px; \}/);
 });
 
-test("U2: the footer is two lines: disclaimers, and a privacy summary with the full text under it; the full text is kept", async () => {
+test("U2: the footer is two lines: disclaimers, and one short privacy line with a link to the full text; the full text is kept", async () => {
   const whole = app.slice(app.indexOf('<footer className={embed'), app.indexOf("</footer>"));
   const footer = whole.slice(whole.indexOf("        ) : ("));   // the normal footer; the text-only embed layout keeps its own one-line footer
   for (const t of ["Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA.", "Its measurements are experimental: a flag or a significance is not a discovery.", "Simulated values are labelled SIMULATED."]) assert.ok(footer.includes(t), t);
   assert.ok(!/uncalibrated/i.test(footer), "the footer must not say uncalibrated");
-  assert.ok(footer.includes("PRIVACY_SUMMARY") && footer.includes("<summary>Privacy</summary>") && footer.includes("{PRIVACY_NOTE}"));
+  // RULE CHANGE (owner 2026-12-15, item 19): the footer keeps one short privacy line and a "Privacy" link; the full text is on its own page (#privacy), not repeated here.
+  assert.ok(footer.includes("No cookies, no accounts, no analytics.") && footer.includes('data-testid="foot-privacy-link"') && !footer.includes("{PRIVACY_NOTE}") && !footer.includes("<details"));
+  assert.ok(app.includes("{PRIVACY_NOTE}") && app.includes('data-testid="privacy-page"'), "the full privacy text is kept, on the privacy page");
   assert.ok(!footer.includes("How it was built"), "owner 2026-12-08: the footer has no how-it-was-built link");
   assert.ok(!/AI tools helped|dark red/.test(footer), "the AI-tools and flagged-pixel sentences are no longer in the footer");
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");

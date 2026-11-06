@@ -140,7 +140,7 @@ test("a link round-trips: the state we write is the state we read", () => {
   const link = U.shareLink("http://127.0.0.1:1/", s);
   const r = U.parseUrl(link.slice(link.indexOf("?")));
   assert.deepEqual(r.issues, []);
-  assert.deepEqual(r.state, { ra: s.ra, dec: s.dec, epoch: s.epoch, pmRa: s.pmRa, pmDec: s.pmDec, detector: s.detector, fov: "6.5", view: "spectral", embed: true, autorun: false });
+  assert.deepEqual(r.state, { ra: s.ra, dec: s.dec, epoch: s.epoch, pmRa: s.pmRa, pmDec: s.pmDec, detector: s.detector, fov: "6.5", view: "spectral", embed: true, autorun: false, star: null });
   const plain = share({ ra: "76.956", dec: "30.401" });
   assert.equal(U.shareLink("http://h/", plain), "http://h/?ra=76.956&dec=30.401&detector=SPHEREx-D1");
   // sexagesimal with colons and spaces survives the encoding
@@ -173,18 +173,36 @@ test("rewriting the page's address keeps unknown keys and removes the keys we ow
   assert.equal(U.buildSearch("?ra=1&dec=2", share(), { view: false }), "");
 });
 
-const presets = [{ ra: 76.956, dec: 30.401, detector: "SPHEREx-D1" }, { ra: 133.76, dec: -7.2424, detector: "SPHEREx-D6" }];
+const presets = [{ id: "rw_aur", ra: 76.956, dec: 30.401, detector: "SPHEREx-D1" }, { id: "wise0855", ra: 133.76, dec: -7.2424, detector: "SPHEREx-D6" }, { id: "barnard", ra: 269.4463, dec: 4.7667, detector: "SPHEREx-D6" }];
 const ctx = (o = {}) => ({ hasUrlPosition: true, autorun: true, view: "analysis", storedOnly: true, ra: "76.956", dec: "30.401", detector: "SPHEREx-D1", fov: "3", presets, ...o });
 
 test("auto-run rule: a page without a position in its link starts nothing", () => {
   assert.equal(U.autorunPlan(ctx({ hasUrlPosition: false })).run, "none");
 });
 
-test("auto-run rule: stored-only server, stored preset at the default field -> the analysis starts", () => {
-  const p = U.autorunPlan(ctx());
-  assert.equal(p.run, "analyze");
-  assert.match(p.reason, /stored preset on a stored-only server/);
-  assert.equal(U.autorunPlan(ctx({ ra: "133.76", dec: "-7.2424", detector: "SPHEREx-D6" })).run, "analyze");
+// RULE CHANGE (owner 2026-12-15, item 13): a position within the preset radius opens the stored result of that preset directly ("preset"), on any server; it no
+// longer waits for a click on a live server and no longer needs the exact coordinates.
+test("auto-run rule: a stored preset at the default field opens its stored result, on a stored-only server and on a live one", () => {
+  for (const storedOnly of [true, false]) {
+    const p = U.autorunPlan(ctx({ storedOnly }));
+    assert.equal(p.run, "preset"); assert.equal(p.presetId, "rw_aur");
+    assert.match(p.reason, /stored result was opened. Nothing was requested from the archive/);
+    assert.equal(U.autorunPlan(ctx({ storedOnly, ra: "133.76", dec: "-7.2424", detector: "SPHEREx-D6" })).presetId, "wise0855");
+  }
+});
+test("item 13: the shared Barnard link opens Barnard's stored result; a link without a detector still finds it; a different detector does not", () => {
+  const link = U.parseUrl("?ra=269.4463&dec=4.7667&detector=SPHEREx-D6");
+  assert.equal(link.hasPosition, true);
+  const at = (o = {}) => U.autorunPlan(ctx({ storedOnly: false, ra: "269.4463", dec: "4.7667", detector: "SPHEREx-D6", ...o }));
+  assert.equal(at().presetId, "barnard");
+  assert.equal(at({ detector: "SPHEREx-D1", linkDetector: null }).presetId, "barnard", "no detector in the link: the preset's own");
+  assert.equal(at({ detector: "SPHEREx-D2" }).run, "search", "another detector is not the stored result");
+  assert.equal(at({ ra: "269.4503" }).presetId, "barnard", "within the radius");
+  assert.equal(at({ ra: "269.5" }).run, "search", "outside the radius");
+  assert.equal(U.parseUrl("?star=barnard").state.star, "barnard");
+  assert.match(U.parseUrl("?star=a b!").issues[0].message, /not a star id/);
+  assert.equal(U.starLink("http://h/", "rw_aur"), "http://h/?star=rw_aur");
+  assert.equal(U.positionLink("http://h/", 1.5, -2, "SPHEREx-D3"), "http://h/?ra=1.5&dec=-2&detector=SPHEREx-D3");
 });
 
 test("auto-run rule: stored-only server, preset position at another detector or field -> only the search; not a preset -> nothing", () => {
@@ -196,11 +214,11 @@ test("auto-run rule: stored-only server, preset position at another detector or 
   assert.equal(other.run, "none");
   assert.match(other.reason, /stored-only and the position is not a stored preset/);
   assert.equal(U.autorunPlan(ctx({ ra: "10", dec: "10" })).run, "none");
-  assert.equal(U.autorunPlan(ctx({ ra: "76.9560001", dec: "30.401" })).run, "none", "a preset only by its exact coordinates");
+  assert.equal(U.autorunPlan(ctx({ ra: "76.9560001", dec: "30.401" })).run, "preset", "item 13: a preset by its position within the radius, not only by the exact coordinates");
 });
 
 test("auto-run rule: a live server never starts an analysis by itself, only the search", () => {
-  for (const o of [{}, { fov: "6" }, { ra: "133.76", dec: "-7.2424", detector: "SPHEREx-D6" }, { ra: "10", dec: "10" }, { ra: "08h55m10.831s", dec: "-7d14m42.53s" }]) {
+  for (const o of [{ fov: "6" }, { ra: "10", dec: "10" }, { ra: "08h55m10.831s", dec: "-7d14m42.53s" }]) {
     const p = U.autorunPlan(ctx({ storedOnly: false, ...o }));
     assert.equal(p.run, "search", JSON.stringify(o));
     assert.match(p.reason, /starts only when you click/);

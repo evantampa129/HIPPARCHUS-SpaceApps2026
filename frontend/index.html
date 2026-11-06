@@ -27,6 +27,24 @@
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
   </head>
   <body>
+    <!-- The first thing a visitor sees, painted before any script runs: the lockup as plain inline SVG and CSS, a few hundred bytes. It is removed (200 ms fade at most)
+         the moment the app has mounted: there is no minimum display time and no artificial delay. The symbol is AI-generated, so it carries its small "AI-generated" label. -->
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #0b1426; color: #e6e9f0; transition: opacity 150ms ease-out; }
+      html[data-theme="light"] #boot { background: #ffffff; color: #141824; }
+      #boot.boot-out { opacity: 0; pointer-events: none; }
+      #boot .lock { display: flex; align-items: center; gap: 14px; }
+      #boot .sym { position: relative; display: inline-flex; }
+      #boot .ai { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-sans); font-weight: 600; font-size: 8px; line-height: 1.1; opacity: 0.75; }
+      #boot .word { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: 0.04em; }
+      @media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
+    </style>
+    <div id="boot" aria-hidden="true" data-testid="boot">
+      <div class="lock">
+        <span class="sym"><svg width="52" height="30" viewBox="0 0 52 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 5v20M31 5v20M17 15h14"/><ellipse cx="24" cy="15" rx="22" ry="9" transform="rotate(-18 24 15)" stroke-width="1.6" opacity=".8"/></svg><span class="ai">AI-generated</span></span>
+        <span class="word">HIPPARCHUS</span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

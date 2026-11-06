@@ -29,6 +29,28 @@ export function fluxSeries(epochs: E[], pairs: Pr[]): SeriesPoint[] {
   return out;
 }
 
+/** The calendar date (YYYY-MM-DD, UTC) of a modified Julian date: MJD 40587 is 1970-01-01. */
+export const mjdDate = (mjd: number): string => new Date(Math.round((mjd - 40587) * 86400000)).toISOString().slice(0, 10);
+
+interface EW extends E { wavelength_um: number }
+interface PrF extends Pr { significance?: number | null; calibration_floor?: number | null; flux_ratio?: number | null }
+export interface LightCurve { points: SeriesPoint[]; lamMin: number; lamMax: number; floor: number | null; first: string; last: string }
+
+/** "Brightness over time" for one result (owner 2026-12-15, item 16): the epochs that sit in a valid pair with the shown pair's two epochs (the pair rule already
+ *  keeps those at the same wavelength), with the flux and error the pairs already hold. Nothing is measured here. Null when fewer than two such epochs exist. */
+export function lightCurve(epochs: EW[], pairs: PrF[], shown: { a: string; b: string } | null): LightCurve | null {
+  if (!shown) return null;
+  const keep = new Set<string>([shown.a, shown.b]);
+  for (const p of pairs) { if (p.a === shown.a || p.a === shown.b) keep.add(p.b); if (p.b === shown.a || p.b === shown.b) keep.add(p.a); }
+  const mine = pairs.filter((p) => keep.has(p.a) && keep.has(p.b));
+  const eps = epochs.filter((e) => keep.has(e.obs_id));
+  const points = fluxSeries(eps, mine).filter((q) => Number.isFinite(q.y)).sort((a, b) => a.mjd - b.mjd);
+  if (points.length < 2) return null;
+  const lam = eps.filter((e) => points.some((q) => q.id === e.obs_id)).map((e) => e.wavelength_um);
+  const floors = mine.map((p) => p.calibration_floor).filter((x): x is number => x != null && Number.isFinite(x));
+  return { points, lamMin: Math.min(...lam), lamMax: Math.max(...lam), floor: floors.length ? floors[0] : null, first: mjdDate(points[0].mjd), last: mjdDate(points[points.length - 1].mjd) };
+}
+
 export interface Frame { x: (mjd: number) => number; y: (v: number) => number; xTicks: number[]; yTicks: number[]; yMin: number; yMax: number; xMin: number; xMax: number }
 
 const niceTicks = (lo: number, hi: number, n = 4): number[] => {

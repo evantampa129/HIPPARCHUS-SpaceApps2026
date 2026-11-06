@@ -44,7 +44,11 @@
         "obs_id": "2026W34_2A_0081_1"
       },
       "wavelength_um": 4.923,
-      "note": "first and last exposure; flagged pixels are marked"
+      "note": "first and last exposure; flagged pixels are marked",
+      "clean": {
+        "a": "barnard_a_clean.webp",
+        "b": "barnard_b_clean.webp"
+      }
     }
   }
 }

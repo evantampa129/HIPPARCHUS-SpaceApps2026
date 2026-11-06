@@ -27,3 +27,24 @@ test("the tour numbers come from the stored evidence through homeCases.json, not
   assert.ok(!/\b(9|10|58)\b of\b/.test(tour), "a number is typed into the tour");
   assert.ok(cases.tour.blind.evidence.startsWith("submission/evidence/"));
 });
+
+test("item 3: the bars carry the pair's own uncertainty, and a result inside the noise says so", async () => {
+  const ts = (await import("typescript")).default;
+  const js = ts.transpileModule(plainSrc.replace(/^import .*$/gm, ""), { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const m = await import("data:text/javascript;base64," + Buffer.from(js.replace(/import cases[^\n]*\n/, "").replace("cases.plain", "{}").replace(/cases\.tour\.blind/, "{}")).toString("base64"));
+  const p = { flux_ratio: 1.5, flux_a: { flux: 10, flux_err: 2 }, flux_b: { flux: 15, flux_err: 3 }, changed: false, significance_with_floor: 1.2 };
+  const b = m.brightnessBarsWithError(p);
+  assert.ok(Math.abs(b.beforeErr - b.before * 0.2) < 1e-9 && Math.abs(b.afterErr - b.after * 0.2) < 1e-9);
+  assert.equal(m.withinNoise(p, "notsig"), true);
+  assert.equal(m.withinNoise({ ...p, changed: true, significance_with_floor: 2 }, "changed"), true, "below the rule once the floor is added");
+  assert.equal(m.withinNoise({ ...p, changed: true, significance_with_floor: 6.1 }, "changed"), false);
+  assert.equal(m.NOISE_LINE, "The difference is within the noise.");
+});
+
+test("item 14: the plain card picks the best-covered detector itself", async () => {
+  const ts = (await import("typescript")).default;
+  const js = ts.transpileModule(plainSrc.replace(/^import .*$/gm, ""), { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const m = await import("data:text/javascript;base64," + Buffer.from(js.replace(/import cases[^\n]*\n/, "").replace("cases.plain", "{}").replace(/cases\.tour\.blind/, "{}")).toString("base64"));
+  assert.deepEqual(m.bestDetector({ "SPHEREx-D1": 4, "SPHEREx-D2": 11, "SPHEREx-D3": 11 }), { detector: "SPHEREx-D2", n: 11 });
+  assert.equal(m.bestDetector({ "SPHEREx-D1": 0 }), null);
+});

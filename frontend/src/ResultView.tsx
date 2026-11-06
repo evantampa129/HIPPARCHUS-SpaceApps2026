@@ -11,7 +11,10 @@ import { Chip, ChipKind } from "./Chip";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
-import { brightnessBars, plainAnswer, plainCount } from "./plain";
+import { NOISE_LINE, brightnessBarsWithError, plainAnswer, plainCount, withinNoise } from "./plain";
+import SeriesChart from "./SeriesChart";
+import { lightCurve } from "./series";
+import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
 
 export type StageMode = "split" | "opacity" | "difference";
@@ -82,13 +85,26 @@ interface Props {
   onNew: () => void;
   onScience: (anchor?: string) => void;
   onSimple: () => void;
+  /** The clean link to this result (?star=<id> for a stored star, the position and detector otherwise). */
+  shareUrl?: string;
+  /** The stored star's id, when it is one (a caption that only applies to that star). */
+  starId?: string;
 }
 
-export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple }: Props) {
+// A line under the picture where the picture alone would mislead (WISE 0855 cannot be seen by eye).
+const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye; we measure it in the numbers." };
+
+export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
   const kind = displayOnly ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
   const title = displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
   const [note, setNote] = useState("");
+  const [shareNote, setShareNote] = useState("");
+  const share = async () => {
+    if (!shareUrl) return;
+    try { await navigator.clipboard.writeText(shareUrl); setShareNote("Link copied."); }
+    catch { setShareNote(`Your browser did not allow copying. The link is ${shareUrl}`); }
+  };
   const ea = p ? r.epochs.find((e) => e.obs_id === p.a) : undefined, eb = p ? r.epochs.find((e) => e.obs_id === p.b) : undefined;
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
@@ -98,6 +114,8 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
         {kind && <Chip kind={kind} />}
         {mode === "science" && <span className="runline">{runTag}</span>}
         <button type="button" className="btn" onClick={onNew} data-testid="new-target">← All cases</button>
+        {shareUrl && <button type="button" className="btn" onClick={share} data-testid="share-result">Share this result</button>}
+        <span className="hint" role="status" data-testid="share-result-note">{shareNote}</span>
         {/* One toggle per result: the plain answer, or every table and check (nothing is removed from the detailed view). */}
         {mode === "explore"
           ? <button type="button" className="btn" aria-expanded={false} onClick={() => onScience()} data-testid="to-science">Show details</button>
@@ -106,6 +124,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
       <div className="result-grid">
         <div className="result-main">
           {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} />}
+          {starId && STAGE_NOTE[starId] && <p className="hint" data-testid="stage-caption">{STAGE_NOTE[starId]}</p>}
           <StageTimeline r={r} p={p} explore={mode === "explore"} onPick={(e) => {
             const mine = r.comparisons.filter((c) => c.a === e.obs_id || c.b === e.obs_id);
             if (mine.length === 0) { setNote(`${day(e)} has no valid pair with another photo. The Why not? view says why.`); return; }
@@ -115,6 +134,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
             onPair(keep ?? [...mine].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0]);
           }} />
           <p className="hint" role="status" data-testid="stage-note">{note}</p>
+          {mode === "explore" && !displayOnly && kind && kind !== "refused" && <LightCurveCard r={r} p={p} kind={kind} name={name} />}
         </div>
         <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} />
       </div>
@@ -122,14 +142,36 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
   );
 }
 
+// A refusal is a result, so it shows what was refused: the first and the last photo as the server draws them (the pixels we ignore in red, so the overloaded core is
+// marked), and one plain sentence on why we say no. (Owner 2026-12-15, item 5: this replaces the empty "There is no pair to show" box.)
+export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): string {
+  return r.n_usable === 0
+    ? `We say no: the star's centre is flagged as overloaded in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
+    : `We say no: no two of the ${r.n_epochs} photos can be compared fairly, so any comparison would measure the camera, not the star.`;
+}
 function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {
+  const eps = [...r.epochs].sort((a, b) => a.mjd - b.mjd);
+  const pair = eps.length >= 2 ? [eps[0], eps[eps.length - 1]] : [];
   return (
     <div className="stage stage-empty" data-testid="stage-empty">
-      <p>{displayOnly ? "This star is shown as photos only: we make no comparison." : "There is no pair to show. A refusal is a result: a comparison made anyway would measure the camera, not the star."}</p>
+      {displayOnly
+        ? <p>This star is shown as photos only: we make no comparison.</p>
+        : <>
+          {pair.length === 2 && (
+            <div className="thumbs refused-thumbs" data-testid="refused-thumbs">
+              {pair.map((e, i) => (
+                <figure key={e.obs_id}><img src={`${API}/analysis/${r.analysis_id}/epoch/${e.obs_id}.png`} width="288" height="288" alt={`${name0(r)} photo from ${day(e)}, the pixels we ignore in red`} /><figcaption>{i === 0 ? "First photo" : "Last photo"} · {day(e)}</figcaption></figure>
+              ))}
+            </div>
+          )}
+          <p data-testid="refusal-why">{refusalSentence(r)}</p>
+          <p className="hint" data-testid="refusal-legend">{IGNORED_LEGEND}</p>
+        </>}
       <p className="hint">{r.n_epochs} photos, {r.n_usable} usable.</p>
     </div>
   );
 }
+const name0 = (r: Analysis) => r.target_evidence?.name ?? "The star's";
 
 // The stage: the two cutouts of the chosen pair on one grid and one brightness scale (the server's a.png and b.png), or their difference (diff.png, the same grid).
 // The control is a real range input laid over the picture, so the keyboard and the pointer both work and a screen reader hears both epochs and wavelengths.
@@ -214,7 +256,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
       {mode === "explore" && (
         <div className="plain-card" data-testid="plain-card">
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
-          {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} />}
+          {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={kind} />}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
         </div>
@@ -276,14 +318,39 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
   );
 }
 
-/** Before and after as two bars on one scale, with the words next to them (a picture and a sentence say the same thing). */
-function BeforeAfter({ p }: { p: Pair }) {
-  const b = brightnessBars(p);
+/** Before and after as two bars on one scale, with the pair's own uncertainty on each bar and, when the difference is inside it, the plain line saying so
+ *  (owner 2026-12-15, item 3: a result that is not significant never gets bars that look like a big change). */
+function BeforeAfter({ p, kind }: { p: Pair; kind: ChipKind | null }) {
+  const b = brightnessBarsWithError(p);
   if (!b) return null;
+  const noise = withinNoise(p, kind, FLOOR_INFO.rule_sigma);
+  const whisk = (v: number, e: number) => ({ left: `${Math.max(0, v - e)}%`, width: `${Math.max(0.5, Math.min(100, v + e) - Math.max(0, v - e))}%` });
   return (
-    <div className="ba" data-testid="before-after" role="img" aria-label={`Brightness before: ${Math.round(b.before)} out of 100. After: ${Math.round(b.after)} out of 100.`}>
-      <div className="ba-row"><span>Before</span><span className="ba-track"><span className="ba-fill before" style={{ width: `${b.before}%` }} /></span></div>
-      <div className="ba-row"><span>After</span><span className="ba-track"><span className="ba-fill after" style={{ width: `${b.after}%` }} /></span></div>
+    <div className={`ba${noise ? " noise" : ""}`} data-testid="before-after" role="img"
+      aria-label={`Brightness before: ${Math.round(b.before)} out of 100, give or take ${Math.round(b.beforeErr)}. After: ${Math.round(b.after)} out of 100, give or take ${Math.round(b.afterErr)}.${noise ? ` ${NOISE_LINE}` : ""}`}>
+      <div className="ba-row"><span>Before</span><span className="ba-track"><span className="ba-fill before" style={{ width: `${b.before}%` }} /><span className="ba-err" data-testid="ba-err-before" style={whisk(b.before, b.beforeErr)} /></span></div>
+      <div className="ba-row"><span>After</span><span className="ba-track"><span className="ba-fill after" style={{ width: `${b.after}%` }} /><span className="ba-err" data-testid="ba-err-after" style={whisk(b.after, b.afterErr)} /></span></div>
+      <p className="hint ba-note">{noise ? NOISE_LINE : "The thin line on each bar is the uncertainty."}</p>
     </div>
+  );
+}
+
+/** "Brightness over time": the points the pairs already hold at the shown pair's wavelength, with their errors, the calibration allowance as a light band, and a text alternative. */
+function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kind: ChipKind; name: string }) {
+  const lc = useMemo(() => lightCurve(r.epochs, r.comparisons, p), [r, p]);
+  if (!lc) return null;
+  const mid = [...lc.points].map((q) => q.y).sort((a, b) => a - b)[Math.floor(lc.points.length / 2)];
+  const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: `Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness` } : undefined;
+  const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
+  const change = kind === "changed" && p?.flux_ratio != null
+    ? `the change is ×${(p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2)} ${p.flux_ratio >= 1 ? "brighter" : "fainter"}`
+    : "there is no clear change";
+  const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;
+  return (
+    <section className="lightcurve" data-testid="light-curve" aria-labelledby="lc-h">
+      <h3 id="lc-h" className="cases-h">Brightness over time</h3>
+      <SeriesChart id="chart-lightcurve" title="Brightness over time" yLabel="Brightness (image units)" xLabel="Date" points={lc.points} selected={null} highlighted={[]} onSelect={() => {}}
+        dateAxis readOnly band={band} text={text} note={band ? "The light band is the calibration allowance." : undefined} />
+    </section>
   );
 }

@@ -54,7 +54,9 @@ import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
-import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
+import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, matchPreset, parseUrl, positionLink, shareLink, starLink } from "./urlstate";
+import { VideoModal } from "./VideoModal";
+import { bestDetector } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import { overlaysPath } from "./overlays";
 import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
@@ -84,9 +86,16 @@ const VIEWS = [
   { id: "spectral", label: "Spectral Explorer" },
   { id: "candidates", label: "Candidates" },
 ] as const;
+// Item 18 (owner 2026-12-15): every inner page has its own address, so it can be linked, shared and left with the browser's Back button.
+type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy";
+const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy" };
+const pageFromHash = (h: string): Page | null => ((Object.keys(PAGE_HASH) as Page[]).find((k) => PAGE_HASH[k] === h) ?? null);
 const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? "analysis");
 const REPO_URL = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
+// The film and the two PDFs are the files Judge Mode serves (the PDFs are copies of the committed ones, made by backend/scripts/make_judge_site.py).
+const FILM = `${JUDGE_MODE}media/hipparchus_aethenova_29s.mp4`, FILM_CAPTIONS = `${JUDGE_MODE}media/hipparchus_aethenova_29s.en.vtt`;
+const REPORT_PDF = `${JUDGE_MODE}report.pdf`, SLIDES_PDF = `${JUDGE_MODE}slides.pdf`;
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 
@@ -129,12 +138,17 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mode: Mode = useMode();
   const science = mode === "science";
-  const [story, setStory] = useState(false);   // the RW Aur story
-  const [method, setMethod] = useState(false);   // "Method in one page"
-  const [wrong, setWrong] = useState(false);   // "How we can be wrong" page
-  const [about, setAbout] = useState(false);   // "About the name" page (Explore); in Tools it is inline
+  const [story, setStory] = useState(() => pageFromHash(window.location.hash) === "story");   // the RW Aur story
+  const [method, setMethod] = useState(() => pageFromHash(window.location.hash) === "method");   // "Method in one page"
+  const [wrong, setWrong] = useState(() => pageFromHash(window.location.hash) === "wrong");   // "How we can be wrong" page
+  const [about, setAbout] = useState(() => pageFromHash(window.location.hash) === "about");
+  const [privacy, setPrivacy] = useState(() => pageFromHash(window.location.hash) === "privacy");   // "About the name" page (Explore); in Tools it is inline
   const [tourOpen, setTourOpen] = useState(false);
-  const [judgeTour, setJudgeTour] = useState(false);
+  const [film, setFilm] = useState(false);   // the in-app video window
+  const filmOpener = useRef<HTMLElement | null>(null);
+  const openFilm = (e: React.MouseEvent<HTMLElement>) => { e.preventDefault(); filmOpener.current = e.currentTarget; setFilm(true); };
+  const [foundAt, setFoundAt] = useState<{ ra: string; dec: string } | null>(null);   // the position the last archive search was for
+  const [judgeTour, setJudgeTour] = useState(() => pageFromHash(window.location.hash) === "tour");
   const [edited, setEdited] = useState(false);   // Explore shows the "Read as ..." lines only for a position the visitor typed (or when there is a warning)
   const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
@@ -193,6 +207,19 @@ export default function App() {
     setProgress(null);
   };
 
+  // Show one inner page (or none). The address does the navigating; this only follows it.
+  const showPage = (p: Page | null) => {
+    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy");
+    if (p) { cancelRequest(); setRes(null); setObs(null); setError(null); setMode("explore"); setView("analysis"); window.scrollTo({ top: 0 }); }
+  };
+  // Leaving a page puts the plain address back as a new history entry, so Back returns to the page that was left.
+  const closePage = () => { history.pushState(null, "", window.location.pathname + window.location.search); showPage(null); };
+  useEffect(() => {
+    const on = () => showPage(pageFromHash(window.location.hash));
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const pick = (t: Target) => {
     cancelRequest();
     setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
@@ -210,7 +237,7 @@ export default function App() {
   const search = async (pos?: { ra: string; dec: string }) => {
     const signal = startRequest();
     setBusy("Asking the IRSA archive which SPHEREx exposures cover this position..."); setError(null);
-    setObs(null); setRes(null); setPairSel(null); setEpochSel(null);
+    setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setFoundAt(pos ?? { ra, dec });
     try {
       const result = await get<Observations>("/observations", { ...(pos ?? { ra, dec }), ...fovParams }, signal);
       if (!signal.aborted) setObs(result);
@@ -302,7 +329,7 @@ export default function App() {
     catch (e) { if (signal.aborted) return; setBusy(null); setError(`Name not found: "${name}". ${String((e as Error).message)}`); return; }
     if (signal.aborted) return;
     setBusy(null);
-    const t = targets.find((x) => Math.abs(x.ra - at.ra) < 0.01 && Math.abs(x.dec - at.dec) < 0.01);
+    const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     if (t) { analyzeTarget(t); return; }
     setRa(String(at.ra)); setDec(String(at.dec));
     await analyze({ ra: String(at.ra), dec: String(at.dec), detector });
@@ -317,9 +344,20 @@ export default function App() {
   useEffect(() => {
     if (autoran.current || !targetsReady || limitsState === "loading") return;
     autoran.current = true;
+    // Item 13/15 (owner 2026-12-15): a stored star, named by ?star= or by its position, opens its stored result directly; no archive query is made.
+    if (u.autorun && u.star) {
+      const t = targets.find((x) => x.id === u.star);
+      if (t) { setAutoNote(`Opened the stored result of ${t.name}. Nothing was requested from the archive.`); analyzeTarget(t); return; }
+      setAutoNote(`The link names a star we do not store (${u.star}), so nothing was started.`);
+    }
+    const hit = fromUrl.hasPosition && u.autorun && view === "analysis" ? autorunPlan({ hasUrlPosition: true, autorun: true, view, storedOnly: false, ra, dec, detector, fov, linkDetector: u.detector, presets: targets.map((t) => ({ id: t.id, ra: t.ra, dec: t.dec, detector: t.detector })) }) : null;
+    if (hit?.run === "preset") {
+      const t = targets.find((x) => x.id === hit.presetId);
+      if (t) { setAutoNote(hit.reason); analyzeTarget(t); return; }
+    }
     if (limitsState === "missing") { if (fromUrl.hasPosition && u.autorun) setAutoNote("This server does not report its mode, so nothing was started from the link."); return; }
     const plan = autorunPlan({ hasUrlPosition: fromUrl.hasPosition, autorun: u.autorun, view, storedOnly: !!limits?.stored_only, ra, dec, detector, fov,
-      presets: targets.map((t) => ({ ra: t.ra, dec: t.dec, detector: t.detector })) });
+      presets: targets.map((t) => ({ id: t.id, ra: t.ra, dec: t.dec, detector: t.detector })) });
     if (plan.reason) setAutoNote(plan.reason);
     if (plan.run === "search") void submit("search");
     else if (plan.run === "analyze") void submit("analyze");
@@ -354,7 +392,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error && !about && !wrong && !method && !story;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy;
   const tabsNav = (
     <nav className="tabs" role="tablist" aria-label="Views">
       {VIEWS.map((v, i) => (
@@ -377,6 +415,10 @@ export default function App() {
     history.replaceState(null, "", window.location.pathname);
     window.scrollTo({ top: 0 });
   };
+  // Item 15: the clean link of the shown result. A stored star gets ?star=<id>; any other result gets its position and detector.
+  const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
+  const pageBase = `${window.location.origin}${window.location.pathname}`;
+  const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => { cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
   return (
@@ -425,6 +467,7 @@ export default function App() {
             <div className="hero-actions">
               <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
+            <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 30-second video</a></p>
           </div>
           <HeroBlink />
         </header>
@@ -434,7 +477,8 @@ export default function App() {
       {science && !embed && <ChallengePanel />}
       {science && !embed && <FeasibilityPanel />}
       {science && !embed && <PlanetXMapPanel />}
-      {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={() => setAbout(false)}>← Back</button></div>}
+      {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={closePage}>← Back</button></div>}
+      {!embed && about && <p className="tagline" data-testid="tagline">Ancient curiosity. Infinite discovery.</p>}
       {!embed && (science || about) && <NameStory collapsed={false} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
@@ -458,7 +502,7 @@ export default function App() {
         </>
       )}
       {view === "analysis" && <>
-      {isHome && judgeTour && <JudgeTour onExit={() => setJudgeTour(false)} />}
+      {isHome && judgeTour && <JudgeTour onExit={closePage} />}
       {isHome && science && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
@@ -466,10 +510,18 @@ export default function App() {
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!embed && wrong && <HowWrong onBack={() => setWrong(false)} />}
-      {!embed && method && <Method onBack={() => setMethod(false)} />}
-      {!embed && story && <Story onBack={() => setStory(false)} onOpen={() => { setStory(false); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && view === "analysis" && <Gallery targets={targets} onOpen={analyzeTarget} onStory={() => { setStory(true); window.scrollTo({ top: 0 }); }} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
+      {!science && !res && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote}</p>}
+      {!embed && wrong && <HowWrong onBack={closePage} />}
+      {!embed && privacy && (
+        <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
+          <p><button type="button" className="btn" data-testid="privacy-back" onClick={closePage}>← Back</button></p>
+          <h2 id="privacy-h">Privacy</h2>
+          <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
+        </section>
+      )}
+      {!embed && method && <Method onBack={closePage} />}
+      {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
@@ -532,11 +584,14 @@ export default function App() {
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
       {error && <ErrorCard msg={error} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
 
-      {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
+      {obs && (science
+        ? <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />
+        : <FoundCard obs={obs} busy={!!busy} onAnalyze={(d) => { cancelRequest(); setDetector(d); void analyze({ ...(foundAt ?? { ra, dec }), detector: d }); }}
+            details={<ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />} />)}
       {res && (
         <>
           <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? "This position"} mode={mode} pair={pairSel} onPair={setPairSel}
-            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => setMode("explore")} />
+            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => setMode("explore")} shareUrl={resultLink} starId={shownStar?.id} />
           {science && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={science} />
@@ -578,25 +633,29 @@ export default function App() {
         ) : (
           <>
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
-              <button type="button" className="linkish" data-testid="foot-tools" onClick={() => { setAbout(false); setMode("science"); window.scrollTo({ top: 0 }); }}>Tools</button>
-              <button type="button" className="linkish" data-testid="foot-about" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); history.replaceState(null, "", window.location.pathname); setAbout(true); window.scrollTo({ top: 0 }); }}>About the name</button>
-              <button type="button" className="linkish" data-testid="foot-wrong" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setMethod(false); setWrong(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>How we can be wrong</button>
-              <button type="button" className="linkish" data-testid="foot-method" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setView("analysis"); setAbout(false); setJudgeTour(false); setWrong(false); setMethod(true); history.replaceState(null, "", window.location.pathname); window.scrollTo({ top: 0 }); }}>Method in one page</button>
-              <button type="button" className="linkish" data-testid="judge-tour-open" onClick={() => { setMode("explore"); cancelRequest(); setRes(null); setError(null); setBusy(null); setAbout(false); setView("analysis"); history.replaceState(null, "", window.location.pathname); setJudgeTour(true); window.scrollTo({ top: 0 }); }}>60-second tour</button>
+              <a className="linkish" href={PAGE_HASH.about} data-testid="foot-about">About the name</a>
+              <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
+              <a className="linkish" href={PAGE_HASH.method} data-testid="foot-method">Method in one page</a>
+              <a className="linkish" href={PAGE_HASH.tour} data-testid="judge-tour-open">60-second tour</a>
             </nav>
             <div className="foot-cols">
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
                 <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated.</p>
-                <p className="foot-line" data-testid="foot-media"><a href={`${JUDGE_MODE}#film`} target="_blank" rel="noopener noreferrer" data-testid="foot-video">Video and report</a>{feedbackOn && <> · <FeedbackLink testid="foot-feedback" /></>}</p></section>
+                {feedbackOn && <p className="foot-line" data-testid="foot-media"><FeedbackLink testid="foot-feedback" /></p>}</section>
+              <section aria-labelledby="fc-judges" data-testid="foot-judges"><p className="foot-h" id="fc-judges">For judges &amp; experts</p>
+                <p className="foot-line"><a href={REPORT_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a></p>
+                <p className="foot-line"><a href={SLIDES_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-slides">Slides (PDF)</a></p>
+                <p className="foot-line"><a href={FILM} data-testid="foot-video" onClick={openFilm}>Watch the video</a></p>
+                <p className="foot-line"><a className="small" href={`${REPO_URL}/tree/main/report`} target="_blank" rel="noopener noreferrer" data-testid="foot-latex">LaTeX source on GitHub</a></p></section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
-                <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
-                <details className="privacy" data-testid="privacy-details"><summary>Privacy</summary><p data-testid="privacy-note">{PRIVACY_NOTE}</p></details></section>
-              <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Ancient curiosity. Infinite discovery. Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
+                <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
+              <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
             </div>
           </>
         )}
       </footer>
+      <VideoModal open={film} onClose={() => setFilm(false)} src={FILM} captions={FILM_CAPTIONS} returnTo={filmOpener} />
     </div>
   );
 }
@@ -781,6 +840,24 @@ function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null, expl
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
         Judge Mode page (link in the footer) shows every result and image without live services.</>}</p>}
     </div>
+  );
+}
+
+/** Explore, a live archive result for a position that is not a stored star (item 14): one plain card and one button. The best-covered detector is chosen for the visitor;
+ *  the detector choice, the query hashes and the releases are behind "Show details". */
+function FoundCard({ obs, onAnalyze, busy, details }: { obs: Observations; onAnalyze: (d: string) => void; busy: boolean; details: React.ReactNode }) {
+  const best = bestDetector(obs.per_detector);
+  return (
+    <section className="card found" data-testid="found-card" aria-labelledby="found-h">
+      <h2 id="found-h" className="sr-only">Photos found</h2>
+      {best
+        ? <>
+          <p className="found-text" data-testid="found-text">We found {best.n} photos of this spot. Want us to analyse them? It takes about 5 minutes.</p>
+          <p><button type="button" className="primary" disabled={busy} data-testid="found-analyze" onClick={() => onAnalyze(best.detector)}>Analyse these photos</button></p>
+        </>
+        : <p className="found-text" data-testid="found-text">We found no photos of this spot.</p>}
+      <details className="more" data-testid="found-details"><summary>Show details</summary>{details}</details>
+    </section>
   );
 }
 
