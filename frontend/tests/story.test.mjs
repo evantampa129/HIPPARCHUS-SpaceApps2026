@@ -49,7 +49,7 @@ test("the app shows it outside the embed view", () => {
 test("the RW Aur story has three screens of at most 40 words, easy to read (F2, owner 2026-12-15)", async () => {
   const src = await readFile(new URL("../src/Story.tsx", import.meta.url), "utf8");
   const block = src.slice(src.indexOf("STORY_SCREENS"), src.indexOf("] as const;"));
-  const texts = [...block.matchAll(/t: (?:"([^"]+)"|`([^`]+)`)/g)].map((m) => (m[1] ?? m[2]).replace("${PLAIN_SENTENCES.rw_aur}", "A young star got 2.56 times brighter in 371 days."));
+  const texts = [...block.matchAll(/t: (?:"([^"]+)"|`([^`]+)`)/g)].map((m) => (m[1] ?? m[2]).replace("${PLAIN_SENTENCES.rw_aur}", "A young star got 2.56 times brighter in 371 days, at one infrared colour."));
   assert.equal(texts.length, 3);
   const ease = (t) => { const w = t.match(/[A-Za-z0-9’']+/g); const s = (t.match(/[.!?]/g) ?? []).length || 1; const sy = w.reduce((a, x) => a + Math.max(1, (x.toLowerCase().match(/[aeiouy]+/g) ?? []).length), 0); return 206.835 - 1.015 * w.length / s - 84.6 * sy / w.length; };
   for (const t of texts) { assert.ok(t.split(/\s+/).length <= 40, t); assert.ok(ease(t) >= 60, `${t} (${ease(t).toFixed(0)})`); }
