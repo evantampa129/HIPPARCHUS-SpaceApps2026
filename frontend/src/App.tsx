@@ -631,6 +631,8 @@ export default function App() {
     if (!shownStar && !fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
     const timer = setTimeout(() => {
       try {
+        // A8 item 9: while the address names the stored example and it is not on screen yet (Forward just landed on it), this timer must not write the star it was set for over it.
+        if (new URLSearchParams(window.location.search).get("example") === "moving" && !shareState.example) return;
         const next = buildSearch(window.location.search, shareState, { view: false });
         if (next !== window.location.search) history.replaceState(history.state, "", window.location.pathname + next + window.location.hash);
       } catch { /* an address we cannot rewrite is left as it is */ }
