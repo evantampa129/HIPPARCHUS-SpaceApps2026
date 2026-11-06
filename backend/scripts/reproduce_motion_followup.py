@@ -22,7 +22,7 @@ import platform
 import sys
 import time
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -30,9 +30,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import reproduce_motion as R  # noqa: E402
-from hipparchus import archive, cutouts, quality  # noqa: E402
-from hipparchus import motion as M  # noqa: E402
+import reproduce_motion as R
+from hipparchus import archive, cutouts, quality
+from hipparchus import motion as M
 
 warnings.simplefilter("ignore")
 ROOT = R.ROOT
@@ -203,7 +203,7 @@ def vetted_kleopatra(run):
         kx, ky = np.interp(t[tr.members], mjd_sorted, hx), np.interp(t[tr.members], mjd_sorted, hy)
         med = float(np.median(np.hypot(tx - kx, ty - ky)))
         vx, vy, _, _ = tr.fit.rate_arcsec_per_hour
-        rows.append({"n_detections": int(len(tr.members)), "n_visits": int(tr.n_visits),
+        rows.append({"n_detections": len(tr.members), "n_visits": int(tr.n_visits),
                      "rate_ra_cosdec_arcsec_h": vx, "rate_dec_arcsec_h": vy, "fit_rms_arcsec": tr.fit.rms_arcsec,
                      "median_offset_from_horizons_arcsec": med, "matches_horizons": med < R.MATCH_RADIUS})
     pub = run["prev"]["blind_search"]["tracks"]
@@ -215,7 +215,7 @@ def vetted_kleopatra(run):
         "n_tracks_published_without_vetting": len(pub),
         "n_tracks_with_vetting": len(rows),
         "tracks": rows,
-        "rejected_candidates": [{"n_detections": int(len(r["members"])), "n_visits": int(len(np.unique(M.visits(t[r["members"]])))),
+        "rejected_candidates": [{"n_detections": len(r["members"]), "n_visits": len(np.unique(M.visits(t[r["members"]]))),
                                  **r["check"]} for r in rejected],
         "only_kleopatra_survives": len(rows) == 1 and len(kleo_now) == 1,
         "kleopatra_track_unchanged": bool(kleo_now and kleo_now[0]["n_detections"] == kleo_pub["n_detections"]
@@ -338,7 +338,7 @@ def vet_second_track(run):
 
     return {
         "reproduced_from_cached_cutouts": reproduced,
-        "n_detections": int(len(mem)), "n_visits": int(tr.n_visits),
+        "n_detections": len(mem), "n_visits": int(tr.n_visits),
         "published_fit": {"order": int(order), "rms_arcsec": tr.fit.rms_arcsec, "chi2_red": tr.fit.chi2_red,
                           "rate_arcsec_h": [vx, vy]},
         "linear_fit_same_points": {"rms_arcsec": lin.rms_arcsec, "chi2_red": lin.chi2_red,
@@ -493,7 +493,7 @@ def run_case(case):
     for k, tr in enumerate(tracks):
         med = offset(tr)
         vx, vy, _, _ = tr.fit.rate_arcsec_per_hour
-        row = {"track": k, "n_detections": int(len(tr.members)), "n_visits": tr.n_visits,
+        row = {"track": k, "n_detections": len(tr.members), "n_visits": tr.n_visits,
                "rate_ra_cosdec_arcsec_h": vx, "rate_dec_arcsec_h": vy, "fit_rms_arcsec": tr.fit.rms_arcsec,
                "median_offset_from_horizons_arcsec": med, "matches_horizons": med < R.MATCH_RADIUS}
         if not row["matches_horizons"]:
@@ -545,7 +545,7 @@ def run_case(case):
         fh = M.fit_track(t[mem], hxm, hym, np.full(len(mem), 0.1), order=f.coef_xi.size - 1, t_ref=f.t_ref, clip=1e9)
         vx, vy, evx, evy = f.rate_arcsec_per_hour
         hvx, hvy, _, _ = fh.rate_arcsec_per_hour
-        motion = {"t_ref_mjd": f.t_ref, "fit_order": int(f.coef_xi.size - 1), "n_detections": int(len(mem)),
+        motion = {"t_ref_mjd": f.t_ref, "fit_order": int(f.coef_xi.size - 1), "n_detections": len(mem),
                   "n_visits": int(target.n_visits),
                   "measured_rate_arcsec_h": {"ra_cosdec": vx, "dec": vy, "err_ra_cosdec": evx, "err_dec": evy,
                                              "total": float(np.hypot(vx, vy))},
@@ -564,14 +564,14 @@ def run_case(case):
         "V_mag_range_horizons": [float(min(e["V"] for e in eph_sc)), float(max(e["V"] for e in eph_sc))],
         "horizons_rate_range_arcsec_h": [float(min(np.hypot(e["rate_ra_cosdec_arcsec_h"], e["rate_dec_arcsec_h"]) for e in eph_geo)),
                                          float(max(np.hypot(e["rate_ra_cosdec_arcsec_h"], e["rate_dec_arcsec_h"]) for e in eph_geo))],
-        "n_visits_with_object_inside_cutout": n_vis_inside, "n_visits_total": int(len(set(vis_all.tolist()))),
+        "n_visits_with_object_inside_cutout": n_vis_inside, "n_visits_total": len(set(vis_all.tolist())),
         "blind_search": {"n_detections": len(dets), "n_static": int(static.sum()), "tracks": rows,
                          "with_vetting": {"vet_settings": VET, "n_tracks": len(tracks_v),
                                           "n_matching_horizons": sum(1 for tr in tracks_v if offset(tr) < R.MATCH_RADIUS),
                                           "n_rejected_degenerate": len(rejected_v),
                                           # We list the survivors so a reader can see what vetting does NOT
                                           # remove: chance alignments of 3-4 single detections, one per visit.
-                                          "tracks": [{"n_detections": int(len(tr.members)), "n_visits": int(tr.n_visits),
+                                          "tracks": [{"n_detections": len(tr.members), "n_visits": int(tr.n_visits),
                                                       "fit_order": int(tr.fit.coef_xi.size - 1),
                                                       "fit_rms_arcsec": tr.fit.rms_arcsec, "fit_chi2_red": tr.fit.chi2_red,
                                                       "rate_arcsec_h": list(tr.fit.rate_arcsec_per_hour[:2]),
@@ -670,7 +670,7 @@ CASE_SEARCH = {
 
 def main():
     t0 = time.time()
-    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    started = datetime.now(UTC).isoformat(timespec="seconds")
     print("Part 1: re-run the Kleopatra blind search on cached cutouts")
     run = rebuild_kleopatra_run()
     vet = vet_second_track(run)

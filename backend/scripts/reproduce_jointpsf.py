@@ -42,8 +42,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import reproduce_epsf as R  # noqa: E402
-from hipparchus import api, jointpsf as J, psf_photometry as P  # noqa: E402
+import reproduce_epsf as R
+from hipparchus import api
+from hipparchus import jointpsf as J
+from hipparchus import psf_photometry as P
 
 warnings.simplefilter("ignore")
 ROOT = Path(__file__).resolve().parents[2]

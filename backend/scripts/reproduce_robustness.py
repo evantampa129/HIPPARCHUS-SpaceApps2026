@@ -18,7 +18,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hipparchus import api, archive, compare as C, pipeline, robustness as R, validation  # noqa: E402
+from hipparchus import api, archive, pipeline, validation
+from hipparchus import compare as C
+from hipparchus import robustness as R
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"

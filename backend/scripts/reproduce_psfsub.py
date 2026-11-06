@@ -49,8 +49,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import reproduce_epsf as R  # noqa: E402
-from hipparchus import api, compare, psf_photometry as P, psfsub as S  # noqa: E402
+import reproduce_epsf as R
+from hipparchus import api, compare
+from hipparchus import psf_photometry as P
+from hipparchus import psfsub as S
 
 warnings.simplefilter("ignore")
 ROOT = Path(__file__).resolve().parents[2]
@@ -347,14 +349,14 @@ def main():
 def interpretation(S_, rec):
     """Plain-language summary; every number is read from the results, the wording is ours."""
     r, w = S_["rw_aur"], S_["wise0855"]
-    nul = lambda s, e: s["blank_positions_forced"][e]  # noqa: E731
-    cc = lambda s, e, k="7": s["injection_SIMULATED"][e][k]["completeness_calibrated"]  # noqa: E731
-    cn = lambda s, e, k="7": s["injection_SIMULATED"][e][k]["completeness"]  # noqa: E731
+    nul = lambda s, e: s["blank_positions_forced"][e]
+    cc = lambda s, e, k="7": s["injection_SIMULATED"][e][k]["completeness_calibrated"]
+    cn = lambda s, e, k="7": s["injection_SIMULATED"][e][k]["completeness"]
     far = r["blank_positions_forced_by_distance"]
     ok = [m for m, v in rec.items() if v["decision"] == "INTEGRATE"]
     real = w["blank_spots_all_estimators_ge5"]
     ctl = r.get("control_star_sig", {})
-    worst = lambda e: max((abs(x) for x in ctl.get(e, []) if math.isfinite(x)), default=float("nan"))  # noqa: E731
+    worst = lambda e: max((abs(x) for x in ctl.get(e, []) if math.isfinite(x)), default=float("nan"))
     return " ".join([
         f"Real pixels, {r['n_pairs']} RW Aur and {w['n_pairs']} WISE 0855 pairs (the legitimate comparisons). The direct "
         f"method reproduces every published significance (max difference {max(r['direct_reproduces_published_max_abs_diff_sigma'], w['direct_reproduces_published_max_abs_diff_sigma']):.0e} sigma).",
