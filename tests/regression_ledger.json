@@ -425,6 +425,20 @@
      "name": "G5: the visible text of the home pages"
     }
    ]
+  },
+  {
+   "id": "b0-2-display-typography",
+   "description": "Server-sent display strings follow the typography rules: epsilon Indi, nan pixels, +/- and 5 sigma",
+   "tests": [
+    {
+     "file": "backend/tests/test_display_strings_typography.py",
+     "name": "def test_display_only_routes_are_clean_as_served"
+    },
+    {
+     "file": "backend/tests/test_display_strings_typography.py",
+     "name": "def test_the_moving_object_example_texts_are_clean_as_served"
+    }
+   ]
   }
  ]
 }

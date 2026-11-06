@@ -12,3 +12,9 @@ test("stored strings show µm, × and ≥", () => {
   assert.equal(M.typo("no pair changes by >= 5 sigma"), "no pair changes by ≥ 5σ");
   assert.equal(M.typo("six pairs"), "six pairs");
 });
+
+test("item 0.2: epsilon Indi, nan pixels and reason codes in words", () => {
+  assert.equal(M.typo("the Gaia row of epsilon Indi B has nan pixels, 8.1 +/- 0.1"), "the Gaia row of ε Indi B has pixels with no data (NaN), 8.1 ± 0.1");
+  assert.equal(M.words("nan_pixels"), "pixels with no data (NaN)");
+  assert.equal(M.words("wavelength_mismatch"), "wavelength mismatch");
+});

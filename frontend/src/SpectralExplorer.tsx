@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Analysis, HipsStatus, SpecPoint, Spectrum, Target, get, observe } from "./api";
 import { lut } from "./imaging";
 import CoaddSpectrum from "./CoaddSpectrum";
+import { words } from "./typography";
 
 // Spectral Explorer: where in wavelength each single SPHEREx exposure caught the
 // star, and what it measured there. Every point is one exposure; nothing here
@@ -234,7 +235,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
                       <td className="mono">{p.obs_id}</td><td>{p.detector}</td><td>{p.date_obs.replace("T", " ").slice(0, 19)}</td>
                       <td>{p.wavelength_um == null ? "n/a" : p.wavelength_um.toFixed(4)}</td><td>{p.bandwidth_um == null ? "n/a" : p.bandwidth_um.toFixed(4)}</td>
                       <td>{p.measured ? `${val(p).toPrecision(5)} ± ${errv(p).toPrecision(2)}` : "—"}</td>
-                      <td className={p.usable ? "okt" : "badt"}>{p.usable ? "usable" : `rejected: ${p.reasons.join(", ").replace(/_/g, " ")}`}</td>
+                      <td className={p.usable ? "okt" : "badt"}>{p.usable ? "usable" : `rejected: ${words(p.reasons.join(", "))}`}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -264,7 +265,7 @@ function WhyNotPaired({ tol, refused, nPairs }: { tol: number; refused: Record<s
         <li>Two dichroic channels of the all-sky cube are blank, and the edges of each band overlap the next; we never mix bands.</li>
       </ul>
       {refused && (
-        <p>For this target: {nPairs ?? 0} pairs passed. Refused: {Object.entries(refused).map(([k, n]) => `${n} for ${k.replace(/_/g, " ")}`).join("; ") || "none"}
+        <p>For this target: {nPairs ?? 0} pairs passed. Refused: {Object.entries(refused).map(([k, n]) => `${n} for ${words(k)}`).join("; ") || "none"}
           {" "}(a pair can be refused for more than one reason).</p>
       )}
     </aside>

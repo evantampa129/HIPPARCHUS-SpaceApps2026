@@ -19,6 +19,7 @@ import numpy as np
 from hipparchus import archive, cutouts, quality
 from hipparchus import motion as M
 from hipparchus import mover_search as MS
+from hipparchus.typography import typo_deep
 
 EXAMPLE_FILE = "example_kleopatra_d3.json"
 _CACHE: dict | None = None
@@ -126,5 +127,5 @@ def cached() -> dict:
     global _CACHE
     with _LOCK:
         if _CACHE is None:
-            _CACHE = search()
+            _CACHE = typo_deep(search())
         return _CACHE

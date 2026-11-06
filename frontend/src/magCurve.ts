@@ -26,7 +26,7 @@ export function magCurve(epochs: E[], pairs: Pr[], shown: { a: string; b: string
   if (points.length < 2) return null;
   const lo = lc.lamMin, hi = lc.lamMax;
   const flagged = epochs.filter((e) => !e.usable && e.wavelength_um >= lo - (e.bandwidth_um ?? 0) && e.wavelength_um <= hi + (e.bandwidth_um ?? 0))
-    .map((e) => ({ id: e.obs_id, mjd: e.mjd, date: mjdDate(e.mjd), reason: (e.issues ?? []).map((i) => i.code.replace(/_/g, " ")).join("; ") || "not usable" }));
+    .map((e) => ({ id: e.obs_id, mjd: e.mjd, date: mjdDate(e.mjd), reason: (e.issues ?? []).map((i) => i.code.replace(/_/g, " ").replace("nan pixels", "pixels with no data (NaN)")).join("; ") || "not usable" }));
   const lam = hi - lo < 0.01 ? `${lo.toFixed(2)} µm` : `${lo.toFixed(2)} to ${hi.toFixed(2)} µm`;
   return { points, flagged, floor: floorMag(lc.floor), lam, first: lc.first, last: lc.last };
 }

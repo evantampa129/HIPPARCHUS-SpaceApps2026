@@ -79,7 +79,7 @@ import { FINISH_WAIT_SECONDS } from "./stillFinishing";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
 import { STORED_LIST_WAIT_MS, settledWithin } from "./raceTimeout";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
-import { typo } from "./typography";
+import { typo, words } from "./typography";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, matchPreset, parseUrl, positionLink, shareLink, starLink } from "./urlstate";
 import { VideoModal } from "./VideoModal";
@@ -1283,7 +1283,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       )}
       <ul className="refusals">
         {Object.entries(r.refused_pairs).map(([code, n]) => (
-          <li key={code}><Chip kind="refused" /> <b>{n} pairs refused: {code.replace(/_/g, " ")}.</b> {REFUSAL_TEXT[code] ?? ""}</li>
+          <li key={code}><Chip kind="refused" /> <b>{n} pairs refused: {words(code)}.</b> {REFUSAL_TEXT[code] ?? ""}</li>
         ))}
       </ul>
       <a className="btn" href={`${API}/analysis/${r.analysis_id}/evidence.json`}>Download evidence (JSON)</a>

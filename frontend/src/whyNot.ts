@@ -55,7 +55,7 @@ export function flagSentence(d: FlagDrawing, which: string): string {
 }
 
 /** The reason of a refused pair in words: its codes with underscores removed and each code once ("flagged pixels", not "flagged pixels, flagged pixels"). */
-export const reasonOf = (codes: string[]): string => [...new Set(codes.map((x) => x.replace(/_/g, " ")))].join(", ") || "refused";
+export const reasonOf = (codes: string[]): string => [...new Set(codes.map((x) => x.replace(/_/g, " ").replace("nan pixels", "pixels with no data (NaN)")))].join(", ") || "refused";
 
 /** The refused pairs of a trust map as picker entries: a key for the cell, the two exposure ids with their dates, and the reason once. Sorted by reason, then date.
  *  `reason` keeps only the pairs with exactly that reason; the list is capped so it stays usable (`total` says how many matched). */

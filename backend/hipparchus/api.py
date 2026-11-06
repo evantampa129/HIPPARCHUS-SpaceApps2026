@@ -40,6 +40,7 @@ from hipparchus import calibration_floor, position
 from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
 from hipparchus.errors import CodedHTTPException, install as install_error_codes
+from hipparchus.typography import typo_deep
 from hipparchus.pipeline import analyze
 
 from hipparchus.ensemble_v2 import METHOD_VERSION as _METHOD_VERSION  # noqa: E402  (read-only: the method version named in the API description)
@@ -278,7 +279,7 @@ def motion_track(target_id: str) -> dict:
     if not t or t["fit"].get("status") != "measured":
         raise HTTPException(404, f"No proper-motion measurement for {target_id}.")
     keep = ("obs_id", "mjd", "ra", "dec", "sx_px", "sy_px", "pix_arcsec", "selected")
-    return {"label": "EXPERIMENTAL", "name": t["name"], "fit": t["fit"], "published": t.get("published"),
+    return {"label": "EXPERIMENTAL", "name": t["name"], "fit": t["fit"], "published": typo_deep(t.get("published")),
             "epochs": [{k: r[k] for k in keep} for r in t["epochs"] if r.get("fit")]}
 
 
@@ -298,7 +299,7 @@ def optical_check(target_id: str) -> dict:
     out.setdefault("label", "EXPERIMENTAL")
     if RW_AUR_EXTERNAL.exists():
         out.setdefault("acknowledgement", json.loads(RW_AUR_EXTERNAL.read_text()).get("acknowledgement", ""))
-    return out
+    return typo_deep(out)
 
 
 RW_AUR_EXTERNAL = archive.DATA_DIR.parent / "submission" / "evidence" / "external_check_rw_aur.json"
@@ -318,8 +319,9 @@ def external_check(target_id: str) -> dict:
             continue
         pairs.append({"from": _MONTHS.get(a, a), "to": _MONTHS.get(b, b), "delta_mag": p["delta_mag"], "ground_direction": p["ground_direction"],
                       "spherex_direction": p["spherex_direction"], "outcome": p["outcome"]})
-    return {"name": "RW Aurigae", "label": e["label"], "service": e["source"]["service"], "verdict": e["verdict"], "pairs": pairs,
+    out = {"name": "RW Aurigae", "label": e["label"], "service": e["source"]["service"], "verdict": e["verdict"], "pairs": pairs,
             "caveats": e["caveats"], "saturated_rows_after_mjd_60800": e.get("saturated_rows_after_mjd_60800"), "acknowledgement": e["acknowledgement"]}
+    return typo_deep(out)
 
 
 @app.get("/motion_summary/{target_id}")
@@ -338,11 +340,12 @@ def motion_summary(target_id: str) -> dict:
     cats = [{"label": c["catalogue"]["label"], "source": c["catalogue"]["source"], "reliable": c["catalogue"]["reliable"],
              "speed_arcsec_yr": c["new_fit"]["catalogue_total_arcsec_yr"], "bearing_deg": c["new_fit"]["catalogue_bearing_deg"],
              "difference_sigma": max((c["new_fit"]["diff_E_sigma"], c["new_fit"]["diff_N_sigma"]), key=abs), "agrees": c["new_fit"]["agrees_within_3_sigma"]} for c in t["comparisons"]]
-    return {"name": t["name"], "label": "EXPERIMENTAL", "speed_arcsec_yr": f["mu_total_arcsec_yr"], "speed_err": f["mu_total_err"],
+    out = {"name": t["name"], "label": "EXPERIMENTAL", "speed_arcsec_yr": f["mu_total_arcsec_yr"], "speed_err": f["mu_total_err"],
             "bearing_deg": f["bearing_deg"], "compass": f["compass"], "baseline_days": f["baseline_days"], "n_epochs": f["n_selected"],
             "parallax_mas": t["parallax"]["value_mas"], "parallax_source": t["parallax"]["source"],
             "old_speed_arcsec_yr": old["mu_total_arcsec_yr"], "old_speed_err": old["mu_total_err"],
             "catalogues": cats, "gaia_note": t.get("gaia_note")}
+    return typo_deep(out)
 
 
 @app.get("/observations")

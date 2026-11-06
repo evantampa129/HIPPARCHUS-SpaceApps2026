@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { API, Analysis, Compat, CompatRow, Pair, observe } from "./api";
 import { prefersReducedMotion } from "./imaging";
 import CombinePanel from "./CombinePanel";
+import { words } from "./typography";
 
 // Compare any two epochs of an analysis. Whether two exposures may be compared is
 // decided by the backend (compare.compatibility); this file only shows its answer.
@@ -91,7 +92,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
                       <td>{x.date_obs.slice(0, 10)}</td><td>{x.detector}</td><td>{fmt(x.wavelength_um, 3)}</td>
                       <td>{fmt(x.dlambda_um, 3)} / {fmt(x.limit_um, 3)}</td>
                       <td className={ok ? "okt" : "badt"}>{ok ? (x.kind === "null_test" ? "comparable (same visit: null test)" : "comparable")
-                        : x.comparable ? "no measured pair" : `refused: ${x.codes.map((c) => c.replace(/_/g, " ")).join(", ")}`}</td>
+                        : x.comparable ? "no measured pair" : `refused: ${x.codes.map((c) => words(c)).join(", ")}`}</td>
                     </tr>
                   );
                 })}

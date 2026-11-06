@@ -33,6 +33,7 @@ import { ResultSummary } from "./ResultSummary";
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
+import { words } from "./typography";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -448,8 +449,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         <div className="whynot-bars" data-testid="whynot-bars">
           <p className="eyebrow">Why not the other {Math.max(possible - k.n, 0).toLocaleString("en-US")} pairs?</p>
           {refused.map(([code, n]) => (
-            <button key={code} type="button" className="bar" onClick={() => onScience("trust-h")} aria-label={`${code.replace(/_/g, " ")}: ${n.toLocaleString("en-US")} pairs. Open the Why not? drawings.`}>
-              <span>{code.replace(/_/g, " ")} <span className="mono">{n.toLocaleString("en-US")}</span></span>
+            <button key={code} type="button" className="bar" onClick={() => onScience("trust-h")} aria-label={`${words(code)}: ${n.toLocaleString("en-US")} pairs. Open the Why not? drawings.`}>
+              <span>{words(code)} <span className="mono">{n.toLocaleString("en-US")}</span></span>
               <span className="bar-track"><span className="bar-fill" style={{ width: `${Math.min(100, (100 * n) / Math.max(possible, 1))}%` }} /></span>
             </button>
           ))}

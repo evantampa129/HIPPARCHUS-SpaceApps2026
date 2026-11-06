@@ -5,8 +5,13 @@ export function typo(text: string): string {
     .replace(/(\d)\s*(?:um|microns?)\b/g, "$1 µm")
     .replace(/\b(\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (?:um|microns?)\b/g, "$1 to $2 µm")
     .replace(/\+\/-/g, "±")
+    .replace(/\bepsilon Indi\b/g, "ε Indi")
+    .replace(/\bnan pixels\b/g, "pixels with no data (NaN)")
     .replace(/(\d)\s*sigma\b/g, "$1σ")
     .replace(/>=/g, "≥")
     .replace(/<=/g, "≤")
     .replace(/(^|[\s(])x(\d)/g, "$1×$2");
 }
+
+/** A reason code such as "nan_pixels" in words: underscores become spaces, then the typography rules apply ("pixels with no data (NaN)"). */
+export const words = (code: string): string => typo(code.replace(/_/g, " "));

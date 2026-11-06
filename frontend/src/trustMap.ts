@@ -45,7 +45,7 @@ export function resultMessage(r: { n_epochs: number; n_usable: number; compariso
   }
   if (r.comparisons.length === 0) {
     const top = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1])[0];
-    return { tone: "refused", title: "Every pair was refused.", body: `Not one pair of exposures can be compared${top ? `; the most common reason is ${top[0].replace(/_/g, " ")} (${top[1].toLocaleString("en-US")} pairs)` : ""}. That is a result, not a failure: a comparison made anyway would measure the instrument, not the star.${r.null_tests.length ? " Same-visit null tests exist; they only check the method." : ""} To try next: open the Why not? list on the trust map to see the reasons, or try another detector or a stored target.` };
+    return { tone: "refused", title: "Every pair was refused.", body: `Not one pair of exposures can be compared${top ? `; the most common reason is ${top[0].replace(/_/g, " ").replace("nan pixels", "pixels with no data (NaN)")} (${top[1].toLocaleString("en-US")} pairs)` : ""}. That is a result, not a failure: a comparison made anyway would measure the instrument, not the star.${r.null_tests.length ? " Same-visit null tests exist; they only check the method." : ""} To try next: open the Why not? list on the trust map to see the reasons, or try another detector or a stored target.` };
   }
   return null;
 }

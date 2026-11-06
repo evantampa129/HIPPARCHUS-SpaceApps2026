@@ -2,7 +2,7 @@
 export const RULES = [
   [/(^|[\s(])x\d/, "x1.5 instead of ×1.5"], [/>=/, ">= instead of ≥"], [/<=/, "<= instead of ≤"], [/\+\/-/, "+/- instead of ±"],
   [/\bum\b/, "um instead of µm"], [/micron/i, "micron instead of µm"], [/\bnan\b/, "lowercase nan"], [/\bsigma\b/i, "the word sigma instead of σ"],
-  [/undefined/, "undefined"],
+  [/undefined/, "undefined"], [/\bepsilon Indi\b/, "epsilon Indi instead of ε Indi"], [/\bnan pixels\b/, "nan pixels instead of pixels with no data (NaN)"],
 ];
 // Visible labels that an EXISTING test pins word for word (the tests are not edited): reported to the owner as a question, not changed.
 export const PINNED = [/1-sigma/];
