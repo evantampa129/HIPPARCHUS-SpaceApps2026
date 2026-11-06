@@ -1,0 +1,293 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Generator provenance",
+ "x-contract": "generator.provenance",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+  },
+  "rule_ids": [
+   "GC-01",
+   "GC-02",
+   "GC-03",
+   "GC-04",
+   "GC-05",
+   "GC-06",
+   "GC-07",
+   "GC-08",
+   "GC-09",
+   "GC-10",
+   "GC-11",
+   "GC-12",
+   "GC-13",
+   "GC-14",
+   "GC-15",
+   "GC-16",
+   "GC-17",
+   "GC-18",
+   "GC-19",
+   "GC-20",
+   "GC-21",
+   "GC-22",
+   "GC-23",
+   "GC-24",
+   "GC-25",
+   "GC-26",
+   "GC-27",
+   "GC-28",
+   "GC-29",
+   "GC-30",
+   "GC-31",
+   "GC-32",
+   "GC-33",
+   "GC-34",
+   "GC-35",
+   "GC-37",
+   "GC-38",
+   "GC-39",
+   "GC-40"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "table_kind": {
+   "const": "provenance"
+  },
+  "schema_version": {
+   "const": "m3.generator.provenance/1"
+  },
+  "generator": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "required": [
+    "version",
+    "sha256"
+   ],
+   "additionalProperties": false
+  },
+  "signed_off_constants_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "seed_commitment_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "seed_commitment_made_before_reveal": {
+   "const": true
+  },
+  "declarations": {
+   "type": "object",
+   "properties": {
+    "frame": {
+     "const": "ICRS-aligned"
+    },
+    "time": {
+     "type": "string",
+     "minLength": 1
+    },
+    "units": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "frame",
+    "time",
+    "units"
+   ],
+   "additionalProperties": false
+  },
+  "error_construction": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "gaussian",
+      "student_t",
+      "cauchy"
+     ]
+    },
+    "dof": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "dof"
+   ],
+   "additionalProperties": false
+  },
+  "geometry_draws": {
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 32
+    },
+    "attempts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "draw_index": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "accepted": {
+        "type": "boolean"
+       },
+       "failure_reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "draw_index",
+       "accepted",
+       "failure_reason"
+      ],
+      "additionalProperties": false
+     },
+     "maxItems": 32
+    }
+   },
+   "required": [
+    "count",
+    "attempts"
+   ],
+   "additionalProperties": false
+  },
+  "correlation_files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "required": [
+     "path",
+     "sha256"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "outputs": {
+   "type": "object",
+   "properties": {
+    "detections_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "truth_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "hash_algorithm": {
+     "const": "SHA-256"
+    },
+    "canonicalization": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "detections_sha256",
+    "truth_sha256",
+    "hash_algorithm",
+    "canonicalization"
+   ],
+   "additionalProperties": false
+  },
+  "block_status": {
+   "enum": [
+    "OK",
+    "FAILED_UPFRONT"
+   ]
+  },
+  "failure_reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "reproduction": {
+   "type": "object",
+   "properties": {
+    "rerun_hashes_identical": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "blocks_distinct_streams": {
+     "const": true
+    }
+   },
+   "required": [
+    "rerun_hashes_identical",
+    "blocks_distinct_streams"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "table_kind",
+  "schema_version",
+  "generator",
+  "signed_off_constants_sha256",
+  "seed_commitment_sha256",
+  "seed_commitment_made_before_reveal",
+  "declarations",
+  "error_construction",
+  "geometry_draws",
+  "correlation_files",
+  "outputs",
+  "block_status",
+  "failure_reason",
+  "reproduction"
+ ],
+ "additionalProperties": false,
+ "if": {
+  "properties": {
+   "block_status": {
+    "const": "FAILED_UPFRONT"
+   }
+  },
+  "required": [
+   "block_status"
+  ]
+ },
+ "then": {
+  "properties": {
+   "failure_reason": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ }
+}
