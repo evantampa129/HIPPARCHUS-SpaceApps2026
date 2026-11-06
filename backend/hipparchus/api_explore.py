@@ -1,5 +1,9 @@
 """Read-only endpoints behind the explorer views of the web page.
 
+Pipeline stage: OBSERVE/EXPLAIN (read-only exploration views).
+Inputs : Query parameters (object name, position, analysis id) and public IRSA/CDS services.
+Outputs: JSON metadata, HiPS layer lists, resolved positions and per-epoch spectra.
+
 - /explore/meta      presets, cutout size, aperture and the pairing rule, in one place
 - /explore/hips      which all-sky HiPS layers IRSA is serving right now
 - /explore/resolve   object name -> position, through CDS Sesame (SIMBAD first)
@@ -26,7 +30,7 @@ import numpy as np
 from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 
-from hipparchus import compare, cutouts, quality
+from hipparchus import archive, compare, cutouts, overlays, quality
 
 router = APIRouter(prefix="/explore", tags=["explore"])
 
@@ -87,6 +91,8 @@ def meta() -> dict:
         "sky_annulus_px": [compare.SKY_INNER, compare.SKY_OUTER],
         "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION,
         "judge_mode_url": JUDGE_MODE_URL,
+        # Citation DOIs of the SPHEREx releases, so the page shows the same ones the evidence file carries.
+        "release_dois": dict(archive.RELEASE_DOI),
     }
 
 
@@ -112,23 +118,35 @@ HIPS_LAYERS = [
 # Channel centres of the SPHEREx DR1 HiPS cube (data_cube_crval3_arr in its
 # properties file, read on 2026-11-16). Frame = 17*(band-1) + (channel-1), and
 # band n is detector Dn. We use this copy only when IRSA cannot be reached.
-SPHEREX_CHANNELS_UM_SAVED = [float(v) for v in """
-0.753 0.771 0.790 0.809 0.828 0.848 0.868 0.889 0.910 0.932 0.955 0.978 1.001 1.025 1.050 1.075 1.102
-1.113 1.139 1.167 1.195 1.224 1.254 1.284 1.315 1.346 1.378 1.412 1.446 1.481 1.517 1.554 1.592 1.631
-1.656 1.695 1.735 1.775 1.818 1.861 1.905 1.949 1.995 2.041 2.089 2.139 2.189 2.240 2.292 2.345 2.399
-2.445 2.506 2.575 2.646 2.719 2.794 2.871 2.951 3.033 3.118 3.204 3.293 3.383 3.476 3.570 3.667 3.768
-3.833 3.867 3.901 3.935 3.970 4.005 4.040 4.076 4.112 4.148 4.184 4.220 4.257 4.294 4.331 4.368 4.405
-4.435 4.467 4.500 4.533 4.566 4.600 4.635 4.669 4.704 4.739 4.773 4.808 4.843 4.879 4.915 4.951 4.988
-""".split()]
+SPHEREX_CHANNELS_UM_SAVED = [float(v) for v in ["0.753", "0.771", "0.790", "0.809", "0.828", "0.848", "0.868", "0.889", "0.910", "0.932", "0.955", "0.978", "1.001", "1.025", "1.050", "1.075", "1.102", "1.113", "1.139", "1.167", "1.195", "1.224", "1.254", "1.284", "1.315", "1.346", "1.378", "1.412", "1.446", "1.481", "1.517", "1.554", "1.592", "1.631", "1.656", "1.695", "1.735", "1.775", "1.818", "1.861", "1.905", "1.949", "1.995", "2.041", "2.089", "2.139", "2.189", "2.240", "2.292", "2.345", "2.399", "2.445", "2.506", "2.575", "2.646", "2.719", "2.794", "2.871", "2.951", "3.033", "3.118", "3.204", "3.293", "3.383", "3.476", "3.570", "3.667", "3.768", "3.833", "3.867", "3.901", "3.935", "3.970", "4.005", "4.040", "4.076", "4.112", "4.148", "4.184", "4.220", "4.257", "4.294", "4.331", "4.368", "4.405", "4.435", "4.467", "4.500", "4.533", "4.566", "4.600", "4.635", "4.669", "4.704", "4.739", "4.773", "4.808", "4.843", "4.879", "4.915", "4.951", "4.988"]]
 
 HIPS_TIMEOUT_S = 6.0
 _HIPS_CACHE = _TTLCache(ttl=300, max_items=8)
 
 
+OUTBOUND_DISABLED = ("Outbound requests are disabled on this server (stored-only public mode or offline mode): this answer does not "
+                     "come from a live service. Ask the operator to enable live access, or run hipparchus locally.")
+
+
+# Bounded live (hipparchus/budget.py): serve.py sets a callable returning None (allowed, one unit charged) or a refusal message, only when
+# HIPPARCHUS_LIVE_BUDGET=1. None = no accounting (the default). Answers served from the in-memory caches never reach _fetch, so they cost nothing.
+FETCH_GATE = None
+
+
+class FetchRefused(httpx.ConnectError):
+    """The daily budget for outbound explorer lookups is used up (or its state is unavailable): no connection was made."""
+
+
 def _fetch(url: str, timeout: float) -> httpx.Response:
     # One place for outgoing GETs, so the tests can replace it without any network.
+    if archive.OFFLINE:        # offline demonstration and stored-only public mode: no outgoing request is ever made
+        raise httpx.ConnectError(OUTBOUND_DISABLED)
+    if FETCH_GATE is not None:
+        refusal = FETCH_GATE()
+        if refusal:
+            raise FetchRefused(refusal)
     return httpx.get(url, timeout=timeout, follow_redirects=True,
-                     headers={"User-Agent": "HIPPARCHUS explorer (NASA Space Apps 2026)"})
+                     headers={"User-Agent": "hipparchus explorer (NASA Space Apps 2026)"})
 
 
 def parse_properties(text: str) -> dict[str, str]:
@@ -147,6 +165,9 @@ def _probe(layer: dict) -> dict:
     status = {"ok": False, "http_status": None, "message": ""}
     try:
         r = _fetch(layer["url"] + "/properties", HIPS_TIMEOUT_S)
+    except FetchRefused as e:
+        status["message"] = str(e)
+        return {**layer, "status": status}
     except httpx.TimeoutException:
         status["message"] = f"IRSA did not answer within {HIPS_TIMEOUT_S:.0f} s."
         return {**layer, "status": status}
@@ -185,6 +206,13 @@ def hips() -> dict:
     hit = _HIPS_CACHE.get("layers")
     if hit is not None:
         return {**hit, "cached": True}
+    if archive.OFFLINE:
+        # We do not probe anything and we do not pretend: every layer is reported as not probed, the channel list is the saved copy, and the
+        # page then shows its own "unavailable" state for the sky layers.
+        layers = [{**layer, "status": {"ok": False, "http_status": None, "message": OUTBOUND_DISABLED}} for layer in HIPS_LAYERS]
+        return {"checked_at": "not probed", "layers": layers, "spherex_available": False, "channels_um": SPHEREX_CHANNELS_UM_SAVED,
+                "channels_source": "saved copy of the HiPS properties (2026-11-16), not probed", "native_pixel_arcsec": NATIVE_PIXEL_ARCSEC,
+                "judge_mode_url": JUDGE_MODE_URL, "cached": False}
     with ThreadPoolExecutor(len(HIPS_LAYERS)) as pool:
         layers = list(pool.map(_probe, HIPS_LAYERS))
     sx = layers[0]
@@ -267,10 +295,15 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
     hit = _RESOLVE_CACHE.get(key)
     if hit is not None:
         return {**hit, "cached": True}
+    if archive.OFFLINE:
+        raise HTTPException(503, "Name resolution needs an outgoing request to CDS Sesame, which is disabled on this server (stored-only public mode "
+                                 "or offline mode). Enter the coordinates instead.")
     last_error = None
     for base in SESAME_URLS:
         try:
             r = _fetch(base + quote(clean), RESOLVE_TIMEOUT_S)
+        except FetchRefused as e:
+            raise HTTPException(503, str(e), headers={"Retry-After": "3600"}) from None
         except httpx.TimeoutException:
             last_error = "timeout"
             continue
@@ -340,8 +373,11 @@ def spectrum(aid: str = AID) -> dict:
         return r["_explore_spectrum"]
     prov = {e["obs_id"]: e.get("provenance", {}) for e in r.get("epochs", [])}
     points = []
+    # A display-only stored target (every epoch rejected) is never photometered: its pixels are saturated or missing, and the page says so instead of a number.
+    no_photometry = bool(r.get("_display_only_reason"))
     for ep in r["_epochs"]:
-        ph = compare.photometry(ep.image, ep.variance, ep.bad, ep.x, ep.y)
+        ph = ({"flux": math.nan, "flux_err": math.nan, "sky": math.nan, "n_pix": 0} if no_photometry
+              else compare.photometry(ep.image, ep.variance, ep.bad, ep.x, ep.y))
         sr = _sr_per_pixel(ep)
         ok = ep.usable and math.isfinite(ph["flux"])
         obs = prov.get(ep.obs_id, {}).get("obs", {})
@@ -373,8 +409,49 @@ def spectrum(aid: str = AID) -> dict:
         "refused_pairs": r.get("refused_pairs", {}),
         "coadded": False,
     }
+    if r.get("_display_only_reason"):
+        # Display-only stored target: no point is measured (every epoch is rejected above); we say why in words, next to the empty points.
+        out["measurement_disabled"] = r["_display_only_reason"]
     r["_explore_spectrum"] = out  # "_" keys never reach the evidence file
     return out
+
+
+# ---------------------------------------------------------------- compatibility
+
+@router.get("/compat/{aid}/{ref}")
+def compat(aid: str = AID, ref: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}$")) -> dict:
+    """Can epoch `ref` be compared with each other epoch of the analysis?
+
+    This is compare.compatibility() itself (same detector, wavelength within the
+    allowed fraction of a channel, no rejected flags), so the page never has its own copy
+    of the rule. For every other epoch we return the verdict, the reasons, the
+    wavelength shift against the limit, and the pair id when the analysis holds that
+    measured pair (None when it was compatible by these rules but no measurement exists).
+    """
+    api = _api()
+    r = api._get(aid)
+    eps = r["_epochs"]
+    a = next((e for e in eps if e.obs_id == ref), None)
+    if a is None:
+        raise HTTPException(404, "No such epoch in this analysis.")
+    pairs = r["comparisons"] + r["null_tests"]
+    pair_ids = {frozenset((c["a"], c["b"])): i for i, c in enumerate(pairs)}
+    out = []
+    for b in eps:
+        if b.obs_id == a.obs_id:
+            continue
+        v = compare.compatibility(a, b)
+        out.append({
+            "obs_id": b.obs_id, "date_obs": b.date_obs, "mjd": _num(b.mjd, 10),
+            "detector": f"SPHEREx-D{b.detector}", "wavelength_um": _num(b.wavelength_um),
+            "bandwidth_um": _num(b.bandwidth_um), "usable": b.usable,
+            "comparable": v.comparable, "kind": v.kind, "reasons": v.reasons, "codes": v.codes,
+            "dlambda_um": _num(abs(a.wavelength_um - b.wavelength_um)),
+            "limit_um": _num(compare.MAX_DLAMBDA_FRACTION * min(a.bandwidth_um, b.bandwidth_um)),
+            "pair_id": pair_ids.get(frozenset((a.obs_id, b.obs_id))),
+        })
+    return {"analysis_id": aid, "ref": ref, "others": out,
+            "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION}
 
 
 # ---------------------------------------------------------------- native pixels
@@ -417,6 +494,17 @@ def epoch_pixels(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.
     return {"kind": "epoch", "unit": "MJy/sr", "shape": list(img.shape),
             "image": _grid(img), "masked": (ep.bad | ~np.isfinite(ep.image)).astype(int).tolist(),
             **_geometry(ep), "meta": _epoch_meta(r, ep)}
+
+
+@router.get("/pixels/{aid}/epoch/{obs_id}/overlays", response_model=overlays.EpochOverlays)
+def epoch_overlays(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}$")) -> overlays.EpochOverlays:
+    """Display data of the two optional overlays of the pixel viewer (see hipparchus/overlays.py): the stored variance as a 1-sigma map and one run-length mask per flag plane. Read-only; nothing is measured."""
+    api = _api()
+    r = api._get(aid)
+    ep = next((e for e in r["_epochs"] if e.obs_id == obs_id), None)
+    if ep is None:
+        raise HTTPException(404, "No such epoch in this analysis.")
+    return overlays.build(aid, r, ep)
 
 
 @router.get("/pixels/{aid}/pair/{pid}")
