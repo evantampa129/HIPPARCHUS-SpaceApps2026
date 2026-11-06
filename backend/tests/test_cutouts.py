@@ -3,7 +3,6 @@
 import json
 
 import pytest
-
 from hipparchus import cutouts
 
 
@@ -23,3 +22,16 @@ def test_corrupted_cache_file_is_not_reused(tmp_path, monkeypatch):
     # than return the bad file. The host does not exist, so that fails loudly.
     with pytest.raises(RuntimeError):
         cutouts.fetch("https://example.invalid/a.fits", 1.0, 2.0, 0.05, retries=0, timeout=2)
+
+
+def test_offline_cutout_rejects_corrupt_cache_without_network(tmp_path, monkeypatch):
+    monkeypatch.setattr(cutouts, "CACHE_DIR", tmp_path)
+    url = "https://example.invalid/a.fits"
+    key = cutouts._key(url, 1.0, 2.0, cutouts.DEFAULT_SIZE_DEG)
+    (tmp_path / f"{key}.fits").write_bytes(b"SIMPLE")
+    (tmp_path / f"{key}.json").write_text("{")
+    def unexpected_network(*args, **kwargs):
+        pytest.fail("offline mode attempted a network request")
+    monkeypatch.setattr(cutouts.httpx, "stream", unexpected_network)
+    with pytest.raises(FileNotFoundError):
+        cutouts.fetch(url, 1.0, 2.0, offline=True)

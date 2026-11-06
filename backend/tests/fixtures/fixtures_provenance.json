@@ -19,5 +19,11 @@
   "source_sha256": "1035648d217eb0f1b42e5c409b3853ee1c87679e7c0f270d93fa874e0ba0d773",
   "note": "EPSF extension removed to keep the repo small; all other HDUs unchanged",
   "fixture_sha256": "7fcb554b46a4854b5392bb4a2053fcd371166eb2695d7c3ab6f0675f9364a75f"
+ },
+ "gator_gaia_dr3_cone_sample": {
+  "source_url": "https://irsa.ipac.caltech.edu/cgi-bin/Gator/nph-query (catalog=gaia_dr3_source, cone 60 arcsec at RA 12.08424 Dec +13.49976, outfmt=1)",
+  "retrieved": "2026-11-24",
+  "note": "Real Gaia DR3 response from IRSA Gator, 4 rows; the server-side status file path and SQL lines were removed",
+  "fixture_sha256": "b197b35f8b6865b74a0e30fbaf9c2b33bc8be4893d5e0ae7e152aa92cc17e4b3"
  }
 }
