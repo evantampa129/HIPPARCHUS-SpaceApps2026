@@ -352,6 +352,18 @@
    "sha256": "3b6982b054c6bcbf1d9fb1225c6612e285ee7bd4ebd283f9d304a0f02bcdfd3c",
    "bytes": 1004852,
    "written_by": "backend/scripts/zero_point_2mass.py"
+  },
+  {
+   "file": "submission/evidence/zero_point_gaia_xp.json",
+   "sha256": "9a0db47792b0074b5602a5e055faa743ab50a291a2eb203182d3a20da7235a7e",
+   "bytes": 1850,
+   "written_by": "backend/scripts/zero_point_gaia_xp.py"
+  },
+  {
+   "file": "submission/evidence/zero_point_gaia_xp_stars.json",
+   "sha256": "c4bba9b6df9c2bfd5e5a86f9ba7aa76672549d0cd58042a0cb79a6a111b4984d",
+   "bytes": 550548,
+   "written_by": "backend/scripts/zero_point_gaia_xp.py"
   }
  ]
 }
