@@ -102,6 +102,10 @@ def check_cards(tid: str, d: dict) -> None:
         assert (round(min(snr), 1), round(max(snr), 1)) == (0.1, 5.2)
 
 
+STATIC_IMAGES = ("pipeline.png", "results_at_a_glance.png", "ui_first_run.png", "ui_motion_track.png", "ui_trust_map.png")
+FIGURE_IMAGES = ("false_colour_rw_aur.png", "planet_x_detectability.png")
+
+
 def esc(x) -> str:
     return html.escape(str(x))
 
@@ -295,7 +299,7 @@ def explorers_section() -> str:
 
 
 def manim_section() -> str:
-    """Gallery of the ten Manim scenes; every number on screen comes from the evidence files."""
+    """Gallery of the Manim scenes (the count comes from the manifest); every number on screen comes from the evidence files."""
     man = json.loads((ROOT / "visualizations" / "manim" / "MANIFEST.json").read_text())
     vids = {p.name[:3]: p.name for p in (OUT / "media" / "manim").glob("m??_*.mp4")}
     items = []
@@ -304,9 +308,12 @@ def manim_section() -> str:
         items.append(f"""<figure><video controls muted preload='none' poster='media/manim/{v[:-4]}_poster.png'>
   <source src='media/manim/{v}' type='video/mp4'></video><figcaption class='small'><b>{esc(sc["scene"])}</b> {esc(sc["title"])}
   · {esc(" + ".join(sc["labels"]))}</figcaption></figure>""")
+    count = {n: w for n, w in enumerate(("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+             "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"))}
+    n_scenes = len(man["scenes"])
     return f"""
 <section class='case' id='scenes'>
- <h2>Ten short scenes <small>(Manim)</small></h2>
+ <h2>{count.get(n_scenes, str(n_scenes))} short scenes <small>(Manim)</small></h2>
  <p>Each scene reads its numbers from the evidence files at render time, and each frame carries its label
  (DATA-DRIVEN, SIMULATED, CONCEPTUAL, HISTORICAL ILLUSTRATION or EXPERIMENTAL) and its source.
  Source: <a href='{REPO}/tree/main/visualizations/manim'>visualizations/manim</a>.</p>
@@ -537,10 +544,128 @@ def wavecal_section() -> str:
  confirmed the ePSF zone layouts (21×21; detector 3: 11×41). <a href='{REPO}/blob/main/submission/evidence/wavecal_check.json'>Evidence</a></p>
 </section>"""
 
+def n(x) -> str:
+    """Thousands separator, as the page prints counts."""
+    return f"{x:,}"
+
+
+def m2(x: float) -> str:
+    """Two decimals with a true minus sign, as the page prints signed values."""
+    return f"{x:.2f}".replace("-", "−")
+
+
+def verdicts_section() -> str:
+    """One verdict per target, read from target_verdicts.json and the evidence files it names."""
+    v = json.loads((EVID / "target_verdicts.json").read_text())["targets"]
+    by = {t["id"]: t for t in v}
+    rw, wise, barn, eps, rdra = (by[k] for k in ("rw_aur", "wise0855", "barnard", "eps_ind_b", "r_dra"))
+    pm = json.loads((EVID / "proper_motion.json").read_text())["targets"]["eps_ind_b"]
+    link = lambda f: f"<a href='{REPO}/blob/main/submission/evidence/{f}'>evidence</a>"  # noqa: E731
+
+    def refused(t):
+        k = t["numbers"]
+        return n(k["n_epochs"] * (k["n_epochs"] - 1) // 2 - k["n_comparisons"]), n(k["n_epochs"] * (k["n_epochs"] - 1) // 2)
+
+    rr, rt = refused(rw)
+    rn, wn, bn = rw["numbers"], wise["numbers"], barn["numbers"]
+    assert rn["n_changed"] == rn["n_comparisons"] and wn["n_changed"] == 0 and bn["n_usable"] == 0
+    assert eps["verdict"] == "not measurable" and rdra["numbers"]["forced_photometry_usable"] == 0
+    en = eps["numbers"]
+    fit, pub = pm["fit"], pm["published"]
+    rows = [
+        ("RW Aurigae", rw["verdict"], f"{rn['n_changed']} of {rn['n_comparisons']} valid pairs differ, up to ×{rn['max_flux_ratio']:.2f} "
+         f"({rn['max_abs_significance']:.0f}σ formal); {rr} of {rt} pairs refused. {link('rw_aur_spherex-d1.json')}"),
+        ("WISE 0855", wise["verdict"], f"largest {wn['max_abs_significance']:.2f}σ in {wn['n_comparisons']} pairs; too faint to prove it is "
+         f"constant. {link('wise0855_spherex-d6.json')}"),
+        ("Barnard's Star", barn["verdict"], f"0 of {bn['n_epochs']} epochs usable, flagged pixels on the star in all {bn['n_epochs']}. "
+         f"{link('barnard_spherex-d6.json')}"),
+        ("Epsilon Indi B", "not measurable (brightness)",
+         f"no valid pair in the stored evidence; motion measured two ways, both EXPERIMENTAL and not blind (see the proper-motion table "
+         f"below): Bayes-script free fit ({m2(en['mu_fit_arcsec_per_yr']['E'])}, {m2(en['mu_fit_arcsec_per_yr']['N'])}) ± "
+         f"{en['mu_err_arcsec_per_yr']:.2f} arcsec/yr, centroid fit ({m2(fit['mu_E_arcsec_yr'])}, {m2(fit['mu_N_arcsec_yr'])}) ± "
+         f"{fit['mu_E_err']:.2f}, against Gaia DR3 / SIMBAD ({m2(en['mu_simbad_arcsec_per_yr'][0])}, {m2(en['mu_simbad_arcsec_per_yr'][1])}). "
+         f"{link('eps_ind_b_bayes_factor.json')}"),
+        ("R Draconis", rdra["verdict"], f"all {rdra['numbers']['forced_photometry_cutouts']} stored cutouts fail the quality loader, so it "
+         f"stays an abstention. {link('forced_photometry_gaia.json')}"),
+    ]
+    body = "".join(f"<tr><td>{html.escape(a, quote=False)}</td><td>{esc(b)}</td><td>{c}</td></tr>" for a, b, c in rows)
+    return (f"<section id='verdicts' class='case' aria-label='Verdict per target'><h2>One verdict per target</h2><table><thead><tr>"
+            f"<th>Target</th><th>Verdict</th><th>Why</th></tr></thead><tbody>{body}</tbody></table><p class='muted'>Computed from stored "
+            f"evidence only; see <code>submission/evidence/target_verdicts.json</code>.</p></section>")
+
+
+def false_colour_section() -> str:
+    """The three-colour RW Aur image and what it shows, from false_colour.json."""
+    f = json.loads((EVID / "false_colour.json").read_text())
+    ch, rg = f["channels"], {r["channel"]: r for r in f["ranges_um"]}
+    um = lambda c: f"{rg[c]['lo']:.2f} to {rg[c]['hi']:.2f}"  # noqa: E731
+    dash = lambda c: f"{rg[c]['lo']:.2f}–{rg[c]['hi']:.2f}"  # noqa: E731
+    nb, ng, nr = (ch[c]["n_epochs"] for c in ("blue", "green", "red"))
+    alt = (f"False-colour image of RW Aurigae: blue is {um('blue')} micrometres from {nb} epochs, green is {um('green')} "
+           f"from {ng}, red is {um('red')} from {nr}. The star is white at the centre.")
+    return (f"<section id='false-colour' class='case' aria-label='False-colour image of RW Aurigae'><h2>RW Aurigae in three colours</h2>\n"
+            f"<div class='grid'><figure><img src='img/false_colour_rw_aur.png' alt='{esc(alt)}'></figure>\n"
+            f"<div><p>Blue is {dash('blue')} µm ({nb} stored epochs), green {dash('green')} µm ({ng}), red {dash('red')} µm ({nr}); only "
+            f"epochs that pass the quality checks are used, averaged with inverse-variance weights on one sky grid and shown with one shared "
+            f"stretch.</p>\n<p class='muted'>Display only, not a calibrated colour: RW Aur is a variable star, so each channel mixes wavelength "
+            f"and time. Ranges, epoch ids and the stretch are in <code>submission/evidence/false_colour.json</code>.</p></div></div></section>")
+
+
+def who_helps_section() -> str:
+    """Who the pair rule helps, with every count read from the baseline and refused-pair evidence."""
+    nb = json.loads((EVID / "naive_baseline.json").read_text())
+    px = json.loads((EVID / "naive_baseline_pixels.json").read_text())
+    rw, wise = nb["targets"]["rw_aur"], nb["targets"]["wise0855"]
+    rwn, rwr = rw["naive_on_clean_epochs"], rw["rule"]
+    tp = px["targets"]
+    pairs = sum(t["pairs"] for t in tp)
+    det = sum(t["naive"]["detections"] for t in tp)
+    det_ref = sum(t["naive_detections_on_refused_pairs"] for t in tp)
+    refused = sum(t["pipeline"]["refused"] for t in tp)
+    assert wise["naive_on_clean_epochs"]["naive_changes"] == 0
+    ev = lambda f: f"<a href='{REPO}/blob/main/submission/evidence/{f}'>{f}</a>"  # noqa: E731
+    return f"""<section class='case'>
+ <h2>Who this helps</h2>
+ <ul>
+  <li><b>SPHEREx researchers:</b> for RW Aur, {n(rwr['refused'])} of {n(rwr['pairs'])} possible epoch pairs were refused, {n(rwr['refused_by_reason']['wavelength_mismatch'])} of them because the exposures sampled different wavelengths, so they cannot appear as false variability.</li>
+  <li><b>Measured against plain differencing:</b> on the {rw['usable_epochs']} clean RW Aur epochs, differencing with no pair rule calls {rwn['naive_changes']} of {rwn['clean_pairs']} pairs a change at {nb['sigma']:.0f}σ, including {rwn['naive_changes_within_same_visit']} of the {rwn['same_visit_pairs']} pairs taken minutes apart in the same visit (up to {rwn['largest_same_visit_refused_sigma']:.0f}σ), where only the wavelength differs. The rule keeps {rwr['comparisons']} wavelength-matched pairs. On faint WISE 0855 plain differencing raises no false alarm. ({ev('naive_baseline.json')})</li>
+  <li><b>On the cutout pixels themselves:</b> plain differencing (no flags, no wavelength rule) of all {n(pairs)} pairs of the three stars gives {n(det)} detections at 5σ, and {n(det_ref)} of them fall on pairs the rule refused. We call those detections unreliable, not false: a refused pair cannot show whether the star changed. The pairs share exposures, so they are not independent. ({ev('naive_baseline_pixels.json')})</li>
+  <li><b>Refused-pair catalogue:</b> all {n(refused)} refused pairs of the three stars with their reason codes, as <a href='{REPO}/blob/main/submission/evidence/refused_pairs.csv'>CSV</a> or <a href='{REPO}/blob/main/submission/evidence/refused_pairs.vot'>VOTable</a> (for TOPCAT).</li>
+  <li><b>Follow-up teams:</b> they learn whether a comparison is valid before spending telescope time, with the reason for each refusal.</li>
+  <li><b>Educators and amateurs:</b> Judge Mode, the offline demo and the notebooks show each step on real data.</li>
+  <li><b>Other missions with linear variable filters:</b> the pair rule could be adapted; we have only tested it on SPHEREx.</li>
+ </ul>
+</section>
+"""
+
+
+def planet_x_paragraph() -> str:
+    """The Planet X feasibility paragraph and figure, from the injection-recovery evidence."""
+    inj = json.loads((EVID / "injection_recovery_real_cutouts.json").read_text())["data"]["injection_real"]
+    ks = sorted(inj, key=float)
+    comp = [inj[k]["completeness_snr3"] for k in ks]
+    half = next(float(ks[i - 1]) + (0.5 - comp[i - 1]) / (comp[i] - comp[i - 1]) * (float(ks[i]) - float(ks[i - 1]))
+                for i in range(1, len(ks)) if comp[i] >= 0.5)
+    always = next(k for k in ks if all(inj[j]["completeness_snr3"] == 1.0 for j in ks if float(j) >= float(k)))
+    assert f"{half:.1f}" == "3.8" and always == "10", (half, always)
+    return (f" <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion "
+            f"against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point "
+            f"source is recovered at S/N &gt; 3 half of the time at about {half:.1f} times the local flux error and always from {always} times. "
+            f"We give no magnitude limit, because no calibrated zero point exists. A body 400–1000 AU away moves about 0.6–1.4 pixels per day by "
+            f"parallax, so a deeper limit needs a zero point and shift-and-stack, not yet done.</p>\n")
+
+
 def main():
-    if (OUT / "img").exists():
-        shutil.rmtree(OUT / "img")
-    (OUT / "img").mkdir(parents=True)
+    # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
+    # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
+    (OUT / "img").mkdir(parents=True, exist_ok=True)
+    for old in (OUT / "img").glob("*.png"):
+        if old.name not in STATIC_IMAGES and old.name != "film_poster.png":
+            old.unlink()
+    missing = [n for n in STATIC_IMAGES if not (OUT / "img" / n).exists()]
+    assert not missing, f"committed images missing from docs/img: {missing}"
+    for name in FIGURE_IMAGES:
+        shutil.copy(ROOT / "report" / "figures" / name, OUT / "img" / name)
     for logo in ("hipparchus-logo_ai.png", "aethenova-logo_ai.png"):
         shutil.copy(ROOT / "presentation" / "assets" / logo, OUT / "img" / logo)
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
@@ -549,8 +674,10 @@ def main():
     (OUT / "media").mkdir(exist_ok=True)
     # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
     # published 12.4σ with the 12.5% floor (earlier frames of M13 show the floor still growing).
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
-                    str(OUT / "img" / "film_poster.png")], check=True)
+    # The committed poster is kept as it is, so a rebuild does not change it; it is cut only when missing.
+    if not (OUT / "img" / "film_poster.png").exists():
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
+                        str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
     cuts = [film] + [f for f in (ROOT / "video" / "hipparchus_aethenova_extended.mp4",
@@ -700,7 +827,7 @@ so nothing here waits for a live archive download.</p>
 <a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
 <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a><a href='{REPO}/blob/main/FINAL_IMPLEMENTATION_CHECKLIST.md'>Checklist</a></nav>
 </header>
-<section id='film' class='case media' aria-label='Film, slides and report'>
+{verdicts_section()}{proper_motion_section()}{false_colour_section()}<section id='film' class='case media' aria-label='Film, slides and report'>
  <video controls preload='metadata' poster='img/film_poster.png'><source src='media/{film.name}' type='video/mp4'>
  {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
  <div><h2>See it in 29 seconds</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
@@ -736,12 +863,11 @@ so nothing here waits for a live archive download.</p>
 {compat_section()}
 {irsa_tools_section()}
 {motion_section()}
-{proper_motion_section()}
 {psfsub_section()}
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-<section class='case'>
+{who_helps_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
@@ -760,7 +886,7 @@ so nothing here waits for a live archive download.</p>
    <li>Calibrating against many field stars with larger cutouts</li></ul>
    <p class='muted'>HIPPARCHUS has not found Planet X or any new object.</p></div>
  </div>
-</section>
+{planet_x_paragraph()}</section>
 {''.join(sections)}
 <footer>Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
