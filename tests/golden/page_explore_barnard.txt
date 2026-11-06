@@ -59,16 +59,18 @@ A pair can carry more than one reason.
 Evidence JSON
 LaTeX report
 What does this mean?
-Barnard's Star is the second nearest star system to Earth.
+Barnard's Star is the second nearest star system to Earth, and a study of decades of Doppler measurements ruled out planets much heavier than Earth (above about ten Earth masses, on orbits up to two years) and strongly refuted older claims, but it limits only heavy planets.
 [
 1
 ]
-A study of decades of Doppler measurements ruled out planets above about ten Earth masses on orbits up to two years, and strongly refuted older claims of planets around it.
+Later, four planets, all smaller than Earth, were confirmed around it.
 [
-1
+2
 ]
 It is so bright that SPHEREx overloads on it, so HIPPARCHUS refuses to compare its photos and says it cannot tell (our reading of the result).
 Choi et al. 2013, The Astrophysical Journal 764, “Precise Doppler Monitoring of Barnard’s Star”
+.
+Basant et al. 2025, The Astrophysical Journal Letters, “Four sub-Earth planets orbiting Barnard’s Star from MAROON-X and ESPRESSO”
 .
 How to read this result
 Stored result or live quick look

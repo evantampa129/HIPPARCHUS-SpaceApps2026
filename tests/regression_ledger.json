@@ -415,6 +415,16 @@
      "name": "numbers_are_the_ones_the_stored_evidence_and_the_app_show"
     }
    ]
+  },
+  {
+   "id": "b0-1-barnard-planets",
+   "description": "Barnard's Star meaning text limits Choi 2013 to heavy planets and cites the four sub-Earth planets",
+   "tests": [
+    {
+     "file": "frontend/e2e/stagea8.e2e.mjs",
+     "name": "G5: the visible text of the home pages"
+    }
+   ]
   }
  ]
 }
