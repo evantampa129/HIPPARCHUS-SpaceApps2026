@@ -60,7 +60,7 @@
    "tests": [
     {
      "file": "backend/tests/test_stable_stored_id.py",
-     "name": "def test_"
+     "name": "def test_the_stable_id_depends_only_on_its_parts"
     }
    ]
   },
@@ -188,7 +188,8 @@
    "tests": [
     {
      "file": "backend/tests/test_target_checks_no_detection.py",
-     "name": "def test_stored_wise0855_stays_refused_with_its_reason"
+     "name": "def test_stored_wise0855_stays_refused_with_its_reason",
+     "skips_without_cutouts": "WISE 0855: the significance status is REFUSED with its reason"
     },
     {
      "file": "backend/tests/test_target_checks_no_detection.py",
@@ -246,7 +247,16 @@
    "tests": [
     {
      "file": "backend/tests/test_api_docs_description.py",
-     "name": "def test_"
+     "name": "def test_the_api_has_a_description"
+    },
+    {
+     "file": "backend/tests/test_api_docs_description.py",
+     "name": "def test_each_documented_route_has_a_description"
+    },
+    {
+     "file": "backend/tests/test_api_docs_description.py",
+     "name": "def test_the_examples_match_the_stored_data",
+     "skips_without_cutouts": "/api/docs examples match the live data"
     }
    ]
   },
@@ -356,7 +366,8 @@
    "tests": [
     {
      "file": "backend/tests/test_golden_text.py",
-     "name": "def test_stored_check_rows_match_golden"
+     "name": "def test_stored_check_rows_match_golden",
+     "skips_without_cutouts": "the check rows and refusal reasons come in the same order every time"
     }
    ]
   },

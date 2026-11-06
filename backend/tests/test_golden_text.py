@@ -30,6 +30,8 @@ def _checks_text(target: str) -> str:
 
     c = TestClient(api.app)
     j = c.get(f"/explore/stored_preset/{target}/analysis").json()
+    if "analysis_id" not in j:   # without the stored cutouts (CI: data/cache is not in git) the stored route answers without an analysis
+        return None
     rows = c.get(f"/analysis/{j['analysis_id']}/checks").json()["rows"]
     return "".join(f"{r['id']} | {r['title']} | {r['state']} | {r['value']} | {r['why']}\n" for r in rows)
 
@@ -61,4 +63,17 @@ def test_judge_mode_text_matches_golden():
 
 @pytest.mark.parametrize("target", ["rw_aur", "barnard", "wise0855"])
 def test_stored_check_rows_match_golden(target):
-    _compare(f"checks_{target}.txt", _checks_text(target))
+    now = _checks_text(target)
+    if now is None:   # CI has no stored cutouts: covered live by live_smoke (see tests/regression_ledger.json)
+        pytest.skip("stored files of this preset are not on this machine")
+    _compare(f"checks_{target}.txt", now)
+
+
+@pytest.mark.parametrize("target", ["rw_aur", "barnard", "wise0855"])
+def test_the_golden_check_rows_are_in_git_and_name_a_state_for_every_row(target):
+    """Runs everywhere (also without the stored cutouts): the golden file exists and each of its rows is 'id | title | state | value | why' with a known state."""
+    rows = [ln for ln in (GOLD / f"checks_{target}.txt").read_text(encoding="utf-8").splitlines() if ln]
+    assert len(rows) >= 5
+    for ln in rows:
+        parts = ln.split(" | ")
+        assert len(parts) >= 5 and parts[2] in {"passed", "refused", "caution", "na"}, ln

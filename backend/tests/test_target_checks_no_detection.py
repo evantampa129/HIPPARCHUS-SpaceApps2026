@@ -34,6 +34,9 @@ def test_stored_wise0855_stays_refused_with_its_reason():
     from hipparchus import api
     c = TestClient(api.app)
     j = c.get("/explore/stored_preset/wise0855/analysis").json()
+    if "analysis_id" not in j:   # no stored cutouts on this machine (CI): the route answers without an analysis
+        import pytest
+        pytest.skip("stored files of this preset are not on this machine")
     row = next(x for x in c.get(f"/analysis/{j['analysis_id']}/checks").json()["rows"] if x["id"] == "significance")
     best = max(abs(x["significance"]) for x in j["comparisons"])
     assert row["state"] == "refused"

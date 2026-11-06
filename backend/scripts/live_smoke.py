@@ -126,11 +126,28 @@ def main(argv: list[str] | None = None) -> int:
 
     attempt("the Reproduce card", repro)
 
+    def stable_rows():
+        # the check rows of a stored result come in the same fixed order every time (guards the fixed order of the refusal reasons)
+        for tid in [t for t in ("rw_aur", "barnard", "wise0855") if t in analyses]:
+            first = [(r["id"], r["state"], r["why"]) for r in get_json(f"{base}/api/analysis/{analyses[tid]['analysis_id']}/checks")["rows"]]
+            again = get_json(f"{base}/api/explore/stored_preset/{tid}/analysis")
+            second = [(r["id"], r["state"], r["why"]) for r in get_json(f"{base}/api/analysis/{again['analysis_id']}/checks")["rows"]]
+            rep.line(bool(first) and first == second, f"{tid}: the check rows and refusal reasons come in the same order every time", f"{len(first)} rows")
+
+    attempt("the order of the check rows", stable_rows)
+
     def docs():
         info = get_json(f"{base}/api/openapi.json").get("info", {})
         rep.line(bool((info.get("description") or "").strip()), "/api/docs has a description", f"{len(info.get('description') or '')} characters")
 
     attempt("/api/docs", docs)
+
+    def examples():
+        ex = get_json(f"{base}/api/openapi.json")["paths"]["/targets"]["get"]["responses"]["200"]["content"]["application/json"]["example"][0]
+        live = next(t for t in targets if t["id"] == ex["id"])
+        rep.line(all(live.get(k) == v for k, v in ex.items()), "/api/docs examples match the live data", f"{len(ex)} fields of the star {ex['id']}")
+
+    attempt("the /api/docs example", examples)
 
     def readme():
         rep.line("Results at a glance" in get(a.readme_url), 'the README on the public main branch has "Results at a glance"')
