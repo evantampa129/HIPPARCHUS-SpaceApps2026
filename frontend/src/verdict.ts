@@ -43,7 +43,9 @@ export function likelyBecause(r: Pick<Analysis, "comparisons">): "control" | "ca
 
 /** Round A8, item 4: a pair picked from the list gets ITS OWN verdict and reason (the same display rule applied to that pair alone), never the sentence of the run's headline pair. */
 export function pairView(r: Pick<Analysis, "comparisons">, p: Pair | null, kind: ChipKind | null): { pkind: ChipKind | null; pr: Pick<Analysis, "comparisons"> } {
-  const picked = !!p && !!kind && kind !== "refused" && p.pair_id !== headlinePair(r)?.pair_id;
+  // Item 0.3 (final list): the pair on screen, the headline pair included, gets its own verdict and reason; the run's chip and title keep the run-level verdict.
+  // A headline pair whose own verdict equals the run's keeps the run-level sentences and counts; one that differs is explained on its own.
+  const picked = !!p && !!kind && kind !== "refused" && (p.pair_id !== headlinePair(r)?.pair_id || runVerdict({ comparisons: [p] }) !== kind);
   return picked ? { pkind: runVerdict({ comparisons: [p!] }), pr: { comparisons: [p!] } } : { pkind: kind, pr: r };
 }
 

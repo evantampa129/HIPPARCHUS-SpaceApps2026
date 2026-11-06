@@ -439,6 +439,16 @@
      "name": "def test_the_moving_object_example_texts_are_clean_as_served"
     }
    ]
+  },
+  {
+   "id": "b0-3-pair-own-reason",
+   "description": "Each pair is explained with its own verdict and reason; the comparison-star reason only for a pair outside its floor",
+   "tests": [
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "0.3: every valid RW Aurigae pair"
+    }
+   ]
   }
  ]
 }

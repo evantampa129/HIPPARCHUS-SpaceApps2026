@@ -1,0 +1,75 @@
+// Item 0 of the final master list (OFFLINE, SYNTHETIC dataset). Each test names its item.
+//   npm run build && node --test e2e/stageb0.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+
+describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  for (const [label, only] of [["first five", ["1.10", "1.20", "1.30", "1.40", "1.50"]], ["no comparison star", ["1.10", "1.60", "1.50"]]]) test(`0.3: every valid RW Aurigae pair (${label}), opened one by one, gives a reason that matches its own numbers`, async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const F = { calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 };
+    // ratio -> the pair's own numbers; the ratio identifies the pair on the page
+    const all = {
+      "1.10": { changed: true, significance: 175, ...F, significance_with_floor: 25.7, significance_with_floor_conservative: 6.1, control_check: "outside_floor", control_star: { ratio: 1.14, ratio_err: 0.09, significance: 1.5 } },
+      "1.20": { changed: true, significance: 90, ...F, significance_with_floor: 20, significance_with_floor_conservative: 6.5, control_check: "within_floor", control_star: { ratio: 1.01, ratio_err: 0.02, significance: 0.5 } },
+      "1.30": { changed: true, significance: 80, ...F, significance_with_floor: 9, significance_with_floor_conservative: 2.1, control_check: "within_floor", control_star: { ratio: 1.01, ratio_err: 0.02, significance: 0.5 } },
+      "1.40": { changed: true, significance: 40, ...F, significance_with_floor: 3.2, significance_with_floor_conservative: 1.2, control_check: "within_floor", control_star: { ratio: 1.01, ratio_err: 0.02, significance: 0.5 } },
+      "1.50": { changed: false, significance: 2.1, ...F, significance_with_floor: 0.7, significance_with_floor_conservative: 0.3, control_check: "within_floor", control_star: { ratio: 1.01, ratio_err: 0.02, significance: 0.5 } },
+      "1.60": { changed: true, significance: 30, ...F, significance_with_floor: 7, significance_with_floor_conservative: 5.4, control_check: "no_control_star", control_star: null },
+    };
+    const kinds = Object.fromEntries(Object.entries(all).filter(([k]) => only.includes(k)));
+    await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
+      const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
+      if (!ct.includes("json")) return r.fulfill({ response: res });
+      const j = await res.json();
+      const b = j.comparisons[0];
+      j.comparisons = Object.entries(kinds).map(([ratio, o], i) => ({ ...b, pair_id: 9100 + i, flux_ratio: Number(ratio), lambda_b_um: b.lambda_a_um, ...o }));
+      await r.fulfill({ response: res, body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?autorun=0`);
+    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("plain-answer").waitFor({ timeout: 60000 });
+    const buttons = pg.getByTestId("suggested-pair");
+    await buttons.first().waitFor();
+    const n = await buttons.count();
+    const seen = new Set();
+    for (let i = 0; i < n; i++) {
+      await buttons.nth(i).click();
+      await pg.waitForTimeout(150);
+      const det = pg.getByTestId("how-do-we-know");
+      if (!(await det.evaluate((d) => d.open))) await det.locator("summary").click();
+      const ratio = (await det.getByTestId("side-number").first().innerText()).match(/×(\d\.\d\d)/)?.[1];
+      const answer = await pg.getByTestId("plain-answer").innerText();
+      const how = await det.getByTestId("side-sentence").innerText();
+      const both = `${answer}\n${how}`;
+      assert.ok(ratio in kinds, `the pair shown has one of the stubbed ratios (${ratio})`);
+      seen.add(ratio);
+      assert.doesNotMatch(both, /differ a little/, ratio);
+      const hasStar = /comparison star/.test(both);
+      switch (ratio) {
+        case "1.10": assert.match(answer, /A comparison star differs by 14% ± 9%/, ratio); assert.ok(hasStar, ratio); break;
+        case "1.20": assert.match(answer, /got 1\.20 times brighter/, ratio); assert.ok(!hasStar && !/not confirmed/.test(both), `${ratio}: ${both}`); break;
+        case "1.30": assert.match(answer, /not confirmed: it does not hold once the cautious calibration allowance is counted/, ratio); assert.ok(!hasStar, `${ratio}: ${both}`); break;
+        case "1.40": assert.match(answer, /differ clearly on their own noise, but the difference is within the calibration allowance/, ratio); assert.ok(!hasStar, `${ratio}: ${both}`); break;
+        case "1.50": assert.match(answer, /no clear change/, ratio); assert.ok(!/differ clearly/.test(both) && !hasStar, `${ratio}: ${both}`); break;
+        case "1.60": assert.match(answer, /no comparison star to check the readings with/, ratio); assert.match(how, /no comparison star in these photos could check the calibration/, ratio); break;
+      }
+      if (ratio !== "1.10") assert.ok(!/A comparison star differs by/.test(answer), `${ratio}: the comparison-star reason belongs to the outside-floor pair only`);
+    }
+    assert.deepEqual([...seen].sort(), Object.keys(kinds).sort(), "every stubbed pair was opened one by one");
+    await pg.close();
+  });
+});

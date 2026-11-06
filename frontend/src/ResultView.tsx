@@ -78,7 +78,7 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
   // RULE CHANGE (owner 2026-12-17): "likely" also covers a change that holds with the central floor but not with the cautious one.
   if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still ${(k.central ?? 0) === 1 ? "does" : "do"} with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
-  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is not confirmed.`;
+  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but ${r.comparisons.some((c) => c.control_check === "outside_floor") ? "a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change)" : "no comparison star in these photos could check the calibration"}, so a calibration shift cannot be ruled out and the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still ${k.conservative === 1 ? "does" : "do"} with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
@@ -400,7 +400,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         <div className="plain-card" data-testid="plain-card">
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, pkind!, p, pr)}</p>}
           {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={pkind} />}
-          {!displayOnly && (kind === "changed" || kind === "likely") && p && p.flux_ratio != null && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
+          {!displayOnly && (pkind === "changed" || pkind === "likely") && p && p.flux_ratio != null && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
           {!displayOnly && scopeNote(r, kind) && <p className="hint" data-testid="scope-note">{scopeNote(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
@@ -408,21 +408,21 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
       )}
       {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
       {mode === "science" && kind !== "refused" && <MagLines p={p} />}
-      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>}
+      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!))}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
           {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
           {kind !== "refused" && <MagLines p={p} />}
-          <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence(r, kind))}</p>
+          <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!))}</p>
           {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
           {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
           <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
         </details>
       )}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={floorsInMag(sureLine(r))} /></p>}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={floorsInMag(bhText(r))} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={floorsInMag(sureLine(pr))} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={floorsInMag(bhText(pr))} /></p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>

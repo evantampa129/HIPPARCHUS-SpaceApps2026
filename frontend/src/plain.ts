@@ -27,7 +27,7 @@ export function withinAllowance(r: Pick<Analysis, "comparisons">): boolean {
 export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pick<Analysis, "comparisons">): string {
   if (kind === "refused") return `We cannot compare the photos of ${name} fairly, so we say nothing about the star.`;
   // RULE CHANGE (owner 2026-12-16): a difference that only reaches the rule on photon noise is within the calibration allowance.
-  if (kind === "notsig" && withinAllowance(r)) return `${name}: the photos differ a little, but the difference is within the calibration allowance, so we see no clear change.`;
+  if (kind === "notsig" && withinAllowance(r)) return `${name}: the photos differ clearly on their own noise, but the difference is within the calibration allowance, so we see no clear change.`;
   if (kind === "notsig" || !p || p.flux_ratio == null) return `${name}: the photos show no clear change.`;
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
@@ -37,8 +37,11 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
     return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed: it does not hold once the cautious calibration allowance is counted.`;
   }
   if (kind === "likely") {
-    const cp = p.control_star ? p : [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star) ?? p;
-    return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed. A comparison star differs by ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%, so the readings may have shifted.`;
+    // Item 0.3: the comparison-star reason is told only for a pair whose OWN comparison star is outside the floor, with that pair's own star; it is never borrowed from another pair.
+    const lead = `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed.`;
+    if (p.control_check === "outside_floor" && p.control_star) return `${lead} A comparison star differs by ${controlPercent(p)}% ± ${controlErrorPercent(p)}%, so the readings may have shifted.`;
+    if (p.control_check === "within_floor") return `${lead} The comparison star of this pair agrees, but one in another pair of photos differs, so the readings may have shifted.`;
+    return `${lead} This pair has no comparison star to check the readings with.`;
   }
   return `${name} got ${times.toFixed(2)} times ${up ? "brighter" : "fainter"} in ${Math.round(p.dt_days)} days, at one infrared colour.${n > 1 ? ` We looked at ${n} pairs of photos.` : ""}`;
 }
@@ -54,7 +57,7 @@ export function brightnessBars(p: Pair | null): { before: number; after: number 
 export function plainCount(r: Pick<Analysis, "comparisons" | "n_epochs" | "n_usable">, kind: ChipKind): string {
   const n = r.comparisons.length;
   if (kind === "refused") return r.n_usable === 0 ? "None of the photos passed our quality checks." : "No two photos can be compared fairly.";
-  if (kind === "notsig" && withinAllowance(r)) return `We could compare ${n} pairs of photos. Some differ a little, but within the calibration allowance.`;
+  if (kind === "notsig" && withinAllowance(r)) return `We could compare ${n} pairs of photos. Some differ clearly on their own noise, but within the calibration allowance.`;
   if (kind === "notsig") return `We could compare ${n} pairs of photos. None changed clearly.`;
   return `We could compare ${n} pairs of photos.`;
 }
