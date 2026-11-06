@@ -651,11 +651,24 @@ def planet_x_paragraph() -> str:
                 for i in range(1, len(ks)) if comp[i] >= 0.5)
     always = next(k for k in ks if all(inj[j]["completeness_snr3"] == 1.0 for j in ks if float(j) >= float(k)))
     assert f"{half:.1f}" == "3.8" and always == "10", (half, always)
+    ss = json.loads((EVID / "shift_stack_real.json").read_text())
+    k50 = [x["k50"] for g in ("U1", "U2") for x in ss["sets"][g]["recovery_by_speed_px_per_day"].values()]
+    shuf = [ss["sets"][g]["false_positive_controls"]["shuffled"]["false_positives"]["6.0"][0] for g in ("U1", "U2")]
+    nsh = [ss["sets"][g]["false_positive_controls"]["shuffled"]["n_searches"] for g in ("U1", "U2")]
+    gate = ss["pair_check_gate"]
+    lo, hi = gate["days_to_cross_cutout_at_those_rates"]
+    b = gate["pair_baselines_days"]
     return (f" <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion "
             f"against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point "
             f"source is recovered at S/N &gt; 3 half of the time at about {half:.1f} times the local flux error and always from {always} times. "
-            f"We give no magnitude limit, because no calibrated zero point exists. A body 400–1000 AU away moves about 0.6–1.4 pixels per day by "
-            f"parallax, so a deeper limit needs a zero point and shift-and-stack, not yet done.</p>\n")
+            f"We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU "
+            f"away moves about 0.6–1.4 pixels per day by parallax.</p>\n"
+            f" <p class='small'><b>Shift-and-stack (EXPERIMENTAL, SIMULATED movers).</b> The {gate['accepted_pairs']} pairs the pair check accepts are "
+            f"{min(b):.0f}–{max(b):.0f} days apart, but such a body leaves the 29-pixel cutout in {lo:.0f}–{hi:.0f} days, so no accepted pair can test those "
+            f"rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at {min(k50):.1f}–{max(k50):.1f} "
+            f"single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in {shuf[0]} of {nsh[0]} and "
+            f"{shuf[1]} of {nsh[1]} searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim "
+            f"(<a href='{REPO}/blob/main/submission/evidence/shift_stack_real.json'>shift_stack_real.json</a>).</p>\n")
 
 
 def main():
