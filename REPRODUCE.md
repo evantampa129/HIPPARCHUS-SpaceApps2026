@@ -4,8 +4,8 @@ Every number in the README comes from a file in this repository. This page lists
 file that holds it and the command that writes that file again. Run the commands from `backend/` after
 `pip install -e ".[dev]"`. Passing a command is engineering verification, not independent scientific acceptance.
 
-**What each command needs.** *Offline*: only files in this repository. *Cache*: the SPHEREx cutouts in `data/cache/`,
-which are not in the repository; a missing cutout is downloaded again from IRSA (about 7 minutes for RW Aur), and with
+**What each command needs.** *Offline*: only files in this repository. *Cache*: the SPHEREx cutouts in `data/cache/`
+(local cache, not in the repository); a missing cutout is downloaded again from IRSA (about 7 minutes for RW Aur), and with
 `HIPPARCHUS_OFFLINE=1` nothing is downloaded and a missing cutout is an error. *Network*: a live query of IRSA, SIMBAD,
 Gaia or JPL. Times are the ones the scripts or the README state on the machine that built them.
 
@@ -55,7 +55,7 @@ The other benchmark files and their commands are listed in [`submission/benchmar
 | No zero point could be derived: of 3,612 2MASS sources in the 71 cached cutouts, 18 are usable and isolated with clean photometry, all at 0.74 to 1.09 µm, outside the 1.15 to 2.30 µm 2MASS range | `submission/evidence/zero_point.json`, `submission/evidence/zero_point_2mass_stars.json` | `python scripts/zero_point_2mass.py` (about 1 min, offline from the stored star list; `--fetch` re-reads 2MASS from IRSA, about 8 min) | The repository's cache (71 cutouts) |
 | Per-channel counts: Barnard 0 of 58, WISE 0855 37 of 45, RW Aur 18 of 56 usable | `submission/evidence/channel_reliability.json`, `report/figures/channel_reliability.png` | `python scripts/make_channel_reliability.py` | Offline |
 | One verdict per target (changed, no significant change, refused, not measurable) | `submission/evidence/target_verdicts.json` | `python scripts/make_target_verdicts.py` | Offline |
-| Proper motion from centroids (EXPERIMENTAL): Barnard 46 of 58 epochs, WISE 0855 21 of 45, Epsilon Indi B 10 of 12; injection test; comparison with Gaia DR3 and Luhman 2014 | `submission/evidence/proper_motion.json`, `report/figures/proper_motion.png` | `python scripts/proper_motion.py --cache DIR --eps-cutouts DIR` | Cache (the larger cache; the repository's own `data/cache` holds only RW Aur and part of Barnard) |
+| Proper motion from centroids (EXPERIMENTAL): Barnard 46 of 58 epochs, WISE 0855 21 of 45, Epsilon Indi B 10 of 12; injection test; comparison with Gaia DR3 and Luhman 2014 | `submission/evidence/proper_motion.json`, `report/figures/proper_motion.png` | `python scripts/proper_motion.py --cache DIR --eps-cutouts DIR` | Cache (the larger cache; the repository's own `data/cache` (local cache, not in the repository) holds only RW Aur and part of Barnard) |
 | False-colour image of RW Aur (display only; three stated wavelength ranges) | `submission/evidence/false_colour.json`, `report/figures/false_colour_rw_aur.png` | `python scripts/make_false_colour.py --cache DIR` | Cache |
 | `check_pair` example: wavelength mismatch, 0.91 of a channel | none (computed from `rw_aur_spherex-d1.json`) | `pytest tests/test_pair_check.py` | Offline |
 | Every evidence file and its SHA-256 | `submission/evidence/evidence_manifest.json` (key `files`) | `python scripts/index_evidence.py` | Offline |
@@ -65,7 +65,7 @@ The other benchmark files and their commands are listed in [`submission/benchmar
 These four scripts read 51 cutouts and two retrieval ledgers that are not in the repository (about 90 MB). Give the folder
 that holds `targets/` and `targets_d31/` with `--data DIR` or `HIPPARCHUS_V1_DATA=DIR`. Each script first checks the
 SHA-256 of every cutout against the one its evidence file recorded, writes its log to `--out` (default
-`data/cache/v1_rerun`, never into `submission/evidence/`) and, with `--check`, compares the log with the stored file.
+`data/cache/v1_rerun`, a local cache, not in the repository, never into `submission/evidence/`) and, with `--check`, compares the log with the stored file.
 We reran all four on the author's machine: each log has exactly the SHA-256 recorded in its evidence file.
 
 | README numbers | File | Command | Needs |
