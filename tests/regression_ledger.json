@@ -359,6 +359,51 @@
      "name": "def test_stored_check_rows_match_golden"
     }
    ]
+  },
+  {
+   "id": "open-question-method-v2-x1.5",
+   "description": "OPEN QUESTION: METHOD_V2 keeps the table row label x1.5 because test_method_v2_frozen asserts it",
+   "open_question": true,
+   "tests": [
+    {
+     "file": "backend/tests/test_prose_typography.py",
+     "name": "test_readme_and_docs_follow_the_typography_rules"
+    },
+    {
+     "file": "backend/tests/test_method_v2_frozen.py",
+     "name": "test_the_record_states_the_honest_reading"
+    }
+   ]
+  },
+  {
+   "id": "open-question-joint-plan-5-sigma",
+   "description": "OPEN QUESTION: JOINT_MODEL_PLAN keeps the words 5 sigma rule because test_joint_model_plan asserts them",
+   "open_question": true,
+   "tests": [
+    {
+     "file": "backend/tests/test_prose_typography.py",
+     "name": "test_readme_and_docs_follow_the_typography_rules"
+    },
+    {
+     "file": "backend/tests/test_joint_model_plan.py",
+     "name": "test_it_says_it_is_a_plan_and_changes_no_rule"
+    }
+   ]
+  },
+  {
+   "id": "open-question-worksheet-um",
+   "description": "OPEN QUESTION: the worksheet quotes the app text with um because test_worksheets asserts that raw text",
+   "open_question": true,
+   "tests": [
+    {
+     "file": "backend/tests/test_prose_typography.py",
+     "name": "test_readme_and_docs_follow_the_typography_rules"
+    },
+    {
+     "file": "backend/tests/test_worksheets.py",
+     "name": "numbers_are_the_ones_the_stored_evidence_and_the_app_show"
+    }
+   ]
   }
  ]
 }

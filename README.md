@@ -22,7 +22,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
-<h2 id="at-a-glance">Results at a glance</h2>
+<h2 id="results-at-a-glance"><a id="at-a-glance"></a>Results at a glance</h2>
 
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).

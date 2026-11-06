@@ -9,8 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Owner-decision records are kept word for word and never edited.
-# Pinned word for word by existing tests (reported to the owner as questions, not edited): METHOD_V2 ("x1.5"), JOINT_MODEL_PLAN ("5 sigma rule"), WORKSHEET_WHY_NOT_COMPARE ("1.069 um").
-RECORDS = {"METHOD_V2.md", "JOINT_MODEL_PLAN.md", "WORKSHEET_WHY_NOT_COMPARE.md", "BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md", "BLIND_TEST_PREREGISTRATION.md", "BLIND_TEST_ROUND2_PREREGISTRATION.md", "EXPERIMENTS_DATA.md"}
+RECORDS = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md", "BLIND_TEST_PREREGISTRATION.md", "BLIND_TEST_ROUND2_PREREGISTRATION.md", "EXPERIMENTS_DATA.md"}
 RULES = [
     (re.compile(r"(?<![\w/.\-])x\d"), "x1.5 instead of ×1.5"), (re.compile(r">="), ">= instead of ≥"), (re.compile(r"<="), "<= instead of ≤"),
     (re.compile(r"\+/-"), "+/- instead of ±"), (re.compile(r"\bum\b"), "um instead of µm"), (re.compile(r"micron", re.I), "micron instead of µm"),
@@ -19,6 +18,13 @@ RULES = [
 # A label that an existing test pins word for word (reported to the owner as a question, left unchanged).
 # The acknowledgements line is the providers' own requested wording (2MASS, WISE and others), kept as they ask.
 PINNED = [re.compile(r"1-sigma"), re.compile(r"This research has made use of the")]
+# Exact strings kept in three docs, reason for each: "pinned by an existing test" (open owner questions, see tests/regression_ledger.json).
+# A line is excused only if it contains the exact string; every other occurrence in these files, and any occurrence in any other file, still fails.
+EXCEPTIONS = {
+    "METHOD_V2.md": ["| x1.5 |"],                                  # test_method_v2_frozen asserts "x1.5"
+    "JOINT_MODEL_PLAN.md": ["5 sigma rule"],                   # test_joint_model_plan asserts "5 sigma rule"
+    "WORKSHEET_WHY_NOT_COMPARE.md": ["1.069 um and 1.094 um. The shift of 0.026 um is larger than the 0.014 um allowed"], # test_worksheets asserts the app's raw text "1.069 um and 1.094 um"
+}
 LOWER = re.compile(r"(?<![\w/.\-@#=:])hipparchus(?![\w/.\-])")
 
 
@@ -40,6 +46,8 @@ def _prose_html(text: str) -> list[str]:
 def _scan(name: str, lines: list[str]) -> list[str]:
     bad = []
     for ln in lines:
+        for kept in EXCEPTIONS.get(name, []):
+            ln = ln.replace(kept, "")
         for pat, why in RULES:
             if pat.search(ln) and not any(p.search(ln) for p in PINNED):
                 bad.append(f"{name}: {why}: {ln.strip()[:120]}")
@@ -78,4 +86,4 @@ def test_irsa_36_images_sentence_is_the_same_in_readme_and_judge_mode():
 
 def test_readme_has_the_results_at_a_glance_heading_and_keeps_the_old_anchor():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert '\n<h2 id="at-a-glance">Results at a glance</h2>\n' in text
+    assert '\n<h2 id="results-at-a-glance"><a id="at-a-glance"></a>Results at a glance</h2>\n' in text
