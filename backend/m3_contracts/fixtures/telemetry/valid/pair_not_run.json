@@ -1,0 +1,92 @@
+{
+ "fixture_version": 1,
+ "contract": "telemetry.pair",
+ "kind": "valid",
+ "rule_ids": [
+  "TC-07"
+ ],
+ "spec_sha256": {
+  "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+ },
+ "document": {
+  "content": {
+   "record_kind": "hypothesis_content",
+   "schema_version": "m3.telemetry.hypothesis_content/1",
+   "run_id": "FIXTURE-RUN-0",
+   "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+   "key": {
+    "job_id": "job-grid_3-main",
+    "attempt_id": "attempt-0",
+    "index": 2
+   },
+   "block_id": "inj-0",
+   "scenario_id": "injection/inj-0",
+   "arm": "grid_3",
+   "family": "main",
+   "q_inverse_au_exact": "2/3",
+   "q_float_hex": "0x1.5555555555555p-1",
+   "geometry": "geometry-descriptor-0",
+   "effective_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+   "input_sha256": "fa2c8cc4f28176bbeed4b736df569a34c79cd3723e9ec42f9674b4d46ac6b8b8",
+   "status": "NOT_RUN",
+   "counters": null,
+   "counter_null_reasons": {},
+   "counters_provenance": null,
+   "outcome_available": false,
+   "output_sha256": null,
+   "resource_limits": {
+    "job_wall_seconds": 12,
+    "global_wall_seconds": 600,
+    "memory_hard_limit_mib": 1024,
+    "rlimit_as_mib": 1024,
+    "max_tasks": 8,
+    "max_input_bytes": 262144,
+    "max_output_bytes_per_job": 16777216,
+    "max_output_bytes_per_run": 134217728,
+    "max_detections_per_field": 180,
+    "max_reported_tracklets_per_job": 1000,
+    "blas_threads": 1,
+    "concurrent_jobs": 1
+   }
+  },
+  "operational": {
+   "record_kind": "hypothesis_operational",
+   "schema_version": "m3.telemetry.hypothesis_operational/1",
+   "key": {
+    "job_id": "job-grid_3-main",
+    "attempt_id": "attempt-0",
+    "index": 2
+   },
+   "content_sha256": "565275832ceb3358edb48e0732cd6666cc4afbd3b05e64d18d86bf7d160c58a0",
+   "started_at": "2000-01-01T00:00:00Z",
+   "monotonic_wall_s": null,
+   "cpu_s": null,
+   "peak_rss_bytes": null,
+   "peak_rss_missing_reason": "not run",
+   "cgroup": {
+    "memory_peak_bytes": null,
+    "oom_events": null,
+    "oom_kill_events": null,
+    "missing_reason": "not run"
+   },
+   "process_count": 0,
+   "signal": null,
+   "exit_code": null,
+   "output_bytes": 0,
+   "limit_guard_hit": "none",
+   "oom_event_observed": false,
+   "environment": {
+    "python": "3.12.3",
+    "numpy": "recorded-at-run",
+    "scipy": "recorded-at-run",
+    "astropy": "recorded-at-run",
+    "blas": "single-thread",
+    "time_tables_sha256": "0e07cf830957701d43c183f1515f63e6b68027e528f43ef52b1527a520ddec82",
+    "os": "recorded-at-run"
+   },
+   "host_load_1min": 0.1,
+   "pid": 1234
+  }
+ }
+}

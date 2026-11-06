@@ -1,0 +1,249 @@
+{
+ "fixture_version": 1,
+ "contract": "generator.truth",
+ "kind": "valid",
+ "rule_ids": [
+  "GC-26"
+ ],
+ "spec_sha256": {
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+ },
+ "document": {
+  "table_kind": "truth",
+  "schema_version": "m3.generator.truth/1",
+  "block_id": "inj-zero",
+  "scenario_id": "injection/inj-zero",
+  "namespace": "fixture",
+  "scenario_kind": "injection",
+  "density": "nominal",
+  "adapter_mount_allowed": false,
+  "primary_mover_declared_before_generation": true,
+  "primary_mover_id": "m0",
+  "seed_namespace": {
+   "root_seed_commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+   "derivation": "sha256 of canonical [root_seed, block_id, component, item_id]"
+  },
+  "objects": [
+   {
+    "object_id": "s00",
+    "kind": "static",
+    "primary": false,
+    "detected": true,
+    "family": null,
+    "latent_snr": null
+   },
+   {
+    "object_id": "s01",
+    "kind": "static",
+    "primary": false,
+    "detected": true,
+    "family": null,
+    "latent_snr": null
+   },
+   {
+    "object_id": "s02",
+    "kind": "static",
+    "primary": false,
+    "detected": true,
+    "family": null,
+    "latent_snr": null
+   },
+   {
+    "object_id": "s03",
+    "kind": "static",
+    "primary": false,
+    "detected": true,
+    "family": null,
+    "latent_snr": null
+   },
+   {
+    "object_id": "s04",
+    "kind": "static",
+    "primary": false,
+    "detected": true,
+    "family": null,
+    "latent_snr": null
+   },
+   {
+    "object_id": "m0",
+    "kind": "mover",
+    "primary": true,
+    "detected": false,
+    "family": "inner_belt",
+    "latent_snr": 60.0
+   },
+   {
+    "object_id": "m1",
+    "kind": "mover",
+    "primary": false,
+    "detected": false,
+    "family": "hilda",
+    "latent_snr": 8.0
+   }
+  ],
+  "exposures": [
+   {
+    "exposure_id": "x0",
+    "epoch_id": "e0",
+    "visit_id": "v0",
+    "mjd_utc": 60000.0,
+    "retained": false,
+    "n_background": 0
+   },
+   {
+    "exposure_id": "x1",
+    "epoch_id": "e1",
+    "visit_id": "v0",
+    "mjd_utc": 60000.010416666664,
+    "retained": false,
+    "n_background": 0
+   },
+   {
+    "exposure_id": "x2",
+    "epoch_id": "e2",
+    "visit_id": "v0",
+    "mjd_utc": 60000.020833333336,
+    "retained": false,
+    "n_background": 0
+   },
+   {
+    "exposure_id": "x3",
+    "epoch_id": "e3",
+    "visit_id": "v1",
+    "mjd_utc": 60000.333333333336,
+    "retained": false,
+    "n_background": 0
+   }
+  ],
+  "detection_map": [],
+  "masks": {
+   "fov": [
+    {
+     "object_id": "m0",
+     "exposure_id": "x0",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x1",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x2",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x3",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x0",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x1",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x2",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x3",
+     "value": true
+    }
+   ],
+   "detection": [
+    {
+     "object_id": "m0",
+     "exposure_id": "x0",
+     "value": false
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x1",
+     "value": false
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x2",
+     "value": false
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x3",
+     "value": false
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x0",
+     "value": false
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x1",
+     "value": false
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x2",
+     "value": false
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x3",
+     "value": false
+    }
+   ],
+   "dropout": [
+    {
+     "object_id": "m0",
+     "exposure_id": "x0",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x1",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x2",
+     "value": true
+    },
+    {
+     "object_id": "m0",
+     "exposure_id": "x3",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x0",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x1",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x2",
+     "value": true
+    },
+    {
+     "object_id": "m1",
+     "exposure_id": "x3",
+     "value": true
+    }
+   ]
+  }
+ }
+}
