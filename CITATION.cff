@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use HIPPARCHUS, please cite it as below. Fields marked OWNER-TO-FILL are placeholders."
+message: "If you use HIPPARCHUS, please cite it as below. The release date is an OWNER-TO-FILL placeholder: nothing has been released or uploaded."
 title: "HIPPARCHUS"
 type: software
 abstract: "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents."
 authors:
-  - family-names: "OWNER-TO-FILL"
-    given-names: "OWNER-TO-FILL"
+  - family-names: "Tampachaniotis"
+    given-names: "Evangelos"
     affiliation: "AETHENOVA"
 version: "1.1.0"
 date-released: "OWNER-TO-FILL"
