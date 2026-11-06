@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 pinned: false
 license: mit
-short_description: SPHEREx epoch-to-epoch change checks, live from IRSA
+short_description: Has this star really changed? SPHEREx images compared across time, with a clear no when the comparison is not valid.
 ---
 
 ![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)

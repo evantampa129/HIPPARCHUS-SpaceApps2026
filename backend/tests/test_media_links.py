@@ -29,14 +29,16 @@ def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
     assert re.search(r"<video controls preload='metadata' playsinline poster='img/film_poster\.(png|webp)'", block)
     assert "media/hipparchus_aethenova_29s.mp4" in block and "kind='captions'" in block and "AI-generated" in block
     assert re.findall(r"<b>([^<]+)</b>", block) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]
-    assert REPO + "report/HIPPARCHUS_AETHENOVA_FINAL.pdf" in block and "https://evantampa129-hipparchus.hf.space" in block
+    # RULE CHANGE (owner 2026-12-15, item 12): the buttons open the PDFs themselves, served from this site as report.pdf and slides.pdf (copies of the committed files)
+    assert "href='report.pdf'" in block and "href='slides.pdf'" in block and "https://evantampa129-hipparchus.hf.space" in block
     assert PAGE.count("<video controls preload='metadata'") == 1, "one film player on the page (the scene clips use preload none)"
 
 
 def test_app_footer_and_readme_link_the_film_and_report():
     app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
-    # RULE CHANGE (owner 2026-12-14): one footer link "Video and report" to the Start-here block, instead of two links (the report one did not open the report)
-    assert "Video and report" in app and "Read the report (PDF)" not in app and "#film" in app
+    # RULE CHANGE (owner 2026-12-15, item 12): the footer section "For judges & experts" has the report PDF, the slides PDF and the video (in-app player); it replaces the one
+    # link "Video and report" of 2026-12-14, whose report link did not open the report.
+    assert "For judges &amp; experts" in app and "Read the report (PDF)" in app and "Slides (PDF)" in app and "Watch the video" in app and "Video and report" not in app
     first = "\n".join((ROOT / "README.md").read_text().splitlines()[:20])
     for t in ("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "video/hipparchus_aethenova_29s.mp4", "https://evantampa129-hipparchus.hf.space"):
         assert t in first, t

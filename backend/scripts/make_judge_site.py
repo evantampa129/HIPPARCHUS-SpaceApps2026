@@ -824,6 +824,59 @@ def _light_images(page: str) -> str:
     return head + sep + body
 
 
+@_lazy
+def glance_section() -> str:
+    """"Validation at a glance" (owner 2026-12-15, item 20): five lines under "Start here", each saying what was tested and the result. Every number is a claims-registry
+    display or comes from the benchmark results file the benchmark paragraph below already reads."""
+    from hipparchus import claims
+    c = {x["id"]: x["display"] for x in claims.build()["claims"]}
+    m = json.loads((ROOT / "submission" / "benchmark" / "results.json").read_text())["metrics"]["held_out"]
+    comp, fp = m["completeness"], m["false_positive_rate_objects_stable"]
+    rows = [
+        ("Held-out benchmark", f"real SPHEREx stars, split and rule fixed before the run: known variables detected {comp['k']}/{comp['n']}, stable stars flagged {fp['k']}/{fp['n']}."),
+        ("Blind test, round 1", f"pre-registered, failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
+        ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED x2 steps."),
+        ("Multiple comparisons", f"with many epochs a stable star shows a false change in {c['multi.any_pair_rate']} of random subsets; a Benjamini-Hochberg step flags {c['multi.bh_q05_rate']}."),
+        ("External check", f"ASAS-SN, a different telescope, saw RW Aur brighten the same way over the same dates ({c['external.change_sep']}); direction only."),
+    ]
+    lis = "".join(f"<li><b>{esc(k)}:</b> {esc(v)}</li>" for k, v in rows)
+    return f"<aside class='glance' aria-labelledby='glance-h'><h3 id='glance-h'>Validation at a glance</h3><ul>{lis}</ul></aside>"
+
+
+def fold_sections(page: str) -> str:
+    """Item 20: the long sections between the first long section and the footer become <details> blocks (closed), with a short table of contents in the <!--TOC--> marker.
+    The first heading of a section is its summary; an address that points inside a closed block opens it (small script at the end of the page)."""
+    start = page.index("<section class='case'>\n <h2>How the science is challenged")
+    end = page.index("<footer>Team AETHENOVA")
+    body, out, toc, i, n = page[start:end], [], [], 0, 0
+    tag = re.compile(r"<section\b[^>]*>|</section>")
+    while i < len(body):
+        m = tag.search(body, i)
+        if not m or m.group().startswith("</"):
+            out.append(body[i:] if not m else body[i:m.end()]); i = len(body) if not m else m.end(); continue
+        depth, j = 0, m.start()
+        for t in tag.finditer(body, m.start()):
+            depth += -1 if t.group().startswith("</") else 1
+            if depth == 0:
+                j = t.end(); break
+        sec = body[m.start():j]
+        out.append(body[i:m.start()])
+        h = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
+        title = re.sub(r"<[^>]+>", "", h.group(1)).strip() if h else "More"
+        idm = re.search(r"\bid='([^']+)'", sec[:sec.index(">")])
+        n += 1
+        fid = idm.group(1) if idm else f"part-{n}"
+        toc.append((fid, title))
+        out.append(f"<details class='fold' id='fold-{fid}'><summary>{esc(title)}</summary>{sec}</details>")
+        i = j
+    folded = "".join(out)
+    toc_html = ("<div class='toc' role='group' aria-label='Contents'><b>Contents</b> " + " · ".join(f"<a href='#{f}'>{esc(t)}</a>" for f, t in toc) + "</div>")
+    page = page[:start] + folded + page[end:]
+    script = ("<script>function openFor(){var h=location.hash.slice(1);var e=h&&document.getElementById(h);while(e){if(e.tagName==='DETAILS')e.open=true;e=e.parentElement}}"
+              "addEventListener('hashchange',openFor);openFor();</script>")
+    return page.replace("<!--TOC-->", toc_html).replace("</main></body></html>", script + "</main></body></html>")
+
+
 def main():
     # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
     # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
@@ -842,6 +895,10 @@ def main():
     for k in ("hipparchus_mark",):
         for v in ("light", "dark"):
             shutil.copy(ROOT / "frontend" / "src" / "assets" / "logos" / f"{k}_{v}.webp", OUT / "img" / "logos" / f"{k}_{v}.webp")
+    # Item 12 (owner 2026-12-15): the report and the slides open as PDFs from this site under plain names. They are copies of the committed PDFs, made here on every run,
+    # so they cannot drift (backend/tests/test_judge_pdfs.py compares the checksums).
+    for src, dst in (("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "report.pdf"), ("presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "slides.pdf")):
+        shutil.copy2(ROOT / src, OUT / dst)
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
     film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
                 if f.exists())
@@ -955,7 +1012,7 @@ main{{max-width:980px;margin:0 auto;padding:16px}}
 a{{color:var(--acc)}} code{{font-size:13px}} .muted{{color:var(--muted);font-size:14px}}
 header h1{{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em}} .flow{{font-weight:600;letter-spacing:.04em;color:var(--acc)}}
 nav a{{margin-right:14px}}
-.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .starthere{{margin:14px 0}} .starthere video{{width:100%;max-height:60vh;background:#000;border-radius:10px}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}}
+.bigbuttons{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}} .starthere{{margin:14px 0}} .starthere video{{width:100%;max-height:60vh;background:#000;border-radius:10px}} .bigbtn{{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}} .bigbtn b{{font-size:18px}} .bigbtn span{{font-size:14px;color:var(--muted)}} @media (max-width:820px){{.bigbuttons{{grid-template-columns:1fr}}}} .morelinks{{font-size:14px;color:var(--muted)}} nav a{{display:inline-block;min-height:44px;line-height:44px;padding:0 10px}} .glance{{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:14px 0;background:var(--card)}} .glance h3{{margin:4px 0 6px}} .glance ul{{margin:0;padding-left:20px;font-size:15px}} .toc{{font-size:14px;margin:10px 0;line-height:1.9}} .toc a{{white-space:nowrap}} details.fold{{border-top:1px solid var(--line);margin:0}} details.fold>summary{{cursor:pointer;font-size:20px;font-weight:600;padding:14px 0;min-height:44px}} details.fold>section>h2:first-child{{display:none}}
 .judgepath{{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 .case{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}}
 .tag{{font-size:13px;padding:2px 8px;border-radius:12px;vertical-align:middle}} .tag.ok{{background:var(--ok)}} .tag.warn{{background:var(--warn)}} .tag.neutral{{background:var(--na)}}
@@ -1013,20 +1070,22 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
 <p class='small'>29.4 s. Real screen recordings of the app and real SPHEREx images; English captions are burned in and also provided as a track. The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
-<a class='bigbtn' href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
-<a class='bigbtn' href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
+<a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
+<a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
 {FEEDBACK_HTML}
 </section>
+{glance_section()}
+<!--TOC-->
 <p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
 so nothing here waits for a live archive download.</p>
 <nav aria-label='Sections'><a href='#cases'>Cases</a><a href='#film'>Film</a>
-<a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report</a>
-<a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides</a>
+<a href='report.pdf'>Report</a>
+<a href='slides.pdf'>Slides</a>
 <a href='#reproduce'>Reproduce</a></nav>
 <p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#wrong'>How we can be wrong</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
@@ -1034,9 +1093,9 @@ so nothing here waits for a live archive download.</p>
 <section id='papers' class='case media' aria-label='Slides and report'>
  <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
- <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Seven-slide presentation (PDF)</a> ·
+ <p><a href='slides.pdf'>Seven-slide presentation (PDF)</a> ·
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>
- <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Research report (PDF)</a> ·
+ <a href='report.pdf'>Research report (PDF)</a> ·
  <a href='{REPO}/blob/main/report/hipparchus_live_qa_report.pdf'>Live QA report (AETHENOVA-TR-2026-03)</a><br>
  <a href='{REPO}#reproduce-the-results'>Reproduce every number</a></p></div>
 </section>
@@ -1098,6 +1157,7 @@ The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI
 validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
 </main></body></html>
 """
+    page = fold_sections(page)
     page = _light_images(page)
     (OUT / "index.html").write_text(page)
     print("wrote", OUT / "index.html", sorted(p.name for p in (OUT / "img").iterdir()))
