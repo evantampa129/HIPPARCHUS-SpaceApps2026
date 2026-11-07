@@ -15,7 +15,7 @@ detection or Planet X claim is made. Each item has an evidence file listed in
 - Pixel-level plain differencing as a baseline (detections on refused pairs called unreliable, not false).
 - A 2MASS zero-point attempt that found no usable star in the 2MASS wavelength range, so M2 stays NOT_CALIBRATED.
 - A graph-based association variant, compared with the default linking on simulated fields (default stays default).
-- A live Docker Space configuration with an outbound host allowlist (not deployed).
+- A live Docker Space configuration with an outbound host allowlist (now deployed on Hugging Face, cpu-basic).
 - The registration offset range is corrected to 0.07 to 0.22 px.
 
 ## [1.0.0] - OWNER-TO-FILL (not released)

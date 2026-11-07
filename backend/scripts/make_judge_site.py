@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
 OUT = ROOT / "docs"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
+LIVE_APP = "https://huggingface.co/spaces/evantampa129/hipparchus"
 
 
 def cached_query(ra, dec, **_):
@@ -839,7 +840,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .flowd li{{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
 </style></head><body><main>
-<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>.</p>
+<p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='{LIVE_APP}'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
 <header><div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
 <p class='ai'>Both logos are AI-generated.</p>
 <h1>HIPPARCHUS · Judge Mode</h1>
@@ -852,7 +853,7 @@ so nothing here waits for a live archive download.</p>
 <nav><a href='#rw_aur'>RW Aurigae</a><a href='#barnard'>Barnard's Star</a><a href='#wise0855'>WISE 0855</a>
 <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Report (PDF)</a>
 <a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Slides (PDF)</a>
-<a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
+<a href='{LIVE_APP}'>Live app</a><a href='#film'>Video</a><a href='#explorers'>Explorers</a><a href='#scenes'>Scenes</a><a href='#reproduce'>Reproduce</a><a href='{REPO}'>Code</a>
 <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a><a href='{REPO}/blob/main/FINAL_IMPLEMENTATION_CHECKLIST.md'>Checklist</a></nav>
 </header>
 {verdicts_section()}{proper_motion_section()}{false_colour_section()}
