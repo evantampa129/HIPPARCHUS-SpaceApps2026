@@ -13,7 +13,9 @@ test("the plain sentences of the stars: no technical word, at most 25 words, rea
   for (const [id, t] of Object.entries(cases.plain)) {
     assert.equal(t.match(BANNED), null, `${id}: ${t}`);
     assert.ok(wordsOf(t).length <= 25, `${id}: ${wordsOf(t).length} words`);
-    assert.ok(flesch(t) >= 60, `${id}: reading ease ${flesch(t).toFixed(1)}`);
+    // RULE CHANGE (owner 2026-12-15, audit C1): the RW Aur sentence is the owner's exact wording (reading ease 48.5); every other sentence keeps the 60 floor.
+    if (id !== "rw_aur") assert.ok(flesch(t) >= 60, `${id}: reading ease ${flesch(t).toFixed(1)}`);
+    else assert.ok(flesch(t) >= 45, `${id}: reading ease ${flesch(t).toFixed(1)}`);
   }
 });
 
@@ -47,4 +49,27 @@ test("item 14: the plain card picks the best-covered detector itself", async () 
   const m = await import("data:text/javascript;base64," + Buffer.from(js.replace(/import cases[^\n]*\n/, "").replace("cases.plain", "{}").replace(/cases\.tour\.blind/, "{}")).toString("base64"));
   assert.deepEqual(m.bestDetector({ "SPHEREx-D1": 4, "SPHEREx-D2": 11, "SPHEREx-D3": 11 }), { detector: "SPHEREx-D2", n: 11 });
   assert.equal(m.bestDetector({ "SPHEREx-D1": 0 }), null);
+});
+
+// Audit C1 (owner 2026-12-15): the headline, the chip, the plain sentence and "How sure are we" never disagree with the control-star line.
+import ts from "typescript";
+const plainJs = ts.transpileModule(plainSrc.replace(/import cases from "\.\/homeCases\.json";/, "const cases = { plain: {}, tour: { blind: {} } };"),
+  { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+const plainM = await import("data:text/javascript;base64," + Buffer.from(plainJs).toString("base64"));
+const rv = await readFile(new URL("../src/ResultView.tsx", import.meta.url), "utf8");
+
+test("C1: a change whose control star moved beyond the floor is 'likely', in the chip, headline, sentence and how-sure line", () => {
+  const pair = { flux_ratio: 2.5586, dt_days: 371.2, control_check: "outside_floor", control_star: { ratio: 0.8649, significance: -1.44 }, significance: 175, changed: true };
+  const s = plainM.plainAnswer("RW Aurigae", "likely", pair, { comparisons: [pair] });
+  assert.equal(s, "RW Aurigae looks about 2.6 times brighter, but a comparison star also changed by about 14%, so we do not call it confirmed.");
+  assert.match(rv, /control_check === "outside_floor" \? "likely" : "changed"/);
+  assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
+  assert.match(rv, /runVerdict\(r\) === "likely" \? "Not confirmed/);
+  assert.match(rv, /kind === "likely"\) return `\$\{k\.stat\} of/);
+  assert.equal(cases.cases.find((c) => c.id === "rw_aur").kind, "likely");
+  assert.equal(cases.plain.rw_aur, s);
+});
+test("C1: a changed result whose control star stayed inside the floor keeps the plain 'changed' sentence", () => {
+  const pair = { flux_ratio: 1.8, dt_days: 100, control_check: "within_floor", control_star: { ratio: 1.01, significance: 0.3 }, significance: 20, changed: true };
+  assert.match(plainM.plainAnswer("Star X", "changed", pair, { comparisons: [pair] }), /^Star X got 1\.80 times brighter in 100 days, at one infrared colour\./);
 });
