@@ -23,7 +23,7 @@ export const CHALLENGE_ROWS: ChallengeRow[] = [
     feature: "Simulated point sources injected into real cutouts are found a third of the time at 3 times the local flux error and every time from 10 times. There is no calibrated limiting magnitude yet, only limits in flux-error units.",
     evidence: { label: "injection_recovery_real_cutouts.json", href: EV + "injection_recovery_real_cutouts.json" } },
   { objective: "Check a result against something independent",
-    feature: "An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only.",
+    feature: "An ASAS-SN check on 2026-12-07 found the same direction (×1.34 in the optical, September 2025 to March 2026); a re-run on 2026-12-15 found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty). It confirms direction and order of magnitude only.",
     evidence: { label: "external_check_rw_aur.json", href: EV + "external_check_rw_aur.json" } },
   { objective: "Let anyone try it and see the refusals",
     feature: "A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence.",
