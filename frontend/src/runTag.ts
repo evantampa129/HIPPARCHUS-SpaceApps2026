@@ -9,8 +9,9 @@ export function runInfo(r: { analysis_id: string; target_evidence?: unknown; sto
   return { id: r.analysis_id, source: r.target_evidence ? "stored" : r.archive_status === "live" ? "live" : "cached", date: (r.generated_at || "").slice(0, 10), epochs: r.n_epochs };
 }
 
+// Item 0.5 (final list): no date of any kind in the tag. "cached" reads "cached result"; the RunInfo still carries date for callers, but it is never shown.
 export function describeRun(i: RunInfo): string {
-  const day = i.date ? `, ${i.date}` : "";
   const id = /^[0-9a-f]{16}$/.test(i.id) ? i.id.slice(0, 8) : i.id;
-  return `Run ${id} (${i.source}${day}, ${i.epochs} ${i.epochs === 1 ? "epoch" : "epochs"})`;
+  const source = i.source === "cached" ? "cached result" : i.source;
+  return `Run ${id} (${source}, ${i.epochs} ${i.epochs === 1 ? "epoch" : "epochs"})`;
 }

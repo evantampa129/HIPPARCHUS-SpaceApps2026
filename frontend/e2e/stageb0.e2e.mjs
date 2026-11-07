@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { openEverything } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const missing = missingPrerequisite();
@@ -74,4 +75,31 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
     await pg.close();
   });
   }
+
+  test("0.5: every date-like string on the rendered pages of the stored results is the observation date of a shown epoch", async () => {
+    const DATE = /\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:\d{1,2}, )?20\d\d\b/g;
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const problems = [];
+    for (const mode of ["explore", "science"]) for (const star of ["rw_aur", "barnard"]) {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      const days = new Set();
+      pg.on("response", async (res) => {
+        if (!/\/api\/(analyze|explore\/stored_preset)/.test(res.url()) || !(res.headers()["content-type"] ?? "").includes("json")) return;
+        try { for (const e of (await res.json()).epochs ?? []) if (e.date_obs) days.add(e.date_obs.slice(0, 10)); } catch { /* not an analysis */ }
+      });
+      if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      await pg.waitForTimeout(900);
+      await openEverything(pg);
+      const ext = await (await pg.request.get(`${base}/api/external_check/rw_aur`)).json();   // the observation months of the ASAS-SN check, quoted on several pages
+      const months = new Set([...days].map((d) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`));
+      for (const p of ext.pairs ?? []) { months.add(p.from); months.add(p.to); }
+      // Chart axis ticks (text inside an svg) are calendar labels, not dates of anything that happened; every other text node is checked.
+      const lines = await pg.evaluate(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (!el || el.closest("script,style,noscript,svg")) continue; const t = n.textContent.replace(/\s+/g, " ").trim(); if (t) out.push(t); } return out; });
+      for (const line of lines) for (const m of line.matchAll(DATE)) if (!days.has(m[0].slice(0, 10)) && !months.has(m[0])) problems.push(`${mode}/${star}: ${m[0]} in ${line.slice(0, 100)}`);
+      assert.ok(days.size > 0, `${mode}/${star}: the observation dates were read from the analysis`);
+      await pg.close();
+    }
+    assert.deepEqual(problems, []);
+  });
 });

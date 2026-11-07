@@ -22,7 +22,6 @@ import json
 import shutil
 import subprocess
 from collections import Counter
-from datetime import UTC, datetime
 from pathlib import Path
 
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
@@ -348,7 +347,6 @@ def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
     body = "".join(f"<h2>{_e(t)}</h2>{c}" + (imgs if t == "Measurement" else "") for t, c in secs)
     src = evidence_dir / spec["evidence"]
     sha = hashlib.sha256(src.read_bytes()).hexdigest()
-    gen = datetime.now(UTC).isoformat(timespec="seconds")
     notes = _notes(spec["evidence"], sha, secs).replace('<h2 id="notes-title" style="counter-increment:none"></h2>',
                                                         '<h2 id="notes-title" style="counter-increment:none">Notes</h2>')
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
@@ -356,7 +354,7 @@ def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
             f"<body><h1>{_e(spec['title'])}</h1><p class=\"banner\">{_e(BANNER)} Source: "
             f"<code>submission/evidence/{_e(spec['evidence'])}</code>, sha256 <code>{sha}</code>"
             f"<sup><a href=\"#fn1\">1</a></sup>.</p>{body}{notes}"
-            f"<footer>HIPPARCHUS mini report, generated {gen} from the evidence file above.</footer></body></html>")
+            f"<footer>HIPPARCHUS mini report, built from the evidence file above.</footer></body></html>")
 
 
 def pdf_tool() -> str | None:

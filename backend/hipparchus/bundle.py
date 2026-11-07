@@ -201,7 +201,7 @@ def environment(root: Path = ROOT) -> dict[str, str]:
 def _readme(case: str, man: dict) -> str:
     spec = CASES[case]
     lines = [f"HIPPARCHUS reproduction bundle: {spec['title']}", "",
-             f"Built {man['built_at']} from the published evidence (nothing recomputed).",
+             "Built from the published evidence (nothing recomputed).",
              "No FITS data inside: every input is a link with its sha256 in manifest.json.", "",
              "Check the bundle against your cache, or (slow, opt-in) against the archive:",
              "    python tools/bundle.py verify .            # cache only",
@@ -237,7 +237,7 @@ def build(case: str, out_dir: Path = BUNDLE_DIR, root: Path = ROOT, evidence_dir
             src.append({"path": f"backend/{rel}", "sha256": sha256_file(p)})
     main = ev[spec["evidence"]]
     man = {
-        "case": case, "title": spec["title"], "built_at": _now(),
+        "case": case, "title": spec["title"],
         "built_from": "published evidence in submission/evidence (cached, not recomputed)",
         "evidence_files": [{"path": f"submission/evidence/{spec['evidence']}",
                             "sha256": sha256_file(evidence_dir / spec["evidence"])}],

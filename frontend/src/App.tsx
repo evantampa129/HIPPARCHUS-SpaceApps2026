@@ -1235,7 +1235,7 @@ function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: 
   return (
     <section className="card">
       <h2>Archive search <Badge status={obs.archive_status} stored={!!obs.target_evidence} /></h2>
-      <p>{obs.observations.length} SPHEREx science exposures cover this position{obs.queried_at ? ` (queried ${obs.queried_at})` : ""}.</p>
+      <p>{obs.observations.length} SPHEREx science exposures cover this position.</p>
       <div className="dets">
         {Object.entries(obs.per_detector).sort().map(([d, n]) => obs.target_evidence
           ? <span key={d} className="det">{d}: {n}</span>

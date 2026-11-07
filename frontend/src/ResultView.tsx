@@ -169,7 +169,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const lc = document.querySelector('[data-testid="light-curve"] svg');
     return { name, title, answer, kindLabel: moving ? "Moving object" : displayOnly ? "Images only" : chipFor(kind!, kind === "likely" && likelyBecause(r) === "cautious").text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
       dateA: ea ? day(ea) : undefined, dateB: eb ? day(eb) : undefined, chartSvg: lc ? lc.outerHTML : undefined, numbers,
-      source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link, savedOn: new Date().toISOString().slice(0, 10) };
+      source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link };
   };
   const savePdf = () => {
     const html = printHtml(saveInfo());

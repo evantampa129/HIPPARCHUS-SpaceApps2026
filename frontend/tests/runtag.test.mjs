@@ -8,14 +8,14 @@ const src = await readFile(new URL("../src/runTag.ts", import.meta.url), "utf8")
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
 
-test("a stored run is labelled stored with its id, date and epoch count", () => {
+test("a stored run is labelled stored with its id and epoch count (RULE CHANGE: owner-approved, item 0.5: no date)", () => {
   const i = m.runInfo({ analysis_id: "0123456789abcdef", target_evidence: { name: "x" }, generated_at: "2026-12-07T10:00:00+00:00", n_epochs: 56 });
-  assert.equal(m.describeRun(i), "Run 01234567 (stored, 2026-12-07, 56 epochs)");
+  assert.equal(m.describeRun(i), "Run 01234567 (stored, 56 epochs)");
 });
 
 test("a live run is labelled live, and one epoch is singular", () => {
   const i = m.runInfo({ analysis_id: "abcdef0123456789", generated_at: "2026-12-08T01:02:03+00:00", n_epochs: 1, archive_status: "live" });
-  assert.equal(m.describeRun(i), "Run abcdef01 (live, 2026-12-08, 1 epoch)");
+  assert.equal(m.describeRun(i), "Run abcdef01 (live, 1 epoch)");
 });
 
 test("every section that shows run numbers renders the run label", () => {
@@ -38,7 +38,7 @@ test("a stored robustness run is named by its evidence file and has no invented 
 test("a run read from a saved listing is called cached, never live", () => {
   const i = m.runInfo({ analysis_id: "abcdef0123456789", generated_at: "2026-12-08T01:02:03+00:00", n_epochs: 5, archive_status: "cached" });
   assert.equal(i.source, "cached");
-  assert.match(m.describeRun(i), /\(cached, 2026-12-08, 5 epochs\)/);
+  assert.match(m.describeRun(i), /\(cached result, 5 epochs\)/);
 });
 
 test("the run label wraps: it never forces the page wider than a 320 px screen", () => {

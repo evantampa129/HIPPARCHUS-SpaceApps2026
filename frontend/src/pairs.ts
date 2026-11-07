@@ -31,7 +31,7 @@ export const PAIR_COLUMNS = ["pair_id", "epoch_a", "epoch_b", "days_apart", "wav
 
 /** The pair table of a result as CSV. Header lines start with #; one row per comparable pair. */
 export function pairsCsv(pairs: Pair[], star: string, generatedAt: string): string {
-  const head = [`# HIPPARCHUS pair table for ${star}, generated ${generatedAt}`, "# One row per comparable pair. Significances are in sigma; floors are fractions. Experimental: a flag is not a discovery."];
+  const head = [`# HIPPARCHUS pair table for ${star}`, "# One row per comparable pair. Significances are in sigma; floors are fractions. Experimental: a flag is not a discovery."];
   const rows = pairs.map((p) => [p.pair_id, p.a, p.b, p.dt_days, p.lambda_a_um, p.lambda_b_um, p.flux_ratio, p.delta_flux, p.delta_flux_err,
     p.significance, p.significance_with_floor, p.significance_with_floor_conservative, p.calibration_floor, p.calibration_floor_conservative, p.changed].map(cell).join(","));
   return [...head, PAIR_COLUMNS.join(","), ...rows].join("\n") + "\n";

@@ -136,7 +136,6 @@ export function spectrumCsv(sp: SpectrumCoadd, generatedAt: string, unit: "mjy" 
     `# Provenance: analysis ${sp.analysis_ids.join(", ")}; RA ${sp.ra} Dec ${sp.dec}; detectors ${sp.detectors.join(", ")}; aperture ${sp.aperture_radius_px} px, sky annulus ${sp.sky_annulus_px.join("-")} px.`,
     `# Data: SPHEREx ${sp.releases.join(", ") || "release n/a"}${sp.dois.length ? ` (DOI ${sp.dois.join(", ")})` : ""}; ${sp.n_used} of ${sp.n_input} exposures used (the rest were rejected, unmeasured or outside the window).`,
     `# Unit: ${unit === "mjy" ? sp.units.converted : sp.units.native}`,
-    `# Generated: ${generatedAt}`,
   ];
   const cols = ["detector", "lambda_um", "lambda_lo_um", "lambda_hi_um", "n_exposures", unit === "mjy" ? "flux_mJy_in_aperture" : "flux_MJy_per_sr_x_pixels",
     unit === "mjy" ? "flux_err_mJy" : "flux_err_MJy_per_sr_x_pixels", "chi2_red", "date_min", "date_max", "exposures"];

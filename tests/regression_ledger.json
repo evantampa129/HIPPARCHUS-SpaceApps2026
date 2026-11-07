@@ -449,6 +449,24 @@
      "name": "test(`0.3: every valid RW Aurigae pair"
     }
    ]
+  },
+  {
+   "id": "b0-5-no-dates",
+   "description": "No download, run, query, build or save date is readable in the pages, README, Judge Mode, reports or downloads",
+   "tests": [
+    {
+     "file": "backend/tests/test_no_dates.py",
+     "name": "def test_readme_and_judge_mode_show_only_observation_dates"
+    },
+    {
+     "file": "frontend/tests/noDates.test.mjs",
+     "name": "test(\"the print view, the text file and the CSV"
+    },
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "test(\"0.5: every date-like string"
+    }
+   ]
   }
  ]
 }

@@ -17,6 +17,19 @@ _RULES: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+# Item 0.5 of the final list: a date of when something was queried, retrieved or downloaded is never shown ("..., queried through the archive on <date>)" loses the date).
+_RUN_DATES = [
+    (re.compile(r"(\b(?:queried|retrieved|downloaded|fetched|accessed)\b[^;)]{0,200}?)\s+on\s+20\d\d-\d\d-\d\d"), r"\1"),
+    (re.compile(r",?\s*\b(?:queried|retrieved|downloaded|fetched|accessed)\s+20\d\d-\d\d-\d\d"), ""),
+]
+
+
+def no_run_dates(text: str) -> str:
+    for pat, rep in _RUN_DATES:
+        text = pat.sub(rep, text)
+    return text
+
+
 def typo(text: str) -> str:
     for pat, rep in _RULES:
         text = pat.sub(rep, text)
@@ -26,7 +39,7 @@ def typo(text: str) -> str:
 def typo_deep(obj):
     """typo() applied to every string inside a JSON-like value (dicts, lists, strings); numbers, booleans and None are returned as they are. For routes that serve stored text for display only."""
     if isinstance(obj, str):
-        return typo(obj)
+        return typo(no_run_dates(obj))
     if isinstance(obj, dict):
         return {k: typo_deep(v) for k, v in obj.items()}
     if isinstance(obj, list):

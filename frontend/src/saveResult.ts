@@ -7,12 +7,12 @@ export interface SaveInfo {
   chartSvg?: string;
   numbers: [string, string][];          // label, value (with its condition)
   source: string; dois: string[];
-  link: string; savedOn: string;
+  link: string;
 }
 
 export const METHOD_LINE = "Method v2.1 (frozen). Detection threshold 5 sigma.";
 export const DISCLAIMER = "Experimental. Student project by team AETHENOVA. Not NASA.";
-export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}, ${i.savedOn}. Method v2.1. ${i.link}`;
+export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}. Method v2.1. ${i.link}`;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -36,7 +36,7 @@ table { border-collapse: collapse; width: 100%; font-size: 10pt; } td { border-t
 @media print { .bar { display: none; } body { padding: 0; } }
 </style></head><body>
 <div class="bar"><button onclick="window.print()">Print or save as PDF</button><button id="sh" hidden onclick="navigator.share({title:document.title,url:'${esc(i.link)}'})">Share</button></div>
-<p class="small">HIPPARCHUS · SPHEREx photos compared fairly · ${esc(i.savedOn)}</p>
+<p class="small">HIPPARCHUS · SPHEREx photos compared fairly</p>
 <h1>${esc(i.title)}</h1><div class="badge">${esc(i.kindLabel)}</div>
 <p>${esc(i.answer)}</p>${imgs}
 ${i.chartSvg ? `<div class="chart">${i.chartSvg}</div>` : ""}
@@ -51,10 +51,10 @@ ${i.chartSvg ? `<div class="chart">${i.chartSvg}</div>` : ""}
 
 export function textFile(i: SaveInfo): string {
   return [`HIPPARCHUS result: ${i.title}`, i.kindLabel, "", i.answer, "", ...i.numbers.map(([k, v]) => `${k}: ${v}`), "",
-    `Source: ${i.source}${i.dois.length ? ` (DOI ${i.dois.join(", ")})` : ""}`, METHOD_LINE, `Link: ${i.link}`, `Saved: ${i.savedOn}`, `Cite: ${cite(i)}`, DISCLAIMER, ""].join("\n");
+    `Source: ${i.source}${i.dois.length ? ` (DOI ${i.dois.join(", ")})` : ""}`, METHOD_LINE, `Link: ${i.link}`, `Cite: ${cite(i)}`, DISCLAIMER, ""].join("\n");
 }
 
 export function csvFile(i: SaveInfo): string {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  return ["name,value", ...[["star", i.name], ["result", i.kindLabel], ["answer", i.answer], ...i.numbers, ["source", i.source], ["method", METHOD_LINE], ["link", i.link], ["saved", i.savedOn]].map(([k, v]) => `${q(k)},${q(v)}`)].join("\n") + "\n";
+  return ["name,value", ...[["star", i.name], ["result", i.kindLabel], ["answer", i.answer], ...i.numbers, ["source", i.source], ["method", METHOD_LINE], ["link", i.link]] .map(([k, v]) => `${q(k)},${q(v)}`)].join("\n") + "\n";
 }
