@@ -1,0 +1,3 @@
+# Only what the lab adds. The scientific stack comes from backend/pyproject.toml (pip install -e backend).
+# First real start: gradio 6.32.0 (Python 3.12, locked science stack from backend/requirements-lock.txt).
+gradio>=6.32,<7
