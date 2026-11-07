@@ -1,0 +1,151 @@
+{
+ "schema_version": "evidence-registry/1",
+ "purpose": "Machine-readable list of the stored scientific artifacts that the read-only evidence API may serve. It records status, review state, limitations and the sha256 each artifact must have. The presence of an artifact never implies validation; a missing artifact or a different hash makes the API refuse to serve it.",
+ "rules": [
+  "is_discovery is never true",
+  "validated is never true",
+  "scores are model-comparison scores, not probabilities",
+  "an artifact whose hash differs from this registry is withheld, not corrected",
+  "this file is edited by hand when an artifact or a review changes, and the tests re-check every hash"
+ ],
+ "modules": {
+  "M0": {
+   "name": "Calibration redesign (fit-only analysis and draft pre-registered protocol)",
+   "scientific_status": "BLOCKED",
+   "review": {
+    "state": "not_independently_reviewed",
+    "verdict": null,
+    "note": "Partial run (B1-B4 identifiability only); no held-out evaluation, no B5/B6, no power simulation. The protocol is a DRAFT pending independent review."
+   },
+   "limitations": [
+    "No new calibration data have been acquired or measured.",
+    "B1, B3 and B4 are not identifiable on the seven fit stars; a pair-based floor is an upper bound until the spectral mismatch inside the pair window is modelled."
+   ]
+  },
+  "M1": {
+   "name": "Injection-recovery benchmark and detector tests",
+   "scientific_status": "EXPERIMENTAL",
+   "review": {
+    "state": "independently_reviewed_once",
+    "verdict": "ACCEPT WITH FIXES",
+    "note": "Revision 2 corrected the reviewed findings; a second independent review is open."
+   },
+   "limitations": [
+    "Synthetic injections into real cutouts of one development field; not a validated detection completeness.",
+    "The S/N label is not a physical S/N; completeness depends on the detector variant (with or without the variance map).",
+    "Placement samples only the quietest part of the usable area, so completeness is an upper bound."
+   ]
+  },
+  "M2": {
+   "name": "Statistical null feasibility assessment",
+   "scientific_status": "NOT_CALIBRATED",
+   "review": {
+    "state": "independently_reviewed_three_times",
+    "verdict": "ACCEPT WITH FIXES",
+    "note": "A fourth independent review of revision 3 is required before any protocol design."
+   },
+   "limitations": [
+    "No calibrated p-value exists for any candidate; every NOT_FEASIBLE verdict of the assessment holds.",
+    "The split of the total floor into per-source and per-exposure terms is unknown."
+   ]
+  },
+  "M3": {
+   "name": "Moving-object linking engine",
+   "scientific_status": "EXPERIMENTAL",
+   "review": {
+    "state": "independently_reviewed_three_times",
+    "verdict": "ACCEPT WITH FIXES",
+    "note": "Corrections were implemented after the third review; the benchmark file describes the PREVIOUS engine and is stale."
+   },
+   "limitations": [
+    "No real detection table has been linked; the regression on three known asteroids is circular and not an independent recovery.",
+    "The 0.15 arcsec allowance is a bright-mover setting; faint-mover capability is not demonstrated.",
+    "The benchmark has not been re-run for the corrected engine."
+   ]
+  },
+  "M4": {
+   "name": "Interpretable Bayesian model comparison",
+   "scientific_status": "EXPERIMENTAL",
+   "review": {
+    "state": "independently_reviewed_once",
+    "verdict": "ACCEPT WITH FIXES",
+    "note": "Revision corrected the reviewed findings; a second independent review is open."
+   },
+   "limitations": [
+    "Scores are model-comparison scores, not probabilities and not calibrated significance.",
+    "The demonstration is on the development field that built the pipeline; it is not an independent benchmark.",
+    "Events below about 6 sigma of their exposure cannot be separated from heavy tails."
+   ]
+  }
+ },
+ "artifacts": [
+  {
+   "id": "m4.bayes_baseline_benchmark",
+   "path": "submission/benchmark/bayes_baseline_benchmark.json",
+   "sha256": "07eadc062de5b70e970a83bee051a12e23a75c7e9f5e9b93e47308c95acd8daf",
+   "module": "M4",
+   "description": "Synthetic benchmark of the model comparison plus a descriptive demonstration on the two stored development-field candidates.",
+   "role": "candidate_model_comparison",
+   "synthetic_parts": true,
+   "artifact_status": "current"
+  },
+  {
+   "id": "m1.injection_recovery",
+   "path": "submission/benchmark/injection_recovery.json",
+   "sha256": "1fed4345079afad8d5bcd50f079a5574447dd59d3fb33b074993eac6a2973460",
+   "module": "M1",
+   "description": "Synthetic injection-recovery benchmark (revision 2) and the reproduction of candidate 1.",
+   "role": "candidate_detectability",
+   "synthetic_parts": true,
+   "artifact_status": "current"
+  },
+  {
+   "id": "m1.completeness_summary",
+   "path": "submission/benchmark/m1_completeness_summary.json",
+   "sha256": "5f3e05ca3513d8ca55974c4b20f18febf4d4dc49700b3ff0fa3731288581062f",
+   "module": "M1",
+   "description": "Small derived summary of the stored M1 completeness results (verbatim copy of selected fields; script backend/scripts/summarize_m1_completeness.py).",
+   "role": "completeness_summary",
+   "synthetic_parts": true,
+   "derived_from": "m1.injection_recovery",
+   "artifact_status": "current"
+  },
+  {
+   "id": "m3.linking_benchmark",
+   "path": "submission/benchmark/linking_benchmark.json",
+   "sha256": "5f17c528fa08906910cc3de0a4108691641d8b489abb36743459fbed5a3b55f2",
+   "module": "M3",
+   "description": "Benchmark of the previous linking engine.",
+   "role": "module_status_only",
+   "artifact_status": "stale",
+   "stale_reason": "Produced by the engine before the follow-up review fixes; the corrected engine has not been benchmarked. See linking_benchmark_stale_notice.json."
+  },
+  {
+   "id": "m3.linking_benchmark_stale_notice",
+   "path": "submission/benchmark/linking_benchmark_stale_notice.json",
+   "sha256": "d81efb8fd2cd396243b595437f42c4dd8ec9045d163bcad469d02f612a4eff0c",
+   "module": "M3",
+   "description": "Separate notice that marks the benchmark as stale.",
+   "role": "module_status_only",
+   "artifact_status": "current"
+  },
+  {
+   "id": "m2.feasibility_simulations",
+   "path": "submission/benchmark/m2_feasibility_simulations.json",
+   "sha256": "8a187d8c2af021a5015357d7dd097645e4a78d2b078872dd86d7a7a120461ca3",
+   "module": "M2",
+   "description": "Simulations of the null-feasibility assessment (revision 3).",
+   "role": "module_status_only",
+   "artifact_status": "current"
+  },
+  {
+   "id": "m0.redesign_fit_only",
+   "path": "submission/benchmark/m0_redesign_fit_only.json",
+   "sha256": "d48c4640870f34ff4f4b3ce7396501815adf303ab3d6373bf157ac639d20f8f9",
+   "module": "M0",
+   "description": "Partial fit-only analysis (stopped at its runtime budget).",
+   "role": "module_status_only",
+   "artifact_status": "partial"
+  }
+ ]
+}

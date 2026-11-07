@@ -1,0 +1,123 @@
+{
+ "name": "hipparchus blind discovery validation protocol",
+ "version": "2",
+ "status": "REJECTED_FOR_FREEZING_BY_INDEPENDENT_REVIEW",
+ "created": "2026-11-24",
+ "supersedes": "validation_protocol_v1.json (rejected for freezing by independent review, 2026-11-24)",
+ "not_retroactive": "Rules here were not derived on, and are not applied to, the development field (WD 0947+857). Diagnostics seen there are hypotheses; the neighbouring-flag and simultaneous-detector checks are REPORTED as diagnostics, never used as gates.",
+ "what_v1_got_wrong_and_v2_does": {
+  "statistic_null_unit_mismatch": "v1 compared a place's extreme over all pairs with visit-group extremes; not exchangeable (reproduced: P(p<=0.05) = 0.51 / 0.14 / 0.013 for groups of 5 / unequal / 400 against a place of 84 pairs; tests/test_falsealarm_adversarial.py). v2: the null unit is a CONTROL PLACE measured in the identical pair set; p = (1 + #{controls >= t}) / (1 + K), exactly uniform on ranks under exchangeability (enumerated for K <= 4).",
+  "snr_matching": "v1 'within a factor of 2 where enough exist' is discretionary and anti-conservative (P(p<=0.05) about 0.5 and 0.97 at S/N 100 and 70 against 140). v2: relative tolerance 0.15, same detector and wavelength bin, identical pair set, hard minimum K; otherwise UNCALIBRATED with the counts. Nothing is relaxed.",
+  "dependence_unit": "v1 named the visit of epoch a; visits are not independent (visit 17 is epoch b in 51 of 115 pairs). v2 does not need independence: controls share exposures with the place and with each other, and exchangeability is what the rank p-value needs.",
+  "family_and_procedure": "v1 text said Holm over places, the code did Bonferroni over rows. v2: Holm over all M places, in code (assess_places), two-sided only, side fixed in advance, family not doubled.",
+  "controls_count": "ceil(M/alpha) - 1 counts exchangeable control PLACES (M=14: 279; M=50: 999), not visits or exposures; falsealarm.required_controls is exact (Fraction arithmetic)."
+ },
+ "statistical_validity_conditions": [
+  "C1 exchangeability: under H0 the candidate place and its matched control places are exchangeable (same pair set, detector, wavelength bin, S/N within tolerance, same processing). Stated per field in a written argument of at least five words; NEVER verified by code.",
+  "C2 the family of places is fixed before any pair statistic: places are clusters of DETECTIONS (positions) from all usable epochs, built before measurement; places with no valid pair stay in the family (p = 1).",
+  "C3 each control place is a place that the same detect-then-measure path would have produced; controls are not chosen using the candidate's pair statistics.",
+  "C4 alpha = 0.05 is a declared parameter of the primary procedure, not a tuned value; a different alpha needs a new protocol version.",
+  "C5 if K < required_controls(M, alpha) for a place, that place has no p-value; it counts in the family as p = 1."
+ ],
+ "inputs": {
+  "field": "one untouched field with >= 15 visits, simultaneous other-detector coverage, no development exposures (independent_field_candidates.json); chosen and recorded before any measurement",
+  "visit_definition": "exposures sorted by MJD over ALL listed exposures (not only usable ones); a gap >= 0.5 d starts a new visit; the chaining caveat is accepted and reported",
+  "epoch_and_pair_usability": "evaluated per place, not at the field-centre star"
+ },
+ "statistic": {
+  "name": "max |z| over the place's valid comparison pairs, z = nominal significance of production compare()",
+  "requirement": "must be calibrated independently of S/N before its p-values mean anything beyond the matched stratum",
+  "current_status": "NOT_CALIBRATED: the development run shows robust scale 0.16 / 0.85 / 1.07 / 2.10 for S/N <5 / 5-20 / 20-60 / >60, and reprojection of epoch b loses flux one-sidedly (median -0.83%). v2 therefore decides only inside S/N strata and reports bright places UNCALIBRATED unless K controls exist; experimental uncertainty model v3 is BLOCKED and is not assumed."
+ },
+ "measurement": {
+  "photometry": "production compare.photometry on the native grid for each epoch; the resampled-epoch asymmetry is recorded as a limitation until a native-grid or resampling-corrected measurement is validated",
+  "systematic_floor": "none until v3 is feasible; stated as a limitation"
+ },
+ "first_field_role": "calibration test of the matched null, not discovery. Pass/fail in numbers (TO_BE_CONFIRMED_BY_REVIEW): every control place gets a leave-one-out p-value against the other matched controls; under exchangeability these are uniform on {1/(1+K),...,1}. The null is NOT accepted if the exact one-sided binomial 95% lower confidence bound of the share with p <= 0.05 exceeds 0.05, or if fewer than required_controls(M, alpha) controls exist for any stratum used. Passing means 'not rejected', not 'validated'.",
+ "candidate_classification": {
+  "categories": [
+   "UNCALIBRATED",
+   "INCONCLUSIVE",
+   "REQUIRES_REVIEW",
+   "SUPPORTED_CANDIDATE",
+   "REJECTED"
+  ],
+  "supported_requires": [
+   "Holm over the family rejects this place at alpha",
+   "p_value status ASSUMPTIONS_STATED_UNVERIFIED with a written argument",
+   "at least two flagged pairs that survive leave-one-exposure-out (removing any single exposure leaves at least one flagged pair of the same sign)",
+   "negative controls passed",
+   "catalogue query completed and association unambiguous"
+  ],
+  "artifact_tests": [
+   "PSF-consistency: brightest edge neighbour over peak, compared with the same ratio of unflagged isolated stars of the same exposure (threshold TO_BE_SET_FROM_FIT_STARS)",
+   "variance-plane: variance at the peak pixel over the exposure's own variance-versus-signal relation (threshold TO_BE_SET_FROM_FIT_STARS)"
+  ],
+  "neighbouring_flag_policy": "recorded per flagged exposure; no veto (41% of detected-source apertures have a policy-plane pixel within 4 px in the development field)"
+ },
+ "power": "required before any claim of sensitivity: injection of point sources into real epochs at known S/N through the identical path (not yet done)",
+ "required_independent_evidence_before_any_claim": [
+  "a second epoch type or instrument for any candidate",
+  "reviewer acceptance of the frozen protocol and code hash",
+  "a field-level calibration report that passes the first-field test"
+ ],
+ "parameters_to_be_set_by_the_reviewer_before_freezing": {
+  "snr_tolerance": "0.15 proposed (relative)",
+  "artifact_test_thresholds": "from fit-star distributions",
+  "first_field_binomial_rule": "as stated, to confirm"
+ },
+ "prohibited": [
+  "applying this protocol to the development field as a benchmark",
+  "changing the family, alpha, stratum rule or decision rule after seeing the field's pair statistics",
+  "using holdout calibration stars for any parameter",
+  "calling a category a detection"
+ ],
+ "freeze_procedure": "freeze only after an independent reviewer accepts this version; record the protocol hash and the sha256 of falsealarm.py and discovery.py in the frozen file",
+ "canonical_form_of_hash": "json.dumps(document without the hash field, sort_keys=True, separators=(',', ':'), ensure_ascii=False) encoded as UTF-8, SHA-256",
+ "independent_review_2026-11-24_second": {
+  "verdict": "reject for freezing: the rank formula is correct, but the protocol cannot be executed as written, its calibration test cannot fail, and the code reached SUPPORTED_CANDIDATE on invalid inputs",
+  "critical": [
+   "C1 identical-pair-set rule: on the development field every one of 14 places had a distinct valid pair set, so every place would be UNCALIBRATED (reviewer scripts, not reproduced by the author)",
+   "C2 control count unreachable with same-field controls: K <= M-1 gives p >= 1/M while the rule needs p <= alpha/M; the protocol never says where controls outside the family come from; a Tarone-type family is a possible reduction",
+   "C3 no driver code builds places, controls, snr, wavelength_bin, pair ids; hashing falsealarm.py and discovery.py would freeze none of those choices",
+   "C4 assess_places reached SUPPORTED on invalid inputs (one control listed 59 times, family members reused as controls, controls restricted to unflagged places: 97% of pure-noise simulated fields gave a SUPPORTED candidate, guarantee flag ignored, alpha 0.5 accepted)",
+   "C5 the leave-one-out first-field test cannot fail: the share of p <= 0.05 is floor(0.05 n)/n by construction"
+  ],
+  "high": [
+   "H1 an S/N stratum does not fix the z-scale (four places at S/N 35-41 had robust scales 0.75-1.42)",
+   "H2 the 15% window is anti-conservative at its edges (P(p<=0.05) 0.206 with all controls at the window edge)",
+   "H3 detect-then-measure selection: the sign of z depends on which epoch detected the source",
+   "H4 exchangeability must hold conditional on everything used to choose the controls; a filtered control set (isolated stars) violates it for crowded candidates",
+   "H5 Holm with shared controls is valid unconditionally over control draws, not conditional on the drawn sample",
+   "H6 text said Holm while the category applied Bonferroni",
+   "H7 artifact thresholds, negative-control criterion and leave-one-exposure-out are undefined"
+  ],
+  "fixed_in_code_after_review": [
+   "unique control ids, controls disjoint from the family, unique place ids (C4)",
+   "finite, non-negative stat_abs, positive snr, non-empty and non-duplicated pair sets, order-insensitive pair sets (C4)",
+   "alpha <= 0.05 and snr_tolerance <= 0.15 enforced (C4)",
+   "guarantee_applies is a hard condition for SUPPORTED (C4)",
+   "category decided on the Holm-adjusted p-value (H6)",
+   "a place without a flagged pair is not a candidate; catalogue status per place",
+   "status name in the contract docstring (M3)"
+  ],
+  "not_fixed_design_level": [
+   "C1",
+   "C2",
+   "C3",
+   "C5",
+   "H1",
+   "H2",
+   "H3",
+   "H4",
+   "H5 (to be stated as an unconditional guarantee)",
+   "H7",
+   "M2 leakage wording",
+   "M4 what follows the first field"
+  ],
+  "disputed_by_the_author": "none; the development-field and simulation numbers are the reviewer's and have not been reproduced by the author",
+  "not_approved": true
+ },
+ "draft_sha256_before_second_review": "ed28b7c952e08490e8182f939cdad12d0114edbec720c89b222c44aa4e62157a",
+ "draft_sha256_of_canonical_json": "c0247f8d6aa9bee7f28635f771260e835542724dcf72f6cf1d150f61c7194bf2"
+}

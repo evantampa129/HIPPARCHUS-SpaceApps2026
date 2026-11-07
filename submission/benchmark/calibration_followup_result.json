@@ -1,0 +1,110 @@
+{
+ "scope": "D1-only follow-up. New stars, disjoint from the original benchmark targets.",
+ "objects": {
+  "calspec_1732526": {
+   "status": "measured",
+   "split": "fit",
+   "eligible_pairs": 1361
+  },
+  "calspec_1802271": {
+   "status": "measured",
+   "split": "fit",
+   "eligible_pairs": 257
+  },
+  "agk81_266": {
+   "status": "measured",
+   "split": "fit",
+   "eligible_pairs": 92
+  },
+  "feige110": {
+   "status": "measured",
+   "split": "fit",
+   "eligible_pairs": 75
+  },
+  "grw70_5824": {
+   "status": "measured",
+   "split": "fit",
+   "eligible_pairs": 14
+  },
+  "calspec_1743045": {
+   "status": "too_few_pairs",
+   "split": "holdout",
+   "eligible_pairs": 0
+  },
+  "calspec_1757132": {
+   "status": "too_few_pairs",
+   "split": "holdout",
+   "eligible_pairs": 0
+  },
+  "calspec_1805292": {
+   "status": "measured",
+   "split": "holdout",
+   "eligible_pairs": 12
+  },
+  "calspec_1808347": {
+   "status": "measured",
+   "split": "holdout",
+   "eligible_pairs": 561
+  },
+  "calspec_1812095": {
+   "status": "measured",
+   "split": "holdout",
+   "eligible_pairs": 129
+  }
+ },
+ "saturation_challenge": {
+  "bd29_2091": {
+   "epochs": 51,
+   "valid_pairs": 0,
+   "explicitly_flagged_epochs": 48,
+   "passed": true
+  }
+ },
+ "fit_stars": 5,
+ "held_out_stars": 3,
+ "shared_fit_holdout_exposures": [
+  "2025W26_1A_0632_2",
+  "2025W28_1B_0171_1",
+  "2025W28_1B_0504_1",
+  "2025W28_1B_0504_2",
+  "2025W28_1B_0504_4",
+  "2025W28_1B_0601_1",
+  "2025W28_1B_0601_2",
+  "2025W28_1B_0601_3",
+  "2025W28_1B_0601_4",
+  "2025W48_2A_0261_1",
+  "2025W48_2A_0261_2",
+  "2025W48_2A_0261_3",
+  "2025W48_2A_0678_1",
+  "2025W48_2A_0678_2",
+  "2025W48_2A_0678_4",
+  "2025W48_2A_0729_1",
+  "2025W48_2A_0729_3",
+  "2025W48_2A_0729_4",
+  "2025W49_1A_0239_1",
+  "2026W03_1A_0016_1",
+  "2026W05_2A_0565_1",
+  "2026W05_2A_0565_2",
+  "2026W05_2A_0565_3",
+  "2026W05_2A_0565_4",
+  "2026W06_2A_0254_4",
+  "2026W06_2A_0328_1",
+  "2026W06_2A_0389_1",
+  "2026W06_2A_0389_2",
+  "2026W06_2A_0389_3",
+  "2026W24_1A_0204_2",
+  "2026W25_1A_0510_1",
+  "2026W28_2A_0049_1",
+  "2026W28_2A_0105_3",
+  "2026W28_2A_0258_1",
+  "2026W28_2A_0258_2",
+  "2026W28_2A_0258_3",
+  "2026W28_2A_0317_1",
+  "2026W28_2A_0317_2",
+  "2026W28_2A_0351_2",
+  "2026W28_2A_0556_1"
+ ],
+ "status": "insufficient_independent_data",
+ "floor": null,
+ "manifest_sha256": "68a0506386cc8adaef81fbea0e45e3d964848f5bed14efdccbced621ef906af1"
+}

@@ -1,0 +1,16 @@
+{
+ "input_evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+ "method": "SIMULATED null pilot: permuted visit start times of the real Kleopatra detections",
+ "seed": 20261119,
+ "limitation": "Reuses one field, including the real asteroid detections. These empirical ranks cannot substitute for independent matched control fields.",
+ "tracks": [
+  {
+   "n_visits": 7,
+   "n_epochs": 31,
+   "rms_arcsec": 0.3935439487053558,
+   "control_exceedances": 0,
+   "n_controls": 19,
+   "p_field": 0.05
+  }
+ ]
+}

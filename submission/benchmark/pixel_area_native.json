@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "label": "MEASURED on real SPHEREx D1 cutouts; descriptive (stable stars include held-out data)",
+ "acceptance": "all stars |median| < 0.3% and corrected robust z SD <= production",
+ "passed": false,
+ "per_star": {
+  "p330e": {
+   "pairs": 133,
+   "native_median_ratio_minus_1_pct": 0.06688553761389215,
+   "native_area_corrected_median_ratio_minus_1_pct": 0.05248032545528414,
+   "area_ratio_minus_1_pct_median": 0.07406945995913627,
+   "area_ratio_minus_1_pct_p16_p84": [
+    -0.4052902350387506,
+    0.3922917573236128
+   ],
+   "corr_between_area_ratio_and_native_ratio": -0.17782740005342035,
+   "native_z_robust_sd": 0.2993345553173644,
+   "corrected_z_robust_sd": 0.25455362212955,
+   "production_z_robust_sd": 0.29799321119354316,
+   "native_flagged": 0,
+   "corrected_flagged": 0,
+   "production_flagged": 0
+  },
+  "p177d": {
+   "pairs": 78,
+   "native_median_ratio_minus_1_pct": -0.2961914990806169,
+   "native_area_corrected_median_ratio_minus_1_pct": -0.28113367475907647,
+   "area_ratio_minus_1_pct_median": 0.06630953810251583,
+   "area_ratio_minus_1_pct_p16_p84": [
+    -0.5137992382224263,
+    0.17866866616677157
+   ],
+   "corr_between_area_ratio_and_native_ratio": -0.420557616417948,
+   "native_z_robust_sd": 1.748606837512092,
+   "corrected_z_robust_sd": 1.7372432255661796,
+   "production_z_robust_sd": 1.6610716993382297,
+   "native_flagged": 2,
+   "corrected_flagged": 2,
+   "production_flagged": 2
+  },
+  "g191b2b": {
+   "pairs": 56,
+   "native_median_ratio_minus_1_pct": -0.4883409203814637,
+   "native_area_corrected_median_ratio_minus_1_pct": -0.5431616142491547,
+   "area_ratio_minus_1_pct_median": -0.08448214845275803,
+   "area_ratio_minus_1_pct_p16_p84": [
+    -0.33077666021331,
+    0.17107643859515684
+   ],
+   "corr_between_area_ratio_and_native_ratio": -0.19822659777245574,
+   "native_z_robust_sd": 1.5914981593478112,
+   "corrected_z_robust_sd": 1.5857348936248588,
+   "production_z_robust_sd": 2.3969685081640733,
+   "native_flagged": 1,
+   "corrected_flagged": 1,
+   "production_flagged": 3
+  },
+  "gd71": {
+   "pairs": 50,
+   "native_median_ratio_minus_1_pct": -0.7599938894292668,
+   "native_area_corrected_median_ratio_minus_1_pct": -0.8229691822817797,
+   "area_ratio_minus_1_pct_median": -0.09388730884981045,
+   "area_ratio_minus_1_pct_p16_p84": [
+    -0.12534801614978486,
+    0.05205429146931362
+   ],
+   "corr_between_area_ratio_and_native_ratio": -0.23977374436104196,
+   "native_z_robust_sd": 0.9246272394834565,
+   "corrected_z_robust_sd": 0.942565840508031,
+   "production_z_robust_sd": 0.8475432247149915,
+   "native_flagged": 0,
+   "corrected_flagged": 0,
+   "production_flagged": 0
+  },
+  "gd153": {
+   "pairs": 64,
+   "native_median_ratio_minus_1_pct": 0.4360848223721958,
+   "native_area_corrected_median_ratio_minus_1_pct": 0.6162584041040864,
+   "area_ratio_minus_1_pct_median": 0.09554709241004211,
+   "area_ratio_minus_1_pct_p16_p84": [
+    -0.10551807641243371,
+    0.20383406600276824
+   ],
+   "corr_between_area_ratio_and_native_ratio": -0.2849997244869482,
+   "native_z_robust_sd": 1.5739295500555175,
+   "corrected_z_robust_sd": 1.5169593754489974,
+   "production_z_robust_sd": 1.366638519483161,
+   "native_flagged": 0,
+   "corrected_flagged": 0,
+   "production_flagged": 0
+  }
+ }
+}
