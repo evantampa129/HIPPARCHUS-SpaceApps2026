@@ -33,6 +33,7 @@ from hipparchus import (
     target_evidence,
 )
 from hipparchus import fov as fovmod
+from hipparchus import progress as progressmod
 from hipparchus.pipeline import analyze
 
 app = FastAPI(title="HIPPARCHUS", version=__version__)
@@ -209,28 +210,42 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
                  detector: str = Query(..., pattern=r"^SPHEREx-D[1-6]$"),
                  limit: int | None = Query(None, ge=2, le=200),
                  wavelength_source: str | None = Query(None, pattern=r"^(wcs|wcs_nosip|cwave)$"),
-                 fov_arcmin: str | None = Query(None, max_length=64)) -> dict:
+                 fov_arcmin: str | None = Query(None, max_length=64),
+                 progress_id: str | None = Query(None, max_length=32)) -> dict:
     """Download, check and compare every epoch of one detector. Slow the first time.
+
+    progress_id (optional): an id the page makes up (8 to 32 hex digits); GET /progress/<id> then tells how far this request is while it runs.
 
     fov_arcmin (optional, hipparchus.fov): the side of the cutout in arcminutes; absent = the default 3 arcmin. The field is part of the key of the result, of the
     in-flight request and of every cutout, so an answer for one field is never served for another. A non-default field needs a live archive request: a stored-only or
     offline server answers 503 (nothing downloaded) unless it holds verified cutouts of that size."""
     choice = _fov(fov_arcmin)
+    if progress_id is not None and not progressmod.valid_id(progress_id):
+        raise HTTPException(422, "progress_id must be 8 to 32 hexadecimal digits.")
+    tracker = progressmod.Tracker(progress_id) if progress_id else None
     src = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
     key = (ra, dec, detector, limit, src) if choice.is_default else (ra, dec, detector, limit, src, choice.arcmin)
     with _LOCK:
         cached = next((item for item in reversed(_RESULTS.values()) if item.get("request") == key), None)
         if cached is not None and cached["expires_at"] > time.monotonic():
+            if tracker:
+                tracker.stage("done")
             return cached["public"]
         pending = _IN_FLIGHT.get(key)
         leader = pending is None
         if leader:
             pending = _IN_FLIGHT[key] = Future()
     if not leader:
-        return pending.result()
+        if tracker:
+            tracker.stage("waiting")
+        out = pending.result()
+        if tracker:
+            tracker.stage("done")
+        return out
     try:
         try:
-            r = analyze(ra, dec, detector, limit, wavelength_source=src, **({} if choice.is_default else {"size": choice.size_deg}))
+            r = analyze(ra, dec, detector, limit, wavelength_source=src, **({} if choice.is_default else {"size": choice.size_deg}),
+                        **({"progress": tracker} if tracker else {}))
         except cutouts.FovUnavailable:
             raise HTTPException(503, fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY)) from None
         if r["archive_status"] == "unavailable":
@@ -254,6 +269,8 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             if len(_RESULTS) > _LOCAL_RESULT_LIMIT:
                 _RESULTS.pop(next(iter(_RESULTS)))
         pending.set_result(pub)
+        if tracker:
+            tracker.stage("done")
         return pub
     except BaseException as error:
         pending.set_exception(error)
@@ -261,6 +278,14 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
     finally:
         with _LOCK:
             del _IN_FLIGHT[key]
+
+
+@app.get("/progress/{pid}")
+def progress(pid: str) -> dict:
+    """How far a running /analyze request is (the page sends its own progress_id). Unknown or expired ids answer stage "unknown", never an error."""
+    if not progressmod.valid_id(pid):
+        raise HTTPException(422, "progress id must be 8 to 32 hexadecimal digits.")
+    return progressmod.read(pid)
 
 
 def _get(aid: str) -> dict:

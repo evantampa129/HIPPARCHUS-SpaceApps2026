@@ -16,11 +16,13 @@ from hipparchus.compare import compare, compatibility
 
 def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
                 size: float = cutouts.DEFAULT_SIZE_DEG, wavelength_source: str | None = None, *,
-                query_archive=None, fetch_cutout=None) -> dict:
+                query_archive=None, fetch_cutout=None, progress=None) -> dict:
     """Download and check every exposure of one detector that covers (ra, dec).
 
     wavelength_source: one of quality.WAVELENGTH_SOURCES; None = quality's default.
     """
+    if progress:
+        progress.stage("archive")
     manifest = (query_archive or archive.query)(ra, dec)
     real_fetch = fetch_cutout is None
     fetch_cutout = fetch_cutout or cutouts.fetch
@@ -34,12 +36,25 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
             and not any(cutouts.is_cached(o["access_url"], ra, dec, size) for o in obs)):
         raise cutouts.FovUnavailable(size)
 
+    if progress:
+        progress.stage("download", n=len(obs), downloaded=0, checked=0)
+
     def one(o):
+        got = False
         try:
             c = fetch_cutout(o["access_url"], ra, dec, size)
+            got = True
+            if progress:
+                progress.bump("downloaded")
             ep = quality.load(c["path"], o["obs_id"], ra, dec, wavelength_source)
+            if progress:
+                progress.bump("checked")
             return ep, {"obs": o, "cutout": {k: c[k] for k in ("url", "sha256", "cached")}}
         except Exception as e:  # one broken file must not stop the whole target
+            if progress:
+                if not got:
+                    progress.bump("downloaded")
+                progress.bump("checked")
             return None, {"obs": o, "error": str(e)}
 
     # Downloads are I/O-bound, so we use a few threads; they cut the wait roughly in proportion.
@@ -52,15 +67,20 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
 
 
 def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
-            wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None) -> dict:
+            wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None, progress=None) -> dict:
     wavelength_source = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
     loaded = load_epochs(ra, dec, detector, limit, size=size, wavelength_source=wavelength_source,
-                         query_archive=query_archive, fetch_cutout=fetch_cutout)
+                         query_archive=query_archive, fetch_cutout=fetch_cutout, progress=progress)
     epochs = sorted(loaded["epochs"], key=lambda e: e.mjd)
+    if progress:
+        n = len(epochs)
+        progress.stage("pairs", pairs_done=0, pairs_total=n * (n - 1) // 2)
 
     refusals: Counter = Counter()
     nulls, comparisons = [], []
     for a, b in combinations(epochs, 2):
+        if progress:
+            progress.bump("pairs_done")
         v = compatibility(a, b)
         if not v.comparable:
             # We count every cause, so the summary can say how many pairs failed

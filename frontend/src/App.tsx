@@ -19,6 +19,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
 import aethenovaLogo from "./assets/aethenova-logo_ai.png";
+import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { STABILITY_LABEL, STABILITY_NOTE, capNotice } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
@@ -85,6 +86,7 @@ export default function App() {
   const [obs, setObs] = useState<Observations | null>(null);
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [epochSel, setEpochSel] = useState<string | null>(null);
   const [pairSel, setPairSel] = useState<Pair | null>(null);
@@ -133,6 +135,7 @@ export default function App() {
     request.current?.abort();
     request.current = null;
     setBusy(null);
+    setProgress(null);
   };
 
   const pick = (t: Target) => {
@@ -166,17 +169,22 @@ export default function App() {
     const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
     setBusy(ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
       : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.");
-    setError(null); setRes(null); setPairSel(null); setEpochSel(null);
+    setError(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
+    // A live analysis reports how far it is: the page makes up an id, sends it with the request and polls /progress/<id> until the answer arrives.
+    const pid = ev ? null : newProgressId();
+    const poll = pid ? window.setInterval(() => {
+      get<Progress>(`/progress/${pid}`, {}, signal).then((p) => { if (!signal.aborted) setProgress(p); }).catch(() => { /* progress is optional: a missed poll changes nothing */ });
+    }, 700) : null;
     try {
       const r = ev ? await get<Analysis>(`/target-evidence/${ev.id}/analysis`, {}, signal)
-        : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams }, signal);
+        : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams, progress_id: pid! }, signal);
       if (signal.aborted) return;
       setRes(r);
       // We open the strongest comparison first, if there is one.
       const best = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
       setPairSel(best ?? null);
     } catch (e) { if (!signal.aborted) setError(String((e as Error).message)); }
-    finally { if (!signal.aborted) setBusy(null); }
+    finally { if (poll !== null) window.clearInterval(poll); if (!signal.aborted) { setBusy(null); setProgress(null); } }
   };
 
   // From the sky map: we hand the position to the same real archive search as the form.
@@ -306,7 +314,7 @@ export default function App() {
       </>}
       {view === "spectral" && (
         <>
-          {busy && <div className="card busy" role="status">{busy}</div>}
+          {busy && <BusyCard text={busy} progress={progress} />}
           {error && <ErrorCard msg={error} embed={embed} />}
           <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
             onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
@@ -372,7 +380,7 @@ export default function App() {
 
       <OfficialTargetsPanel onUse={useOfficial} />
 
-      {busy && <div className="card busy" role="status">{busy}</div>}
+      {busy && <BusyCard text={busy} progress={progress} />}
       {error && <ErrorCard msg={error} embed={embed} />}
 
       {obs && <ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />}
@@ -413,6 +421,19 @@ export default function App() {
           ? "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
           : "Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent project, not endorsed by NASA. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science. Simulated values are labelled SIMULATED wherever they appear. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."}
       </footer>
+    </div>
+  );
+}
+
+function BusyCard({ text, progress }: { text: string; progress: Progress | null }) {
+  // The message stays; below it, once the server reports, the current step and a bar. role="status" announces the step changes politely.
+  const step = progressText(progress);
+  const frac = progressFraction(progress);
+  return (
+    <div className="card busy" role="status" data-testid="busy">
+      {text}
+      {step && <p className="hint" data-testid="progress-step">{step}</p>}
+      {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
     </div>
   );
 }

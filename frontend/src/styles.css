@@ -353,3 +353,7 @@ label.show-flagged { margin: 8px 0; }
 @media (max-width: 480px) { .tm { max-width: 100%; } }
 
 .notice { border: 1px solid var(--warn, #c99a1c); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+
+/* Progress of a running analysis. */
+.busy .bar { width: 100%; height: 8px; margin-top: 4px; accent-color: var(--accent); }
+.busy p.hint { margin: 6px 0 0; }
