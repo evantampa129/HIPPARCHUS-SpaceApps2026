@@ -76,14 +76,18 @@ def _png(fig) -> bytes:
 
 def figures(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, bytes]:
     """Small PNGs drawn straight from the evidence."""
+    spec = CASES[case]
+    return figures_from_evidence(_load(spec["evidence"], evidence_dir), spec["kind"])
+
+
+def figures_from_evidence(ev: dict, kind: str = "change") -> dict[str, bytes]:
+    """The same figures from an evidence dict of either kind; a live analysis has the schema of a "change" evidence file."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    spec = CASES[case]
-    ev = _load(spec["evidence"], evidence_dir)
     out = {}
-    if spec["kind"] == "change":
+    if kind == "change":
         # where each epoch sits in wavelength and time, and whether it was usable
         fig, ax = plt.subplots(figsize=(6.4, 3.2))
         for usable, colour, label in ((True, "#1f6f43", "usable"), (False, "#b03a2e", "rejected")):
@@ -93,7 +97,7 @@ def figures(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, bytes]:
         ax.set_xlabel("MJD")
         ax.set_ylabel("wavelength at target (um)")
         ax.legend(fontsize=8)
-        ax.set_title(f"{ev['target']['name']}: epochs ({ev['detector']})", fontsize=10)
+        ax.set_title(f"{ev['target']['name'] if ev.get('target') else 'live analysis'}: epochs ({ev['detector']})", fontsize=10)
         out["epochs"] = _png(fig)
         comps = ev["comparisons"]
         if comps:

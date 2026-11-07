@@ -492,6 +492,9 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       </ul>
       <a className="btn" href={`${API}/analysis/${r.analysis_id}/evidence.json`}>Download evidence (JSON)</a>
       <span className="hint"> Every identifier, checksum, setting and number behind this page.</span>
+      {" "}
+      <a className="btn" href={`${API}/analysis/${r.analysis_id}/report.tex.zip`} data-testid="latex-download">Download LaTeX source</a>
+      <span className="hint"> A zip with report.tex and its figures. The server does not run TeX: compile it yourself with <code>latexmk -pdf report.tex</code>.</span>
     </section>
   );
 }

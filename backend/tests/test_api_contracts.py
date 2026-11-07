@@ -323,7 +323,7 @@ def test_unmodelled_legacy_endpoints_are_pinned():
 
 UNMODELLED = [
     "GET /health", "GET /targets", "GET /robustness/{target_id}", "GET /observations", "GET /analyze",
-    "GET /analysis/{aid}/epoch/{obs_id}.png", "GET /analysis/{aid}/pair/{pid}/{kind}.png", "GET /analysis/{aid}/evidence.json",
+    "GET /analysis/{aid}/epoch/{obs_id}.png", "GET /analysis/{aid}/pair/{pid}/{kind}.png", "GET /analysis/{aid}/evidence.json", "GET /analysis/{aid}/report.tex.zip",
     "GET /explore/meta", "GET /explore/hips", "GET /explore/resolve", "GET /explore/spectrum/{aid}",
     "GET /explore/compat/{aid}/{ref}", "GET /explore/pixels/{aid}/epoch/{obs_id}", "GET /explore/pixels/{aid}/pair/{pid}",
     "GET /reproduce", "GET /reproduce/{case}.zip", "GET /report/{case}.html",

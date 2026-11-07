@@ -88,7 +88,7 @@ def test_manifest_and_cutout_names_cannot_leave_their_directory(tmp_path, ra, de
 TRAVERSAL = ["../../etc/passwd", "..%2f..%2fetc%2fpasswd", "%2e%2e/%2e%2e/etc/passwd", "....//....//etc/passwd", "/etc/passwd", "%00", "a%00.json",
              "..\\..\\windows\\win.ini", "x" * 5000, "%252e%252e%252fetc", "‥/etc/passwd"]
 ROUTES = ["/api/report/{p}.html", "/api/reproduce/{p}.zip", "/api/robustness/{p}", "/api/evidence/candidates/{p}", "/api/evidence/exposures/{p}",
-          "/api/candidates/{p}", "/api/candidates/{p}/cutouts", "/api/candidates/hc-6f2e8ca680bf/cutouts/{p}", "/api/analysis/{p}/evidence.json"]
+          "/api/candidates/{p}", "/api/candidates/{p}/cutouts", "/api/candidates/hc-6f2e8ca680bf/cutouts/{p}", "/api/analysis/{p}/evidence.json", "/api/analysis/{p}/report.tex.zip"]
 
 
 def test_no_route_serves_files_outside_its_data_for_traversal_payloads():
