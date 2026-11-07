@@ -467,6 +467,26 @@
      "name": "test(\"0.5: every date-like string"
     }
    ]
+  },
+  {
+   "id": "b0-6-judge-build-line",
+   "description": "Judge Mode footer names the public main branch and method, with no local commit hash",
+   "tests": [
+    {
+     "file": "backend/tests/test_golden_text.py",
+     "name": "test_judge_mode_text_matches_golden"
+    }
+   ]
+  },
+  {
+   "id": "b0-4-readme-36-images",
+   "description": "The IRSA 36-image sentence sits in the visible asteroid bullet of the README",
+   "tests": [
+    {
+     "file": "backend/tests/test_golden_text.py",
+     "name": "test_readme_matches_golden"
+    }
+   ]
   }
  ]
 }

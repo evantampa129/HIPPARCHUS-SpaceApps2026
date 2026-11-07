@@ -1044,7 +1044,6 @@ def main():
                        for v in cuts[1:])
     rob_all = json.loads((EVID / "robustness_current_floor.json").read_text())  # NF-01: the checks with the CURRENT floors; robustness.json is the frozen first-submission run
     cat_all = json.loads((EVID / "catalog_match.json").read_text())
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     client = TestClient(api.app)
     sections = []
     for t in api.TARGETS:
@@ -1282,7 +1281,7 @@ Infrared Science Archive. Independent project, not endorsed by NASA. The images 
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 Pilot use and in-person expert review done; responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method ensemble-v2.1.</footer>
 </main></body></html>
 """
     page = fold_sections(page)

@@ -1857,4 +1857,6 @@ validate the science (
 details
 ). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by
 backend/scripts/make_judge_site.py
-at commit b70b777.
+from the public
+main branch
+, method ensemble-v2.1.
