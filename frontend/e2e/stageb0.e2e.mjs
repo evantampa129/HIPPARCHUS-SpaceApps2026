@@ -18,7 +18,8 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
   });
   after(async () => { await suite?.stop(); });
 
-  for (const [label, only] of [["first five", ["1.10", "1.20", "1.30", "1.40", "1.50"]], ["no comparison star", ["1.10", "1.60", "1.50"]]]) test(`0.3: every valid RW Aurigae pair (${label}), opened one by one, gives a reason that matches its own numbers`, async () => {
+  for (const [label, only] of [["first five", ["1.10", "1.20", "1.30", "1.40", "1.50"]], ["no comparison star", ["1.10", "1.60", "1.50"]]]) {
+  test(`0.3: every valid RW Aurigae pair (${label}), opened one by one, gives a reason that matches its own numbers`, async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     const F = { calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 };
     // ratio -> the pair's own numbers; the ratio identifies the pair on the page
@@ -72,4 +73,5 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
     assert.deepEqual([...seen].sort(), Object.keys(kinds).sort(), "every stubbed pair was opened one by one");
     await pg.close();
   });
+  }
 });

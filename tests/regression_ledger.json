@@ -446,7 +446,7 @@
    "tests": [
     {
      "file": "frontend/e2e/stageb0.e2e.mjs",
-     "name": "0.3: every valid RW Aurigae pair"
+     "name": "test(`0.3: every valid RW Aurigae pair"
     }
    ]
   }
