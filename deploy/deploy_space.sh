@@ -27,7 +27,7 @@ fi
 copy() { mkdir -p "$OUT/$(dirname "$1")" && cp -r "$ROOT/$1" "$OUT/$1"; }
 for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
          submission/evidence submission/bundles \
-         frontend/index.html frontend/package.json frontend/package-lock.json \
+         frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
          frontend/tsconfig.json frontend/vite.config.ts frontend/src \
          deploy/constraints.txt; do
   copy "$f"
