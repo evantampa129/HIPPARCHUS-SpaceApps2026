@@ -148,7 +148,7 @@ def health() -> dict:
     return {"status": "ok", "version": __version__}
 
 
-@app.get("/targets", summary="The targets", description="One-line description: the list of preset stars with their position, detector, proper motion and how many stored epochs each has. Read-only, from stored data.",
+@app.get("/targets", summary="The targets", description="The list of preset stars with their position, detector, proper motion and how many stored epochs each has. Read-only, from stored data.",
          responses={200: {"description": "A list of targets (the first one is shown).", "content": {"application/json": {"example": [{"id": "rw_aur", "name": "RW Aurigae", "ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1", "stored_epochs": 56,
                                                                                                                          "has_motion_track": False, "why": "Young star known to vary; unsaturated in detector 1, so a real comparison is possible."}]}}}})
 def targets() -> list[dict]:

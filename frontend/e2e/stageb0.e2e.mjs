@@ -102,4 +102,46 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
     }
     assert.deepEqual(problems, []);
   });
+  test("0.8: '← All cases' on the moving-object example leaves neither ?example= nor ?star= in the address", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    // The two example routes are stubbed with the stored RW Aurigae analysis, so the test needs no real moving-object files.
+    await pg.route("**/api/explore/mover_example", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 150.5, dec: 2.5, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
+    });
+    await pg.route("**/api/explore/mover_example/analysis", async (r) => {
+      const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
+      j.stored_example = { name: "Kleopatra", kind: "asteroid" }; j.analysis_id = "ffffffffffffffff"; j.comparisons = []; j.ra = 150.5; j.dec = 2.5;
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(j) });
+    });
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.waitForTimeout(900);
+    await pg.getByTestId("movers-example").first().click();
+    await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
+    assert.match(pg.url(), /example=moving/);
+    await pg.getByTestId("new-target").click();
+    await pg.waitForTimeout(900);   // the address follows the form after 400 ms
+    const q = new URL(pg.url()).searchParams;
+    assert.ok(!q.has("example") && !q.has("star"), `no example= or star= after All cases: ${pg.url()}`);
+    assert.equal(await pg.getByTestId("target-checks-moving").count(), 0, "the example is gone from the page");
+    await pg.close();
+  });
+  test("0.8: the 'Epochs over time' strip draws its date labels at 12 px or more at 390 px, with no sideways scroll", async () => {
+    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "science" });
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.waitForTimeout(900);
+    const svg = pg.getByTestId("timeline");
+    await svg.waitFor({ timeout: 30000 });
+    const m = await svg.evaluate((el) => {
+      const vb = el.viewBox.baseVal, drawn = el.getBoundingClientRect().width;
+      const sizes = [...el.querySelectorAll("text")].map((t) => parseFloat(getComputedStyle(t).fontSize) * (drawn / vb.width));
+      return { sizes, scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth };
+    });
+    assert.ok(m.sizes.length >= 2, "the strip names its first and last date");
+    for (const z of m.sizes) assert.ok(z >= 11.95, `a label is drawn at ${z.toFixed(2)} px`);
+    assert.ok(m.scrollW <= m.innerW, `no horizontal scroll: ${m.scrollW} > ${m.innerW}`);
+    await pg.close();
+  });
 });

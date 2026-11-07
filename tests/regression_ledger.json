@@ -497,6 +497,36 @@
      "name": "status line: silent when off"
     }
    ]
+  },
+  {
+   "id": "b0-8-all-cases-address",
+   "description": "All cases on the moving-object example clears example= and star= from the address",
+   "tests": [
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "0.8: '← All cases'"
+    }
+   ]
+  },
+  {
+   "id": "b0-8-epoch-strip-labels",
+   "description": "The Epochs over time strip draws its date labels at 12 px or more at 390 px",
+   "tests": [
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "0.8: the 'Epochs over time' strip"
+    }
+   ]
+  },
+  {
+   "id": "b0-8-docs-description",
+   "description": "The documented API routes carry a description without the One-line description prefix",
+   "tests": [
+    {
+     "file": "backend/tests/test_api_docs_description.py",
+     "name": "test_each_documented_route_has_a_description_and_an_example"
+    }
+   ]
   }
  ]
 }

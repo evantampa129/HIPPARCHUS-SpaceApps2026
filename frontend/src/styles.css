@@ -43,6 +43,7 @@ button.primary { background: var(--btn-hi); border-color: var(--btn-hi-line); co
 .timeline .ok, .dot.ok { fill: var(--ok); background: var(--ok); }
 .timeline .bad, .dot.bad { fill: var(--bad); background: var(--bad); }
 .tick { fill: var(--muted); font-size: 11px; }
+.timeline .tick { font-size: 12px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; }
 .split { display: flex; gap: 16px; flex-wrap: wrap; }
 .sky { width: 320px; max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; border: 1px solid var(--line); }

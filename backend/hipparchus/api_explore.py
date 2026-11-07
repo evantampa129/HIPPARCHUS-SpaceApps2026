@@ -743,7 +743,7 @@ _STORED_PRESET_LOCK = threading.Lock()
 
 
 @router.get("/stored_preset/{target_id}/analysis", summary="The stored result of one star",
-            description="One-line description: the analysis of a preset star built only from the stored listing and stored cutouts of this server (method version ensemble-v2.1); no live run and no archive query. The three presets are rw_aur, barnard and wise0855.",
+            description="The analysis of a preset star built only from the stored listing and stored cutouts of this server (method version ensemble-v2.1); no live run and no archive query. The three presets are rw_aur, barnard and wise0855.",
             responses={200: {"description": "The analysis (the start of the answer for barnard is shown).", "content": {"application/json": {"example": {"detector": "SPHEREx-D6", "n_epochs": 58, "n_usable": 0, "stored_result": {"id": "barnard", "name": "Barnard's Star"}, "comparisons": []}}}}})
 def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}$")) -> dict:
     """The analysis of one of the three preset stars built ONLY from what this server stores: its stored listing and its stored cutouts.
@@ -809,7 +809,7 @@ class ReproduceCard(BaseModel):
 
 
 @router.get("/stored_preset/{target_id}/reproduce", response_model=ReproduceCard, summary="How to reproduce a stored result",
-            description="One-line description: the method version (ensemble-v2.1), the repository commit when the server knows it, the SHA-256 of every stored input file and the commands to repeat the result.",
+            description="The method version (ensemble-v2.1), the repository commit when the server knows it, the SHA-256 of every stored input file and the commands to repeat the result.",
             responses={200: {"description": "The reproduction card (the start of the answer for barnard is shown).", "content": {"application/json": {"example": {"id": "barnard", "name": "Barnard's Star", "method_version": "ensemble-v2.1", "repo_commit": None,
                                                                                                                                                          "inputs": [{"file": "0104dc97cb842146909654c7.fits", "bytes": 3962880, "sha256": "7af02021da8ae40fd7c53dcdb2079e25a5b7e95bac3b36714a5f32f48039fe93"}], "commands": ["./reproduce.sh"]}}}}})
 def stored_preset_reproduce(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}$")) -> dict:

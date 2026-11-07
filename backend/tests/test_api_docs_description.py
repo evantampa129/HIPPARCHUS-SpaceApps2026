@@ -22,7 +22,7 @@ def test_each_documented_route_has_a_description_and_an_example():
     paths = _spec()["paths"]
     for r in ROUTES:
         op = paths[r]["get"]
-        assert op["summary"] and op["description"].startswith("One-line description:"), r
+        assert op["summary"] and op["description"].strip() and not op["description"].startswith("One-line description"), r
         assert "example" in op["responses"]["200"]["content"]["application/json"], r
 
 

@@ -3,6 +3,7 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
+import { useChartWidth } from "./useChartWidth";
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
@@ -701,7 +702,7 @@ export default function App() {
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
     setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);
-    { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
+    { const q = new URLSearchParams(window.location.search); if (q.has("star") || q.has("example")) { q.delete("star"); q.delete("example"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too, and leaves neither ?star= nor ?example= in the address
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
   const liveJob = useRef<string | null>(null);   // the progress id of the live run on screen: the job id the server can cancel
@@ -1296,13 +1297,15 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
 }
 
 function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; highlighted: string[]; compat: Compat | null; fovArcmin: number }) {
+  // The strip is drawn at its real screen width, so its 12 px date labels stay 12 px on a 390 px phone.
+  const [W, chartRef] = useChartWidth();
   // With a first epoch selected, epochs that cannot be compared with it are drawn hollow and say why.
   const verdict = new Map((compat?.others ?? []).map((c) => [c.obs_id, c]));
   if (r.epochs.length === 0) {
     return <section className="card"><h2>Timeline</h2><p className="hint" role="status">No exposures to show: the archive returned no usable epochs for this detector and position.</p></section>;
   }
   // We place the epochs on a real time axis (MJD), so gaps between visits are visible.
-  const W = 900, pad = 20;
+  const pad = 20;
   const t0 = Math.min(...r.epochs.map((e) => e.mjd)), t1 = Math.max(...r.epochs.map((e) => e.mjd));
   const x = (m: number) => pad + ((m - t0) / Math.max(t1 - t0, 1)) * (W - 2 * pad);
   // Audit 2026-12-16: 56 epochs fall in 3 visits, so the dots lay on top of each other and no epoch could be picked. Dots that would overlap are stacked
@@ -1314,6 +1317,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   return (
     <section className="card">
       <h2>Timeline <RunTag info={runInfo(r)} /></h2>
+      <div ref={chartRef as React.RefObject<HTMLDivElement>}>
       <svg viewBox={`0 0 ${W} ${H}`} className="timeline" data-testid="timeline" role="img" aria-label="Epochs over time">
         <line x1={pad} x2={W - pad} y1={mid} y2={mid} className="axis" />
         {r.epochs.map((e, i) => (
@@ -1328,6 +1332,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
         <text x={pad} y={H - 4} className="tick">{byDate(t0)}</text>
         <text x={W - pad} y={H - 4} className="tick" textAnchor="end">{byDate(t1)}</text>
       </svg>
+      </div>
       <p className="hint"><span className="dot ok" /> usable <span className="dot bad" /> rejected by the quality checks. <span className="dot dim" /> hollow: cannot be compared with the selected epoch. Click an epoch to inspect it or to use it as the first epoch below. <span data-testid="timeline-fov">Every cutout of this series is {fmtArcmin(fovArcmin)} wide.</span></p>
       <SeriesChart id="chart-wavelength" title="Wavelength against time" yLabel="wavelength at target (µm)" points={wavelengthSeries(r.epochs)} selected={selected}
         highlighted={highlighted} onSelect={onSelect} note="Every epoch; only epochs at the same wavelength can be compared." />
