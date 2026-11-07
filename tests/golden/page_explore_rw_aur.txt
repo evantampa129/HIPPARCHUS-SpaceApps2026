@@ -23,7 +23,7 @@ External tools; they may be offline.
 RW Aurigae: no clear change
 ≈
 No clear change
-Run <ID> (cached, <DATE>, 4 epochs)
+Run <ID> (cached result, 4 epochs)
 ← All cases
 Share this result
 ⬇ Save this result
@@ -272,7 +272,7 @@ at RA
 CACHED listing (archive offline)
 Field of view
 3 arcmin (default)
-Run <ID> (cached, <DATE>, 4 epochs)
+Run <ID> (cached result, 4 epochs)
 4
 epochs downloaded
 4
@@ -397,7 +397,7 @@ epoch
 .
 One visit: the moment SPHEREx looked at the star. Each epoch is a separate exposure with its own date and wavelength.
 2025W36_1A_0233_2
-Run <ID> (cached, <DATE>, 4 epochs)
+Run <ID> (cached result, 4 epochs)
 the position analysed: expected positions at 4 epochs, 0.02 arcsec between the first and the last
 2025W36_1A_0233_2, 2025-09-02
 2026W10_2B_0591_3, 2026-03-08

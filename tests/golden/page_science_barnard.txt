@@ -350,7 +350,7 @@ External tools; they may be offline.
 Barnard's Star: no valid comparison
 ✕
 We can't tell
-Run <ID> (cached, <DATE>, 2 epochs)
+Run <ID> (cached result, 2 epochs)
 ← All cases
 Share this result
 ⬇ Save this result
@@ -447,10 +447,10 @@ Straight-line fit to 46 SPHEREx positions over 370 days, 10.29 ± 0.26″ per ye
 All 46 frames used here are saturated at the core of the star. The centroid is measured from the unflagged pixels in the wings around the core, which is why the position can be used even though the brightness cannot.
 Gaia DR3: 10.39″ per year (agrees with the fit; largest difference on one axis +0.4σ).
 Source:
-Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085, G 8.19
+Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap), ref_epoch 2016.0; RUWE 1.085, G 8.19
 Without the parallax term the earlier fit gave 10.30 ± 0.25″ per year; it is kept for comparison.
 Parallax used:
-Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085
+Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap), ref_epoch 2016.0; RUWE 1.085
 SPHEREx-D6
 at RA
 269.4463
@@ -459,7 +459,7 @@ at RA
 CACHED listing (archive offline)
 Field of view
 3 arcmin (default)
-Run <ID> (cached, <DATE>, 2 epochs)
+Run <ID> (cached result, 2 epochs)
 2
 epochs downloaded
 0
@@ -577,7 +577,7 @@ Not measured
 ):
 The rules allow it but no measurement was stored for this pair.
 Timeline
-Run <ID> (cached, <DATE>, 2 epochs)
+Run <ID> (cached result, 2 epochs)
 2025W33_2C_0321_1 2025-08-15T20:46:08.918 SPHEREx-D6 λ=2.000 µm rejected
 2025W33_2C_0321_2 2025-08-15T20:48:17.827 SPHEREx-D6 λ=2.000 µm rejected
 2025-08-15
@@ -661,7 +661,7 @@ epoch
 .
 One visit: the moment SPHEREx looked at the star. Each epoch is a separate exposure with its own date and wavelength.
 2025W33_2C_0321_1
-Run <ID> (cached, <DATE>, 2 epochs)
+Run <ID> (cached result, 2 epochs)
 the position analysed: expected positions at 2 epochs, 0.00 arcsec between the first and the last
 2025W33_2C_0321_1, 2025-08-15
 2025W33_2C_0321_2, 2025-08-15
