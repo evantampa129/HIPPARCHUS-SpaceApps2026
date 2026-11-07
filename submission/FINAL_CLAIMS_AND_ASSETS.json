@@ -450,6 +450,23 @@
    ]
   },
   {
+   "id": "kleopatra.irsa_most_images",
+   "status": "experimental_real_observation",
+   "claim": "Kleopatra images that IRSA's Moving Object Search Tool lists, all among the exposures of our blind search.",
+   "caveat": "Consistency check only; IRSA's tools are references, not ground truth.",
+   "value": 36,
+   "display": "36",
+   "evidence": "submission/evidence/irsa_tools_check.json",
+   "evidence_sha256": "d4ea42796008c6a8a6672ddd2e29872be9eb23a30c7e5ebaa93ee8909cbabda5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
    "id": "barnard.pm_epochs_used",
    "status": "experimental_real_observation",
    "claim": "Barnard's Star stored exposures used for the EXPERIMENTAL proper-motion fit shown in the film (clip M20).",
