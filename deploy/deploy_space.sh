@@ -29,7 +29,7 @@ copy() { mkdir -p "$OUT/$(dirname "$1")" && cp -r "$ROOT/$1" "$OUT/$1"; }
 for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
          submission/evidence submission/bundles submission/benchmark \
          frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
-         frontend/tsconfig.json frontend/vite.config.ts frontend/src \
+         frontend/tsconfig.json frontend/vite.config.ts frontend/src frontend/public \
          deploy/constraints.txt deploy/cutouts_manifest.json backend/scripts/fetch_cutouts.py; do
   copy "$f"
 done

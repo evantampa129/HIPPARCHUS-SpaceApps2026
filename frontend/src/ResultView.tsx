@@ -38,7 +38,7 @@ export const headlinePair = (r: Pick<Analysis, "comparisons">): Pair | null =>
 /** Plain headline of the result, built from the pair numbers only. */
 export function resultTitle(name: string, kind: ChipKind, p: Pair | null): string {
   if (kind === "refused") return `${name}: no valid comparison`;
-  if (kind === "notsig") return `${name}: no significant change`;
+  if (kind === "notsig") return `${name}: no clear change`;
   const down = !!p && p.flux_ratio != null && p.flux_ratio < 1;
   if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
   return `${name} ${down ? "faded" : "brightened"}`;
@@ -99,6 +99,9 @@ interface Props {
 // A line under the picture where the picture alone would mislead (WISE 0855 cannot be seen by eye).
 const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye; we measure it in the numbers." };
 
+/** The wavelength rule of the pair check: |Δλ| of at most this fraction of the narrower channel (backend/hipparchus/compare.py MAX_DLAMBDA_FRACTION; a test keeps the two equal). */
+export const MAX_DLAMBDA_FRACTION = 0.5;
+
 export default function ResultView({ r, name, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
   const kind = displayOnly ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
@@ -128,7 +131,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
       </div>
       <div className="result-grid">
         <div className="result-main">
-          {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} />}
+          {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} name={name} />}
           {starId && STAGE_NOTE[starId] && <p className="hint" data-testid="stage-caption">{STAGE_NOTE[starId]}</p>}
           <StageTimeline r={r} p={p} explore={mode === "explore"} onPick={(e) => {
             const mine = r.comparisons.filter((c) => c.a === e.obs_id || c.b === e.obs_id);
@@ -141,7 +144,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
           <p className="hint" role="status" data-testid="stage-note">{note}</p>
           {mode === "explore" && !displayOnly && kind && kind !== "refused" && <LightCurveCard r={r} p={p} kind={kind} name={name} />}
         </div>
-        <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} />
+        <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} starId={starId} />
       </div>
     </section>
   );
@@ -149,12 +152,18 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
 
 // A refusal is a result, so it shows what was refused: the first and the last photo as the server draws them (the pixels we ignore in red, so the overloaded core is
 // marked), and one plain sentence on why we say no. (Owner 2026-12-15, item 5: this replaces the empty "There is no pair to show" box.)
+/** True when every photo has its flagged pixels reported as saturated or overloaded (the message the pipeline wrote), so the plain reason is "too bright". */
+export function tooBright(r: Pick<Analysis, "epochs" | "n_usable">): boolean {
+  return r.n_usable === 0 && r.epochs.length > 0 && r.epochs.every((e) => e.issues.some((i) => i.code === "flagged_pixels" && /SATURAT|OVERFLOW|BLOOM/i.test(i.message)));
+}
+/** Audit Q3/Q9: the reason on the result itself, in the owner's words, only when the pipeline's own flags say so. */
+export const TOO_BRIGHT_LINE = "Too bright for SPHEREx: its pixels are overloaded, so nobody can measure a change.";
 export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): string {
   return r.n_usable === 0
     ? `We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
     : `We say no: no two of the ${r.n_epochs} photos can be compared fairly, so any comparison would measure the camera, not the star.`;
 }
-function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {
+function NoStage({ r, displayOnly, name }: { r: Analysis; displayOnly: boolean; name: string }) {
   const eps = [...r.epochs].sort((a, b) => a.mjd - b.mjd);
   const pair = eps.length >= 2 ? [eps[0], eps[eps.length - 1]] : [];
   return (
@@ -165,10 +174,11 @@ function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {
           {pair.length === 2 && (
             <div className="thumbs refused-thumbs" data-testid="refused-thumbs">
               {pair.map((e, i) => (
-                <figure key={e.obs_id}><img src={`${API}/analysis/${r.analysis_id}/epoch/${e.obs_id}.png`} width="288" height="288" alt={`${name0(r)} photo from ${day(e)}, the pixels we ignore in red`} /><figcaption>{i === 0 ? "First photo" : "Last photo"} · {day(e)}</figcaption></figure>
+                <figure key={e.obs_id}><img src={`${API}/analysis/${r.analysis_id}/epoch/${e.obs_id}.png`} width="288" height="288" alt={`${name} photo from ${day(e)}, the pixels we ignore in red`} /><figcaption>{i === 0 ? "First photo" : "Last photo"} · {day(e)}</figcaption></figure>
               ))}
             </div>
           )}
+          {tooBright(r) && <p className="refusal-bright" data-testid="refusal-bright"><b>{TOO_BRIGHT_LINE}</b></p>}
           <p data-testid="refusal-why">{refusalSentence(r)}</p>
           <p className="hint" data-testid="refusal-legend">{IGNORED_LEGEND}</p>
         </>}
@@ -176,13 +186,13 @@ function NoStage({ r, displayOnly }: { r: Analysis; displayOnly: boolean }) {
     </div>
   );
 }
-const name0 = (r: Analysis) => r.target_evidence?.name ?? "The star's";
 
 // The stage: the two cutouts of the chosen pair on one grid and one brightness scale (the server's a.png and b.png), or their difference (diff.png, the same grid).
 // The control is a real range input laid over the picture, so the keyboard and the pointer both work and a screen reader hears both epochs and wavelengths.
 function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch; explore: boolean }) {
   const [mode, setMode] = useState<StageMode>("split");
-  const [v, setV] = useState(50);
+  // Audit M14: the split line starts off the centre, where the star is, so the handle does not hide it.
+  const [v, setV] = useState(30);
   const [fail, setFail] = useState(false);
   useEffect(() => setFail(false), [p.pair_id]);
   const base = `${API}/analysis/${r.analysis_id}/pair/${p.pair_id}`;
@@ -212,6 +222,9 @@ function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb
         )}
         {mode === "difference" && <><span className="stage-tag tl">B − A</span><span className="stage-tag tr">{tag("A", day(ea), p.lambda_a_um)} · {tag("B", day(eb), p.lambda_b_um)}</span></>}
       </div>
+      {ea && eb && Number.isFinite(ea.bandwidth_um) && Number.isFinite(eb.bandwidth_um) && (
+        <p className="hint" data-testid="pair-dlambda">Wavelength difference Δλ {Math.abs(p.lambda_a_um - p.lambda_b_um).toFixed(3)} µm, within the ±{(MAX_DLAMBDA_FRACTION * Math.min(ea.bandwidth_um, eb.bandwidth_um)).toFixed(3)} µm tolerance.</p>
+      )}
       <div className="stage-tools">
         <div role="group" aria-label="Compare mode" className="seg">
           {STAGE_MODES.map((m) => <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} data-testid={`stage-mode-${m.id}`}>{m.label}</button>)}
@@ -249,7 +262,13 @@ function StageTimeline({ r, p, onPick, explore }: { r: Analysis; p: Pair | null;
   );
 }
 
-function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
+/** The words after the big ratio. Audit Q8/H6: a ratio that is within the noise is never worded as "fainter" or "brighter"; it says so. */
+function bigNumUnit(p: Pair, kind: ChipKind | null): string {
+  const d = Math.round(p.dt_days);
+  return withinNoise(p, kind, FLOOR_INFO.rule_sigma) ? `between two photos ${d} days apart. ${NOISE_LINE}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
+}
+
+function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
   const refused = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1]);
   const possible = (r.n_epochs * (r.n_epochs - 1)) / 2;
   const k = ruleCounts(r);
@@ -266,16 +285,17 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name }: { name: s
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
         </div>
       )}
-      {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{p!.flux_ratio! >= 1 ? "brighter" : "fainter"} in {Math.round(p!.dt_days)} d</span></p>}
+      {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
       {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
-          {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{p!.flux_ratio! >= 1 ? "brighter" : "fainter"} in {Math.round(p!.dt_days)} d</span></p>}
+          {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, kind)}</span></p>}
           <p className="side-sentence" data-testid="side-sentence">{explainSentence(r, kind)}</p>
+          {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
           {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
-          <p className="hint"><a href={evidence} data-testid="how-evidence">Open the evidence file</a>. Every check and number is also in the Science view.</p>
+          <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
         </details>
       )}
       {mode === "science" && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={sureLine(r)} /></p>}

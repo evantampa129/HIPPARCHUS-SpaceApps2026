@@ -3,10 +3,12 @@
 export interface EpochCap { used: number; available: number; first_date?: string; last_date?: string }
 
 /** The sentence to show when the server capped the analysis, else null. `published` is where the all-epoch result is. */
-export function capNotice(cap: EpochCap | undefined | null): string | null {
+export function capNotice(cap: EpochCap | undefined | null, stored = true): string | null {
   if (!cap || !(cap.used < cap.available)) return null;
   const span = cap.first_date && cap.last_date ? `, spread over ${cap.first_date}\u2013${cap.last_date}` : "";
-  return `${cap.used} of ${cap.available} epochs used${span} (the first and the last epoch and an even spread between them); the published result uses all ${cap.available}: see`;
+  const used = `${cap.used} of ${cap.available} epochs used${span} (the first and the last epoch and an even spread between them)`;
+  // Audit H5: only a stored star has a published full run; a free search says just what it used.
+  return stored ? `${used}; the published result uses all ${cap.available}: see` : `${used}.`;
 }
 
 /** What the stability table is: the stored run (all epochs of the stored evidence), never the live analysis shown above it. */

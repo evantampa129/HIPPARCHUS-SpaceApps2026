@@ -23,7 +23,7 @@ import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
 import JudgeTour from "./JudgeTour";
 import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
-import { plainError } from "./plain";
+import { didYouMean, plainError } from "./plain";
 import ResultView, { headlinePair } from "./ResultView";
 import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
@@ -138,6 +138,11 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mode: Mode = useMode();
   const science = mode === "science";
+  // Audit M8: "Show details" opens the full tables under this one result only. It never switches the app to Tools and is never remembered.
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // Audit H5: the name the visitor searched for, kept with the position it resolved to, so the result keeps the name in its heading and sentences.
+  const [searched, setSearched] = useState<{ name: string; ra: number; dec: number } | null>(null);
+  const showSci = science || detailsOpen;
   const [story, setStory] = useState(() => pageFromHash(window.location.hash) === "story");   // the RW Aur story
   const [method, setMethod] = useState(() => pageFromHash(window.location.hash) === "method");   // "Method in one page"
   const [wrong, setWrong] = useState(() => pageFromHash(window.location.hash) === "wrong");   // "How we can be wrong" page
@@ -249,7 +254,9 @@ export default function App() {
     const signal = startRequest();
     // The stored-evidence presets are read from the operator's evidence directory (all six detectors together), never downloaded.
     const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
-    setBusy(science ? (ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
+    // Audit H3: a star with a stored result (the three cases) is read from the baked results, so it never says "Downloading photos from NASA".
+    const storedCase = !ev && !!matchPreset(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
+    setBusy(storedCase ? "Loading a stored result. This usually takes under a minute." : science ? (ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
       : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.")
       : (ev ? "Reading the stored photos. This takes a few seconds." : "Downloading photos from NASA, about 5 minutes."));
     const previous = { res, pairSel, epochSel };
@@ -326,18 +333,32 @@ export default function App() {
     setError(null); setBusy("Looking up the star name.");
     let at: Resolved;
     try { at = await get<Resolved>("/explore/resolve", { name }, signal); }
-    catch (e) { if (signal.aborted) return; setBusy(null); setError(`Name not found: "${name}". ${String((e as Error).message)}`); return; }
+    catch (e) { if (signal.aborted) return; setBusy(null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess ? ` Did you mean "${guess}"?` : ""}`); return; }
     if (signal.aborted) return;
     setBusy(null);
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     if (t) { analyzeTarget(t); return; }
+    setSearched({ name: (at.oname || name).trim(), ra: at.ra, dec: at.dec });
     setRa(String(at.ra)); setDec(String(at.dec));
     await analyze({ ra: String(at.ra), dec: String(at.dec), detector });
   };
-  const analyzeTarget = (t: Target) => {
+  const analyzeTarget = (t: Target, push = true) => {
+    // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
+    if (push && new URLSearchParams(window.location.search).get("star") !== t.id) history.pushState(null, "", `${window.location.pathname}?star=${encodeURIComponent(t.id)}`);
     pick(t);
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
+
+  useEffect(() => {
+    const on = () => {
+      const id = new URLSearchParams(window.location.search).get("star");
+      const t = id ? targets.find((x) => x.id === id) : undefined;
+      if (t) { if (shownStar?.id !== t.id) analyzeTarget(t, false); }
+      else if (shownStar) clearResult();
+    };
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }); // runs every render so it always sees the current result; cheap
 
   // A link that carries a position may start work on load, by the rule written in urlstate.ts (a search for a stored preset or on a live server; an analysis
   // only for a stored preset on a stored-only server). Once per page load; the page always says what it did.
@@ -367,11 +388,14 @@ export default function App() {
   // Nothing is written before the person changes the form, unless the link already carried a position, so a plain page keeps its plain address and a
   // reload of it never starts anything. The candidate explorer owns the query while its tab is open.
   const initialForm = useRef(JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]));
+  // The stored star on screen (its id goes into the address). Defined here because the address effect below reads it.
+  const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
   // "all" (the stored-evidence presets) is not a detector a link can carry: the link then names the first one and opens on the same position.
-  const shareState = { ra, dec, epoch, pmRa, pmDec, detector: detector === "all" ? "SPHEREx-D1" : detector, fov, view, embed, autorun: u.autorun };
+  const shareState = { ra, dec, epoch, pmRa, pmDec, detector: detector === "all" ? "SPHEREx-D1" : detector, fov, view, embed, autorun: u.autorun, star: shownStar?.id ?? null };
   useEffect(() => {
     if (view === "candidates") return;
-    if (!fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
+    if (!shownStar && !res && !obs && !science && view === "analysis" && !new URLSearchParams(window.location.search).has("star")) return;   // the Explore front door writes nothing until something is shown
+    if (!shownStar && !fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
     const timer = setTimeout(() => {
       try {
         const next = buildSearch(window.location.search, shareState, { view: false });
@@ -379,7 +403,7 @@ export default function App() {
       } catch { /* an address we cannot rewrite is left as it is */ }
     }, 400);
     return () => clearTimeout(timer);
-  }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view, shownStar?.id, !!res, !!obs, science]); // eslint-disable-line react-hooks/exhaustive-deps
   const link = shareLink(`${window.location.origin}${window.location.pathname}`, shareState);
   const [linkNote, setLinkNote] = useState("");
   const copyLink = async () => {
@@ -403,7 +427,7 @@ export default function App() {
     </nav>
   );
   const goScience = (anchor?: string) => {
-    setMode("science");
+    setDetailsOpen(true);
     if (anchor) window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 80);
   };
   // The logo: back to the Explore front door from any view (a result, Science, another tab, the judge tour). A modified click (new tab) keeps its normal link behaviour.
@@ -411,15 +435,16 @@ export default function App() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); setBusy(null); setProgress(null);
-    setJudgeTour(false); setAbout(false); setWrong(false); setMethod(false); setStory(false); setMode("explore"); setView("analysis");
+    setJudgeTour(false); setAbout(false); setWrong(false); setMethod(false); setStory(false); setDetailsOpen(false); setMode("explore"); setView("analysis");
     history.replaceState(null, "", window.location.pathname);
     window.scrollTo({ top: 0 });
   };
   // Item 15: the clean link of the shown result. A stored star gets ?star=<id>; any other result gets its position and detector.
-  const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
-  const clearResult = () => { cancelRequest(); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
+  const clearResult = () => {
+    if (new URLSearchParams(window.location.search).has("star")) history.pushState(null, "", window.location.pathname);   // "All cases" is a step in the history too
+    cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
   return (
     <div className={embed ? "page embed" : "page"} data-embed={embed ? "1" : undefined}>
@@ -430,7 +455,7 @@ export default function App() {
           <div className="top-brand">
             <span className="top-logos">
               {/* The mark and the wordmark are one link to the Explore front door from every view; it never reloads the page. */}
-              <a className="brand-home" href={window.location.pathname} aria-label="HIPPARCHUS, home" data-testid="brand-home" onClick={goHome}>
+              <a className="brand-home" href={window.location.pathname} aria-label="AI-generated HIPPARCHUS by AETHENOVA, home" data-testid="brand-home" onClick={goHome}>
                 <Logo kind="mark" alt="" className="mark" />
                 {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
                 <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
@@ -439,8 +464,8 @@ export default function App() {
           </div>
           {(science || view !== "analysis") && tabsNav}
           <div className="top-tools">
-            {science
-              ? <button type="button" className="nav-link" data-testid="mode-explore" onClick={() => setMode("explore")}>Simple view</button>
+            {science || view !== "analysis"
+              ? <button type="button" className="nav-link" data-testid="mode-explore" onClick={() => { setMode("explore"); setView("analysis"); history.replaceState(null, "", window.location.pathname + window.location.search); }}>Simple view</button>
               : <button type="button" className="nav-link" data-testid="mode-science" onClick={() => { setAbout(false); setMode("science"); }}>Tools</button>}
             <button type="button" className="icon-btn theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
               onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>
@@ -521,7 +546,7 @@ export default function App() {
       )}
       {!embed && method && <Method onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} />} />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
@@ -590,14 +615,14 @@ export default function App() {
             details={<ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />} />)}
       {res && (
         <>
-          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? "This position"} mode={mode} pair={pairSel} onPair={setPairSel}
-            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => setMode("explore")} shareUrl={resultLink} starId={shownStar?.id} />
-          {science && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
+          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
+            runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
+          {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
-          <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={science} />
-          {capNotice(res.epoch_cap) && (
+          <TargetChecks aid={res.analysis_id} target={preset && !preset.evidence ? preset.id : null} open={showSci} />
+          {capNotice(res.epoch_cap, !!preset) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
-              {capNotice(res.epoch_cap)} Judge Mode{preset ? `, ${preset.name}` : ""} shows the full run.
+              {capNotice(res.epoch_cap, !!preset)}{preset ? ` Judge Mode, ${preset.name} shows the full run.` : ""}
             </p>
           )}
           {science && <>

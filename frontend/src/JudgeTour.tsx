@@ -1,6 +1,6 @@
 // HIPPARCHUS: the 60-second tour for judges. Five steps, each with a link to the evidence file it reads (one click), a progress count and an exit.
 // Every number is read from the generated homeCases.json (backend/scripts/make_home_cases.py, from the stored evidence); nothing is typed in here.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FeedbackLink } from "./Feedback";
 import { HOME_CASES } from "./Home";
 import { PLAIN_SENTENCES, TOUR_BLIND } from "./plain";
@@ -10,17 +10,26 @@ const JUDGE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 const EVIDENCE: Record<string, string> = {
   rw_aur: "submission/evidence/rw_aur_spherex-d1.json", barnard: "submission/evidence/barnard_spherex-d6.json", wise0855: "submission/evidence/wise0855_spherex-d6.json",
 };
+const FILM = `${JUDGE}media/hipparchus_aethenova_29s.mp4`, FILM_CAPTIONS = `${JUDGE}media/hipparchus_aethenova_29s.en.vtt`;
+// Tour order = the order of the gallery cards (audit L4/Q17).
+const GALLERY_ORDER = ["rw_aur", "wise0855", "barnard"];
 const blob = (p: string) => `${REPO}/blob/main/${p}`;
 
 export default function JudgeTour({ onExit }: { onExit: () => void }) {
   const [i, setI] = useState(0);
+  const root = useRef<HTMLElement>(null);
+  // Audit M9/Q12: the tour is plain content, not a dialog: focus moves to it when it opens, and Escape leaves it.
+  useEffect(() => { root.current?.focus({ preventScroll: false }); }, []);
   const N = 5;
   const b = TOUR_BLIND;
   const steps = [
     <div key="film"><h2>Watch the film (29 seconds)</h2><p>Real screen recordings and real NASA images, with English subtitles.</p>
-      <p><a className="btn" href={`${JUDGE}#film`} target="_blank" rel="noreferrer">Play the film</a></p></div>,
+      {/* Audit Q13: the film plays here, in the tour. No autoplay; nothing is downloaded until Play. */}
+      <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="tour-video" aria-label="HIPPARCHUS, the 30-second video, with captions" style={{ width: "100%", maxWidth: 640 }}>
+        <source src={FILM} type="video/mp4" /><track kind="captions" srcLang="en" label="English" src={FILM_CAPTIONS} default />
+      </video></div>,
     <div key="cases"><h2>Three real answers</h2>
-      <ul className="tour-cases">{HOME_CASES.map((c) => (
+      <ul className="tour-cases">{[...HOME_CASES].sort((a, b) => GALLERY_ORDER.indexOf(a.id) - GALLERY_ORDER.indexOf(b.id)).map((c) => (
         <li key={c.id}><b>{c.title}</b> <span className="hint">{PLAIN_SENTENCES[c.id]}</span> <a href={blob(EVIDENCE[c.id])} target="_blank" rel="noreferrer">Evidence</a></li>
       ))}</ul></div>,
     <div key="blind"><h2>Our own test did not pass</h2>
@@ -34,7 +43,7 @@ export default function JudgeTour({ onExit }: { onExit: () => void }) {
       <p><FeedbackLink testid="tour-feedback" /></p></div>,
   ];
   return (
-    <section className="card tour" role="dialog" aria-modal="false" aria-labelledby="tour-h" data-testid="judge-tour">
+    <section className="card tour" ref={root} tabIndex={-1} aria-labelledby="tour-h" data-testid="judge-tour" onKeyDown={(e) => { if (e.key === "Escape") onExit(); }}>
       <p className="eyebrow" id="tour-h"><span data-testid="tour-progress">{i + 1}/{N}</span> · 60-second tour</p>
       {steps[i]}
       <div className="side-actions">

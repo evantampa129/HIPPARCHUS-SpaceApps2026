@@ -677,3 +677,26 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .sk-img { width: 100%; aspect-ratio: 2 / 1; } .sk-line { height: 14px; width: 80%; } .sk-line.short { width: 45%; }
 .skeleton-card { min-height: 260px; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .skeleton, .sk { animation: none; } }
+
+/* Audit M16/L7/L8/L11 (owner 2026-12-15): a phone shows the top of the first card above the fold; dates never break; the byline is readable; the theme button is a real target. */
+.thumbs figcaption, .blink figcaption { white-space: nowrap; }
+.icon-btn, .top-tools .theme-toggle { min-height: 32px; }
+.surprise { margin: 0 0 8px; }
+.refusal-bright { font-size: var(--fs-2); margin: 8px 0; }
+@media (max-width: 480px) {
+  .brand-home { display: grid; grid-template-columns: auto auto; grid-template-areas: "mark word" "mark by"; column-gap: 8px; row-gap: 2px; align-items: end; justify-content: start; padding-bottom: 12px; }
+  .brand-home .logo-mark-wrap { grid-area: mark; align-self: center; }
+  .brand-home .wordmark-wrap { grid-area: word; }
+  .brand-home .by-wrap { grid-area: by; margin: 0; }
+  .brand-home .logo-wordmark { height: 14px; }
+  .brand-home .logo-aethenova { height: 15px; }
+  .hero { padding: 12px 0 16px; gap: 12px; }
+  .hero-copy h1 { font-size: 1.7rem; }
+  .hero .sub { margin-top: 8px; font-size: 1rem; }
+  .hero .hero-actions { margin-top: 12px; }
+  .hero .hero-actions .primary { padding: 10px 24px; min-height: 44px; }
+  .hero-secondary { margin-top: 4px; }
+  .blink { width: min(150px, 100%); }
+  .case.card { padding: 10px; }
+  .cases .thumbs img { max-height: 120px; }
+}

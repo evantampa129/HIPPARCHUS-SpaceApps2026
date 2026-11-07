@@ -38,11 +38,37 @@ export function plainCount(r: Pick<Analysis, "comparisons" | "n_epochs" | "n_usa
   return `We could compare ${n} pairs of photos.`;
 }
 
+/** Audit Q15: the closest stored star name to what was typed (at most two edits away after dropping case, spaces and punctuation), else null. */
+export function didYouMean(typed: string, names: string[]): string | null {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const a = norm(typed);
+  if (a.length < 3) return null;
+  const dist = (x: string, y: string) => {
+    const d = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
+    for (let j = 1; j <= y.length; j++) d[0][j] = j;
+    for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    return d[x.length][y.length];
+  };
+  let best: string | null = null, bd = 3;
+  for (const n of names) { const k = dist(a, norm(n)); if (k < bd && k > 0) { bd = k; best = n; } }
+  return best;
+}
+
 /** Plain words for a failed request: what happened and what to do next. The server's own message stays behind a button. */
 export function plainError(msg: string): { what: string; next: string } {
+  const e = plainErrorBase(msg);
+  const m = msg.match(/Did you mean "([^"]+)"\?/);
+  return m ? { ...e, next: `${e.next} Did you mean ${m[1]}?` } : e;
+}
+function plainErrorBase(msg: string): { what: string; next: string } {
+  // Audit H4: each cause gets its own sentence, and "the list" is always "the three stars above" (there is no list, only three cards).
+  if (/Name resolution|Sesame|name (look ?up|resolution).{0,30}disabled/i.test(msg)) return { what: "This demo cannot look up star names here.", next: "Try one of the three stars above." };
+  if (/stored.?only|only (has|holds) the three stored|not stored here|needs a live archive request/i.test(msg)) return { what: "This server only has the three stored stars.", next: "Open one of the three stars above." };
+  if (/no (spherex )?(exposures?|photos?|observations?)|not covered|no coverage/i.test(msg)) return { what: "SPHEREx has no photos of this spot yet.", next: "Try another star, or open one of the three stars above." };
+  if (/too few|at least two|fewer than two|only one (epoch|photo)/i.test(msg)) return { what: "There are too few photos of this star to compare.", next: "Try another star, or open one of the three stars above." };
   if (/rate|too many|limit|capacity|busy|429|503/i.test(msg)) return { what: "The server is busy or you reached a limit for now.", next: "Wait a minute, or open a ready example below." };
   if (/IRSA|archive|502|504|timed? ?out|Failed to fetch|NetworkError/i.test(msg)) return { what: "The NASA photo archive did not answer.", next: "Try again in a minute, or open a ready example below." };
-  if (/resolve|not found|unknown name|no such/i.test(msg)) return { what: "We could not find a star with that name.", next: "Check the spelling, or pick a star from the list." };
+  if (/resolve|not found|unknown name|no such/i.test(msg)) return { what: "We could not find a star with that name.", next: "Check the spelling, or try one of the three stars above." };
   return { what: "Something went wrong.", next: "Try again, or open a ready example below." };
 }
 

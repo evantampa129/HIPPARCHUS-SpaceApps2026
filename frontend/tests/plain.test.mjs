@@ -73,3 +73,9 @@ test("C1: a changed result whose control star stayed inside the floor keeps the 
   const pair = { flux_ratio: 1.8, dt_days: 100, control_check: "within_floor", control_star: { ratio: 1.01, significance: 0.3 }, significance: 20, changed: true };
   assert.match(plainM.plainAnswer("Star X", "changed", pair, { comparisons: [pair] }), /^Star X got 1\.80 times brighter in 100 days, at one infrared colour\./);
 });
+
+test("M15: the wavelength tolerance shown next to a pair is the backend's rule", async () => {
+  const compat = await readFile(new URL("../../backend/hipparchus/compare.py", import.meta.url), "utf8");
+  const frac = Number(compat.match(/MAX_DLAMBDA_FRACTION\s*=\s*([0-9.]+)/)[1]);
+  assert.match(rv, new RegExp(`MAX_DLAMBDA_FRACTION = ${frac}\\b`));
+});
