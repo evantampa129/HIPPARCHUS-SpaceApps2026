@@ -79,9 +79,9 @@ LIMITS = {
 }
 
 SUMMARY = {
-    "rw_aur": ("Measured variability", "ok",
-               "RW Aur is 2.56× brighter one year later at the same wavelength (0.763/0.770 µm). All 8 valid pairs "
-               "point the same way; the control star stays within 0.86–1.07."),
+    "rw_aur": ("Likely change, not confirmed", "warn",
+               "RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs "
+               "point the same way, but a control star in the same two photos changed by 14%, more than the 10.0% cautious allowance, so we do not call it confirmed."),
     "barnard": ("Comparison refused", "warn",
                 "All 58 epochs are saturated or flagged at the star. HIPPARCHUS refuses to compare instead of "
                 "reporting a fake change."),
@@ -93,8 +93,8 @@ SUMMARY = {
 
 # The 15-second overview. Every number is copied from the evidence files (checked in main()).
 CARDS = [
-    ("rw_aur", "RW Aurigae", "MEASURED VARIABILITY", "ok", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
-     "The young star is brighter one year later at the same wavelength, while a control star in the same images is not.",
+    ("rw_aur", "RW Aurigae", "LIKELY CHANGE", "warn", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
+     "The young star looks brighter one year later at the same wavelength, but a control star in the same images also changed by 14%, so we call it likely, not confirmed.",
      "×2.56 at 0.763/0.770 µm · 25.7σ central floor, 6.1σ conservative floor · 175σ is statistical only",
      "Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery."),
     ("barnard", "Barnard's Star", "COMPARISON REJECTED", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
@@ -611,6 +611,8 @@ def verdicts_section() -> str:
         k = t["numbers"]
         return n(k["n_epochs"] * (k["n_epochs"] - 1) // 2 - k["n_comparisons"]), n(k["n_epochs"] * (k["n_epochs"] - 1) // 2)
 
+    from hipparchus import claims
+    cl = {x["id"]: x["display"] for x in claims.build()["claims"]}
     rr, rt = refused(rw)
     rn, wn, bn = rw["numbers"], wise["numbers"], barn["numbers"]
     assert rn["n_changed"] == rn["n_comparisons"] and wn["n_changed"] == 0 and bn["n_usable"] == 0
@@ -618,8 +620,8 @@ def verdicts_section() -> str:
     en = eps["numbers"]
     fit, pub = pm["fit"], pm["published"]
     rows = [
-        ("RW Aurigae", rw["verdict"], f"{rn['n_changed']} of {rn['n_comparisons']} valid pairs differ, up to ×{rn['max_flux_ratio']:.2f} "
-         f"({rn['max_abs_significance']:.0f}σ formal); {rr} of {rt} pairs refused. {link('rw_aur_spherex-d1.json')}"),
+        ("RW Aurigae", "likely changed, not confirmed", f"{rn['n_changed']} of {rn['n_comparisons']} valid pairs differ, up to ×{rn['max_flux_ratio']:.2f} over {cl['rw_aur.dt_days']} days "
+         f"({rn['max_abs_significance']:.0f}σ formal); {rr} of {rt} pairs refused. A comparison star in the same two photos also changed by {cl['rw_aur.control_deviation']}, more than the cautious allowance, so the change is likely, not confirmed. {link('rw_aur_spherex-d1.json')}"),
         ("WISE 0855", wise["verdict"], f"largest {wn['max_abs_significance']:.2f}σ in {wn['n_comparisons']} pairs; too faint to prove it is "
          f"constant. {link('wise0855_spherex-d6.json')}"),
         ("Barnard's Star", barn["verdict"], f"0 of {bn['n_epochs']} epochs usable, flagged pixels on the star in all {bn['n_epochs']}. "
@@ -1116,7 +1118,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
    <em>RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
-   <em>25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); 175σ is statistical only; binary unresolved</em></li>
+   <em>25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); 175σ is statistical only; binary unresolved; control star moved 14%</em></li>
  </ol>
 </section>
 

@@ -27,7 +27,9 @@ const day = (e?: Epoch) => e?.date_obs.slice(0, 10) ?? "";
 /** The verdict of the whole run, from the pairs it holds: changed when any valid pair is at or above the rule, refused when none can be compared, else not significant. */
 export function runVerdict(r: Pick<Analysis, "comparisons">): ChipKind {
   if (r.comparisons.length === 0) return "refused";
-  return r.comparisons.some((c) => c.changed) ? "changed" : "notsig";
+  if (!r.comparisons.some((c) => c.changed)) return "notsig";
+  // Control-star rule (calibration.ts): when the control star of the strongest pair moved by more than the calibration floor, the change is likely, not confirmed.
+  return headlinePair(r)?.control_check === "outside_floor" ? "likely" : "changed";
 }
 /** The pair shown first: the strongest valid comparison. */
 export const headlinePair = (r: Pick<Analysis, "comparisons">): Pair | null =>
@@ -37,7 +39,9 @@ export const headlinePair = (r: Pick<Analysis, "comparisons">): Pair | null =>
 export function resultTitle(name: string, kind: ChipKind, p: Pair | null): string {
   if (kind === "refused") return `${name}: no valid comparison`;
   if (kind === "notsig") return `${name}: no significant change`;
-  return `${name} ${p && p.flux_ratio != null && p.flux_ratio < 1 ? "faded" : "brightened"}`;
+  const down = !!p && p.flux_ratio != null && p.flux_ratio < 1;
+  if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
+  return `${name} ${down ? "faded" : "brightened"}`;
 }
 /** How many valid pairs reach the 5σ rule under each error model (statistical only, central floor, conservative floor); the floors count only pairs that carry one. */
 export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat: number; central: number | null; conservative: number | null } {
@@ -55,6 +59,7 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   const k = ruleCounts(r);
   if (kind === "refused") return r.n_usable === 0 ? "No epoch passed the quality checks, so nothing was compared and nothing is said about the star." : "No pair of exposures can be compared, so nothing is said about the star.";
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
+  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but a comparison star in the same photos also moved by more than the calibration floor, so the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still do with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs change by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
@@ -70,7 +75,7 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
 export function sureLine(r: Pick<Analysis, "comparisons">): string {
   const k = ruleCounts(r);
   const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
-  const level = k.n === 0 ? "Nothing to judge" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
+  const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? "Not confirmed, a comparison star also changed" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
   return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
 }
 
@@ -342,7 +347,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const mid = [...lc.points].map((q) => q.y).sort((a, b) => a - b)[Math.floor(lc.points.length / 2)];
   const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: `Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness` } : undefined;
   const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
-  const change = kind === "changed" && p?.flux_ratio != null
+  const change = (kind === "changed" || kind === "likely") && p?.flux_ratio != null
     ? `the change is ×${(p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2)} ${p.flux_ratio >= 1 ? "brighter" : "fainter"}`
     : "there is no clear change";
   const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;

@@ -50,7 +50,7 @@ const src = (file: string) => IMG[`./assets/cases/${file}`];
 /** The picture file of one side. Red marks (the pixels we ignore) are off by default on the home; a star without a clean file has no marks at all. */
 export const thumbFile = (t: Thumb, side: "a" | "b", marked: boolean): string => (!marked && t.clean ? t.clean[side] : t[side].file);
 export const IGNORED_LEGEND = "red = pixels we ignore";
-const PLAIN_LABEL: Record<string, string> = { changed: "Changed", notsig: "No clear change", refused: "We can't tell" };
+const PLAIN_LABEL: Record<string, string> = { changed: "Changed", likely: "Likely changed", notsig: "No clear change", refused: "We can't tell" };
 // Order of the three cards: changed, no clear change, we cannot tell.
 const ORDER = ["rw_aur", "wise0855", "barnard"];
 

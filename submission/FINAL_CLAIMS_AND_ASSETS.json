@@ -49,6 +49,45 @@
    ]
   },
   {
+   "id": "rw_aur.control_deviation",
+   "status": "validated_real_observation",
+   "claim": "A comparison (control) star changed by about 14% between the same two photos as the largest RW Aur change.",
+   "caveat": "More than the 10.0% conservative calibration allowance, so the RW Aur change is called likely, not confirmed.",
+   "value": 0.13506988651916518,
+   "display": "14%",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "submission/portal_texts.md"
+   ]
+  },
+  {
+   "id": "rw_aur.dt_days",
+   "status": "validated_real_observation",
+   "claim": "The two RW Aur photos with the largest ratio were taken 371 days apart.",
+   "caveat": "RW Aur A and B are not separated by SPHEREx; the measurement includes both.",
+   "value": 371,
+   "display": "371",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
+    "submission/portal_texts.md"
+   ]
+  },
+  {
    "id": "rw_aur.valid_pairs",
    "status": "validated_real_observation",
    "claim": "Number of RW Aur pairs that pass every check.",
