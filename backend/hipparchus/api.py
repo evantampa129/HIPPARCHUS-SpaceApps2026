@@ -324,6 +324,18 @@ def external_check(target_id: str) -> dict:
     return typo_deep(out)
 
 
+SHIFT_STACK_EVIDENCE = archive.DATA_DIR.parent / "submission" / "evidence" / "shift_stack_real.json"
+
+
+@app.get("/shift_stack_summary")
+def shift_stack_summary() -> dict:
+    """The stored shift-and-stack study with its false-alarm rates on real cutouts (EXPERIMENTAL, simulated movers; stored file, display only)."""
+    if not SHIFT_STACK_EVIDENCE.exists():
+        raise HTTPException(404, "No stored shift-and-stack study on this server.")
+    from .shift_stack_summary import summarize
+    return typo_deep(summarize(json.loads(SHIFT_STACK_EVIDENCE.read_text())))
+
+
 @app.get("/motion_summary/{target_id}")
 def motion_summary(target_id: str) -> dict:
     """The motion-first summary of a mover: speed and direction of the parallax-corrected fit, the catalogue values with their sources, and the old fit for comparison.

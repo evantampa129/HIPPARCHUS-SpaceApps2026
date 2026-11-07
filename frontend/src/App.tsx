@@ -3,7 +3,9 @@
 const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
+
 import { useChartWidth } from "./useChartWidth";
+import ShiftStackPanel from "./ShiftStackPanel";
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
@@ -950,6 +952,7 @@ export default function App() {
           {!isDisplayOnly(res) && <section className="card" data-testid="coadd-card-tools"><h2>Co-added image per detector</h2><DetectorCoadds aid={res.analysis_id} detector={detector} /></section>}
           {/* RULE CHANGE (owner, final fix round 3): "Find moving objects" is reachable from the Tools view too, the same component; its tracks are drawn on the player above. */}
           {!isDisplayOnly(res) && <section className="card" data-testid="movers-card-tools"><h2>Moving objects</h2><MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} /></section>}
+          {!isDisplayOnly(res) && <ShiftStackPanel />}
           {citation && <section className="card" data-testid="citation-card-tools"><h2>Cite the data</h2><p className="hint">The data DOIs of this result, as text.</p>{citationButton}{citationExtras}</section>}
           </>}
           {!science && (

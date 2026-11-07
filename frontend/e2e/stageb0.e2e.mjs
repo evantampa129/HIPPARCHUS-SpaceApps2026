@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { openEverything } from "./renderedLint.mjs";
+import { lint, openEverything, visibleText } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const missing = missingPrerequisite();
@@ -143,5 +143,23 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
     for (const z of m.sizes) assert.ok(z >= 11.95, `a label is drawn at ${z.toFixed(2)} px`);
     assert.ok(m.scrollW <= m.innerW, `no horizontal scroll: ${m.scrollW} > ${m.innerW}`);
     await pg.close();
+  });
+  test("1: the shift-and-stack panel states the false-alarm rate on real frames, says SIMULATED and EXPERIMENTAL, passes the lint and fits 390 px", async () => {
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await pg.goto(`${base}/?star=rw_aur`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const panel = pg.getByTestId("shift-stack-panel");
+      await panel.waitFor({ timeout: 30000 });
+      const text = await panel.innerText();
+      assert.match(text, /EXPERIMENTAL/); assert.match(text, /SIMULATED/);
+      assert.match(text, /with nothing injected, 3 of 8 searches of the real frames reached a stacked S\/N of 6 or more \(95% interval 14% to 69%\)/);
+      assert.match(text, /not a detection/);
+      assert.ok(!/Planet X (found|detected)/i.test(text));
+      const w = await pg.evaluate(() => ({ s: document.documentElement.scrollWidth, i: window.innerWidth }));
+      assert.ok(w.s <= w.i, `no horizontal scroll at ${width} px: ${w.s} > ${w.i}`);
+      for (const b of lint(await (async () => { await openEverything(pg); return visibleText(pg); })())) assert.fail(`${width}px: ${b}`);
+      await pg.close();
+    }
   });
 });

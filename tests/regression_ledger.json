@@ -527,6 +527,24 @@
      "name": "test_each_documented_route_has_a_description_and_an_example"
     }
    ]
+  },
+  {
+   "id": "b1-shift-stack-panel",
+   "description": "The shift-and-stack panel states the false-alarm rates on real stored cutouts, labelled EXPERIMENTAL and SIMULATED",
+   "tests": [
+    {
+     "file": "backend/tests/test_shift_stack_summary.py",
+     "name": "test_false_alarm_numbers_equal_the_stored_file"
+    },
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "1: the shift-and-stack panel"
+    },
+    {
+     "file": "frontend/tests/shiftStack.test.mjs",
+     "name": "shift and stack: the false-alarm sentence"
+    }
+   ]
   }
  ]
 }

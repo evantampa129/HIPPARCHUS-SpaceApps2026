@@ -1289,6 +1289,21 @@ Detector D6: no co-added image, no stored epochs: this analysis loaded the expos
 Moving objects
 Find moving objects in this field
 Try an example: a known asteroid
+Shift and stack for slow movers
+EXPERIMENTAL
+SIMULATED
+Stacked S/N of 6 or more also appears in real frames with nothing injected, so it is not a detection.
+Every injected source in this panel is SIMULATED; no real moving object is claimed. The figures come from the stored study on real RW Aurigae cutouts, not from the result above.
+RW Aur, the pairs that pass the checks: with nothing injected, 3 of 8 searches of the real frames reached a stacked S/N of 6 or more (95% interval 14% to 69%).
+0 of 104 searches of pure noise reached 6.
+Simulated sources recovered, by flux in single-frame flux errors: 2 → 8 of 96; 4 → 31 of 96; 8 → 96 of 96; 12 → 96 of 96.
+RW Aur, 11 frames within 3 days: with nothing injected, 1 of 1 search of the real frames reached a stacked S/N of 6 or more (95% interval 21% to 100%).
+0 of 100 searches of pure noise reached 6; 100 of 100 searches of the real frames with shuffled times reached 6.
+Simulated sources recovered, by flux in single-frame flux errors: 2 → 6 of 100; 4 → 60 of 100; 8 → 100 of 100; 12 → 100 of 100.
+RW Aur, 5 frames within 7 days: with nothing injected, 1 of 1 search of the real frames reached a stacked S/N of 6 or more (95% interval 21% to 100%).
+0 of 100 searches of pure noise reached 6; 100 of 100 searches of the real frames with shuffled times reached 6.
+Simulated sources recovered, by flux in single-frame flux errors: 2 → 4 of 100; 4 → 47 of 100; 8 → 100 of 100; 12 → 100 of 100.
+The simulated sources are circular Gaussians of an assumed width, not the SPHEREx point-spread function.
 Cite the data
 The data DOIs of this result, as text.
 Copy citation
