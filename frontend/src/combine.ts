@@ -132,7 +132,7 @@ export function spectrumCsv(sp: SpectrumCoadd, generatedAt: string, unit: "mjy" 
   const head = [
     "# HIPPARCHUS co-added spectrum: EXPLORATORY, not a calibrated spectrum and not a measurement of the star at one time.",
     `# CAVEAT: each row combines exposures taken at DIFFERENT TIMES (${sp.date_min ?? "n/a"} to ${sp.date_max ?? "n/a"}; time window: ${win}). A variable star's spectrum is not a snapshot.`,
-    `# Method: per detector, per wavelength bin, inverse-variance weighted mean (${sp.weights}) of the aperture photometry of each exposure; flux_err is the formal 1-sigma error of the weighted mean and does not contain variability (see chi2_red).`,
+    `# Method: per detector, per wavelength bin, inverse-variance weighted mean (${sp.weights}) of the aperture photometry of each exposure; flux_err is the formal 1σ error of the weighted mean and does not contain variability (see chi2_red).`,
     `# Provenance: analysis ${sp.analysis_ids.join(", ")}; RA ${sp.ra} Dec ${sp.dec}; detectors ${sp.detectors.join(", ")}; aperture ${sp.aperture_radius_px} px, sky annulus ${sp.sky_annulus_px.join("-")} px.`,
     `# Data: SPHEREx ${sp.releases.join(", ") || "release n/a"}${sp.dois.length ? ` (DOI ${sp.dois.join(", ")})` : ""}; ${sp.n_used} of ${sp.n_input} exposures used (the rest were rejected, unmeasured or outside the window).`,
     `# Unit: ${unit === "mjy" ? sp.units.converted : sp.units.native}`,

@@ -5,7 +5,7 @@ export const RULES = [
   [/undefined/, "undefined"], [/\bepsilon Indi\b/, "epsilon Indi instead of ε Indi"], [/\bnan pixels\b/, "nan pixels instead of pixels with no data (NaN)"],
 ];
 // Visible labels that an EXISTING test pins word for word (the tests are not edited): reported to the owner as a question, not changed.
-export const PINNED = [/1-sigma/];
+export const PINNED = [];
 // Named exceptions (reported to the owner as questions): the glossary entry that names the symbol, and the run tag of a live or cached run, which carries the day it was made.
 export const ALLOWED = [["GLOSSARY_SYMBOL_NAME", /^σ \(sigma\)$/], ["RUN_TAG_DATE", /^Run [0-9a-f]{8} \(/]];
 /** Opens every <details> and every collapsed disclosure button (aria-expanded="false") inside the page body, never the top navigation, and returns when nothing new opens. */

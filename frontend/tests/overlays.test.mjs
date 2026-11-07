@@ -61,7 +61,7 @@ test("status line: silent when off, loading, error, and each overlay's own messa
   assert.equal(O.overlayStatus(st({ sigmaOn: true, loading: true })), "Loading overlay data…");
   assert.equal(O.overlayStatus(st({ sigmaOn: true, error: "404 Not Found" })), "Overlay data unavailable (404 Not Found).");
   const s = O.overlayStatus(st({ sigmaOn: true, data: data() }));
-  assert.match(s, /Showing the stored 1-sigma uncertainty, 0\.0200 to 0\.5000 MJy\/sr/); assert.match(s, /not a measurement and not a calibrated error bar/);
+  assert.match(s, /Showing the stored 1σ uncertainty, 0\.0200 to 0\.5000 MJy\/sr/); assert.match(s, /not a measurement and not a calibrated error bar/);
   assert.equal(O.overlayStatus(st({ flagOn: true, data: data() })), "HOT: 2 pixels outlined, 1 of them inside the aperture.");
   assert.equal(O.overlayStatus(st({ flagOn: true, plane: "HOT", data: data({ flags: { available: true, message: null, planes: [plane("HOT", [], 0)] } }) })), "HOT: no pixel is set; nothing is outlined.");
 });
@@ -77,5 +77,5 @@ test("epochs without variance or without named planes get a plain message, never
 
 test("both overlays on at once: the two sentences are joined", () => {
   const s = O.overlayStatus(st({ sigmaOn: true, flagOn: true, data: data() }));
-  assert.match(s, /Showing the stored 1-sigma.*HOT: 2 pixels outlined/s);
+  assert.match(s, /Showing the stored 1σ.*HOT: 2 pixels outlined/s);
 });

@@ -165,7 +165,7 @@ export default function PixelViewer(p: PixelViewerProps) {
   const cb = useRef<HTMLCanvasElement>(null);
   const helpId = useId();
   const ov = useOverlays(p.overlaysPath);
-  const sigma = ov.sigmaOn ? sigmaScale(ov.data?.uncertainty) : null;     // the stored variance's 1-sigma, drawn in place of the flux
+  const sigma = ov.sigmaOn ? sigmaScale(ov.data?.uncertainty) : null;     // the stored variance's 1σ, drawn in place of the flux
   const sigmaGrid = sigma ? ov.data!.uncertainty.grid : null;
   const unit = sigma ? ov.data!.uncertainty.unit : p.unit;
   const flagged = useMemo(() => {
@@ -199,7 +199,7 @@ export default function PixelViewer(p: PixelViewerProps) {
   }, [p.frames, p.masked, p.kind, clip]);
 
   const stEff: Stretch = sigma ? "linear" : p.kind === "flux" ? st : "linear";
-  const stretchLabel = sigma ? "linear, 1-sigma of the stored variance" : p.kind === "flux" ? `${STRETCHES.find((s) => s.id === st)!.label} stretch` : "linear, symmetric about 0";
+  const stretchLabel = sigma ? "linear, 1σ of the stored variance" : p.kind === "flux" ? `${STRETCHES.find((s) => s.id === st)!.label} stretch` : "linear, symmetric about 0";
   const opts: DrawOpts = {
     grid: sigmaGrid ?? p.frames[Math.min(fi, p.frames.length - 1)].data, masked: p.masked, lo: sigma ? sigma.lo : lo, hi: sigma ? sigma.hi : hi, st: stEff,
     cmap: sigma ? SIGMA_CMAP : cmap, showMask, showAp, x: p.x, y: p.y, rAp: p.rAp, annulus: p.annulus, flagged,
@@ -275,7 +275,7 @@ export default function PixelViewer(p: PixelViewerProps) {
     const [i, j] = pixelAt(e);
     const v = opts.grid[j]?.[i];
     if (i < 0 || j < 0 || i >= w || j >= h) { setHover(""); return; }
-    setHover(`pixel (${i}, ${j}): ${v == null ? "no data" : `${sigma ? "1-sigma " : ""}${fmtv(v)} ${unit}`}${p.masked[j]?.[i] ? " · masked" : ""}`);
+    setHover(`pixel (${i}, ${j}): ${v == null ? "no data" : `${sigma ? "1σ " : ""}${fmtv(v)} ${unit}`}${p.masked[j]?.[i] ? " · masked" : ""}`);
   };
 
   const zoomBy = (f: number) => setView({ ...view, zoom: Math.min(16, Math.max(1, view.zoom * f)) });
@@ -370,7 +370,7 @@ export default function PixelViewer(p: PixelViewerProps) {
         </div>
         {p.overlaysPath && <OverlayControls c={ov} rAp={p.rAp} annulus={p.annulus} />}
         <p className="hint">
-          Limits {fmtv(opts.lo)} to {fmtv(opts.hi)} {unit}{p.frames.length > 1 ? ", shared by both epochs" : ""}; {sigma ? "the smallest and largest stored 1-sigma values." : "flagged pixels are left out of the limits."}
+          Limits {fmtv(opts.lo)} to {fmtv(opts.hi)} {unit}{p.frames.length > 1 ? ", shared by both epochs" : ""}; {sigma ? "the smallest and largest stored 1σ values." : "flagged pixels are left out of the limits."}
           Cyan: photometry aperture, r = {p.rAp} px ({(p.rAp * p.pixelArcsec).toFixed(1)}″). Yellow dashed: sky annulus {p.annulus[0]}–{p.annulus[1]} px.
           One square = one SPHEREx pixel ({p.pixelArcsec.toFixed(2)}″); zooming only enlarges it. Flagged pixels are dark red (grey on difference maps).
         </p>

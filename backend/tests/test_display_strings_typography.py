@@ -21,8 +21,8 @@ EV = ROOT / "submission" / "evidence"
 RULES = [(r"(^|[\s(])x\d", "x1.5 instead of ×1.5"), (r">=", ">= instead of ≥"), (r"<=", "<= instead of ≤"), (r"\+/-", "+/- instead of ±"),
          (r"\bum\b", "um instead of µm"), (r"micron", "micron instead of µm"), (r"\bnan\b", "lowercase nan"), (r"\bsigma\b", "the word sigma instead of σ"),
          (r"\bepsilon Indi\b", "epsilon Indi instead of ε Indi"), (r"\bnan pixels\b", "nan pixels instead of pixels with no data (NaN)")]
-# Named exceptions: the variable "sigma" in the one sentence that defines the floor, and the pinned "1-sigma" labels (an existing test pins them; item 0.7 changes them).
-EXCEPTIONS = [("FLOOR_FORMULA", re.compile(r"and sigma = \|d")), ("PINNED_1_SIGMA", re.compile(r"1-sigma"))]
+# Named exceptions: the variable "sigma" in the one sentence that defines the floor,.
+EXCEPTIONS = [("FLOOR_FORMULA", re.compile(r"and sigma = \|d"))]
 SKIP_KEYS = re.compile(r"(^|\.)(analysis_id|obs_id|id|sha256|path|url|doi|file|detector)(\[|$|\.)")
 
 

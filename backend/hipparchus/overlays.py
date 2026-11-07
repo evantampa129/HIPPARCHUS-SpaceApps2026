@@ -146,7 +146,7 @@ def uncertainty_map(variance: np.ndarray) -> UncertaintyMap:
     sigma[ok] = np.sqrt(var[ok])
     shown = np.isfinite(sigma)
     n_finite = int(shown.sum())
-    base = dict(unit=UNCERTAINTY_UNIT, quantity="1-sigma = sqrt(VARIANCE), as stored", note=UNCERTAINTY_NOTE,
+    base = dict(unit=UNCERTAINTY_UNIT, quantity="1σ = sqrt(VARIANCE), as stored", note=UNCERTAINTY_NOTE,
                 n_finite=n_finite, n_nonfinite=int((~finite).sum()), n_negative=int(negative.sum()))
     if n_finite == 0:
         return UncertaintyMap(available=False, message=UNCERTAINTY_NONE, grid=None, min=None, median=None, max=None, **base)

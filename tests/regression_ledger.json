@@ -487,6 +487,16 @@
      "name": "test_readme_matches_golden"
     }
    ]
+  },
+  {
+   "id": "b0-7-sigma-glyph",
+   "description": "The overlay status line, hover read-out and legend write 1σ, not 1-sigma",
+   "tests": [
+    {
+     "file": "frontend/tests/overlays.test.mjs",
+     "name": "status line: silent when off"
+    }
+   ]
   }
  ]
 }

@@ -17,7 +17,7 @@ RULES = [
 ]
 # A label that an existing test pins word for word (reported to the owner as a question, left unchanged).
 # The acknowledgements line is the providers' own requested wording (2MASS, WISE and others), kept as they ask.
-PINNED = [re.compile(r"1-sigma"), re.compile(r"This research has made use of the")]
+PINNED = [re.compile(r"This research has made use of the")]
 # Exact strings kept in three docs, reason for each: "pinned by an existing test" (open owner questions, see tests/regression_ledger.json).
 # A line is excused only if it contains the exact string; every other occurrence in these files, and any occurrence in any other file, still fails.
 EXCEPTIONS = {

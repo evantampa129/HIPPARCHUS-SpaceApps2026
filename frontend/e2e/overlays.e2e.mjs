@@ -144,15 +144,15 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.match(legend, /zodiacal-light model/);
     assert.equal(await status(page).getAttribute("aria-live"), "polite");
     assert.equal(await status(page).getAttribute("role"), "status");
-    assert.match(await status(page).innerText(), /Showing the stored 1-sigma uncertainty, [0-9.e-]+ to [0-9.e-]+ MJy\/sr\. Display of the stored variance/);
+    assert.match(await status(page).innerText(), /Showing the stored 1σ uncertainty, [0-9.e-]+ to [0-9.e-]+ MJy\/sr\. Display of the stored variance/);
     assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1σ\) map of the stored variance: /);  // RULE CHANGE: owner-approved typography, A8 item 12
     const shown = await canvas.screenshot();
     assert.ok(!before.equals(shown), "the canvas changes when the map is on");
-    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1-sigma values/);
+    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1σ values/);
     // the hover read-out names the quantity and unit
     const b = await canvas.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read").innerText(), /1-sigma [0-9.e-]+ MJy\/sr/);
+    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read").innerText(), /1σ [0-9.e-]+ MJy\/sr/);
     await page.getByTestId("ov-sigma").uncheck();
     assert.equal(await canvas.getAttribute("aria-label"), plain);
     assert.equal((await status(page).innerText()).trim(), "");
@@ -203,7 +203,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     // both overlays together, then off: nothing lingers
     await page.getByTestId("ov-sigma").check();
     await page.getByTestId("ov-sigma-legend").waitFor();
-    assert.match(await status(page).innerText(), /Showing the stored 1-sigma.*HOT: /s);
+    assert.match(await status(page).innerText(), /Showing the stored 1σ.*HOT: /s);
     await page.getByTestId("ov-sigma").uncheck(); await page.getByTestId("ov-flag").uncheck();
     assert.equal((await status(page).innerText()).trim(), "");
     assert.ok(before.equals(await canvas.screenshot()), "all off: the canvas is exactly what it was");

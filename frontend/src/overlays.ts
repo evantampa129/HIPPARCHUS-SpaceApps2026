@@ -85,7 +85,7 @@ export function overlayStatus(s: OverlayState): string {
   const out: string[] = [];
   if (s.sigmaOn) {
     const u = s.data.uncertainty;
-    out.push(u.available ? `Showing the stored 1-sigma uncertainty, ${fmtSigma(u.min)} to ${fmtSigma(u.max)} ${u.unit}. ${SIGMA_DISCLAIMER}` : (u.message ?? "No uncertainty map is available for this epoch."));
+    out.push(u.available ? `Showing the stored 1σ uncertainty, ${fmtSigma(u.min)} to ${fmtSigma(u.max)} ${u.unit}. ${SIGMA_DISCLAIMER}` : (u.message ?? "No uncertainty map is available for this epoch."));
   }
   if (s.flagOn) {
     const f = s.data.flags;
