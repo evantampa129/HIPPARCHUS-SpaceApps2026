@@ -80,6 +80,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
     const left = page.getByTestId("rate-wait-left");
     await left.waitFor({ timeout: 15000 });
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 15000 });   // the restored result draws its map again
     assert.equal(await page.getByTestId("trust-map-svg").count(), 1, "the previous result is still on screen");
     assert.equal(await page.getByTestId("epoch-cap-notice").count(), before);
     const first = await left.innerText();
