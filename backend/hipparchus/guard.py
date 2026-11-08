@@ -40,6 +40,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
 from hipparchus import fov as fovmod
+from hipparchus import progress as progressmod
 from hipparchus.quality import WAVELENGTH_SOURCES
 
 
@@ -111,7 +112,7 @@ def rate_key(address: str) -> str:
 
 SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search"}
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
-ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin"}, "search": {"ra", "dec", "fov_arcmin"}}
+ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
 
 
 def _env_int(name: str, default: int) -> int:
@@ -237,6 +238,8 @@ def validate_query(kind: str, query: str, max_epochs: int) -> tuple[str | None, 
             return "'ra' must be in [0, 360) degrees.", query
         if k == "dec" and not -90 <= x <= 90:
             return "'dec' must be in [-90, 90] degrees.", query
+    if "progress_id" in params and not progressmod.valid_id(params["progress_id"]):
+        return "'progress_id' must be 8 to 32 hexadecimal digits.", query
     if "fov_arcmin" in params:
         try:
             fovmod.parse_fov(params["fov_arcmin"])
