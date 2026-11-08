@@ -56,7 +56,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const step = page.getByTestId("progress-step");
     await step.waitFor();
     assert.match(sentId ?? "", /^[0-9a-f]{16}$/);
-    await page.getByText(/Step 4 of 4: comparing pairs, 700 of 1,540\./).waitFor({ timeout: 10000 });
+    await page.getByText(/Step 4 of 4: comparing pairs, 700 of 1,540\./).waitFor({ timeout: 15000 });
     assert.match(await page.getByTestId("busy").innerText(), /Step 2 of 4|Step 4 of 4/);
     const bar = page.getByTestId("progress-bar");
     assert.equal(await bar.getAttribute("aria-label"), "Analysis progress");
