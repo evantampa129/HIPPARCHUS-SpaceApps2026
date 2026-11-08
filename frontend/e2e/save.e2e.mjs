@@ -1,0 +1,63 @@
+// Owner round of 2026-12-15, Group 3: "Save this result" is one click away at 390 and 1300 px, opens a one-page print view (A4) with the plain verdict, the two photos,
+// the key numbers, the source, the method line and the disclaimer, and the other formats are offered under "More formats". OFFLINE on the SYNTHETIC dataset.
+//   npm run build && node --test e2e/save.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+
+describe("Save this result on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  for (const width of [390, 1300]) {
+    test(`the print view opens in one click at ${width} px and fits one A4 page`, async () => {
+      const page = await suite.newPage({ width, height: 900 }, { mode: "explore" });
+      await page.context().addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });   // a headless browser cannot show the print dialog; count the call instead
+      await page.goto(`${base}/?star=rw_aur`);
+      await page.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const btn = page.getByTestId("save-result");
+      await btn.scrollIntoViewIfNeeded();
+      const b = await btn.boundingBox();
+      assert.ok(b && b.x >= 0 && b.x + b.width <= width + 1, `save button not usable: ${JSON.stringify(b)}`);
+      const heading = (await page.locator("#result-h").innerText()).trim();
+      const [pop] = await Promise.all([page.context().waitForEvent("page"), btn.click()]);
+      await pop.waitForLoadState("load");
+      await pop.waitForTimeout(800);
+      const text = await pop.evaluate(() => document.body.innerText);
+      assert.ok(text.includes(heading), `the print view carries the result heading: ${heading}`);
+      assert.match(text, /Method v2\.1/);
+      assert.match(text, /Not NASA/);
+      assert.match(text, /How to cite/);
+      assert.equal(await pop.locator(".ph img").count(), 2, "two photos");
+      assert.ok((await pop.evaluate(() => window.__printed)) >= 1, "the print view asks the browser to print by itself");
+      const pdf = await pop.pdf({ format: "A4", printBackground: true });
+      const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+      assert.equal(pages, 1, `the print view is ${pages} pages`);
+      await pop.close(); await page.close();
+    });
+  }
+
+  test("More formats offers text, table, LaTeX and the evidence file; the text file has the verdict", async () => {
+    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    await page.goto(`${base}/?star=rw_aur`);
+    await page.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await page.getByTestId("more-formats").locator("summary").click();
+    for (const id of ["save-txt", "save-csv", "save-tex", "save-json"]) assert.equal(await page.getByTestId(id).count(), 1, id);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("save-txt").click()]);
+    const path = await dl.path();
+    const body = (await import("node:fs")).readFileSync(path, "utf8");
+    assert.match(body, /Method v2\.1/);
+    assert.match(body, /Not NASA/);
+    await page.close();
+  });
+});
