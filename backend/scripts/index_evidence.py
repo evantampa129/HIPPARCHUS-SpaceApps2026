@@ -29,6 +29,7 @@ WRITER = {
     "shift_stack_real.json": "backend/scripts/shift_stack_real.py",
     "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",
     "robustness.json": "backend/scripts/reproduce_robustness.py",
+    "calibration_floor.json": "backend/scripts/make_calibration_floor.py",
     "compat_check.json": "backend/scripts/reproduce_compat.py",
     "catalog_match.json": "backend/scripts/reproduce_catalogs.py",
     "irsa_tools_check.json": "backend/scripts/compare_irsa_tools.py",

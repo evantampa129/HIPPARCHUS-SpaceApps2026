@@ -26,6 +26,7 @@ import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
+import { controlCell, controlLine, floorLine, verdictLine } from "./calibration";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
@@ -697,7 +698,7 @@ function Pairs({ r, selected, onSelect }: { r: Analysis; selected: Pair | null; 
     <section className="card">
       <h2>Valid comparisons</h2>
       <table className="pairs">
-        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change</th><th>Significance</th><th>Centroid shift</th><th>Control star</th></tr></thead>
+        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change</th><th>Significance (statistical)</th><th>With floor</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (
             <tr key={p.pair_id} onClick={() => onSelect(p)} className={selected?.pair_id === p.pair_id ? "sel" : ""}
@@ -708,13 +709,21 @@ function Pairs({ r, selected, onSelect }: { r: Analysis; selected: Pair | null; 
               <td>{fmt(p.lambda_a_um, 3)} / {fmt(p.lambda_b_um, 3)}</td>
               <td>{fmt(p.delta_flux, 1)} ± {fmt(p.delta_flux_err, 1)}</td>
               <td className={p.changed ? "badt" : ""}>{fmt(p.significance, 1)}σ</td>
+              <td>{p.significance_with_floor != null ? `${fmt(p.significance_with_floor, 1)}σ` : "n/a"}</td>
               <td>{fmt(p.centroid_shift_arcsec.total, 2)}″</td>
-              <td>{p.control_star ? `${fmt(p.control_star.significance, 1)}σ` : "none"}</td>
+              <td>{controlCell(p)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="hint">Flux is the aperture sum above the local sky, in MJy/sr summed over pixels, after removing the pipeline's zodiacal-light model.</p>
+      {r.calibration_floor && (
+        <p className="hint" data-testid="floor-note">
+          Calibration floor (EXPERIMENTAL): {(100 * r.calibration_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.interval_68[1]).toFixed(1)}%,
+          95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}%), measured from {r.calibration_floor.n_ratios} control-star ratios in the stored RW Aur evidence. It is shown beside the
+          statistical significance and replaces nothing; the detection rule is unchanged.
+        </p>
+      )}
     </section>
   );
 }
@@ -782,16 +791,14 @@ function PairView({ r, p, fovArcmin }: { r: Analysis; p: Pair; fovArcmin: number
           </>
         )}
         <div className="verdict">
-          <p className={p.changed ? "badt big" : "okt big"}>{p.changed ? `Brightness changed at ${fmt(p.significance, 1)}σ` : `No significant change (${fmt(p.significance, 1)}σ)`}</p>
+          <p className={`${verdictLine(p).tone === "bad" ? "badt" : verdictLine(p).tone === "ok" ? "okt" : "warn"} big`} data-testid="pair-verdict">{verdictLine(p).text}</p>
+          {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
           <p>Flux {fmt(p.flux_a.flux, 1)} ± {fmt(p.flux_a.flux_err, 1)} → {fmt(p.flux_b.flux, 1)} ± {fmt(p.flux_b.flux_err, 1)} (MJy/sr summed over aperture pixels)</p>
           <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}</p>
           <p>Time between epochs: {fmt(p.dt_days, 1)} days</p>
-          {p.control_star ? (
-            <p className={Math.abs(p.control_star.significance ?? 99) < 5 ? "okt" : "badt"}>
-              Control star at pixel ({p.control_star.x}, {p.control_star.y}): ×{fmt(p.control_star.ratio, 2)}, {fmt(p.control_star.significance, 1)}σ
-              {Math.abs(p.control_star.significance ?? 99) < 5 ? " — stable, so the calibration of the two epochs agrees." : " — it changed too: treat the target's change with caution."}
-            </p>
-          ) : <p className="warn">No control star in the cutout: this result rests on the formal errors only.</p>}
+          <p className={controlLine(p).tone === "ok" ? "okt" : controlLine(p).tone === "bad" ? "badt" : "warn"} data-testid="pair-control">
+            {controlLine(p, p.control_star?.x, p.control_star?.y).text}
+          </p>
           <p>Centroid shift: ΔRA {fmt(p.centroid_shift_arcsec.dra, 2)}″, ΔDec {fmt(p.centroid_shift_arcsec.ddec, 2)}″ (pixel = 6.15″)</p>
           {px && <p className="hint">{px.note}</p>}
           <p className="hint">A measured change is not a discovery. It needs independent confirmation, e.g. from other surveys or follow-up observations.</p>
