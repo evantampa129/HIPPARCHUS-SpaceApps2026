@@ -141,7 +141,7 @@ def test_invalid_environment_limits_mean_zero_never_unlimited(tmp_path):
     assert (b.max_analyses, b.max_searches, b.max_bytes, b.live_limit) == (0, 0, 2 * 1024**2, 2)
     assert not b.reserve("analyses").ok
     d = B.LiveBudget.from_env({}, tmp_path)
-    assert (d.max_analyses, d.max_searches, d.max_bytes, d.live_limit, d.path.name) == (20, 100, 1024 * 1024**2, 8, "live_budget.json")
+    assert (d.max_analyses, d.max_searches, d.max_bytes, d.live_limit, d.path.name) == (60, 100, 1024 * 1024**2, 8, "live_budget.json")
     assert B.LiveBudget.from_env({"HIPPARCHUS_LIVE_BUDGET_FILE": str(tmp_path / "x.json")}, tmp_path).path == tmp_path / "x.json"
 
 
