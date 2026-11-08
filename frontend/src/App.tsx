@@ -19,6 +19,8 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
 import aethenovaLogo from "./assets/aethenova-logo_ai.png";
+import CrossfadeImage from "./CrossfadeImage";
+import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
 import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
@@ -567,6 +569,9 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   // An explicit, labelled option: flagged epochs are shown as images (never measured). "Usable" is not relaxed; the default is the usable epochs only.
   const [showFlagged, setShowFlagged] = useState(false);
   const [showMotion, setShowMotion] = useState(true);
+  const [speed, setSpeed] = useState<number>(1);
+  const [crossfade, setCrossfade] = useState(true);
+  const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [px, setPx] = useState<EpochPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
   const sequence = useMemo(() => playbackEpochs(r.epochs, showFlagged), [r, showFlagged]);
@@ -583,9 +588,9 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
     const id = setInterval(() => {
       const i = sequence.findIndex((e) => e.obs_id === ep?.obs_id);
       onSelect(sequence[(i + 1) % sequence.length].obs_id);
-    }, 700);
+    }, frameDelay(speed));
     return () => clearInterval(id);
-  }, [playing, sequence, ep, onSelect]);
+  }, [playing, sequence, ep, onSelect, speed]);
 
   // Native pixels for the inspector; fetched only when it is open.
   useEffect(() => {
@@ -610,7 +615,8 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
           ) : (
             // The PNG keeps one brightness scale for all epochs, which is what playback needs.
             <div className="cb-img" data-testid="epoch-frame">
-              <img src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky" />
+              <CrossfadeImage src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky"
+                fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0} />
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
             </div>
           )}
@@ -624,6 +630,11 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
         <div>
           <button onClick={() => { setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>
+          <div className="player-opts">
+            <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
+              {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>
+            <label className="check"><input type="checkbox" checked={crossfade && !reducedMotion} disabled={reducedMotion} onChange={(e) => setCrossfade(e.target.checked)} data-testid="player-crossfade" /> Crossfade between frames{reducedMotion ? " (off: reduced motion)" : ""}</label>
+          </div>
           {flagged && (
             <label className="check show-flagged"><input type="checkbox" checked={showFlagged} onChange={(e) => { setShowFlagged(e.target.checked); setPlaying(false); }} data-testid="show-flagged" /> {SHOW_FLAGGED_LABEL}</label>
           )}

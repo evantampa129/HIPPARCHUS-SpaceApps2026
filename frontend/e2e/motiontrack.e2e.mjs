@@ -52,6 +52,9 @@ describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required
     await page.getByTestId("motion-slider").fill("3");
     assert.equal(await page.locator("[data-testid=motion-track-svg] circle").count(), 4);
     assert.match(await page.getByTestId("motion-frame").innerText(), /^4 of 5: SYN_3/);
+    assert.equal(await page.locator("[data-testid=motion-track-svg] polyline.trail").count(), 1, "the points seen so far are joined by a trail");
+    assert.deepEqual(await page.getByTestId("motion-speed").locator("option").allInnerTexts(), ["0.5×", "1×", "2×", "4×"]);
+    await page.getByTestId("motion-speed").selectOption("4");
     await page.getByTestId("motion-play").click();
     await page.getByTestId("motion-frame").filter({ hasText: /^5 of 5/ }).waitFor({ timeout: 8000 });
     assert.equal(await page.locator("[data-testid=motion-track-svg] circle").count(), 5);

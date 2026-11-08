@@ -126,6 +126,42 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     }
   });
 
+  test("the epoch player has a speed control and a crossfade: 4× changes frame much sooner than 0.5×, and a frame fades in over the last one", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const speed = page.getByTestId("player-speed");
+    assert.deepEqual(await speed.locator("option").allInnerTexts(), ["0.5×", "1×", "2×", "4×"]);
+    assert.equal(await speed.inputValue(), "1");
+    const title = () => page.locator("section.epoch h2").innerText();
+    const play = page.getByRole("button", { name: "Play usable epochs in time order" });
+    await speed.selectOption("0.5");
+    const first = await title();
+    await play.click();
+    await page.waitForTimeout(1000);
+    assert.equal(await title(), first, "at 0.5× one frame lasts 1.4 s");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await speed.selectOption("4");
+    await page.getByRole("button", { name: /Play usable epochs/ }).click();
+    await page.waitForFunction((t) => document.querySelector("section.epoch h2")?.textContent !== t, first, { timeout: 1500 });
+    await page.waitForSelector(".xf-prev, .xf-in", { timeout: 2000 });
+    assert.equal(await page.locator('[data-testid="epoch-frame"] img').count(), 1, "still exactly one image");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.close();
+  });
+
+  test("with reduced motion the crossfade is off and cannot be switched on", async () => {
+    const page = await suite.newPage({ width: 1300, height: 1000 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${base}/?${PRESET}&autorun=0`);
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const box = page.getByTestId("player-crossfade");
+    assert.equal(await box.isDisabled(), true);
+    assert.equal(await box.isChecked(), false);
+    await page.close();
+  });
+
   test("the results page offers the LaTeX source as a zip with report.tex and figures", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
