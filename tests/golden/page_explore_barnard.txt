@@ -231,7 +231,9 @@ Detector D6: no co-added image, no usable epoch.
 Find moving objects in this field
 Try an example: a known asteroid
 Other archives: NEOSSat (CADC)
-NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.
+NEOSSat is a small Canadian space telescope that watches for moving objects.
+More
+This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.
 List NEOSSat observations
 Epoch
 epoch

@@ -162,6 +162,30 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
       await pg.close();
     }
   });
+  test("O1: the shift-and-stack note shows its first sentence, keeps the rest word for word in a More fold that Enter opens, and fits 390 px", async () => {
+    for (const width of [1300, 390]) {
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "science" });
+      await pg.goto(`${base}/?star=rw_aur`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const panel = pg.getByTestId("shift-stack-panel");
+      await panel.waitFor({ timeout: 30000 });
+      const fold = pg.getByTestId("shift-stack-more");
+      assert.equal(await fold.evaluate((d) => d.open), false, "the fold starts closed");
+      const first = "Every injected source in this panel is SIMULATED; no real moving object is claimed.";
+      const rest = "The figures come from the stored study on real RW Aurigae cutouts, not from the result above.";
+      assert.ok((await panel.innerText()).includes(first), "the first sentence is visible");
+      assert.ok(!(await panel.innerText()).includes(rest), "the rest is folded");
+      await fold.locator("summary").focus();
+      await pg.keyboard.press("Enter");
+      assert.equal(await fold.evaluate((d) => d.open), true, "Enter opens the fold");
+      assert.ok((await panel.innerText()).includes(rest), "the rest is there, unchanged, once opened");
+      const size = await fold.locator("summary").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      assert.ok(size >= 12, `the More label is ${size} px`);
+      const w = await pg.evaluate(() => ({ s: document.documentElement.scrollWidth, i: window.innerWidth }));
+      assert.ok(w.s <= w.i, `no horizontal scroll at ${width} px`);
+      await pg.close();
+    }
+  });
   test("3: the Download PDF button gives the PDF the server made, and says plainly when the server cannot", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
     await pg.goto(`${base}/?star=rw_aur`);

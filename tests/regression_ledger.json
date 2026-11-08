@@ -591,6 +591,20 @@
      "name": "test_"
     }
    ]
+  },
+  {
+   "id": "o1-more-fold",
+   "description": "Plain paragraphs of detail cards show their first sentence and keep the rest unchanged in a More fold opened by Enter",
+   "tests": [
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "O1: the shift-and-stack note"
+    },
+    {
+     "file": "frontend/tests/moreFold.test.mjs",
+     "name": "the first sentence and the rest together"
+    }
+   ]
   }
  ]
 }

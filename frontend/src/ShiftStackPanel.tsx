@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { typo } from "./typography";
+import MoreFold from "./MoreFold";
 import { PANEL_HEADLINE, PSF_NOTE, PANEL_NOTE, ShiftStackSummary, controlsSentence, falseAlarmSentence, recoverySentence, validShiftStack } from "./shiftStack";
 
 export default function ShiftStackPanel() {
@@ -13,7 +14,7 @@ export default function ShiftStackPanel() {
     <section className="card" aria-label="Shift and stack" data-testid="shift-stack-panel">
       <h2>Shift and stack for slow movers <span className="chip">{s.label}</span> <span className="chip">SIMULATED</span></h2>
       <p className="big" data-testid="shift-stack-headline">{typo(PANEL_HEADLINE)}</p>
-      <p className="hint">{typo(PANEL_NOTE)}</p>
+      <MoreFold testid="shift-stack-more" text={typo(PANEL_NOTE)} />
       <ul className="plain-list">
         {s.sets.map((x) => (
           <li key={x.id} data-testid={`shift-stack-${x.id}`}>

@@ -1,5 +1,6 @@
 // HIPPARCHUS: other archives, NEOSSat (CADC). Pipeline stage: Explain. Inputs: GET /explore/neossat (metadata only). Fetched only when the button is pressed.
 import { useEffect, useState } from "react";
+import MoreFold from "./MoreFold";
 import { observe } from "./api";
 import { NeossatAnswer, NeossatObs, exposureText, neossatErrorText, neossatPath, neossatSummary, safePreview, shownObservations, validNeossat } from "./neossat";
 
@@ -28,7 +29,7 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
   return (
     <section className="card" aria-label="Other archives" data-testid="neossat-card">
       <h2>Other archives: NEOSSat (CADC)</h2>
-      <p className="hint">NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.</p>
+      <MoreFold testid="neossat-more" text="NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here." />
       {!ask && <button type="button" className="btn" onClick={() => setAsk(true)} data-testid="neossat-ask">List NEOSSat observations</button>}
       {ask && !a && !err && <p className="hint" role="status">Asking the CADC archive… this can take a minute or two.</p>}
       {err && <p className="warn" role="status" data-testid="neossat-error">NEOSSat observations could not be listed: {neossatErrorText(err)}</p>}

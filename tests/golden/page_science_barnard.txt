@@ -795,7 +795,9 @@ Shift and stack for slow movers
 EXPERIMENTAL
 SIMULATED
 Stacked S/N of 6 or more also appears in real frames with nothing injected, so it is not a detection.
-Every injected source in this panel is SIMULATED; no real moving object is claimed. The figures come from the stored study on real RW Aurigae cutouts, not from the result above.
+Every injected source in this panel is SIMULATED; no real moving object is claimed.
+More
+The figures come from the stored study on real RW Aurigae cutouts, not from the result above.
 RW Aur, the pairs that pass the checks: with nothing injected, 3 of 8 searches of the real frames reached a stacked S/N of 6 or more (95% interval 14% to 69%).
 0 of 104 searches of pure noise reached 6.
 Simulated sources recovered, by flux in single-frame flux errors: 2 → 8 of 96; 4 → 31 of 96; 8 → 96 of 96; 12 → 96 of 96.
@@ -810,7 +812,9 @@ Cite the data
 The data DOIs of this result, as text.
 Copy citation
 Other archives: NEOSSat (CADC)
-NEOSSat is a small Canadian space telescope that watches for moving objects. This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.
+NEOSSat is a small Canadian space telescope that watches for moving objects.
+More
+This lists its looks at this spot. Only the list is fetched by HIPPARCHUS; a small preview, when CADC has one, is loaded by your browser from CADC itself and is never stored here.
 List NEOSSat observations
 Data provenance
 Data: NASA/IPAC Infrared Science Archive (IRSA), SPHEREx.

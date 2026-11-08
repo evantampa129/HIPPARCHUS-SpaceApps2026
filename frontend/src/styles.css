@@ -844,3 +844,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 /* Round A8, item 5: chart labels are at least 12 px on screen (the SVG is drawn at scale 1, see useChartWidth.ts), with a halo so a label over a gridline stays readable. */
 .series .tick { font-size: 12px; paint-order: stroke; stroke: var(--card, var(--bg)); stroke-width: 3px; stroke-linejoin: round; }
 .series .band-label { fill: var(--muted); }
+.more-fold { margin: 0 0 8px; }
+.more-fold summary { cursor: pointer; color: var(--accent); font-size: 12px; min-height: 24px; }
+.more-fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
