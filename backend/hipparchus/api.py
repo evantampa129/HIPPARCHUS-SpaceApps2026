@@ -33,6 +33,7 @@ from hipparchus import (
     target_evidence,
 )
 from hipparchus import fov as fovmod
+from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
 from hipparchus.pipeline import analyze
 
@@ -244,8 +245,9 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
         return out
     try:
         try:
+            # A request without a limit of its own was given the server's cap by the guard; stored cutouts cost no download, so they are all used.
             r = analyze(ra, dec, detector, limit, wavelength_source=src, **({} if choice.is_default else {"size": choice.size_deg}),
-                        **({"progress": tracker} if tracker else {}))
+                        **({"progress": tracker} if tracker else {}), all_if_cached=limit is None or limit >= guardmod.Settings.from_env().max_epochs)
         except cutouts.FovUnavailable:
             raise HTTPException(503, fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY)) from None
         if r["archive_status"] == "unavailable":
