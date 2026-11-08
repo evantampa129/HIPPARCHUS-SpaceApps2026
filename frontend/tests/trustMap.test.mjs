@@ -55,3 +55,12 @@ test("the first-run hint has exactly three numbered steps", () => {
   assert.deepEqual(T.FIRST_RUN_STEPS.map((s) => s.n), [1, 2, 3]);
   for (const s of T.FIRST_RUN_STEPS) assert.ok(s.title && s.body);
 });
+
+test("the tour moves one step at a time and never leaves the three steps", () => {
+  assert.equal(T.tourMove(0, 1), 1);
+  assert.equal(T.tourMove(2, 1), 2);
+  assert.equal(T.tourMove(0, -1), 0);
+  assert.equal(T.tourMove(2, -1), 1);
+  assert.equal(T.TOUR_TARGET.length, T.FIRST_RUN_STEPS.length);
+  assert.deepEqual(T.TOUR_TARGET, ["presets", "analyze", null]);
+});

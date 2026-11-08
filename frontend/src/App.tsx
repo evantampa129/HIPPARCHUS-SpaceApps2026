@@ -12,7 +12,7 @@ import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import TrustMap from "./TrustMap";
 import FirstRun from "./FirstRun";
-import { resultMessage } from "./trustMap";
+import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
@@ -91,6 +91,7 @@ export default function App() {
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
   const [epochSel, setEpochSel] = useState<string | null>(null);
@@ -327,7 +328,7 @@ export default function App() {
         </>
       )}
       {view === "analysis" && <>
-      {!res && !busy && !error && <FirstRun />}
+      {!res && !busy && !error && <FirstRun onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
           <p className="hint"><b>Some parts of the link were not used.</b></p>
@@ -335,7 +336,7 @@ export default function App() {
         </div>
       )}
       <section className="card controls">
-        <div className="presets">
+        <div className={`presets${tourStep !== null && TOUR_TARGET[tourStep] === "presets" ? " tour-focus" : ""}`}>
           {targets.map((t) => (
             <button key={t.id} className="preset" onClick={() => pick(t)} title={t.why}>{t.name}</button>
           ))}
@@ -350,7 +351,7 @@ export default function App() {
             </select>
           </label>
           <button onClick={() => submit("search")} disabled={!!busy}>1. Search archive</button>
-          <button onClick={() => submit("analyze")} disabled={!!busy} className="primary">2. Analyze epochs</button>
+          <button onClick={() => submit("analyze")} disabled={!!busy} className={`primary${tourStep !== null && TOUR_TARGET[tourStep] === "analyze" ? " tour-focus" : ""}`}>2. Analyze epochs</button>
         </div>
         <p className="hint" id="coord-help">
           RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.

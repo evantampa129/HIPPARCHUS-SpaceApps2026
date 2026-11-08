@@ -378,3 +378,7 @@ label.show-flagged { margin: 8px 0; }
 .mt .trail { stroke: var(--accent); stroke-opacity: .5; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
 .mt .pt-new circle { animation: pt-in .4s ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes pt-in { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
+
+/* First-visit tour: the active step is bold, and the part of the page it is about gets an outline (not colour alone: the step text names it). */
+.firstrun li.on { font-weight: 600; } .tour-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tour-focus { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; transition: outline-color .2s; }
