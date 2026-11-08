@@ -232,6 +232,38 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
 
+  test("theme toggle: the light theme changes the colours, is remembered, labelled by what it does, and the header still fits at 320 px", async () => {
+    await page.setViewportSize({ width: 1300, height: 1000 });
+    await page.goto(`${base}/`);
+    const toggle = page.getByTestId("theme-toggle");
+    await toggle.waitFor();
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.equal(await bg(), "rgb(13, 18, 32)");
+    assert.equal(await toggle.getAttribute("aria-label"), "Switch to the light theme");
+    assert.match(await toggle.innerText(), /light/i, "the visible text is part of the accessible name");
+    await toggle.click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(246, 247, 251)");
+    assert.equal(await toggle.getAttribute("aria-label"), "Switch to the dark theme");
+    await page.reload();
+    await page.getByTestId("theme-toggle").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light", "the choice is remembered");
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px in the light theme`);
+    }
+    await page.setViewportSize({ width: 1300, height: 1000 });
+    await page.getByTestId("theme-toggle").click();
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(13, 18, 32)");
+    await page.evaluate(() => localStorage.removeItem("hipparchus.theme"));
+  });
+
+  test("the embed layout has no theme toggle", async () => {
+    await page.goto(`${base}/?embed=1`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    assert.equal(await page.getByTestId("theme-toggle").count(), 0);
+  });
+
   test("the embed layout shows no logo", async () => {
     await page.goto(`${base}/?embed=1`);
     await page.getByRole("heading", { level: 1 }).waitFor();
