@@ -88,7 +88,7 @@ const api = [];
 let suite, base;
 const open = async (path, viewport = { width: 1300, height: 1000 }) => {
   const page = await suite.newPage(viewport);
-  page.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) api.push(u.pathname + u.search); });
+  page.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) { u.searchParams.delete("progress_id"); api.push(u.pathname + (u.searchParams.size ? "?" + u.searchParams : "")); } });
   await page.goto(`${base}${path}`);
   await page.getByRole("tab", { selected: true }).waitFor();
   return page;
