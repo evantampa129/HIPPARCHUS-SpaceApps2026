@@ -55,7 +55,8 @@ def test_the_parameter_the_page_sends_is_the_one_the_guard_allows_and_nothing_el
     assert guard.ALLOWED_PARAMS["search"] - {"ra", "dec"} == {"fov_arcmin"}
     # the page's own query keys (the URL contract) are never forwarded to the API: only the field of view is
     keys = set(re.search(r"const OWN_KEYS = \[(.*?)\] as const", (SRC / "urlstate.ts").read_text(), re.DOTALL).group(1).replace('"', "").replace(" ", "").split(","))
-    assert keys == {"ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun"}
+    # RULE CHANGE (owner 2026-12-15, audit H1/Q7): "star" is a new page-only key (?star=<id> opens a stored result); it is never forwarded to the API either.
+    assert keys == {"ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun", "star"}
 
 
 def test_no_link_is_built_from_the_server_s_field_of_view_message():

@@ -4,6 +4,10 @@ Pipeline stage: Observe, Verify (progress reporting only; nothing here changes a
 Inputs : calls from pipeline.analyze with the stage and counts.
 Outputs: a small dict per progress id (stage, done, total) served by GET /progress/<id>.
 
+A request answered from stored results (every cutout of the position is already in the cache: the three presets with their baked cutouts) also says so:
+`stored` is true and `message` is "Loading a stored result" followed by only the step that is running now. A live request has `stored` false and
+`message` null, so nothing about downloads from the archive is ever said about a stored result.
+
 The page makes up an id, sends it with /analyze and polls /progress/<id>. The registry is in memory, holds at most
 MAX_ENTRIES ids and forgets an id TTL seconds after its last update, so it cannot grow without bound.
 """
@@ -22,6 +26,24 @@ STAGES = ("archive", "download", "pairs", "done", "waiting", "unknown")
 
 _LOCK = threading.Lock()
 _ENTRIES: dict[str, dict] = {}
+STORED_MESSAGE = "Loading a stored result"
+
+
+def _message(e: dict) -> str | None:
+    """"Loading a stored result" plus the current step only (never a download or an estimate in minutes); None for a live request or when finished."""
+    if not e.get("stored"):
+        return None
+    stage = e.get("stage")
+    if stage == "archive":
+        return f"{STORED_MESSAGE}: reading the saved list of exposures."
+    if stage == "download":
+        n = e.get("n", 0)
+        return (f"{STORED_MESSAGE}: reading the saved photos, {e.get('checked', 0)} of {n}." if n else f"{STORED_MESSAGE}: no exposure of this detector covers the position.")
+    if stage == "pairs":
+        return f"{STORED_MESSAGE}: comparing pairs, {e.get('pairs_done', 0)} of {e.get('pairs_total', 0)}."
+    if stage == "waiting":
+        return f"{STORED_MESSAGE}: another request for the same position is already running."
+    return None
 
 
 def valid_id(pid: str | None) -> bool:
@@ -38,7 +60,7 @@ def _prune(now: float) -> None:
 def update(pid: str, **fields) -> None:
     now = time.monotonic()
     with _LOCK:
-        e = _ENTRIES.setdefault(pid, {"stage": "archive", "downloaded": 0, "checked": 0, "n": 0, "pairs_done": 0, "pairs_total": 0})
+        e = _ENTRIES.setdefault(pid, {"stage": "archive", "downloaded": 0, "checked": 0, "n": 0, "pairs_done": 0, "pairs_total": 0, "stored": False})
         e.update(fields)
         e["_t"] = now
         _prune(now)
@@ -48,18 +70,19 @@ def read(pid: str) -> dict:
     with _LOCK:
         e = _ENTRIES.get(pid)
         if e is None:
-            return {"stage": "unknown", "downloaded": 0, "checked": 0, "n": 0, "pairs_done": 0, "pairs_total": 0}
-        return {k: v for k, v in e.items() if not k.startswith("_")}
+            return {"stage": "unknown", "downloaded": 0, "checked": 0, "n": 0, "pairs_done": 0, "pairs_total": 0, "stored": False, "message": None}
+        return {**{k: v for k, v in e.items() if not k.startswith("_")}, "message": _message(e)}
 
 
 class Tracker:
     """What pipeline.analyze calls. Counting in `one` runs on several threads, so increments take the lock."""
 
-    def __init__(self, pid: str) -> None:
+    def __init__(self, pid: str, stored: bool = False) -> None:
         self.pid = pid
+        self.stored = stored   # the request is for a preset position whose cutouts are all in the cache (decided by the endpoint from the file names)
 
     def stage(self, name: str, **fields) -> None:
-        update(self.pid, stage=name, **fields)
+        update(self.pid, stage=name, stored=self.stored, **fields)
 
     def bump(self, key: str) -> None:
         with _LOCK:

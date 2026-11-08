@@ -27,7 +27,8 @@ def test_the_app_logo_is_one_link_home_named_hipparchus_home():
     app = (SRC / "App.tsx").read_text()
     m = re.search(r'<a className="brand-home"[^>]*>', app)
     assert m, "the logo is not a link"
-    assert 'aria-label="HIPPARCHUS, home"' in m.group(0) and "onClick={goHome}" in m.group(0)
+    # RULE CHANGE (owner 2026-12-15, audit L10): the accessible name now contains the visible text ("AI-generated HIPPARCHUS by AETHENOVA") and still says "home".
+    assert 'aria-label="AI-generated HIPPARCHUS by AETHENOVA, home"' in m.group(0) and "onClick={goHome}" in m.group(0)
     go = app[app.index("const goHome"):app.index("const clearResult")]
     assert "e.preventDefault()" in go and "location.reload" not in go and "window.location.href" not in go, "going home must not reload the page"
     for needed in ("setJudgeTour(false)", 'setMode("explore")', 'setView("analysis")', "cancelRequest()"):

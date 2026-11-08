@@ -37,9 +37,11 @@ from hipparchus import fov as fovmod
 from hipparchus import calibration_floor
 from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
+from hipparchus.errors import CodedHTTPException, install as install_error_codes
 from hipparchus.pipeline import analyze
 
 app = FastAPI(title="HIPPARCHUS", version=__version__)
+install_error_codes(app)
 
 # The Vite dev server runs on another port, so the browser needs CORS to call us.
 # We only serve GETs and nothing here is private, so a permissive policy is fine.
@@ -253,6 +255,16 @@ def result_is_cached(query: str) -> bool:
         return any(item.get("request") == key and item["expires_at"] > time.monotonic() for item in _RESULTS.values())
 
 
+def _stored_preset(ra: float, dec: float, detector: str) -> bool:
+    """True when the request is for one of the preset positions and every cutout of its listing is already in the cache (baked or downloaded earlier).
+    Only the file names are checked here (no file is read); pipeline.load_epochs verifies the files themselves before it says "stored" again."""
+    for t in TARGETS:
+        if (ra, dec, detector) == (t["ra"], t["dec"], t["detector"]):
+            names = cutouts.preset_cutout_files([t])
+            return bool(names) and all((cutouts.CACHE_DIR / n).is_file() for n in names)
+    return False
+
+
 @app.get("/analyze")
 def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  detector: str = Query(..., pattern=r"^SPHEREx-D[1-6]$"),
@@ -270,7 +282,7 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
     choice = _fov(fov_arcmin)
     if progress_id is not None and not progressmod.valid_id(progress_id):
         raise HTTPException(422, "progress_id must be 8 to 32 hexadecimal digits.")
-    tracker = progressmod.Tracker(progress_id) if progress_id else None
+    tracker = progressmod.Tracker(progress_id, stored=_stored_preset(ra, dec, detector) if choice.is_default else False) if progress_id else None
     src = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
     key = (ra, dec, detector, limit, src) if choice.is_default else (ra, dec, detector, limit, src, choice.arcmin)
     with _LOCK:
@@ -296,11 +308,11 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             r = analyze(ra, dec, detector, limit, wavelength_source=src, **({} if choice.is_default else {"size": choice.size_deg}),
                         **({"progress": tracker} if tracker else {}), all_if_cached=limit is None or limit >= guardmod.Settings.from_env().max_epochs)
         except cutouts.FovUnavailable:
-            raise HTTPException(503, fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY)) from None
+            raise CodedHTTPException(503, "fov_unavailable", fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY)) from None
         if r["archive_status"] == "unavailable":
             if archive.OFFLINE:
-                raise HTTPException(503, archive.OFFLINE_MESSAGE)
-            raise HTTPException(503, "The IRSA archive could not be reached and no cached listing exists for this position.")
+                raise CodedHTTPException(503, "stored_only" if archive.PUBLIC_STORED_ONLY else "offline", archive.OFFLINE_MESSAGE)
+            raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached and no cached listing exists for this position.")
         # A pair ID identifies an index within this particular result. Refreshing
         # the same request must not change what an already-open pair URL returns.
         aid = uuid4().hex[:16]

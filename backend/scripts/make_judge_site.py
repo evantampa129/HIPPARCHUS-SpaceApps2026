@@ -756,7 +756,7 @@ def challenge_section() -> str:
             f" <table><thead><tr><th scope='col'>The challenge asks (paraphrase)</th><th scope='col'>What HIPPARCHUS does</th><th scope='col'>Evidence</th></tr></thead><tbody>{body}</tbody></table></section>\n")
 
 
-def checks_html(ans: dict) -> str:
+def checks_html(ans: dict, tid: str = "") -> str:
     """The per-target "Why not?" picture, from the same server answer the app shows (GET /analysis/{id}/checks)."""
     marks = {"passed": ("✓", "PASSED"), "refused": ("✕", "REFUSED"), "caution": ("!", "PARTLY"), "na": ("–", "NOT AVAILABLE")}
     items = []
@@ -764,7 +764,7 @@ def checks_html(ans: dict) -> str:
         mk, word = marks[r["state"]]
         pct = None if r["fraction"] is None else round(100 * min(1.0, max(0.0, r["fraction"])))
         bar = "" if pct is None else f"<div class='check-bar' role='img' aria-label='{pct}% of the pairs or exposures pass this check'><span style='width:{pct}%'></span></div>"
-        items.append(f"<li class='check check-{r['state']}' id='check-{esc(r['id'])}'><span class='check-mark' aria-hidden='true'>{mk}</span><div class='check-body'>"
+        items.append(f"<li class='check check-{r['state']}' id='check-{esc(tid)}-{esc(r['id'])}'><span class='check-mark' aria-hidden='true'>{mk}</span><div class='check-body'>"
                      f"<div class='check-head'><b>{esc(r['title'])}</b> <span class='chip chip-{r['state']}'>{word}</span></div>{bar}"
                      f"<div class='check-value'><code>{esc(r['value'])}</code></div><div class='check-why'>{esc(r['why'])}</div></div></li>")
     return f"<p class='small'>{esc(ans['headline'])}</p><ul class='check-list'>{''.join(items)}</ul><p class='muted'>{esc(ans['label'])}</p>"
@@ -997,7 +997,7 @@ def main():
  {pair_table(d, rob) if d['comparisons'] else ''}
  <h3>Uncertainty</h3>{unc or "<p>No measurement, so no uncertainty: the comparison is refused.</p>"}
  <h3>Challenged: stability fingerprint</h3>{heatmap(rob, rob_all['settings'], show_ratio=low_snr is False)}
- <h3>Why not? Every check for this case</h3>{checks_html(client.get(f"/analysis/{aid}/checks", params={"target": tid}).json())}
+ <h3>Why not? Every check for this case</h3>{checks_html(client.get(f"/analysis/{aid}/checks", params={"target": tid}).json(), tid)}
  <h3>Limitations</h3><ul>{''.join(f'<li>{esc(x)}</li>' for x in LIMITS[tid])}</ul>
  <h3>Provenance</h3><ul>{q}<li>Datasets: SPHEREx DR1 <a href='https://doi.org/10.26131/IRSA678'>doi:10.26131/IRSA678</a>,
    QR3 <a href='https://doi.org/10.26131/IRSA662'>doi:10.26131/IRSA662</a> (NASA/IPAC IRSA)</li>

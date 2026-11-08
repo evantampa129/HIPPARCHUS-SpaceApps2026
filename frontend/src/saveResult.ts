@@ -1,5 +1,5 @@
 // HIPPARCHUS: "Save this result" (owner 2026-12-15, Group 3). Pure text builders for the one-page print view and the plain-text and CSV downloads.
-// Pipeline stage: Explain. Inputs: what the result screen already shows. Outputs: strings. No computation, no network, nothing stored on the server.
+// Pipeline stage: Explain. Inputs: what the result screen already shows. Outputs: strings. No computation and nothing stored on the server.
 
 export interface SaveInfo {
   name: string; title: string; answer: string; kindLabel: string;

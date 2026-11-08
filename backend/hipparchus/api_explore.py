@@ -21,6 +21,7 @@ import math
 import re
 import threading
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote, urlparse
@@ -32,6 +33,7 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
 from hipparchus import archive, compare, cutouts, overlays, quality
+from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
 
@@ -286,25 +288,64 @@ def propagate(ra: float, dec: float, pm_ra: float | None, pm_de: float | None,
     return ra2, dec2
 
 
+# Greek letters as SIMBAD writes them ("alf Lyr"): typed as the symbol (α), the full name (alpha) or the SIMBAD form, they all reach Sesame the same way.
+_GREEK = {"α": "alf", "β": "bet", "γ": "gam", "δ": "del", "ε": "eps", "ζ": "zet", "η": "eta", "θ": "tet", "ι": "iot", "κ": "kap", "λ": "lam", "μ": "mu",
+          "ν": "nu", "ξ": "ksi", "ο": "omi", "π": "pi", "ρ": "rho", "σ": "sig", "ς": "sig", "τ": "tau", "υ": "ups", "φ": "phi", "χ": "khi", "ψ": "psi",
+          "ω": "ome"}
+_GREEK_NAMES = {"alpha": "alf", "beta": "bet", "gamma": "gam", "delta": "del", "epsilon": "eps", "zeta": "zet", "theta": "tet", "iota": "iot",
+                "kappa": "kap", "lambda": "lam", "xi": "ksi", "omicron": "omi", "sigma": "sig", "upsilon": "ups", "chi": "khi", "omega": "ome"}
+_GREEK_SHORT = frozenset(_GREEK.values()) | frozenset(_GREEK_NAMES.values())
+_ID_RE = re.compile(r"(HD|HIP|HR)\s*0*(\d{1,7})", re.I)
+_GAIA_RE = re.compile(r"GAIA\s*(DR[123]|EDR3)?\s*(\d{5,19})", re.I)
+_GREEK_SYMBOL_FIRST = re.compile(r"([" + "".join(_GREEK) + r"])(\d{0,2})\s*(?=\S)")
+_GREEK_WORD_FIRST = re.compile(r"([A-Za-z]+)(\d{0,2})\s+(\S.*)")
+
+
+def normalize_name(name: str) -> str:
+    """The form of a typed name that is sent to Sesame and used as the cache key (lower-cased): spaces collapsed, a leading Greek letter in SIMBAD's
+    three-letter form (alpha Lyr, α Lyr and alf Lyr are one name), and the catalogue numbers HD, HIP, HR and Gaia written with one space (hd172167 becomes
+    HD 172167). Nothing else is changed; Sesame matches names without regard to case."""
+    clean = " ".join(unicodedata.normalize("NFKC", name).split())
+    m = _GREEK_SYMBOL_FIRST.match(clean)
+    if m:
+        clean = f"{_GREEK[m.group(1)]}{m.group(2)} {clean[m.end():]}"
+    m = _ID_RE.fullmatch(clean)
+    if m:
+        return f"{m.group(1).upper()} {int(m.group(2))}"
+    m = _GAIA_RE.fullmatch(clean)
+    if m:
+        return f"Gaia {(m.group(1) or 'DR3').upper()} {m.group(2)}"
+    m = _GREEK_WORD_FIRST.fullmatch(clean)
+    if m:
+        word = m.group(1).lower()
+        short = _GREEK_NAMES.get(word, word if word in _GREEK_SHORT else None)
+        if short:
+            return f"{short}{m.group(2)} {m.group(3)}"
+    return clean
+
+
 @router.get("/resolve")
 def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
-    """Object name -> position, through CDS Sesame (SIMBAD, then NED and VizieR)."""
-    clean = " ".join(name.split())
+    """Object name -> position, through CDS Sesame (SIMBAD, then NED and VizieR). Case, extra spaces, Greek-letter forms and HD/HIP/Gaia numbers are normalised first.
+
+    Errors carry a stable `code` next to `detail` (hipparchus.errors): bad_name 422, name_lookup_disabled 503, name_lookup_budget 503, not_found 404, name_service_down 502/504."""
+    clean = normalize_name(name)
     if not NAME_RE.fullmatch(clean):
-        raise HTTPException(422, "Names may contain letters, digits, spaces and + - _ . ' * ( ) [ ] : / only (max 64).")
+        raise CodedHTTPException(422, "bad_name", "Names may contain letters, digits, spaces and + - _ . ' * ( ) [ ] : / only (max 64).")
     key = clean.lower()
     hit = _RESOLVE_CACHE.get(key)
     if hit is not None:
         return {**hit, "cached": True}
     if archive.OFFLINE:
-        raise HTTPException(503, "Name resolution needs an outgoing request to CDS Sesame, which is disabled on this server (stored-only public mode "
+        raise CodedHTTPException(503, "name_lookup_disabled",
+                                 "Name resolution needs an outgoing request to CDS Sesame, which is disabled on this server (stored-only public mode "
                                  "or offline mode). Enter the coordinates instead.")
     last_error = None
     for base in SESAME_URLS:
         try:
             r = _fetch(base + quote(clean), RESOLVE_TIMEOUT_S)
         except FetchRefused as e:
-            raise HTTPException(503, str(e), headers={"Retry-After": "3600"}) from None
+            raise CodedHTTPException(503, "name_lookup_budget", str(e), headers={"Retry-After": "3600"}) from None
         except httpx.TimeoutException:
             last_error = "timeout"
             continue
@@ -327,7 +368,7 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
             last_error = "unreadable answer"
             continue
         if found is None:
-            raise HTTPException(404, f"Sesame found no object called “{clean}”.")
+            raise CodedHTTPException(404, "not_found", f"Sesame found no object called “{clean}”.")
         ra, dec = propagate(found["ra_j2000"], found["dec_j2000"], found["pm_ra_masyr"], found["pm_dec_masyr"])
         out = {"query": clean, **found, "ra": round(ra, 6), "dec": round(dec, 6),
                "epoch": SPHEREX_EPOCH_YR if found["pm_ra_masyr"] is not None else 2000.0,
@@ -338,7 +379,7 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
         _RESOLVE_CACHE.put(key, out)
         return out
     status = 504 if last_error == "timeout" else 502
-    raise HTTPException(status, f"The name resolver (CDS Sesame) could not be reached ({last_error}). "
+    raise CodedHTTPException(status, "name_service_down", f"The name resolver (CDS Sesame) could not be reached ({last_error}). "
                                 "Type the RA/Dec instead, or try again later.")
 
 
