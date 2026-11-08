@@ -1,14 +1,19 @@
 cff-version: 1.2.0
-message: "If you use HIPPARCHUS, please cite it as below. The release date is an OWNER-TO-FILL placeholder: nothing has been released or uploaded."
+message: "If you use HIPPARCHUS, please cite it as below. A DOI will be added when the archive copy exists."
 title: "HIPPARCHUS"
 type: software
-abstract: "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; the HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files."
+abstract: "HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted. Reproducible research platform for SPHEREx multi-epoch analysis by team AETHENOVA. Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; the HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files."
 authors:
   - family-names: "Tampachaniotis"
     given-names: "Evangelos"
     affiliation: "AETHENOVA"
 version: "1.1.0"
-date-released: "OWNER-TO-FILL"
 license: MIT
 url: "https://evantampa129-hipparchus.hf.space"
 repository-code: "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
+keywords:
+  - SPHEREx
+  - Planet X
+  - multi-epoch photometry
+  - reproducibility
+  - NASA Space Apps

@@ -1,17 +1,33 @@
 {
   "title": "HIPPARCHUS",
   "upload_type": "software",
-  "description": "Reproducible research platform for SPHEREx multi-epoch analysis (team AETHENOVA). Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; the HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files.",
+  "description": "HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted. Reproducible research platform for SPHEREx multi-epoch analysis by team AETHENOVA. Methods are experimental; see the limitations documents. Use of AI: Claude (Anthropic) assisted with code and text; the HIPPARCHUS symbol was generated with Figma AI (Figma's image generation), then cut out and edited (shown with an AI-generated watermark); a human directed and checked the work; all science numbers come from the pipeline and the evidence files.",
   "version": "1.1.0",
-  "publication_date": "OWNER-TO-FILL",
   "license": "MIT",
   "creators": [
-    {"name": "Tampachaniotis, Evangelos", "affiliation": "AETHENOVA"}
+    {
+      "name": "Tampachaniotis, Evangelos",
+      "affiliation": "AETHENOVA"
+    }
   ],
-  "keywords": ["SPHEREx", "Planet X", "multi-epoch photometry", "reproducibility", "NASA Space Apps 2026"],
+  "keywords": [
+    "SPHEREx",
+    "Planet X",
+    "multi-epoch photometry",
+    "reproducibility",
+    "NASA Space Apps"
+  ],
   "related_identifiers": [
-    {"identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026", "relation": "isSupplementTo", "scheme": "url"},
-    {"identifier": "https://evantampa129-hipparchus.hf.space", "relation": "isSupplementedBy", "scheme": "url"}
+    {
+      "identifier": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://evantampa129-hipparchus.hf.space",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
   ],
-  "notes": "The owner has decided to publish on Zenodo. Nothing has been uploaded. The publication date stays OWNER-TO-FILL until the release day, when the version, the dates and the git tag change together."
+  "notes": "Nothing has been uploaded. A DOI will be added when the archive copy exists."
 }

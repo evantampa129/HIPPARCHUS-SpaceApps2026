@@ -822,6 +822,10 @@ video/         the 29-second film (MP4 + captions), Remotion source, credits and
 - **AI assistance.** AI tools helped with the logos, the video edit, code, method review and writing. They produced no measurement and did not validate the science; the details are under [Data, credits and AI use](#data-credits-and-ai-use).
 - **Pixel flags.** Flagged pixels are drawn in dark red, and in grey on difference maps. Images are shown as measured; a flagged pixel is never turned into a measurement.
 
+## Cite this work
+
+HIPPARCHUS is software by team AETHENOVA (Evangelos Tampachaniotis), MIT licence. [`CITATION.cff`](CITATION.cff) holds the citation in the format GitHub reads, and [`.zenodo.json`](.zenodo.json) holds the same details for an archive copy. A DOI will be added here when the archive copy exists; until then, cite the repository address.
+
 ## Data, credits and AI use
 
 **Data.** SPHEREx Level-2 spectral images, DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), from the

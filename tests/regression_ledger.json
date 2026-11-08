@@ -577,6 +577,20 @@
      "name": "test_pdf_has_the_verdict_the_ratio_the_dois_and_no_made_date"
     }
    ]
+  },
+  {
+   "id": "o3-cite-this-work",
+   "description": "README has a Cite this work section; CITATION.cff and .zenodo.json carry no date and name the repository and the licence",
+   "tests": [
+    {
+     "file": "backend/tests/test_golden_text.py",
+     "name": "test_readme_matches_golden"
+    },
+    {
+     "file": "backend/tests/test_placeholder_guard.py",
+     "name": "test_"
+    }
+   ]
   }
  ]
 }
