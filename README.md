@@ -6,6 +6,7 @@
 
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [Watch the 29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true)) ·
+[What's new (60 s)](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_whats_new_60s.mp4?raw=true) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)

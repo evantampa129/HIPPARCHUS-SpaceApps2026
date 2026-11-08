@@ -605,6 +605,20 @@
      "name": "the first sentence and the rest together"
     }
    ]
+  },
+  {
+   "id": "o2-whats-new-film",
+   "description": "The What's new film is at most 60 s and 25 MB, linked in README and Judge Mode, and the older film is unchanged",
+   "tests": [
+    {
+     "file": "backend/tests/test_whats_new_film.py",
+     "name": "test_the_film_is_small_enough"
+    },
+    {
+     "file": "backend/tests/test_whats_new_film.py",
+     "name": "test_the_older_film_is_byte_for_byte_what_it_was"
+    }
+   ]
   }
  ]
 }

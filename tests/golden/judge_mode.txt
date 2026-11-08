@@ -10,6 +10,8 @@ Start here
 Play
 0:00 / 0:00
 The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.
+What's new (60 s)
+: screenshots of the current app with English captions burned in.
 Read the report (PDF)
 method, results, limits
 Slides (PDF)
