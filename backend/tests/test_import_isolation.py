@@ -25,8 +25,10 @@ def test_runtime_import_graph_has_no_network_engine_or_harness_modules():
     # urllib.parse is pulled in by pathlib (string parsing only); the network halves of urllib are what is banned
     banned = sorted(common.NETWORK_MODULES - {"asyncio", "selectors", "urllib"}) + sorted(common.ENGINE_MODULE_LEAVES)
     exact = ("urllib.request", "urllib.error", "urllib.response", "urllib.robotparser")
+    # We start the child inside backend/ (the directory that holds m3_contracts) because -S ignores site-packages and
+    # the editable install, so the current directory is the only way the child can find the package.
     out = subprocess.run([sys.executable, "-S", "-c", CODE % (tuple(banned), exact)], capture_output=True, text=True,
-                         env=dict(os.environ), cwd=str(common.PKG_DIR.parent.parent), timeout=60)
+                         env=dict(os.environ), cwd=str(common.PKG_DIR.parent), timeout=60)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "BAD=", out.stdout
 
