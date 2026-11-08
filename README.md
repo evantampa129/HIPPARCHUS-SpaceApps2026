@@ -30,6 +30,13 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 *The first-run hint, the trust map (every pair of RW Aur exposures: green = valid comparison, dark = refused with a reason on hover) and the EXPERIMENTAL motion track of WISE 0855.*
 
+<p>
+<img src="docs/img/ui_charts.png" width="49%" alt="Timeline of RW Aur with the wavelength-against-time and flux-against-time charts; each point is an epoch">
+<img src="docs/img/ui_light_tour.png" width="49%" alt="The light theme with step 2 of the guided tour; the Analyze epochs button is outlined">
+</p>
+
+*The timeline with the wavelength and flux charts (a click on a point opens that epoch; hovering a trust-map square marks its two exposures), and the light theme with the three-step guided tour.*
+
 ## The problem
 
 SPHEREx maps the whole sky every six months in 102 infrared colours, so it is a natural place to look for stars that

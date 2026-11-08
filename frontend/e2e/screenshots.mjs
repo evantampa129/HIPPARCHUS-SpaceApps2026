@@ -1,4 +1,4 @@
-// Regenerates the three interface screenshots of the README (docs/img/ui_*.png) from the REAL stored data, offline and guarded like the e2e suites:
+// Regenerates the five interface screenshots of the README (docs/img/ui_*.png) from the REAL stored data, offline and guarded like the e2e suites:
 // stored listings only (HIPPARCHUS_PUBLIC=1), every non-local request refused, nothing downloaded. Not a test (it does not end in .e2e.mjs).
 //   npm run build && HIPPARCHUS_SHOTS_CACHE=<directory of stored cutouts> node e2e/screenshots.mjs
 import { startSuite } from "./harness.mjs";
@@ -25,6 +25,22 @@ try {
   await page.getByTestId("motion-track-svg").waitFor({ timeout: 120000 });
   await page.getByTestId("motion-slider").fill("12");
   await page.getByTestId("motion-track").screenshot({ path: out + "ui_motion_track.png" });
+  await page.close();
+  // The timeline with the wavelength and flux charts (RW Aur, real stored cutouts), and the first-run tour in the light theme.
+  page = await suite.newPage({ width: 1100, height: 1000 });
+  await page.goto(`${suite.base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+  await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+  await page.getByTestId("chart-flux").waitFor({ timeout: 120000 });
+  await page.locator("section.card", { has: page.getByTestId("chart-flux") }).screenshot({ path: out + "ui_charts.png" });
+  await page.close();
+  page = await suite.newPage({ width: 1100, height: 760 });
+  await page.goto(`${suite.base}/?autorun=0`);
+  await page.getByTestId("first-run").waitFor();
+  await page.getByTestId("theme-toggle").click();
+  await page.getByTestId("tour-next").click();
+  await page.locator("button.tour-focus").waitFor();
+  await page.waitForTimeout(600);   // the colour transition of the theme change (0.2 s) must be over
+  await page.screenshot({ path: out + "ui_light_tour.png" });
   await page.close();
 } finally { await suite.stop(); }
 console.log("shots ok");
