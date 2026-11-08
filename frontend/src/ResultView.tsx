@@ -98,7 +98,7 @@ interface Props {
 }
 
 // A line under the picture where the picture alone would mislead (WISE 0855 cannot be seen by eye).
-const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye; we measure it in the numbers." };
+const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye; measured anyway." };
 
 /** The wavelength rule of the pair check: |Δλ| of at most this fraction of the narrower channel (backend/hipparchus/compare.py MAX_DLAMBDA_FRACTION; a test keeps the two equal). */
 export const MAX_DLAMBDA_FRACTION = 0.5;

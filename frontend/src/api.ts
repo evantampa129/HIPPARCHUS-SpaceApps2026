@@ -95,9 +95,9 @@ export async function get<T>(path: string, params: Record<string, string | numbe
   const q = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
   const r = await fetch(`${API}${path}?${q}`, { signal });
   if (!r.ok) {
-    let msg = `${r.status} ${r.statusText}`;
-    try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch { /* not JSON */ }
-    throw new ApiError(msg, r.status, r.headers.get("retry-after"));
+    let msg = `${r.status} ${r.statusText}`, code: string | null = null;
+    try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); if (typeof j.code === "string") code = j.code; } catch { /* not JSON */ }
+    throw new ApiError(msg, r.status, r.headers.get("retry-after"), code);
   }
   return r.json();
 }
@@ -106,7 +106,9 @@ export async function get<T>(path: string, params: Record<string, string | numbe
 export class ApiError extends Error {
   status: number;
   retryAfter: string | null;
-  constructor(message: string, status: number, retryAfter: string | null = null) { super(message); this.status = status; this.retryAfter = retryAfter; }
+  /** The server's machine-readable cause (backend/hipparchus/errors.py), when it sent one. */
+  code: string | null;
+  constructor(message: string, status: number, retryAfter: string | null = null, code: string | null = null) { super(message); this.status = status; this.retryAfter = retryAfter; this.code = code; }
 }
 
 export interface StabilityCell {

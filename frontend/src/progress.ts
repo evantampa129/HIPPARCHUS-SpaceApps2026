@@ -1,5 +1,5 @@
 // Progress of a running live analysis: the page makes up an id, sends it with /analyze and polls GET /progress/<id>. Import-free so node can test it.
-export interface Progress { stage: string; downloaded: number; checked: number; n: number; pairs_done: number; pairs_total: number }
+export interface Progress { stage: string; downloaded: number; checked: number; n: number; pairs_done: number; pairs_total: number; stored?: boolean; message?: string | null }
 
 /** 16 hexadecimal digits, the shape the server accepts (8 to 32). */
 export function newProgressId(random: (a: Uint8Array) => Uint8Array = (a) => crypto.getRandomValues(a)): string {
@@ -11,6 +11,8 @@ const nf = (x: number) => x.toLocaleString("en-US");
 /** The sentence under the busy message, or null when there is nothing to say (no data yet, finished, or an id the server does not know). */
 export function progressText(p: Progress | null | undefined): string | null {
   if (!p) return null;
+  // The server says in its own words when the run reads a stored result (no archive download).
+  if (p.stored && p.message) return p.message;
   if (p.stage === "archive") return "Step 1 of 4: asking the IRSA archive which exposures cover this position.";
   if (p.stage === "waiting") return "Another request for the same position is already running; waiting for its result.";
   if (p.stage === "download") {

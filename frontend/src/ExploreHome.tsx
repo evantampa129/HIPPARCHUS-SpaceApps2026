@@ -74,6 +74,51 @@ export function HeroBlink() {
   );
 }
 
+const HINTS_KEY = "hipparchus.hints.seen";
+/** Three tips, shown on the first visit only (a browser flag remembers that they were closed). */
+function FirstVisitHints() {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(HINTS_KEY) !== "1"; } catch { return false; } });
+  if (!open) return null;
+  const close = () => { try { localStorage.setItem(HINTS_KEY, "1"); } catch { /* private mode */ } setOpen(false); };
+  return (
+    <aside className="card hints" aria-label="Three tips" data-testid="first-visit-hints">
+      <ol><li><b>Pick a star.</b> Press a card to open its answer.</li><li><b>Slide to compare.</b> Drag the line over the two photos.</li><li><b>Show details.</b> Every number and check is one press away.</li></ol>
+      <button type="button" className="btn" onClick={close} data-testid="hints-close">Got it</button>
+    </aside>
+  );
+}
+const SKIP_KEY = "hipparchus.astronomer.hidden";
+/** "Be the astronomer": two real photos, a guess, then the answer. No score and nothing is stored, except a browser preference to hide this box. */
+function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES; targets: Target[]; onOpen: (t: Target) => void; busy: boolean }) {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(SKIP_KEY) === "1"; } catch { return false; } });
+  const [i] = useState(() => Math.floor(Math.random() * Math.max(cases.length, 1)));
+  const [guess, setGuess] = useState<string | null>(null);
+  const c = cases[i], th = c && THUMBS[c.id], t = c && targets.find((x) => x.id === c.id);
+  if (hidden || !c || !th) return null;
+  const hide = () => { try { localStorage.setItem(SKIP_KEY, "1"); } catch { /* private mode */ } setHidden(true); };
+  return (
+    <section className="astronomer card" aria-labelledby="astro-h" data-testid="astronomer">
+      <h2 id="astro-h" className="cases-h">Be the astronomer</h2>
+      <p>Here are two photos of the same star, taken months apart. Did it change?</p>
+      <div className="thumbs">
+        <figure><img src={src(thumbFile(th, "a", false))} width="144" height="144" alt={`A star, SPHEREx photo A`} /><figcaption>Photo A</figcaption></figure>
+        <figure><img src={src(thumbFile(th, "b", false))} width="144" height="144" alt={`The same star, SPHEREx photo B`} /><figcaption>Photo B</figcaption></figure>
+      </div>
+      {guess === null ? (
+        <p className="astro-buttons">
+          {["It got brighter or fainter", "It looks the same", "I cannot tell"].map((g) => <button key={g} type="button" className="btn" data-testid="astro-guess" onClick={() => setGuess(g)}>{g}</button>)}
+          <button type="button" className="linkish" data-testid="astro-skip" onClick={hide}>Skip</button>
+        </p>
+      ) : (
+        <div role="status" data-testid="astro-answer">
+          <p><b>{th.star}.</b> {PLAIN_SENTENCES[c.id]}</p>
+          <p><button type="button" className="btn" disabled={!t || busy} onClick={() => t && onOpen(t)}>Open this star</button> <button type="button" className="linkish" onClick={hide}>Do not show this again</button></p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function Gallery({ targets, onOpen, busy = false, search, storyHref, ready = true }: { targets: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode; storyHref?: string; ready?: boolean }) {
   const others = targets.filter((t) => !HOME_CASES.some((c) => c.id === t.id));
   const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
@@ -115,6 +160,8 @@ export function Gallery({ targets, onOpen, busy = false, search, storyHref, read
           );
         })}
       </div>
+      <FirstVisitHints />
+      <Astronomer cases={cases} targets={targets} onOpen={onOpen} busy={busy} />
       {search}
       {others.length > 0 && (
         <details className="more" data-testid="more-stars"><summary>More stars</summary>

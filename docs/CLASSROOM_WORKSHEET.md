@@ -14,7 +14,7 @@ SPHEREx is a NASA infrared telescope that photographs the same star many times, 
 
    ![The Home page](img/tester/01_home.png)
 
-2. **A result.** On **A young star that brightened** (RW Aurigae) press **Open the case →**. Write the big number and the sentence under it. Then drag the white line over the picture and try **Opacity** and **Difference**. What do you see change?
+2. **A result.** On **A young star that likely brightened** (RW Aurigae) press **Open the case →**. Write the big number and the sentence under it. Then drag the white line over the picture and try **Opacity** and **Difference**. What do you see change?
 
    ![RW Aurigae](img/tester/02_rw_aur_result.png)
 
@@ -36,7 +36,7 @@ SPHEREx is a NASA infrared telescope that photographs the same star many times, 
 ## Discussion (10 minutes)
 
 - Why is it better for a tool to say "I will not compare these" than to give a number every time?
-- The app reports that RW Aurigae brightened, and that this is an experimental measurement, not a discovery. What would you need before calling it a discovery?
+- The app says RW Aurigae looks brighter but calls it "Likely changed", not confirmed, because a comparison star also moved; it is an experimental measurement, not a discovery. What would you need before calling it a discovery?
 - A cautious allowance for calibration makes fewer pairs pass. Is that a weakness or a strength of the method?
 
 ## Teacher notes

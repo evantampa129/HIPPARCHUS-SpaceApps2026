@@ -18,7 +18,7 @@ Can two SPHEREx exposures of the same star be compared at all, and if they can, 
 
 | Target | Epochs | Usable | Valid pairs | Outcome |
 |---|---|---|---|---|
-| RW Aurigae | 56 | 18 | 8 | changed, up to ×2.56 at 0.76 µm |
+| RW Aurigae | 56 | 18 | 8 | likely changed, not confirmed (a control star moved 14%), up to ×2.56 at 0.76 µm |
 | WISE 0855 | 45 | 37 | 27 | no significant change (largest 1.93σ) |
 | Barnard's Star | 58 | 0 | 0 | refused: flagged pixels on the star in every epoch |
 
@@ -41,7 +41,7 @@ RW Aurigae, the 8 valid pairs at 5σ: 8 of 8 on the statistical error, 7 of 8 wi
 
 ## How to look at it in the app (two minutes)
 
-Open the live app (link below). The Home page has three cards; press **Open the case →** on **A young star that brightened** (RW Aurigae): a split view of the two exposures with the measurement aperture, and one number with its sentence. Press **Science view** for the trust map (all 1,540 pairs of the 56 epochs: 8 compared, 1,532 refused, each with its reason on hover), the wavelength and flux charts, the error-model table and the evidence and LaTeX links. The card **Why we say no** (Barnard's Star) shows a refusal.
+Open the live app (link below). The Home page has three cards; press **Open the case →** on **A young star that likely brightened** (RW Aurigae): a split view of the two exposures with the measurement aperture, and one number with its sentence. Press **Science view** for the trust map (all 1,540 pairs of the 56 epochs: 8 compared, 1,532 refused, each with its reason on hover), the wavelength and flux charts, the error-model table and the evidence and LaTeX links. The card **Why we say no** (Barnard's Star) shows a refusal.
 
 ![The RW Aurigae result](img/tester/02_rw_aur_result.png)
 ![The trust map of RW Aurigae](img/tester/04_trust_map.png)

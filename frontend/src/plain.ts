@@ -55,8 +55,25 @@ export function didYouMean(typed: string, names: string[]): string | null {
 }
 
 /** Plain words for a failed request: what happened and what to do next. The server's own message stays behind a button. */
-export function plainError(msg: string): { what: string; next: string } {
-  const e = plainErrorBase(msg);
+const CODE_TEXT: Record<string, { what: string; next: string }> = {
+  name_lookup_disabled: { what: "This demo cannot look up star names here.", next: "Try one of the three stars above." },
+  name_lookup_budget: { what: "The name service has reached its limit for today.", next: "Try one of the three stars above, or come back tomorrow." },
+  not_found: { what: "We could not find a star with that name.", next: "Check the spelling, or try one of the three stars above." },
+  name_service_down: { what: "The star-name service did not answer.", next: "Try again in a minute, or try one of the three stars above." },
+  bad_name: { what: "That name has characters we cannot use.", next: "Use letters, numbers and spaces, or try one of the three stars above." },
+  stored_only: { what: "This server only has the three stored stars.", next: "Open one of the three stars above." },
+  offline: { what: "This server only has the three stored stars.", next: "Open one of the three stars above." },
+  fov_unavailable: { what: "This server cannot make photos of that size.", next: "Use the default size, or open one of the three stars above." },
+  archive_down: { what: "The NASA photo archive did not answer.", next: "Try again in a minute, or open a ready example below." },
+  rate_limited: { what: "You reached a limit for now.", next: "Wait a minute, or open a ready example below." },
+  request_running: { what: "Another request is still running.", next: "Wait for it to finish, then try again." },
+  server_busy: { what: "The server is busy.", next: "Wait a minute, or open a ready example below." },
+  daily_limit: { what: "The live searches for today are used up.", next: "Open one of the three stars above." },
+  analysis_timeout: { what: "That took too long and was stopped.", next: "Try again, or open one of the three stars above." },
+};
+export function plainError(msg: string, code?: string | null): { what: string; next: string } {
+  // The server's own code decides the cause when it sends one; the wording of the message is the fallback.
+  const e = (code && CODE_TEXT[code]) || plainErrorBase(msg);
   const m = msg.match(/Did you mean "([^"]+)"\?/);
   return m ? { ...e, next: `${e.next} Did you mean ${m[1]}?` } : e;
 }
