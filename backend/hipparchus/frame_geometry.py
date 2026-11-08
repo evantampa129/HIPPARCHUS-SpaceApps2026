@@ -12,6 +12,7 @@ import numpy as np
 STEP_DEG = 1e-3      # about 3.6 arcsec, a step small enough for the local direction and large enough for floating point
 
 
+# Scales a 2-vector to unit length, or zeros if it has no length.
 def _unit(v) -> list[float]:
     n = math.hypot(float(v[0]), float(v[1]))
     return [round(float(v[0]) / n, 5), round(float(v[1]) / n, 5)] if n > 0 else [0.0, 0.0]

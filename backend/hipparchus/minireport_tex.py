@@ -69,10 +69,12 @@ def mono(s) -> str:
     return r"{\ttfamily\small " + "\\allowbreak ".join(esc(raw[i:i + 8]) for i in range(0, len(raw), 8)) + "}"
 
 
+# LaTeX \url command with the characters that break it escaped.
 def url(u: str) -> str:
     return r"\url{" + str(u).replace("%", r"\%").replace("#", r"\#") + "}"
 
 
+# LaTeX table with a caption placeholder, built from a header row and body rows.
 def table(head: list[str], rows: list[list], align: str | None = None, small: str = r"\small") -> str:
     align = align or "l" * len(head)
     body = "\n".join(" & ".join(c if isinstance(c, str) else num(c) for c in r) + r" \\" for r in rows)
@@ -81,6 +83,7 @@ def table(head: list[str], rows: list[list], align: str | None = None, small: st
             "\\caption{@CAP@}\n\\end{table}\n")
 
 
+# Collects the LaTeX source of a report piece by piece.
 class _Paper:
     def __init__(self) -> None:
         self.parts: list[str] = []
@@ -165,10 +168,12 @@ def verdict_block(ev: dict) -> str:
     return f"\\noindent{{\\Large\\bfseries {esc(VERDICT_WORDS[kind])}.}}\\quad {strongest}{extra}\\par\\medskip\\hrule\\bigskip\n\n"
 
 
+# Load an evidence file through the HTML report loader.
 def _load(name: str, evidence_dir: Path) -> dict | None:
     return minireport._load(name, evidence_dir)
 
 
+# Add the sections of a change-detection case to the paper.
 def _change(case: str, evidence_dir: Path, P: _Paper) -> None:
     spec = CASES[case]
     ev = _load(spec["evidence"], evidence_dir)
@@ -263,6 +268,7 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     P.parts.append("\\begin{enumerate}\n" + "\n".join(f"\\item {r}" for r in refs) + "\n\\end{enumerate}\n\n")
 
 
+# Add the sections of the moving-object case to the paper.
 def _motion(evidence_dir: Path, P: _Paper) -> None:
     ev = _load(CASES["kleopatra"]["evidence"], evidence_dir)
     st, fm = ev["settings"], ev["fitted_motion"]
@@ -329,6 +335,7 @@ def render_tex(case: str, evidence_dir: Path = EVIDENCE) -> str:
     return _wrap(spec["title"], "Built from the published evidence (cached, not recomputed).", "submission/evidence/" + spec["evidence"], sha, P.text())
 
 
+# Wrap the body in the preamble, title and a note naming the source file and its hash.
 def _wrap(title: str, note: str, source: str, sha: str, body: str) -> str:
     head = (PREAMBLE + f"\\title{{{esc(title)}}}\n\\author{{HIPPARCHUS, Team AETHENOVA}}\n\\date{{}}\n\\begin{{document}}\n\\maketitle\n"
             f"\\noindent\\textit{{{esc(note)} Source: {mono(source)}, sha256 {mono(sha)}.}}\n\n")
@@ -364,6 +371,7 @@ def figure_files(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, bytes]:
     return {f"{n}.png": b for n, b in minireport.figures(case, evidence_dir).items()}
 
 
+# Path of the latexmk program, or None when it is not installed.
 def latexmk_tool() -> str | None:
     return shutil.which("latexmk")
 
@@ -390,6 +398,7 @@ def build_pdf(case: str, pdf_path: Path, evidence_dir: Path = EVIDENCE) -> bool:
     return True
 
 
+# Write the LaTeX (and PDF when possible) reports for the chosen cases and return what was written.
 def export(cases=None, out_dir: Path = REPORT_DIR, evidence_dir: Path = EVIDENCE) -> dict:
     done = {}
     for c in cases or CASES:

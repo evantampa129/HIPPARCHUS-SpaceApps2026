@@ -23,6 +23,7 @@ _CACHE: dict[tuple, tuple[float, dict]] = {}
 _LOCK = threading.Lock()
 
 
+# Cone search of the Gaia catalogue with a short in-memory cache.
 def _cone(ra: float, dec: float, radius_arcsec: float) -> dict:
     key = (round(ra, 4), round(dec, 4), round(radius_arcsec, 0))
     now = time.monotonic()

@@ -33,6 +33,7 @@ class PdfFailed(Exception):
     """The compile timed out, failed or gave an oversized file."""
 
 
+# Path of the pdflatex program, or None when it is not installed.
 def tool() -> str | None:
     return shutil.which("pdflatex")
 
@@ -43,6 +44,7 @@ def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT_S, env=env)
 
 
+# Compile LaTeX text and its figures to PDF bytes in a throw-away folder.
 def compile_pdf(tex: str, figures: dict[str, bytes]) -> bytes:
     exe = tool()
     if not exe:

@@ -18,12 +18,14 @@ from hipparchus import target_evidence
 router = APIRouter(prefix="/target-evidence", tags=["target-evidence"])
 
 
+# Imports the api module on first use; a top-level import would be circular.
 def _api():
     # We import api lazily because api itself includes this router; a top-level import would be circular.
     from hipparchus import api
     return api
 
 
+# Response shape for the evidence status of one target.
 class TargetStatus(BaseModel):
     name: str
     available: bool
@@ -32,6 +34,7 @@ class TargetStatus(BaseModel):
     verified_sha256: bool
 
 
+# Response shape for the evidence status of every target.
 class EvidenceStatus(BaseModel):
     directory_configured: bool
     reason: str | None
@@ -39,6 +42,7 @@ class EvidenceStatus(BaseModel):
     targets: dict[str, TargetStatus]
 
 
+# Response shape for the glossary of quality flags.
 class FlagGlossaryResponse(BaseModel):
     glossary: dict[str, str]
     nan_text: str

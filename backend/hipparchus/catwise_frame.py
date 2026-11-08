@@ -29,6 +29,7 @@ _CACHE: dict[tuple, tuple[float, dict]] = {}
 _LOCK = threading.Lock()
 
 
+# Converts a value to a finite float, or None.
 def _num(v):
     try:
         f = float(v)
@@ -37,6 +38,7 @@ def _num(v):
     return f if math.isfinite(f) else None
 
 
+# Parses an IPAC table text and checks that the expected columns are present.
 def _parse(text: str) -> list[dict]:
     try:
         t = asc.read(text.splitlines(), format="ipac")
@@ -49,6 +51,7 @@ def _parse(text: str) -> list[dict]:
              "w1": _num(r["w1mpro"]) if "w1mpro" in t.colnames else None, "mjd": _num(r["meanobsmjd"]) if "meanobsmjd" in t.colnames else None} for r in t]
 
 
+# Cone search of the CatWISE catalogue with a short in-memory cache.
 def cone(ra: float, dec: float, radius_arcsec: float, timeout: float = 60.0) -> dict:
     key = (round(ra, 4), round(dec, 4), round(radius_arcsec, 0))
     now = time.monotonic()

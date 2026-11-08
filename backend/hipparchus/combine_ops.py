@@ -36,6 +36,7 @@ class CombineError(ValueError):
     """A request the combination refuses (wrong number of layers, shapes that differ, unknown option)."""
 
 
+# One input image with its variance and a mask of pixels that must not be used.
 @dataclass
 class Layer:
     image: np.ndarray
@@ -44,6 +45,7 @@ class Layer:
     excluded: dict = field(default_factory=dict)   # counts by reason, filled by the caller for the report
 
 
+# The result of a combination: the image, its variance and a record of how it was made.
 @dataclass
 class Combined:
     op: str
@@ -66,6 +68,7 @@ def robust_sigma(values) -> float | None:
     return float(1.4826 * np.median(np.abs(v - np.median(v))))
 
 
+# Mask of pixels that can be used: not flagged, finite, and with a positive variance when one is needed.
 def layer_valid(layer: Layer, need_variance: bool) -> np.ndarray:
     ok = ~layer.bad & np.isfinite(layer.image)
     if need_variance:
@@ -73,6 +76,7 @@ def layer_valid(layer: Layer, need_variance: bool) -> np.ndarray:
     return ok
 
 
+# Combines the layers by the chosen operation, weighting and background handling.
 def combine(layers: list[Layer], op: str, weights: str = "auto", background: str = "median", min_valid: int = 1) -> Combined:
     if op not in OPS:
         raise CombineError(f"unknown operation {op!r}; use one of {', '.join(OPS)}")

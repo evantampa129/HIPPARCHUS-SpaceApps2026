@@ -36,6 +36,7 @@ SHAPES = ("gaussian", "tophat")
 FWHM_TO_SIGMA = 1.0 / (2.0 * math.sqrt(2.0 * math.log(2.0)))
 
 
+# Standard normal cumulative distribution function.
 def _phi(x: float) -> float:
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
 
@@ -75,6 +76,7 @@ def overlap_at_rule_limit(shape: str = "gaussian") -> float:
     return overlap(0.0, 1.0, MAX_DLAMBDA_FRACTION, 1.0, shape)
 
 
+# The codes of the issues that make an epoch unusable.
 def _reject_codes(ep: dict) -> list[str]:
     return [i["code"] for i in ep.get("issues", []) if i.get("severity") == "reject"]
 
@@ -133,6 +135,7 @@ def graph(evidence: dict, rows: list[dict] | None = None) -> dict:
     # Connected components with a tiny union-find; isolated nodes count too.
     parent = {n["id"]: n["id"] for n in nodes}
 
+    # Union-find lookup with path compression.
     def find(x):
         while parent[x] != x:
             parent[x] = parent[parent[x]]

@@ -41,6 +41,7 @@ def parallax_factors(mjd, ra_deg: float, dec_deg: float) -> tuple[np.ndarray, np
     return x * math.sin(a) - y * math.cos(a), x * math.cos(a) * math.sin(d) + y * math.sin(a) * math.sin(d) - z * math.cos(d)
 
 
+# Weighted least-squares line fit returning the parameters, their covariance and chi-square.
 def _wls(t, y, s):
     w = 1.0 / s ** 2
     A = np.vstack([np.ones_like(t), t]).T
@@ -88,6 +89,7 @@ def bearing_deg(mu_east: float, mu_north: float) -> float:
     return math.degrees(math.atan2(mu_east, mu_north)) % 360.0
 
 
+# Name of the 16-point compass direction for a bearing in degrees.
 def compass(bearing: float) -> str:
     return COMPASS16[int(((bearing % 360.0) + 11.25) // 22.5) % 16]
 

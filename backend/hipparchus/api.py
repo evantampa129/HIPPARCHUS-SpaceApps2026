@@ -81,6 +81,7 @@ LIVE_PRESETS = [
 ]
 
 
+# Live presets that are not already in the stored list.
 def _live_presets(stored: list[dict]) -> list[dict]:
     have = {t["id"] for t in stored}
     return [t for t in LIVE_PRESETS if t["id"] not in have]
@@ -98,6 +99,7 @@ _INCOMPLETE_TTL = 15
 _LOCAL_RESULT_LIMIT = 32
 
 
+# Drops in-memory fields and turns numpy values into plain ones so the result can go out as JSON.
 def _public(obj):
     # We drop in-memory fields (keys starting with "_", e.g. image arrays) and turn
     # numpy scalars into plain numbers, so the result can go out as JSON.
@@ -122,6 +124,7 @@ def _fov(raw: str | None) -> fovmod.Fov:
         raise HTTPException(422, str(e)) from None
 
 
+# Settings that change a result, recorded beside it.
 def _config(size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
     # We record everything that changes the result next to it, so anyone can
     # rerun exactly the same analysis.
@@ -143,11 +146,13 @@ def _config(size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
     }
 
 
+# Liveness check.
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": __version__}
 
 
+# Lists the preset targets, the stored-evidence ones and the live ones.
 @app.get("/targets", summary="The targets", description="The list of preset stars with their position, detector, proper motion and how many stored epochs each has. Read-only, from stored data.",
          responses={200: {"description": "A list of targets (the first one is shown).", "content": {"application/json": {"example": [{"id": "rw_aur", "name": "RW Aurigae", "ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1", "stored_epochs": 56,
                                                                                                                          "has_motion_track": False, "why": "Young star known to vary; unsaturated in detector 1, so a real comparison is possible."}]}}}})
@@ -234,6 +239,7 @@ PROPER_MOTION = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_mo
 PROPER_MOTION_IDS = {"wise0855": "wise0855", "barnard": "barnard", "eps_ind_b": "eps_ind_b", "eps_indi_b": "eps_ind_b"}
 
 
+# One epoch of a motion track: its time and its measured position.
 class TrackEpoch(BaseModel):
     obs_id: str
     mjd: float
@@ -245,6 +251,7 @@ class TrackEpoch(BaseModel):
     selected: bool
 
 
+# Response shape of a motion track: fit, published values and epochs.
 class MotionTrackResponse(BaseModel):
     label: str
     name: str
@@ -558,6 +565,7 @@ def progress(pid: str) -> dict:
     return progressmod.read(pid)
 
 
+# Finds a stored analysis by id, or rebuilds it for a verified stored target.
 def _get(aid: str) -> dict:
     with _LOCK:
         if aid in _RESULTS:
@@ -569,6 +577,7 @@ def _get(aid: str) -> dict:
     return stored
 
 
+# Serves one epoch of an analysis as a PNG.
 @app.get("/analysis/{aid}/epoch/{obs_id}.png")
 def epoch_image(aid: str, obs_id: str) -> Response:
     r = _get(aid)
@@ -607,6 +616,7 @@ def epoch_animation(aid: str, fmt: str, speed: float = 1.0, flagged: bool = True
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.{fmt}"'})
 
 
+# Serves one image of a pair (A, B, difference or z) as a PNG.
 @app.get("/analysis/{aid}/pair/{pid}/{kind}.png")
 def pair_image(aid: str, pid: int, kind: str) -> Response:
     r = _get(aid)
@@ -660,7 +670,7 @@ def analysis_checks(aid: str, target: str | None = Query(None, max_length=64)) -
     from hipparchus import target_checks
     analysis = _get(aid)
     rob = None
-    # Audit 2026-12-16: the page named the target only when the form held the preset's exact text, so a stored analysis opened any other way (a name search,
+    # The page named the target only when the form held the preset's exact text, so a stored analysis opened any other way (a name search,
     # a link, a typed position that falls on the star) said "no stored stability run" while Judge Mode said 25 of 25. The analysis knows where it is: use that.
     target = target or infer_stored_target(analysis)
     if target:

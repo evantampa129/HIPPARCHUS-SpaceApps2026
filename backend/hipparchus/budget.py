@@ -58,6 +58,7 @@ class BudgetExhausted(RuntimeError):
     """Raised inside a download when the budget forbids it; the pipeline reports it per epoch."""
 
 
+# Answer of a budget check: allowed or not, the message to show, and when to retry.
 @dataclass(frozen=True)
 class Decision:
     ok: bool
@@ -66,6 +67,7 @@ class Decision:
     day: str = ""                # reserve_bytes: the UTC day the reservation belongs to
 
 
+# Reads a non-negative integer limit from the environment, with a default.
 def _limit(env, name: str, default: int) -> int:
     raw = env.get(name)
     if raw is None or raw.strip() == "":
@@ -76,7 +78,9 @@ def _limit(env, name: str, default: int) -> int:
         return 0  # fail closed on a typo
 
 
+# Daily budget of live requests and downloads, kept in a file so it survives restarts and is shared by workers.
 class LiveBudget:
+    # Sets the daily limits and the clock.
     def __init__(self, path: Path, *, max_analyses: int = 20, max_searches: int = 100, max_bytes: int = 1024 * 1024**2,
                  live_limit: int = 8, max_fetches: int = 2000, clock=time.time):
         self.path = Path(path)
@@ -85,6 +89,7 @@ class LiveBudget:
         self.clock = clock                       # injectable: seconds since the epoch (UTC)
         self._lock = threading.Lock()
 
+    # Builds the budget from environment variables.
     @classmethod
     def from_env(cls, env, default_dir: Path) -> LiveBudget:
         return cls(Path(env.get("HIPPARCHUS_LIVE_BUDGET_FILE") or Path(default_dir) / "live_budget.json"),
@@ -98,6 +103,7 @@ class LiveBudget:
     def _today(self) -> str:
         return datetime.fromtimestamp(self.clock(), tz=UTC).strftime("%Y-%m-%d")
 
+    # Seconds until the next UTC midnight, when the budget resets.
     def seconds_to_reset(self) -> int:
         now = datetime.fromtimestamp(self.clock(), tz=UTC)
         nxt = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -150,9 +156,11 @@ class LiveBudget:
                 if lockfile is not None:
                     lockfile.close()
 
+    # Refusal used when the budget file cannot be read or written.
     def _refuse_state(self, e: BudgetStateError) -> Decision:
         return Decision(False, "Live analysis is paused: the server's daily budget state is unavailable. Stored targets remain available.", 3600)
 
+    # Refusal used when a daily limit is used up.
     def _exhausted(self, what: str) -> Decision:
         return Decision(False, f"The daily live {what} budget of this public server is used up. Live access resumes at 00:00 UTC; "
                                "stored targets remain available.", self.seconds_to_reset())
@@ -163,6 +171,7 @@ class LiveBudget:
         cap = {"analyses": self.max_analyses, "searches": self.max_searches, "fetches": self.max_fetches}[kind]
         what = {"analyses": "analysis", "searches": "search", "fetches": "name-resolution and sky-layer lookup"}[kind]
 
+        # Counts one request of this kind, or refuses it when the limit is reached.
         def fn(st):
             if kind == "analyses" and st["bytes"] >= self.max_bytes:
                 return self._exhausted("download")
@@ -176,6 +185,7 @@ class LiveBudget:
         except BudgetStateError as e:
             return self._refuse_state(e)
 
+    # Refuses when the byte limit of the day is already used.
     def check_bytes(self) -> Decision:
         try:
             return self._update(lambda st: self._exhausted("download") if st["bytes"] >= self.max_bytes else Decision(True))
@@ -184,6 +194,7 @@ class LiveBudget:
 
     def reserve_bytes(self, n: int) -> Decision:
         """Add the worst case `n` to today's byte counter, or refuse when that would pass the cap. Pair with settle_bytes()."""
+        # Adds the reserved bytes to today's count, or refuses when they would go over the limit.
         def fn(st):
             if st["bytes"] + n > self.max_bytes:
                 return self._exhausted("download")
@@ -201,6 +212,7 @@ class LiveBudget:
         if refund <= 0:
             return
 
+        # Takes the unused bytes of a reservation back off today's count.
         def fn(st):
             if st["day"] == day:
                 st["bytes"] = max(0, st["bytes"] - refund)
@@ -210,10 +222,12 @@ class LiveBudget:
         except BudgetStateError:
             pass  # stays charged: the conservative direction
 
+    # Adds bytes that were actually downloaded to today's count.
     def add_bytes(self, n: int) -> None:
         if n <= 0:
             return
 
+        # Adds the bytes to today's count.
         def fn(st):
             st["bytes"] += int(n)
             st["_dirty"] = True
@@ -230,6 +244,7 @@ class LiveBudget:
         except BudgetStateError:
             return False
 
+    # Copy of today's counters.
     def snapshot(self) -> dict:
         return self._update(lambda st: dict(st))
 
@@ -238,10 +253,12 @@ class DownloadGate:
     """The object cutouts.py calls around every real download. A stored target's cutout is downloaded only while the whole budget has allowance
     (same rule as listing_gate); any other position was charged at admission and is limited by the byte budget."""
 
+    # Sets the budget and the positions of the stored targets.
     def __init__(self, budget: LiveBudget, presets=()):
         self.budget = budget
         self.stored = {(float(a), float(b)) for a, b, _ in presets}
 
+    # Refuses a download when the budget is used up; stored targets are allowed only while the whole budget has room.
     def before_download(self, ra=None, dec=None) -> None:
         if ra is not None and (float(ra), float(dec)) in self.stored:
             if not self.budget.has_allowance():
@@ -251,6 +268,7 @@ class DownloadGate:
         if not d.ok:
             raise BudgetExhausted(d.message)
 
+    # Adds the size of a finished download to the budget.
     def record(self, n: int) -> None:
         self.budget.add_bytes(n)
 
@@ -263,6 +281,7 @@ class DownloadGate:
             raise BudgetExhausted(d.message)
         return (d.day, n)
 
+    # Gives back the part of the reservation that the download did not use.
     def settle(self, token, actual: int) -> None:
         self.budget.settle_bytes(token[0], token[1], actual)
 
@@ -271,6 +290,7 @@ def listing_gate(budget: LiveBudget, presets):
     """archive.LISTING_GATE: positions that were charged at admission always query; a stored target queries only while the budget has allowance."""
     stored = {(float(a), float(b)) for a, b, _ in presets}
 
+    # True for a charged position, or for a stored target while the budget has room.
     def gate(ra: float, dec: float) -> bool:
         return (float(ra), float(dec)) not in stored or budget.has_allowance()
     return gate
@@ -278,6 +298,7 @@ def listing_gate(budget: LiveBudget, presets):
 
 def fetch_gate(budget: LiveBudget):
     """api_explore.FETCH_GATE: one unit per real outbound GET of /explore/resolve and /explore/hips. Returns None (allowed) or the refusal message."""
+    # Charges one outbound request; returns None to allow it or the refusal message.
     def gate():
         d = budget.reserve("fetches")
         return None if d.ok else d.message

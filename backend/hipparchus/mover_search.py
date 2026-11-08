@@ -56,6 +56,7 @@ def sb_ident(mjd: float, ra: float, dec: float, half_width_deg: float = 0.03, ti
         return {"ok": False, "error": type(e).__name__, "objects": []}
 
 
+# Angular separation of two sky positions in arcseconds.
 def _sep_arcsec(ra1, dec1, ra2, dec2) -> float:
     xi, eta = M.to_plane([ra2], [dec2], ra1, dec1)
     return float(math.hypot(xi[0], eta[0]))
@@ -133,6 +134,7 @@ def search(epochs: list) -> dict:
             "reason": None if out else "No moving track was found in these frames."}
 
 
+# Search result for an archive id, kept in a small cache so repeated requests are quick.
 def cached(aid: str, epochs: list) -> dict:
     with _LOCK:
         if aid in _CACHE:

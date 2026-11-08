@@ -17,14 +17,17 @@ from pathlib import Path
 PRESETS = {"RW Aurigae": "rw_aur_spherex-d1", "Barnard's Star": "barnard_spherex-d6", "WISE 0855-0714": "wise0855_spherex-d6"}
 
 
+# Count the issues with a given code over all epochs of an evidence file.
 def _codes(ev, code):
     return sum(1 for e in ev["epochs"] for i in (e.get("issues") or []) if i.get("code", i.get("kind")) == code)
 
 
+# Check that counts how many epochs have a given issue code.
 def _epoch_gate(code):
     return lambda ev: (len(ev["epochs"]), _codes(ev, code))
 
 
+# Refused-pair counts of an evidence file, or an empty dict.
 def _refusals(ev):
     return ev.get("refused_pairs") or {}
 
@@ -35,11 +38,14 @@ def _pairs_seen(ev):
     return n * (n - 1) // 2
 
 
+# Check that counts how many pairs were refused for a given reason.
 def _pair_gate(reason):
     return lambda ev: (_pairs_seen(ev), _refusals(ev).get(reason, 0))
 
 
+# Check over the comparison rows that carry a field, optionally counting those that trip a test.
 def _over_comparisons(field, trip=None):
+    # Count the rows that carry the field and how many of them trip the test.
     def fn(ev):
         rows = [c for c in ev["comparisons"] if c.get(field) is not None]
         return len(rows), (sum(1 for c in rows if trip(c)) if trip else None)     # None: this check reports a value, it does not flag
@@ -75,10 +81,12 @@ CHECKS = [
 ]
 
 
+# Load the stored evidence file of a preset.
 def load(root: Path, preset_file: str) -> dict:
     return json.loads((Path(root) / "submission" / "evidence" / f"{preset_file}.json").read_text())
 
 
+# Build the table of checks, with how many ran and how many tripped for each preset.
 def table(root: Path) -> dict:
     out: dict = {}
     for cid, label, scope, fn, reason, _ui in CHECKS:

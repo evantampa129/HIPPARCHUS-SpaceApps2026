@@ -32,6 +32,7 @@ class CoordinateError(ValueError):
     """The text is not a valid RA or Dec; the message is meant to be shown to the user as it is."""
 
 
+# A parsed angle in degrees plus a note on how the text was read.
 class Angle(NamedTuple):
     degrees: float
     read_as: str        # "degrees", "hours" or "sexagesimal degrees": how we interpreted the text (shown to the user)
@@ -54,6 +55,7 @@ _SEXAGESIMAL = re.compile(
     rf"(?:\s*(?P<n3>{_NUM})\s*(?P<u3>sec|[\"s])?)?)?$", re.IGNORECASE)
 
 
+# Normalises the text of a coordinate and refuses an empty value.
 def _clean(text: object, what: str) -> str:
     if isinstance(text, bool) or text is None:
         raise CoordinateError(f"{what} is empty.")
@@ -145,10 +147,12 @@ def parse_dec_detail(text: object) -> Angle:
     return Angle(deg + 0.0, "degrees" if len(fields) == 1 else "sexagesimal degrees")      # + 0.0 turns -0.0 into 0.0
 
 
+# Right ascension in degrees from user text.
 def parse_ra(text: object) -> float:
     return parse_ra_detail(text).degrees
 
 
+# Declination in degrees from user text.
 def parse_dec(text: object) -> float:
     return parse_dec_detail(text).degrees
 
@@ -171,6 +175,7 @@ def _units(total: float, decimals: int) -> tuple[int, int, int, int]:
     return unit, minute, sec, frac
 
 
+# Formats seconds with an optional fraction of the given number of decimals.
 def _sec_text(sec: int, frac: int, decimals: int) -> str:
     return f"{sec:02d}" + (f".{frac:0{decimals}d}" if decimals else "")
 

@@ -60,6 +60,7 @@ router = APIRouter(prefix="/api/candidates", tags=["candidates"])
 
 # ---------- response models ----------
 
+# Response shape for the scientific status of a candidate.
 class Status(BaseModel):
     scientific_status: ScientificStatus
     is_discovery: bool                # always False: derive_status never returns True (tests/test_sdk.py relies on this being plain bool)
@@ -68,12 +69,14 @@ class Status(BaseModel):
     note: str | None                  # always sent (null when absent): the page types it as required
 
 
+# Response shape for a source file: path, hash and size.
 class Provenance(BaseModel):
     path: str
     sha256: str
     size_bytes: int
 
 
+# Response shape for one candidate in the list.
 class CandidateSummary(BaseModel):
     candidate_id: str
     ra: float | None
@@ -86,12 +89,14 @@ class CandidateSummary(BaseModel):
     headline_limitation: str | None
 
 
+# Response shape for the candidate list.
 class CandidateList(BaseModel):
     notice: str
     candidates: list[CandidateSummary]
     provenance: list[Provenance]
 
 
+# Response shape for one measurement of a candidate.
 class Measurement(BaseModel):
     pair_kind: str | None
     obs_a: str | None
@@ -112,6 +117,7 @@ class Measurement(BaseModel):
     quality_note: str | None
 
 
+# Response shape for one investigation note.
 class InvestigationEntry(BaseModel):
     source: str
     label: str | None
@@ -119,6 +125,7 @@ class InvestigationEntry(BaseModel):
     details: Any | None
 
 
+# Response shape for the full record of a candidate.
 class CandidateDetail(BaseModel):
     notice: str
     candidate_id: str
@@ -136,6 +143,7 @@ class CandidateDetail(BaseModel):
     provenance: list[Provenance]
 
 
+# Response shape for one exposure that has a cutout.
 class CutoutRef(BaseModel):
     obs_id: str
     detector: str | None
@@ -143,6 +151,7 @@ class CutoutRef(BaseModel):
     roles: list[str]          # e.g. "measurement 3, epoch a"
 
 
+# Response shape for the list of cutouts of a candidate.
 class CutoutList(BaseModel):
     notice: str
     candidate_id: str
@@ -151,6 +160,7 @@ class CutoutList(BaseModel):
     default_stamp_pixels: int
 
 
+# Response shape for one flag plane in a stamp.
 class FlagPlane(BaseModel):
     name: str
     bit: int
@@ -160,12 +170,14 @@ class FlagPlane(BaseModel):
     mask: list[list[int]]     # 1 where the plane is set; same shape and orientation as `image`
 
 
+# Response shape for one issue found in a cutout.
 class CutoutIssue(BaseModel):
     code: str
     severity: str
     message: str
 
 
+# Response shape for one cutout stamp with its pixels and flags.
 class CutoutStamp(BaseModel):
     notice: str
     flag_note: str
@@ -264,6 +276,7 @@ def _read_json(name: str) -> tuple[Any, Provenance]:
     return _clean(data), Provenance(path=_display_path(path), sha256=hashlib.sha256(raw).hexdigest(), size_bytes=len(raw))
 
 
+# Path shown to the user: relative to the repository, or just the file name.
 def _display_path(path: Path) -> str:
     try:
         return path.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
@@ -282,10 +295,12 @@ def _clean(x: Any) -> Any:
     return x
 
 
+# A finite float, or None.
 def _num(x: Any) -> float | None:
     return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) else None
 
 
+# Candidate records from the evidence file, with their provenance.
 def _records() -> tuple[list[dict[str, Any]], Provenance]:
     data, prov = _read_json(CANDIDATES_FILE)
     cands = data.get("candidates") if isinstance(data, dict) else None
@@ -294,6 +309,7 @@ def _records() -> tuple[list[dict[str, Any]], Provenance]:
     return [c for c in cands if isinstance(c, dict) and _ID_RE.match(str(c.get("candidate_id", "")))], prov
 
 
+# Converts one stored measurement into the response shape.
 def _measurement(m: dict[str, Any]) -> Measurement:
     s = lambda k: m.get(k) if isinstance(m.get(k), str) else None
     return Measurement(
@@ -307,6 +323,7 @@ def _measurement(m: dict[str, Any]) -> Measurement:
         group=s("group"), source_kind=s("source_kind"), quality_note=s("reason"))
 
 
+# Largest absolute statistic of a record, from its summary or its measurements.
 def _max_abs(rec: dict[str, Any]) -> float | None:
     stat = rec.get("statistic")
     v = _num(stat.get("max_abs")) if isinstance(stat, dict) else None
@@ -317,11 +334,13 @@ def _max_abs(rec: dict[str, Any]) -> float | None:
     return max(vals) if vals else None
 
 
+# Limitations listed on a record, as text.
 def _limitations(rec: dict[str, Any]) -> list[str]:
     lim = rec.get("limitations")
     return [str(x) for x in lim] if isinstance(lim, list) else []
 
 
+# Converts one stored record into a list entry.
 def _summary(rec: dict[str, Any]) -> CandidateSummary:
     lim = _limitations(rec)
     meas = rec.get("measurements") if isinstance(rec.get("measurements"), list) else []
@@ -370,12 +389,14 @@ def _investigation(cid: str) -> tuple[list[InvestigationEntry], list[Provenance]
 
 # ---------- endpoints ----------
 
+# Lists the candidates.
 @router.get("", response_model=CandidateList)
 def list_candidates() -> CandidateList:
     recs, prov = _records()
     return CandidateList(notice=NOTICE, candidates=[_summary(r) for r in recs], provenance=[prov])
 
 
+# Returns the full record of one candidate.
 @router.get("/{candidate_id}", response_model=CandidateDetail)
 def get_candidate(candidate_id: str) -> CandidateDetail:
     # Validated before anything else; the id is only ever compared with stored ids, never used as a path.
@@ -403,6 +424,7 @@ def get_candidate(candidate_id: str) -> CandidateDetail:
 
 # ---------- cutouts (development field only; existing quality.load does the decoding) ----------
 
+# Exposures of the manifest by observation id.
 def _manifest_exposures() -> dict[str, dict[str, Any]]:
     data, _ = _read_json(MANIFEST_FILE)
     ex = data.get("exposures") if isinstance(data, dict) else None
@@ -411,6 +433,7 @@ def _manifest_exposures() -> dict[str, dict[str, Any]]:
     return {e["obs_id"]: e for e in ex if isinstance(e, dict) and isinstance(e.get("obs_id"), str)}
 
 
+# Finds a candidate record by id, or answers 404.
 def _candidate_record(candidate_id: str) -> dict[str, Any]:
     if not _ID_RE.match(candidate_id):
         raise HTTPException(404, "unknown candidate")
@@ -450,6 +473,7 @@ def _fits_path(entry: dict[str, Any]) -> Path:
     return p
 
 
+# Applies a cast to every cell of a 2-D array.
 def _grid(a: np.ndarray, cast) -> list[list[Any]]:
     return [[cast(v) for v in row] for row in a]
 
@@ -494,6 +518,7 @@ def build_stamp(path: Path, obs_id: str, ra: float, dec: float, size: int) -> di
             "quality_issues": [{"code": i.code, "severity": i.severity, "message": i.message} for i in ep.issues]}
 
 
+# Lists the exposures of a candidate that have a cutout.
 @router.get("/{candidate_id}/cutouts", response_model=CutoutList)
 def list_cutouts(candidate_id: str) -> CutoutList:
     rec = _candidate_record(candidate_id)
@@ -515,6 +540,7 @@ def list_cutouts(candidate_id: str) -> CutoutList:
                       max_stamp_pixels=STAMP_MAX, default_stamp_pixels=STAMP_DEFAULT)
 
 
+# Returns one cutout stamp of a candidate with its pixels and flag planes.
 @router.get("/{candidate_id}/cutouts/{obs_id}", response_model=CutoutStamp)
 def get_cutout(candidate_id: str, obs_id: str,
                size: int = Query(STAMP_DEFAULT, ge=3, le=STAMP_MAX, description="odd stamp side in pixels")) -> CutoutStamp:

@@ -141,11 +141,13 @@ def k_from_miss_prob(p: float) -> float:
 # Geometry
 # ---------------------------------------------------------------------------
 
+# Unit vectors on the sky for positions in degrees.
 def radec_to_unit(ra_deg, dec_deg) -> np.ndarray:
     ra, dec = np.radians(np.asarray(ra_deg, float)), np.radians(np.asarray(dec_deg, float))
     return np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], axis=-1)
 
 
+# Right ascension and declination in degrees for unit vectors.
 def unit_to_radec(u) -> tuple[np.ndarray, np.ndarray]:
     u = np.asarray(u, float)
     n = np.linalg.norm(u, axis=-1)
@@ -160,6 +162,7 @@ def angle_arcsec(u, v) -> np.ndarray:
     return 2.0 * np.arcsin(np.clip(c / 2.0, 0.0, 1.0)) * ARCSEC_PER_RAD
 
 
+# Straight-line distance between two unit vectors for an angle in arcseconds.
 def _chord(theta_arcsec):
     return 2.0 * np.sin(np.minimum(np.asarray(theta_arcsec, float) / ARCSEC_PER_RAD, math.pi) / 2.0)
 
@@ -296,9 +299,11 @@ class Detections:
     source_id: np.ndarray
     obs_xyz_km: np.ndarray
 
+    # Number of detections.
     def __len__(self):
         return len(self.det_id)
 
+    # Subset of the detections at the given indices.
     def take(self, idx) -> Detections:
         idx = np.asarray(idx, int)
         return Detections(*(getattr(self, f)[idx] for f in self.__dataclass_fields__))
@@ -404,6 +409,7 @@ class LinkParams:
     report: str = "maximal"                  # or "all"
     resolve_conflicts: bool = True
 
+    # Checks that the speed and time limits are positive.
     def __post_init__(self):
         if not (self.v_max_arcsec_h > 0 and self.dt_max_hours > 0):
             raise ValueError("v_max_arcsec_h and dt_max_hours must be > 0")
@@ -456,6 +462,7 @@ class LinkParams:
         return k_from_miss_prob(self.triple_miss_prob)
 
 
+# A candidate moving object: the detections it links, its fitted motion and its quality numbers.
 @dataclass
 class Tracklet:
     det_ids: tuple                 # node representatives, time order
@@ -489,12 +496,14 @@ class Tracklet:
     def rate_arcsec_h(self):
         return math.hypot(self.rate_ra_cosdec_arcsec_h, self.rate_dec_arcsec_h)
 
+    # The tracklet as a plain dictionary with its total rate.
     def as_dict(self):
         d = asdict(self)
         d["rate_arcsec_h"] = self.rate_arcsec_h
         return d
 
 
+# Everything a linking run returns: status, tracklets, ids of stationary detections and counts.
 @dataclass
 class LinkResult:
     status: str                    # OK | BUDGET_EXCEEDED
@@ -517,6 +526,7 @@ class LinkResult:
     n_reattached: int = 0          # grow mode: nodes added to accepted paths by reattach_path()
     hypothesis_status: list = field(default_factory=list)   # link_distance_grid: (distance_au, status) per hypothesis
 
+    # The result as a dictionary without the large lists.
     def summary(self):
         d = {k: v for k, v in asdict(self).items() if k not in ("tracklets", "stationary_ids", "accepted_paths")}
         d["n_tracklets"] = len(self.tracklets)
@@ -527,6 +537,7 @@ class LinkResult:
 # Spatial index: candidate pairs (i < j in canonical order) within a per-point radius
 # ---------------------------------------------------------------------------
 
+# Pairs of detections closer than the radius, found with a k-d tree.
 def _pairs_kdtree(u, radius_arcsec):
     tree = cKDTree(u)
     # We add a relative margin of 1e-9 to the chord so that rounding in the
@@ -545,6 +556,7 @@ def _pairs_kdtree(u, radius_arcsec):
     return i[keep], j[keep]
 
 
+# Pairs of detections closer than the radius, found with a HEALPix grid.
 def _pairs_healpix(u, radius_arcsec):
     import astropy.units as un
     from astropy_healpix import HEALPix
@@ -588,6 +600,7 @@ def _pairs_healpix(u, radius_arcsec):
     return i[o], j[o]
 
 
+# Pairs of detections closer than the radius, found by testing all pairs in blocks.
 def _pairs_allpairs(u, radius_arcsec, chunk=None):
     n = len(u)
     # We bound the temporary block to about 4e6 pairs (~100 MB of float64).
@@ -637,9 +650,11 @@ def candidate_pairs(u, radius_arcsec, method="kdtree"):
 # Preprocessing: duplicates, stationary sources, visits
 # ---------------------------------------------------------------------------
 
+# Groups of connected items from a list of links, using union-find.
 def _union_find(n, i, j):
     parent = np.arange(n)
 
+    # Union-find lookup with path compression.
     def find(a):
         while parent[a] != a:
             parent[a] = parent[parent[a]]
@@ -896,6 +911,7 @@ def enumerate_paths(src, dst, ptr, pred, L):
 # Motion model: linear + acceleration with a Gaussian prior
 # ---------------------------------------------------------------------------
 
+# Design matrix of the motion fit: position and rate, plus acceleration when it has a prior.
 def _design(h, accel_sigma):
     h = np.asarray(h, float)
     X = np.empty(h.shape + (3 if accel_sigma > 0 else 2,))
@@ -1030,6 +1046,7 @@ def reattach_path(path, fit, t_tt, u, sig, visit, p: LinkParams, max_rounds: int
     return path, fit, pv, added
 
 
+# Raised to stop a search that has used up its budget.
 class _BudgetExceeded(Exception):
     pass
 
@@ -1134,6 +1151,7 @@ def _next_epochs(cand, tc, ok, tol, skips, max_skips):
     return out
 
 
+# Sky position of a point on the tangent plane around a unit vector.
 def _from_tangent(u0, x, y):
     ra0, dec0 = unit_to_radec(u0)
     from .motion import from_plane
@@ -1176,6 +1194,7 @@ def _prepare(det: Detections, p: LinkParams):
     return t_tt, u, sig, rep, stat, active, limit
 
 
+# Builds a tracklet from a chosen path of detections and its fit.
 def _make_tracklet(det, path, t_tt, u, dup_of, visit, fit, pv):
     path = list(path)
     cx, cy, cov = fit["cx"], fit["cy"], fit["cov"]
@@ -1202,6 +1221,7 @@ def _make_tracklet(det, path, t_tt, u, dup_of, visit, fit, pv):
         robust_rate_arcsec_h=hub[0], n_huber_downweighted=hub[1])
 
 
+# A path that was accepted by the search, with its fit.
 @dataclass
 class _Accepted:
     det_ids: tuple
@@ -1213,6 +1233,7 @@ class _Accepted:
     def n(self):
         return len(self.det_ids)
 
+    # Sort key: more detections first, then the smaller chi-squared per degree of freedom.
     @property
     def score(self):
         return (-self.n, self.fit["chi2"] / max(self.fit["dof"], 1), self.det_ids)
@@ -1561,10 +1582,12 @@ def two_body_track(a_au, elong_deg, beta_deg, mjd_utc_mid):
     s = np.cross(nvec, rhat)
     w = GAUSS_K_AU_DAY / a_au ** 1.5
 
+    # Position of the simulated object at a time.
     def pos(t_tt):
         th = w * (np.asarray(t_tt, float) - t_mid)
         return a_au * (np.cos(th)[..., None] * rhat + np.sin(th)[..., None] * s)
 
+    # Sky positions of the simulated object as seen from an observer at the given times.
     def track(mjd_utc, obs_xyz_km):
         t = utc_to_tt_mjd(np.atleast_1d(mjd_utc))
         obs = eq2ecl @ _earth_heliocentric_lowprec_au(t).T + (eq2ecl @ np.atleast_2d(obs_xyz_km).T) / AU_KM
@@ -1580,6 +1603,7 @@ def two_body_track(a_au, elong_deg, beta_deg, mjd_utc_mid):
     return track
 
 
+# Random position error of the chosen kind: Gaussian, Student t with 3 degrees of freedom, or a mixture with rare large errors.
 def _noise(rng, s, kind):
     if kind == "gauss":
         return rng.normal(0, s, 2)
@@ -1618,6 +1642,7 @@ def synthetic_field(rng, *, epochs=None, ra0=200.0, dec0=-8.0, half_width_deg=0.
     hw = half_width_deg
     cosd = math.cos(math.radians(dec0))
 
+    # Random positions inside the simulated field.
     def rand_pos(k):
         return ra0 + rng.uniform(-hw, hw, k) / cosd, dec0 + rng.uniform(-hw, hw, k)
 
@@ -1630,6 +1655,7 @@ def synthetic_field(rng, *, epochs=None, ra0=200.0, dec0=-8.0, half_width_deg=0.
     for exp, t, obs in epochs:
         obs = np.asarray(obs, float)
 
+        # Adds one simulated detection with its own error and a truth label.
         def add(ra, dec, label):
             s = rng.uniform(*sigma_range)
             dra, ddec = _noise(rng, s * sigma_true_scale, noise) / 3600.0

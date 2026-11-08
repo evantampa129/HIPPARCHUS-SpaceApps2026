@@ -34,6 +34,7 @@ DETECT_SNR = 6.0           # detection threshold, fixed before any run
 TOL_PX = 2.0               # a recovered track must start and end within this distance of the true one
 
 
+# Normalised Gaussian smoothing kernel for a given sigma in pixels.
 def gauss_kernel(sigma: float) -> np.ndarray:
     r = max(2, int(np.ceil(3.5 * sigma)))
     y, x = np.mgrid[-r:r + 1, -r:r + 1]
@@ -107,6 +108,7 @@ def weights(frame: Frame, image=None, variance=None):
     return num, den
 
 
+# Coordinates of the fine grid of positions searched in the reference frame.
 def fine_axes(ref_shape):
     ny, nx = ref_shape
     x0 = -EXTENT
@@ -186,6 +188,7 @@ def search(fine, dts, vgrid, ref_shape):
     return best
 
 
+# Position of a moving source in a frame at a time offset dt, for a start position and velocity.
 def track(frame: Frame, p0, v, dt):
     return frame.to_ref(np.asarray(p0, float) + np.asarray(v, float) * dt)
 
@@ -245,5 +248,6 @@ def recovered(best, truth_p0, truth_v, dts, tol=TOL_PX, threshold=DETECT_SNR):
     return True
 
 
+# Displacement in pixels for a rate in pixels per day over a number of days.
 def displacement_px(rate_px_day, baseline_days):
     return rate_px_day * baseline_days

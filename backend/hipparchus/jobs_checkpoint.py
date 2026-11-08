@@ -124,6 +124,7 @@ class JobCheckpointDbAnchor(JobCheckpointAnchor):
     """The database anchor disagrees with the file. `kind` is a stable short code for the operator log:
     missing | behind | differs | ahead | invalid | key | changed | stale."""
 
+    # Sets the message and the kind of the error.
     def __init__(self, message: str, kind: str):
         super().__init__(message)
         self.kind = kind
@@ -135,10 +136,12 @@ class JobCheckpointTorn(JobCheckpointError):
 
 # ---------- helpers ----------
 
+# Current UTC time as text.
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Flushes a folder to disk so a new file name survives a crash.
 def _fsync_dir(directory: Path) -> None:
     fd = os.open(directory, os.O_RDONLY)
     try:
@@ -147,6 +150,7 @@ def _fsync_dir(directory: Path) -> None:
         os.close(fd)
 
 
+# Writes all the bytes, looping because one write may take only part.
 def _write_all(fd: int, data: bytes) -> None:
     # We loop because os.write may write fewer bytes than requested; a silent short write would corrupt the chain.
     view = memoryview(data)
@@ -222,6 +226,7 @@ def load_key(path: str | os.PathLike | None = None, env: dict[str, str] | None =
 class _Scan:
     """Result of verifying a v2 byte string."""
 
+    # Sets up an empty scan result.
     def __init__(self):
         self.header: dict[str, Any] = {}
         self.rows: list[dict[str, Any]] = []
@@ -248,6 +253,7 @@ class Checkpoint:
     `.label` says "legacy-unauthenticated") but never appended to; v2 files are verified exactly as in strict mode.
     Nothing is created by constructing the object or by reading; append() creates the file."""
 
+    # Sets the file, the job and the way digests and anchors are kept; nothing is created yet.
     def __init__(self, path: Path | str, *, job_id: str, attempt_id: int = 0, mode: str = "strict",
                  key: Any = _ENV, bound_attempt: bool = False, anchor_every: int = 1,
                  clock: Callable[[], str] = _now, db_anchor: Any = None, db_every: int = 1):
@@ -283,10 +289,12 @@ class Checkpoint:
     def label(self) -> str:
         return "legacy-unauthenticated" if self.legacy else f"v{FORMAT_VERSION}-{self._hash_name}"
 
+    # Name of the hash in use: keyed when a key is set.
     @property
     def _hash_name(self) -> str:
         return "hmac-sha256" if self._key else "sha256"
 
+    # Hash of a payload, keyed when a key is set.
     def _h(self, payload: bytes) -> str:
         if self._key:
             return hmac.new(self._key, payload, "sha256").hexdigest()
@@ -297,10 +305,12 @@ class Checkpoint:
         body = {k: v for k, v in header.items() if k != "digest"}
         return self._h(_DOMAIN + b"header\0" + mf.canonical(body).encode())
 
+    # Digest of one row, tied to its position, job, attempt and the previous digest.
     def _row_digest(self, row: dict[str, Any], seq: int, attempt_id: int, prev: str) -> str:
         obj = {"row": row, "seq": seq, "job_id": self.job_id, "attempt_id": attempt_id, "prev_digest": prev}
         return self._h(_DOMAIN + mf.canonical(obj).encode())
 
+    # Digest of an anchor body.
     def _anchor_digest(self, body: dict[str, Any]) -> str:
         return self._h(_ANCHOR_DOMAIN + mf.canonical(body).encode())
 
@@ -345,6 +355,7 @@ class Checkpoint:
             raise JobCheckpointDbAnchor(
                 f"checkpoint is {s.db_lag} rows ahead of the database anchor (at most {0 if final else every} allowed)", "ahead")
 
+    # Stores an anchor record for the current head in the database.
     def _put_db(self, count: int, head: str, attempt_id: int, prev: dict[str, Any] | None) -> dict[str, Any]:
         rec = self._db_record(count, head, attempt_id)
         self._db.anchor_put(self.job_id, attempt_id, rec, prev)
@@ -378,6 +389,7 @@ class Checkpoint:
     def _corrupt(self, where: str, why: str) -> JobCheckpointCorrupt:
         return JobCheckpointCorrupt(f"corrupt committed job checkpoint row ({where}): {why}")
 
+    # Builds the header line that starts a checkpoint file.
     def _header_line(self, attempt_id: int, *, resealed_from: dict[str, Any] | None = None) -> bytes:
         header = {"type": "header", "format": FORMAT, "format_version": FORMAT_VERSION, "hash": self._hash_name,
                   "job_id": self.job_id, "attempt_id": attempt_id, "created_at": self._clock(), "key_id": self.key_id}
@@ -488,12 +500,14 @@ class Checkpoint:
             raise JobCheckpointAnchor("checkpoint differs from its anchor inside the anchored prefix (replaced or altered)")
         return count
 
+    # Builds the anchor file content for the current row count and head.
     def _anchor_bytes(self, s_rows: int, head: str, last_attempt: int) -> bytes:
         body = {"format": ANCHOR_FORMAT, "version": 1, "job_id": self.job_id, "hash": self._hash_name,
                 "key_id": self.key_id, "row_count": s_rows, "head_digest": head, "attempt_id": last_attempt,
                 "written_at": self._clock()}
         return (mf.canonical({**body, "anchor_digest": self._anchor_digest(body)}) + "\n").encode()
 
+    # Raises when the checkpoint file is missing although its anchor exists.
     def _missing_file(self) -> None:
         if self.anchor_path.exists():
             raise JobCheckpointAnchor("checkpoint file is missing but its anchor exists (deleted or moved)")
@@ -502,6 +516,7 @@ class Checkpoint:
             raise JobCheckpointDbAnchor(
                 f"checkpoint file is missing but the database anchor records {rec['row_count']} rows", "behind")
 
+    # Reads the file and verifies every row, optionally accepting a half-written last row.
     def _read_verified(self, *, tolerate_torn: bool = False, final: bool = False) -> _Scan:
         if not self.path.exists():
             self._missing_file()
@@ -525,6 +540,7 @@ class Checkpoint:
             return row
         return record
 
+    # Reads the rows of an old file that had no hash chain.
     def _legacy_rows(self, data: bytes) -> list[dict[str, Any]]:
         out = []
         for i, line in enumerate(data.split(b"\n")[:-1], start=1):   # an unterminated tail is ignored, never repaired
@@ -534,6 +550,7 @@ class Checkpoint:
                 raise self._corrupt(f"legacy {i}", "unreadable or checksum mismatch") from None
         return out
 
+    # True if the file is an old one without a hash chain.
     def _is_legacy(self, data: bytes) -> bool:
         first = data.split(b"\n", 1)[0]
         if not data:
@@ -650,6 +667,7 @@ class Checkpoint:
             if seq % self.anchor_every == 0:
                 atomic_write_bytes(self.anchor_path, self._anchor_bytes(seq, digest, self.attempt_id))
 
+    # Cuts the file back to a given size after a failed write.
     @staticmethod
     def _rollback(fd: int, size: int) -> None:
         try:   # do not leave a half row (disk full) or an unacknowledged row behind
@@ -800,6 +818,7 @@ def reseal_legacy(path: Path | str, *, job_id: str, attempt_id: int, operator: s
 
 # ---------- explicit, operator-initiated recovery of the database anchor ----------
 
+# Appends a record of an anchor recovery to a log file next to the checkpoint.
 def _recovery_log(cp: Checkpoint, record: dict[str, Any]) -> None:
     fd = os.open(str(cp.path) + ".anchor-recovery.log", os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
     try:
@@ -809,6 +828,7 @@ def _recovery_log(cp: Checkpoint, record: dict[str, Any]) -> None:
         os.close(fd)
 
 
+# Checks the operator name and the reason given for a recovery.
 def _operator_args(operator: Any, reason: Any) -> str:
     if not isinstance(operator, str) or not _ID.match(operator):
         raise ValueError("this operation requires an operator name ([A-Za-z0-9_.-], at most 128 characters)")

@@ -35,7 +35,7 @@
  "formula": {
   "text": "S = (R − 1) / √(σ_R² + (f·R)²)",
   "where": "R is the flux ratio between the two photos, σ_R = ΔF_err / F_a is the photon-noise error of R, and f is the calibration floor (a fraction). With f = 0 this is the statistical significance.",
-  "code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/calibration_floor.py#L72"
+  "code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/calibration_floor.py#L73"
  },
  "floors": {
   "central": "2.3%",

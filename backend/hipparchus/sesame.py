@@ -43,6 +43,7 @@ DEFAULT_ENDPOINTS = ("https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV",
 EPOCH = 2026.0  # the survey moves every position to this epoch with the SIMBAD proper motion
 
 
+# Client for the Sesame name resolver with retries, back-off, a circuit breaker per endpoint and a minimum gap between requests.
 class SesameClient:
     def __init__(self, endpoints=DEFAULT_ENDPOINTS, *, epoch: float = EPOCH, connect_timeout: float = 5.0,
                  read_timeout: float = 30.0, retries: int = 2, backoff_base: float = 0.5, backoff_cap: float = 8.0,
@@ -66,10 +67,12 @@ class SesameClient:
         d = min(self.backoff_cap, self.backoff_base * 2 ** attempt)
         return d / 2 + self._rng() * d / 2
 
+    # True while the circuit of an endpoint is open and requests to it are skipped.
     def _circuit_open(self, url: str) -> bool:
         until = self._open_until.get(url)
         return until is not None and self._clock() < until
 
+    # Record the outcome of a request and open the circuit after repeated failures.
     def _record(self, url: str, ok: bool) -> None:
         if ok:
             self._failures[url] = 0

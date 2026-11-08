@@ -55,6 +55,7 @@ NOTICE = ("EXPLORATORY VISUALISATION, not a measurement. Combined and difference
           "the valid pairs (same detector, wavelength within half a channel at the target) of the comparison view.")
 
 
+# Imports the api module on first use, because that module holds the finished analyses and must not be imported by us at load time.
 def _api():
     # We import api lazily: it is the module that holds the finished analyses, and it must not import us at load time.
     from hipparchus import api
@@ -63,6 +64,7 @@ def _api():
 
 # ---------------------------------------------------------------- response models (mirrored by frontend/src/combine.ts)
 
+# Response shape for one epoch used in a combination.
 class EpochFact(BaseModel):
     obs_id: str
     detector: str
@@ -73,6 +75,7 @@ class EpochFact(BaseModel):
     usable: bool
 
 
+# Response shape for one pair of epochs and whether they can be compared.
 class PairFact(BaseModel):
     a: str
     b: str
@@ -85,6 +88,7 @@ class PairFact(BaseModel):
     dt_days: float
 
 
+# Response shape for the compatibility facts of the chosen epochs.
 class CompatFacts(BaseModel):
     detectors: list[str]
     mixes_detectors: bool
@@ -99,6 +103,7 @@ class CompatFacts(BaseModel):
     pairs: list[PairFact]
 
 
+# Response shape for the pixels left out of one epoch, by reason.
 class ExcludedPixels(BaseModel):
     obs_id: str
     n_pixels: int
@@ -108,6 +113,7 @@ class ExcludedPixels(BaseModel):
     no_variance: int
 
 
+# Response shape for summary numbers of an image.
 class Stats(BaseModel):
     n_pixels: int
     n_valid: int
@@ -119,6 +125,7 @@ class Stats(BaseModel):
     max_abs_z: float | None = None
 
 
+# Response shape for how the image is to be displayed.
 class Display(BaseModel):
     kind: Literal["flux", "diff", "z"]
     unit: str
@@ -128,11 +135,13 @@ class Display(BaseModel):
     scale: Literal["own", "common", "fixed"]
 
 
+# Response shape for the combined pixel grid and how many inputs each pixel used.
 class Pixels(BaseModel):
     result: list[list[float | None]]
     n_used: list[list[int]]
 
 
+# Response shape for the position of a moving object at one epoch.
 class MotionPosition(BaseModel):
     obs_id: str
     date_obs: str
@@ -145,6 +154,7 @@ class MotionPosition(BaseModel):
     in_image: bool
 
 
+# Response shape for how far an object moves between epochs.
 class MotionShift(BaseModel):
     years: float
     east_arcsec: float
@@ -152,6 +162,7 @@ class MotionShift(BaseModel):
     total_arcsec: float
 
 
+# Response shape for one object with a known proper motion.
 class MotionObject(BaseModel):
     id: str
     name: str
@@ -162,6 +173,7 @@ class MotionObject(BaseModel):
     shift_first_to_last: MotionShift
 
 
+# Response shape for the proper-motion information of a combination.
 class Motion(BaseModel):
     label: str
     objects: list[MotionObject]
@@ -169,6 +181,7 @@ class Motion(BaseModel):
     reason: str | None
 
 
+# Response shape for a finished combination.
 class CombineResponse(BaseModel):
     analysis_id: str
     op: str
@@ -193,6 +206,7 @@ class CombineResponse(BaseModel):
     pixels: Pixels | None = None
 
 
+# Response shape for the time range of the epochs combined.
 class TimeWindow(BaseModel):
     mjd_min: float
     mjd_max: float
@@ -201,6 +215,7 @@ class TimeWindow(BaseModel):
     date_max: str
 
 
+# Response shape for one wavelength bin of a co-added spectrum.
 class SpectrumBin(BaseModel):
     detector: str
     lambda_um: float
@@ -221,11 +236,13 @@ class SpectrumBin(BaseModel):
     obs_ids: list[str]
 
 
+# Response shape for an epoch left out of a co-added spectrum, with the reason.
 class Excluded(BaseModel):
     obs_id: str | None
     reason: str
 
 
+# Response shape for a spectrum co-added over several analyses.
 class SpectrumCoadd(BaseModel):
     analysis_ids: list[str]
     detectors: list[str]
@@ -255,6 +272,7 @@ class SpectrumCoadd(BaseModel):
 
 # ---------------------------------------------------------------- helpers
 
+# Rounds to significant digits, with None for a missing or non-finite value.
 def _num(x, nd: int = 7):
     if x is None:
         return None
@@ -262,10 +280,12 @@ def _num(x, nd: int = 7):
     return float(f"{x:.{nd}g}") if math.isfinite(x) else None
 
 
+# Applies _num to every cell of a 2-D array.
 def _grid(a, nd: int = 6) -> list:
     return [[_num(v, nd) for v in row] for row in np.asarray(a, dtype=float)]
 
 
+# Splits a comma-separated list of epoch ids and checks the count and that none repeats.
 def _ids(csv: str, lo: int, hi: int) -> list[str]:
     ids = [s.strip() for s in csv.split(",") if s.strip()]
     if not lo <= len(ids) <= hi:
@@ -278,6 +298,7 @@ def _ids(csv: str, lo: int, hi: int) -> list[str]:
     return ids
 
 
+# Looks up the named epochs in an analysis, or answers 404 for an unknown one.
 def _epochs(r: dict, ids: list[str]) -> list:
     by = {e.obs_id: e for e in r["_epochs"]}
     missing = [i for i in ids if i not in by]
@@ -324,10 +345,12 @@ def _layers(eps: list, ref) -> tuple[list[combine_ops.Layer], list[dict]]:
     return layers, report
 
 
+# A finite float, or None.
 def _fin(x: float) -> float | None:
     return float(x) if math.isfinite(x) else None
 
 
+# Checks every pair of the chosen epochs for compatibility and collects the warnings.
 def _compat(eps: list) -> tuple[CompatFacts, list[str]]:
     pairs, warnings = [], []
     for i in range(len(eps)):
@@ -365,6 +388,7 @@ def _compat(eps: list) -> tuple[CompatFacts, list[str]]:
     return facts, warnings
 
 
+# Chooses the display range and scale for a combined image.
 def _display(comb: combine_ops.Combined, layers: list, scale: bool) -> Display:
     if comb.op == "significance":
         return Display(kind="z", unit="sigma", lo=-5.0, hi=5.0, stretch="linear", scale="fixed")
@@ -382,6 +406,7 @@ def _display(comb: combine_ops.Combined, layers: list, scale: bool) -> Display:
     return Display(kind="flux", unit=unit, lo=lo, hi=hi, stretch="asinh", scale="own")
 
 
+# Plain holder for the pieces of a finished combination.
 class _Built:
     pass
 
@@ -393,6 +418,7 @@ def _refuse_display_only(r: dict) -> None:
         raise HTTPException(409, f"Combination is disabled for this analysis. {reason}")
 
 
+# Runs one combination of the chosen epochs of an analysis and returns all its parts.
 def _build(aid: str, epochs: str, op: str, weights: str, background: str, ref: str | None, scale: bool) -> _Built:
     r = _api()._get(aid)
     _refuse_display_only(r)
@@ -414,6 +440,7 @@ def _build(aid: str, epochs: str, op: str, weights: str, background: str, ref: s
     return b
 
 
+# Rejects an unknown operation, weights or background option.
 def _query_check(op: str, weights: str, background: str) -> None:
     if op not in combine_ops.OPS or weights not in combine_ops.WEIGHTS or background not in combine_ops.BACKGROUNDS:
         raise HTTPException(422, "Unknown operation, weights or background option.")
@@ -501,6 +528,7 @@ def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), re
     return Motion(**predicted_motion.overlay(eps, refe, r.get("_motion_records")))
 
 
+# The spectrum of an analysis and its list of points.
 def _spectrum_points(aid: str) -> tuple[dict, list[dict]]:
     from hipparchus import api_explore
     sp = api_explore.spectrum(aid)
@@ -550,7 +578,7 @@ def spectrum_coadd_view(aid: str = AID, bin_um: float | None = Query(None, gt=0,
         dois=sorted({p["doi"] for p in used if p.get("doi")}), aperture_radius_px=sp0["aperture_radius_px"], sky_annulus_px=list(sp0["sky_annulus_px"]),
         units=sp0["units"], is_snapshot=False, notice=notice)
 
-# ---- C5: one co-added image per detector (display only) ------------------------------------------------------------------------------
+# ---- one co-added image per detector (display only) ------------------------------------------------------------------------------
 MAX_COADD_EPOCHS = 24
 
 

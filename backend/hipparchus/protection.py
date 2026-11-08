@@ -37,6 +37,7 @@ def _h(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+# True when the text contains a protected name in its canonical spelling.
 def _name_hit(low: str) -> bool:
     # We refuse the exact canonical spelling anywhere in the text, as the old plain-substring rule did.
     canon = {(r[3], r[4]) for r in _ROWS}
@@ -94,6 +95,7 @@ def contains_protected(text: str) -> bool:
 class _Matcher:
     """Duck-typed stand-in for a compiled regex: `.search(text)` returns a truthy value when protected."""
 
+    # Mimic a compiled regex: search returns True for protected text and None otherwise.
     @staticmethod
     def search(text: str):
         return True if is_protected(text) else None

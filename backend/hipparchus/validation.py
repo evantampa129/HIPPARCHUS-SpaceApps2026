@@ -46,6 +46,7 @@ def test_positions(shape, x, y, min_sep=APERTURE_PX + SKY_OUTER, edge=APERTURE_P
     return out
 
 
+# Significance and error of the flux difference between the two epochs at a position.
 def _pair_sig(arr, x, y, extra=None):
     pa = photometry(arr["a"], arr["a_var"], arr["a_bad"], x, y)
     b = arr["b"] if extra is None else arr["b"] + extra
@@ -70,6 +71,7 @@ def null_test(pair: dict, x: float, y: float) -> list[float]:
             for s, _ in [_pair_sig(arr, px, py)] if np.isfinite(s)]
 
 
+# Summary of null z-scores: count, mean, spread, and a spread from the middle 68%.
 def null_summary(z: list[float]) -> dict:
     z = np.asarray(z, float)
     if z.size == 0:
@@ -83,6 +85,7 @@ def null_summary(z: list[float]) -> dict:
             "frac_abs_over_5": float(np.mean(np.abs(z) > DETECTION_SIGMA))}
 
 
+# Image of a Gaussian star with the given FWHM and total flux.
 def gaussian_star(shape, x, y, fwhm_px, total):
     # We convert FWHM to Gaussian sigma with FWHM = 2*sqrt(2 ln 2)*sigma = 2.3548*sigma.
     s = fwhm_px / 2.3548
@@ -120,6 +123,7 @@ def injection_recovery(pair: dict, x: float, y: float, fwhm_px: float,
     return out
 
 
+# Fraction recovered at each injected significance level.
 def recovery_curve(trials: list[dict]) -> list[dict]:
     levels = sorted({t["snr_injected"] for t in trials})
     return [{"snr_injected": k,
@@ -128,6 +132,7 @@ def recovery_curve(trials: list[dict]) -> list[dict]:
             for k in levels]
 
 
+# PSF width of an epoch in pixels, with a default when it is unknown.
 def fwhm_px(epoch) -> float:
     f = epoch.psf_fwhm_arcsec
     return f / PIXEL_ARCSEC if np.isfinite(f) and f > 0 else DEFAULT_FWHM_PX

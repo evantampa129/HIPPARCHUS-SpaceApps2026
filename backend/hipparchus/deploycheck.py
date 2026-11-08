@@ -49,6 +49,7 @@ RATE_HIGH_FACTOR = 10
 LOG = logging.getLogger("hipparchus.deploycheck")
 
 
+# One problem found in the environment: which rule, how serious, and what to do.
 @dataclass(frozen=True)
 class Finding:
     rule: str
@@ -66,11 +67,13 @@ def _flag(env, name: str) -> bool | None:
     return None
 
 
+# True if the path lies under one of the given directories.
 def _under(path: str, prefixes) -> bool:
     p = os.path.normpath(os.path.abspath(path))
     return any(p == q or p.startswith(q + os.sep) for q in prefixes)
 
 
+# Checks that public, live, offline and synthetic-cutout settings do not contradict each other.
 def _check_modes(env, add, flags):
     public, live, offline = flags["HIPPARCHUS_PUBLIC"], flags["HIPPARCHUS_PUBLIC_LIVE"], flags["HIPPARCHUS_OFFLINE"]
     synthetic = env.get("HIPPARCHUS_SYNTHETIC_CUTOUTS", "").strip().lower() in ("1", "true", "yes", "on")
@@ -88,6 +91,7 @@ def _check_modes(env, add, flags):
         add("OFFLINE-AND-LIVE", "error", "HIPPARCHUS_OFFLINE and HIPPARCHUS_PUBLIC_LIVE are both set: offline wins and live access never happens.")
 
 
+# Checks the settings that a public deployment needs, such as the proxy hops and the data folders.
 def _check_public(env, add, flags, sev_live, public_live, budget):
     hops_raw = env.get("HIPPARCHUS_TRUSTED_PROXY_HOPS", "").strip()
     try:
@@ -154,6 +158,7 @@ def _check_public(env, add, flags, sev_live, public_live, budget):
         pass
 
 
+# Checks the live-budget settings.
 def _check_budget(env, add, public_live):
     if not public_live:
         add("BUDGET-NOT-LIVE", "warning", "HIPPARCHUS_LIVE_BUDGET=1 has no effect outside public live mode.")
@@ -168,6 +173,7 @@ def _check_budget(env, add, public_live):
             add("BUDGET-FILE", "error", "The directory for the live budget state is not writable: live access would be refused (fail closed).")
 
 
+# Checks that the operator token file exists, is a plain file, is private (0600) and is owned by the server user.
 def _check_token(env, add, public):
     token = env.get("HIPPARCHUS_OPERATOR_TOKEN_FILE", "").strip()
     if token and not public:
@@ -183,10 +189,12 @@ def _check_token(env, add, public):
             add("OPERATOR-TOKEN-FILE", "error", "The operator token file does not exist or cannot be read.")
 
 
+# Runs every check on an environment and returns the findings.
 def check(env=None) -> list[Finding]:
     env = os.environ if env is None else env
     out: list[Finding] = []
 
+    # Collects one finding.
     def add(rule, severity, message):
         out.append(Finding(rule, severity, message))
 
@@ -222,6 +230,7 @@ def log_findings(env=None) -> list[Finding]:
     return findings
 
 
+# Command line entry point: prints the findings and returns the exit code.
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     findings = check()

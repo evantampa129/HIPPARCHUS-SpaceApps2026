@@ -26,12 +26,14 @@ router = APIRouter(tags=["position"])
 Finite = Annotated[float, Field(allow_inf_nan=False)]
 
 
+# Imports the api module on first use, because api includes this router.
 def _api():
     # api.py includes this router, so we import it lazily (the same pattern as api_explore).
     from hipparchus import api
     return api
 
 
+# Response shape for the position as typed.
 class PositionInput(BaseModel):
     ra: Finite
     dec: Finite
@@ -40,6 +42,7 @@ class PositionInput(BaseModel):
     pm_dec_masyr: Finite | None
 
 
+# Response shape for the proper-motion step from one epoch to another.
 class Propagation(BaseModel):
     applied: bool
     from_epoch: Finite | None
@@ -50,11 +53,13 @@ class Propagation(BaseModel):
     note: str
 
 
+# Response shape for the size of the cutout in arcseconds.
 class CutoutGeometry(BaseModel):
     size_arcsec: Finite
     half_width_arcsec: Finite
 
 
+# Response shape for the nearest preset target.
 class NearestTarget(BaseModel):
     id: str
     name: str
@@ -66,6 +71,7 @@ class NearestTarget(BaseModel):
     dec: Finite
 
 
+# Response shape for a preset the user might have meant.
 class PresetSuggestion(BaseModel):
     id: str
     name: str
@@ -74,6 +80,7 @@ class PresetSuggestion(BaseModel):
     separation_arcsec: Finite
 
 
+# Response shape for one warning about a position.
 class PositionWarning(BaseModel):
     code: str
     severity: Literal["warning", "caution", "info"]
@@ -81,6 +88,7 @@ class PositionWarning(BaseModel):
     target_id: str | None
 
 
+# Response shape for a checked position.
 class PositionResult(BaseModel):
     ra: Finite
     dec: Finite
@@ -114,6 +122,7 @@ def resolve_position(ra: str = Query(..., min_length=1, max_length=64), dec: str
             "ra_read_as": ra_how, "dec_read_as": dec_how, "stored_only": archive.OFFLINE}
 
 
+# Response shape for the official coordinates of a target.
 class OfficialCoordinates(BaseModel):
     ra_text: str
     dec_text: str
@@ -124,6 +133,7 @@ class OfficialCoordinates(BaseModel):
     epoch_note: str
 
 
+# Response shape for the check that an official position moves to the preset's position.
 class DerivedConsistency(BaseModel):
     label: str
     epoch_used: Finite
@@ -136,6 +146,7 @@ class DerivedConsistency(BaseModel):
     pm_source: str
 
 
+# Response shape for values to fill the form with the official coordinates.
 class UseOfficialCoordinates(BaseModel):
     ra_text: str
     dec_text: str
@@ -146,11 +157,13 @@ class UseOfficialCoordinates(BaseModel):
     derived_consistency: DerivedConsistency
 
 
+# Response shape for one yes, no or unknown fact about a target.
 class LevelFact(BaseModel):
     value: bool | None
     evidence: str
 
 
+# Response shape for one official target and what the tool can do with it.
 class OfficialTarget(BaseModel):
     id: str
     name: str
@@ -165,6 +178,7 @@ class OfficialTarget(BaseModel):
     levels: dict[str, LevelFact] | None
 
 
+# Response shape for the list of official targets.
 class OfficialTargets(BaseModel):
     targets: list[OfficialTarget]
     statuses: list[str]
@@ -179,6 +193,7 @@ def official_targets() -> dict:
     return position.official_targets(_api().TARGETS + target_evidence.presets(), stored_only=archive.OFFLINE)
 
 
+# Response shape for the allowed field-of-view sizes.
 class FovLimits(BaseModel):
     default_arcmin: Finite
     min_arcmin: Finite

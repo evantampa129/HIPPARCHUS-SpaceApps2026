@@ -97,6 +97,7 @@ MAX_BUDGET_S = 1200.0  # one run <= 20 min on one core (rule 5 of the wave-3 bri
 MAX_REPLICATES = 5000
 
 
+# Converts a value to a float and checks it lies in the allowed range.
 def _num(v, what, lo, hi):
     try:
         f = float(v)
@@ -107,6 +108,7 @@ def _num(v, what, lo, hi):
     return f
 
 
+# Checks a set of true parameter values: known keys only, each inside its allowed range.
 def validate_truth(truth: dict, where: str = "truth") -> dict:
     if not isinstance(truth, dict):
         raise ValueError(f"{where} must be a dict")
@@ -171,6 +173,7 @@ def plan_hash(plan: dict) -> str:
     return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":"), default=list).encode()).hexdigest()
 
 
+# Checks that the exposure table has every column and that the columns are whole and finite.
 def _columns(exposures: dict) -> dict:
     miss = [c for c in EXPOSURE_COLUMNS if c not in exposures]
     if miss:
@@ -243,6 +246,7 @@ def synthetic_exposures(n_stars: int = 6, n_per_star: int = 40, seed: int = 0, r
     return {"star": star, "exposure_id": eid, "wavelength_um": lam, "x_px": x, "y_px": y}
 
 
+# The campaign block of a plan, or an error if the plan has none.
 def _campaign(plan):
     c = plan.get("campaign")
     if c is None:
@@ -250,6 +254,7 @@ def _campaign(plan):
     return c
 
 
+# Analysis settings of a plan with their defaults.
 def _analysis_settings(plan):
     c = plan["campaign"]
     split = float(plan.get("split_um", 0.85))
@@ -271,6 +276,7 @@ def seconds_per_replicate(plan: dict, n: int = 4) -> float:
     return (time.perf_counter() - t0) / n
 
 
+# Every scenario of a plan: the listed ones plus the generated power scenarios.
 def _all_scenarios(plan):
     c = _campaign(plan)
     out = list(c.get("scenarios", []))
@@ -324,6 +330,7 @@ def dry_run(plan: dict, seconds_per_rep: float | None = None) -> dict:
             "scenarios": [{"name": s["name"], "n_rep": s["n_rep"]} for s in _all_scenarios(plan)]}
 
 
+# Exact Clopper-Pearson interval for k successes in n trials.
 def _cp(k, n, conf=0.95):
     a = 1 - conf
     # We use the exact Clopper-Pearson bounds, with the edge cases k=0 and k=n set to 0 and 1.
@@ -332,6 +339,7 @@ def _cp(k, n, conf=0.95):
     return [lo, hi]
 
 
+# Count, rate and interval of the true values in a mask.
 def _rate(mask):
     mask = np.asarray(mask, bool)
     k, n = int(mask.sum()), len(mask)
@@ -377,6 +385,7 @@ def summarise(truth: dict, reps: list[dict], null_q95_lrt: float | None) -> dict
     return out
 
 
+# Runs the scenarios of a plan within the time budget and collects the results with the code hashes.
 def _run(plan: dict, scenarios: list[dict], code_hashes: dict | None, kind: str) -> dict:
     c = _campaign(plan)
     st = _analysis_settings(plan)

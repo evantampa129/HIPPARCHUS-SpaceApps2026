@@ -63,6 +63,7 @@ _LOCK_FDS_GUARD = threading.Lock()
 _FORK_SYNC: tuple[int, int] | None = None
 
 
+# Before a fork: takes the lock-list guard and opens a pipe the parent will wait on.
 def _before_fork() -> None:
     global _FORK_SYNC
     _LOCK_FDS_GUARD.acquire()
@@ -73,6 +74,7 @@ def _before_fork() -> None:
         raise
 
 
+# After a fork, in the parent: waits until the child has closed the inherited lock files, then lets go of the guard.
 def _after_fork_parent() -> None:
     global _FORK_SYNC
     sync, _FORK_SYNC = _FORK_SYNC, None
@@ -87,6 +89,7 @@ def _after_fork_parent() -> None:
         _LOCK_FDS_GUARD.release()
 
 
+# After a fork, in the child: closes the lock files it inherited and releases the waiting parent.
 def _close_inherited_locks() -> None:
     global _FORK_SYNC
     sync, _FORK_SYNC = _FORK_SYNC, None
@@ -107,18 +110,22 @@ if hasattr(os, "register_at_fork"):
     os.register_at_fork(before=_before_fork, after_in_parent=_after_fork_parent, after_in_child=_close_inherited_locks)
 
 
+# Base class of every checkpoint error.
 class CheckpointError(Exception):
     pass
 
 
+# The checkpoint file cannot be read or fails its checksum.
 class CheckpointCorrupt(CheckpointError):
     pass
 
 
+# The checkpoint belongs to a different run.
 class CheckpointMismatch(CheckpointError):
     pass
 
 
+# The checkpoint was made with different settings, inputs or code; it lists the differences.
 class CheckpointIncompatible(CheckpointError):
     def __init__(self, differences: dict[str, Any]):
         self.differences = differences
@@ -126,18 +133,22 @@ class CheckpointIncompatible(CheckpointError):
                          + " differ (use force_new=True to archive the old checkpoint and start again)")
 
 
+# Another process holds the checkpoint lock.
 class CheckpointLocked(CheckpointError):
     pass
 
 
+# The run is already finished and cannot take more work.
 class CheckpointFinished(CheckpointError):
     pass
 
 
+# A stage of the run failed.
 class StageFailed(CheckpointError):
     pass
 
 
+# Current UTC time as text.
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -186,6 +197,7 @@ def fingerprint_code(code_file: Path | str, modules: Iterable[str] = ()) -> dict
     return out
 
 
+# Checksum of a checkpoint body.
 def _checksum(body: dict[str, Any]) -> str:
     return mf.sha256_text(mf.canonical(body))
 
@@ -194,6 +206,7 @@ class RunCheckpoint:
     """One run of one script. Open it with the fingerprints of THIS invocation; it either resumes a compatible
     document, starts a new one, or raises."""
 
+    # Opens or creates the checkpoint of a run, takes its lock and refuses a file that does not match the run.
     def __init__(self, path: Path | str, run_id: str, *, config: dict[str, Any], inputs: Iterable[Path | str] = (),
                  code_file: Path | str, modules: Iterable[str] = (), root: Path = mf.REPO_ROOT,
                  expected_stages: Sequence[str] = (), force_new: bool = False, integrity_key: bytes | None = None):
@@ -245,6 +258,7 @@ class RunCheckpoint:
                 raise CheckpointLocked(f"another process holds {self.path.name}") from None
             _OPEN_LOCK_FDS.add(self._lock_fd)
 
+    # Releases the lock; only the process that took it does so.
     def close(self) -> None:
         if self._lock_fd is not None:
             if os.getpid() == self._owner_pid:
@@ -253,9 +267,11 @@ class RunCheckpoint:
                     os.close(self._lock_fd)
             self._lock_fd = None
 
+    # Lets the checkpoint be used in a with block.
     def __enter__(self) -> RunCheckpoint:
         return self
 
+    # Closes the checkpoint at the end of a with block.
     def __exit__(self, *exc) -> None:
         self.close()
 
@@ -266,6 +282,7 @@ class RunCheckpoint:
                 "expected_stages": list(self.expected_stages), "stages": {}, "failures": [], "validated_by": None,
                 "created_utc": now, "updated_utc": now}
 
+    # Reads the checkpoint file and checks its checksum and signature.
     def _load(self) -> dict[str, Any]:
         try:
             doc = mf.strict_json_loads(self.path.read_bytes())
@@ -294,9 +311,11 @@ class RunCheckpoint:
             raise CheckpointCorrupt(f"{self.path.name} failed its checksum or has an unknown schema/status")
         return body
 
+    # Keyed signature of a body, used when an integrity key is set.
     def _auth_tag(self, body: dict[str, Any]) -> str:
         return hmac.digest(self._integrity_key, mf.canonical(body).encode(), "sha256").hex()
 
+    # Writes the new state to disk with its checksum.
     def _save(self, candidate: dict[str, Any]) -> None:
         state = {**candidate, "updated_utc": _now()}
         doc = {**state, "checksum": _checksum(state)}
@@ -311,6 +330,7 @@ class RunCheckpoint:
             raise
         self._state = state
 
+    # Moves an old checkpoint aside under a time-stamped name.
     def _archive(self) -> Path:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         n = 0
@@ -322,6 +342,7 @@ class RunCheckpoint:
         os.replace(self.path, dest)   # a rename: nothing is deleted, a corrupt file is archived too
         return dest
 
+    # Checks that the saved run has the same settings, inputs and code as this one.
     def _require_compatible(self) -> None:
         s = self._state
         if s["run_id"] != self.run_id:
@@ -359,12 +380,15 @@ class RunCheckpoint:
     def failures(self) -> list[dict[str, Any]]:
         return json.loads(json.dumps(self._state["failures"]))
 
+    # True if the stage is already recorded.
     def is_done(self, stage: str) -> bool:
         return stage in self._state["stages"]
 
+    # Names of the stages recorded so far.
     def done_stages(self) -> list[str]:
         return list(self._state["stages"])
 
+    # Stored result of a finished stage.
     def stage_result(self, stage: str) -> Any:
         if stage not in self._state["stages"]:
             raise KeyError(stage)
@@ -390,6 +414,7 @@ class RunCheckpoint:
         self._save({**self._state, "stages": {**stages, stage: entry}, "status": INCOMPLETE})
         return json.loads(json.dumps(stored))
 
+    # Records that a stage failed, with the error.
     def record_failure(self, stage: str, error: BaseException | str) -> None:
         self._check_stage(stage)
         self._writable()
@@ -397,6 +422,7 @@ class RunCheckpoint:
         failure = {"stage": stage, "error": mf.scrub_text(text)[:500], "utc": _now()}
         self._save({**self._state, "failures": [*self._state["failures"], failure], "status": FAILED})
 
+    # True for a reviewer name that is real enough to count: not a placeholder.
     @staticmethod
     def _reviewer_label(label: str | None) -> bool:
         return (isinstance(label, str) and len(label.strip()) >= 3

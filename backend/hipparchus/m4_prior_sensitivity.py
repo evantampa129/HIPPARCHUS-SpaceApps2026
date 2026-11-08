@@ -37,6 +37,7 @@ LOG_BF_COLUMNS = ("H1", "H2", "H3", "HT")
 _SPAN_TOL = 1e-9          # a log Bayes factor that moves by less than this over the grid is reported as independent of the parameter
 
 
+# Check the hyperparameter name and turn its grid into a tuple of floats.
 def _validate_grid(name: str, grid) -> tuple:
     if name not in DRIVES:
         raise KeyError(f"unknown hyperparameter {name!r}; known: {sorted(DRIVES)}")
@@ -50,6 +51,7 @@ def _validate_grid(name: str, grid) -> tuple:
     return g
 
 
+# Copy of the base priors with one hyperparameter replaced.
 def _priors(base: bb.Priors, name: str, value: float) -> bb.Priors:
     return bb.Priors(**{**asdict(base), name: value})
 
@@ -59,6 +61,7 @@ def top_label(place: bb.PreparedPlace, priors: bb.Priors) -> str:
     return bb.evaluate(place, priors, top_k=1)["top_scoring_hypothesis"]
 
 
+# Evaluate one place at one hyperparameter value and keep the log Bayes factors.
 def _row(place, base, name, value):
     r = bb.evaluate(place, _priors(base, name, value), top_k=1)
     return {"value": value, "log_bf": {h: float(r["log_bf_vs_H0"][h]) for h in LOG_BF_COLUMNS},

@@ -45,6 +45,7 @@ from hipparchus import progress as progressmod
 from hipparchus.quality import WAVELENGTH_SOURCES
 
 
+# Reads a yes/no setting from the environment, and refuses a value that is neither.
 def environment_flag(env, name: str) -> bool:
     value = env.get(name, "").strip().lower()
     if value in ("1", "true", "yes", "on"):
@@ -120,6 +121,7 @@ DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
 ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
 
 
+# Reads an integer setting, with a default for a bad value.
 def _env_int(name: str, default: int) -> int:
     try:
         return int(os.environ.get(name, default))
@@ -127,6 +129,7 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+# Reads a rate such as "12/3600" as (requests, seconds), with a default for a bad value.
 def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
     # "12/3600" = at most 12 requests in any 3600 s window.
     try:
@@ -136,6 +139,7 @@ def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
         return default
 
 
+# Limits and switches of the public guard, with defaults suited to a small server.
 @dataclass
 class Settings:
     rates: dict[str, tuple[int, int]] = field(default_factory=lambda: {
@@ -153,6 +157,7 @@ class Settings:
     trusted_proxy_hops: int = 1    # 0: ignore X-Forwarded-For
     cors_origins: tuple[str, ...] = ()
 
+    # Builds the settings from environment variables.
     @classmethod
     def from_env(cls) -> Settings:
         s = cls()
@@ -179,6 +184,7 @@ class Settings:
 class RateLimiter:
     """Sliding window per (client, bucket). In memory: one process, one replica."""
 
+    # Sets the rates and the clock.
     def __init__(self, rates: dict[str, tuple[int, int]], clock=time.monotonic):
         self.rates = rates
         self.clock = clock
@@ -209,6 +215,7 @@ class RateLimiter:
             return
         self._scan(now)
 
+    # Drops windows that have expired and keeps the table under its size cap.
     def _scan(self, now: float) -> None:
         self._last_scan = now
         for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.rates[k[1]][1]]:
@@ -353,11 +360,13 @@ class AggregateStats:
     GROUPS = ("analyze", "search", "page", "other")
     KEEP_DAYS = 30
 
+    # Starts empty counters for today.
     def __init__(self, now=None):
         self._now = now or (lambda: __import__("datetime").datetime.now(__import__("datetime").timezone.utc))
         self.started = self._now().date().isoformat()
         self.days: dict[str, dict[str, int]] = {}
 
+    # Counts one response for its route group and status class, and forgets old days.
     def record(self, group: str, status: int) -> None:
         day = self._now().date().isoformat()
         row = self.days.setdefault(day, {})
@@ -366,13 +375,16 @@ class AggregateStats:
         for old in sorted(self.days)[:-self.KEEP_DAYS]:
             del self.days[old]
 
+    # The counters as a JSON-ready report.
     def report(self) -> dict:
         return {"counting_since": self.started, "unit": "requests per UTC day, by route group and status class",
                 "days": self.days,
                 "privacy": "Aggregate counters only, kept in memory and reset at restart. No address, query, target name or header is read or stored."}
 
 
+# ASGI wrapper that limits rates and concurrency, blocks unsafe paths and adds safe headers for a public server.
 class PublicGuard:
+    # Sets the app to wrap and the folders and limits the guard protects.
     def __init__(self, app, settings: Settings | None = None, *, cache_dir: Path | None = None,
                  manifest_dir: Path | None = None, protected_manifests: set[str] | None = None,
                  results: dict | None = None, results_lock=None, clock=time.monotonic,
@@ -409,6 +421,7 @@ class PublicGuard:
         stored key cannot be turned back into an address (not even by trying all IPv4 addresses without the salt), and it changes at every restart."""
         return hmac.new(self._salt, self.client_ip(scope).encode(), "sha256").hexdigest()[:24]
 
+    # Sends a small JSON error with an optional machine-readable code.
     @staticmethod
     async def _send_json(send, status: int, detail: str, extra: list | None = None, code: str | None = None):
         # `code` (hipparchus.errors) is the stable, machine-readable cause; `detail` stays the sentence it always was.
@@ -418,10 +431,12 @@ class PublicGuard:
         await send({"type": "http.response.start", "status": status, "headers": headers})
         await send({"type": "http.response.body", "body": body})
 
+    # Wraps send so responses get safety headers and only allowed origins get CORS headers.
     def _wrap_send(self, send, scope):
         origin = next((v.decode("latin-1") for k, v in scope.get("headers", []) if k == b"origin"), None)
         allowed = origin in self.s.cors_origins
 
+        # Adds the headers to the start of each response.
         async def wrapped(msg):
             if msg["type"] == "http.response.start":
                 headers = [(k, v) for k, v in msg.get("headers", [])
@@ -433,6 +448,7 @@ class PublicGuard:
             await send(msg)
         return wrapped
 
+    # Releases the slot of a finished slow request and trims old results.
     def _after_slow(self, kind: str, client: str):
         self.active[kind] -= 1
         self.active_by_client[client] -= 1
@@ -451,6 +467,7 @@ class PublicGuard:
         if kind == "search" and self.manifest_dir is not None:
             prune_manifests(self.manifest_dir, self.s.max_manifests, self.protected)
 
+    # Evicts the oldest stored results beyond the cap, under the lock.
     def _trim_results(self):
         if self.results is None:
             return
@@ -464,6 +481,7 @@ class PublicGuard:
             if lock:
                 lock.release()
 
+    # True if the request asks for the position of a preset target.
     def _is_preset(self, kind: str, query: str) -> bool:
         p = dict(parse_qsl(query))
         try:
@@ -479,6 +497,7 @@ class PublicGuard:
                 return False
         return any(ra == a and dec == b and (kind == "search" or p.get("detector") == d) for a, b, d in self.presets)
 
+    # True if the analysis for this query is already cached, so it costs no new work.
     @staticmethod
     def _result_cached(query: str) -> bool:
         try:
@@ -487,6 +506,7 @@ class PublicGuard:
         except Exception:  # the check only ever saves a visitor a count; on any doubt the request is counted
             return False
 
+    # Answers 429 with the wait time.
     async def _rate_refused(self, send, wait: float, live: bool = False):
         seconds = math.ceil(wait)
         what = ("You have reached the limit of live analyses for your address; results already on screen are kept, and stored targets and results already computed do not count. "
@@ -517,6 +537,7 @@ class PublicGuard:
         group = SLOW_ROUTES.get(scope["path"].rstrip("/")) or ("page" if scope["path"] in ("/", "/index.html") else "other")
         inner_send = send
 
+        # Counts the status of the response and passes it on.
         async def send(msg, _g=group):  # noqa: F811 - counts the status of the response, nothing else
             if msg["type"] == "http.response.start":
                 self.stats.record(_g, msg["status"])
@@ -577,6 +598,7 @@ class PublicGuard:
         self.active_by_client[client] = self.active_by_client.get(client, 0) + 1
         state = {"started": False, "timed_out": False}
 
+        # Passes messages on, but drops any that arrive after a timeout answer was sent.
         async def guarded_send(msg):
             if state["timed_out"]:
                 return  # the client already got a 504, so we drop the late answer

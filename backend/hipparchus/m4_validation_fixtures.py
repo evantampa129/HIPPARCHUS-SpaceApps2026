@@ -32,6 +32,7 @@ from hipparchus import bayes_baseline as bb
 TRUTHS = ("H0", "H1", "H2", "HT", "H3")
 
 
+# Settings for a synthetic set of pairs generated under one known truth.
 @dataclass(frozen=True)
 class TruthSpec:
     truth: str = "H0"
@@ -45,6 +46,7 @@ class TruthSpec:
     n_side: int = 0                   # exposures per side (early / late); 0 = n_pairs / 2. Fewer exposures per pair count adds loops
     mismatch_sd: float = 0.0          # per-pair mismatch in units of sigma (0 = loops close exactly)
 
+    # Reject settings that cannot describe a valid synthetic set.
     def __post_init__(self):
         if self.truth not in TRUTHS:
             raise ValueError(f"truth must be one of {TRUTHS}")

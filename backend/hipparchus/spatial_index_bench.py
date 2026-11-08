@@ -87,6 +87,7 @@ def reference_pairs(ra, dec, radius_arcsec, formula="vincenty", scale=1.0):
     return np.concatenate(ii), np.concatenate(jj)
 
 
+# Set of (i, j) index pairs, for comparing the pairs found by two methods.
 def pair_set(i, j):
     return set(zip(np.asarray(i).tolist(), np.asarray(j).tolist()))
 
@@ -110,6 +111,7 @@ def _sep_unit_arcsec(u, v):
     return np.arctan2(np.linalg.norm(np.cross(u, v), axis=-1), np.einsum("...i,...i->...", u, v)) * ARCSEC_PER_RAD
 
 
+# Straight-line (chord) distance on the unit sphere for an angle in arcseconds.
 def _chord(theta_arcsec):
     return 2.0 * np.sin(np.minimum(np.asarray(theta_arcsec, float) / ARCSEC_PER_RAD, math.pi) / 2.0)
 
@@ -140,6 +142,7 @@ def hash3d_build(u, radius):
     return {"m": m, "cell": cell, "c": c, "key": key, "table": {int(k): order[a:b] for k, a, b in zip(uniq, first, last)}}
 
 
+# Find all pairs within the radius with the 3-D hash grid, looking at the 27 neighbour cells of each occupied cell.
 def hash3d_query(u, radius, st):
     m, c, table = st["m"], st["c"], st["table"]
     ii, jj = [], []
@@ -183,10 +186,12 @@ def decsweep_query(u, dec, radius, st):
     return _finish(u, radius, np.concatenate(ii), np.concatenate(jj))
 
 
+# Build a k-d tree over the unit vectors.
 def kdtree_build(u):
     return cKDTree(u)
 
 
+# Find all pairs within the radius with the k-d tree and filter them to the exact radius.
 def kdtree_query(u, radius, tree):
     chord = _chord(radius) * (1 + 1e-9) + 1e-15
     pr = tree.query_pairs(float(chord.max()), output_type="ndarray")
@@ -214,6 +219,7 @@ def healpix_build(u, radius):
             "bucket": {int(p): order[a:b] for p, a, b in zip(uniq, first, last)}}
 
 
+# Find all pairs within the radius with HEALPix cone searches around each point.
 def healpix_query(u, radius, st):
     import astropy.units as un
     hp, ra, dec, pad, bucket = st["hp"], st["ra"], st["dec"], st["pad"], st["bucket"]
@@ -271,6 +277,7 @@ def move_by_proper_motion(ra, dec, pmra_masyr, pmdec_masyr, from_epoch, to_epoch
 DIST_ID = {"uniform_field": 1, "clustered_field": 2, "uniform_sky": 3}
 
 
+# Generate a test set of sky positions for one named distribution, reproducible from the seed.
 def make_points(dist, n, seed=None):
     rng = np.random.default_rng(SEED_BASE + 1000 * DIST_ID[dist] + n if seed is None else seed)
     if dist == "uniform_sky":
@@ -294,6 +301,7 @@ def make_points(dist, n, seed=None):
 # Benchmark driver
 # ---------------------------------------------------------------------------
 
+# Run a function several times and return its last result with the run times.
 def _time(fn, repeats):
     out, ts = None, []
     for _ in range(repeats):
@@ -303,10 +311,12 @@ def _time(fn, repeats):
     return out, ts
 
 
+# Median, minimum and maximum of a list of times.
 def _summ(ts):
     return statistics.median(ts), min(ts), max(ts)
 
 
+# Current and peak resident memory of this process in kilobytes.
 def _rss_kb():
     with open("/proc/self/status") as f:
         d = {ln.split(":")[0]: ln.split(":")[1].split()[0] for ln in f if ln.startswith(("VmRSS", "VmHWM"))}
@@ -396,6 +406,7 @@ def bench_build_query(ns, radii, dists, repeats, log=print):
     return rows
 
 
+# Write the benchmark rows to a CSV file.
 def write_csv(rows, path):
     import csv
     with open(path, "w", newline="") as f:
@@ -404,6 +415,7 @@ def write_csv(rows, path):
         w.writerows(rows)
 
 
+# Command-line entry point: run the benchmark grid, or one memory-measuring child run.
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--rss-child", nargs=4, metavar=("METHOD", "DIST", "N", "RADIUS"))

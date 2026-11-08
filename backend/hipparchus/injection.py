@@ -108,6 +108,7 @@ def real_source_catalog(image, bad, variance, nsigma: float = 3.0) -> np.ndarray
     return np.array([[s["x"], s["y"]] for s in found], float).reshape(-1, 2)
 
 
+# KD-tree of the points, or None when there are none.
 def _tree(xy):
     xy = np.asarray(xy, float).reshape(-1, 2)
     return cKDTree(xy) if len(xy) else None
@@ -288,6 +289,7 @@ def truths(signal, x: float, y: float) -> dict:
     return {"ap": float(signal[ap].sum()), "v2": float((w * signal).sum()), "epsf": float(signal.sum())}
 
 
+# Features of the detection matched to an injected position, or a not-detected marker.
 def _feat(s: dict | None, x: float, y: float) -> dict:
     if s is None:
         return {"det": False}
@@ -663,6 +665,7 @@ def label_ratio_quartiles(rows: list[dict], levels) -> dict:
     return out
 
 
+# Standardised deviation of one method's result in a row, or NaN if it is missing.
 def _z_row(r, method, null=False):
     a = (r.get("null") or {}).get(method) if null else r.get(method)
     if not a or a[0] is None or not a[1]:

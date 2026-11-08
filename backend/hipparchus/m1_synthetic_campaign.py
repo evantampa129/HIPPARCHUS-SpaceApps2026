@@ -40,6 +40,7 @@ NULL_STANDARD = {**STANDARD, "n_src": 0}
 NULL_STRESS = {**STRESS, "n_src": 0}
 
 
+# Draw a round Gaussian source of the given total flux on an image grid.
 def _gauss_img(shape, x, y, sig, flux):
     yy, xx = np.mgrid[0:shape[0], 0:shape[1]]
     return flux / (2 * math.pi * sig ** 2) * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * sig ** 2))
@@ -122,6 +123,7 @@ def make_block(block_id: str, seed_seq: np.random.SeedSequence, cfg: dict) -> di
     return {"block": block_id, "images": images, "truth": truth, "arrays": arrays, "sha256": h.hexdigest()}
 
 
+# Build a campaign of independent blocks, each seeded from its own child seed.
 def make_campaign(name: str, seed: int, n_blocks: int, cfg: dict) -> dict:
     ss = np.random.SeedSequence([seed, 0])
     kids = ss.spawn(n_blocks)
@@ -138,6 +140,7 @@ def detector_production(nsigma: float):
     """hipparchus.discovery.detect_sources at the given threshold (the detector under test; the production default is 5)."""
     from hipparchus import discovery as D
 
+    # Detector callable that runs the production detection on one image.
     def run(image, bad):
         return [(d["x"], d["y"]) for d in D.detect_sources(np.nan_to_num(image, nan=0.0), bad, nsigma=nsigma)]
     return run
@@ -152,6 +155,7 @@ def detector_reference(nsigma: float, fwhm: float = 2.6):
     ker = np.outer(k1, k1)
     ker /= ker.sum()
 
+    # Detector callable: filter, noise from robust scatter, then local maxima above the threshold.
     def run(image, bad):
         good = np.isfinite(image) & ~bad
         im = np.where(good, image, np.nanmedian(np.where(good, image, np.nan)))
@@ -182,6 +186,7 @@ def run_detector(campaign: dict, make_detector, nsigma: float) -> list[dict]:
     return rows
 
 
+# Score a campaign's detections against its truth with the shared validation scorer.
 def score(campaign: dict, detections: list[dict], *, seed: int = 0, n_boot: int = 500) -> dict:
     return V.score_campaign(campaign["images"], campaign["truth"], detections, unit_key="block", radius=MATCH_RADIUS_PX,
                             snr_edges=SNR_EDGES, covariates=("bkg_level", "epochs_missing_fraction", "corr_noise_px", "structure"),

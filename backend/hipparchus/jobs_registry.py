@@ -44,6 +44,7 @@ REQUIRES_EXPLICIT_AUTHORISATION = (
     "any job that downloads data", "any job that reads a protected holdout file")
 
 
+# Describes one kind of job: its name, scientific status and how its parameters are checked.
 @dataclass(frozen=True)
 class JobSpec:
     name: str
@@ -70,6 +71,7 @@ def declare_job(name: str, scientific_status: str, description: str,
     return spec
 
 
+# Scientific status of a job name, with a default for unknown names.
 def status_of(name: str) -> str:
     spec = CATALOG.get(name)
     return spec.scientific_status if spec else DEFAULT_SCIENTIFIC_STATUS
@@ -81,6 +83,7 @@ SELFTEST_MAX_SLEEP_S = 5.0
 SELFTEST_MAX_RESULT_BYTES = 600_000     # under the store's 1 MiB cap, over the API's default result cap
 
 
+# Checks the parameters of the self-test job.
 def _validate_selftest(p: dict[str, Any]) -> None:
     allowed = {"sleep_s", "fail", "error_text", "value", "steps", "result_bytes"}
     extra = set(p) - allowed

@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from typing import Any
 
 
+# Picks k indices spread evenly over n items, keeping the first and the last.
 def _spread_indices(n: int, k: int) -> list[int]:
     if k >= n:
         return list(range(n))

@@ -24,6 +24,7 @@ def key(name: str) -> str:
     return k
 
 
+# Load the name table once and index its entries by every normalised name.
 @lru_cache(maxsize=1)
 def _load() -> tuple[dict, dict]:
     t = json.loads(FILE.read_text())

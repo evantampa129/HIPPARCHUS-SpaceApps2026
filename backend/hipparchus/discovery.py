@@ -157,16 +157,19 @@ def match_detections(a: list[dict], b: list[dict], radius_px: float = 1.5) -> tu
 class WavelengthMap:
     """The wavelength at any pixel of one cutout. Opens the file once and keeps it until close()."""
 
+    # Opens a FITS file and remembers which wavelength source to use.
     def __init__(self, path: str, source: str | None = None):
         from astropy.io import fits
 
         from hipparchus import quality
         self._h, self._quality, self._source = fits.open(path, memmap=True), quality, source or quality.DEFAULT_WAVELENGTH_SOURCE
 
+    # Wavelength and its width at a pixel.
     def at(self, x: float, y: float) -> tuple[float, float]:
         lam, dlam, _, _ = self._quality.wavelength_at(self._h, x, y, self._source)
         return float(lam), float(dlam)
 
+    # Closes the FITS file.
     def close(self) -> None:
         self._h.close()
 
@@ -224,6 +227,7 @@ def measure_pair(a, b, sources: list[dict], wl_a: WavelengthMap | None = None, w
 
 # ----------------------------------------------------------------------------------------- clustering
 
+# Unit vector on the sky for a position in degrees.
 def _unit(ra_deg, dec_deg) -> np.ndarray:
     ra, dec = np.radians(ra_deg), np.radians(dec_deg)
     return np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], axis=-1)
@@ -239,6 +243,7 @@ def cluster_sky(ra, dec, tol_arcsec: float) -> np.ndarray:
     n = len(ra)
     parent = list(range(n))
 
+    # Union-find lookup with path compression.
     def find(i):
         while parent[i] != i:
             parent[i] = parent[parent[i]]
@@ -259,6 +264,7 @@ def cluster_sky_bruteforce(ra, dec, tol_arcsec: float) -> np.ndarray:
     n = len(u)
     parent = list(range(n))
 
+    # Union-find lookup with path compression.
     def find(i):
         while parent[i] != i:
             parent[i] = parent[parent[i]]
@@ -290,6 +296,7 @@ def independent_pairs(rows: list[dict]) -> int:
     return n
 
 
+# Stable candidate id from the processing version, the field and the rounded position.
 def candidate_id(ra: float, dec: float, field_id: str) -> str:
     key = f"{PROCESSING_VERSION}|{field_id}|{ra:.4f}|{dec:+.4f}"
     return "hc-" + hashlib.sha1(key.encode()).hexdigest()[:12]

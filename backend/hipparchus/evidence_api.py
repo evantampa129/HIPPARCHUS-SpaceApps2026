@@ -54,6 +54,7 @@ router = APIRouter(prefix="/api/evidence", tags=["evidence"])
 
 # ---------- response models ----------
 
+# Response shape for where an evidence file is, its observed hash and the hash the registry expects.
 class ArtifactProvenance(BaseModel):
     id: str
     path: str                              # repository-relative
@@ -65,12 +66,14 @@ class ArtifactProvenance(BaseModel):
     stale_reason: str | None
 
 
+# Response shape for the review state of a module.
 class ReviewInfo(BaseModel):
     state: str
     verdict: str | None
     note: str
 
 
+# Response shape for one module in the evidence index.
 class ModuleSummary(BaseModel):
     module: str
     name: str
@@ -81,6 +84,7 @@ class ModuleSummary(BaseModel):
     artifacts: list[ArtifactProvenance]
 
 
+# Response shape for the index of all evidence modules.
 class EvidenceIndex(BaseModel):
     notice: str
     schema_version: str
@@ -90,6 +94,7 @@ class EvidenceIndex(BaseModel):
     registry: ArtifactProvenance | None
 
 
+# Response shape for one detected source and its measured properties.
 class Detection(BaseModel):
     x: FiniteFloat
     y: FiniteFloat
@@ -98,6 +103,7 @@ class Detection(BaseModel):
     n_pix: FiniteFloat
 
 
+# Response shape for one point of the sensitivity check.
 class SensitivityPoint(BaseModel):
     varied: str
     value: FiniteFloat
@@ -108,6 +114,7 @@ class SensitivityPoint(BaseModel):
     top_scoring: str
 
 
+# Response shape for what a single exposure says on its own.
 class SingleExposureReading(BaseModel):
     exposure: str
     event_z_in_own_error: FiniteFloat
@@ -117,6 +124,7 @@ class SingleExposureReading(BaseModel):
     delta_mle_over_own_formal_error: FiniteFloat
 
 
+# Response shape for the stored project record of a candidate.
 class ProjectRecord(BaseModel):
     n_flagged: int
     n_independent_flagged: int
@@ -125,6 +133,7 @@ class ProjectRecord(BaseModel):
     empirical_p_bonferroni_adjusted: FiniteFloat | None
 
 
+# Response shape for the model comparison stored for a candidate.
 class ModelComparison(BaseModel):
     module: Literal["M4"]
     scientific_status: ModuleStatus
@@ -155,6 +164,7 @@ class ModelComparison(BaseModel):
     m2_note: str
 
 
+# Response shape for the stored detectability reproduction of a candidate.
 class Detectability(BaseModel):
     module: Literal["M1"]
     scientific_status: ModuleStatus
@@ -172,12 +182,14 @@ class Detectability(BaseModel):
     not_a_completeness_claim: Literal[True]
 
 
+# Response shape for evidence that is not available, with the reason.
 class UnavailableEvidence(BaseModel):
     kind: str
     module: str
     reason: str
 
 
+# Response shape for all stored evidence about one candidate.
 class CandidateEvidence(BaseModel):
     notice: str
     schema_version: str
@@ -197,6 +209,7 @@ class CandidateEvidence(BaseModel):
 
 # ---------- M1 completeness summary (synthetic injection-recovery) ----------
 
+# Response shape for a recovered fraction with its intervals.
 class Fraction(BaseModel):
     k: int
     n: int
@@ -207,6 +220,7 @@ class Fraction(BaseModel):
     cp95_design_effect_corrected: list[FiniteFloat] | None
 
 
+# Response shape for one row of the completeness curve.
 class CompletenessRow(BaseModel):
     level: str                           # the stored label of the expected aperture S/N, or the stored matched-filter bin
     n_injected: int
@@ -215,17 +229,20 @@ class CompletenessRow(BaseModel):
     without_variance_map: Fraction
 
 
+# Response shape for one completeness curve.
 class CompletenessCurve(BaseModel):
     kind: str                            # the stored injection kind, e.g. psf_epsf
     axis: Literal["label_expected_aperture_snr", "matched_filter_snr_bin"]
     rows: list[CompletenessRow]
 
 
+# Response shape for the file a completeness summary comes from.
 class M1Source(BaseModel):
     path: str
     sha256: str
 
 
+# Response shape for the data of the completeness summary.
 class M1CompletenessData(BaseModel):
     label: str
     kind: Literal["synthetic_injection_recovery"]
@@ -243,6 +260,7 @@ class M1CompletenessData(BaseModel):
     limitations: list[str]
 
 
+# Response shape for the completeness summary page.
 class M1Completeness(BaseModel):
     notice: str
     schema_version: str
@@ -259,6 +277,7 @@ class M1Completeness(BaseModel):
 
 # ---------- offline demonstration dataset ----------
 
+# Response shape for one file of the demonstration.
 class DemoFile(BaseModel):
     role: str
     target: str
@@ -269,6 +288,7 @@ class DemoFile(BaseModel):
     check: Literal["verified", "missing", "hash_mismatch"]
 
 
+# Response shape for the state of the demonstration.
 class DemoStatus(BaseModel):
     notice: str
     schema_version: str
@@ -290,6 +310,7 @@ class DemoStatus(BaseModel):
 
 # ---------- exposure -> candidate relationships ----------
 
+# Response shape for a candidate that appears in an exposure.
 class ExposureCandidate(BaseModel):
     candidate_id: str
     scientific_status: candidates_api.ScientificStatus
@@ -297,6 +318,7 @@ class ExposureCandidate(BaseModel):
     cutout_available: bool            # whether the stored cutout of this exposure is present in this run
 
 
+# Response shape for the candidates related to one exposure.
 class ExposureRelations(BaseModel):
     notice: str
     schema_version: str
@@ -315,6 +337,7 @@ class ExposureRelations(BaseModel):
 _PARSED: dict[tuple[str, int, int, str], Any] = {}
 
 
+# Refuses the JSON constants NaN and Infinity while parsing.
 def _no_constant(name: str) -> Any:
     raise ValueError(f"non-finite JSON constant {name}")
 
@@ -348,6 +371,7 @@ def _load(rel: str, expected_sha: str) -> tuple[Any | None, str | None, int | No
     return _PARSED[key], sha, len(raw), "verified"
 
 
+# Loads the artifact registry and checks it, with its provenance.
 def _registry() -> tuple[dict[str, Any], ArtifactProvenance | None]:
     path = EVIDENCE_DIR / REGISTRY_FILE
     try:
@@ -366,6 +390,7 @@ def _registry() -> tuple[dict[str, Any], ArtifactProvenance | None]:
     return reg, prov
 
 
+# Loads one registered artifact and checks it against its recorded hash.
 def _artifact(reg: dict[str, Any], art_id: str) -> tuple[dict[str, Any], Any | None, ArtifactProvenance]:
     entry = next((a for a in reg["artifacts"] if a.get("id") == art_id), None)
     if entry is None:
@@ -376,6 +401,7 @@ def _artifact(reg: dict[str, Any], art_id: str) -> tuple[dict[str, Any], Any | N
     return entry, data, prov
 
 
+# Summary of one module: its status and the worst state of its artifacts.
 def _module(reg: dict[str, Any], mod: str, provs: dict[str, ArtifactProvenance]) -> ModuleSummary:
     m = reg["modules"][mod]
     mine = [provs[a["id"]] for a in reg["artifacts"] if a["module"] == mod and a["id"] in provs]
@@ -403,16 +429,19 @@ def _module(reg: dict[str, Any], mod: str, provs: dict[str, ArtifactProvenance])
                          limitations=list(m["limitations"]), artifacts=mine)
 
 
+# Provenance of every registered artifact.
 def _all_provs(reg: dict[str, Any]) -> dict[str, ArtifactProvenance]:
     return {a["id"]: _artifact(reg, a["id"])[2] for a in reg["artifacts"]}
 
 
 # ---------- views ----------
 
+# A finite float, or None.
 def _f(x: Any) -> float | None:
     return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) else None
 
 
+# Model comparison of one candidate from the stored data, or None.
 def _model_comparison(cid: str, data: dict[str, Any], status: ModuleStatus) -> ModelComparison | None:
     demo = data.get("demonstration") or {}
     row = next((r for r in demo.get("feature_table", []) if r.get("place_id") == cid), None)
@@ -440,6 +469,7 @@ def _model_comparison(cid: str, data: dict[str, Any], status: ModuleStatus) -> M
         m2_note=M2_NOTE)
 
 
+# Detectability reproduction of one candidate from the stored data, or None.
 def _detectability(cid: str, data: dict[str, Any], status: ModuleStatus, limits: list[str]) -> Detectability | None:
     rep = data.get("candidate1_reproduction")
     if not isinstance(rep, dict) or not rep.get("available") or rep.get("id") != cid:
@@ -460,6 +490,7 @@ def _detectability(cid: str, data: dict[str, Any], status: ModuleStatus, limits:
 
 # ---------- routes ----------
 
+# Lists the evidence modules with their state.
 @router.get("", response_model=EvidenceIndex)
 def evidence_index() -> EvidenceIndex:
     reg, reg_prov = _registry()
@@ -468,6 +499,7 @@ def evidence_index() -> EvidenceIndex:
                          modules=[_module(reg, m, provs) for m in sorted(reg["modules"])], registry=reg_prov)
 
 
+# Collects the stored evidence about one candidate, keeping only what passed its hash check.
 @router.get("/candidates/{candidate_id}", response_model=CandidateEvidence)
 def candidate_evidence(candidate_id: str) -> CandidateEvidence:
     rec = candidates_api._candidate_record(candidate_id)             # 404 for an invalid or unknown id
@@ -478,6 +510,7 @@ def candidate_evidence(candidate_id: str) -> CandidateEvidence:
     unavailable: list[UnavailableEvidence] = []
     used: list[ArtifactProvenance] = []
 
+    # Returns an artifact's data only if it verified; otherwise records why it is unavailable.
     def usable(art_id: str, label: str, module: str) -> Any | None:
         _, data, prov = _artifact(reg, art_id)
         used.append(prov)
@@ -521,6 +554,7 @@ M1_READING = ("Completeness of a detector on SYNTHETIC sources injected into rea
               "an upper bound because injections avoid the noisiest sky.")
 
 
+# Converts a stored fraction record into the response shape.
 def _frac(x: dict[str, Any]) -> Fraction:
     cp = x.get("clopper_pearson95_assuming_independence", x.get("cp95_assuming_independence"))
     return Fraction(k=x["k"], n=x["n"], fraction=x["fraction"], cp95_independent=cp,
@@ -528,6 +562,7 @@ def _frac(x: dict[str, Any]) -> Fraction:
                     cp95_design_effect_corrected=x.get("cp95_design_effect_corrected"))
 
 
+# Builds the completeness data from the stored summary.
 def _m1_data(s: dict[str, Any]) -> M1CompletenessData:
     curves: list[CompletenessCurve] = []
     for kind, levels in s["completeness_by_label"].items():
@@ -548,6 +583,7 @@ def _m1_data(s: dict[str, Any]) -> M1CompletenessData:
                               limitations=s["limitations"])
 
 
+# Returns the completeness summary of the injection tests.
 @router.get("/m1/completeness", response_model=M1Completeness)
 def m1_completeness() -> M1Completeness:
     reg, _ = _registry()
@@ -579,6 +615,7 @@ DEMO_MANIFEST = "DEMO_MANIFEST.json"
 _DEMO_HASHES: dict[tuple[str, int, int], str] = {}
 
 
+# sha256 of a file, remembered by its path, time and size.
 def _file_sha(p: Path) -> str:
     st = p.stat()
     key = (str(p), st.st_mtime_ns, st.st_size)

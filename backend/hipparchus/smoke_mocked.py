@@ -37,15 +37,18 @@ def fake_votable(n: int) -> bytes:
             f"{cols}<DATA><TABLEDATA>{rows}</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>").encode()
 
 
+# Fake Sesame answer with a fixed position.
 def _sesame_ok(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, content=b"<Sesame><Target><Resolver><jradeg>76.956</jradeg><jdedeg>30.401</jdedeg>"
                                       b"</Resolver></Target></Sesame>")
 
 
+# Run the checks with the network replaced by fake answers and return a short report.
 def run() -> dict:
     report: dict = {}
     real_get = httpx.get
 
+    # Fake HTTP get that accepts only the archive host and returns a made-up table.
     def fake_get(url, params=None, **kw):
         assert "irsa.ipac.caltech.edu" in str(url), f"unexpected host in the smoke test: {url}"
         return httpx.Response(200, content=fake_votable(N_LISTED), request=httpx.Request("GET", str(url), params=params))

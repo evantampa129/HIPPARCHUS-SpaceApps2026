@@ -33,6 +33,7 @@ def white_noise_images(n_images: int, shape=(64, 64), sigma: float = 1.0, seed: 
 def pixel_threshold_detector(nsigma: float):
     """Reference detector for tests: every pixel above nsigma * sigma. Its expected count per pixel is the Gaussian survival
     function, which gives an analytic check of the diagnostics below."""
+    # Plain detector: every pixel above nsigma times the noise level counts as a detection.
     def detect(image, sigma):
         ys, xs = np.nonzero(image > nsigma * sigma)
         return [(float(x), float(y), float(image[y, x] / sigma)) for y, x in zip(ys, xs)]

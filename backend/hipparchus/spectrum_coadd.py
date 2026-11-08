@@ -24,11 +24,13 @@ MAX_POINTS = 5000
 J2000_MJD = 51544.5
 
 
+# Calendar date (UTC) for a modified Julian date.
 def _date(mjd: float) -> str:
     import datetime
     return (datetime.datetime(1858, 11, 17) + datetime.timedelta(days=float(mjd))).strftime("%Y-%m-%d")
 
 
+# True for a finite number.
 def _good(v) -> bool:
     return isinstance(v, (int, float)) and math.isfinite(v)
 
@@ -48,6 +50,7 @@ def time_windows(points: list[dict], gap_days: float = 20.0) -> list[dict]:
     return out
 
 
+# Inverse-variance weighted mean of values and its error.
 def _ivar(vals, errs):
     # We weight each exposure by 1/sigma^2 so noisier exposures contribute less to the mean.
     w = [1.0 / (e * e) for e in errs]

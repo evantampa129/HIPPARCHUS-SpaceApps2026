@@ -28,6 +28,7 @@ from dataclasses import dataclass
 import numpy as np
 
 
+# Settings for a synthetic null place: exposures, flux, noise, correlation and shared variance.
 @dataclass(frozen=True)
 class NullSpec:
     n_exposures: int = 18
@@ -36,6 +37,7 @@ class NullSpec:
     shared_sd: float = 0.0            # sd of the extra variance term shared by every exposure of a place
     rho: float = 0.0                  # equicorrelation of the exposure errors
 
+    # Reject settings that cannot describe a valid set of exposures.
     def __post_init__(self):
         E = self.n_exposures
         if E < 2:
@@ -48,10 +50,12 @@ class NullSpec:
         if not (np.isfinite(s).all() and (s > 0).all()):
             raise ValueError("every sigma must be positive and finite")
 
+    # Noise standard deviation per exposure, expanded from a scalar if needed.
     def sigmas(self) -> np.ndarray:
         s = np.broadcast_to(np.asarray(self.sigma, float), (self.n_exposures,))
         return np.array(s, float)
 
+    # Covariance matrix of the exposure errors from the noise levels and the correlation.
     def error_covariance(self) -> np.ndarray:
         s = self.sigmas()
         corr = np.full((self.n_exposures,) * 2, self.rho)

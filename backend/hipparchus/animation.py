@@ -20,10 +20,12 @@ FLAGGED_LABEL = "flagged: shown as an image, not a measurement"
 MAX_FRAMES = 200
 
 
+# Milliseconds per GIF frame for a playback speed; an unknown speed falls back to normal.
 def frame_delay_ms(speed: float) -> int:
     return round(BASE_DELAY_MS / (speed if speed in SPEEDS else 1))
 
 
+# Tells whether ffmpeg is installed, so the video export can be offered or refused.
 def ffmpeg_available() -> bool:
     return shutil.which("ffmpeg") is not None
 
@@ -33,6 +35,7 @@ def sequence(epochs, show_flagged: bool = True):
     return sorted((e for e in epochs if show_flagged or e.usable), key=lambda e: e.mjd)[:MAX_FRAMES]
 
 
+# Default font at a size, with a fallback for old Pillow versions that take no size.
 def _font(size: int):
     try:
         return ImageFont.load_default(size=size)
@@ -57,6 +60,7 @@ def burn_label(png: bytes, date: str, flagged: bool) -> Image.Image:
     return im
 
 
+# Encodes the frames as a looping GIF with one adaptive palette per frame.
 def build_gif(frames: list[Image.Image], speed: float = 1) -> bytes:
     if len(frames) < 2:
         raise ValueError("An animation needs at least two frames.")

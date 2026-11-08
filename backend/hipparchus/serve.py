@@ -49,6 +49,7 @@ OTHER_STATIC = "public, max-age=3600"                # og.png, the PDFs, the vid
 class SelectiveGZip(GZipMiddleware):
     """GZip for text answers of at least GZIP_MIN_BYTES (the page, scripts, styles and the JSON of the API); never for images, video, PDFs, zips or range requests."""
 
+    # Skip compression for files that are already compressed and for range requests.
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and (scope["path"].lower().endswith(_ALREADY_COMPRESSED)
                                         or any(k == b"range" for k, _ in scope.get("headers", []))):
@@ -59,6 +60,7 @@ class SelectiveGZip(GZipMiddleware):
 class WebFiles(StaticFiles):
     """The built page. Cache-Control: a long immutable lifetime for the hashed files under assets/, revalidation for the HTML pages, an hour for everything else."""
 
+    # Add the Cache-Control header that fits the kind of file that is being served.
     def file_response(self, full_path, stat_result, scope, status_code=200):
         response = super().file_response(full_path, stat_result, scope, status_code)
         path = scope.get("path", "")

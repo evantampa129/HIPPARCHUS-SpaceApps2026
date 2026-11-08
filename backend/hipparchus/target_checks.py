@@ -19,12 +19,14 @@ DETECTION_SIGMA = 5.0
 NULL_LIMIT_SIGMA = 3.0
 
 
+# Build one check row, with the fraction clamped between 0 and 1 and the texts typeset.
 def _row(rid: str, title: str, state: str, fraction: float | None, value: str, why: str, source: str) -> dict[str, Any]:
     if fraction is not None:
         fraction = max(0.0, min(1.0, float(fraction)))
     return {"id": rid, "title": title, "state": state, "fraction": fraction, "value": typo(value), "why": typo(why), "source": source}
 
 
+# Fraction as a percentage with one decimal.
 def _pct(x: float) -> str:
     return f"{x * 100:.1f}%"
 
@@ -50,6 +52,7 @@ def _no_detection(pair: dict[str, Any]) -> bool:
     return all(x < DETECTION_SIGMA for x in snr)
 
 
+# Build the list of check rows for a target from its analysis and robustness results.
 def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, floor: Any = "load") -> dict[str, Any]:
     n_epochs = int(analysis.get("n_epochs") or 0)
     n_usable = int(analysis.get("n_usable") or 0)
@@ -123,7 +126,7 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
         rows.append(_row("significance", "Statistical significance", "passed", min(best_sig / DETECTION_SIGMA, 1.0), f"largest {best_sig:.1f}σ, at least 5σ",
                          "Statistical significance alone is not a verdict; the next checks test it.", "comparisons.significance"))
     elif _no_detection(best):
-        # Round A7, item 11: nothing is detected in either epoch of the strongest pair, so there is no source to compute a significance for. That is not a refusal.
+        # Nothing is detected in either epoch of the strongest pair, so there is no source to compute a significance for. That is not a refusal.
         rows.append(_row("significance", "Statistical significance", "na", None, f"no detection in either epoch (largest pair {best_sig:.2f}σ)",
                          "No detection in either epoch, so no significance can be computed.", "comparisons.significance"))
     else:

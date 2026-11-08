@@ -76,6 +76,7 @@ def simulate_y(design: dict, truth: dict, rng: np.random.Generator) -> np.ndarra
 class Fitter:
     """Exposure-level REML for one design (the group structure and the weights' ingredients are computed once)."""
 
+    # Sets up the grouped design and the error terms shared by all the fits of one simulated data set.
     def __init__(self, design: dict, bin_um: float = 0.0225, split_um: float = 0.85, terms=("y_lin", "x_lin")):
         self.d = design
         self.lam = design["lam"]
@@ -87,6 +88,7 @@ class Fitter:
         self.terms = list(terms)
         self.Z = np.column_stack([cols[t] for t in terms]) if terms else None
 
+    # Restricted log-likelihood of the data for a diagonal variance.
     def ll(self, y, v, Z=None):
         w = 1.0 / v
         g, ng = self.grp, self.ng
@@ -102,6 +104,7 @@ class Fitter:
         rss = (w * yt * yt).sum() - b @ gam
         return -0.5 * (base + np.linalg.slogdet(A)[1] + rss), gam, np.linalg.inv(A)
 
+    # Negative log-likelihood and its gradient for a variance model.
     def _nll_grad(self, y, make_v, dv_of, x):
         # We use the exact gradient of the REML objective for a diagonal variance (envelope theorem for the profiled levels):
         # d(-ll)/d v_i = (w_i - w_i^2 / W_g - w_i^2 yt_i^2) / 2.
@@ -114,6 +117,7 @@ class Fitter:
         gv = 0.5 * (w - w * w / W[g] - w * w * yt * yt)
         return nll, dv_of(x) @ gv
 
+    # Minimises the negative log-likelihood from several starting points and keeps the best.
     def _fit(self, make_v, dv_of, y, starts, bounds):
         best = None
         for x0 in starts:
@@ -123,6 +127,7 @@ class Fitter:
                 best = r
         return best
 
+    # Fit of model B2: one extra variance term, with or without a free error scale.
     def fit_b2(self, y, k_free=False):
         one = np.ones(len(self.e2))
         if k_free:
@@ -135,6 +140,7 @@ class Fitter:
         r = self._fit(mk, dv, y, [[0.3], [3.0]], [(0, C_MAX / C_SCALE)])
         return {"ll": -r.fun, "c": [float(r.x[0] * C_SCALE)], "k": 1.0, "ok": bool(r.success)}
 
+    # Fit of model B5: separate extra variance for the blue and red parts.
     def fit_b5(self, y, k_free=False, b2=None):
         b2 = b2 or self.fit_b2(y, k_free)
         c0 = b2["c"][0] / C_SCALE
@@ -151,6 +157,7 @@ class Fitter:
         return {"ll": -r.fun, "c_blue": float(r.x[0] * C_SCALE), "c_red": float(r.x[1] * C_SCALE), "ok": bool(r.success),
                 "n_blue": int(self.blue.sum())}
 
+    # Fit of model B6: one extra variance parameter found on a grid and then refined.
     def fit_b6(self, y, k_free=False, b2=None):
         b2 = b2 or self.fit_b2(y, k_free)
         k2 = b2["k"] ** 2

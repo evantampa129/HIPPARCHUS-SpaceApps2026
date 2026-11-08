@@ -102,6 +102,7 @@ def fit_centroid(image, variance, bad, x0, y0, sigma_px, half=3):
         return None
     xx, yy, d, s = xx[m].astype(float), yy[m].astype(float), d[m], np.sqrt(v[m])
 
+    # Gaussian plus constant background, evaluated on the fit window.
     def model(p):
         a, cx, cy, b = p
         return a * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * sigma_px ** 2)) + b
@@ -125,6 +126,7 @@ def fit_centroid(image, variance, bad, x0, y0, sigma_px, half=3):
     return float(cx), float(cy), float(a), float(np.sqrt(cov[1, 1])), float(np.sqrt(cov[2, 2]))
 
 
+# Pixel size of an image in arcseconds, from its celestial WCS.
 def pixel_scale_arcsec(wcs) -> float:
     from astropy.wcs.utils import proj_plane_pixel_scales
     return float(np.mean(proj_plane_pixel_scales(wcs.celestial)) * 3600.0)
@@ -198,6 +200,7 @@ def flag_static(t, xi, eta, radius_arcsec, min_dt_hours, min_count=1):
     return static
 
 
+# Polynomial track of a moving object in the local plane, with its covariance, residuals and fit quality.
 @dataclass
 class TrackFit:
     coef_xi: np.ndarray        # polynomial coefficients, highest power first (np.polyfit order)
@@ -211,6 +214,7 @@ class TrackFit:
     rms_arcsec: float          # per-axis rms of inliers
     chi2_red: float
 
+    # Position (xi, eta) of the fitted track at the given times.
     def at(self, mjd):
         h = (np.asarray(mjd, float) - self.t_ref) * 24.0
         return np.polyval(self.coef_xi, h), np.polyval(self.coef_eta, h)
@@ -262,6 +266,7 @@ def fit_track(t, xi, eta, err, order=1, clip=4.0, n_iter=5, t_ref=None) -> Track
                     float(np.sqrt(np.mean((rx[keep] ** 2 + re[keep] ** 2) / 2))), chi2)
 
 
+# A linked moving-object candidate: its detections, fit and how many epochs and visits it covers.
 @dataclass
 class Track:
     members: np.ndarray        # indices into the detection arrays given to link()
@@ -556,6 +561,7 @@ def track_false_alarm(tracks: list[Track], controls: list[list[Track]]) -> list[
     if not controls:
         raise ValueError("at least one control search is required")
 
+    # Ranking of a track: more visits first, then more epochs, then lower residual scatter.
     def score(track):
         return track.n_visits, track.n_epochs, -track.fit.rms_arcsec
 

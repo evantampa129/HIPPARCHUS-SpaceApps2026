@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+# Writes a file so that a reader sees either the old file or the whole new one.
 def atomic_write(path: Path, data: bytes) -> None:
     # We write into a temporary file in the same directory, so the final rename stays on one filesystem and is atomic.
     with NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as file:

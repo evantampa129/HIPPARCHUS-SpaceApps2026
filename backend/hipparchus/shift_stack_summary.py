@@ -14,12 +14,14 @@ THRESHOLD = "6.0"
 FLUX_SHOWN = ("2", "4", "8", "12")
 
 
+# Display name of a stacked set.
 def _name(key: str, s: dict) -> str:
     if key == "G":
         return "RW Aur, the pairs that pass the checks"
     return f"RW Aur, {s['geometry']['frames']} frames within {math.ceil(s['geometry']['baseline_days'])} days"
 
 
+# Reduce one set of false-alarm controls to the numbers shown on the page.
 def _control(c: dict | None) -> dict | None:
     if not c:
         return None
@@ -27,6 +29,7 @@ def _control(c: dict | None) -> dict | None:
     return {"n_searches": c["n_searches"], "false_alarms": hits, "ci95": ci, "max_snr_median": c["max_snr_median"]}
 
 
+# Recovery counts for the flux levels shown, added up over all speeds.
 def _recovery(by_speed: dict[str, Any]) -> list[dict]:
     out = []
     for lvl in FLUX_SHOWN:
@@ -36,6 +39,7 @@ def _recovery(by_speed: dict[str, Any]) -> list[dict]:
     return out
 
 
+# Reduce the stored shift-and-stack evidence to the small summary the page shows.
 def summarize(ev: dict) -> dict:
     sets = []
     for key, s in ev["sets"].items():
@@ -50,6 +54,7 @@ def summarize(ev: dict) -> dict:
             "why_not_a_detection": ev["exploratory_added_after_the_first_full_run"]["why"]}
 
 
+# False-alarm result of the control searches of one set.
 class Control(BaseModel):
     n_searches: int
     false_alarms: int
@@ -57,12 +62,14 @@ class Control(BaseModel):
     max_snr_median: float
 
 
+# Recovery count at one injected flux level.
 class Recovery(BaseModel):
     flux: float
     n: int
     recovered: int
 
 
+# Summary of one stacked set: its geometry, controls and recovery.
 class StackSet(BaseModel):
     id: str
     name: str
@@ -75,6 +82,7 @@ class StackSet(BaseModel):
     recovery: list[Recovery]
 
 
+# Full summary returned for the shift-and-stack evidence.
 class Summary(BaseModel):
     label: str
     movers: str

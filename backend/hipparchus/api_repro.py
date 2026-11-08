@@ -33,21 +33,25 @@ _MEMO: dict[tuple[str, str], bytes] = {}
 _LOCK = threading.Lock()
 
 
+# Rejects a case name that is not one of the known reproduction cases.
 def _check(case: str) -> None:
     if case not in bundle.CASES:
         raise HTTPException(404, f"unknown case {case!r}; known: {', '.join(bundle.CASES)}")
 
 
+# Returns the ready-made file if it exists, else None so the caller builds it.
 def _prebuilt(path: Path) -> bytes | None:
     return path.read_bytes() if path.is_file() else None
 
 
+# Lists the cases with the links to their bundle and report.
 @router.get("/reproduce")
 def list_cases():
     return [{"case": c, "title": s["title"], "bundle": f"/reproduce/{c}.zip", "report": f"/report/{c}.html",
              "built_from": "published evidence (cached, not recomputed)"} for c, s in bundle.CASES.items()]
 
 
+# Serves the reproduction bundle for a case, from the prebuilt file or built once and kept in memory.
 @router.get("/reproduce/{case}.zip")
 def reproduce_zip(case: str):
     _check(case)
@@ -63,6 +67,7 @@ def reproduce_zip(case: str):
                     headers=SOURCE_HEADER | {"Content-Disposition": f'attachment; filename="hipparchus_{case}.zip"'})
 
 
+# Serves the one-page report for a case, from the prebuilt file or rendered once and kept in memory.
 @router.get("/report/{case}.html", response_class=HTMLResponse)
 def report_html(case: str):
     _check(case)

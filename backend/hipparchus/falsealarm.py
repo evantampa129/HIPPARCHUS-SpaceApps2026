@@ -198,6 +198,7 @@ def group_extreme_pvalues(test_stats, null_stats, null_groups, side: str = "two"
     return np.where(np.isfinite(tt), (1.0 + ge) / (1.0 + len(ext)), np.nan)
 
 
+# Checks that a level is a number strictly between 0 and 1.
 def _check_level(q, name: str = "q") -> float:
     if isinstance(q, bool) or not isinstance(q, (int, float, np.floating, np.integer)) or not 0.0 < float(q) < 1.0:
         raise ValueError(f"{name} must be a number strictly between 0 and 1, got {q!r}")
@@ -306,6 +307,7 @@ def required_controls(n_places: int, alpha: float, *, procedure: str = "bonferro
     return int(k) - 1
 
 
+# Checks that p-values are finite and within 0 and 1 before any correction is applied.
 def _check_p(p) -> np.ndarray:
     p = np.asarray(p, float)
     if p.size and (not np.isfinite(p).all() or (p < 0).any() or (p > 1).any()):
@@ -373,6 +375,7 @@ def benjamini_yekutieli(p, q: float = 0.05) -> np.ndarray:
     return benjamini_hochberg(p, q / float(np.sum(1.0 / np.arange(1, m + 1)))) if m else np.zeros(0, bool)
 
 
+# Bonferroni test: which p-values pass at the given level.
 def bonferroni(p, alpha: float = 0.05) -> np.ndarray:
     p = _check_p(p)
     return p * max(len(p), 1) <= alpha * (1.0 + BOUNDARY_TOLERANCE)
@@ -430,6 +433,7 @@ def _missing(v) -> bool:
         return False
 
 
+# True for a positive whole number that is not a boolean.
 def _is_count(v) -> bool:
     return isinstance(v, (int, np.integer)) and not isinstance(v, (bool, np.bool_)) and v > 0
 
@@ -743,6 +747,7 @@ def assess_candidate(record: dict, *, null_evidence: dict | None, null_stats, nu
 ALPHA_PRIMARY = 0.05     # the declared level of the primary procedure; a smaller alpha is allowed, a larger one needs a new protocol version
 
 
+# Checks the places, the controls and the settings of a family, and refuses anything outside the protocol.
 def _validate_family(places, controls, alpha, snr_tolerance):
     if not 0.0 < alpha <= ALPHA_PRIMARY:
         raise ValueError(f"alpha must be in (0, {ALPHA_PRIMARY}]: a larger level needs a new protocol version")

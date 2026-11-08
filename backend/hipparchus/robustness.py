@@ -48,6 +48,7 @@ ENSEMBLE_MIN_SEP = APERTURE_PX + SKY_OUTER
 ISOLATION_PX = 4.0
 
 
+# Differential photometry of one position on a pair, optionally with the bad-pixel mask grown by one pixel.
 def _phot_pair(A: dict, x: float, y: float, r_ap: float, r_in: float, r_out: float, grow: bool) -> dict | None:
     a_bad, bad = A["a_bad"], A["bad"]
     if grow:
@@ -161,6 +162,7 @@ def classify(claim: str, per_config: list[bool]) -> str:
     return "robust" if f == 1.0 else "sensitive" if f >= 0.5 else "inconclusive"
 
 
+# Small synthetic TAN WCS with a given reference point, rotation and shift.
 def _tan_wcs(crval, rot_deg=0.0, shift=(0.0, 0.0), n=29):
     from astropy.wcs import WCS
     w = WCS(naxis=2)
@@ -214,6 +216,7 @@ def psf_mismatch_bias(fwhm_a: float, fwhm_b: float, r_ap: float = APERTURE_PX, n
     yy, xx = np.mgrid[0:n, 0:n]
     rng = np.random.default_rng(0)
 
+    # Render a Gaussian star integrated over pixels at a sub-pixel position.
     def star(fwhm, x0, y0):
         from scipy.special import erf
         s = fwhm / 2.3548 * math.sqrt(2)

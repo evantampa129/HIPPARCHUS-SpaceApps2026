@@ -30,6 +30,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | kleopatra.track_detections | 31 detections | `motion_check.json` | experimental_real_observation | README, Judge Mode, report |
 | kleopatra.track_visits | 7 visits | `motion_check.json` | experimental_real_observation | README, Judge Mode, report, portal |
 | kleopatra.rate_sigma | 0.74σ | `motion_check.json` | experimental_real_observation | README, Judge Mode |
+| kleopatra.irsa_most_images | 36 | `irsa_tools_check.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
 | barnard.pm_epochs_used | 46 of 58 | `proper_motion.json` | experimental_real_observation | README, Judge Mode, report |
 | kleopatra.outlier_flagged | 35 of 38 | `motion_check.json` | validated_real_observation | Judge Mode, report, portal |
 | floor.central | 2.3% | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, slides, app, portal |

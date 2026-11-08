@@ -31,6 +31,7 @@ DEFAULT_COND_LIMIT = 30.0  # a pair (or group) whose scaled condition number exc
 DEFAULT_LOADING_CUT = 0.2  # |loading| above this (in unit-norm coordinates) is listed for a near-null direction
 
 
+# Checks that the design matrix is a 2-D array with enough columns and returns it with its names.
 def _validate(X, names) -> tuple[np.ndarray, list[str]]:
     X = np.asarray(X, float)
     if X.ndim != 2:
@@ -50,12 +51,14 @@ def _validate(X, names) -> tuple[np.ndarray, list[str]]:
     return X, names
 
 
+# Flips a vector so its largest component is positive, giving the same answer every run.
 def _canonical_sign(v: np.ndarray) -> np.ndarray:
     # We fix the sign so that the largest-magnitude component is positive (first index wins a tie): deterministic output.
     k = int(np.argmax(np.abs(v) >= np.abs(v).max() * (1 - 1e-12)))
     return v if v[k] >= 0 else -v
 
 
+# Divides each column by its largest absolute value.
 def _scale_by_max(X):
     X = np.asarray(X, float)
     scale = np.max(np.abs(X), axis=0)
@@ -76,6 +79,7 @@ def scale_columns(X) -> tuple[np.ndarray, np.ndarray]:
     return scaled / norms_scaled, norms
 
 
+# Mask of the columns that are not constant.
 def _live(X, ss) -> np.ndarray:
     # A column is "constant" when its centred sum of squares is at rounding level relative to its raw norm.
     raw2 = (np.asarray(X, float) ** 2).sum(axis=0)
@@ -150,6 +154,7 @@ def diagnose(X, names=None, *, rank_tol=DEFAULT_RANK_TOL, cond_limit: float = DE
     rank = int((s > tol).sum())
     cond = float("inf") if rank < p else float(s[0] / s[-1])
 
+    # Describes one singular direction: its unit vector and the same direction scaled by the column norms.
     def direction(k: int) -> dict:
         v = _canonical_sign(Vt[k])  # unit-norm coordinates
         # We rescale the inverse norms before applying them to avoid overflow and underflow in normalization.

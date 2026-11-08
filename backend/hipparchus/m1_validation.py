@@ -37,6 +37,7 @@ ORIGIN = "SYNTHETIC; not a real-sky completeness, precision or false-positive ra
 
 # ---------------------------------------------------------------------------------------------- helpers
 
+# Match detections to truth and mark each truth row as found and each detection as matched.
 def _units_table(images, truth, detections, unit_key, radius):
     t = E.validate_tables(images, truth, detections, unit_key=unit_key)
     mt = E.match(t["truth"], t["dets"], radius)
@@ -48,11 +49,13 @@ def _units_table(images, truth, detections, unit_key, radius):
     return t, mt
 
 
+# Exact (Clopper-Pearson) interval for k found out of n, as a list.
 def _wilson_free_interval(k, n):
     lo, hi = E.clopper_pearson(k, n)
     return [lo, hi]
 
 
+# Block-bootstrap estimate of a proportion with its interval.
 def _prop(rows_flag, rows_unit, n_boot, seed):
     d = [float(x) for x in rows_flag]
     n = len(d)
@@ -95,6 +98,7 @@ def logistic_snr_fit(snr, found):
     if len(s) < 20 or f.min() == f.max():
         return None
 
+    # Negative log-likelihood of the logistic detection curve for parameters p.
     def nll(p):
         z = (s - p[0]) / max(abs(p[1]), 1e-3)
         return float(np.sum(np.logaddexp(0.0, -z) * f + np.logaddexp(0.0, z) * (1 - f)))
@@ -125,7 +129,9 @@ def sensitivity_thresholds(truth_rows, n_boot=300, seed=0) -> dict:
         by_block.setdefault(r["unit"], []).append((r["snr"], r["found"]))
     blocks = list(by_block.values())
 
+    # Build the statistic that gives the SNR at which the fitted detection probability equals q.
     def stat_for(q):
+        # Fit the curve to the resampled blocks and return the SNR at probability q.
         def f(bs):
             pts = [p for b in bs for p in b]
             ft = logistic_snr_fit([p[0] for p in pts], [p[1] for p in pts])
@@ -242,6 +248,7 @@ def score_campaign(images, truth, detections, *, unit_key: str, radius: float, s
     return out
 
 
+# Spread of the found fraction between blocks: intra-block correlation and leave-one-block-out range.
 def _heterogeneity(by_block: dict) -> dict:
     labs = sorted(by_block)
     n_i = np.array([len(by_block[b]) for b in labs], float)
@@ -267,12 +274,14 @@ def _heterogeneity(by_block: dict) -> dict:
     return out
 
 
+# Difference in found fraction between the high and low strata, with a block bootstrap.
 def _stratum_difference(tr, lab, seed):
     blocks = {}
     for r in tr:
         blocks.setdefault(r["unit"], []).append((lab[r["image"]], float(r["found"])))
     bl = list(blocks.values())
 
+    # Mean found fraction of the high stratum minus that of the low stratum.
     def diff(bs):
         hi = [f for b in bs for s, f in b if s == "high"]
         lo = [f for b in bs for s, f in b if s == "low"]
@@ -290,6 +299,7 @@ def leakage_checks(dev: dict, test: dict) -> dict:
     A failing check means the test result is not independent of the choice of operating point."""
     res = {}
 
+    # Record whether two id lists share any member, and which ones.
     def disjoint(name, a, b):
         both = sorted(set(map(str, a)) & set(map(str, b)))
         res[name] = {"passes": not both, "overlap": both[:20], "n_overlap": len(both)}

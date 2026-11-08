@@ -49,6 +49,7 @@ class PositionError(ValueError):
 
 # ---------------------------------------------------------------- geometry
 
+# Unit vector on the sky for a right ascension and declination in degrees.
 def _unit(ra_deg: float, dec_deg: float) -> tuple[float, float, float]:
     a, d = math.radians(ra_deg), math.radians(dec_deg)
     return math.cos(d) * math.cos(a), math.cos(d) * math.sin(a), math.sin(d)
@@ -89,6 +90,7 @@ def offset_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> tuple[flo
     return math.degrees(xi) * 3600.0, math.degrees(eta) * 3600.0
 
 
+# Angular separation of two sky positions in arcseconds.
 def separation_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> float:
     x, y = offset_arcsec(ra0, dec0, ra1, dec1)
     return math.hypot(x, y)
@@ -96,6 +98,7 @@ def separation_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> float
 
 # ---------------------------------------------------------------- stored evidence
 
+# Load a stored evidence file as JSON, or None when it is missing or unreadable.
 def _load(name: str, evidence_dir: Path | None = None):
     try:
         return json.loads(((evidence_dir or EVIDENCE_DIR) / name).read_text())
@@ -142,6 +145,7 @@ def stored_target(preset: dict, evidence_dir: Path | None = None) -> dict | None
 
 # ---------------------------------------------------------------- position check
 
+# Parse a coordinate typed by a user: empty gives None; a non-number or out-of-range value raises PositionError.
 def _number(value, what: str, lo: float, hi: float) -> float | None:
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
@@ -154,6 +158,7 @@ def _number(value, what: str, lo: float, hi: float) -> float | None:
     return x
 
 
+# Build a warning record for the response.
 def _warn(code: str, severity: str, message: str, target_id: str | None = None) -> dict:
     return {"code": code, "severity": severity, "message": message, "target_id": target_id}
 
@@ -242,6 +247,7 @@ def check_position(ra: float, dec: float, epoch=None, pm_ra=None, pm_dec=None, *
 
 # ---------------------------------------------------------------- official targets
 
+# Summary of one stored evidence file: its epochs and the flags named in their issues.
 def _epoch_stats(file: str, evidence_dir: Path | None) -> dict | None:
     d = _load(file, evidence_dir)
     if not d:
@@ -279,6 +285,7 @@ def official_targets(presets: list[dict], *, stored_only: bool, evidence_dir: Pa
     ev = evidence_dir
     out = []
 
+    # Add one official target to the list, checking that the status word is a known one.
     def entry(id_, name, status, evidence, note, preset_id=None, official=None, extra=None, levels=None):
         assert status in STATUSES
         out.append({"id": id_, "name": name, "status": status, "preset_id": preset_id, "official_coordinates": official,

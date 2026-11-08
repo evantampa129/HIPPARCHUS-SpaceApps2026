@@ -13,10 +13,12 @@ from typing import Any
 SIGMA = 5.0  # equals DETECTION_SIGMA; repeated here so this display module imports nothing from the method
 
 
+# True for a finite number.
 def _ok(v: Any) -> bool:
     return isinstance(v, (int, float)) and v == v and abs(v) != float("inf")
 
 
+# The single verdict shown for a whole run, from its pair results.
 def run_verdict(pairs: list[dict[str, Any]]) -> str:
     if not pairs:
         return "refused"

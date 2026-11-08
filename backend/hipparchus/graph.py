@@ -14,9 +14,11 @@ FITS file and the archive answer that listed it.
 from __future__ import annotations
 
 
+# Builds the node and edge graph that links the evidence of one result.
 def build(result: dict) -> dict:
     nodes, edges = {}, []
 
+    # Adds a node once and returns its id.
     def node(nid, kind, **attrs):
         nodes.setdefault(nid, {"id": nid, "kind": kind, **attrs})
         return nid

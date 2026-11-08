@@ -63,31 +63,38 @@ class SnapshotUnavailableError(RuntimeError):
     """The jobs snapshot is not usable (not verified, or it changed). `code` is a short stable reason for the operator log;
     the message stays generic so nothing about paths or contents leaks to a client."""
 
+    # Sets the message and the short reason code.
     def __init__(self, message: str = "read-only jobs require a verified offline SQLite snapshot", code: str = "unavailable"):
         super().__init__(message)
         self.code = code
 
 
+# Raised when the snapshot fails its check.
 class SnapshotVerificationError(SnapshotUnavailableError):
     pass
 
 
+# Raised when a snapshot could not be exported.
 class SnapshotExportError(RuntimeError):
     pass
 
 
+# Path of the manifest that goes with a database file.
 def manifest_path(db: Path | str) -> Path:
     return Path(str(db) + MANIFEST_SUFFIX)
 
 
+# Builds the verification error for a reason code and message.
 def _fail(code: str, message: str) -> SnapshotVerificationError:
     return SnapshotVerificationError(f"jobs snapshot verification failed: {message}", code)
 
 
+# Current UTC time as text.
 def _utc_now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Flushes a file or folder to disk.
 def _fsync_path(path: Path, flags: int = os.O_RDONLY) -> None:
     fd = os.open(path, flags)
     try:
@@ -96,10 +103,12 @@ def _fsync_path(path: Path, flags: int = os.O_RDONLY) -> None:
         os.close(fd)
 
 
+# Hash of a manifest body, leaving out its own hash field.
 def _body_digest(body: dict[str, Any]) -> str:
     return mf.sha256_text(mf.canonical({k: v for k, v in body.items() if k != "manifest_sha256"}))
 
 
+# Row count of every table in the database.
 def _table_counts(conn: sqlite3.Connection) -> dict[str, int]:
     names = [r[0] for r in conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
@@ -207,6 +216,7 @@ def export_snapshot(src: Path | str, dest_dir: Path | str, *, name: str | None =
 
 # ---------- verification ----------
 
+# What identifies a verified snapshot: file stats, schema version and hashes.
 @dataclass(frozen=True)
 class SnapshotIdentity:
     stat: tuple[int, ...]            # (dev, ino, size, mtime_ns, ctime_ns, mode, nlink) of the database file
@@ -223,11 +233,13 @@ class SnapshotIdentity:
         return self.stat[0], self.stat[1]
 
 
+# Tuple of the file facts used to notice a changed file.
 def _stat_tuple(info: os.stat_result) -> tuple[int, ...]:
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, stat.S_IMODE(info.st_mode),
             info.st_nlink)
 
 
+# File info for a plain file; refuses a missing file, a link or a special file.
 def _regular(path: Path, what: str) -> os.stat_result:
     try:
         info = os.lstat(path)
@@ -246,6 +258,7 @@ def _regular(path: Path, what: str) -> os.stat_result:
     return info
 
 
+# Reads the manifest without following links and with a size limit.
 def _read_manifest(path: Path) -> dict[str, Any]:
     try:
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
@@ -345,6 +358,7 @@ def verify_snapshot(db: Path | str, *, deep: bool = True) -> SnapshotIdentity:
 class SnapshotGuard:
     """Verify at mount, then keep verifying. Latches off on the first change: `check()` raises forever after."""
 
+    # Verifies the snapshot at start and remembers its identity and the checking interval.
     def __init__(self, db: Path | str, *, rehash_interval_s: float = DEFAULT_REHASH_S,
                  clock: Callable[[], float] = time.monotonic, on_trip: Callable[[str], None] | None = None):
         self.db = Path(db)
@@ -356,6 +370,7 @@ class SnapshotGuard:
         self.tripped: str | None = None
         self.rehashes = 0
 
+    # Switches the guard off for good on the first problem and reports the reason once.
     def _trip(self, code: str) -> SnapshotUnavailableError:
         if self.tripped is None:
             self.tripped = code
@@ -366,9 +381,11 @@ class SnapshotGuard:
                     pass
         return SnapshotUnavailableError("jobs snapshot is unavailable", self.tripped)
 
+    # File stats of the database and the manifest.
     def _stat_state(self) -> tuple[tuple[int, ...], tuple[int, ...]]:
         return _stat_tuple(os.lstat(self.db)), _stat_tuple(os.lstat(self._manifest))
 
+    # Raises if the snapshot changed since it was verified; rehashes it from time to time.
     def check(self) -> None:
         with self._lock:
             if self.tripped is not None:

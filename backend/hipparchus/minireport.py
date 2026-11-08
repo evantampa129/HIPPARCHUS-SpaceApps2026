@@ -30,11 +30,13 @@ REPORT_DIR = ROOT / "submission" / "bundles" / "reports"
 BANNER = "Built from the published evidence (cached, not recomputed)."
 
 
+# Load an evidence file as JSON, or None when it is missing.
 def _load(name: str, evidence_dir: Path) -> dict | None:
     p = evidence_dir / name
     return json.loads(p.read_text()) if p.exists() else None
 
 
+# Format a value for a table cell: yes/no, integers, fixed or scientific floats, n/a for None.
 def _f(x, nd=2) -> str:
     if x is None:
         return "n/a"
@@ -49,22 +51,26 @@ def _f(x, nd=2) -> str:
     return html.escape(str(x))
 
 
+# Escape text for HTML.
 def _e(s) -> str:
     return html.escape(str(s))
 
 
+# HTML table from a header row and body rows.
 def _table(head: list[str], rows: list[list]) -> str:
     h = "".join(f"<th>{_e(c)}</th>" for c in head)
     b = "".join("<tr>" + "".join(f"<td>{c if isinstance(c, str) else _f(c)}</td>" for c in r) + "</tr>" for r in rows)
     return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
 
 
+# HTML link with escaped address and text.
 def _link(url: str, text: str | None = None) -> str:
     return f'<a href="{_e(url)}">{_e(text or url)}</a>'
 
 
 # ---------------------------------------------------------------- figures
 
+# Render a matplotlib figure to PNG bytes and close it.
 def _png(fig) -> bytes:
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
@@ -139,6 +145,7 @@ def figures_from_evidence(ev: dict, kind: str = "change") -> dict[str, bytes]:
 
 # ---------------------------------------------------------------- sections
 
+# Report sections for a change-detection case, built from its evidence file.
 def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     spec = CASES[case]
     ev = _load(spec["evidence"], evidence_dir)
@@ -232,6 +239,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     return s
 
 
+# Report sections for the moving-object case, built from its evidence file.
 def _motion_sections(evidence_dir: Path) -> list[tuple[str, str]]:
     ev = _load(CASES["kleopatra"]["evidence"], evidence_dir)
     st, fm = ev["settings"], ev["fitted_motion"]
@@ -338,6 +346,7 @@ def _notes(evidence_file: str, sha: str, secs: list[tuple[str, str]]) -> str:
     return '<h2 id="notes-title" style="counter-increment:none"></h2><ol class="notes">' + "".join(f'<li id="fn{i}">{n}</li>' for i, n in enumerate(notes, 1)) + "</ol>"
 
 
+# Assemble the full HTML report for one case.
 def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
     spec = CASES[case]
     secs = _motion_sections(evidence_dir) if spec["kind"] == "motion" else _change_sections(case, evidence_dir)
@@ -357,6 +366,7 @@ def render_html(case: str, evidence_dir: Path = EVIDENCE) -> str:
             f"<footer>HIPPARCHUS mini report, built from the evidence file above.</footer></body></html>")
 
 
+# Find a browser that can print HTML to PDF, or None.
 def pdf_tool() -> str | None:
     for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
         p = shutil.which(name)
@@ -376,6 +386,7 @@ def to_pdf(html_path: Path, pdf_path: Path) -> bool:
     return pdf_path.exists() and pdf_path.stat().st_size > 0
 
 
+# Write the HTML (and optionally PDF) reports for the chosen cases and return what was written.
 def export(cases=None, out_dir: Path = REPORT_DIR, evidence_dir: Path = EVIDENCE, pdf: bool = True) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     done = {}

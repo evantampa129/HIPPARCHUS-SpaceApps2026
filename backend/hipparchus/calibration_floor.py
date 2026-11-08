@@ -44,6 +44,7 @@ def control_rows(comparisons: list[dict]) -> list[dict[str, Any]]:
     return rows
 
 
+# Negative log-likelihood of the pair deviations when a floor f is added to each statistical error.
 def _nll(rows: list[dict], f: float) -> float:
     return 0.5 * sum(math.log(r["sigma_stat"] ** 2 + f * f) + r["deviation"] ** 2 / (r["sigma_stat"] ** 2 + f * f) for r in rows)
 

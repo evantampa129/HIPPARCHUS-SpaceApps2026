@@ -47,6 +47,7 @@ JUDGE_MODE_URL = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/"
 NATIVE_PIXEL_ARCSEC = 6.15
 
 
+# Imports the api module on first use; a top-level import would be circular.
 def _api():
     # We import api lazily: api.py includes this router, so a top-level import would be circular.
     from hipparchus import api
@@ -58,11 +59,13 @@ def _api():
 class _TTLCache:
     """A tiny thread-safe cache with expiry and a size cap (oldest entry goes first)."""
 
+    # Sets the lifetime of an entry and the number of entries kept.
     def __init__(self, ttl: float, max_items: int):
         self.ttl, self.max_items = ttl, max_items
         self._d: dict[str, tuple[float, object]] = {}
         self._lock = threading.Lock()
 
+    # Returns a stored value, or None if it is missing or has expired.
     def get(self, key: str):
         with self._lock:
             hit = self._d.get(key)
@@ -71,12 +74,14 @@ class _TTLCache:
                 return None
             return hit[1]
 
+    # Stores a value, dropping the oldest entry when the cache is full.
     def put(self, key: str, value) -> None:
         with self._lock:
             if len(self._d) >= self.max_items:
                 self._d.pop(min(self._d, key=lambda k: self._d[k][0]))
             self._d[key] = (time.monotonic(), value)
 
+    # Empties the cache.
     def clear(self) -> None:
         with self._lock:
             self._d.clear()
@@ -84,6 +89,7 @@ class _TTLCache:
 
 # ---------------------------------------------------------------- meta
 
+# Returns the settings and constants the page needs to start.
 @router.get("/meta")
 def meta() -> dict:
     api = _api()
@@ -154,7 +160,7 @@ HIPS_LAYERS = [
 ]
 
 # Channel centres of the SPHEREx DR1 HiPS cube (data_cube_crval3_arr in its
-# properties file, read on 2026-11-16). Frame = 17*(band-1) + (channel-1), and
+# properties file). Frame = 17*(band-1) + (channel-1), and
 # band n is detector Dn. We use this copy only when IRSA cannot be reached.
 SPHEREX_CHANNELS_UM_SAVED = [float(v) for v in ["0.753", "0.771", "0.790", "0.809", "0.828", "0.848", "0.868", "0.889", "0.910", "0.932", "0.955", "0.978", "1.001", "1.025", "1.050", "1.075", "1.102", "1.113", "1.139", "1.167", "1.195", "1.224", "1.254", "1.284", "1.315", "1.346", "1.378", "1.412", "1.446", "1.481", "1.517", "1.554", "1.592", "1.631", "1.656", "1.695", "1.735", "1.775", "1.818", "1.861", "1.905", "1.949", "1.995", "2.041", "2.089", "2.139", "2.189", "2.240", "2.292", "2.345", "2.399", "2.445", "2.506", "2.575", "2.646", "2.719", "2.794", "2.871", "2.951", "3.033", "3.118", "3.204", "3.293", "3.383", "3.476", "3.570", "3.667", "3.768", "3.833", "3.867", "3.901", "3.935", "3.970", "4.005", "4.040", "4.076", "4.112", "4.148", "4.184", "4.220", "4.257", "4.294", "4.331", "4.368", "4.405", "4.435", "4.467", "4.500", "4.533", "4.566", "4.600", "4.635", "4.669", "4.704", "4.739", "4.773", "4.808", "4.843", "4.879", "4.915", "4.951", "4.988"]]
 
@@ -175,6 +181,7 @@ class FetchRefused(httpx.ConnectError):
     """The daily budget for outbound explorer lookups is used up (or its state is unavailable): no connection was made."""
 
 
+# Makes one outgoing GET, unless the server runs offline or a gate refuses it.
 def _fetch(url: str, timeout: float) -> httpx.Response:
     # One place for outgoing GETs, so the tests can replace it without any network.
     if archive.OFFLINE:        # offline demonstration and stored-only public mode: no outgoing request is ever made
@@ -199,6 +206,7 @@ def parse_properties(text: str) -> dict[str, str]:
     return out
 
 
+# Asks IRSA for the properties of one sky layer and reports whether it answered.
 def _probe(layer: dict) -> dict:
     status = {"ok": False, "http_status": None, "message": ""}
     try:
@@ -273,7 +281,7 @@ def hips() -> dict:
 
 # Letters, digits, spaces and the punctuation real designations use
 # ("Barnard's Star", "WISE J085510.83-071442.5", "NGC 1952", "V* RW Aur", "[ABC] 12").
-# Two numbers (decimal or sexagesimal) are a position, never a name: a name resolver must not see them (audit 2026-12-16: "279.23 38.78" came back as Vega).
+# Two numbers (decimal or sexagesimal) are a position, never a name: a name resolver must not see them (for example "279.23 38.78" once came back as Vega).
 _NUM = r"[+-]?\d[\d.]*(?:[hdms°'′\":]\s*[\d.]*)*"
 COORD_LIKE_RE = re.compile(rf"^{_NUM}(?:\s*[,;]\s*|\s+){_NUM}(?:\s+{_NUM})*$", re.I)
 NAME_RE = re.compile(r"^[A-Za-z0-9 +\-_.'*()\[\]:/]{1,64}$")
@@ -461,12 +469,14 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
 AID = Path(..., pattern=r"^[0-9a-f]{16}$")
 
 
+# Solid angle of one pixel in steradians, from the epoch's own coordinate system.
 def _sr_per_pixel(ep) -> float:
     # Pixel solid angle from the epoch's own WCS: MJy/sr x sr = MJy.
     area = ep.wcs.proj_plane_pixel_area()
     return float(u.Quantity(area, u.deg ** 2).to_value(u.sr))
 
 
+# Rounds to significant digits, with None for a missing or non-finite value.
 def _num(x, nd: int = 6):
     # JSON-safe numbers: NaN/inf become null, others keep nd significant digits.
     if x is None:
@@ -569,6 +579,7 @@ def compat(aid: str = AID, ref: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}
             "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION}
 
 
+# Response shape for one epoch in the trust map.
 class TrustEpoch(BaseModel):
     obs_id: str
     date_obs: str
@@ -577,6 +588,7 @@ class TrustEpoch(BaseModel):
     usable: bool
 
 
+# Response shape for one cell of the trust map: a pair of epochs and why it can or cannot be compared.
 class TrustCell(BaseModel):
     i: int
     j: int
@@ -585,6 +597,7 @@ class TrustCell(BaseModel):
     reasons: list[str]
 
 
+# Response shape for the trust map of an analysis.
 class TrustMap(BaseModel):
     analysis_id: str
     n_epochs: int
@@ -623,16 +636,19 @@ def trust_map(aid: str = AID) -> dict:
 
 # ---------------------------------------------------------------- native pixels
 
+# Applies _num to every cell of a 2-D array.
 def _grid(a, nd: int = 5) -> list:
     return [[_num(v, nd) for v in row] for row in np.asarray(a, dtype=float)]
 
 
+# Mean pixel scale of an epoch in arcseconds.
 def _scale_arcsec(ep) -> float:
     s = ep.wcs.proj_plane_pixel_scales()
     vals = [float(getattr(v, "value", v)) for v in s]
     return float(np.mean(vals)) * 3600
 
 
+# Basic facts about an epoch for the page.
 def _epoch_meta(r: dict, ep) -> dict:
     prov = next((e.get("provenance", {}) for e in r.get("epochs", []) if e["obs_id"] == ep.obs_id), {})
     obs = prov.get("obs", {})
@@ -643,6 +659,7 @@ def _epoch_meta(r: dict, ep) -> dict:
             "cutout_sha256": prov.get("cutout", {}).get("sha256")}
 
 
+# Where the target sits in an epoch and the sizes the page draws.
 def _geometry(ep) -> dict:
     return {"x": _num(ep.x), "y": _num(ep.y), "aperture_radius_px": quality.APERTURE_PX,
             "sky_annulus_px": [compare.SKY_INNER, compare.SKY_OUTER],
@@ -760,6 +777,7 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         raise CodedHTTPException(503, "stored_unavailable", f"The stored result of {t['name']} is not available on this server: some of its stored cutouts are missing, so it was not opened and nothing was downloaded.")
     key = ("stored_preset", target_id)
 
+    # Reads the stored observation list of a position from the manifest folders.
     def listing(ra: float, dec: float) -> dict:
         for directory in (archive.MANIFEST_DIR, archive.RUNTIME_MANIFEST_DIR):
             try:
@@ -792,6 +810,7 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         return pub
 
 
+# Response shape for one input file of a reproduction.
 class ReproduceInput(BaseModel):
     file: str
     sha256: str

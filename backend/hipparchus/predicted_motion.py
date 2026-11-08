@@ -24,6 +24,7 @@ DAYS_PER_YEAR = 365.25
 LABEL = "prediction from stored proper motion, not a detection"
 
 
+# Julian year for a modified Julian date.
 def mjd_to_year(mjd: float) -> float:
     return 2000.0 + (mjd - J2000_MJD) / DAYS_PER_YEAR
 

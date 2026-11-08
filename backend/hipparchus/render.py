@@ -20,6 +20,7 @@ import numpy as np
 OUT_PX = 320
 
 
+# Draw an array as a square PNG with a colour map, fixed limits and an optional marker.
 def _png(arr, cmap, vmin, vmax, mark=None, bad_color="#5a1a1a") -> bytes:
     fig = plt.figure(figsize=(OUT_PX / 100, OUT_PX / 100), dpi=100)
     ax = fig.add_axes([0, 0, 1, 1])
@@ -48,6 +49,7 @@ def stretch_limits(*images) -> tuple[float, float]:
     return float(np.percentile(vals, 1)), float(vals.max())
 
 
+# PNG of one epoch with the bad pixels masked and the bright core compressed.
 def epoch_png(image, bad, x, y, limits) -> bytes:
     img = np.where(bad, np.nan, image)
     # asinh-like view: we compress the bright core so faint sky stays visible.
@@ -56,12 +58,14 @@ def epoch_png(image, bad, x, y, limits) -> bytes:
     return _png(scaled, "gray", 0, np.arcsinh(20), mark=(x, y))
 
 
+# PNG of a difference image on a symmetric colour scale.
 def diff_png(diff, x, y) -> bytes:
     lim = float(np.nanpercentile(np.abs(diff), 99.5)) if np.isfinite(diff).any() else 1.0
     # Grey for masked pixels: on a red/blue map, dark red would read as "brighter".
     return _png(diff, "RdBu_r", -lim, lim, mark=(x, y), bad_color="#6b6b6b")
 
 
+# PNG of a significance map on a fixed scale of plus and minus 5 sigma.
 def z_png(z, x, y) -> bytes:
     # Fixed scale of +-5 sigma: anything saturating the colours is significant.
     return _png(z, "RdBu_r", -5, 5, mark=(x, y), bad_color="#6b6b6b")

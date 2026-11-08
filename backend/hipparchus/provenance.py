@@ -15,6 +15,7 @@ _SHA = re.compile(r"^[0-9a-f]{64}$")
 STAGES = ("exposure", "cutout", "header", "qc", "measurement")
 
 
+# Stable JSON bytes of an object, so the same content always has the same hash.
 def _canonical(obj: object) -> bytes:
     # We serialise with sorted keys and no spaces so the same content always hashes the same.
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()

@@ -157,10 +157,12 @@ def fit(image, variance, bad, x0, y0, epsf: dict, fit_position: bool = False, ha
 
     sky_cols = {"constant": [np.ones_like(xx)], "plane": [np.ones_like(xx), xx - x0, yy - y0], "none": []}[background]
 
+    # Model image of one star at a position, optionally scaled to its native-pixel sum.
     def star(px, py):
         P = render(psf, ovs, px, py, xx, yy)
         return P / native_sum(psf, ovs, px, py) if normalise_native else P
 
+    # Least-squares fit of the star, its neighbours and the sky terms at a position, refitted with a model-error term.
     def run(px, py):
         P = star(px, py)
         cols = [P] + [render(psf, ovs, a + px - x0, c + py - y0, xx, yy) for a, c in nbs] + sky_cols

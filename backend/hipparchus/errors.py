@@ -22,6 +22,7 @@ CODES = frozenset({
 })
 
 
+# An HTTP error that also carries a short machine-readable code.
 class CodedHTTPException(HTTPException):
     def __init__(self, status_code: int, code: str, detail: str, headers: dict[str, str] | None = None):
         assert code in CODES, code
@@ -29,9 +30,11 @@ class CodedHTTPException(HTTPException):
         self.code = code
 
 
+# Turns a coded error into a JSON answer with its code.
 async def _coded_handler(_request: Request, exc: CodedHTTPException) -> JSONResponse:
     return JSONResponse({"detail": exc.detail, "code": exc.code}, status_code=exc.status_code, headers=exc.headers)
 
 
+# Registers the coded-error handler on the app.
 def install(app: FastAPI) -> None:
     app.add_exception_handler(CodedHTTPException, _coded_handler)

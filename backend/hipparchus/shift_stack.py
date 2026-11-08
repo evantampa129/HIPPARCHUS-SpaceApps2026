@@ -20,6 +20,7 @@ def inject_mover(frames, times, x0, y0, vx, vy, flux, sigma_psf=1.2):
     return frames
 
 
+# Shift an image by whole pixels, filling the uncovered edge with zeros.
 def _shift_int(img, dx, dy):
     # We use integer shifts with zero fill so the noise statistics of the stack stay simple.
     out = np.zeros_like(img)

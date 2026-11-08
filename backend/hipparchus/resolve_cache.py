@@ -48,15 +48,18 @@ _THREAD_LOCKS: dict[str, threading.Lock] = {}
 _THREAD_LOCKS_GUARD = threading.Lock()
 
 
+# Normalised form of a name used for cache keys: spaces collapsed and case folded.
 def normalise(name: str) -> str:
     # We only collapse spaces and fold case, because merging "GD 71" with "GD71" could serve the wrong star.
     return " ".join(name.split()).casefold()
 
 
+# Cache key for a resolver service and a name.
 def cache_key(service: str, name: str) -> str:
     return hashlib.sha256(f"{service}\n{normalise(name)}".encode()).hexdigest()
 
 
+# Current UTC time (a separate function so a test can replace it).
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -95,6 +98,7 @@ def load(cache_dir: Path, service: str, name: str, max_age_days: float | None = 
         return None
 
 
+# Fetch time and requested name stored in one cache entry.
 def _entry_info(cache_dir: Path, key: str) -> dict:
     try:
         e = json.loads((cache_dir / f"{key}.json").read_text())

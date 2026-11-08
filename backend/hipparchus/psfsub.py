@@ -60,6 +60,7 @@ N_PHASE = 4           # 4x4 sub-pixel phases per grid when averaging the PSF
 
 def jacobian(wcs_a, wcs_b, x, y, h=0.5):
     """d(b pixel)/d(a pixel) at a's pixel (x, y), by central differences through the sky."""
+    # Map a pixel of image a to the matching pixel of image b through the sky.
     def to_b(px, py):
         return np.array(wcs_b.world_to_pixel_values(*wcs_a.pixel_to_world_values(px, py)), float)
     jx = (to_b(x + h, y) - to_b(x - h, y)) / (2 * h)
@@ -129,6 +130,7 @@ def gaussian_kernel(cov, half=KERNEL_HALF):
     return k / k.sum()
 
 
+# Convolve an image with a kernel, keeping the same size.
 def _conv(img, k):
     return fftconvolve(img, k, mode="same")
 
@@ -217,6 +219,7 @@ def zogy(R, N, VR, VN, p_r, p_n, tkern=None, pad=64):
     ny, nx = R.shape
     shp = (max(pad, 2 * ny), max(pad, 2 * nx))
 
+    # Zero-pad an array to the padded shape and take its 2-D FFT.
     def fft(a):
         z = np.zeros(shp)
         z[:ny, :nx] = a
@@ -251,6 +254,7 @@ def value_at(S_hat, shp, shape, x, y):
     return float((S_hat * np.exp(2j * np.pi * (kx * x + ky * y))).sum().real / (shp[0] * shp[1]))
 
 
+# Replace masked and non-finite pixels with a constant value.
 def _fill(img, mask, value):
     out = np.where(mask | ~np.isfinite(img), value, img)
     return out

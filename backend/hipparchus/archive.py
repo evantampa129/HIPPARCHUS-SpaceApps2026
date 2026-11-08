@@ -45,6 +45,7 @@ DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 # hashes are part of that evidence). We never write there from a query. Live answers go to RUNTIME_MANIFEST_DIR,
 # which is ignored by Git, and the tracked listings are only a read-only fallback when IRSA is down.
 MANIFEST_DIR = DATA_DIR / "manifests"
+# True when the environment variable is set to a yes-like value.
 def _flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
@@ -95,6 +96,7 @@ class Observation:
         return datetime.fromtimestamp(ts, tz=UTC).isoformat(timespec="seconds")
 
 
+# Reads the archive's VOTable answer into a list of observations.
 def _parse(votable: bytes, release: str) -> list[Observation]:
     # use_names_over_ids: IRSA labels its columns col_0, col_1, ... and keeps the
     # real ObsCore names (s_ra, t_min, ...) in the "name" attribute.
@@ -125,6 +127,7 @@ def _parse(votable: bytes, release: str) -> list[Observation]:
     return out
 
 
+# Path of the saved observation list for a position.
 def _manifest_path(ra: float, dec: float, directory: Path | None = None) -> Path:
     # We save one manifest per position, rounded to about 0.4 arcsec, so a
     # repeated search for the same target reuses the same file.

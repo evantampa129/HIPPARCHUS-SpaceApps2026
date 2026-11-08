@@ -55,6 +55,7 @@ class OperatorAuthError(RuntimeError):
     """The token file is unusable: the application must not start."""
 
 
+# Read the operator token from a file after checking it is a regular file, owned by us and private (mode 0600).
 def load_token(path: str | os.PathLike) -> str:
     try:
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
@@ -103,10 +104,12 @@ class AuditLog:
             os.close(self.fd)
             raise AuditError("operator audit log must be a regular file owned by this user with mode 0600 or stricter")
 
+    # Keep a client address only if it looks like an IP address, otherwise log "invalid".
     @staticmethod
     def _client(value: str) -> str:
         return value if re.fullmatch(r"[0-9A-Fa-f:.]{1,45}", value or "") else "invalid"
 
+    # Append one audit line (time, event, client, method, status) to the log file.
     def write(self, event: str, client: str, method: str, status: int) -> None:
         assert event in EVENTS
         method = method if re.fullmatch(r"[A-Z]{3,10}", method or "") else "OTHER"
@@ -129,6 +132,7 @@ class TokenSource:
         self._sig = self._signature()
         self._digest: bytes | None = hashlib.sha256(load_token(self.path).encode()).digest()      # start-up: a bad file raises, as before
 
+    # Fingerprint of the token file (device, inode, size, times) used to notice that it changed.
     def _signature(self):
         try:
             st = os.lstat(self.path)
@@ -151,6 +155,7 @@ class TokenSource:
                 self._record("token_rejected")
         return self._digest
 
+    # Write an audit line for a token-file event; a failing log is reported, not raised.
     def _record(self, event: str) -> None:
         if self.audit is not None:
             try:
@@ -166,6 +171,7 @@ class FailureThrottle:
         self.max, self.window, self.clock = max_failures, window_s, clock
         self.hits: dict[str, deque] = {}
 
+    # Seconds until this client may try again, or 0 when it is not blocked.
     def retry_after(self, client: str) -> int:
         q = self.hits.get(client)
         if not q:
@@ -177,6 +183,7 @@ class FailureThrottle:
             return max(1, math.ceil(q[0] + self.window - now))
         return 0
 
+    # Count one failed attempt for a client.
     def fail(self, client: str) -> None:
         now = self.clock()
         self.hits.setdefault(client, deque()).append(now)
@@ -185,6 +192,7 @@ class FailureThrottle:
                 del self.hits[k]
 
 
+# ASGI middleware that asks for the operator token on the job API and passes all other requests through.
 class OperatorAuth:
     def __init__(self, app, token: str | None = None, *, throttle: FailureThrottle | None = None, trusted_proxy_hops: int = 0,
                  source: TokenSource | None = None, audit: AuditLog | None = None):
@@ -195,6 +203,7 @@ class OperatorAuth:
         self.hops = max(0, trusted_proxy_hops)
         self._noted: dict[tuple[str, str], float] = {}      # last audit line of a repeatable event, per (event, client)
 
+    # Build the middleware from the HIPPARCHUS_OPERATOR_* environment settings.
     @classmethod
     def from_env(cls, app, env=None):
         env = os.environ if env is None else env
@@ -209,6 +218,7 @@ class OperatorAuth:
             return cls(app, trusted_proxy_hops=hops, source=TokenSource(path, audit), audit=audit)
         return cls(app, load_token(path), trusted_proxy_hops=hops, audit=audit)
 
+    # True when the path belongs to the protected job API; repeated slashes do not change the answer.
     @staticmethod
     def protects(path: str) -> bool:
         parts = tuple(p for p in path.split("/") if p)        # '//api//jobs' and a trailing slash name the same resource
@@ -252,6 +262,7 @@ class OperatorAuth:
             return None
         return hmac.compare_digest(given, digest)
 
+    # Send a small JSON error response.
     @staticmethod
     async def _reply(send, status: int, detail: str, extra=()):
         body = json.dumps({"detail": detail}).encode()
@@ -260,6 +271,7 @@ class OperatorAuth:
                                 (b"cache-control", b"no-store")] + list(extra)})
         await send({"type": "http.response.body", "body": body})
 
+    # Check the token on protected requests, count failures, and forward everything else.
     async def __call__(self, scope, receive, send):
         if scope["type"] not in ("http", "websocket") or not self.protects(scope.get("path", "")):
             return await self.app(scope, receive, send)

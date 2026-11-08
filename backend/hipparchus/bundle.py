@@ -99,14 +99,17 @@ CASES = {
 }
 
 
+# sha256 of some bytes.
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+# sha256 of a file.
 def sha256_file(p: Path) -> str:
     return sha256_bytes(Path(p).read_bytes())
 
 
+# Current UTC time to the second.
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -125,6 +128,7 @@ def evidence_subset(case: str, evidence_dir: Path = EVIDENCE) -> dict[str, dict]
     tid = spec["target_id"]
     out[spec["graph"]] = json.loads((evidence_dir / spec["graph"]).read_text())
 
+    # Copies a selected part of one evidence file into the bundle, if the file exists.
     def piece(fname, pick):
         p = evidence_dir / fname
         if not p.exists():
@@ -198,6 +202,7 @@ def environment(root: Path = ROOT) -> dict[str, str]:
 
 # ---------------------------------------------------------------- building
 
+# Text of the README that goes inside a bundle.
 def _readme(case: str, man: dict) -> str:
     spec = CASES[case]
     lines = [f"HIPPARCHUS reproduction bundle: {spec['title']}", "",
@@ -271,6 +276,7 @@ def build(case: str, out_dir: Path = BUNDLE_DIR, root: Path = ROOT, evidence_dir
 class _Bundle:
     """Read a bundle from a zip or an unpacked directory alike."""
 
+    # Opens a bundle that is either a zip file or an unpacked folder.
     def __init__(self, path: Path):
         self.path = Path(path)
         if self.path.is_file():
@@ -285,6 +291,7 @@ class _Bundle:
                 if subs:
                     self.path = subs[0]
 
+    # Reads one file from the bundle.
     def read(self, name: str) -> bytes:
         if self.z:
             return self.z.read(self.prefix + name)
@@ -309,6 +316,7 @@ def cache_index(cache_dir: Path) -> dict[str, Path]:
     return idx
 
 
+# Path of the cached archive answer for a URL, or None.
 def _sia_cached(cache_dir: Path, url: str) -> Path | None:
     key = hashlib.sha256(url.encode()).hexdigest()[:24] + ".xml"
     for d in (cache_dir / "sia", cache_dir / "benchmark" / "sia"):
@@ -397,6 +405,7 @@ def verify(bundle_path, network: bool = False, cache_dir: Path | None = None, fe
             report["source_files"].append({"path": s["path"], "status": "match" if got == s["sha256"]
                                            else ("missing" if got is None else "changed_since_bundle")})
 
+    # Counts the rows by status.
     def count(rows):
         c: dict[str, int] = {}
         for r in rows:
@@ -409,6 +418,7 @@ def verify(bundle_path, network: bool = False, cache_dir: Path | None = None, fe
     return report
 
 
+# Command line entry point to build or verify bundles.
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(prog="bundle", description="build or verify reproduction bundles")

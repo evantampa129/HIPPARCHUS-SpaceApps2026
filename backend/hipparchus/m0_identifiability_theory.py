@@ -46,6 +46,7 @@ def group_index(star: np.ndarray, lam: np.ndarray, bin_um: float) -> np.ndarray:
     return out
 
 
+# Remove the weighted group mean from each column of a design matrix.
 def _centre_by_group(A: np.ndarray, grp: np.ndarray, w: np.ndarray) -> np.ndarray:
     # We remove the weighted group mean from every column: this is the projection that profiles the free levels out.
     A = np.asarray(A, float)

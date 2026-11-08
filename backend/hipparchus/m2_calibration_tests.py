@@ -93,6 +93,7 @@ def empirical_p_bruteforce(test: float, null) -> float:
     return (1.0 + sum(1 for x in finite if x >= abs(test))) / (1.0 + len(finite))
 
 
+# Binomial probability of exactly i successes in n trials, with the p = 0 and p = 1 edges handled.
 def _binom_pmf(i: int, n: int, p: float) -> float:
     if p <= 0.0:
         return 1.0 if i == 0 else 0.0
@@ -111,6 +112,7 @@ def clopper_pearson_bisect(k: int, n: int, alpha: float = 0.05) -> tuple[float, 
     if not 0 <= k <= n or n < 1:
         raise ValueError("need 0 <= k <= n, n >= 1")
 
+    # Bisection root finder for a function that is negative below the root and positive above it.
     def solve(f, lo=0.0, hi=1.0):
         # f < 0 below the root and > 0 above it: we move the lower end up while f is negative.
         for _ in range(100):
@@ -127,6 +129,7 @@ def range_cdf_quad(r: float, n: int = 18) -> float:
     trapezoid used in scripts.m2_feasibility_simulations.range_cdf:  n * int phi(x) [Phi(x + sqrt2 r) - Phi(x)]^(n-1) dx."""
     a = math.sqrt(2.0) * r
 
+    # Integrand of the range distribution: Gaussian density times the (n-1)th power of the CDF difference.
     def f(x):
         return math.exp(-0.5 * x * x) / math.sqrt(2 * math.pi) * (0.5 * math.erfc(-(x + a) / math.sqrt(2)) - 0.5 * math.erfc(-x / math.sqrt(2))) ** (n - 1)
     val = integrate.quad(f, -14.0, 14.0, epsabs=1e-15, epsrel=1e-13, limit=500, points=[-a / 2.0])[0]
@@ -139,6 +142,7 @@ def robust_scale_reference(z) -> float:
     if not xs:
         return float("nan")
 
+    # Median of a sorted list.
     def med(s):
         m = len(s)
         return s[m // 2] if m % 2 else 0.5 * (s[m // 2 - 1] + s[m // 2])
@@ -153,6 +157,7 @@ def fwer_independent_uniform(m: int, alpha: float) -> float:
 
 # ====================================================================================================== checker
 
+# Result of one calibration check: its name, pass flag, statistic, level and a short detail.
 @dataclass(frozen=True)
 class Check:
     name: str
@@ -162,6 +167,7 @@ class Check:
     detail: str
 
 
+# All checks of one calibration run, with the family-wise and per-check significance levels.
 @dataclass(frozen=True)
 class CalibrationReport:
     n: int

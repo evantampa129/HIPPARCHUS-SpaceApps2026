@@ -112,6 +112,7 @@ def cluster_bootstrap_interval(detected, units, n_boot: int = 2000, seed: int = 
 
 # ------------------------------------------------------------------------------------------------ validation
 
+# Turn a flags field (empty, delimited string or list) into a set of flag names.
 def _flags(v) -> frozenset:
     if v is None or v == "":
         return frozenset()
@@ -120,6 +121,7 @@ def _flags(v) -> frozenset:
     return frozenset(str(s) for s in v)
 
 
+# Convert a value to a finite float, or raise an error that names what it was.
 def _finite(v, what: str) -> float:
     try:
         f = float(v)
@@ -218,6 +220,7 @@ def match_optimal(truth: list[dict], dets: list[dict], radius: float) -> dict:
         by_det.setdefault(row["image"], []).append(row)
     out = {}
 
+    # Matching key of a row: its id together with the id's type, so 1 and "1" stay different.
     def key(row):
         return str(row["id"]), type(row["id"]).__qualname__
 
@@ -280,6 +283,7 @@ def evaluate(images, truth, detections, *, unit_key: str | None, radius: float, 
         r["found"] = r["id"] in mt
         r["excluded"] = bool(r["flags"] & set(exclude_flags))
 
+    # Count, fraction and exact interval for one group of rows.
     def cell(rows) -> dict:
         n = len(rows)
         if n == 0:

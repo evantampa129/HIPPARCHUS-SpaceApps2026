@@ -36,7 +36,7 @@ from hipparchus.archive import DATA_DIR
 CAL_DIR = DATA_DIR / "cache" / "calibration"
 
 # The Spectral WCS product behind DR1 and QR3. IRSA serves the same version in
-# both releases (identical MD5 checksums on the IRSA S3 mirror, 2026-11-15), so
+# both releases (identical MD5 checksums on the IRSA S3 mirror), so
 # one file per detector covers every epoch we use.
 VERSION = "cal-swcs-v5-2026-191"
 URL = ("https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/spectral_wcs/"
@@ -44,7 +44,7 @@ URL = ("https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/spectral_wcs/"
 
 # SHA-256 of the files we downloaded and checked. We still read a detector
 # without an entry, but mark its result as unverified.
-# D2-D5 added 2026-11-16; their MD5 equals the S3 ETag listed in wavecal_check.json.
+# For D2-D5 the MD5 equals the S3 ETag listed in wavecal_check.json.
 SHA256 = {
     1: "44fb48b236e25a99d42c8986da0064cc58359527e1fc76e182eda52371a1ae23",
     2: "0eb4e27f351e6161e21372818f9e811480a7ab8bab9295722f180791e151a463",
@@ -57,6 +57,7 @@ SHA256 = {
 NPIX = 2040
 
 
+# Local path of the calibration file of a detector.
 def cal_path(detector: int, version: str = VERSION) -> Path:
     return CAL_DIR / f"spectral_wcs_D{int(detector)}_spx_{version}.fits"
 

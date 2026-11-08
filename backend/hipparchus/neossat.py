@@ -31,6 +31,7 @@ _CACHE: dict[tuple, tuple[float, dict]] = {}
 _LOCK = threading.Lock()
 
 
+# ADQL query for NEOSSat observations whose footprint covers a sky position.
 def adql(ra: float, dec: float, radius_deg: float = RADIUS_DEG) -> str:
     return (f"SELECT TOP {MAX_ROWS} o.observationID, p.time_bounds_lower, p.time_exposure "
             "FROM caom2.Observation AS o JOIN caom2.Plane AS p ON p.obsID = o.obsID "
@@ -60,6 +61,7 @@ def parse_previews(text: str) -> dict[str, str]:
     return out
 
 
+# Convert a modified Julian date to a UTC date and time text.
 def mjd_to_iso(mjd: float) -> str:
     t = (mjd - MJD_UNIX_EPOCH) * 86400.0
     return time.strftime("%Y-%m-%d %H:%M", time.gmtime(t))
@@ -83,6 +85,7 @@ def parse(text: str) -> list[dict]:
     return out
 
 
+# Look up NEOSSat observation metadata near a position, with a short-lived cache and an offline answer.
 def lookup(ra: float, dec: float) -> dict:
     base = {"archive": "CADC (NEOSSat collection)", "credit": CREDIT, "radius_deg": RADIUS_DEG, "note": "Metadata only; HIPPARCHUS downloads no NEOSSat image."}
     if archive.OFFLINE:

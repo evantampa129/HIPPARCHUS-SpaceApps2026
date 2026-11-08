@@ -117,10 +117,12 @@ def catalog() -> dict[str, dict]:
     return json.loads(CATALOG_FILE.read_text())["targets"]
 
 
+# Catalogue record of a target.
 def _record(target_id: str) -> dict:
     return catalog()[target_id]
 
 
+# Ids of all targets in the catalogue.
 def target_ids() -> list[str]:
     return list(catalog())
 
@@ -150,6 +152,7 @@ def evidence_dir() -> tuple[Path | None, str | None]:
     return d, None
 
 
+# SHA-256 hex digest of a file, read in chunks.
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -158,6 +161,7 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+# Size and modification time of each file, used to notice that a file changed.
 def _signature(paths: list[Path]) -> tuple:
     out = []
     for p in paths:
@@ -169,6 +173,7 @@ def _signature(paths: list[Path]) -> tuple:
     return tuple(out)
 
 
+# True for a finite number that is not a boolean.
 def _num(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -217,6 +222,7 @@ def _read_ledger(d: Path) -> tuple[dict | None, str | None, str | None]:
     return led, hashlib.sha256(raw).hexdigest(), None
 
 
+# Files of the ledger that belong to a target, in time order.
 def _ledger_files(led: dict, target_id: str) -> list[dict]:
     key = _record(target_id)["ledger_target"]
     return sorted((f for f in led["files"] if f["target"] == key), key=lambda f: (f["mjd_mid"], f["detector"], f["file"]))
@@ -293,6 +299,7 @@ def status() -> dict:
 
 # ---------------------------------------------------------------- presets and position matching
 
+# Preset sky position of a target.
 def preset_position(target_id: str) -> tuple[float, float]:
     c = _record(target_id)
     return c["preset_ra"], c["preset_dec"]
@@ -361,6 +368,7 @@ def _flag_descriptions(data: bytes) -> dict[str, str]:
         return {str(hd[k]).strip(): str(hd.get("MSKD" + k[4:], "")).strip() for k in hd if k.startswith("MSKN")}
 
 
+# Flag counts of one epoch with a plain-language meaning for each flag.
 def _epoch_flags(ep: quality.Epoch, descr: dict[str, str]) -> list[dict]:
     out = []
     for name, n in sorted(ep.flag_counts.items()):
@@ -369,6 +377,7 @@ def _epoch_flags(ep: quality.Epoch, descr: dict[str, str]) -> list[dict]:
     return out
 
 
+# Number of non-finite pixels inside the aperture of an epoch.
 def _nan_pixels(ep: quality.Epoch) -> int:
     ny, nx = ep.image.shape
     yy, xx = np.mgrid[0:ny, 0:nx]
@@ -385,6 +394,7 @@ def _centroid_offset(ep: quality.Epoch) -> dict:
     return {"ok": True, "dx_px": c["x"] - ep.x, "dy_px": c["y"] - ep.y, "offset_px": math.hypot(c["x"] - ep.x, c["y"] - ep.y)}
 
 
+# Rejection codes and flag planes that were set aside in display-only mode, or an empty list otherwise.
 def _disabled(display_only: bool, epochs=()) -> list[dict]:
     if not display_only:
         return []
@@ -395,6 +405,7 @@ def _disabled(display_only: bool, epochs=()) -> list[dict]:
     return [{"feature": f, "reason": why} for f in ("photometry", "pair_comparison", "spectrum_points", "combine_images", "coadd_spectrum")]
 
 
+# Positional agreement with the proper-motion prediction for the one target that has it, or None for the others.
 def _identification(target_id: str, usable: list[quality.Epoch], rec: dict, offsets: list[dict]) -> dict | None:
     if target_id != "eps_indi_b":
         return None
@@ -505,6 +516,7 @@ def _epoch_entries(epochs: list, extras: dict, offsets: dict, descr: dict, listi
     return entries
 
 
+# Assemble the evidence record of one target from its stored files.
 def _build(target_id: str, v: dict, source: str) -> dict:
     rec = _record(target_id)
     listing_obs = {}
@@ -580,6 +592,7 @@ def _build(target_id: str, v: dict, source: str) -> dict:
     return full
 
 
+# Display limits for a set of images.
 def _stretch(images) -> tuple[float, float]:
     from hipparchus import render
     return render.stretch_limits(*images)
@@ -639,6 +652,7 @@ def display_only_reason(r: dict) -> str | None:
     return r.get("_display_only_reason")
 
 
+# Clear the caches so a test starts from scratch.
 def reset_for_tests() -> None:
     with _LOCK:
         _VERIFY_CACHE.clear()

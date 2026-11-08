@@ -13,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 
 
+# Random n-by-k matrix with orthonormal columns, reproducible from the seed.
 def _orthonormal(n: int, k: int, seed: int) -> np.ndarray:
     A = np.random.default_rng(seed).standard_normal((n, k))
     Q, _ = np.linalg.qr(A)
@@ -85,6 +86,7 @@ def wavelength_position_confound(n: int = 300, rho: float = -0.998, seed: int = 
     confused one; (x, anything) is not."""
     rng = np.random.default_rng(seed)
 
+    # Centre a vector and scale it to unit standard deviation.
     def std(v):
         v = v - v.mean()
         return v / np.linalg.norm(v) * np.sqrt(len(v))

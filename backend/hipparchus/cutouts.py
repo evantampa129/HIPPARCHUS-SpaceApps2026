@@ -77,6 +77,7 @@ def preset_cutout_files(targets, size: float = DEFAULT_SIZE_DEG) -> frozenset[st
     return frozenset(names)
 
 
+# Cache key built from everything that defines a cutout.
 def _key(access_url: str, ra: float, dec: float, size: float) -> str:
     # We build the cache key from everything that defines the cutout, so the
     # same request always maps to the same file, and a different one never does.
@@ -101,6 +102,7 @@ def fetch(access_url: str, ra: float, dec: float, size: float = DEFAULT_SIZE_DEG
         return _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline)
 
 
+# Gets one cutout from the cache or the archive, with retries and a hash check, or refuses when offline.
 def _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline):
     path = directory / f"{key}.fits"
     meta_path = directory / f"{key}.json"

@@ -70,6 +70,7 @@ def sep_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
     return math.degrees(2 * math.asin(math.sqrt(min(1.0, a)))) * 3600.0
 
 
+# Converts a table cell to a float, or None for a null or non-numeric cell.
 def _num(v) -> float | None:
     if v is np.ma.masked:  # a null cell of an IPAC table
         return None
@@ -80,6 +81,7 @@ def _num(v) -> float | None:
     return f if math.isfinite(f) else None
 
 
+# Fetches a URL and returns its text with the sha256 of the raw bytes.
 def _get(url: str, params: dict, timeout: float) -> tuple[str, str]:
     r = httpx.get(url, params=params, timeout=timeout)
     r.raise_for_status()

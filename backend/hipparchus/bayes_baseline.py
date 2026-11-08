@@ -72,6 +72,7 @@ class Priors:
     tail_scale: float = 3.0      # HT: same, for the tail-point comparison hypothesis
     grid_step: float = 0.01      # spacing of the log grid used for the H1/H3 integrals
 
+    # Checks that every scale and the grid step are positive finite numbers.
     def __post_init__(self):
         for name in ("floor_scale", "offset_scale", "event_scale", "tail_scale", "grid_step"):
             v = getattr(self, name)
@@ -87,6 +88,7 @@ DEFAULT_PRIORS = Priors()
 class PreparedPlace:
     """Everything about one place that does not depend on the priors (covariance, its Cholesky factor, eigenbases)."""
 
+    # Stores the two series, their errors and the scales, and prepares the shared noise model.
     def __init__(self, a, b, d, err_a, err_b, flux_scale, *, epochs: dict | None = None, mismatch: float | None = None,
                  place_id: str | None = None, mjd: dict | None = None, exposure_flux: dict | None = None):
         a = [str(x) for x in a]
@@ -192,6 +194,7 @@ class PreparedPlace:
         """Place flux scale over the typical exposure error: a descriptive S/N, not a detection significance."""
         return self.flux_scale / self.sigma_ref
 
+    # Data columns whitened by the noise model, computed once and kept.
     def _whitened_columns(self):
         if self._W is None:
             self._W = solve_triangular(self.L, self.B, lower=True)
