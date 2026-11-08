@@ -357,3 +357,11 @@ label.show-flagged { margin: 8px 0; }
 /* Progress of a running analysis. */
 .busy .bar { width: 100%; height: 8px; margin-top: 4px; accent-color: var(--accent); }
 .busy p.hint { margin: 6px 0 0; }
+
+/* Flux and wavelength charts (SVG, no library), and the epochs the trust map is pointing at. */
+.series { margin: 10px 0 0; } .series figcaption { margin-bottom: 2px; }
+.series svg { width: 100%; height: auto; display: block; }
+.series .grid { stroke: var(--line); stroke-width: 1; opacity: .6; } .series .err { stroke: var(--muted); stroke-width: 1.5; }
+.series .pt { cursor: pointer; stroke: var(--bg); stroke-width: 1; }
+.series .pt.ok { fill: var(--ok); } .series .pt.bad { fill: var(--bad); }
+.series .pt.sel { stroke: var(--text); stroke-width: 2.5; } .series .pt.hl, .timeline circle.hl { stroke: var(--warn); stroke-width: 3; }

@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import ts from "typescript";
+
+const src = await readFile(new URL("../src/series.ts", import.meta.url), "utf8");
+const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+const ep = (id, mjd, wl, usable = true) => ({ obs_id: id, mjd, date_obs: `2025-09-0${mjd - 60000}T00:00:00`, wavelength_um: wl, usable });
+const E = [ep("a", 60001, 0.75), ep("b", 60003, 0.75), ep("c", 60005, 0.9, false), ep("d", 60006, 0.75)];
+const ph = (flux, err) => ({ flux, flux_err: err });
+const P = [{ a: "a", b: "b", flux_a: ph(10, 0.5), flux_b: ph(14, 0.6) }, { a: "a", b: "d", flux_a: ph(12, 0.4), flux_b: ph(15, 0.2) }];
+
+test("the wavelength series has every epoch, rejected ones marked, with the values of the analysis", () => {
+  const s = m.wavelengthSeries(E);
+  assert.equal(s.length, 4);
+  assert.deepEqual(s.map((p) => p.y), [0.75, 0.75, 0.9, 0.75]);
+  assert.equal(s[2].usable, false);
+  assert.match(s[2].label, /^c, 2025-09-05, 0\.900 µm, rejected$/);
+});
+
+test("the flux series has only epochs in a valid pair, the mean over their pairs and the largest error", () => {
+  const s = m.fluxSeries(E, P);
+  assert.deepEqual(s.map((p) => p.id), ["a", "b", "d"], "epoch c is in no valid pair");
+  assert.equal(s[0].y, 11);          // mean of 10 and 12
+  assert.equal(s[0].err, 0.5);       // larger of 0.5 and 0.4
+  assert.equal(s[1].y, 14);
+  assert.match(s[0].label, /in 2 valid pairs$/);
+  assert.match(s[1].label, /in 1 valid pair$/);
+  assert.deepEqual(m.fluxSeries(E, []), []);
+});
+
+test("the frame maps the data inside the margins, earlier to the left and larger values up, and pads so nothing sits on the edge", () => {
+  const pts = m.fluxSeries(E, P);
+  const f = m.frame(pts, 900, 230, { l: 60, r: 10, t: 10, b: 30 });
+  assert.ok(f.x(60001) >= 60 && f.x(60006) <= 890 && f.x(60001) < f.x(60006));
+  assert.ok(f.y(15) < f.y(10), "a larger flux is drawn higher (smaller y)");
+  for (const p of pts) { const y = f.y(p.y); assert.ok(y > 10 && y < 200, `y ${y}`); }
+  assert.ok(f.xTicks.length >= 2 && f.yTicks.length >= 2);
+  assert.ok(f.yTicks.every((t) => t >= f.yMin && t <= f.yMax));
+});
+
+test("a single point and an empty list do not break the frame", () => {
+  assert.equal(m.frame([], 900, 230, { l: 1, r: 1, t: 1, b: 1 }), null);
+  const f = m.frame([{ id: "x", mjd: 60000, y: 3, err: null, usable: true, label: "" }], 900, 230, { l: 60, r: 10, t: 10, b: 30 });
+  assert.ok(Number.isFinite(f.x(60000)) && Number.isFinite(f.y(3)));
+});

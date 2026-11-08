@@ -83,6 +83,49 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     }
   });
 
+  test("the wavelength and flux charts show real epochs; a click opens the epoch, and hovering a trust-map square marks its two epochs", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    const wl = page.getByTestId("chart-wavelength");
+    await wl.waitFor();
+    const nEpochs = await page.locator(".timeline circle").count();
+    assert.equal(await wl.locator("circle.pt").count(), nEpochs, "the wavelength chart has one point per epoch");
+    const flux = page.getByTestId("chart-flux");
+    const nFlux = await flux.locator("circle.pt").count();
+    assert.ok(nFlux <= nEpochs);
+    // a click on a chart point selects that epoch everywhere (timeline point and chart point both become pressed)
+    const target = wl.locator("circle.pt").nth(1);
+    const label = await target.getAttribute("aria-label");
+    const id = label.split(",")[0];
+    await target.click();
+    assert.equal(await target.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(`.timeline circle[aria-label^="Epoch ${id},"]`).getAttribute("aria-pressed"), "true");
+    // the keyboard works too
+    const other = wl.locator("circle.pt").nth(2);
+    await other.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await other.getAttribute("aria-pressed"), "true");
+    // hovering a square of the trust map marks the two exposures of that pair in the timeline and in both charts
+    const cell = page.getByTestId("tm-cell").nth(3);
+    await cell.hover();
+    assert.equal(await page.locator(".timeline circle.hl").count(), 2);
+    assert.equal(await wl.locator("circle.pt.hl").count(), 2);
+    await page.mouse.move(5, 5);
+    assert.equal(await page.locator(".timeline circle.hl").count(), 0);
+    await page.close();
+  });
+
+  test("the charts fit at 390 px and 320 px", async () => {
+    for (const w of [390, 320]) {
+      const page = await analyse({ width: w, height: 900 });
+      await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+      await page.getByTestId("chart-flux").waitFor({ timeout: 60000 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      await page.close();
+    }
+  });
+
   test("the results page offers the LaTeX source as a zip with report.tex and figures", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();

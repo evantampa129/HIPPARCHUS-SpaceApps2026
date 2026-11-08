@@ -19,6 +19,8 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
 import aethenovaLogo from "./assets/aethenova-logo_ai.png";
+import SeriesChart from "./SeriesChart";
+import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { STABILITY_LABEL, STABILITY_NOTE, capNotice } from "./epochCap";
 import { FOV_LIMITS, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, parseUrl, shareLink } from "./urlstate";
@@ -87,6 +89,7 @@ export default function App() {
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
   const [epochSel, setEpochSel] = useState<string | null>(null);
   const [pairSel, setPairSel] = useState<Pair | null>(null);
@@ -393,8 +396,8 @@ export default function App() {
               {capNotice(res.epoch_cap)} <a href={`${JUDGE_MODE}${preset ? `#${preset.id}` : ""}`}>Judge Mode{preset ? `, ${preset.name}` : ""}</a>.
             </p>
           )}
-          <TrustMap aid={res.analysis_id} message={resultMessage(res)} />
-          <Timeline r={res} selected={epochSel} onSelect={setEpochSel} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+          <TrustMap aid={res.analysis_id} message={resultMessage(res)} onHover={setHoverEpochs} />
+          <Timeline r={res} selected={epochSel} onSelect={setEpochSel} highlighted={hoverEpochs} compat={compat.data} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
           {!evidenceAnalysis && <ExposureLinks obsId={epochSel} />}
           {isDisplayOnly(res)
             ? <DisabledPanel id="compare" title="Pair comparison, photometry and combination" reason={disabledReason(res, "pair_comparison") ?? "Disabled."} />
@@ -520,7 +523,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
   );
 }
 
-function Timeline({ r, selected, onSelect, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; compat: Compat | null; fovArcmin: number }) {
+function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; highlighted: string[]; compat: Compat | null; fovArcmin: number }) {
   // With a first epoch selected, epochs that cannot be compared with it are drawn hollow and say why.
   const verdict = new Map((compat?.others ?? []).map((c) => [c.obs_id, c]));
   if (r.epochs.length === 0) {
@@ -537,8 +540,8 @@ function Timeline({ r, selected, onSelect, compat, fovArcmin }: { r: Analysis; s
       <svg viewBox={`0 0 ${W} ${H}`} className="timeline" role="img" aria-label="Epochs over time">
         <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
         {r.epochs.map((e, i) => (
-          <circle key={e.obs_id} cx={x(e.mjd)} cy={35 + ((i % 3) - 1) * 8} r={selected === e.obs_id ? 7 : 5}
-            className={`${e.usable ? "ok" : "bad"} ${selected && verdict.has(e.obs_id) && !verdict.get(e.obs_id)!.comparable ? "dim" : ""}`} onClick={() => onSelect(e.obs_id)}
+          <circle key={e.obs_id} cx={x(e.mjd)} cy={35 + ((i % 3) - 1) * 8} r={selected === e.obs_id || highlighted.includes(e.obs_id) ? 7 : 5}
+            className={`${e.usable ? "ok" : "bad"} ${selected && verdict.has(e.obs_id) && !verdict.get(e.obs_id)!.comparable ? "dim" : ""} ${highlighted.includes(e.obs_id) ? "hl" : ""}`} onClick={() => onSelect(e.obs_id)}
             tabIndex={0} role="button" aria-pressed={selected === e.obs_id}
             aria-label={`Epoch ${e.obs_id}, ${e.date_obs}, ${epochDetector(e, r.detector)}, ${fmt(e.wavelength_um, 3)} micrometres, ${e.usable ? "usable" : "rejected"}${selected && verdict.has(e.obs_id) ? (verdict.get(e.obs_id)!.comparable ? ", comparable with the selected epoch" : ", cannot be compared with the selected epoch") : ""}`}
             onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); onSelect(e.obs_id); } }}>
@@ -549,6 +552,10 @@ function Timeline({ r, selected, onSelect, compat, fovArcmin }: { r: Analysis; s
         <text x={W - pad} y={H - 4} className="tick" textAnchor="end">{byDate(t1)}</text>
       </svg>
       <p className="hint"><span className="dot ok" /> usable <span className="dot bad" /> rejected by the quality checks. <span className="dot dim" /> hollow: cannot be compared with the selected epoch. Click an epoch to inspect it or to use it as the first epoch below. <span data-testid="timeline-fov">Every cutout of this series is {fmtArcmin(fovArcmin)} wide.</span></p>
+      <SeriesChart id="chart-wavelength" title="Wavelength against time" yLabel="wavelength at target (µm)" points={wavelengthSeries(r.epochs)} selected={selected}
+        highlighted={highlighted} onSelect={onSelect} note="Every epoch; only epochs at the same wavelength can be compared." />
+      <SeriesChart id="chart-flux" title="Flux against time" yLabel="aperture flux (image units)" points={fluxSeries(r.epochs, r.comparisons)} selected={selected}
+        highlighted={highlighted} onSelect={onSelect} note="Epochs inside a valid pair, with the pair's flux error. Points at different wavelengths are not comparable with each other." />
     </section>
   );
 }
