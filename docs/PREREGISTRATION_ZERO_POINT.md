@@ -1,0 +1,66 @@
+# Zero-point calibration: pre-registration
+
+**Status: DRAFT, waiting for the owner's "approved". Nothing has been downloaded and no data has been looked at for this test.** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
+
+## Question
+
+Can the empirical scale of HIPPARCHUS' own aperture photometry (the ratio of what we measure to what a reference catalogue predicts for the same star) be measured reliably, per SPHEREx detector, so that a limiting magnitude can be stated beside the limits in flux-error units? Today none can: the README says no zero point exists.
+
+## What was already tried, and why it failed
+
+Both attempts are stored and unchanged ([`zero_point.json`](../submission/evidence/zero_point.json), [`zero_point_gaia_xp.json`](../submission/evidence/zero_point_gaia_xp.json)).
+
+- **2MASS (J, H, Ks interpolated):** no usable star fell inside the 1.15 to 2.30 µm range where 2MASS can be interpolated. The result was "NOT RELIABLE".
+- **Gaia DR3 XP synthetic photometry (0.75 to 0.90 µm):** no usable star either. The usable stars in the cached cutouts were observed at 4.4 to 5.0 µm.
+
+In both cases the stored cutouts held no usable star at the wavelengths the reference covers. This test therefore chooses its exposures by wavelength first.
+
+## Frozen code and settings
+
+- Photometry: `photometry_v2` with the **2-pixel aperture** radius used by the two earlier attempts, the sky annulus and the bad-flag rule of `hipparchus.pipeline` at their defaults. Nothing in `pipeline.py`, `compare.py`, `DETECTION_SIGMA` or any threshold is touched.
+- Expected flux and reliability rule: the code of [`zero_point_gaia_xp.py`](../backend/scripts/zero_point_gaia_xp.py) (SHA-256 `6c10643f3872c85bb0cad063f0fc19e8a1f8a5c129a08ad9ed27328fcc0c8b6e`) and [`zero_point_2mass.py`](../backend/scripts/zero_point_2mass.py) (SHA-256 `a5977baaa14d435d8f64af2c09a2d44beea76fcad1d96e19947fc02c8a76b9cb`), run unchanged. If a change is needed to read the new files, it is made in a new script and the old two stay as they are.
+- The run script records the SHA-256 of every file under `backend/hipparchus/` and refuses to run on a dirty tree.
+
+## Data rule (written before any listing is read)
+
+1. **Listings only first.** The IRSA SIA listing (DR1 and QR3) is queried for exposures; no cutout is downloaded in this step. The wavelength at a given sky position depends on where the position falls on the detector, so the rule works on the listing's own wavelength information for the position, as the app does.
+2. **Reference stars.** Gaia DR3 sources with an XP sampled spectrum, G ≤ 17, not flagged VARIABLE, no other Gaia source with G < 20.5 within 20 arcseconds (the rule of the earlier attempt), for the 0.75 to 0.90 µm band. 2MASS point sources with quality flag "AAA" in J, H and Ks, no 2MASS neighbour within 20 arcseconds, for the 1.15 to 2.30 µm band.
+3. **Fields.** Three sky regions at least 10 degrees apart, each chosen as the first one, in order of right ascension from 0 degrees, whose centre has absolute Galactic latitude between 20 and 60 degrees and in which at least 40 reference stars of a band fall in exposures of that band. The first three that qualify are used for each band. Nothing is chosen by hand.
+4. **Exposures.** For each field and band, the exposures whose wavelength at the star lies inside the band, at most 12 per field, taken in order of observation start.
+5. **Budget.** At most **1.5 GB** of cutouts in total and at most 4 hours of download time, cutouts of 0.05 degrees only. A limit that is reached stops the download; what was measured is published and the stop is recorded. The running total is written to a file beside the results.
+
+## What is measured
+
+For every reference star and exposure with S/N ≥ 10: ratio = measured aperture flux / expected flux, where the expected flux is the reference spectrum or interpolation averaged over the exposure's channel at the star. The ratio folds in the aperture loss, so it is an empirical scale for **our** aperture, not a bare zero point. Per detector and band: median ratio, 1.4826 × MAD scatter, N, the median ratio in the two halves of the wavelength range, and the median ratio in each field.
+
+## Acceptance criteria (fixed now)
+
+A detector's scale is **RELIABLE** only if all of the following hold. The first three are the rule of the two earlier attempts.
+
+- A1: N ≥ 20 star-exposure ratios.
+- A2: scatter (1.4826 × MAD of the ratio) ≤ 15%.
+- A3: the median ratios of the two halves of the wavelength range agree within the scatter.
+- A4: the median ratios of the three fields agree with each other within 15%.
+- A5: the ratio does not trend with star brightness: the slope of the ratio against the reference magnitude, with its 95% interval, includes zero.
+
+## What counts as failure
+
+Any criterion not met for a detector means "NOT RELIABLE" for that detector, and it is published as such. No limiting magnitude is then given for that detector, and nothing in the app, README or Judge Mode changes except a sentence naming the result. A band with fewer than three qualifying fields, or with fewer than 20 star-exposures in total, is "NOT TESTED" and is reported as that. There is no second attempt with changed criteria: a different method is a new pre-registration.
+
+## If it succeeds
+
+The scale may be used for one thing only: to state an **EXPERIMENTAL** limiting magnitude for the flux-error limits already published, labelled as resting on this test, with the scatter as its uncertainty. It changes no verdict, no threshold and no frozen file. It is not a calibration of the SPHEREx instrument.
+
+## What this test cannot show
+
+- The scale is for a 2-pixel aperture on point sources, in two bands. It says nothing about extended sources, other apertures or the wavelengths between the bands.
+- Reference catalogues have their own errors (Gaia XP synthetic photometry at red wavelengths, 2MASS interpolation between bands); they are part of the scatter and are not separated out.
+- A star that varies between the catalogue epoch and the SPHEREx epoch adds scatter; the rule removes only stars flagged variable.
+
+## Disclosure
+
+The two earlier attempts and their stored results were read before writing this file. No listing, cutout or catalogue row for this test has been read.
+
+## Deviations
+
+None yet.
