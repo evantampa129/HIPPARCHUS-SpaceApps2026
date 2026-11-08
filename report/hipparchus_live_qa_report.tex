@@ -1,0 +1,389 @@
+% Test completion report for the public HIPPARCHUS demonstration (Hugging Face Space).
+% Layout follows hipparchus_scientific_report.tex (report page, abstract, numbered sections, formal
+% references). Structure follows the test completion report and incident report of ISO/IEC/IEEE 29119-3:2021
+% and the requirement-test-defect traceability of NPR 7150.2D, used as models only: HIPPARCHUS is not NASA
+% software and these documents do not apply to it formally.
+% Every observed number comes from the raw test log of 6 December 2026 (browser and API). Section 4.4 and
+% the calibration-floor table are our own recomputations and say so. The Status columns are updated when a fix is published;
+% the observations are never edited.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,booktabs,siunitx,hyperref,xcolor,caption,longtable,array,enumitem}
+\usepackage[style=authoryear,backend=biber,maxcitenames=2,uniquelist=false]{biblatex}
+\addbibresource{live_qa_references.bib}
+\hypersetup{colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\captionsetup{font=small}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\high}{\textbf{High}}
+\newcommand{\open}{\textit{open}}
+% Identifier of the Space revision that was live during the test (last Space commit before 15:38 UTC).
+\newcommand{\spacebuild}{\texttt{2ada7a0} (committed 2026-12-06 14:23 UTC)}
+
+\title{Test Completion Report: Quality Assurance of the Live HIPPARCHUS Demonstration\\
+\large Independent Technical Report AETHENOVA-TR-2026-02}
+\author{Evangelos Tampachaniotis (Team AETHENOVA) \\ NASA Space Apps Challenge 2026, Athens \\ \small Challenge: Planet X and SPHEREx}
+\date{6 December 2026}
+
+\begin{document}
+\maketitle
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+This is an independent report by Team AETHENOVA. It is not a NASA publication and has not been reviewed or
+endorsed by NASA. SPHEREx data are provided by NASA/IPAC IRSA. The report records faults in our own software;
+it does not evaluate SPHEREx data or the SPHEREx pipeline.}}
+
+\vspace{1em}
+\begin{center}\small
+\begin{tabular}{@{}P{4.2cm}P{10.8cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Report documentation}}\\
+\midrule
+Report number & AETHENOVA-TR-2026-02 \\
+Report type & Test completion report with incident reports \\
+Period covered & 6 December 2026, 15:38--16:00 UTC (one test session) \\
+Test item & HIPPARCHUS live demonstration, Hugging Face Space \texttt{evantampa129/hipparchus}, revision \spacebuild{} \\
+Related report & AETHENOVA-TR-2026-01, the scientific report of the same tool \parencite{hipparchus_tr1} \\
+Performing organization & Team AETHENOVA (single member), Athens, Greece \\
+Degree of independence & Tested by the developer, as a black box: the source code was not consulted during the test \\
+Distribution & Public, no restrictions \\
+Subject terms & SPHEREx; time-domain photometry; software verification; test completion report \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{abstract}
+HIPPARCHUS compares SPHEREx images of the same position taken at different times and reports a change only when
+the two exposures are scientifically compatible. We tested its public demonstration \parencite{hipparchus_space}
+end to end, through the browser and through direct calls to its backend API, against nine expected behaviours
+taken from its own documentation, and compared every number it returned with the published evidence
+\parencite{hipparchus_tr1}. Of 20 test cases, 8 passed, 5 passed with an anomaly and 7 failed, giving 14 anomaly
+reports (3 high, 5 medium, 6 low severity). The parts that decide what may be compared work as specified: the live
+archive search, the half-channel wavelength rule, the flag checks, the stated refusals, the coordinate and
+proper-motion arithmetic, which we reproduced independently, and input validation. The
+three high-severity faults lie around them: a missing data file breaks the Candidates tab, a silent limit of 30
+epochs makes the live result for RW~Aurigae (3 valid pairs) disagree with the published one (8), and the rate limit
+blocks a visitor after two analyses. Two medium faults concern the scientific statements themselves. Significances
+use statistical errors only, and our illustration shows that a 5\% calibration floor would reduce the
+$18.5\sigma$ change to $1.6\sigma$; and the same-visit null test can never run with linear variable filters,
+although the interface presents it as a check. We give a corrective action for each anomaly and the method by which
+it will be verified on the redeployed build.
+\end{abstract}
+
+\noindent\textit{Unified Astronomy Thesaurus concepts:} Time domain astronomy (2109); Near infrared astronomy (1093)
+
+\section{Introduction}
+\subsection{Purpose}
+A tool that reports changes in the sky must be judged by two questions: does it compute what it says it computes,
+and does it say no more than its data support? The scientific report \parencite{hipparchus_tr1} answered both for
+stored, reproducible runs. This report answers them for the version that a visitor actually uses: the live web
+demonstration, which queries the archive at request time and runs on modest public hardware.
+
+\subsection{Standards used as models}
+The report is structured as a test completion report with incident reports in the sense of ISO/IEC/IEEE
+29119-3:2021 \parencite{iso29119_3}: test item and environment, test basis, approach, results and measures,
+incidents, residual risks. Following the bidirectional traceability that NPR~7150.2D \parencite{npr7150} asks of
+NASA software, each anomaly is traced to the expected behaviour it violates and to a corrective action with a
+stated verification method (Sections~\ref{sec:trace} and~\ref{sec:cap}). NASA-STD-8739.8B
+\parencite{nasastd8739} distinguishes assurance by the developer from independent verification and validation; this
+test is the former, and Section~\ref{sec:limits} states what that implies. HIPPARCHUS is not NASA software, so
+these documents are used as models of good practice, not as requirements that apply to it.
+
+\section{Test item and environment}
+\paragraph{Test item.} The Docker build of HIPPARCHUS deployed in live mode as a Hugging Face Space, revision
+\spacebuild{}. Some corrections had already been committed to the project repository but not deployed when the
+test ran; they are noted in the anomaly reports. This report describes the deployed revision only.
+
+\paragraph{Environment.} Google Chrome on a desktop computer; the Space on the free CPU hardware of Hugging Face;
+the backend API reached at the Space address. Live mode limits each analysis to 30 epochs and limits the number of
+analyses per visitor; both settings were in force.
+
+\paragraph{External services.} The NASA/IPAC IRSA image service \parencite{irsa_sia} for the SPHEREx DR1
+\parencite{irsa_dr1} and QR3 \parencite{irsa_qr3} spectral images; the CDS Sesame name resolver \parencite{sesame};
+Aladin Lite \parencite{boch2014} with HiPS tiles \parencite{fernique2015} for the sky map. Reference values came from
+Gaia DR3 \parencite{gaiadr3}, SIMBAD \parencite{simbad2000} and JPL Horizons \parencite{giorgini1996}.
+
+\section{Test approach}
+\subsection{Test basis}
+Table~\ref{tab:req} lists the expected behaviours tested. Each is taken from what the tool's documentation and
+interface state that it does; none is a new requirement.
+
+\begin{table}[ht]
+\centering\small
+\caption{Expected behaviours (test basis).}\label{tab:req}
+\begin{tabular}{@{}lP{13.6cm}@{}}
+\toprule
+ID & Expected behaviour \\
+\midrule
+R1 & Finds every SPHEREx exposure of a position in DR1 and QR3, without duplicates, with correct detector bandpasses. \\
+R2 & Compares two exposures only if their wavelengths at the star differ by at most half a channel width and no bad flag is set on the star; otherwise refuses with a stated reason. \\
+R3 & Uses all available epochs, or states clearly which ones it used and why. \\
+R4 & Parses and validates positions, and propagates proper motion to the observation epoch correctly. \\
+R5 & Reports only what the data support: errors that include known systematics, a stated outcome of every check it presents. \\
+R6 & Agrees with the published evidence when given the same data. \\
+R7 & Shows the candidates, the evidence registry, the reports and the reproduction bundles. \\
+R8 & Can be used by a visitor for a normal session (several analyses) without being locked out. \\
+R9 & Uses clear user-facing language, consistent units and epochs, and no developer text. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Design techniques and pass criteria}
+Test cases were designed from the expected behaviours by equivalence partitioning of inputs (valid and invalid
+coordinates, coordinate formats, targets with and without proper motion), boundary values (RA 0, 360 and 400; Dec
+$\pm90$ and 95), and comparison with an oracle: the published evidence for the same targets, and our own
+recomputation of positions. A test case \emph{passes} when the observed behaviour matches the expected one and the
+numbers match the oracle within the stated precision; it \emph{passes with an anomaly} when the function works but a
+secondary fault was found; it \emph{fails} when the expected behaviour is not met.
+
+\subsection{Severity}
+\emph{High}: a visitor sees a broken function, or a result that contradicts the published one. \emph{Medium}: a
+scientific statement is stronger than the data support, or developer text reaches the user. \emph{Low}:
+consistency, units and usability.
+
+\section{Results}
+\subsection{Summary measures}
+Twenty test cases were executed (Table~\ref{tab:tc}): 8 passed, 5 passed with an anomaly and 7 failed. They gave 14
+anomaly reports: 3 high, 5 medium and 6 low severity (Section~\ref{sec:an}). No test case was blocked, but the rate
+limit (AN-03) prevented repeating the analyses, so run-to-run stability was not measured.
+
+\subsection{Test cases}
+\small
+\begin{longtable}{@{}lP{4.6cm}P{6.6cm}P{2.6cm}@{}}
+\caption{Test cases and verdicts.}\label{tab:tc}\\
+\toprule
+ID & Test case (basis) & Observation & Verdict \\
+\midrule
+\endfirsthead
+\toprule
+ID & Test case (basis) & Observation & Verdict \\
+\midrule
+\endhead
+TC-01 & Archive search, RW Aur (R1) & 335 exposures over D1--D6 (226 DR1, 109 QR3); no duplicate (\texttt{obs\_id}, detector); bandpasses from D1 0.75--\SI{1.12}{\micro\meter} to D6 4.41--\SI{5.01}{\micro\meter}; query checksum shown & Pass \\
+TC-02 & Pair compatibility and refusal reasons, RW Aur (R2) & Of 435 pairs, 422 refused for wavelength and 330 for flags (overlapping); each refusal states its reason & Pass \\
+TC-03 & Variability analysis, RW Aur (R3, R5, R6) & 30 of 56 epochs used, 3 valid pairs against 8 published; robustness grid of the stored run shown beside the live result & Fail: AN-02, AN-04, AN-05 \\
+TC-04 & Refusal of a saturated target, Barnard's Star (R2) & All 30 epochs refused for flagged pixels on the star & Pass \\
+TC-05 & Faint target, WISE 0855$-$0714 (R5, R6) & 9 valid pairs, no change $\geq5\sigma$; fluxes at $\mathrm{S/N}\approx1$--3 reported as ``no change'' & Pass with anomaly: AN-05 \\
+TC-06 & Coordinate formats (R4) & Degrees, \texttt{08h55m10.831s} and \texttt{08:55:10.831} parse & Pass \\
+TC-07 & Invalid input (R4) & RA 400, RA $-5$, Dec 95 and text rejected with HTTP 422 and a message; RA 360 wraps to 0 & Pass \\
+TC-08 & Proper-motion propagation (R4) & WISE 0855, Barnard's Star and Vega agree with our recomputation (Section~\ref{sec:indep}) & Pass \\
+TC-09 & Position display, ``Read as'' line (R4, R9) & Input degrees shown beside the propagated sexagesimal position without saying so & Fail: AN-09 \\
+TC-10 & Name resolution and hand-off (R4) & ``Vega'' resolved and moved to 2026.0; the Analysis form then says it has no proper motion & Pass with anomaly: AN-08 \\
+TC-11 & All-Sky Explorer (R1) & Map, D1--D6 channels and dichroic gaps correct; centre does not follow the form; saturated cores black & Pass with anomaly: AN-14 \\
+TC-12 & Spectral Explorer (R1, R9) & Wavelength against date plotted, mJy offered; presets vanish after a run; two wavelengths outside the D1 bandpass & Pass with anomaly: AN-12, AN-14 \\
+TC-13 & Candidates tab (R7) & ``\texttt{discovery\_candidates.json} not found''; \texttt{/api/candidates} 404 & Fail: AN-01 \\
+TC-14 & Evidence registry (R7) & \texttt{/api/evidence} 503; module status unavailable & Fail: AN-01 \\
+TC-15 & Reports and bundles (R7) & Evidence JSON (HTTP 200), 4 HTML reports and 4 reproduction bundles load & Pass \\
+TC-16 & Stored moving-object result, (216) Kleopatra (R6) & Fitted rate agrees with JPL Horizons at $-0.12\sigma$ and $0.74\sigma$ & Pass \\
+TC-17 & Several analyses in one session (R8) & Third analysis: HTTP 429, \texttt{retry-after: 698}, results cleared & Fail: AN-03 \\
+TC-18 & Same-visit null test (R5) & 0 null tests on all three targets; still presented as a check & Fail: AN-06 \\
+TC-19 & User-facing text, units, epochs (R9) & Developer text, two preset epochs, a non-flux unit called ``flux'', no progress indicator & Fail: AN-07, AN-10, AN-11, AN-14 \\
+TC-20 & Client errors and network (R9) & No console errors; a 404 request on every analysis & Pass with anomaly: AN-13 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Comparison with the published evidence}
+\begin{table}[ht]
+\centering\small
+\caption{Live output against published evidence for the same targets. ``Live'' gives epochs used / usable / valid
+pairs / changes $\geq5\sigma$; ``Published'' gives epochs / usable / valid pairs.}
+\label{tab:results}
+\begin{tabular}{@{}P{2.6cm}cP{2.6cm}P{2.4cm}P{5.0cm}@{}}
+\toprule
+Target (detector) & In archive & Live & Published & Live result \\
+\midrule
+RW Aurigae (D1) & 56 & 30 / 15 / 3 / 3 & 56 / 18 / 8, all 8 changed & Brighter by $\times1.62$, $\times1.67$ and $\times1.09$ over 182--188~d ($80\sigma$, $84\sigma$, $18.5\sigma$) \\
+Barnard's Star (D6) & 58 & 30 / 0 / 0 / 0 & 58 / 0 / 0 & Refused: flagged (saturated) pixels on the star in every epoch \\
+WISE 0855$-$0714 (D6) & 45 & 30 / 22 / 9 / 0 & 45 / 37 / 27, none changed & No change reported; fluxes 0.27--0.81 at $\mathrm{S/N}\approx1$--3 \\
+Vega (resolver) & 466 & search only & --- & Search correct; proper motion applied \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+RW~Aur is a known strongly variable young star \parencite{rodriguez2013}, so changes are expected and the direction
+of the live result agrees with the published one. The disagreement is in the number of valid pairs, and it is fully
+explained by the epoch cap: the live run sees $\binom{30}{2}=435$ of the $\binom{56}{2}=1540$ possible pairs, and none
+from the latest release. Barnard's Star is refused end to end, which is the intended demonstration of refusal.
+
+\subsection{Independent verification}\label{sec:indep}
+\paragraph{Proper motion.} For a linear propagation over $\Delta t$ years,
+\begin{equation}
+\Delta\alpha_* = \mu_{\alpha*}\,\Delta t,\qquad \Delta\delta = \mu_\delta\,\Delta t,\qquad
+\Delta\alpha = \Delta\alpha_*/\cos\delta .
+\end{equation}
+For WISE~0855$-$0714 from epoch 2010.5 to 2026.0 ($\Delta t = 15.5$~yr) with $\mu_{\alpha*}=-8123.7$ and
+$\mu_\delta=+673.2$~mas\,yr$^{-1}$, this gives $\Delta\alpha_*=-125.9''$, $\Delta\delta=+10.4''$ and a total of
+$126.3''$, the values the tool returned. Linear propagation neglects parallax and perspective acceleration; at a
+distance of about 2~pc \parencite{luhman2014} the parallax is below $1''$, small beside the $126''$ motion. The
+propagations for Barnard's Star and Vega agree with ours to about $0.0001^\circ$.
+
+\paragraph{Sexagesimal position.} The input $\alpha=133.7951292^\circ$ is $8.9196753$~h, that is
+08h55m10.831s. The ``Read as'' line showed 08h55m02.369s. The difference, 8.462~s of time, is
+$8.462\times15\times\cos(-7.24^\circ)=125.9''$ on the sky: exactly the westward proper motion above. The displayed
+position is therefore the correctly propagated one, and AN-09 is a labelling fault, not an arithmetic one.
+
+\paragraph{Moving object.} For the stored (216)~Kleopatra result, the fitted sky rate
+$(2.0767,\,4.3102)\,''\,\mathrm{h^{-1}}$ and the JPL Horizons rate $(2.0771,\,4.3075)\,''\,\mathrm{h^{-1}}$ differ by
+$-0.12\sigma$ and $+0.74\sigma$, with a median astrometric residual of $0.21''$.
+
+\section{Anomaly reports}\label{sec:an}
+Each report gives the observation, the expected behaviour and the evidence. The Status column records whether a fix
+has been published and verified on the live Space; the observations are kept as recorded.
+
+\small
+\begin{longtable}{@{}lP{1.3cm}P{8.6cm}P{1.4cm}P{1.6cm}@{}}
+\caption{Anomaly reports.}\label{tab:an}\\
+\toprule
+ID & Severity & Observation, expected behaviour, evidence & Basis & Status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Severity & Observation, expected behaviour, evidence & Basis & Status \\
+\midrule
+\endhead
+AN-01 & \high & The Candidates tab shows ``evidence file \texttt{discovery\_candidates.json} not found'' and the module status is unavailable. Expected: candidates and evidence registry shown. Evidence: \texttt{/api/candidates} 404, \texttt{/api/evidence} 503. The files are missing from the image. & R7 & \open \\
+AN-02 & \high & Each live analysis keeps the first 30 epochs in date order and drops the rest without saying so; the latest release (QR3, September 2026) and the longest baselines are never measured. Expected: all epochs, or a stated and baseline-preserving selection. Evidence: \texttt{n\_epochs: 30}; RW~Aur 30 of 56 (last 2026-03-08), Barnard's Star 30 of 58, WISE~0855 30 of 45. A notice of the cap was committed but not deployed. & R3, R6 & \open \\
+AN-03 & \high & About two analyses per 12 minutes per address, cached targets included; the third returns HTTP 429 with \texttt{retry-after: 698}, clears the previous results, and the countdown does not tick. Expected: a normal session is possible. & R8 & \open \\
+AN-04 & Medium & The robustness grid of the stored 56-epoch run ($\times2.56$, $202\sigma$) is shown directly under a live result ($\times1.67$, $84\sigma$) for a different pair, with no explanation. Expected: each result labelled with the run it belongs to. A label was committed but not deployed. & R5, R6 & \open \\
+AN-05 & Medium & ``Control star $\times0.90$, $-1.1\sigma$: stable'' although the ratio is 10\% from unity; significances use statistical errors only; the $\times1.085$ change has no control star; at $\mathrm{S/N}\approx1$--3 ``no change'' is a near non-detection. Expected: a systematic floor, and wording that matches the data (Section~\ref{sec:floor}). & R5 & \open \\
+AN-06 & Medium & Zero same-visit null tests ran on all targets, because exposures of one visit always fall at different wavelengths and are refused; the interface still presents the test. Expected: the outcome of every presented check is stated. & R5 & \open \\
+AN-07 & Medium & Developer text reaches users: an environment-variable name, ``the coordinator'', ``in this task (no network)''; Epsilon~Indi~B and R~Draconis show no stored data. Expected: plain user-facing language and the stored data present. & R7, R9 & \open \\
+AN-08 & Medium & After the resolver moves Vega to 2026.0, the Analysis form says ``we have no proper motion for it''. Expected: the proper motion is carried over. & R4 & \open \\
+AN-09 & Low & The ``Read as'' line shows input degrees beside the propagated sexagesimal position without saying which epoch each refers to (Section~\ref{sec:indep}). & R4, R9 & \open \\
+AN-10 & Low & The preset epoch is given as ``$\sim$2025.9'' in one place and ``2026.0'' in others. & R9 & \open \\
+AN-11 & Low & ``Flux'' is given in MJy\,sr$^{-1}$ summed over aperture pixels, which is a surface brightness sum, not a flux; mJy is offered in the Spectral Explorer only. & R9 & \open \\
+AN-12 & Low & Wavelengths of \SI{0.739}{\micro\meter} and \SI{1.120}{\micro\meter} lie outside the archive D1 bandpass of 0.7455--\SI{1.1167}{\micro\meter} (epochs \texttt{2026W10\_2B\_0591\_3}, \texttt{2025W36\_1A\_0155\_1}); the edge extrapolation needs checking. & R1, R2 & \open \\
+AN-13 & Low & Every analysis requests \texttt{/api/motion\_track/<target>} and receives 404 when no proper-motion evidence exists. & R9 & \open \\
+AN-14 & Low & (a) No progress indicator during the 20--30~s analysis; (b) Spectral Explorer presets vanish after a run; (c) the All-Sky centre does not follow the form; (d) ``the form below'' refers to a form above; (e) saturated cores appear black in the sky map. & R9 & \open \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Scientific assessment}
+\subsection{Epoch selection}
+Keeping the first 30 epochs is not a neutral subsample. It removes the latest release and the longest time
+baselines, which are the pairs most sensitive to a real change, and it accounts for the whole difference between 3
+and 8 valid pairs for RW~Aur. A capped run should keep the first and last epochs and spread the rest evenly across
+visits and releases, and say on screen how many it used.
+
+\subsection{Statistical and systematic error}\label{sec:floor}
+A formal significance says only that photon noise cannot explain a change. It says nothing about calibration drift
+between epochs, which the two control-star ratios of this run (0.948 and 0.901) suggest is at the 5--10\% level.
+Table~\ref{tab:floor} shows what a floor would do. It assumes, for illustration only, that the significance is
+$S=(R-1)/\sigma_R$ for a flux ratio $R$, recovers $\sigma_{R,\mathrm{stat}}=(R-1)/S$ from the reported values, and adds
+a fractional floor $f$ in quadrature:
+\begin{equation}
+S_f=\frac{R-1}{\sqrt{\sigma_{R,\mathrm{stat}}^2+(fR)^2}} .
+\end{equation}
+
+\begin{table}[ht]
+\centering\small
+\caption{Illustration, not a result: effect of a calibration floor $f$ on the three live RW~Aur changes.}
+\label{tab:floor}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Ratio $R$ & Reported $S$ & $\sigma_{R,\mathrm{stat}}$ & $S_f$ for $f=5\%$ & $S_f$ for $f=10\%$ \\
+\midrule
+1.62 & 80 & 0.0078 & 7.6 & 3.8 \\
+1.67 & 84 & 0.0080 & 8.0 & 4.0 \\
+1.085 & 18.5 & 0.0046 & 1.6 & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two large brightenings stay significant at a 5\% floor; the $\times1.085$ change, which also has no control star,
+does not. The floor must be measured from the control stars already stored in the evidence, not assumed, and
+reported beside the statistical significance rather than replacing it. A control star should be called stable only
+within the floor, and a change without a control star should say that its calibration was not checked.
+
+\subsection{Null test}
+With linear variable filters \parencite{dore2014,crill2020}, two exposures from the same visit see a star at
+different wavelengths, so a same-visit null test as defined can never find a compatible pair. Either the test is
+redefined within the existing half-channel rule, or the interface states that it was not possible. Zero runs must
+never read as a pass.
+
+\subsection{Low signal-to-noise}
+For WISE~0855$-$0714 the fluxes are at $\mathrm{S/N}\approx1$--3. ``No significant change'' is true, but the more
+informative statement is that the source is barely detected in these exposures, so only large changes could have
+been seen.
+
+\section{Traceability}\label{sec:trace}
+\begin{table}[ht]
+\centering\small
+\caption{Expected behaviours, test cases and anomalies.}\label{tab:trace}
+\begin{tabular}{@{}lP{5.2cm}P{6.4cm}@{}}
+\toprule
+Basis & Test cases & Anomalies \\
+\midrule
+R1 & TC-01, TC-11, TC-12 & AN-12, AN-14 \\
+R2 & TC-02, TC-04 & AN-12 \\
+R3 & TC-03 & AN-02 \\
+R4 & TC-06, TC-07, TC-08, TC-09, TC-10 & AN-08, AN-09 \\
+R5 & TC-03, TC-05, TC-18 & AN-04, AN-05, AN-06 \\
+R6 & TC-03, TC-05, TC-16 & AN-02, AN-04 \\
+R7 & TC-13, TC-14, TC-15 & AN-01, AN-07 \\
+R8 & TC-17 & AN-03 \\
+R9 & TC-09, TC-12, TC-19, TC-20 & AN-07, AN-09, AN-10, AN-11, AN-13, AN-14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Corrective actions}\label{sec:cap}
+Each action is verified by an automated test in the repository and by repeating the relevant test case on the
+redeployed Space. The Status column is updated only after the live repetition.
+
+\small
+\begin{longtable}{@{}P{2.0cm}P{7.5cm}P{3.6cm}P{1.6cm}@{}}
+\caption{Corrective action plan, in order of priority.}\label{tab:cap}\\
+\toprule
+Anomaly & Corrective action & Verification & Status \\
+\midrule
+\endfirsthead
+\toprule
+Anomaly & Corrective action & Verification & Status \\
+\midrule
+\endhead
+AN-01, AN-07 & Ship the candidates file and the evidence registry in the image; set the evidence directory in the image itself. & Staging test fails if any file the API reads is missing; TC-13, TC-14 & \open \\
+AN-02 & Keep the first and last epochs and spread the rest across visits and releases; run presets on all stored epochs; show ``$n$ of $N$ epochs used''. & Unit test of the selection; TC-03 & \open \\
+AN-03 & Exclude cached analyses from the limit; allow about 10 live analyses per hour; keep results on HTTP 429; live countdown. & API tests; TC-17 & \open \\
+AN-04 & Label the robustness grid with the run it was computed on. & Interface test; TC-03 & \open \\
+AN-05 & Measure a calibration floor from the stored control stars; report it beside the statistical significance; reword stability and low-S/N cases. & Unit tests; TC-03, TC-05 & \open \\
+AN-06 & Redefine the null test within the half-channel rule, or state that it was not possible. & Unit test; TC-18 & \open \\
+AN-08--AN-12 & Carry the resolver's proper motion over; label both positions and their epoch; one preset epoch; honest unit label and mJy; investigate the out-of-band wavelengths. & Unit and interface tests; TC-09, TC-10, TC-12, TC-19 & \open \\
+AN-13, AN-14 & Skip the request without evidence; progress indicator; keep presets; centre follows form; correct wording; mask saturated cores. & Interface tests; TC-11, TC-12, TC-19, TC-20 & \open \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Residual risks and limitations of this test}\label{sec:limits}
+The test covered one session of about 22 minutes, one browser, three preset targets and one resolved name. Because
+of AN-03 no analysis was repeated, so the run-to-run stability of live results is unmeasured. The test was carried
+out by the developer: it was a black-box test, with the source code not consulted, but it is not independent
+verification and validation in the sense of \textcite{nasastd8739}, and faults that the developer does not think to
+look for may remain. Causes are inferred from behaviour. Table~\ref{tab:floor} is an illustration under a stated
+assumption about how significance is defined, not a measurement. The test will be repeated on the corrected build,
+and Tables~\ref{tab:an} and~\ref{tab:cap} will then be updated.
+
+\section{Conclusions}
+The core of HIPPARCHUS, the decision of what may be compared and the refusal of everything else with a reason,
+behaves as specified on live data, and the positional arithmetic is correct to the precision we could check. The
+faults lie in what surrounds it: deployment (a missing file), resource limits that change results silently (the
+epoch cap) or stop a session (the rate limit), and statements that are stronger than the data (no systematic floor,
+a null test that cannot run). None of them requires a change to the frozen thresholds or the published evidence. All
+of them have a corrective action and a way to check it.
+
+\section*{Data and software availability}
+The raw observations of the test session, this report and its sources are in the project repository, under
+\texttt{report/}. The live demonstration is at\\ \url{https://huggingface.co/spaces/evantampa129/hipparchus}.
+
+\section*{Acknowledgments}
+This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/IPAC Infrared Science Archive, which is
+funded by NASA and operated by the California Institute of Technology. This research has made use of the SIMBAD
+database and the Sesame name resolver, operated at CDS, Strasbourg, France, of Aladin Lite, developed at CDS, and of
+data from the European Space Agency (ESA) mission Gaia (\url{https://www.cosmos.esa.int/gaia}), processed by the Gaia
+Data Processing and Analysis Consortium (DPAC). HIPPARCHUS is an independent project of team AETHENOVA and is not an
+official NASA, IPAC or Caltech product.
+
+\printbibliography
+\end{document}

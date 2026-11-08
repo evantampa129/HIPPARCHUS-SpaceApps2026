@@ -864,7 +864,8 @@ so nothing here waits for a live archive download.</p>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
  <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Seven-slide presentation (PDF)</a> ·
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>
- <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Research report (PDF)</a><br>
+ <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Research report (PDF)</a> ·
+ <a href='{REPO}/blob/main/report/hipparchus_live_qa_report.pdf'>Live QA report (AETHENOVA-TR-2026-02)</a><br>
  <a href='{REPO}#reproduce-the-results'>Reproduce every number</a></p></div>
 </section>
 <section class='cards' aria-label='Results at a glance'>

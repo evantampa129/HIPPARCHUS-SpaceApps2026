@@ -5,3 +5,4 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ../backend/.venv/bin/python figures/make_figures.py
 latexmk -xelatex -interaction=nonstopmode -halt-on-error hipparchus_scientific_report.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error hipparchus_live_qa_report.tex
