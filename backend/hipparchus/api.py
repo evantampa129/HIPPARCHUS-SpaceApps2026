@@ -125,6 +125,17 @@ def targets() -> list[dict]:
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"
 
 
+def _stored_run(target_id: str) -> dict | None:
+    """The stored run the stability table was computed on: its epoch count, read from the stored evidence file of the same target."""
+    for path in sorted(ROBUSTNESS.parent.glob(f"{target_id}_spherex-d*.json")):
+        try:
+            ev = json.loads(path.read_text())
+            return {"kind": "stored", "n_epochs": int(ev["n_epochs"]), "n_usable": int(ev["n_usable"]), "detector": str(ev.get("detector", "")), "file": path.name}
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+    return None
+
+
 @app.get("/robustness/{target_id}")
 def robustness(target_id: str) -> dict:
     """Stability checks for a preset, precomputed by scripts/reproduce_robustness.py.
@@ -139,6 +150,7 @@ def robustness(target_id: str) -> dict:
         raise HTTPException(404, f"No stability report for {target_id}.")
     e = d["targets"][target_id]
     return {"source": "precomputed from cached real SPHEREx cutouts (not a live archive query)",
+            "run": _stored_run(target_id),
             "settings": d["settings"], "verdict": e["verdict"], "claims": e.get("claims", []),
             "stability": e.get("stability", []), "systematic_floor": e.get("systematic_floor"),
             "trials": e.get("trials")}

@@ -21,15 +21,20 @@ test("no notice when nothing was capped or the cap is absent", () => {
 });
 
 test("the stability table is labelled as the stored result over all epochs", () => {
-  assert.equal(C.STABILITY_LABEL, "Stored result, all epochs");
-  assert.match(C.STABILITY_NOTE, /stored evidence file/);
+  assert.equal(C.stabilityLabel(56), "Stored run, all 56 epochs");
+  assert.equal(C.stabilityLabel(null), "Stored run, all epochs");
+  assert.match(C.stabilityNote(56, null), /stored evidence file/);
+  assert.doesNotMatch(C.stabilityNote(56, null), /live analysis used/);
+  assert.match(C.stabilityNote(56, { used: 30, available: 56 }), /that live analysis used 30 of 56 epochs/);
+  assert.doesNotMatch(C.stabilityNote(56, { used: 56, available: 56 }), /live analysis used/, "a live run on every epoch is the same run");
 });
 
 test("the page wires both: the notice from the analysis cap and the label on the stability table", async () => {
   const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /capNotice\(res\.epoch_cap\)/);
   assert.match(app, /data-testid="epoch-cap-notice"/);
-  assert.match(app, /\{STABILITY_LABEL\}/);
+  assert.match(app, /stabilityLabel\(d\.run\?\.n_epochs\)/);
+  assert.match(app, /stabilityNote\(d\.run\?\.n_epochs, live\)/);
   const api = await readFile(new URL("../src/api.ts", import.meta.url), "utf8");
   assert.match(api, /epoch_cap\?: \{ used: number; available: number; first_date\?: string; last_date\?: string \}/);
 });
