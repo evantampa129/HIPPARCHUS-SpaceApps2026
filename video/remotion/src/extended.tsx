@@ -30,7 +30,7 @@ export const Extended: React.FC = () => (
       <SceneFade ><SceneManim src="manim/m03_aperture.mp4" headline="MEASURING THE STAR" /></SceneFade>
     </Sequence>
     <Sequence name="m04" from={707} durationInFrames={183}>
-      <SceneFade ><SceneManim src="manim/m04_epsf.mp4" headline="A SECOND, INDEPENDENT MEASUREMENT" /></SceneFade>
+      <SceneFade ><SceneManim src="manim/m04_epsf.mp4" headline="A SECOND MEASUREMENT, SAME PIXELS" /></SceneFade>
     </Sequence>
     <Sequence name="app" from={880} durationInFrames={240}>
       <SceneFade ><SceneAction /></SceneFade>

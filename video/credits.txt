@@ -1,9 +1,9 @@
 HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
 Three cuts, all 30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt:
-  hipparchus_aethenova_29s.mp4       29.4 s, 1920x1080  official cut (problem, wavelength, real app, RW Aur, Barnard, Kleopatra, identity)
+  hipparchus_aethenova_29s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
   hipparchus_aethenova_extended.mp4  80.8 s, 1920x1080  scientific cut (adds WCS, aperture, ePSF, compatibility graph, shift-and-stack)
   hipparchus_aethenova_vertical.mp4  18.0 s, 1080x1920  vertical cut (question, real app, one verified result, identity)
-Editable source: remotion/ (src/hipparchus.tsx, src/extended.tsx, src/vertical.tsx); build: remotion/scripts/build.sh [official|extended|vertical]
+Editable source: remotion/ (src/hipparchus.tsx; previous official cut kept as composition HipparchusV1, src/hipparchus_v1.tsx; src/extended.tsx, src/vertical.tsx); build: remotion/scripts/build.sh [official|extended|vertical]
 Independent student project; not an official NASA product and not endorsed by NASA. No NASA logos or insignia are used.
 
 ASSETS, SOURCE, LICENCE
@@ -27,6 +27,8 @@ Manim scenes (most of every cut)
   Manim scene library; every number on screen is read from submission/evidence/*.json and checked by
   visualizations/manim/tests/. Each clip carries its own label (DATA-DRIVEN, EXPERIMENTAL, CONCEPTUAL, SIMULATED) and
   source line. M07 (shift-and-stack for a distant planet) is SIMULATED; M15 is CONCEPTUAL. Project's own work.
+
+Celestial-sphere opening (0-4 s of the official cut): drawn in code (SceneAncient), an illustration labelled as such; no data, no image files.
 
 Older assets kept for reference, not used in the current cuts
   remotion/public/judge/*.png (Judge Mode page crops), remotion/public/img/*.png (SPHEREx cutouts),
