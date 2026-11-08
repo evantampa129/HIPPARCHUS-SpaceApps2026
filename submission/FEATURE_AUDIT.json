@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-17",
+ "generated": "2026-11-23",
  "statuses": [
   "IMPLEMENTED_AND_VERIFIED",
   "IMPLEMENTED_EXPERIMENTAL",
@@ -9,14 +9,15 @@
   "NOT_APPLICABLE"
  ],
  "test_totals": {
-  "backend": 159,
+  "backend": 179,
   "manim": 35,
-  "all": 194
+  "all": 214
  },
  "status_counts": {
-  "IMPLEMENTED_AND_VERIFIED": 23,
-  "IMPLEMENTED_EXPERIMENTAL": 4,
+  "IMPLEMENTED_AND_VERIFIED": 24,
+  "IMPLEMENTED_EXPERIMENTAL": 5,
   "NOT_IMPLEMENTED": 2,
+  "BLOCKED_BY_EXTERNAL_SERVICE": 1,
   "PARTIALLY_IMPLEMENTED": 1
  },
  "features": [
@@ -52,7 +53,7 @@
     "backend/tests/test_cutouts.py",
     "backend/tests/test_quality.py"
    ],
-   "n_tests": 7,
+   "n_tests": 8,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#rw_aur",
    "limitations": "Published numbers read the wavelength with astropy's WCS (SIP shift up to 18 nm); a corrected mode exists.",
    "next_step": ""
@@ -163,7 +164,7 @@
     "backend/tests/test_graph.py",
     "backend/tests/test_claims_drift.py"
    ],
-   "n_tests": 19,
+   "n_tests": 25,
    "public_url": "",
    "limitations": "",
    "next_step": ""
@@ -203,7 +204,7 @@
    "next_step": ""
   },
   {
-   "feature": "ePSF photometry (second, independent measurement)",
+   "feature": "ePSF photometry (second measurement on the same pixels)",
    "status": "IMPLEMENTED_EXPERIMENTAL",
    "source": [
     "backend/hipparchus/psf_photometry.py"
@@ -427,10 +428,62 @@
    "tests": [
     "backend/tests/test_benchmark.py"
    ],
-   "n_tests": 6,
+   "n_tests": 8,
    "public_url": "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#reproduce",
    "limitations": "Held-out: recall 3/3, but the formal 5σ rule flags 2/4 stable stars (5/248 pairs, 6.5–8.7% changes at the calibration-systematic level). No saturated star in the held-out split (5/5 refused in calibration/dev).",
    "next_step": "Calibrate the error floor on a separate, larger set of stable stars before changing the rule."
+  },
+  {
+   "feature": "Calibration floor v2, fitted on independent D1 standards (post-hackathon)",
+   "status": "BLOCKED_BY_EXTERNAL_SERVICE",
+   "source": [
+    "backend/scripts/run_calibration_followup.py"
+   ],
+   "evidence": [
+    "submission/benchmark/calibration_followup_result.json"
+   ],
+   "tests": [
+    "backend/tests/test_science_followup.py"
+   ],
+   "n_tests": 7,
+   "public_url": "",
+   "limitations": "Not validated by its pre-registered rule: the archive has D1 data for only 3 of 5 holdout standards, and they share 40 exposures with the fit stars. No floor was fitted; the 12.5% floor stays a labelled conservative choice.",
+   "next_step": "Holdout standards in fields away from the fit stars, with disjoint exposures."
+  },
+  {
+   "feature": "Completeness on empty sky over 100 real pairs (SIMULATED, post-hackathon)",
+   "status": "IMPLEMENTED_AND_VERIFIED",
+   "source": [
+    "backend/scripts/run_injection_completeness.py"
+   ],
+   "evidence": [
+    "submission/benchmark/injection_completeness.json"
+   ],
+   "tests": [
+    "backend/tests/test_science_followup.py"
+   ],
+   "n_tests": 7,
+   "public_url": "",
+   "limitations": "Formal-S/N units; Gaussian profile, no shot noise; intervals assume independent positions. Field sources reach abs(z) >= 5 in 22 of 62 cases, cause untested.",
+   "next_step": "Per-position wavelength check for field sources."
+  },
+  {
+   "feature": "Native-grid photometry against the resampling bias (post-hackathon)",
+   "status": "IMPLEMENTED_EXPERIMENTAL",
+   "source": [
+    "backend/hipparchus/compare.py",
+    "backend/scripts/diagnose_reprojection_bias.py"
+   ],
+   "evidence": [
+    "submission/benchmark/reprojection_bias.json"
+   ],
+   "tests": [
+    "backend/tests/test_native_photometry.py"
+   ],
+   "n_tests": 1,
+   "public_url": "",
+   "limitations": "Production carries a 0.2-1.5% resampling bias; native grid reduces it but fails the acceptance test (abs median < 0.3%, z spread no worse). Not used by any published number.",
+   "next_step": "Centroiding and sub-pixel apertures."
   },
   {
    "feature": "Manim scene library (M01–M15)",
@@ -527,7 +580,7 @@
    "tests": [
     "backend/tests/test_guard.py"
    ],
-   "n_tests": 10,
+   "n_tests": 11,
    "public_url": "",
    "limitations": "Docker image built and verified locally (all routes 200); not hosted: Hugging Face answered 402, Docker Spaces now need a paid plan. Judge Mode on GitHub Pages is the public demo.",
    "next_step": "Find free hosting for the image, or run it locally."

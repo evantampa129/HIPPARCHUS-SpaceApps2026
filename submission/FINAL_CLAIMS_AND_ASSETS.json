@@ -303,6 +303,115 @@
     "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
     "submission/portal_texts.md"
    ]
+  },
+  {
+   "id": "followup.empty_sky_snr5",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 5, 100 real pairs.",
+   "caveat": "Formal-error units; intervals assume independent positions.",
+   "value": 0.3808695652173913,
+   "display": "38%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "submission/benchmark/README.md"
+   ]
+  },
+  {
+   "id": "followup.empty_sky_snr6",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 6.",
+   "caveat": "",
+   "value": 0.9373913043478261,
+   "display": "94%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "submission/benchmark/README.md"
+   ]
+  },
+  {
+   "id": "followup.empty_sky_snr7",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 7.",
+   "caveat": "",
+   "value": 0.9947826086956522,
+   "display": "99.5%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "submission/benchmark/README.md"
+   ]
+  },
+  {
+   "id": "followup.empty_sky_null_robust_sd",
+   "status": "experimental_real_observation",
+   "claim": "Robust spread of the uninjected comparison on empty sky (ideal 1).",
+   "caveat": "Formal errors exceed the real scatter on empty sky.",
+   "value": 0.3686263448104023,
+   "display": "0.37",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "submission/benchmark/README.md",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "followup.field_sources_ge5",
+   "status": "experimental_real_observation",
+   "claim": "Field-source positions reaching |z| >= 5 before injection.",
+   "caveat": "A few field stars measured in many pairs; cause untested.",
+   "value": [
+    22,
+    62
+   ],
+   "display": "22 of 62",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "followup.holdout_stars",
+   "status": "experimental_real_observation",
+   "claim": "Usable holdout standards in the calibration follow-up (rule needs 5).",
+   "caveat": "v2 not validated.",
+   "value": 3,
+   "display": "3",
+   "evidence": "submission/benchmark/calibration_followup_result.json",
+   "evidence_sha256": "e68854e1ef760eccc34a13a1dc7aa6cd5de83987ff440138e8f7560f2cf7a38c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
   }
  ]
 }
