@@ -7,6 +7,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from pydantic import BaseModel
+
 THRESHOLD = "6.0"
 # Flux levels (in units of the single-frame flux error) shown in the panel; the stored file has nine.
 FLUX_SHOWN = ("2", "4", "8", "12")
@@ -46,3 +48,38 @@ def summarize(ev: dict) -> dict:
     return {"label": "EXPERIMENTAL", "movers": "SIMULATED", "threshold_snr": float(THRESHOLD), "psf_note": ev["design"]["psf"],
             "flux_unit": "single-frame flux error at the injection position", "sets": sets,
             "why_not_a_detection": ev["exploratory_added_after_the_first_full_run"]["why"]}
+
+
+class Control(BaseModel):
+    n_searches: int
+    false_alarms: int
+    ci95: list[float]
+    max_snr_median: float
+
+
+class Recovery(BaseModel):
+    flux: float
+    n: int
+    recovered: int
+
+
+class StackSet(BaseModel):
+    id: str
+    name: str
+    frames: int
+    baseline_days_min: float
+    baseline_days_max: float
+    real_no_injection: Control | None
+    noise_only: Control | None
+    time_shuffled: Control | None
+    recovery: list[Recovery]
+
+
+class Summary(BaseModel):
+    label: str
+    movers: str
+    threshold_snr: float
+    psf_note: str
+    flux_unit: str
+    sets: list[StackSet]
+    why_not_a_detection: str

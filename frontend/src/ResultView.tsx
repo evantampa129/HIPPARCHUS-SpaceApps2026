@@ -33,7 +33,7 @@ import { ResultSummary } from "./ResultSummary";
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
-import { words } from "./typography";
+import { typo, words } from "./typography";
 
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
@@ -144,6 +144,18 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   const badge = resultBadge(r);
   const [note, setNote] = useState("");
   const [shareNote, setShareNote] = useState("");
+  const [pdfNote, setPdfNote] = useState("");
+  // The server compiles the same report.tex that the LaTeX zip holds; when it cannot (no TeX, busy, too slow) it sends a plain sentence that we show.
+  const downloadPdf = async () => {
+    setPdfNote("Making the PDF…");
+    try {
+      const res = await fetch(`${API}/analysis/${r.analysis_id}/report.pdf`);
+      if (!res.ok) { const j = await res.json().catch(() => null); setPdfNote(typo(String(j?.detail ?? "The PDF could not be made on this server. Use the LaTeX (.zip) under More formats."))); return; }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a"); a.href = url; a.download = `hipparchus_${r.analysis_id}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000); setPdfNote("");
+    } catch { setPdfNote("The PDF could not be reached. Use the LaTeX (.zip) under More formats."); }
+  };
   const share = async () => {
     if (!shareUrl) return;
     try { await navigator.clipboard.writeText(shareUrl); setShareNote("Link copied."); }
@@ -201,6 +213,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
         <button type="button" className="btn" onClick={onNew} data-testid="new-target">← All cases</button>
         {shareUrl && <button type="button" className="btn" onClick={share} data-testid="share-result">Share this result</button>}
         <button type="button" className="btn primary" onClick={savePdf} data-testid="save-result">⬇ Save this result</button>
+        <button type="button" className="btn" onClick={() => void downloadPdf()} data-testid="download-pdf">Download PDF</button>
         <details className="more-formats" data-testid="more-formats"><summary>More formats</summary>
           <button type="button" className="linkish" onClick={() => download("txt")} data-testid="save-txt">Text (.txt)</button>{" · "}
           <button type="button" className="linkish" onClick={() => download("csv")} data-testid="save-csv">Table (.csv)</button>{" · "}
@@ -208,6 +221,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
           <a href={`${API}/analysis/${r.analysis_id}/evidence.json`} target="_blank" rel="noreferrer" data-testid="save-json">Evidence (.json)</a>
         </details>
         <span className="hint" role="status" data-testid="share-result-note">{shareNote}</span>
+        <span className="hint" role="status" data-testid="download-pdf-note">{pdfNote}</span>
         {/* One toggle per result: the plain answer, or every table and check (nothing is removed from the detailed view). */}
         {mode === "explore"
           ? <button type="button" className="btn" aria-expanded={false} onClick={() => onScience()} data-testid="to-science">Show details</button>

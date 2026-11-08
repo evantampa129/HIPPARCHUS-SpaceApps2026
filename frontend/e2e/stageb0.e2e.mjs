@@ -162,4 +162,34 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
       await pg.close();
     }
   });
+  test("3: the Download PDF button gives the PDF the server made, and says plainly when the server cannot", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const btn = pg.getByTestId("download-pdf");
+    await btn.waitFor({ timeout: 30000 });
+    assert.equal((await btn.innerText()).trim(), "Download PDF");
+    // The offline test server has no TeX in some setups, so both answers are checked with a stubbed route.
+    await pg.route("**/report.pdf", (r) => r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "The PDF is not available on this server. Use the LaTeX source (.tex.zip) and compile it on your own machine." }) }));
+    await btn.click();
+    await pg.getByTestId("download-pdf-note").filter({ hasText: "not available on this server" }).waitFor({ timeout: 10000 });
+    assert.match(await pg.getByTestId("download-pdf-note").innerText(), /\.tex\.zip/);
+    await pg.unroute("**/report.pdf");
+    await pg.route("**/report.pdf", (r) => r.fulfill({ status: 200, contentType: "application/pdf", body: "%PDF-1.5 stub" }));
+    const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 10000 }), btn.click()]);
+    assert.match(dl.suggestedFilename(), /^hipparchus_.*\.pdf$/);
+    await pg.close();
+  });
+
+  test("3: the Download PDF button fits a 390 px screen and passes the rendered-text lint", async () => {
+    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "science" });
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    await pg.getByTestId("download-pdf").waitFor({ timeout: 30000 });
+    const m = await pg.evaluate(() => { const b = document.querySelector('[data-testid="download-pdf"]').getBoundingClientRect(); return { right: b.right, w: window.innerWidth, s: document.documentElement.scrollWidth, fs: parseFloat(getComputedStyle(document.querySelector('[data-testid="download-pdf"]')).fontSize) }; });
+    assert.ok(m.right <= m.w && m.s <= m.w, `no overflow: ${JSON.stringify(m)}`);
+    assert.ok(m.fs >= 12, `label ${m.fs}px`);
+    for (const b of lint(await (async () => { await openEverything(pg); return visibleText(pg); })())) assert.fail(b);
+    await pg.close();
+  });
 });

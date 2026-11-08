@@ -23,6 +23,7 @@ Run <ID> (cached result, 2 epochs)
 ← All cases
 Share this result
 ⬇ Save this result
+Download PDF
 More formats
 Text (.txt)
 ·

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -23,8 +24,9 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from hipparchus import minireport
+from hipparchus import calibration_floor, minireport
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
+from hipparchus.display_verdict import run_verdict
 
 REPORT_DIR = ROOT / "submission" / "bundles" / "reports"
 
@@ -95,7 +97,7 @@ class _Paper:
             self.parts.append(table(head, rows, align, small).replace("@CAP@", caption) + "\n")
 
     def figure(self, name: str, caption: str) -> None:
-        self.parts.append(f"\\begin{{figure}}[ht]\n\\centering\n\\includegraphics[width=0.92\\linewidth]{{figures/{name}.png}}\n"
+        self.parts.append(f"\\begin{{figure}}[ht]\n\\centering\n\\includegraphics[width=\\linewidth]{{figures/{name}.png}}\n"
                           f"\\caption{{{caption}}}\n\\end{{figure}}\n\n")
 
     def items(self, items: list[str]) -> None:
@@ -109,18 +111,58 @@ PREAMBLE = r"""\documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{mathpazo}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[font=small,labelfont=bf]{caption}
-\usepackage{xurl}
+\usepackage{url}
+\Urlmuskip=0mu\relax
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\=\do\?\do\&\do\:\do\a\do\b\do\c\do\d\do\e\do\f\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
 \usepackage[hidelinks]{hyperref}
+\DeclareUnicodeCharacter{00B5}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
 \setlength{\tabcolsep}{4pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \sloppy
 """
+
+
+VERDICT_WORDS = {"changed": "Changed", "likely": "Likely changed, not confirmed", "notsig": "No clear change", "refused": "Refused"}
+
+
+def verdict_of(comps: list[dict]) -> str:
+    """The run verdict of the app, from copies of the pairs with the calibration allowance added the way the live route adds it."""
+    floor = calibration_floor.load()
+    pairs = [json.loads(json.dumps(c)) for c in comps]
+    for p in pairs:
+        calibration_floor.annotate(p, floor)
+    return run_verdict(pairs)
+
+
+def verdict_block(ev: dict) -> str:
+    """The verdict word and its sentence for the top of the report, with the numbers of the strongest valid pair (read from the evidence)."""
+    comps = ev["comparisons"]
+    kind = verdict_of(comps)
+    sigma = f"{ev['config']['detection_sigma']:g}"
+    if not comps:
+        sentence = "No pair of exposures can be compared, so the tool makes no brightness claim for this target."
+        return f"\\noindent{{\\Large\\bfseries {esc(VERDICT_WORDS[kind])}.}}\\quad {esc(sentence)}\\par\\medskip\\hrule\\bigskip\n\n"
+    best = max(comps, key=lambda c: abs(c["significance"]))
+    strongest = (f"The strongest valid pair differs by $\\times${num(best['flux_ratio'])} at {num(best['lambda_a_um'])} $\\mu$m "
+                 f"over {num(best['dt_days'], 0)} days.")
+    extra = {"changed": f" It passes {sigma}$\\sigma$ with the cautious calibration allowance and its comparison star agrees.",
+             "likely": f" It passes {sigma}$\\sigma$ with the central calibration allowance but not every check, so it is not confirmed.",
+             "notsig": f" No valid pair reaches {sigma}$\\sigma$ once the calibration allowance is included."}.get(kind, "")
+    return f"\\noindent{{\\Large\\bfseries {esc(VERDICT_WORDS[kind])}.}}\\quad {strongest}{extra}\\par\\medskip\\hrule\\bigskip\n\n"
 
 
 def _load(name: str, evidence_dir: Path) -> dict | None:
@@ -145,6 +187,7 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     dois = Counter((e["provenance"]["obs"]["release"], e["provenance"]["obs"]["doi"]) for e in ev["epochs"])
     t = ev.get("target") or {"name": "the position", "ra": ev["ra"], "dec": ev["dec"], "why": "Live analysis of a position chosen by the user."}
 
+    P.p(verdict_block(ev))
     P.section("Data")
     P.p(f"{esc(t['why'])} We ask whether {esc(t['name'])} (RA {num(t['ra'], 4)}$^\\circ$, Dec {num(t['dec'], 4)}$^\\circ$) changed brightness "
         f"between SPHEREx visits, comparing only exposures that saw it at the same wavelength on detector {esc(ev['detector'])}.")
@@ -311,7 +354,7 @@ def live_source_zip(ev: dict) -> bytes:
         for name, data in minireport.figures_from_evidence(ev, "change").items():
             z.writestr(f"figures/{name}.png", data)
         z.writestr("evidence.json", json.dumps(ev, indent=1, allow_nan=False))
-        z.writestr("README.txt", "Compile with:  latexmk -pdf report.tex\nNeeds a TeX distribution (article class, lmodern, booktabs, xurl, hyperref, microtype).\n"
+        z.writestr("README.txt", "Compile with:  latexmk -pdf report.tex\nNeeds a TeX distribution (article class, lmodern, booktabs, url, hyperref, microtype, mathpazo).\n"
                    "The numbers are read from evidence.json at the time of the analysis; this is a live result, not a published case.\n")
     return buf.getvalue()
 
@@ -337,7 +380,8 @@ def build_pdf(case: str, pdf_path: Path, evidence_dir: Path = EVIDENCE) -> bool:
             (d / "figures" / name).write_bytes(data)
         (d / "report.tex").write_text(render_tex(case, evidence_dir))
         r = subprocess.run([tool, "-pdf", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", "report.tex"],
-                           cwd=d, capture_output=True, text=True, timeout=300)
+                           cwd=d, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "SOURCE_DATE_EPOCH": "0", "FORCE_SOURCE_DATE": "1"})   # a fixed stamp in the PDF info, so no build date is stored
         out = d / "report.pdf"
         if r.returncode != 0 or not out.exists():
             raise RuntimeError(f"latexmk failed for {case}:\n{r.stdout[-1500:]}")

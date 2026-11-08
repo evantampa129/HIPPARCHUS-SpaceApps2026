@@ -324,10 +324,12 @@ def external_check(target_id: str) -> dict:
     return typo_deep(out)
 
 
+from .shift_stack_summary import Summary as ShiftStackSummaryModel
+
 SHIFT_STACK_EVIDENCE = archive.DATA_DIR.parent / "submission" / "evidence" / "shift_stack_real.json"
 
 
-@app.get("/shift_stack_summary")
+@app.get("/shift_stack_summary", response_model=ShiftStackSummaryModel)
 def shift_stack_summary() -> dict:
     """The stored shift-and-stack study with its false-alarm rates on real cutouts (EXPERIMENTAL, simulated movers; stored file, display only)."""
     if not SHIFT_STACK_EVIDENCE.exists():
@@ -671,7 +673,7 @@ def analysis_checks(aid: str, target: str | None = Query(None, max_length=64)) -
 
 @app.get("/analysis/{aid}/report.tex.zip")
 def report_tex_zip(aid: str) -> Response:
-    """The LaTeX source of this analysis as a zip (report.tex, figures, evidence.json). The server compiles nothing; TeX is not installed in the image."""
+    """The LaTeX source of this analysis as a zip (report.tex, figures, evidence.json). The PDF route compiles the same source when TeX is installed."""
     from hipparchus import minireport_tex
     r = _get(aid)
     pub = json.loads(json.dumps(_public(r), allow_nan=False))
@@ -679,6 +681,26 @@ def report_tex_zip(aid: str) -> Response:
         raise HTTPException(404, "This analysis has no epochs to report.")
     return Response(minireport_tex.live_source_zip(pub), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}_latex.zip"'})
+
+
+@app.get("/analysis/{aid}/report.pdf", include_in_schema=False)
+def report_pdf(aid: str) -> Response:
+    """The report of this analysis as a PDF, compiled on the server from the same report.tex the .tex.zip holds (no shell escape, time and size limits)."""
+    from hipparchus import minireport, minireport_tex, pdf_compile
+    r = _get(aid)
+    pub = json.loads(json.dumps(_public(r), allow_nan=False))
+    if not pub.get("comparisons") and not pub.get("epochs"):
+        raise HTTPException(404, "This analysis has no epochs to report.")
+    try:
+        data = pdf_compile.compile_pdf(minireport_tex.render_tex_live(pub),
+                                       {f"{n}.png": b for n, b in minireport.figures_from_evidence(pub, "change").items()})
+    except pdf_compile.PdfUnavailable as e:
+        raise HTTPException(503, str(e))
+    except pdf_compile.PdfBusy as e:
+        raise HTTPException(429, str(e), headers={"Retry-After": "5"})
+    except pdf_compile.PdfFailed as e:
+        raise HTTPException(500, str(e))
+    return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.pdf"'})
 
 
 # We keep the explorer endpoints (sky, spectrum, native pixels) in their own router.

@@ -545,6 +545,38 @@
      "name": "shift and stack: the false-alarm sentence"
     }
    ]
+  },
+  {
+   "id": "b3-pdf-download",
+   "description": "The Download PDF route compiles report.tex on the server with a time limit, two at once and a plain message without TeX",
+   "tests": [
+    {
+     "file": "backend/tests/test_pdf_route.py",
+     "name": "test_a_third_compile_at_once_is_told_to_try_again"
+    },
+    {
+     "file": "backend/tests/test_pdf_route.py",
+     "name": "test_without_tex_the_route_says_so_and_points_to_the_zip"
+    },
+    {
+     "file": "backend/tests/test_pdf_route.py",
+     "name": "test_a_slow_compile_is_stopped_with_a_plain_message"
+    },
+    {
+     "file": "frontend/e2e/stageb0.e2e.mjs",
+     "name": "3: the Download PDF button gives"
+    }
+   ]
+  },
+  {
+   "id": "b3-pdf-content",
+   "description": "The PDF names the verdict, the strongest ratio and the data DOIs, and carries no made date",
+   "tests": [
+    {
+     "file": "backend/tests/test_pdf_route.py",
+     "name": "test_pdf_has_the_verdict_the_ratio_the_dois_and_no_made_date"
+    }
+   ]
   }
  ]
 }
