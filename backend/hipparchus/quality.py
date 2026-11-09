@@ -1,4 +1,11 @@
-"""Load one SPHEREx cutout and decide whether it can be used for a measurement."""
+"""Load one SPHEREx cutout and decide whether it can be used for a measurement.
+
+Pipeline stage: VERIFY (quality gate before any comparison).
+Inputs : a cutout FITS file (IMAGE, FLAGS, VARIANCE, ZODI HDUs), the target RA/Dec.
+Outputs: an Epoch (image, variance, flags, target pixel, wavelength, time) and a
+         list of Issue records (blocking errors or warnings). An epoch with a
+         blocking Issue is refused rather than silently measured.
+"""
 
 from __future__ import annotations
 
@@ -94,7 +101,13 @@ class Epoch:
         return not any(i.severity == "reject" for i in self.issues)
 
 
-def _plane_masks(header) -> dict[str, int]:
+def plane_bits(header) -> dict[str, int]:
+    """{flag-plane name: bit value} read from the FLAGS extension header (the cards MSKNnnnn, MSKMnnnn).
+
+    The names and bit values come from the file itself, so a different pipeline version gives different planes. A name
+    without a bit value is skipped. This is the public form of the helper that scripts, tests and the candidate API
+    already used under its private name.
+    """
     # We build {plane name: bit value} from the header, e.g. {"HOT": 1024, ...}.
     out = {}
     for key in header:
@@ -104,6 +117,9 @@ def _plane_masks(header) -> dict[str, int]:
             if bit is not None:
                 out[str(header[key]).strip()] = int(bit)
     return out
+
+
+_plane_masks = plane_bits   # the old private name stays valid: it is used throughout the scripts and tests
 
 
 # Extensions the checks below cannot work without. We refuse a file that lacks
@@ -116,6 +132,18 @@ def target_pixel(wcs: WCS, ra: float, dec: float) -> tuple[float, float]:
     RA 359.999 and an image centred at RA 0.001 still line up."""
     x, y = wcs.world_to_pixel_values(ra % 360.0, dec)
     return float(x), float(y)
+
+
+def pixel_area_arcsec2(wcs, x: float, y: float) -> float:
+    """Sky area of one pixel at (x, y) from the full WCS (SIP included), by central differences."""
+    pts = np.array([[x - .5, y], [x + .5, y], [x, y - .5], [x, y + .5]])
+    ra, dec = wcs.pixel_to_world_values(pts[:, 0], pts[:, 1])
+    c = np.cos(np.radians(dec.mean()))
+    # We unwrap RA so a field at RA 0/360 does not produce a 360-degree step.
+    ra = np.degrees(np.unwrap(np.radians(ra)))
+    jx = np.array([(ra[1] - ra[0]) * c, dec[1] - dec[0]])
+    jy = np.array([(ra[3] - ra[2]) * c, dec[3] - dec[2]])
+    return float(abs(jx[0] * jy[1] - jx[1] * jy[0]) * 3600 ** 2)
 
 
 def wavelength_at(h: fits.HDUList, x: float, y: float, source: str) -> tuple[float, float, str, str | None]:

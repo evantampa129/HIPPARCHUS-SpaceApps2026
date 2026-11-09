@@ -1,5 +1,9 @@
 """Evidence graph: every result linked back to the archive records it came from.
 
+Pipeline stage: EXPLAIN (provenance).
+Inputs : an analysis result dict with archive queries, cutouts, epochs and pairs.
+Outputs: a nodes/edges evidence graph with checksums.
+
 Nodes are the dataset releases (with their DOI), the archive queries (with the
 checksum of each raw answer), the observations, the downloaded cutouts (with
 their checksum), the checked epochs, and the compared or refused pairs. An
@@ -17,12 +21,14 @@ def build(result: dict) -> dict:
         nodes.setdefault(nid, {"id": nid, "kind": kind, **attrs})
         return nid
 
+    # We link each archive query to its dataset release, so every raw answer is traceable by checksum.
     for q in result.get("archive_queries", []):
         ds = node(f"dataset:{q['release']}", "dataset", release=q["release"])
         qid = node(f"query:{q['sha256'][:16]}", "archive_query", url=q["url"], sha256=q["sha256"])
         edges.append((qid, ds))
     query_of = {q["release"]: f"query:{q['sha256'][:16]}" for q in result.get("archive_queries", [])}
 
+    # We chain epoch -> cutout -> observation -> query/dataset, so each epoch leads back to a DOI.
     for e in result["epochs"]:
         o = e["provenance"]["obs"]
         c = e["provenance"]["cutout"]
@@ -58,6 +64,7 @@ def unsourced(graph: dict) -> list[str]:
         out_edges.setdefault(e["from"], []).append(e["to"])
     nodes = {n["id"]: n for n in graph["nodes"]}
 
+    # We walk the edges from each result node and accept it only if some path ends at a dataset carrying a DOI.
     def reaches_doi(nid, seen=()):
         n = nodes.get(nid)
         if n is None or nid in seen:
