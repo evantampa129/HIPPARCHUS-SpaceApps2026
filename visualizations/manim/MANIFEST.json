@@ -1,5 +1,5 @@
 {
- "what": "HIPPARCHUS Manim scenes M01-M15",
+ "what": "HIPPARCHUS Manim scenes M01-M19",
  "label_types": [
   "DATA-DRIVEN",
   "SIMULATED",
@@ -669,6 +669,170 @@
     }
    },
    "duration_s": 3.5,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M16",
+   "module": "scenes/m16_eps_ind_bayes.py",
+   "class": "M16EpsIndBayes",
+   "title": "Epsilon Indi B: does the motion explain the positions?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · eps_ind_b_bayes_factor.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/eps_ind_b_bayes_factor.json",
+     "sha256": "b474898da3e9d569ba7fbe317f49a7638e2736a02b2a9d5688ae97cbd23d66cc"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m16_eps_ind_bayes.mp4",
+     "bytes": 188621,
+     "sha256": "69fabd0cd203982958aceca1f0848bc124b850cd88dbda629eaa06fae5c31662"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m16_eps_ind_bayes.png",
+     "bytes": 298518,
+     "sha256": "bfdcf3fa3c0b43ad79f56d316d398de0cd993e953fae4b7780e46917b4eba4b0"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m16_eps_ind_bayes.mp4",
+     "bytes": 73818,
+     "sha256": "9e8a338ffe3240767a9d59c1438ab52089a77aebeb33c4800d3dafb984de10a9"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m16_eps_ind_bayes_poster.png",
+     "bytes": 166088,
+     "sha256": "e014665e50618b215d27d963fdd4aa8151fc946a4a977ba4171a21be4b11c01a"
+    }
+   },
+   "duration_s": 4.7,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M17",
+   "module": "scenes/m17_injection_recovery.py",
+   "class": "M17InjectionRecovery",
+   "title": "Injection-recovery: how faint can the aperture still see?",
+   "labels": [
+    "SIMULATED"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · injection_recovery_real_cutouts.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/injection_recovery_real_cutouts.json",
+     "sha256": "98cc5221351dbcb07ff15df9c3722ed50eca0b806e4fd30474c905a194c0fb04"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m17_injection_recovery.mp4",
+     "bytes": 209867,
+     "sha256": "0bb4b65cdeedfe4b85bf89316b1acc7333d3e9dd6ae3752326a7b9b1f6775bd6"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m17_injection_recovery.png",
+     "bytes": 320976,
+     "sha256": "ca55435247c7116b3923ebe94db75e23a406f9c35e4e6a5851d6b89b4e48284f"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m17_injection_recovery.mp4",
+     "bytes": 79433,
+     "sha256": "ff27e63d55e78cd4f74b612c0d70e4e0c67b71f53c28c3948bb851623fbd16c2"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m17_injection_recovery_poster.png",
+     "bytes": 174871,
+     "sha256": "dd5cbdeb70def512ec5b5c36f69e388fb9a21c0fea5b063cc5d3b0aff4bcf454"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M18",
+   "module": "scenes/m18_forced_photometry.py",
+   "class": "M18ForcedPhotometry",
+   "title": "Forced photometry: do the Gaia positions carry measurable flux?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · forced_photometry_gaia.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/forced_photometry_gaia.json",
+     "sha256": "a35bba7bf4158c204b42289c5084be783df511015c4fc63be3eb8439a7fb2775"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m18_forced_photometry.mp4",
+     "bytes": 266376,
+     "sha256": "bcc5464a3b8b734fa1fb071ab7a8b4da951321bdf0bf8c8d11cf040870e2c4af"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m18_forced_photometry.png",
+     "bytes": 401256,
+     "sha256": "2ec6ab31d454ca08e80e6dfd7adfc0e934e2658070cf6151a642b8ab71269e08"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m18_forced_photometry.mp4",
+     "bytes": 106502,
+     "sha256": "899e0814db714f2be23687aa0295ab93aa51b3967a356e486e6e2a8dda17f8d1"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m18_forced_photometry_poster.png",
+     "bytes": 218616,
+     "sha256": "37f7472bb79518dd742cf44636be4c0892a06b9eda9016061965206f77d29dc7"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M19",
+   "module": "scenes/m19_registration_diagnostic.py",
+   "class": "M19RegistrationDiagnostic",
+   "title": "Registration: how far apart do two epochs sit on the sky?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · registration_diagnostic_wide.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/registration_diagnostic_wide.json",
+     "sha256": "274a53e01667bef5ea5df7c91b3bb1ed85abbb3d8dd0fd4846082878488aafdc"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m19_registration_diagnostic.mp4",
+     "bytes": 203751,
+     "sha256": "7826c63bc1d01f9dcb61068f27cc600db4c84912b4309013ba7709ae49b4667c"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m19_registration_diagnostic.png",
+     "bytes": 312232,
+     "sha256": "439319397134852bfe19fef1a9f903ff046d18f5270b86f3dbec4873701674e8"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m19_registration_diagnostic.mp4",
+     "bytes": 77133,
+     "sha256": "9749a167ac8dde3c23efd8c3ccf5063290cd45e8b5a01e91ad207a1b17295350"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m19_registration_diagnostic_poster.png",
+     "bytes": 171505,
+     "sha256": "416372c2f6326153111b0882316b039084ab94ddec4b64990ae9371514c28475"
+    }
+   },
+   "duration_s": 5.4,
    "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
   }
  ]
