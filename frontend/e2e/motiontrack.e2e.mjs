@@ -29,6 +29,12 @@ describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required
 
   const open = async (viewport, track) => {
     const page = await suite.newPage(viewport);
+    // The server says which presets have a stored track; this mock stands for a server that has one (the page does not ask for a track otherwise).
+    await page.route(/\/targets(\?.*)?$/, async (r) => {
+      const res = await r.fetch();
+      const body = (await res.json()).map((t) => ({ ...t, has_motion_track: !!track }));
+      await r.fulfill({ response: res, json: body });
+    });
     await page.route("**/motion_track/*", (r) => (track ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(track) })
       : r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "none" }) })));
     await page.goto(`${base}/?${PRESET}&autorun=0`);

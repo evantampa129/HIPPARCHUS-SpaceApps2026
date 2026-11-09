@@ -206,12 +206,12 @@ describe("Without the evidence directory the two targets say so and nothing is i
     const t = await (await fetch(`${base}/api/targets`)).json();
     assert.deepEqual(t.map((x) => x.id), ["rw_aur", "barnard", "wise0855"]);
     const st = await (await fetch(`${base}/api/target-evidence/status`)).json();
-    assert.equal(st.directory_configured, false); assert.match(st.reason, /HIPPARCHUS_TARGET_EVIDENCE_DIR is not set/);
+    assert.equal(st.directory_configured, false); assert.match(st.reason, /No stored cutouts of this target are available on this server/);
     assert.equal((await fetch(`${base}/api/target-evidence/eps_indi_b/analysis`)).status, 503);
     await page.goto(`${base}/#analysis`);
     await page.getByText("Show the five targets and their coverage").click();
     const lv = await page.getByTestId("levels-eps_indi_b").innerText();
-    assert.match(lv, /OBSERVATIONS_AVAILABLE: no/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: no/); assert.match(lv, /not set/);
+    assert.match(lv, /OBSERVATIONS_AVAILABLE: no/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: no/); assert.match(lv, /No stored cutouts of this target are available on this server/);
     assert.equal(await page.getByRole("button", { name: "Epsilon Indi B", exact: true }).count(), 0);
   });
 });

@@ -121,7 +121,8 @@ def health() -> dict:
 @app.get("/targets")
 def targets() -> list[dict]:
     # The stored-evidence presets (Epsilon Indi B, R Draconis) are added only when the operator configured and verified the evidence directory; otherwise this is TARGETS.
-    return TARGETS + target_evidence.presets()
+    # has_motion_track tells the page whether /motion_track/{id} has anything to show, so it never asks (and logs a 404) for a target without that evidence.
+    return [{**t, "has_motion_track": _has_motion_track(t["id"])} for t in TARGETS + target_evidence.presets()]
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"
@@ -179,6 +180,18 @@ class MotionTrackResponse(BaseModel):
     fit: dict[str, float | int | str]
     published: dict[str, float | str] | None
     epochs: list[TrackEpoch]
+
+
+def _has_motion_track(target_id: str) -> bool:
+    """True when a measured proper-motion fit is stored for this target (the same condition under which /motion_track answers 200)."""
+    key = PROPER_MOTION_IDS.get(target_id)
+    if key is None or not PROPER_MOTION.exists():
+        return False
+    try:
+        t = json.loads(PROPER_MOTION.read_text())["targets"].get(key)
+    except (OSError, ValueError, KeyError):
+        return False
+    return bool(t) and t["fit"].get("status") == "measured"
 
 
 @app.get("/motion_track/{target_id}", response_model=MotionTrackResponse)
