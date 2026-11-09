@@ -87,7 +87,7 @@ The Space's disk is not persistent, so the first analysis after a restart downlo
 
 | Target | Verdict | Why (numbers) | Evidence |
 |---|---|---|---|
-| RW Aurigae | **changed** | 8 of 1540 pairs pass and all 8 differ, up to ×2.56 (175σ formal, ≈12σ with a 12.5% calibration floor) | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| RW Aurigae | **changed** | 8 of 1540 pairs pass; 8 of 8 reach 5σ on statistical errors, 7 of 8 with the central calibration floor (2.3%) and 2 of 8 with the conservative floor (10.0%), up to ×2.56 (175σ statistical, 6.1σ conservative). The floor rests on N=6 control ratios and is poorly constrained | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | WISE 0855 | **no significant change** | largest 1.93σ in 27 pairs; too faint to prove it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
 | Barnard's Star | **refused** | 0 of 58 epochs usable, flagged pixels on the star in all 58 | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
 | Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; its motion is in the proper-motion table below (EXPERIMENTAL, not blind) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
