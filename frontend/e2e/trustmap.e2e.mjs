@@ -178,7 +178,8 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     }
     const summary = sections.filter({ has: page.locator("[data-testid=run-stats]") }).first();
     const tag = (await summary.getByTestId("run-tag").innerText()).trim();
-    assert.match(tag, /^Run [0-9a-f]{8} \((cached|live|stored), \d{4}-\d{2}-\d{2}, \d+ epochs?\)$/);
+    // RULE CHANGE (owner): the run tag no longer carries a date, so the expected form is "Run <id> (<cached|live|stored> result, N epochs)".
+    assert.match(tag, /^Run [0-9a-f]{8} \((cached|live|stored) result, \d+ epochs?\)$/);
     assert.equal(await summary.getByTestId("run-tag").getAttribute("data-run"), tagged[0], "the comparison table is not from the run of the summary");
     assert.match(tagged[2], /\.json$/, "the stability table names the stored evidence file it was computed on");
     // No section that holds a stat block or a table of numbers lacks a label.
