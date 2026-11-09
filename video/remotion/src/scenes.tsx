@@ -232,7 +232,7 @@ export const SceneAction: React.FC<{ lens?: number[] }> = ({ lens }) => {
         ))}
       </div>
       <Credit style={{ left: WX }}>
-        Real screen recording of the app (local build of the current commit, stored presets, real SPHEREx cutouts, 2026-12-16)
+        Real screen recording of the app (local build of the current commit, stored presets, real SPHEREx cutouts)
       </Credit>
     </AbsoluteFill>
   );

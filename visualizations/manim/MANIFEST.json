@@ -848,29 +848,33 @@
     {
      "file": "submission/evidence/proper_motion.json",
      "sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf"
+    },
+    {
+     "file": "submission/evidence/proper_motion_parallax.json",
+     "sha256": "0cf1af45c09732826b31216f07b3d10f8e02d06aaacc0239bb57e033e443a1a1"
     }
    ],
    "derived_inputs": [],
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m20_proper_motion.mp4",
-     "bytes": 278990,
-     "sha256": "9e022ca56a50749b1cc24258085afea184a87b99b3135ae6604965f547809b78"
+     "bytes": 286169,
+     "sha256": "98c846efa1571ec7b8b0019233103afd2cc946d7170c78c603738f6f3ed14b4b"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m20_proper_motion.png",
-     "bytes": 439720,
-     "sha256": "2a9d35848be089dbe411012191c39de28c3661a1586afd48ace02e12610a1066"
+     "bytes": 451504,
+     "sha256": "16ada59bd0ce5a62f8243dac38230c43828bff761e2176d72253d9c15f2f05b4"
     },
     "web_mp4": {
      "path": "docs/media/manim/m20_proper_motion.mp4",
-     "bytes": 95368,
-     "sha256": "6d5f5bbd26018e6bc93f8a776ca329fec6bc67b7db6e7ead43f329c6658feb5f"
+     "bytes": 97950,
+     "sha256": "fb412b956916b4e04a1935e5627b20b430b4ccdc5c994bc11caf9354a69de84b"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m20_proper_motion_poster.png",
-     "bytes": 235864,
-     "sha256": "d56f9b3127eca6548ab2593ea563f2e213fb9a79ededb00737f0cb2eedeca775"
+     "bytes": 242091,
+     "sha256": "d34091ddfd3ce973387e54a5b843ee18d05baf655f763dceb793d94599bb7d6f"
     }
    },
    "duration_s": 5.4,

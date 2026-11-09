@@ -9,25 +9,35 @@ from hviz import data as D
 from hviz.plot import Panel
 from hviz.style import BG, MODEL, MUTED, OBSERVED, TEXT, UNCERTAINTY, HScene, T
 
-EVIDENCE = ["proper_motion.json"]
+EVIDENCE = ["proper_motion.json", "proper_motion_parallax.json"]
 T_RANGE = (-0.7, 0.5)     # years since the fit's reference epoch
 Y_RANGE = (-8.0, 6.0)     # arcsec north of the fitted reference position
 
 
 def numbers():
+    # The per-epoch centroids come from proper_motion.json; the fit, the parallax and the Gaia comparison are the published ones in proper_motion_parallax.json.
     d = D.load("proper_motion.json")
+    px = D.load("proper_motion_parallax.json")
     b = d["targets"]["barnard"]
-    f, pub = b["fit"], b["published"]
+    pb = px["targets"]["barnard"]
+    f, new, cmp_ = b["fit"], pb["new_fit_with_parallax"], pb["comparisons"][0]
+    plx = pb["parallax"]["value_mas"] / 1000.0
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend"))
+    from hipparchus.motion_parallax import parallax_factors
+    rows = [e for e in b["epochs"] if e["selected"]]
+    _, f_north = parallax_factors([e["mjd"] for e in rows], f["ref_ra_deg"], f["ref_dec_deg"])
     pts = []
-    for e in b["epochs"]:
-        if not e["selected"]:
-            continue
+    for e, fn in zip(rows, f_north):
         t = (e["mjd"] - f["t0_mjd"]) / 365.25
-        north = (e["dec"] - f["ref_dec_deg"]) * 3600.0
+        north = (e["dec"] - f["ref_dec_deg"]) * 3600.0 - plx * float(fn)
         pts.append((t, north))
     return {"pts": pts, "n_used": f["n_selected"], "n_loaded": b["n_epochs_loaded"],
-            "mu_n": f["mu_N_arcsec_yr"], "mu_n_err": f["mu_N_err"], "gaia_mu_n": pub["published_mu_N_arcsec_yr"],
-            "diff_sigma": pub["diff_N_sigma"], "label": d["label"], "name": b["name"]}
+            "mu_n": new["mu_N_arcsec_yr"], "gaia_mu_n": cmp_["new_fit"]["catalogue_N_arcsec_yr"],
+            "mu_tot": new["mu_total_arcsec_yr"], "mu_tot_err": new["mu_total_err"],
+            "gaia_tot": cmp_["new_fit"]["catalogue_total_arcsec_yr"], "diff_sigma": cmp_["new_fit"]["diff_total_sigma"],
+            "label": d["label"], "name": b["name"]}
 
 
 class M20ProperMotion(HScene):
@@ -58,8 +68,8 @@ class M20ProperMotion(HScene):
         fit = line(n["mu_n"], MODEL, False)
         self.play(Create(fit), run_time=0.5)
         self.play(Create(gaia), run_time=0.7)   # dashed, drawn over the fit: the two slopes differ by less than a line width
-        k_fit = T(f'fit (weighted line): {n["mu_n"]:+.2f} ± {n["mu_n_err"]:.2f} arcsec/yr', 16, MODEL, weight=BOLD)
-        k_gaia = T(f'Gaia DR3: {n["gaia_mu_n"]:+.2f} arcsec/yr  ({n["diff_sigma"]:+.1f}σ from the fit)', 16, TEXT)
+        k_fit = T(f'fit, parallax removed: {n["mu_tot"]:.2f} ± {n["mu_tot_err"]:.2f} arcsec/yr, toward north', 16, MODEL, weight=BOLD)
+        k_gaia = T(f'Gaia DR3: {n["gaia_tot"]:.2f} arcsec/yr  ({n["diff_sigma"]:+.1f}σ from the fit)', 16, TEXT)
         key = VGroup(k_fit, k_gaia).arrange(DOWN, aligned_edge=LEFT, buff=0.1).move_to([-1.9, -2.6, 0])
         key.align_to(panel.box, LEFT)
         note = T(f'{n["label"]}: cutouts centred on the catalogue position, not a blind detection', 14, UNCERTAINTY)

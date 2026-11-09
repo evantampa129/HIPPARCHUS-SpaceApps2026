@@ -11,7 +11,7 @@ export const CUES: Cue[] = [
   { startMs: 10300, endMs: 12900, text: "Two dates, two wavelengths: not proof of real change." },
   { startMs: 13200, endMs: 17600, text: "RW Aurigae: only 8 of 1,540 pairs pass the checks." },
   { startMs: 17900, endMs: 19900, text: "Barnard’s Star moves 10.29″ a year; Gaia DR3: 10.39″." },
-  // Final fix round (2026-12-16, item 12): one caption per shot. The RW Aurigae scene runs 20.0 to 22.2 s and the Barnard’s Star scene from 22.2 s,
+  // One caption per shot. The RW Aurigae scene runs 20.0 to 22.2 s and the Barnard’s Star scene from 22.2 s,
   // so "Barnard’s Star: refused." no longer sits over the RW Aurigae picture. The three-word Barnard line is up 1.5 s.
   { startMs: 20100, endMs: 22200, text: "RW Aurigae: likely ×2.56 brighter, not confirmed." },
   { startMs: 22300, endMs: 23800, text: "Barnard’s Star: refused." },
