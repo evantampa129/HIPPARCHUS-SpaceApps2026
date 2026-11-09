@@ -8,6 +8,9 @@ point source at a fixed offset (RW Aur B, 1.4-1.6" from A in Gaia DR3, i.e.
 Fisher matrix (correlation of the two fluxes) and profile likelihood in the
 flux fraction of B and in the separation.
 
+Method reference: the effective-PSF idea follows Anderson & King (2000, PASP 112, 1360,
+doi:10.1086/316632; bib key anderson2000). We use the SPHEREx-supplied ePSF tables, not a PSF we derive.
+
 Each epoch is a dict made by `epoch_box`:
   img, var, good, xx, yy  9x9 native pixels around the target (MJy/sr, MJy^2/sr^2)
   psf, ovs                its ePSF table (psf_photometry.load_epsf)
@@ -17,6 +20,10 @@ Each epoch is a dict made by `epoch_box`:
 A shift in pixels moves every component together (a WCS error or a common offset).
 Fluxes are amplitude x ePSF, in MJy/sr summed over pixels, as in psf_photometry.
 Cost: one linear solve per evaluation (9x9 pixels, <= ~6 columns), ~0.3 ms.
+
+Pipeline stage: CHALLENGE (R&D test of source separability, not used by published numbers).
+Inputs : several epochs of one field (image, variance, flags, ePSF), a common sky position, an optional fixed-offset companion.
+Outputs: joint flux estimates per epoch, Fisher-matrix flux correlation, and profile likelihoods for the flux fraction and separation.
 """
 
 from __future__ import annotations
@@ -67,6 +74,7 @@ def solve(e, shift, model="single", comps=None):
     cols, nc = _columns(e, shift, model, comps)
     g = e["good"]
     X = np.stack([c[g] for c in cols], 1)
+    # We weight each good pixel by its inverse variance, so the solve is a weighted linear least squares.
     w = 1.0 / e["var"][g]
     A = (X.T * w) @ X
     # pinv, not inv: at zero separation the A and B columns are identical
@@ -87,6 +95,8 @@ def fit_epoch(e, model="single", free_shift=True, comps=None):
     """One epoch alone: fluxes + sky, and a free 2-D pixel shift (|shift| <= MAX_SHIFT_PX) if asked."""
     shift = np.zeros(2)
     if free_shift:
+        # We search the 2-D pixel shift non-linearly; the fluxes follow linearly at each trial shift,
+        # and a steep penalty keeps the shift inside MAX_SHIFT_PX.
         res = _nm(lambda s: solve(e, s, model, comps)[2] + 1e6 * max(0.0, math.hypot(*s) - MAX_SHIFT_PX), [0.0, 0.0])
         shift = res.x
     beta, cov, chi2, n, nc = solve(e, shift, model, comps)
@@ -100,6 +110,7 @@ def fit_joint(E, model="single", free=True, comps_list=None):
 
     def total(off):
         return sum(solve(e, e["sky_to_pix"] @ off, model, c)[2] for e, c in zip(E, comps_list))
+    # We fit one sky offset for all epochs, so that a common astrometric error is not absorbed per epoch.
     off = _nm(total, [0.0, 0.0], scale=0.3).x if free else np.zeros(2)
     per = []
     for e, c in zip(E, comps_list):
@@ -210,6 +221,7 @@ def profile_fraction(e, fgrid, free_shift=True):
     out, shifts = [], []
     (xa, ya), (xb, yb) = e["comps"][:2]
     for f in fgrid:
+        # We fix the flux fraction, so A and B merge into one mixed-PSF template and only the shift is non-linear.
         def chi(s, f=f):
             cols_a, _ = _columns(dict(e, comps=[(xa, ya)]), s, "single")
             cols_b, _ = _columns(dict(e, comps=[(xb, yb)]), s, "single")
