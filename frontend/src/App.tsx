@@ -10,6 +10,7 @@ import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
+import { maskNote } from "./maskNote";
 import TrustMap from "./TrustMap";
 import FirstRun from "./FirstRun";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -66,6 +67,12 @@ const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 const doiUrl = (doi: string) => `https://doi.org/${doi}`;
+
+// The Analysis-form position as numbers for the All-Sky map; null while the fields are empty or not numeric.
+function formPosition(ra: string, dec: string): { ra: number; dec: number } | null {
+  const r = Number(ra), d = Number(dec);
+  return ra.trim() && dec.trim() && Number.isFinite(r) && Number.isFinite(d) && Math.abs(d) <= 90 ? { ra: r, dec: d } : null;
+}
 
 export default function App() {
   const [targets, setTargets] = useState<Target[]>([]);
@@ -334,7 +341,7 @@ export default function App() {
       <main>
       <div id="main" role="tabpanel" aria-labelledby={`tab-${view}`} tabIndex={-1}>
       {view === "sky" && <>
-        <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} embed={embed} />
+        <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} follow={formPosition(ra, dec)} embed={embed} />
         <Provenance dois={meta?.release_dois} note="The map is the official SPHEREx DR1 all-sky HiPS cube from IRSA (a visual mosaic, not a time series); context layers come from 2MASS, AllWISE and DSS2 and are not SPHEREx." />
       </>}
       {view === "candidates" && <>
@@ -404,7 +411,7 @@ export default function App() {
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" aria-describedby="share-note" />
           </label>
         </div>
-        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "The link reproduces the form below. It never starts a download by itself.")}</p>
+        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "The link reproduces the form above. It never starts a download by itself.")}</p>
       </section>
 
       <OfficialTargetsPanel onUse={useOfficial} />
@@ -433,7 +440,7 @@ export default function App() {
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
           {preset && !preset.evidence && <Stability id={preset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
           {preset && !preset.evidence && <TargetReport id={preset.id} />}
-          {preset && <MotionTrackPanel id={preset.id} />}
+          {preset && preset.has_motion_track !== false && <MotionTrackPanel id={preset.id} />}
         </>
       )}
       <Provenance dois={meta?.release_dois} note={res?.target_evidence
@@ -658,6 +665,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
             </div>
           )}
+          {maskNote(ep.issues) && <p className="hint mask-note" data-testid="mask-note" role="note"><span className="dot bad" /> {maskNote(ep.issues)}</p>}
           <p className="hint" data-testid="epoch-fov">Field of view {fmtArcmin(fovArcmin)} (the cutout is this wide, centred on the position).</p>
           {inspect && !px && !pxErr && <p className="hint" role="status">Loading native pixels…</p>}
           {pxErr && <p className="err-inline" role="alert">Pixel inspector unavailable ({pxErr}); showing the rendered image.</p>}
@@ -709,7 +717,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
       </fieldset>
       <table className="pairs">
-        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change ({unitShort(unit)})</th><th>Significance (statistical)</th><th>With floor</th><th>Centroid shift</th><th>Control star</th></tr></thead>
+        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change ({unitShort(unit)})</th><th>Significance (statistical)</th><th>With floor (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (
             <tr key={p.pair_id} onClick={() => onSelect(p)} className={selected?.pair_id === p.pair_id ? "sel" : ""}
@@ -720,7 +728,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
               <td>{fmt(p.lambda_a_um, 3)} / {fmt(p.lambda_b_um, 3)}</td>
               <td>{fmtFlux(inUnit(p.delta_flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.delta_flux_err, p.sr_per_pixel, unit), unit)}</td>
               <td className={p.changed ? "badt" : ""}>{fmt(p.significance, 1)}σ</td>
-              <td>{p.significance_with_floor != null ? `${fmt(p.significance_with_floor, 1)}σ` : "n/a"}</td>
+              <td>{p.significance_with_floor_conservative != null ? `${fmt(p.significance_with_floor_conservative, 1)}σ · ${p.significance_with_floor != null ? fmt(p.significance_with_floor, 1) : "n/a"}σ` : p.significance_with_floor != null ? `${fmt(p.significance_with_floor, 1)}σ` : "n/a"}</td>
               <td>{fmt(p.centroid_shift_arcsec.total, 2)}″</td>
               <td>{controlCell(p)}</td>
             </tr>
@@ -731,8 +739,9 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
       {r.calibration_floor && (
         <p className="hint" data-testid="floor-note">
           Calibration floor (EXPERIMENTAL): {(100 * r.calibration_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.interval_68[1]).toFixed(1)}%,
-          95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}%), measured from {r.calibration_floor.n_ratios} control-star ratios in the stored RW Aur evidence. It is shown beside the
-          statistical significance and replaces nothing; the detection rule is unchanged.
+          95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}%), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
+          "Significant with floor" is decided with the conservative value, the 95% upper limit; the central value is shown beside it. Both sit next to the
+          statistical significance and replace nothing; the detection rule is unchanged.
         </p>
       )}
     </section>

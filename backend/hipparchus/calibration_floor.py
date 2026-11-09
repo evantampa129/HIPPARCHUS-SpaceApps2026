@@ -89,6 +89,11 @@ def annotate(pair: dict[str, Any], floor: dict[str, Any] | None) -> None:
     pair["calibration_floor"] = f
     if f is not None and pair.get("flux_ratio") is not None and pair.get("delta_flux_err") is not None:
         pair["significance_with_floor"] = significance_with_floor(pair["flux_ratio"], pair["delta_flux_err"], fa.get("flux"), f)
+    # The conservative floor (the 95 % upper limit) is the one that decides "significant with floor"; the central value is shown beside it.
+    fc = floor.get("upper_95") if floor else None
+    pair["calibration_floor_conservative"] = fc
+    if fc is not None and pair.get("flux_ratio") is not None and pair.get("delta_flux_err") is not None:
+        pair["significance_with_floor_conservative"] = significance_with_floor(pair["flux_ratio"], pair["delta_flux_err"], fa.get("flux"), fc)
     ctrl = pair.get("control_star")
     if not ctrl:
         pair["control_check"] = "no_control_star"

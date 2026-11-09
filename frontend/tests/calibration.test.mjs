@@ -80,3 +80,15 @@ test("the summary shows the status instead of a zero", async () => {
   assert.ok(app.includes('data-testid="null-test-status"') && app.includes("null test not possible"));
   assert.doesNotMatch(app, /\{r\.null_tests\.length\}<\/b><span>same-visit null tests/);
 });
+
+test("the conservative floor decides and the central value is shown beside it", async () => {
+  const p = { significance: 18.5, changed: true, control_star: null, significance_with_floor: 12.1, calibration_floor: 0.0234,
+    significance_with_floor_conservative: 6.4, calibration_floor_conservative: 0.1003 };
+  const t = C.floorLine(p);
+  assert.match(t, /conservative calibration floor of 10\.0% \(95% upper limit\): 6\.4σ/);
+  assert.match(t, /central floor 2\.3%: 12\.1σ/);
+  assert.match(t, /statistical only: 18\.5σ/);
+  assert.equal(C.significantWithFloor(p), true);
+  assert.equal(C.significantWithFloor({ ...p, significance_with_floor_conservative: 0.8 }), false);
+  assert.equal(C.significantWithFloor({ significance: 3, changed: false, control_star: null }), null);
+});
