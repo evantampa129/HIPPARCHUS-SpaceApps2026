@@ -619,6 +619,16 @@
      "name": "test_the_older_film_is_byte_for_byte_what_it_was"
     }
    ]
+  },
+  {
+   "id": "b0-2-order-independent",
+   "description": "The stored evidence typography test no longer depends on a public-server flag left set by another test",
+   "tests": [
+    {
+     "file": "backend/tests/test_display_strings_typography.py",
+     "name": "test_the_stored_evidence_cards_and_their_checks_are_clean_after_typo"
+    }
+   ]
   }
  ]
 }

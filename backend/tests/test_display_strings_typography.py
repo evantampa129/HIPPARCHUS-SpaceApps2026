@@ -84,11 +84,13 @@ def test_every_target_check_row_is_clean_as_served():
 
 def test_the_stored_evidence_cards_and_their_checks_are_clean_after_typo(tmp_path, monkeypatch, client):
     monkeypatch.setenv(te.ENV_DIR, str(build_dir(tmp_path / "evidence")))
+    # Another test may leave the public-server flag set; this test reads the stored evidence on purpose.
+    monkeypatch.setenv(te.ENV_ALLOW_PUBLIC, "1")
     te.reset_for_tests()
     try:
         for tid in ("eps_indi_b", "r_dra"):
             a = client.get(f"/target-evidence/{tid}/analysis")
-            assert a.status_code == 200
+            assert a.status_code == 200, a.text
             j = a.json()
             assert violations(f"card:{tid}", j, after_typo=True) == []
             c = client.get(f"/analysis/{j['analysis_id']}/checks")
