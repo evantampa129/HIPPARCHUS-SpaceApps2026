@@ -696,7 +696,8 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
   .hero .hero-actions { margin-top: 12px; }
   .hero .hero-actions .primary { padding: 10px 24px; min-height: 44px; }
   .hero-secondary { margin-top: 4px; }
-  .blink { width: min(150px, 100%); }
+  .hero .blink { width: min(120px, 100%); }
+  .hero .blink figcaption { margin-top: 4px; }
   .case.card { padding: 10px; }
   .cases .thumbs img { max-height: 120px; }
 }

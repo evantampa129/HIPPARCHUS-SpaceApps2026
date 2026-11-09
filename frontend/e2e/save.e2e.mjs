@@ -79,4 +79,14 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     assert.match(await a.getAttribute("href"), /classroom\.pdf$/);
     await page.close();
   });
+
+  // Audit M16 (owner 2026-12-15): at 390x844 the first card is partly visible above the fold.
+  test("M16: at 390 x 844 the first gallery card starts above the fold", async () => {
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("home-cases").waitFor();
+    const top = await page.getByTestId("home-cases").locator("article.case").first().evaluate((n) => n.getBoundingClientRect().top);
+    assert.ok(top < 830, `the first card starts at ${Math.round(top)} px, below the fold`);
+    await page.close();
+  });
 });
