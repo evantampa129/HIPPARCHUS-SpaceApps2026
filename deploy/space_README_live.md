@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 pinned: false
 license: mit
-short_description: Has this star really changed? NASA SPHEREx photos compared fairly.
+short_description: Has this star changed? NASA SPHEREx photos compared fairly.
 ---
 
 ![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)
