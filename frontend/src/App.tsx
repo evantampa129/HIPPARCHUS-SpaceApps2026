@@ -346,7 +346,7 @@ export default function App() {
   };
   const analyzeTarget = (t: Target, push = true) => {
     // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
-    if (push && new URLSearchParams(window.location.search).get("star") !== t.id) history.pushState(null, "", `${window.location.pathname}?star=${encodeURIComponent(t.id)}`);
+    if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
     pick(t);
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
@@ -445,7 +445,7 @@ export default function App() {
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
-    if (new URLSearchParams(window.location.search).has("star")) history.pushState(null, "", window.location.pathname);   // "All cases" is a step in the history too
+    { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
   return (
