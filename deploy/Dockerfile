@@ -13,6 +13,7 @@
 #    limit on the size of a header line (tested with 0.54: a 10 MB header is accepted) and no time limit for a client that sends its request slowly:
 #    those two limits belong to the reverse proxy in front (nginx.conf.example); the application adds its own 431 above HIPPARCHUS_MAX_HEADER_BYTES.
 
+# First image: build the web page.
 FROM node:20-slim AS web
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -20,6 +21,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
+# Final image: the Python API, which also serves the built page.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MPLCONFIGDIR=/tmp/mpl HOME=/tmp \
@@ -41,12 +43,12 @@ COPY --from=web /src/frontend/dist frontend/dist
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
 # The 159 cutouts of the three presets (RW Aur 56, Barnard's Star 58, WISE 0855 45) are baked in exactly as in Dockerfile.live, so the stored-only image answers the three
 # gallery cases from stored data at once and never shows "0 photos" under a card that says Changed. Every file is checked against the SHA-256 pinned in
-# deploy/cutouts_manifest.json and the build stops on any difference. They come from data/baked when the operator baked them in at staging (HIPPARCHUS_BAKE_CACHE_DIR,
-# register L-31), otherwise from the public dataset evantampa129/hipparchus-cutouts at BUILD time; the running server makes no outgoing request either way.
+# deploy/cutouts_manifest.json and the build stops on any difference. They come from data/baked when the operator baked them in at staging (HIPPARCHUS_BAKE_CACHE_DIR), otherwise from the public dataset evantampa129/hipparchus-cutouts at BUILD time; the running server makes no outgoing request either way.
 COPY deploy/cutouts_manifest.json /tmp/cutouts_manifest.json
 COPY backend/scripts/fetch_cutouts.py /tmp/fetch_cutouts.py
 COPY data/baked data/cache
 RUN mkdir -p data/cache data/runtime && python /tmp/fetch_cutouts.py /tmp/cutouts_manifest.json data/cache && rm /tmp/fetch_cutouts.py && chown -R app:app data
+# From here on, run as the unprivileged user.
 USER app
 ENV PORT=7860
 EXPOSE 7860

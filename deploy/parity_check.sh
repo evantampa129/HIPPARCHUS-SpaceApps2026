@@ -4,19 +4,28 @@
 # git and Hugging Face upload FILES only: an empty directory in the staged tree exists locally but is missing in the Space build ("COPY ...: not found").
 # So the staged tree is reduced to its files, copied into a fresh directory, and THAT directory is built and started.
 set -euo pipefail
+# stored or live; the live image is the default.
 MODE="${1:-live}"
+# The repository root, found from the location of this script.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# A scratch folder for the staged tree and the upload copy.
 WORK="$(mktemp -d)"
+# A unique name for the test image and container.
 TAG="hipparchus-parity-$$"
+# Always remove the container, the image and the scratch folder on exit.
 trap 'docker rm -f "$TAG" >/dev/null 2>&1 || true; docker rmi -f "$TAG" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
+# Stage the same tree that a deploy would stage.
 HIPPARCHUS_SPACE_MODE="$MODE" "$ROOT/deploy/deploy_space.sh" --stage "$WORK/staged" >/dev/null
 mkdir "$WORK/upload"
+# Copy files only, as git and the Hugging Face upload would.
 ( cd "$WORK/staged" && find . -type f -print0 | cpio --null -pdm "$WORK/upload" 2>/dev/null )
 if [ "$(find "$WORK/upload" -type f | wc -l)" -ne "$(find "$WORK/staged" -type f | wc -l)" ]; then echo "file copy differs from the staged tree" >&2; exit 1; fi
 echo "building from $(find "$WORK/upload" -type f | wc -l) files, no empty directories"
 docker build -q -t "$TAG" "$WORK/upload" >/dev/null
 docker run -d --name "$TAG" -p 127.0.0.1:0:7860 "$TAG" >/dev/null
+# The host port Docker chose for the container.
 PORT="$(docker port "$TAG" 7860/tcp | head -1 | sed 's/.*://')"
+# Wait up to two minutes for the health route, then check the security headers and run the smoke test.
 for i in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
     HDR="$(curl -fsS -D - -o /dev/null "http://127.0.0.1:$PORT/api/health" | tr -d '\r')"

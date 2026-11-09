@@ -12,8 +12,11 @@
 # no video, no .env, and nothing that is not already in the public repository. The evidence
 # and the prebuilt bundles are copied whole: the reproduction and mini-report routes read them.
 set -euo pipefail
+# The repository root, found from the location of this script.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# The first argument: --stage DIR, --build or --push. Empty stages into deploy/.space only.
 MODE="${1:-}"
+# --stage DIR stages into an empty directory chosen by the caller (tests and the parity check use it); otherwise deploy/.space is rebuilt.
 if [[ "$MODE" == --stage ]]; then
   OUT="${2:?usage: --stage EMPTY_DIRECTORY}"
   if [[ -e "$OUT" && ( ! -d "$OUT" || -n "$(ls -A -- "$OUT")" ) ]]; then
@@ -25,7 +28,9 @@ else
   rm -rf "$OUT" && mkdir -p "$OUT"
 fi
 
+# Copy one path of the repository into the staging directory, keeping its folder.
 copy() { mkdir -p "$OUT/$(dirname "$1")" && cp -r "$ROOT/$1" "$OUT/$1"; }
+# The allowlist of paths that go into the public image.
 for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
          submission/evidence submission/bundles submission/benchmark \
          frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
@@ -35,7 +40,7 @@ for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
 done
 # data/targets is read through HIPPARCHUS_TARGET_EVIDENCE_DIR (Dockerfile.live). It is always created and always holds a .keep file, so the image builds either way, and it holds the
 # stored cutouts of Epsilon Indi B and R Draconis only when the operator names the directory that holds them (retrieval_ledger.json, MANIFEST.sha256,
-# cutouts/*.fits, obs_*.json). Baking them in is the operator's decision about register L-31 (their redistribution terms); nothing is copied by default.
+# cutouts/*.fits, obs_*.json). Baking them in is the operator's decision (their redistribution terms); nothing is copied by default.
 # The image has no .git: the staged commit goes into a COMMIT file (an empty file when git cannot say), read by the "Reproduce this result" card.
 { git -C "$ROOT" rev-parse HEAD 2>/dev/null || true; } > "$OUT/COMMIT"
 mkdir -p "$OUT/data/targets"
@@ -47,7 +52,7 @@ if [[ -n "${HIPPARCHUS_BAKE_TARGET_DIR:-}" ]]; then
   cp -r "$HIPPARCHUS_BAKE_TARGET_DIR"/. "$OUT/data/targets/"
 fi
 # The 159 stored cutouts of the three presets (RW Aur, Barnard's Star, WISE 0855) and the 7 of the Kleopatra example of "Find moving objects" are baked into the image only when the operator names a directory that holds them
-# (HIPPARCHUS_BAKE_CACHE_DIR, e.g. data/cache; register L-31, approved by the owner 2026-12-09). Only the files named in deploy/cutouts_manifest.json are copied, each checked against its SHA-256.
+# (HIPPARCHUS_BAKE_CACHE_DIR, e.g. data/cache; approved by the owner). Only the files named in deploy/cutouts_manifest.json are copied, each checked against its SHA-256.
 # Without it data/baked holds only .keep and the image build downloads the pinned files instead.
 mkdir -p "$OUT/data/baked"
 : > "$OUT/data/baked/.keep"
@@ -74,6 +79,7 @@ else
   cp "$ROOT/deploy/space_README.md" "$OUT/README.md"
 fi
 cp "$ROOT/deploy/.dockerignore" "$OUT/.dockerignore"
+# Drop compiled Python caches.
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 # Last check: nothing secret-looking or large slipped in.
 if find "$OUT" \( -name '.env*' -o -name '*.pem' -o -name '*.key' \) -o \( -name '*.fits' -not -path "$OUT/data/targets/*" -not -path "$OUT/data/baked/*" \) | grep -q .; then
@@ -81,6 +87,7 @@ if find "$OUT" \( -name '.env*' -o -name '*.pem' -o -name '*.key' \) -o \( -name
 fi
 echo "staged $(find "$OUT" -type f | wc -l) files, $(du -sh "$OUT" | cut -f1) in $OUT"
 
+# After staging: build the image locally, or push the staged folder to the Space.
 case "$MODE" in
   --build)
     docker build -t hipparchus-space "$OUT"

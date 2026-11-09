@@ -1,4 +1,4 @@
-# One-command reproduction of the headline numbers (D5). Offline: run it with --network none.
+# One-command reproduction of the headline numbers. Offline: run it with --network none.
 #   docker build -f deploy/Dockerfile.reproduce -t hipparchus-reproduce .
 #   docker run --rm --network none -v "$PWD/data/cache:/app/data/cache:ro" hipparchus-reproduce
 # The cutouts are NOT in the image: mount data/cache (the 159 stored cutouts of the three presets; backend/scripts/fetch_cutouts.py fetches them).
@@ -15,5 +15,6 @@ COPY data/manifests data/manifests
 COPY submission submission
 COPY docs/NUMBERS.md docs/NUMBERS.md
 RUN mkdir -p data/cache data/runtime
+# Run the reproduction from the backend folder.
 WORKDIR /app/backend
 ENTRYPOINT ["python", "scripts/reproduce_headline.py"]
