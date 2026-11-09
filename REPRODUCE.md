@@ -90,6 +90,16 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | Seven-slide deck | `python ../presentation/build_deck.py` | Offline |
 | A fresh virtualenv, the tests, and a value-by-value comparison with the published files | `scripts/reproduce_clean_env.sh [WORKDIR]` | Cache; it shows determinism on one machine, not replication by someone else |
 
+## Deploying: staging first
+
+Deploy to the staging Space before the public one, and re-run the live QA after each deploy:
+
+1. `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push evantampa129/hipparchus-staging`
+2. `python backend/scripts/live_qa.py --url https://evantampa129-hipparchus-staging.hf.space` (the live QA script is still to be written; until then repeat the test cases of `report/hipparchus_live_qa_report.tex` by hand)
+3. Only when staging passes: `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push` (the public Space is the default target), then run the live QA again against the public URL.
+
+`HIPPARCHUS_DRY_RUN=1` prints the target without pushing.
+
 ## Not reproducible from this repository alone
 
 - **The bootstrap variant on ε Indi B** (`eps_ind_bayes_robust`, the second part of `eps_ind_b_bayes_factor.json`) is written

@@ -3,7 +3,8 @@
 #
 #   deploy/deploy_space.sh                 # stage only, into deploy/.space
 #   deploy/deploy_space.sh --build         # stage and build/run-test the image locally
-#   deploy/deploy_space.sh --push USER/hipparchus
+#   deploy/deploy_space.sh --push [USER/SPACE]   # default: evantampa129/hipparchus (the public Space), or $HIPPARCHUS_SPACE
+#   deploy to the staging Space first: deploy/deploy_space.sh --push evantampa129/hipparchus-staging
 #
 # --push needs the `hf` CLI logged in (`hf auth login`, a write token). Since November 2026 Hugging Face
 # answers 402 for Docker Spaces without a PRO plan, even on cpu-basic, so we only build and run locally.
@@ -61,7 +62,8 @@ case "$MODE" in
     docker build -t hipparchus-space "$OUT"
     echo "run: docker run --rm -p 7860:7860 hipparchus-space   then open http://localhost:7860" ;;
   --push)
-    REPO="${2:?usage: --push USER/SPACE}"
+    REPO="${2:-${HIPPARCHUS_SPACE:-evantampa129/hipparchus}}"
+    if [[ "${HIPPARCHUS_DRY_RUN:-}" == 1 ]]; then echo "would push to $REPO"; exit 0; fi
     # cpu-basic is the smallest hardware; never pass a bigger --flavor here.
     hf repos create "$REPO" --type space --sdk docker --public --exist-ok
     hf upload "$REPO" "$OUT" . --repo-type space --commit-message "Deploy public demo"

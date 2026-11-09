@@ -1,4 +1,5 @@
 """deploy_space.sh must stage every file that vite.config.ts needs to build."""
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -90,3 +91,13 @@ def test_the_target_directory_is_always_staged_and_cutouts_only_when_the_operato
     bad = subprocess.run(["bash", str(ROOT / "deploy" / "deploy_space.sh"), "--stage", str(baked / "p")], capture_output=True, text=True,
                          env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_BAKE_TARGET_DIR": str(tmp_path)}, timeout=300)
     assert bad.returncode != 0
+
+
+def test_push_target_is_a_parameter_with_the_public_space_as_default():
+    script = str(ROOT / "deploy" / "deploy_space.sh")
+    env = {**os.environ, "HIPPARCHUS_DRY_RUN": "1"}
+    env.pop("HIPPARCHUS_SPACE", None)
+    run = lambda *a, e=env: subprocess.run(["bash", script, "--push", *a], capture_output=True, text=True, env=e, timeout=120)
+    assert "would push to evantampa129/hipparchus\n" in run().stdout or run().stdout.strip().endswith("evantampa129/hipparchus")
+    assert run("evantampa129/hipparchus-staging").stdout.strip().endswith("evantampa129/hipparchus-staging")
+    assert run(e={**env, "HIPPARCHUS_SPACE": "someone/else"}).stdout.strip().endswith("someone/else")
