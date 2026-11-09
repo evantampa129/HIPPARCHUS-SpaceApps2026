@@ -27,6 +27,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MPLCONFIGDIR=/tmp/mpl HOME=/tmp \
     HIPPARCHUS_PUBLIC=1
 # Spaces run the container as uid 1000; give that user the data folder (cache, saved archive listings) and nothing else.
+# A small TeX (pdflatex with the basic, recommended and font-recommended packages) so the server can make the PDF report; no full TeX Live.
+RUN apt-get update && apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY deploy/constraints.txt /tmp/constraints.txt

@@ -47,11 +47,16 @@ def test_the_server_never_runs_tex_for_this_route(monkeypatch):
     assert not calls
 
 
-def test_the_docker_images_do_not_install_tex():
+# RULE CHANGE: owner-approved, item 3 — the images install exactly the small TeX (basic, recommended, font-recommended, lmodern) and still never a full TeX Live.
+def test_the_docker_images_install_only_the_small_tex():
+    import re
     from pathlib import Path
+    allowed = {"texlive-latex-base", "texlive-latex-recommended", "texlive-fonts-recommended", "lmodern"}
     for f in ("Dockerfile", "Dockerfile.live"):
         text = (Path(__file__).resolve().parents[2] / "deploy" / f).read_text().lower()
-        assert not any(w in text for w in ("texlive", "latexmk", "pdflatex", "xelatex")), f
+        assert not any(w in text for w in ("latexmk", "xelatex", "lualatex", "texlive-full", "texlive-latex-extra", "texlive-science", "texlive-xetex", "texlive-luatex")), f
+        named = set(re.findall(r"texlive[a-z0-9-]*", text)) | ({"lmodern"} if "lmodern" in text else set())
+        assert named == allowed, (f, named)
 
 
 @pytest.mark.skipif(not shutil.which("latexmk"), reason="latexmk is not installed")
