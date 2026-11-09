@@ -15,6 +15,7 @@ URL = f"https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE%20
 DATES = {"first": ("2025-09-02", 60920.0), "second": ("2026-09-08", 61291.0)}   # MJD at 00:00 UT
 WINDOW = 5.0
 
+# Compare the external light curve near the two observation dates and report the change.
 def run(text, retrieved):
     rows = list(csv.DictReader(io.StringIO(text)))
     mjd = [float(r["mjd"]) for r in rows]

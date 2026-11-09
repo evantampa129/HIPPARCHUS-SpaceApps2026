@@ -11,6 +11,7 @@ NAMES = {"ab_aur": "AB Aurigae", "t_tau": "T Tauri", "hl_tau": "HL Tauri", "v105
 KINDS = {"ab_aur": "young Herbig Ae star, variable", "t_tau": "prototype T Tauri star, variable", "hl_tau": "young star with a disc, variable", "v1057_cyg": "FU Orionis-type star, variable",
          "ab_dor": "bright young active star", "polaris": "bright Cepheid variable", "vega": "bright photometric standard star"}
 
+# Plain-language verdict class of one gallery target.
 def verdict_class(r):
     comps = r.get("comparisons") or []
     if r["n_usable"] == 0 or not comps:
@@ -18,6 +19,7 @@ def verdict_class(r):
     ch = [c for c in comps if c.get("changed")]
     return "Changed" if ch else "No clear change"
 
+# Summarise every gallery target from the ledger, printing it or writing it to file.
 def main(src, write):
     led = json.loads((Path(src) / "ledger.json").read_text())
     rows = []

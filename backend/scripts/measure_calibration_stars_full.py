@@ -71,6 +71,7 @@ def measure(star: str, ra: float, dec: float, o: dict) -> tuple[dict, object]:
             "snr": float(ph["flux"] / ph["flux_err"]) if ok else None, "suitable": not reasons, "reasons": reasons}, ep
 
 
+# Number the visits: a new visit starts when the gap to the previous exposure is long enough.
 def visit_ids(mjds: dict[str, float]) -> dict[str, int]:
     # We start a new visit whenever the gap to the previous exposure is at least SAME_VISIT_DAYS.
     out, v, last = {}, -1, None
@@ -81,6 +82,7 @@ def visit_ids(mjds: dict[str, float]) -> dict[str, int]:
     return out
 
 
+# Measure every calibration star with the full pipeline, in parallel, and write the results.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--workers", type=int, default=2)

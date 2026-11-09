@@ -11,11 +11,13 @@ import json
 import sys
 from pathlib import Path
 
+# Repository root; the package is put on the import path from here.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import calibration_floor as cf  # noqa: E402
 
 
+# Collect the control-star ratios of every stored run and estimate the calibration floor from them.
 def build() -> dict:
     rows, sources = [], {}
     for name in cf.STORED_RUNS:
@@ -41,6 +43,7 @@ def build() -> dict:
     }
 
 
+# Print the floor file, or write it next to the evidence when --write is given.
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")

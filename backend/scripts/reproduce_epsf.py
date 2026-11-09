@@ -40,6 +40,7 @@ FIG_DIAG = ROOT / "report" / "figures" / "epsf_diagnostics.png"
 FREE_POSITION_SNR = 20  # bright stars: let the position move (<1 px); faint ones stay at the WCS position
 
 
+# Map each observation of a target to its saved cutout path.
 def epoch_paths(t):
     m = json.loads(archive._manifest_path(t["ra"], t["dec"]).read_text())
     out = {}
@@ -76,6 +77,7 @@ def load_epoch(path, obs_id, t):
     return _EPOCHS[key]
 
 
+# Fit the empirical PSF to one epoch.
 def fit_epoch(path, obs_id, t):
     ep = load_epoch(path, obs_id, t)
     e = P.load_epsf(str(path), ep.x, ep.y)
@@ -171,6 +173,7 @@ def simulated_checks(t, n_pos=4, seed=7):
     return out
 
 
+# Name a significance: compatible below 3, discrepant from 5, otherwise inconclusive.
 def label(z):
     if z is None or not math.isfinite(z):
         return "inconclusive"
@@ -204,7 +207,7 @@ def pair_rows(pairs, fits_):
         rows.append(row)
     return rows
 
-# Gaia DR3 sources within 45" of RW Aur (VizieR I/355/gaiadr3, queried 2026-11-16;
+# Gaia DR3 sources within 45" of RW Aur (VizieR I/355/gaiadr3, queried once and saved;
 # CDS itself was offline, see catalog_match.json). source_id, RA, Dec (epoch 2016.0),
 # pmRA*cos(Dec), pmDec (mas/yr), G. The first two, 1.65" apart (0.27 SPHEREx pixel),
 # are the RW Aur pair itself; every other one is a field star. We store them here
@@ -258,6 +261,7 @@ def fit_variant(ep, e, tid, **opts):
     return f
 
 
+# Rotate or flip a PSF image; the bits of k choose the transpose and the two flips.
 def _orient(psf, k):
     q = psf.T if k & 1 else psf
     q = q[:, ::-1] if k & 2 else q
@@ -292,6 +296,7 @@ def _pixel_noise(ep, r_min=6.0):
     m[:, :2] = m[:, -2:] = False
     zc = np.where(m & (np.abs(z) < 5), z, np.nan)
 
+    # Correlation of two arrays over the points where both are finite.
     def corr(a, b):
         k = np.isfinite(a) & np.isfinite(b)
         return float(np.corrcoef(a[k], b[k])[0, 1])
@@ -300,6 +305,7 @@ def _pixel_noise(ep, r_min=6.0):
             "frac_abs_z_gt5": float(np.mean(np.abs(z[m]) > 5))}
 
 
+# Median, minimum, maximum and count of the finite values.
 def _stats(v):
     v = np.asarray([x for x in v if x is not None and math.isfinite(x)], float)
     return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max()), "n": int(v.size)} if v.size else None
@@ -412,6 +418,7 @@ def diagnostics(rob, fits_by_target):
     #    width scale and Gaussian jitter that minimise chi2.
     from scipy.ndimage import gaussian_filter, map_coordinates
 
+    # Return the PSF resampled to a different scale.
     def scaled(psf, s):
         n = psf.shape[0]
         c0 = (n - 1) / 2
@@ -490,6 +497,7 @@ def diagnostics(rob, fits_by_target):
     # 9. Variants: chi2 and the ratios under each fix, RW Aur and WISE 0855.
     scale2 = {k: P.blank_sky_scale(v[0].image, v[0].variance, v[0].bad, v[0].x, v[0].y) ** 2 for k, v in E.items()}
 
+    # Run all targets under one variant of the settings and collect the results.
     def run_variant(eps=0.0, nb=False, sky=False, **kw):
         res = {}
         for tid in ("rw_aur", "wise0855"):
@@ -640,6 +648,7 @@ def diagnostics_figure(fd, path):
     plt.close(fig)
 
 
+# Run the empirical-PSF experiment and write the report.
 def main():
     t0 = time.perf_counter()
     rob = json.loads((EVID / "robustness.json").read_text())

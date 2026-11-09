@@ -72,11 +72,13 @@ E = tuple(EST)
 BASE = "direct_aperture"
 
 
+# Statistic at a position for one estimator.
 def stat(pr, res, e, x, y):
     m, kind = EST[e]
     return S.Pair.stat_at(res[m], x, y) if kind == "ap" else pr.psf_stat(res[m], x, y)
 
 
+# Median and scatter of the finite values.
 def robust(v):
     v = np.asarray([x for x in v if x is not None and math.isfinite(x)], float)
     if v.size < 3:
@@ -86,6 +88,7 @@ def robust(v):
             "frac_abs_ge3": float(np.mean(np.abs(v) >= 3)), "n_abs_ge5": int(np.sum(np.abs(v) >= 5))}
 
 
+# Run one target: pair statistics, blank-sky positions and injections.
 def run_target(tid, rng, keep_example):
     t = next(x for x in api.TARGETS if x["id"] == tid)
     ev = json.loads((EVID / EVIDENCE[tid]).read_text())
@@ -149,6 +152,7 @@ def run_target(tid, rng, keep_example):
     return pairs, rows, pix, blank, inj, timing, ex
 
 
+# Collect the per-target results into one summary.
 def summarise(tid, pairs, rows, pix, blank, inj, timing):
     out = {"n_pairs": len(rows), "n_blank_positions": len(blank[BASE]),
            "n_injections_per_snr": sum(1 for r in inj if r["snr"] == SNRS[0])}
@@ -195,6 +199,7 @@ def summarise(tid, pairs, rows, pix, blank, inj, timing):
     return out
 
 
+# Detection probability expected for a source of the given signal-to-noise and threshold.
 def ideal(snr, thr=THRESH):
     return 0.5 * math.erfc((thr - snr) / math.sqrt(2))
 
@@ -237,6 +242,7 @@ FIG_EST = ("direct_aperture", "direct_psf", "gauss_psf", "al_psf", "zogy_white",
 NAME = {"rw_aur": "RW Aur", "wise0855": "WISE 0855"}
 
 
+# Draw the PSF-subtraction figures.
 def figures(S_, raw, ex):
     import matplotlib
     matplotlib.use("Agg")
@@ -296,6 +302,7 @@ def figures(S_, raw, ex):
     plt.close(fig)
 
 
+# Run all targets and write the report.
 def main():
     t0 = time.perf_counter()
     rng = np.random.default_rng(SEED)

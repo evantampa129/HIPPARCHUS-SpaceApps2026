@@ -70,6 +70,7 @@ SB_IDENT_URL = "https://ssd-api.jpl.nasa.gov/sb_ident.api"
 SIA_CACHE = archive.DATA_DIR / "cache" / "sia"
 
 
+# Fetch a URL with repeated tries and a wait between them.
 def _get(url, params, timeout=300, tries=6, wait=20):
     last = None
     for k in range(tries):
@@ -109,6 +110,7 @@ def horizons(command, center, mjds):
     return rows, urls
 
 
+# Ask the ephemeris service for positions over a time range.
 def horizons_range(command, center, start, stop, step):
     p = {"format": "json", "COMMAND": f"'{command}'", "EPHEM_TYPE": "OBSERVER", "CENTER": f"'{center}'",
          "START_TIME": f"'JD {start + 2400000.5}'", "STOP_TIME": f"'JD {stop + 2400000.5}'", "STEP_SIZE": f"'{step}'",
@@ -196,12 +198,14 @@ def motion_mask(path, ep):
     return (flags & bits) != 0, {k: v for k, v in on.items() if v}
 
 
+# Read the spacecraft position vector from a cutout header.
 def sc_vector(path):
     from astropy.io import fits
     h = fits.getheader(path, "IMAGE")
     return [h["X_SC"], h["Y_SC"], h["Z_SC"]], h.get("XYZ_SC_SYSTEM")
 
 
+# Detect sources in every epoch.
 def detect_all(epochs):
     dets = []
     for k, ep in enumerate(epochs):
@@ -210,6 +214,7 @@ def detect_all(epochs):
     return dets
 
 
+# Turn the detections into arrays of time, tangent-plane position and error.
 def arrays(dets, ra0, dec0):
     t = np.array([d.mjd for d in dets])
     xi, eta = M.to_plane([d.ra for d in dets], [d.dec for d in dets], ra0, dec0)
@@ -219,6 +224,7 @@ def arrays(dets, ra0, dec0):
     return t, xi, eta, err, ep, snr
 
 
+# Flag the static sources, then link the rest into moving tracks.
 def run_link(t, xi, eta, err, ep):
     static = M.flag_static(t, xi, eta, STATIC_RADIUS, MIN_DT_STATIC)
     tracks = M.link(t, xi, eta, err, epoch=ep, v_min=V_MIN, v_max=V_MAX, tol_arcsec=LINK_TOL,
@@ -333,6 +339,7 @@ def _near(tr, t, pos):
     return np.median(np.hypot(tx - kx, ty - ky)) < MATCH_RADIUS
 
 
+# Run the linking on detections with the visit times shuffled, as a false-alarm control.
 def _shuffled(epochs, t, xi, eta, err, ep, rng, n):
     uniq = np.unique(ep)
     out = []
@@ -344,6 +351,7 @@ def _shuffled(epochs, t, xi, eta, err, ep, rng, n):
     return out
 
 
+# Summarise the control runs by track length.
 def _summary(runs, what):
     # We summarise by track length: chance alignments are almost all at the
     # 3-visit minimum, so the rate that matters depends on how long a track is.
@@ -386,6 +394,7 @@ def false_positive_tests(epochs, dets, ra0, dec0, rng, kleo_members, n_shuffle=2
     }
 
 
+# Run the blind search, the injections and the real asteroid test, and write the log.
 def main():
     t_start = time.time()
     rng = np.random.default_rng(216)
@@ -437,6 +446,7 @@ def main():
     gx_all, gy_all = M.to_plane([e["ra"] for e in eph_geo], [e["dec"] for e in eph_geo], ra0, dec0)
     ep_mjd = np.array(mjds)
 
+    # Predicted asteroid position at the given times, interpolated from the ephemeris.
     def kleo_pos(tt):
         return np.interp(tt, ep_mjd[np.argsort(ep_mjd)], hx_all[np.argsort(ep_mjd)]), \
                np.interp(tt, ep_mjd[np.argsort(ep_mjd)], hy_all[np.argsort(ep_mjd)])
@@ -493,6 +503,7 @@ def main():
     m_rows = [r for r in exposures if r["measured"]]
     lk_rows = [r for r in m_rows if r["measured"]["in_linked_track"]]
 
+    # Mean and scatter of the position residuals of the matched tracks.
     def stats(rows, key="resid"):
         if not rows:
             return None
@@ -502,6 +513,7 @@ def main():
                 "rms_ra_cosdec": float(np.sqrt(np.mean(rx ** 2))), "rms_dec": float(np.sqrt(np.mean(ry ** 2))),
                 "median_total": float(np.median(np.hypot(rx, ry))), "max_total": float(np.max(np.hypot(rx, ry)))}
 
+    # Mean and scatter of the residuals against the geocentric prediction.
     def stats_geo(rows):
         if not rows:
             return None
@@ -605,6 +617,7 @@ def main():
     print(f"wrote {FIG}  runtime {result['run']['runtime_s']} s")
 
 
+# List what the real asteroid test does not show.
 def limitations(r):
     out = [
         "One asteroid, one 3.3-day window, one field. This shows the method works on a real case; it is not a survey-level completeness measurement.",
@@ -623,6 +636,7 @@ def limitations(r):
     return out
 
 
+# Draw the motion-search figure.
 def figure(r, epochs, dets, t, xi, eta, ep, kleo, hx_all, hy_all, ra0, dec0, sim):
     import matplotlib
     matplotlib.use("Agg")

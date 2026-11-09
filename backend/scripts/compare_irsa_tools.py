@@ -59,6 +59,7 @@ EVIDENCE = ROOT / "submission" / "evidence"
 FIGURES = ROOT / "report" / "figures"
 OUT_JSON = EVIDENCE / "irsa_tools_check.json"
 
+# Published evidence files for the two targets measured with the SDT.
 TARGETS = {
     "rw_aur": EVIDENCE / "rw_aur_spherex-d1.json",
     "wise0855": EVIDENCE / "wise0855_spherex-d6.json",
@@ -90,6 +91,7 @@ SAPM_URL = ("https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/solid_angle_pixe
 ARCSEC2_TO_SR = (np.pi / (180.0 * 3600.0)) ** 2
 MJY_PER_MJYSR_SR = 1e9   # MJy -> mJy
 
+# Endpoints and documentation pages of the IRSA and JPL services used.
 MOST_URL = "https://irsa.ipac.caltech.edu/cgi-bin/MOST/nph-most"
 HORIZONS_URL = "https://ssd.jpl.nasa.gov/api/horizons.api"
 SPECTROPHOT_HELP = "https://irsa.ipac.caltech.edu/onlinehelp/spherex/spherex/sp.html"
@@ -101,10 +103,12 @@ BACKOFF_S = (15, 30, 60, 120, 240, 420, 600)
 RETRY_BUDGET_S = 30 * 60
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
+# Every HTTP attempt of this run, and the total time spent waiting between retries.
 REQUEST_LOG: list[dict] = []
 _BUDGET = {"spent_s": 0.0}
 
 
+# Current UTC time as an ISO string, to the second.
 def utc_now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
@@ -113,12 +117,14 @@ def utc_now() -> str:
 # HTTP with cache and backoff
 # --------------------------------------------------------------------------
 
+# Paths of the cached body and its sidecar file, named by a hash of the URL.
 def cache_paths(url: str, suffix: str, subdir: str = "http") -> tuple[Path, Path]:
     key = hashlib.sha256(url.encode()).hexdigest()[:24]
     d = CACHE / subdir
     return d / f"{key}{suffix}", d / f"{key}.meta.json"
 
 
+# Path relative to the repository root when possible.
 def _rel(p: Path) -> str:
     try:
         return str(p.relative_to(ROOT))
@@ -205,11 +211,13 @@ def sky_offset_arcsec(ra1, dec1, ra2, dec2) -> dict:
 # MOST and Horizons
 # --------------------------------------------------------------------------
 
+# Modified Julian Date to the date-time text MOST expects.
 def mjd_to_most_time(mjd: float) -> str:
     t = dt.datetime(1858, 11, 17, tzinfo=dt.UTC) + dt.timedelta(days=mjd)
     return t.strftime("%Y %m %d %H:%M:%S")
 
 
+# Build the MOST request URL for one object and time window.
 def most_query_url(obj_name: str, mjd_begin: float, mjd_end: float, output_mode: str = "Brief",
                    catalog: str = "spherex") -> str:
     params = {"catalog": catalog, "input_type": "name_input", "obj_name": obj_name,
@@ -242,6 +250,7 @@ def parse_most_ipac(text: str) -> tuple[dict, list[dict]]:
     return header, rows
 
 
+# Key (observation id, detector name) that identifies a MOST row.
 def most_key(row: dict) -> tuple[str, str]:
     det = str(row["productid"]).strip()
     return str(row["observationid"]).strip(), det if det.startswith("SPHEREx-") else f"SPHEREx-{det}"
@@ -284,6 +293,7 @@ def match_most(most_rows: list[dict], exposures: list[dict]) -> dict:
     }
 
 
+# Build the Horizons request URL for (216) Kleopatra at a list of MJDs from one observer centre.
 def horizons_url(mjds, center: str) -> str:
     params = {"format": "json", "COMMAND": "'216;'", "EPHEM_TYPE": "OBSERVER", "CENTER": f"'{center}'",
               "TLIST": " ".join(f"{m:.9f}" for m in mjds), "TLIST_TYPE": "MJD", "TIME_TYPE": "UT",
@@ -337,6 +347,7 @@ def most_time_convention(per_image: list[dict]) -> dict:
     return out
 
 
+# Ask MOST for Kleopatra images in the window and compare them with our exposure list and with Horizons.
 def run_most() -> dict:
     motion = json.loads(MOTION_JSON.read_text())
     w0, w1 = motion["field"]["window_mjd"]
@@ -500,6 +511,7 @@ def _load_sdt():
     return ap, prov
 
 
+# Download the solid-angle pixel maps for the detectors used and load them as arrays.
 def _sapm_maps(detectors) -> tuple[dict, dict]:
     from astropy.io import fits
     maps, meta = {}, {}
@@ -514,6 +526,7 @@ def _sapm_maps(detectors) -> tuple[dict, dict]:
     return maps, meta
 
 
+# Run the SDT photometry on every exposure of one target and set it beside our own numbers.
 def run_sdt_target(name: str, ap, sapm: dict) -> dict:
     import pandas as pd
     from astropy.io import fits
@@ -566,10 +579,12 @@ def run_sdt_target(name: str, ap, sapm: dict) -> dict:
             }
             assert hdr["OBSID"] == oid, (hdr["OBSID"], oid)
 
+    # Run the SDT's own photometry routine on the target position.
     stars = pd.DataFrame({"ra": [ra], "dec": [dec]})
     phot_path = CACHE / f"sdt_phot_{name}.pkl"
     ap.build_phot_table(tab, stars, SDT_RADII, str(phot_path), sapm_s3=[])
 
+    # Reshape the SDT's per-exposure log into one record per exposure id.
     sdt = {}
     for obs in stars.at[0, "obs_log"]:
         i = info[str(obs["image_id"])]
@@ -580,6 +595,7 @@ def run_sdt_target(name: str, ap, sapm: dict) -> dict:
                             "var_mjy2": obs["variance_sum"], "n_bad_flag_pixels": n_bad,
                             "omega_fix": i["omega_true_arcsec2"] / i["omega_sdt_arcsec2"]}
 
+    # Put the SDT and our fluxes side by side for each exposure.
     ours = our_epoch_fluxes(ev)
     per = []
     for oid, s in sorted(sdt.items()):
@@ -608,10 +624,12 @@ def run_sdt_target(name: str, ap, sapm: dict) -> dict:
         rec["dlambda_over_bandwidth"] = (s["wavelength_um"] - epochs[oid]["wavelength_um"]) / epochs[oid]["bandwidth_um"]
         per.append(rec)
 
+    # Flux ratio and significance per published pair, for each aperture radius with and without the solid-angle fix.
     pairs = {f"r{r:.1f}_{'omegafixed' if fix else 'verbatim'}": compare_pairs(ev, sdt, r, fix)
              for r in SDT_RADII for fix in (False, True)}
     snr = robust_stats([p["our_flux_mjy"] / p["our_flux_err_mjy"] for p in per if p.get("our_flux_err_mjy")])
 
+    # Medians over the pairs of one variant.
     def pair_summary(lst):
         return {"n_pairs": len(lst),
                 "sdt_ratio_over_ours_ratio": robust_stats(
@@ -655,6 +673,7 @@ def run_sdt_target(name: str, ap, sapm: dict) -> dict:
     }
 
 
+# Run the SDT on both targets, or record why it could not run.
 def run_sdt() -> dict:
     rec = {"tool": "IRSA SPHEREx Source Discovery Tool (spherex_source_discovery_tool.aperture_photometry)",
            "notebook": "https://caltech-ipac.github.io/irsa-tutorials/spherex-source-discovery-tool-demo/"}
@@ -668,6 +687,7 @@ def run_sdt() -> dict:
         ap, prov = _load_sdt()
         sapm, sapm_meta = _sapm_maps({1, 6})
 
+        # Replacement for the SDT's own map loader, which reads from anonymous S3.
         def fetch_sapm(_paths):
             # Same return shape as upstream; the interpolator is upstream's own.
             return sapm, {k: ap.interp2d_rg(np.arange(m.shape[1]), np.arange(m.shape[0]), m)
@@ -714,6 +734,7 @@ C1, C2, C3 = "#2a78d6", "#eb6834", "#1baf7a"
 INK, MUTED = "#222222", "#8a8a85"
 
 
+# Draw the SDT comparison figure and the MOST position figure; returns the files written.
 def make_figures(result: dict) -> list[str]:
     import matplotlib
     matplotlib.use("Agg")
@@ -726,6 +747,7 @@ def make_figures(result: dict) -> list[str]:
 
     sdt = result["source_discovery_tool"]
     if sdt.get("status") == "RAN":
+        # Three panels: fluxes, flux ratios of the published pairs, and WISE 0855 fluxes.
         fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4))
         rw = sdt["rw_aur"]
         per = [p for p in rw["per_exposure"] if "our_flux_mjy" in p]
@@ -774,6 +796,7 @@ def make_figures(result: dict) -> list[str]:
         plt.close(fig)
         written.append(_rel(p))
 
+    # Second figure: MOST predicted positions and their differences from Horizons and from our centroids.
     most = result["most"]
     if most.get("status") == "RAN":
         fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.6))
@@ -871,6 +894,7 @@ def interpret(result: dict) -> list[str]:
             f"and only counts afterwards ({w['exposures_sdt_would_flag_r3']} exposures). Those pixels lie between 2 "
             f"and 3 px from the target ({w['exposures_sdt_would_flag_r2']} exposures are flagged at r=2 px), so our "
             f"2 px aperture never touches them, and we would refuse the measurement if it did.")
+    # Sentences on MOST: the image lists and the time convention of its positions.
     most = result["most"]
     if most.get("status") == "RAN":
         m, tc, pa = most["match"], most["time_convention"], most["position_agreement_arcsec"]
@@ -891,6 +915,7 @@ def interpret(result: dict) -> list[str]:
     return out
 
 
+# Run the MOST, Spectrophotometry and SDT parts, add the reading and figures, and write the evidence JSON.
 def main() -> dict:
     t0 = utc_now()
     print("MOST ...", flush=True)
@@ -915,6 +940,7 @@ def main() -> dict:
     result["figures"] = make_figures(result)
     result["run"]["finished_utc"] = utc_now()
     result["run"]["retry_wait_spent_s"] = _BUDGET["spent_s"]
+    # Summary of the HTTP traffic: requests sent, cache hits and any non-200 answers.
     fresh = [r for r in REQUEST_LOG if not r["from_cache"]]
     result["http_log"] = {"n_requests_sent": len(fresh), "n_cache_hits": len(REQUEST_LOG) - len(fresh),
                           "status_counts": {str(s): sum(1 for r in fresh if str(r["status"]) == s)

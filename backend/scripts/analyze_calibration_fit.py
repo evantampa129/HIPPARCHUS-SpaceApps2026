@@ -50,6 +50,7 @@ from hipparchus.compare import compare, compatibility
 from hipparchus.falsealarm import robust_scale
 from scripts.probe_calibration_photometry import CACHE, DETECTOR
 
+# Locations of the benchmark files and the per-star photometry rows, and the bins used for the scale tables.
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "submission" / "benchmark"
 ROWS = ROOT / "data" / "cache" / "calibration_full"
@@ -58,6 +59,7 @@ SNR_BINS = ((0, 20), (20, 50), (50, 100), (100, 200), (200, 1e9))
 WAVE_BINS = ((0.7, 0.85), (0.85, 0.95), (0.95, 1.05), (1.05, 1.2))
 
 
+# Names of the fit stars that have usable photometry, with a guard that none of them is a holdout star.
 def fit_stars() -> list[str]:
     probe = json.loads((BENCH / "calibration_photometric_feasibility.json").read_text())
     split = json.loads((BENCH / "calibration_coverage_v3.json").read_text())["proposed_split"]
@@ -92,6 +94,7 @@ def reprojected_fields(full: dict) -> dict:
     return {"dflux_reproj": float(full["delta_flux"]), "err_reproj": float(full["delta_flux_err"]), "flux_b_reproj": float(full["flux_b"]["flux"])}
 
 
+# Build every compatible exposure pair of one star, with native-grid and reprojected differences side by side.
 def load_pairs(star: str, c: dict, rows: dict) -> list[dict]:
     manifest = archive.query(c["ra"], c["dec"], timeout=60, retries=2, manifest_dir=CACHE)
     url = {o["obs_id"]: o["access_url"] for o in manifest["observations"] if o["detector"] == DETECTOR}
@@ -119,6 +122,7 @@ def load_pairs(star: str, c: dict, rows: dict) -> list[dict]:
     return out
 
 
+# Robust scale and median of one z column, split into bins of the value fn(pair).
 def scale_table(pairs: list[dict], key: str, bins, fn) -> dict:
     out = {}
     for lo, hi in bins:
@@ -127,6 +131,7 @@ def scale_table(pairs: list[dict], key: str, bins, fn) -> dict:
     return out
 
 
+# Run the whole fit-star analysis: pairs, floor estimate, bootstrap, leave-one-star-out checks, criteria and the output file.
 def main() -> None:
     warnings.filterwarnings("ignore")
     t0 = time.perf_counter()
@@ -165,6 +170,7 @@ def main() -> None:
     star_names = sorted(by_star)
     rng = np.random.default_rng(0)
 
+    # Fractional floor fitted on the pairs whose indices are given.
     def floor_of(idx):
         idx = np.array(idx)
         return robust_floor(d[idx], e[idx], fa[idx], fb[idx])
@@ -178,6 +184,7 @@ def main() -> None:
     loso = {s: floor_of([i for t in star_names if t != s for i in by_star[t]]) for s in star_names} if len(star_names) > 1 else {}
     f_reproj = robust_floor(dr, er, fa_r, fb_r) if len(r_ok) else None
 
+    # Normalised differences for the chosen pairs when floor f is added to the errors.
     def z_with(idx, f):
         idx = np.array(idx)
         return d[idx] / np.sqrt(e[idx] ** 2 + f ** 2 * (fa[idx] ** 2 + fb[idx] ** 2))
@@ -188,14 +195,17 @@ def main() -> None:
         rest = [i for t in star_names if t != st for i in by_star[t]]
         f_st = floor_of(rest)
         held[st] = {"f": f_st, "z_model": z_with(by_star[st], f_st), "z_nominal": z_with(by_star[st], 0.0), "z_benchmark": z_with(by_star[st], 0.03)}
+    # Concatenate one held-out z column over all stars.
     def pooled(key):
         return np.concatenate([held[s][key] for s in star_names]) if held else np.array([])
     zm, zn, zb = pooled("z_model"), pooled("z_nominal"), pooled("z_benchmark")
+    # Robust scale, median and the shares within 1 and 2 sigma of a z array.
     def summary(z):
         return {"robust_scale": robust_scale(z) if len(z) else None, "median": float(np.median(z)) if len(z) else None,
                 "share_abs_le_1": float(np.mean(np.abs(z) <= 1)) if len(z) else None, "share_abs_le_2": float(np.mean(np.abs(z) <= 2)) if len(z) else None}
     ev = {"leave_one_star_out": {"model": summary(zm), "nominal_baseline": summary(zn), "official_catalogue_term_f_0.03_benchmark_only": summary(zb)},
           "per_star_model_scale": {s: robust_scale(held[s]["z_model"]) for s in star_names}}
+    # Acceptance criteria M1 to M4, then feasibility criteria S1 to S5, as declared in the module docstring.
     m1 = bool(len(zm) and 0.9 <= robust_scale(zm) <= 1.1)
     m2 = bool(len(zm) and abs(robust_scale(zm) - 1) < abs(robust_scale(zn) - 1))
     m3 = bool(len(zm) and 0.93 <= float(np.mean(np.abs(zm) <= 2)) <= 0.975)
@@ -211,6 +221,7 @@ def main() -> None:
     for p in ok:
         per_exp[p["obs_b"]].append(p["frac_native"]); per_exp[p["obs_a"]].append(-p["frac_native"])
     exp_med = {k: float(np.median(v)) for k, v in per_exp.items() if len(v) >= 3}
+    # Assemble the result file; every number here was measured on fit stars only.
     out = {
         "label": "MEASURED on fit stars only; experimental; production photometry unchanged",
         "stars": star_names, "n_pairs": len(ok), "n_pairs_with_reprojected_comparison": len(r_ok), "holdout_opened": False,
@@ -231,6 +242,7 @@ def main() -> None:
                      "decision": "EXPERIMENTAL_CANDIDATE_NOT_PROMOTED" if (s1 and s2 and s3 and s4 and s5 and m1 and m2 and m3 and m4) else "BLOCKED",
                      "failed_criteria": [n for n, ok_ in (("S1", s1), ("S2", s2), ("S3", s3), ("S4", s4), ("S5", s5), ("M1", m1), ("M2", m2), ("M3", m3), ("M4", m4)) if not ok_]},
         "pairs": ok, "runtime_s": time.perf_counter() - t0}
+    # Make the result JSON-safe: numpy types become plain ones and non-finite floats become null.
     def clean(o):
         # We write NaN and infinity as null (JSON has neither), recursively, so a pair without a reprojected comparison stays visible as null.
         if isinstance(o, dict):

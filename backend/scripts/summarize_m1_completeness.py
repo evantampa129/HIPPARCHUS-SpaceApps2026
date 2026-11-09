@@ -25,6 +25,7 @@ SCHEMA = "m1-completeness-summary/1"
 LEVEL_KEYS = ("n_injected", "snr_achieved_median", "completeness_var", "completeness_novar")
 
 
+# Build the completeness summary from the source file, recording the source's hash.
 def build() -> dict:
     raw = SOURCE.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
@@ -65,6 +66,7 @@ def build() -> dict:
     }
 
 
+# Print the summary, or with --check say whether the saved file is current.
 def main() -> int:
     text = json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:

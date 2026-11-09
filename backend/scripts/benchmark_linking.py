@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
+# Repository root, with the backend on the import path.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -52,6 +53,7 @@ SYN = ("SYNTHETIC: generated detections; error law and motion (linear or two-bod
 # Real geometry checks (demonstration targets only)
 # ---------------------------------------------------------------------------
 
+# Load the cached Horizons spacecraft vectors as (mjd, xyz) rows.
 def _horizons_vectors():
     """(mjd_utc, xyz_km) rows from every cached Horizons VECTORS answer (geocentric, ICRF)."""
     rows = []
@@ -65,6 +67,7 @@ def _horizons_vectors():
     return rows
 
 
+# Find the cached vector whose time matches mjd within tol_s seconds.
 def _match(rows, mjd, tol_s=0.01):
     for m, xyz in rows:
         if abs(m - mjd) * 86400 <= tol_s:
@@ -72,11 +75,13 @@ def _match(rows, mjd, tol_s=0.01):
     return None
 
 
+# Tangent-plane offset of a position from a reference position.
 def _tan_offset(ra, dec, ra0, dec0):
     x, y = LK._tangent(LK.radec_to_unit(ra0, dec0), np.atleast_2d(LK.radec_to_unit(ra, dec)))
     return np.array([x[0], y[0]])
 
 
+# Check the linking geometry against Horizons for the real demonstration targets.
 def geometry_real():
     from astropy.io import fits
     out = {"label": "REAL headers and evidence of demonstration targets (Kleopatra, Tamriko, Eros); no holdout data"}
@@ -206,6 +211,7 @@ def _evidence_detections(case):
 REAL_CASES = (("Kleopatra", 20.0, (1.5, 5.0)), ("Tamriko", 20.0, (1.5, 5.0)), ("Eros", 120.0, (0.2, 5.0)))
 
 
+# Flatten the tracklets of a linking result into output rows.
 def _tr_rows(r):
     return [{"n_nodes": t.n, "n_detections": t.n_detections, "n_visits": t.n_visits,
              "chi2_per_dof": t.chi2 / t.dof, "fit_p_value": t.fit_p_value, "max_norm_resid": t.max_norm_resid,
@@ -222,6 +228,7 @@ def _full_set_check(det, p):
     return LK.accept_path(list(k), t, u, s, v, p) is not None, int(k.size)
 
 
+# Run the linker on the stored positions of three known asteroids under several settings.
 def real_regression():
     rows = []
     for case, vmax, grid in REAL_CASES:
@@ -245,6 +252,7 @@ def real_regression():
             "rows": rows}
 
 
+# Vary settings one at a time to see which ones the real regression depends on.
 def sensitivity_grid():
     """Review H2: which settings does the real regression depend on?"""
     rows = []
@@ -272,6 +280,7 @@ def sensitivity_grid():
             "rows": rows}
 
 
+# Two-body movers on the real cadence, with the true error larger than the stated one.
 def holdout_two_body(seeds):
     """Review H2 hold-out: mover-only two-body objects on the real cadence, true error 0.17\", stated 0.12\"."""
     # We note the cost: one seed (12 cells, observed + 19-hypothesis grid) took
@@ -310,6 +319,7 @@ def holdout_two_body(seeds):
             "rows": rows}
 
 
+# Constructed case: an exact straight mover plus one off-line spurious point, linked under several option settings.
 def diversion_counterexample():
     cosd = math.cos(math.radians(20.0))
     t_h = np.array([0.0, 0.04, 6.0, 12.0, 24.0, 3.0])
@@ -331,6 +341,7 @@ def diversion_counterexample():
 # Synthetic experiments
 # ---------------------------------------------------------------------------
 
+# Synthetic field of static sources, spurious detections and movers, scaled to a given half-width.
 def _scaled_field(rng, hw, movers_per_deg2=20.0, rates=(3, 10, 30), sigma=(0.2, 0.8)):
     area = (2 * hw) ** 2
     nm = max(1, int(round(movers_per_deg2 * area)))
@@ -358,6 +369,7 @@ def _index_workload(det, p, method):
     return {"dup_stationary_s": t1 - t0, "edges_s": t2 - t1}, (rep, stat, e[0], e[1])
 
 
+# Compare the spatial index methods on the same synthetic fields.
 def index_comparison(sizes):
     rows = []
     p = LK.LinkParams(v_max_arcsec_h=50, dt_max_hours=30, stationary_dt_hours=6, v_min_arcsec_h=2.0)
@@ -390,6 +402,7 @@ def index_comparison(sizes):
             "rows": rows}
 
 
+# Measure how runtime and memory grow with field size.
 def scaling(sizes):
     rows = []
     p = LK.LinkParams(v_max_arcsec_h=50, dt_max_hours=30, stationary_dt_hours=6, v_min_arcsec_h=2.0)
@@ -410,6 +423,7 @@ def scaling(sizes):
             "rows": rows}
 
 
+# Real exposure times and spacecraft positions used as the observing cadence of the injections.
 def _kleopatra_epochs():
     """Real cadence and real header spacecraft vectors: one row per Kleopatra exposure in the evidence."""
     mc = json.loads((ROOT / "submission/evidence/motion_check.json").read_text())["exposures"]
@@ -426,6 +440,7 @@ CLASSES = {
     "trojan": dict(a=(5.1, 5.3), elong=(90, 180), beta=(-15, 15)),
     "neo_1.1-1.5au": dict(a=(1.1, 1.5), elong=(90, 150), beta=(-20, 20)),
 }
+# Noise and contamination variants applied to each injection class.
 VARIANTS = {
     "gauss_uniform": {},
     "student_t3": dict(noise="t3"),
@@ -436,6 +451,7 @@ VARIANTS = {
 }
 
 
+# Inject synthetic movers of each class and variant and record how many are recovered.
 def injection_recovery(seeds, classes, variants):
     epochs = _kleopatra_epochs()
     tmid = 0.5 * (epochs[0][1] + epochs[-1][1])
@@ -507,6 +523,7 @@ def injection_recovery(seeds, classes, variants):
             "grid": grid}
 
 
+# Recover movers placed at known distances to test the parallax model.
 def parallax_experiment(distances):
     rows = []
     for D in distances:
@@ -533,6 +550,7 @@ def parallax_experiment(distances):
             "rows": rows}
 
 
+# Compare the dynamic-programming path search with a brute-force search on small fields.
 def dp_brute_summary(n_cases):
     sys.path.insert(0, str(ROOT / "backend" / "tests"))
     from test_linking import _params, _small_field
@@ -541,7 +559,7 @@ def dp_brute_summary(n_cases):
     for seed in range(n_cases):
         det = _small_field(seed, n_epochs=5 - seed % 2, per_epoch=1 + seed % 2)
         cases = [(det, _params(mode="exhaustive", report="all", accel_sigma_arcsec_h2=acc)) for acc in (0.0, 0.05)]
-        # We add the default path (0.4" allowance, prior, 5 nodes, 3 visits), review M4.
+        # We add the default path (0.4" allowance, prior, 5 nodes, 3 visits).
         cases.append((_small_field(100 + seed, n_epochs=6, per_epoch=1, n_movers=1),
                       LK.LinkParams(v_max_arcsec_h=20.0, dt_max_hours=12.0, mode="exhaustive", report="all")))
         for det, p in cases:
@@ -555,6 +573,7 @@ def dp_brute_summary(n_cases):
             "constrained_paths_per_case": {"min": min(paths), "max": max(paths)}}
 
 
+# Run every section (a shorter one with --quick) and write the benchmark file.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")

@@ -11,6 +11,7 @@ from hipparchus.cache_io import atomic_write
 FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 
 
+# Inject sources into the stored RW Aur epochs and recompute what the pipeline recovers.
 def reproduce() -> dict:
     sources = json.loads((FIXTURES / "fixtures_provenance.json").read_text())
     inputs, epochs = [], []

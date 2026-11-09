@@ -19,10 +19,12 @@ FIELD = 0  # calibration field 0 (RA 90, Dec +10), first five exposures of its d
 IMAGES = ("IMAGE", "FLAGS", "VARIANCE", "ZODI")
 
 
+# Running totals of bytes and requests used by one way of reading the data.
 class Counter:
     def __init__(self): self.bytes = 0; self.requests = 0
 
 
+# Read a byte range of one stored file and add it to the counter.
 def rng(c: httpx.Client, key: str, a: int, b: int, ctr: Counter) -> bytes:
     r = c.get(S3 + key, headers={"Range": f"bytes={a}-{b}"}); r.raise_for_status()
     ctr.bytes += len(r.content); ctr.requests += 1
@@ -65,6 +67,7 @@ def s3_cutout(c, key, ra, dec, ctr, svc_hdr, svc_shape):
     planes = {}
     for name in ("IMAGE", "VARIANCE", "ZODI"):
         x = full[name]
+        # Read one image row from the stored file.
         def row(y, x=x):
             o = x["data_off"] + (y * nx + xa) * 4
             return np.frombuffer(rng(c, key, o, o + nx_c * 4 - 1, ctr), dtype=">f4")
@@ -76,6 +79,7 @@ def s3_cutout(c, key, ra, dec, ctr, svc_hdr, svc_shape):
     return planes, {"service_box_origin_xy": [xa, ya], "box_from_target_wcs_origin_xy": own}, whole
 
 
+# Compare the cost of the two ways of getting a cutout and write the result; refuses to overwrite.
 def main():
     if OUT.exists(): sys.exit("route_comparison.json exists")
     d = json.loads((ROOT / "submission" / "method_v2" / "calibration_fields.json").read_text())["fields"][FIELD]

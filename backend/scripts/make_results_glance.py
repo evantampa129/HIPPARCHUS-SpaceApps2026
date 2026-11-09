@@ -36,6 +36,7 @@ def rows() -> list[tuple[str, str, str, str, str]]:
     ]
 
 
+# Draw the results-at-a-glance figure and save it.
 def main() -> None:
     data = rows()
     fig, ax = plt.subplots(figsize=(15.5, 6.4), dpi=100)

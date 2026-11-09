@@ -30,6 +30,7 @@ def _slides_text() -> str:
         return "\n".join(html.unescape(t) for n in names for t in re.findall(r"<a:t>([^<]*)</a:t>", z.read(n).decode("utf-8")))
 
 
+# Collect the text of every place a number can appear: README, app sources, Judge Mode and so on.
 def _surfaces() -> dict[str, str]:
     app = "\n".join(p.read_text(errors="ignore") for p in sorted((ROOT / "frontend" / "src").glob("*")) if p.suffix in {".tsx", ".ts", ".json"})
     return {
@@ -42,6 +43,7 @@ def _surfaces() -> dict[str, str]:
     }
 
 
+# List the surfaces whose text contains any written form of a number.
 def _found(forms: list[str], surfaces: dict[str, str]) -> str:
     hits = []
     for name, text in surfaces.items():
@@ -50,10 +52,12 @@ def _found(forms: list[str], surfaces: dict[str, str]) -> str:
     return ", ".join(hits) or "not quoted in public text"
 
 
+# Escape a value so it stays inside one markdown table cell.
 def _cell(s) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
+# Build the numbers file: each registered claim with where it is shown and whether it agrees everywhere.
 def build() -> str:
     surf = _surfaces()
     reg = claims.build()["claims"]
@@ -86,6 +90,7 @@ def build() -> str:
             rows.append(("largest flux ratio", f"×{n['max_flux_ratio']:.2f}", [f"{n['max_flux_ratio']:.2f}"]))
         for k, v in n.get("refused_pairs_by_reason", {}).items():
             rows.append((f"refused: {k}", f"{v:,}", [f"{v:,}", str(v)]))
+        # Turn a number or a dict of numbers into its two-decimal text forms.
         def _num(x):
             return [f"{x:.2f}"] if isinstance(x, (int, float)) else [f"{v:.2f}" for v in (x.values() if isinstance(x, dict) else x)]
         for key, label in [("mu_fit_arcsec_per_yr", "fitted motion E, N (arcsec/yr)"), ("mu_err_arcsec_per_yr", "motion error (arcsec/yr)"),

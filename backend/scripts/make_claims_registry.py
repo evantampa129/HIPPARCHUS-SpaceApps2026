@@ -7,6 +7,7 @@ import json
 
 from hipparchus import claims
 
+# Build the registry from the evidence, write it and print one line per claim.
 out = claims.ROOT / "submission" / "FINAL_CLAIMS_AND_ASSETS.json"
 reg = claims.build()
 out.write_text(json.dumps(reg, indent=1, ensure_ascii=False) + "\n")

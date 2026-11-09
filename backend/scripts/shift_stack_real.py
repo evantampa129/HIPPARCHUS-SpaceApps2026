@@ -44,6 +44,7 @@ THRESHOLDS = (5.0, 6.0, 7.0)
 STATE = {}
 
 
+# Wilson confidence interval for a fraction k out of n.
 def wilson(k, n, z=1.96):
     if n == 0:
         return [None, None]
@@ -54,6 +55,7 @@ def wilson(k, n, z=1.96):
     return [round(max(0, c - h), 3), round(min(1, c + h), 3)]
 
 
+# Load the stored RW Aur cutouts without any download and keep the usable epochs.
 def load(cache):
     f = lambda url, ra, dec, size: cutouts.fetch(url, ra, dec, size, cache_dir=cache, offline=True)  # noqa: E731
     loaded = pipeline.load_epochs(RA, DEC, DETECTOR, fetch_cutout=f)
@@ -61,11 +63,13 @@ def load(cache):
     return eps, loaded["provenance"]
 
 
+# Epoch pairs that the pipeline accepts as comparable.
 def accepted_pairs(eps):
     return [(a, b) for a, b in itertools.combinations(eps, 2) if compare.compatibility(a, b).comparable
             and compare.compatibility(a, b).kind == "comparison"]
 
 
+# Build the sets of epochs that the shift-and-stack runs on.
 def make_sets(eps):
     sets = {}
     for i, (a, b) in enumerate(accepted_pairs(eps)):
@@ -85,6 +89,7 @@ def make_sets(eps):
     return sets
 
 
+# Draw a random straight track that stays inside the image.
 def sample_track(s, speed, rng):
     n = s["shape"][0]
     for _ in range(4000):
@@ -98,6 +103,7 @@ def sample_track(s, speed, rng):
     return None
 
 
+# Worker task: inject a moving source into one set and see whether the search finds it.
 def task_inject(args):
     key, speed, seed = args
     s = STATE["sets"][key]
@@ -117,6 +123,7 @@ def task_inject(args):
     return key, speed, {"unit": u, "res": res}
 
 
+# Worker task: run one control on a set with nothing injected.
 def task_control(args):
     key, kind, seed = args
     s = STATE["sets"][key]
@@ -259,6 +266,7 @@ def k_at(ks, frac, level):
     return None
 
 
+# Run all injections and controls across the worker processes and collect the results.
 def run(cache, quick, workers):
     eps, prov = load(cache)
     if len(eps) != 18:
@@ -358,10 +366,12 @@ def run(cache, quick, workers):
     return result
 
 
+# Stable number for a set name, used to seed its random draws.
 def hash_key(key):
     return {"U1": 90, "U2": 91}.get(key, int(key[1:]) if key[1:].isdigit() else 99)
 
 
+# Draw the shift-and-stack figure.
 def figure(res, path):
     import matplotlib
     matplotlib.use("Agg")
@@ -390,6 +400,7 @@ def figure(res, path):
     plt.close(fig)
 
 
+# Command-line entry: run the shift-and-stack test and write the result.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.environ.get("HIPPARCHUS_CACHE_DIR", str(ROOT / "data" / "cache")))

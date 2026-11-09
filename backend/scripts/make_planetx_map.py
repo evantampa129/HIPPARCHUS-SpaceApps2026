@@ -27,6 +27,7 @@ DIST_AU = {1.4: 400, 1.0: 560, 0.6: 970}
 SPEEDS = ("0.0", "0.3", "0.6", "1.0", "1.4")
 
 
+# Build the sky-map data for the two search sets from the saved search result.
 def build() -> dict:
     d = json.loads(SRC.read_text())
     sets = {}
@@ -69,6 +70,7 @@ def build() -> dict:
     }
 
 
+# Draw the three-panel map figure from the built data.
 def figure(m: dict) -> None:
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.4), facecolor="#0d1220", gridspec_kw={"width_ratios": [1, 1, 1.15]})
     txt, mut = "#e6e9f0", "#9aa3b5"

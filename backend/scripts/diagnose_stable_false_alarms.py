@@ -41,13 +41,17 @@ from hipparchus.compare import DETECTION_SIGMA, compare
 from scipy.stats import mannwhitneyu
 
 ROOT = Path(__file__).resolve().parents[2]
+# Published benchmark files, and the local cache of results and cutouts that the diagnostics read.
 BENCH = ROOT / "submission" / "benchmark"
 CACHE = ROOT / "data" / "cache" / "benchmark"
 STABLE = ("p330e", "p177d", "g191b2b", "gd71", "gd153")  # stable stars with >= 40 measured pairs
+# Known variable stars, used only to count field stars per pair.
 VARIABLE = ("aa_tau", "dg_tau", "v2492_cyg")
+# Candidate floor values for the descriptive floor sweep.
 FLOORS = (0.0, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.075, 0.1, 0.125)
 
 
+# Rebuild the epochs of one stored result from the cached cutouts, offline, keyed by exposure id.
 def load_epochs(r: dict) -> dict:
     out = {}
     for e in r["epochs"]:
@@ -66,20 +70,24 @@ def load_epochs(r: dict) -> dict:
     return out
 
 
+# Fit a quadratic in log flux against log wavelength, the smooth spectrum of a star.
 def sed_fit(lam: np.ndarray, flux: np.ndarray) -> np.ndarray:
     X = np.vstack([np.ones_like(lam), np.log(lam), np.log(lam) ** 2]).T
     return np.linalg.lstsq(X, np.log(flux), rcond=None)[0]
 
 
+# Evaluate the fitted smooth spectrum at the given wavelengths.
 def sed(coef, lam):
     return np.exp(coef[0] + coef[1] * np.log(lam) + coef[2] * np.log(lam) ** 2)
 
 
+# Robust spread of a sample: 1.4826 times the median absolute deviation.
 def robust_sd(x) -> float:
     x = np.asarray(x, float)
     return float(1.4826 * np.median(np.abs(x - np.median(x))))
 
 
+# Run diagnostics 1 to 4 for one stable star and collect the quality metrics of each of its pairs.
 def per_star(oid: str) -> dict:
     r = json.loads((CACHE / "results" / f"{oid}.json").read_text())
     C = r["comparisons"]
@@ -136,6 +144,7 @@ def per_star(oid: str) -> dict:
     }
 
 
+# Count flagged held-out pairs for each floor value; descriptive only, never used to pick a floor.
 def floor_sweep() -> list[dict]:
     pairs = json.loads((BENCH / "pairs.json").read_text())["objects"]
     man = {o["id"]: o for o in json.loads((BENCH / "manifest.json").read_text())["objects"]}
@@ -154,6 +163,7 @@ def floor_sweep() -> list[dict]:
     return rows
 
 
+# Run every diagnostic on the stable stars and write the secondary-diagnostics JSON.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=ROOT / "data" / "cache" / "benchmark" / "stable_diagnostics.rerun.json")
@@ -184,6 +194,7 @@ def main() -> None:
                 m = compare(eps[c["a"]], eps[c["b"]])
                 var_field.append(R.ensemble(m["_arrays"], eps[c["a"]].x, eps[c["a"]].y)["n"])
 
+    # Correlation of the target flux ratio with the field-star median ratio, over pairs that have a field ensemble.
     def corr_field(ps):
         ok = [p for p in ps if p["field_median_ratio"] and p["flux_ratio"] > 0]
         return (float(np.corrcoef(np.log([p["flux_ratio"] for p in ok]),

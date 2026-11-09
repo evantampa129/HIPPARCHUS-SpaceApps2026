@@ -19,9 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
+# Every check of this run, written to the output file at the end.
 RESULTS: list[dict] = []
 
 
+# GET one path of the Space API and return status, headers, body and elapsed seconds, also for HTTP errors.
 def get(base, path, timeout=180):
     req = urllib.request.Request(base + path, headers={"User-Agent": "hipparchus-live-qa"})
     t0 = time.monotonic()
@@ -33,6 +35,7 @@ def get(base, path, timeout=180):
         return e.code, dict(e.headers), e.read(), time.monotonic() - t0
 
 
+# Parse a JSON body, or return None when it is not JSON.
 def js(body):
     try:
         return json.loads(body)
@@ -40,20 +43,24 @@ def js(body):
         return None
 
 
+# Record and print one pass or fail line.
 def check(cid, what, ok, observed):
     RESULTS.append({"id": cid, "check": what, "pass": bool(ok), "observed": observed})
     print(("PASS " if ok else "FAIL ") + f"{cid}  {what}: {observed}")
 
 
+# Read one stored evidence file.
 def stored(name):
     return json.loads((EVID / name).read_text())
 
 
+# Preset targets: stored evidence file, position, and data release.
 PRESETS = {"rw_aur": ("rw_aur_spherex-d1.json", 76.956, 30.401, "SPHEREx-D1"),
            "barnard": ("barnard_spherex-d6.json", 269.4463, 4.7667, "SPHEREx-D6"),
            "wise0855": ("wise0855_spherex-d6.json", 133.76, -7.2424, "SPHEREx-D6")}
 
 
+# Run the checks against the Space and exit 1 if any fails.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--space", required=True)
@@ -113,7 +120,7 @@ def main():
     check("TC-18", "the null test is reported as not possible, with a reason, and never as a pass", all((r.get("null_test_status") or {}).get("possible") is False and (r["null_test_status"].get("reason") or "").strip() and r["null_test_status"].get("ran") == 0 for r in seen.values()),
           {k: {"possible": (v.get("null_test_status") or {}).get("possible"), "ran": (v.get("null_test_status") or {}).get("ran")} for k, v in seen.items()})
 
-    # TC-17 (AN-03): cached results do not count against the rate limit.
+    # TC-17: cached results do not count against the rate limit.
     codes = [get(base, f"/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1")[0] for _ in range(12)]
     check("TC-17", "twelve repeated preset requests in a row are never refused (cached results are free)", set(codes) == {200}, codes)
 
@@ -126,11 +133,11 @@ def main():
     check("TC-06", "sexagesimal input parses", abs(p.get("ra", 0) - 133.7951) < 1e-3 and abs(p.get("dec", 0) + 7.2451) < 1e-3, {"ra": p.get("ra"), "dec": p.get("dec")})
     check("TC-09", "the Read-as line carries both the input and the propagated position, labelled", "ra_read_as" in p and "propagation" in p, sorted(p)[:8])
 
-    # TC-10 (AN-08): resolver proper motion
+    # TC-10: resolver proper motion
     rs = js(get(base, "/explore/resolve?name=Vega")[2]) or {}
     check("TC-10", "the name resolver returns the proper motion and the 2026.0 position", rs.get("pm_ra_masyr") is not None and rs.get("epoch") == 2026.0, {k: rs.get(k) for k in ("pm_ra_masyr", "pm_dec_masyr", "epoch")})
 
-    # TC-13/14/15 (AN-01): data files present
+    # TC-13/14/15: data files present
     for path, tc in (("/candidates", "TC-13"), ("/evidence", "TC-14")):
         s, _, bb, _ = get(base, path)
         check(tc, f"{path} answers 200 with data", s == 200 and bool(js(bb)), s)
@@ -157,7 +164,7 @@ def main():
           and (cf is None or abs(fl.get("central", 0) - cf) < 1e-9),
           {"robustness_floors": fl, "calibration_floor_of_the_analysis": cf})
 
-    # TC-20 (AN-13): no motion track is requested without evidence; the target list says so
+    # TC-20: no motion track is requested without evidence; the target list says so
     nm = {x["id"]: x.get("has_motion_track") for x in t}
     check("TC-20", "has_motion_track is false for RW Aur and true for Barnard and WISE 0855", nm.get("rw_aur") is False and nm.get("barnard") and nm.get("wise0855"), nm)
 

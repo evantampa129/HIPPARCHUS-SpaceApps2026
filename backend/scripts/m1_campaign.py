@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+# Folder of this script; the package and the test helpers are put on the import path from here.
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "tests"))
@@ -22,14 +23,17 @@ from hipparchus import m1_validation as V
 from hipparchus.protection import is_protected_name
 from socket_guard import SocketGuard
 
+# Repository root and the folder of the stored benchmark files that the real stage reads.
 REPO = HERE.parent.parent
 BENCH = REPO / "submission" / "benchmark"
 
 
+# SHA-256 of a file, used to record the exact outputs and code of a run.
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+# Keep only the headline numbers of a campaign score for the results file.
 def brief(s):
     keep = ("recall", "precision", "false_positives", "faint_object_sensitivity", "field_independence", "observational_heterogeneity", "failure_modes")
     out = {k: s[k] for k in keep}
@@ -39,12 +43,15 @@ def brief(s):
     return out
 
 
+# Blocks, seeds and image hashes of a campaign, the data the leakage check compares.
 def manifest_of(c):
     return {"blocks": [b["block"] for b in c["blocks"]], "seeds": [f"{c['seed']}:{b['block']}" for b in c["blocks"]], "image_hashes": c["image_hashes"]}
 
 
+# Synthetic stage: build the campaigns, pick the operating point on the development campaign only, then score every detector on the others.
 def synthetic(out):
     t0 = time.perf_counter()
+    # Development, test, stress and pure-null campaigns, each with its own seed and blocks.
     camps = {"dev": C.make_campaign("dev", 11000, 16, C.STANDARD), "test_standard": C.make_campaign("test_standard", 22000, 24, C.STANDARD),
              "test_stress": C.make_campaign("test_stress", 33000, 24, C.STRESS), "null_standard": C.make_campaign("null_standard", 44000, 24, C.NULL_STANDARD),
              "null_stress": C.make_campaign("null_stress", 55000, 24, C.NULL_STRESS)}
@@ -102,6 +109,7 @@ def synthetic(out):
     (out / "m1_synthetic_tables.json").write_text(json.dumps(tables, sort_keys=True, default=float))
 
 
+# Real stage: score the evidence already stored in the benchmark folder, with the object as the independent unit.
 def real(out):
     res = {"label": "EXISTING STORED EVIDENCE, scored separately from development fixtures; no new data, no network; objects are the independent unit"}
     man = json.load(open(BENCH / "manifest.json"))
@@ -138,6 +146,7 @@ def real(out):
         "overall": V.object_level_scores(pool), "by_split": {sp: V.object_level_scores([x for x in pool if x["split"] == sp]) for sp in ("dev", "calibration", "held_out")}}
     res["object_level_note"] = ("known variables are positives only in the sense that variability at the observed epochs was expected; a miss may be a variable that did not vary, "
                                 "so recall is a lower bound for 'detect variability', not a completeness for sources. Objects without a valid comparison are not scored.")
+    # Pair significances of the stable control stars, used for the pair-level false-positive rate.
     ctrl = {o: [p["significance"] for p in pairs[o]] for o in ("p330e", "p177d", "g191b2b", "gd71", "gd153") if pairs.get(o)}
     res["stable_control_pairs"] = V.pair_level_false_positive(ctrl, 5.0)
     res["stable_control_pairs_by_split"] = {sp: V.pair_level_false_positive({o: v for o, v in ctrl.items() if cat[o][1] == sp}, 5.0)
@@ -164,6 +173,7 @@ def real(out):
     (out / "m1_real_evidence.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float))
 
 
+# Run the chosen stage or stages and write the checksum list of outputs and code.
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)

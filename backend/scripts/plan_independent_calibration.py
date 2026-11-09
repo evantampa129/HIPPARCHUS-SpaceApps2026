@@ -30,6 +30,7 @@ TARGET_PAIRS_MIN = 10          # the S1 requirement that failed for lds_749b; ke
 N_PAIR_TARGET_FOR_SAFETY = 15  # expected pairs we plan for, so that the count rarely falls below TARGET_PAIRS_MIN
 
 
+# Estimate how many independent stars are needed for the calibration floor to be above zero.
 def main() -> None:
     rng = np.random.default_rng(20261124)
     survey = json.loads((BENCH / "calibration_coverage_v3.json").read_text())
@@ -74,6 +75,7 @@ def main() -> None:
     arrays = {s: tuple(np.array([p[k] for p in v], float) for k in ("dflux_native", "err_pair", "flux_a", "flux_b")) for s, v in by.items()}
     per_star_f = {s: robust_floor(*a) for s, a in arrays.items()}
     out["per_star_floor_f"] = per_star_f
+    # One random draw of k stars, tested for a floor that stays above zero.
     def trial(k, m_cap):
         names = rng.choice(list(arrays), k)
         parts = []
@@ -82,6 +84,7 @@ def main() -> None:
             idx = rng.choice(len(d), min(len(d), m_cap), replace=False)       # at most m_cap pairs per star, as a design parameter
             parts.append((d[idx], e[idx], fa[idx], fb[idx]))
         cat = lambda sel: np.concatenate([parts[i][j] for i in sel for j in range(1)]) if False else None
+        # Floor value for a chosen set of stars.
         def f_of(sel):
             return robust_floor(*[np.concatenate([parts[i][j] for i in sel]) for j in range(4)])
         boots = [f_of(rng.integers(0, k, k)) for _ in range(100)]

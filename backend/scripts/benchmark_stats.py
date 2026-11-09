@@ -28,15 +28,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "submission" / "benchmark"
 CACHE = ROOT / "data" / "cache" / "benchmark" / "results"
+# Fixed bootstrap seed and number of resamples.
 SEED = 20261117
 N_BOOT = 5000
 
 
+# Fields kept per pair, and the object categories that have pairs.
 PAIR_FIELDS = ("a", "b", "changed", "flux_ratio", "delta_flux", "delta_flux_err",
                "significance", "lambda_a_um", "lambda_b_um")
 PAIR_CATEGORIES = {"stable_control", "known_variable"}
 
 
+# Pair counts of the measured stable and variable archive objects.
 def dataset(manifest, results):
     return {o["id"]: results["objects"][o["id"]]["n_valid_pairs"]
             for o in manifest["objects"]
@@ -44,6 +47,7 @@ def dataset(manifest, results):
             and results["objects"][o["id"]]["status"] == "measured"}
 
 
+# Write the compact pair file from the cached results, checking the counts against the published results first.
 def export_cached_pairs(path: Path) -> None:
     manifest, results = (json.loads((BENCH / name).read_text()) for name in ("manifest.json", "results.json"))
     pairs = {}
@@ -85,6 +89,7 @@ def floor_sig_mean(c: dict, floor: float) -> float:
     return d / math.hypot(e, floor * abs(fa) * (1 + r) / 2)
 
 
+# Cluster bootstrap: resample whole objects, not pairs, because pairs of one object share exposures.
 def cluster_boot(groups: list[list], stat, n=N_BOOT, seed=SEED) -> dict:
     """95% percentile interval of stat over objects resampled with replacement."""
     rng = random.Random(seed)
@@ -100,6 +105,7 @@ def cluster_boot(groups: list[list], stat, n=N_BOOT, seed=SEED) -> dict:
     return {"lo": vals[int(0.025 * len(vals))], "hi": vals[int(0.975 * len(vals)) - 1], "n_boot": len(vals)}
 
 
+# Recompute the published statistics for each split from the versioned pair data.
 def calculate(pairs_path: Path = BENCH / "pairs.json") -> dict:
     res = json.loads((BENCH / "results.json").read_text())
     man = json.loads((BENCH / "manifest.json").read_text())
@@ -163,6 +169,7 @@ def calculate(pairs_path: Path = BENCH / "pairs.json") -> dict:
     return out
 
 
+# Yield every value stored under key anywhere in nested dicts and lists.
 def _walk(x, key):
     if isinstance(x, dict):
         for k, v in x.items():

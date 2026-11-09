@@ -17,9 +17,11 @@ import v1_inputs  # noqa: E402  (parses --data/--out/--check and puts backend/ o
 from hipparchus import quality, compare  # noqa: E402
 
 warnings.filterwarnings("ignore")
+# Faintest Gaia G magnitude that is measured.
 GMAX = 19.0
 
 
+# Measure every bright Gaia source in each epoch, test flux against brightness, and write the JSON and text summaries.
 def main():
     data, out_dir, check = v1_inputs.parse("Forced photometry at Gaia DR3 positions (EXPERIMENTAL, offline).")
     D = data / "targets_d31"

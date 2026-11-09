@@ -16,11 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
+# Cached per-object benchmark results in, cadence audit file out.
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "data" / "cache" / "benchmark" / "results"
 OUT = ROOT / "submission" / "benchmark" / "cadence_audit.json"
 
 
+# Longest run of visits that all sit at one wavelength, returned as (visit count, span in days).
 def longest_same_wavelength_series(lam, band, mjd):
     # We slide a window in wavelength; a window holds exposures whose wavelengths
     # are all within half of the smallest channel width among them.
@@ -39,6 +41,7 @@ def longest_same_wavelength_series(lam, band, mjd):
     return best
 
 
+# Count visits and the longest same-wavelength series for every cached object and write the audit.
 def main() -> None:
     per = {}
     for f in sorted(RESULTS.glob("*.json")):

@@ -41,7 +41,7 @@ MAX_OFFSET_PX = 3.5      # selection: fitted position within this distance of th
 CLIP_SIGMA = 4.0
 INJECTED_MU = (-4.0, 6.0)   # arcsec/yr (E, N) of the synthetic mover; the other injection has zero motion
 
-# Published values, each checked at its source on 5 Dec 2026.
+# Published values, each checked at its source.
 REFERENCES = {
     "barnard": {
         "kind": "vector",
@@ -86,6 +86,7 @@ def centroid(ep, half=HALF):
     pix = float(np.sqrt(abs(np.linalg.det(ep.wcs.pixel_scale_matrix)))) * 3600.0
     sig = ep.psf_fwhm_arcsec / pix / 2.3548
 
+    # Residual of the Gaussian-plus-background model against the cutout, in noise units.
     def resid(p):
         a, x, y, b = p
         return ((d - (a * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * sig ** 2)) + b)) / np.sqrt(v))[m]
@@ -106,6 +107,7 @@ def centroid(ep, half=HALF):
             "ra": float(sky.ra.deg), "dec": float(sky.dec.deg), "pix_arcsec": pix}
 
 
+# Measure the star centroid in every epoch.
 def measure(epochs):
     rows = []
     for ep in epochs:
@@ -132,6 +134,7 @@ def tangent(rows, ra0, dec0):
     return np.array(out)
 
 
+# Weighted straight-line fit with its covariance.
 def _wls(t, y, s):
     w = 1.0 / s ** 2
     A = np.vstack([np.ones_like(t), t]).T
@@ -176,6 +179,7 @@ def fit_line(t, y, s):
     return float(p[0]), float(p[1]), float(np.sqrt(cov[1, 1])), float(jit), float(chi_red), keep
 
 
+# Fit the selected centroids against time to get the proper motion.
 def fit_motion(rows):
     sel = [r for r in rows if r["selected"]]
     if len(sel) < 4 or np.ptp([r["mjd"] for r in sel]) < 30:
@@ -196,6 +200,7 @@ def fit_motion(rows):
             "mu_total_err": math.hypot(be * se, bn * sn) / max(math.hypot(be, bn), 1e-9)}
 
 
+# Compare the fitted motion with the published reference values.
 def compare_published(key, fit):
     ref = REFERENCES.get(key)
     if not ref or fit["status"] != "measured":
@@ -241,6 +246,7 @@ def synthetic_epochs(epochs, rows, ref, mu, rng):
     return out
 
 
+# Inject a known motion into the epochs and check the fit recovers it.
 def injection_test(epochs, rows, fit, trials, seed=20260205):
     if fit["status"] != "measured":
         return None
@@ -269,12 +275,14 @@ def injection_test(epochs, rows, fit, trials, seed=20260205):
     return result
 
 
+# Load the stored cutouts of a target without any download.
 def load_stored(target, cache_dir):
     f = lambda url, ra, dec, size: cutouts.fetch(url, ra, dec, size, cache_dir=cache_dir, offline=True)  # noqa: E731
     loaded = pipeline.load_epochs(target["ra"], target["dec"], target["detector"], fetch_cutout=f)
     return sorted(loaded["epochs"], key=lambda e: e.mjd), len(loaded["failed"])
 
 
+# Load epochs from a directory of saved epoch files.
 def load_eps(directory):
     epochs = []
     for meta in sorted(Path(directory).glob("*.json")):
@@ -296,6 +304,7 @@ def load_eps(directory):
     return sorted(epochs, key=lambda e: e.mjd)
 
 
+# Run the proper-motion measurement for every target and collect the result.
 def run(cache_dir, eps_dir, trials):
     result = {"label": "EXPERIMENTAL", "method": __doc__.strip().split("\n\n")[0],
               "selection": {"min_amp_snr": MIN_AMP_SNR, "max_sigma_px": MAX_SIGMA_PX, "max_offset_px": MAX_OFFSET_PX, "clip_sigma": CLIP_SIGMA},
@@ -324,6 +333,7 @@ def run(cache_dir, eps_dir, trials):
     return result
 
 
+# Draw the proper-motion figure.
 def figure(result):
     import matplotlib
     matplotlib.use("Agg")

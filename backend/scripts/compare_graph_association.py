@@ -27,6 +27,7 @@ from hipparchus import assoc_graph as AG  # noqa: E402
 from hipparchus import linking as LK  # noqa: E402
 
 OUT = ROOT / "submission" / "evidence" / "assoc_graph_comparison.json"
+# Fixed settings: seeds, clutter levels, simulated movers, link parameters and the methods compared.
 SEEDS = (0, 1, 2, 3, 4)
 CLUTTER = (2, 6, 12)            # spurious detections per exposure
 MOVERS = [dict(rate_arcsec_h=10.0, pa_deg=40.0, ra=200.0, dec=-8.0),
@@ -38,6 +39,7 @@ METHODS = {"default": LK.link_detections,
            "prune": AG.link_graph}
 
 
+# Run every method on every simulated field and total the scores per method.
 def run() -> dict:
     p = LK.LinkParams(**PARAMS)
     rows = []
@@ -54,6 +56,7 @@ def run() -> dict:
                                  findable=sc["n_findable"], complete=sc["n_complete"], reported=sc["n_reported"],
                                  false=sc["n_false"], contaminated=sc["n_contaminated"], junk=sc["n_junk"],
                                  seconds=round(dt, 3)))
+    # Totals per method over all fields.
     summary = {}
     for name in METHODS:
         r = [x for x in rows if x["method"] == name]
@@ -66,6 +69,7 @@ def run() -> dict:
                 n_movers=len(MOVERS), summary=summary, rows=rows)
 
 
+# Run the comparison, write the JSON and print one line per method.
 def main() -> None:
     out = run()
     OUT.write_text(json.dumps(out, indent=1) + "\n")

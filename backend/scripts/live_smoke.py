@@ -24,16 +24,19 @@ SIGMA = 5.0
 UA = {"User-Agent": "hipparchus-live-smoke/1 (read-only)"}
 
 
+# GET a public address and return the body as text.
 def get(url: str, timeout: float = 60.0) -> str:
     req = urllib.request.Request(url, headers=UA, method="GET")
     with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec: a plain GET of a public address
         return r.read().decode("utf-8", "replace")
 
 
+# GET an address and parse the body as JSON.
 def get_json(url: str):
     return json.loads(get(url))
 
 
+# True for a finite number (not None, NaN or infinity).
 def _ok(v) -> bool:
     return isinstance(v, (int, float)) and v == v and abs(v) != float("inf")
 
@@ -54,6 +57,7 @@ def run_verdict(pairs: list[dict]) -> str:
     return "notsig"
 
 
+# True when conservative significances exist and none of them reaches the 5 sigma line.
 def cautious(pairs: list[dict]) -> bool:
     cons = [p for p in pairs if _ok(p.get("significance_with_floor_conservative"))]
     return bool(cons) and not any(abs(p["significance_with_floor_conservative"]) >= SIGMA for p in cons)
@@ -67,6 +71,7 @@ def chip_and_word(pairs: list[dict]) -> tuple[str, str]:
     return {"changed": ("Changed", "Changed"), "notsig": ("No clear change", "No clear change"), "refused": ("Can't tell", "Can't tell")}[kind]
 
 
+# Counts failed checks and prints one PASS or FAIL line per check.
 class Report:
     def __init__(self) -> None:
         self.failed = 0
@@ -76,6 +81,7 @@ class Report:
         print(f"{'PASS' if ok else 'FAIL'}  {what}" + (f"  ({detail})" if detail else ""))
 
 
+# Run every read-only check against the base address and return the exit code.
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Read-only smoke check of the live HIPPARCHUS Space (GET requests only).")
     ap.add_argument("--base", default=BASE, help=f"address of the app (default {BASE})")
@@ -84,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     base = a.base.rstrip("/")
     rep = Report()
 
+    # Run one check and turn a network or parsing error into a FAIL line instead of a crash.
     def attempt(what: str, fn) -> None:
         try:
             fn()
@@ -98,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         targets = []
     stored = [t for t in targets if (t.get("stored_epochs") or 0) > 0 or t.get("evidence")]
     rep.line(bool(stored), "the gallery lists stored stars", f"{len(stored)} found")
+    # Stored analysis per star, filled in the loop below and reused by later checks.
     analyses: dict[str, dict] = {}
     for t in stored:
         tid = t["id"]
@@ -111,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
 
         attempt(f"{tid}: the stored result", verdict)
 
+    # WISE 0855 must show the significance row as REFUSED, with its reason.
     def wise():
         j = analyses.get("wise0855") or get_json(f"{base}/api/explore/stored_preset/wise0855/analysis")
         rows = get_json(f"{base}/api/analysis/{j['analysis_id']}/checks")["rows"]
@@ -119,6 +128,7 @@ def main(argv: list[str] | None = None) -> int:
 
     attempt("WISE 0855: the checks", wise)
 
+    # The Reproduce card must name a commit hash.
     def repro():
         j = get_json(f"{base}/api/explore/stored_preset/rw_aur/reproduce")
         c = j.get("repo_commit")
@@ -136,12 +146,14 @@ def main(argv: list[str] | None = None) -> int:
 
     attempt("the order of the check rows", stable_rows)
 
+    # The API docs page must carry a non-empty description.
     def docs():
         info = get_json(f"{base}/api/openapi.json").get("info", {})
         rep.line(bool((info.get("description") or "").strip()), "/api/docs has a description", f"{len(info.get('description') or '')} characters")
 
     attempt("/api/docs", docs)
 
+    # The documented example of the star list must match what the live API returns.
     def examples():
         ex = get_json(f"{base}/api/openapi.json")["paths"]["/targets"]["get"]["responses"]["200"]["content"]["application/json"]["example"][0]
         live = next(t for t in targets if t["id"] == ex["id"])
@@ -149,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
 
     attempt("the /api/docs example", examples)
 
+    # The public README must carry the results heading.
     def readme():
         rep.line("Results at a glance" in get(a.readme_url), 'the README on the public main branch has "Results at a glance"')
 

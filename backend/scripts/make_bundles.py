@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hipparchus import bundle, minireport, minireport_tex
 
 
+# Build the reports and bundles for the chosen cases, and replay each bundle when asked.
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cases", nargs="*", default=list(bundle.CASES))

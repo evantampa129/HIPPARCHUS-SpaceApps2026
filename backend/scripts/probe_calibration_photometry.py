@@ -95,6 +95,7 @@ def classify(issues: list[tuple[str, str]], flux: float, flux_err: float) -> lis
     return reasons
 
 
+# True when any saturation flag is present in the counts.
 def saturated(flag_counts: dict) -> bool:
     return any(p in flag_counts for p in SATURATION_PLANES)
 
@@ -121,6 +122,7 @@ def gaia_identity(rows: list[dict], ra: float, dec: float) -> dict:
             "nearest_comparable_neighbour_arcsec": round(min(d for d, _ in comparable), 2) if comparable else None}
 
 
+# Summarise one star's rows: how many are usable and why the others were not.
 def star_summary(key: str, ident: dict, rows: list[dict]) -> dict:
     suitable = [r for r in rows if r["suitable"]]
     reasons = Counter(c for r in rows for c in r["reasons"])
@@ -135,6 +137,7 @@ def star_summary(key: str, ident: dict, rows: list[dict]) -> dict:
                 ("excluded_a_priori", excluded), ("fewer_than_%d_suitable_exposures" % MIN_SUITABLE, len(suitable) < MIN_SUITABLE)) if bad]}
 
 
+# Say whether enough stars on one side of the split are feasible.
 def side_verdict(summaries: dict, names: list[str]) -> dict:
     n = sum(summaries[k]["feasible"] for k in names)
     return {"stars": len(names), "feasible": n, "adequate": n >= MIN_SIDE, "needed": MIN_SIDE,
@@ -143,6 +146,7 @@ def side_verdict(summaries: dict, names: list[str]) -> dict:
 
 def tables(all_rows: list[dict], g_of: dict) -> dict:
     """Rejection and saturation by Gaia G, wavelength, release and detector."""
+    # Summarise the rows grouped by one key, such as band or brightness.
     def block(key_fn, labels):
         out = {}
         for lab in labels:
@@ -183,6 +187,7 @@ def measure(star: str, ra: float, dec: float, o: dict) -> tuple[dict, object]:
             "suitable": not reasons, "reasons": reasons}, ep
 
 
+# Return the Gaia rows near a star, from the cache when present.
 def gaia_rows(key: str, ra: float, dec: float) -> dict:
     GAIA_CACHE.mkdir(parents=True, exist_ok=True)
     p = GAIA_CACHE / f"gaia_{key}.json"
@@ -194,6 +199,7 @@ def gaia_rows(key: str, ra: float, dec: float) -> dict:
     return g
 
 
+# Probe every candidate star and write the feasibility result.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=OUT)

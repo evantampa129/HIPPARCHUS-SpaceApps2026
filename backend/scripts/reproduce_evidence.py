@@ -24,6 +24,7 @@ from hipparchus.pipeline import analyze
 OUT = ROOT / "submission" / "evidence"
 
 
+# Rebuild the evidence files and write a manifest with the commit and the file hashes.
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

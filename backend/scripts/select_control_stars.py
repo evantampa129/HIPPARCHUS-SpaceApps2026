@@ -48,6 +48,7 @@ def pick(rows: list[dict], n: int = N_STARS) -> list[dict]:
     return chosen
 
 
+# Check that the choice does not depend on the order of the catalogue answer.
 def selftest() -> None:
     rows = [{"source_id": str(1000 - i), "ra": str((i * 37) % 360), "dec": str(-50 + (i * 11) % 100)} for i in range(200)]
     a, b = pick(rows), pick(list(reversed(rows)))
@@ -60,6 +61,7 @@ def selftest() -> None:
     print("selftest ok")
 
 
+# Draw the control stars from the Gaia catalogue by the committed rule and write the list.
 def cmd_select() -> None:
     import run_blind_test as bt  # round 1 helpers: Gaia TAP, position guard
 

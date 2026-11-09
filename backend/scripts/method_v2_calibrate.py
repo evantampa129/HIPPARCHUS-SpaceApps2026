@@ -40,16 +40,19 @@ B_RANGE = (4.0, 35.0)
 MAX_BYTES = 3.0e9
 
 
+# Current UTC time as text, for the run record.
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+# Galactic latitude of a sky position, in degrees.
 def galactic_b(ra: float, dec: float) -> float:
     from astropy.coordinates import SkyCoord
     import astropy.units as u
     return float(SkyCoord(ra * u.deg, dec * u.deg).galactic.b.deg)
 
 
+# Count the Gaia sources in a box around a position.
 def gaia_count(ra: float, dec: float) -> int:
     rad = SIZE_DEG / 2
     q = ("SELECT COUNT(*) AS n FROM gaiadr3.gaia_source AS g "
@@ -59,6 +62,7 @@ def gaia_count(ra: float, dec: float) -> int:
     return int(rows[0]["n"])
 
 
+# Choose the calibration fields once and write them; refuses to run if they already exist.
 def cmd_select() -> None:
     if FIELDS.exists():
         sys.exit("calibration_fields.json exists: the fields are fixed once chosen")
@@ -105,6 +109,7 @@ def cmd_select() -> None:
     print(json.dumps(chosen, indent=1))
 
 
+# Count the archive observations that cover a position, per band.
 def _coverage(ra: float, dec: float, budget) -> dict:
     q = rb.sia_query(ra, dec, budget, online=True, cache=CACHE)
     per: dict[str, int] = {}
@@ -179,6 +184,7 @@ def _star_table(field: dict) -> dict:
             "n_downloaded": got["n_requested"], "n_failed": len(got["failed"])}
 
 
+# Measure the stars in the chosen fields and save the tables.
 def cmd_measure() -> None:
     import numpy as np
     spec = json.loads(FIELDS.read_text())
@@ -244,6 +250,7 @@ def _stat_flags(flux, err, pairs, col, floors) -> dict:
     return out
 
 
+# Check the saved measurements against the chosen fields and write the validation result.
 def cmd_validate() -> None:
     import hashlib
     import numpy as np

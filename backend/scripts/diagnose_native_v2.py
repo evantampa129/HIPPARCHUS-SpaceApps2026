@@ -37,16 +37,19 @@ from hipparchus.compare import (
 
 OBJECTS = ("p330e", "p177d", "g191b2b", "gd71", "gd153")
 OUT = ROOT / "submission" / "benchmark" / "native_photometry_v2.json"
+# Acceptance tolerance, in percent, for the median flux-ratio bias.
 TOL_PCT = 0.3
 # Run 1 (width free, every centroid fit rejected so all pairs used the WCS position), kept for the record.
 RUN1 = {"p330e": {"v2_median_ratio_minus_1_pct": -0.07, "v2_z_robust_sd": 1.747, "centroid_fallback_pairs": 126, "pairs": 126, "pass": False}, "p177d": {"v2_median_ratio_minus_1_pct": -0.291, "v2_z_robust_sd": 1.944, "centroid_fallback_pairs": 72, "pairs": 72, "pass": False}, "g191b2b": {"v2_median_ratio_minus_1_pct": -0.016, "v2_z_robust_sd": 3.004, "centroid_fallback_pairs": 53, "pairs": 53, "pass": False}, "gd71": {"v2_median_ratio_minus_1_pct": -0.586, "v2_z_robust_sd": 1.059, "centroid_fallback_pairs": 48, "pairs": 48, "pass": False}, "gd153": {"v2_median_ratio_minus_1_pct": 0.89, "v2_z_robust_sd": 1.547, "centroid_fallback_pairs": 60, "pairs": 60, "pass": False}}
 
 
+# Robust standard deviation (1.4826 x MAD).
 def robust_sd(v):
     v = np.asarray(v, float)
     return float(1.4826 * np.median(np.abs(v - np.median(v))))
 
 
+# Summary statistics of flux ratios and z-scores for one method.
 def summarise(ratio, z):
     ratio, z = np.asarray(ratio), np.asarray(z)
     # We report the flux-ratio scatter next to z, so that a z failure can be traced to the fluxes or to the errors.
@@ -56,6 +59,7 @@ def summarise(ratio, z):
             "flagged_abs_z_ge_5": int(np.sum(np.abs(z) >= DETECTION_SIGMA))}
 
 
+# Run production, native v1 and native v2 on the same pairs of each stable star and judge v2 against the acceptance rule.
 def main() -> None:
     warnings.filterwarnings("ignore")
     per, ok_all = {}, True
@@ -80,8 +84,10 @@ def main() -> None:
                          n2["flux_ratio"], n2["significance"], n2["centroid_fallback"], n2["neighbour_flag"]))
         x = np.array(rows, float)
         prod, v1, v2 = (summarise(x[:, i], x[:, i + 1]) for i in (0, 2, 4))
+        # Pairs where v2 neither fell back to the WCS position nor flagged a neighbour.
         keep = (x[:, 6] == 0) & (x[:, 7] == 0)
         clean = summarise(x[keep, 4], x[keep, 5]) if keep.sum() > 5 else None
+        # Acceptance rule: small median bias and no larger z spread than production.
         passed = bool(abs(v2["median_ratio_minus_1_pct"]) < TOL_PCT and v2["z_robust_sd"] <= prod["z_robust_sd"])
         ok_all &= passed
         per[oid] = {"pairs": len(x), "candidate_pairs": n_candidates, "v2_refused_pairs": refused,

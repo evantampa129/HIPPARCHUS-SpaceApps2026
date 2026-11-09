@@ -44,6 +44,7 @@ REFS = {
 }
 
 
+# Refit the proper motion with the catalogue parallax removed, reading the frozen evidence file only.
 def build():
     src = json.loads(SRC.read_text())
     out = {"label": "EXPERIMENTAL; proper motion with a fixed catalogue parallax removed (new path; backend/hipparchus/motion_parallax.py)",

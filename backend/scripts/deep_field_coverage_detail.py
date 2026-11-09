@@ -11,9 +11,11 @@ from hipparchus import archive
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "experiments" / "coverage_check_detail.json"
+# Two extra positions listed for context only.
 CONTEXT = [("RW Aur (context)", 76.957, 30.40), ("owner quick-check position (context)", 270.0, 66.56)]
 
 
+# Share of exposures that have another exposure within one day.
 def clustered_fraction(mjds):
     m = sorted(mjds)
     if len(m) < 2: return 0.0
@@ -25,6 +27,7 @@ def clustered_fraction(mjds):
     return n / len(m)
 
 
+# Read the listing at each position and summarise releases, detectors, time span and clustering.
 def main():
     budget = rb.Budget(20 * 60)
     rows = []
@@ -44,10 +47,12 @@ def main():
                          "mjd_span_days": round(max(bm) - min(bm), 1), "fraction_within_1_day_of_another": round(clustered_fraction(bm), 3),
                          "fraction_within_1_day_all_exposures": round(clustered_fraction([o["mjd_mid"] for o in obs]), 3)})
             print(name, rows[-1]["n_total"], rel, rows[-1]["n_best_detector"], rows[-1]["mjd_span_days"], rows[-1]["fraction_within_1_day_of_another"], flush=True)
+    # Median of one column over the rows of one kind.
     med = lambda k, key: st.median([r[key] for r in rows if r["kind"] == k])
     res = {"title": "Coverage detail from SIA listings (no cutouts; calibration data, not blind)", "run_utc": datetime.now(UTC).isoformat(timespec="seconds"), "rows": rows,
            "medians": {k: {"n_best_detector": med(k, "n_best_detector"), "n_total": med(k, "n_total"), "fraction_within_1_day_best_detector": med(k, "fraction_within_1_day_of_another"),
                            "mjd_span_days": med(k, "mjd_span_days")} for k in ("deep", "all-sky")}}
+    # Deep-to-all-sky ratio, the context positions, and the rule band that ratio falls in.
     d, a = res["medians"]["deep"]["n_best_detector"], res["medians"]["all-sky"]["n_best_detector"]
     res["ratio_exposures_best_detector"] = round(d / a, 2)
     ctx = {r["name"]: r["n_total"] for r in rows if r["kind"] == "context"}

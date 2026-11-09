@@ -15,6 +15,7 @@ from hipparchus import calibration_floor as cf  # noqa: E402
 RULE = 5.0
 
 
+# Combine the RW Aur run and the calibration floor into the per-pair table with and without the floor.
 def build() -> dict:
     run = json.loads((cf.EVIDENCE / "rw_aur_spherex-d1.json").read_text())
     fl = json.loads((cf.EVIDENCE / cf.FLOOR_FILE).read_text())

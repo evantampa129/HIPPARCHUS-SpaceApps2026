@@ -43,12 +43,14 @@ CACHE = ROOT / "data" / "cache" / "distant_bodies"
 OUT_JSON = ROOT / "submission" / "evidence" / "distant_bodies_feasibility.json"
 HORIZONS_URL = "https://ssd.jpl.nasa.gov/api/horizons.api"
 SPHEREX_CENTER = "500@-163182"
-# Mission so far: SPHEREx survey start 2025-05-01 (first DR1 listing exposure is MJD 60800.7) up to today.
-MJD_START, MJD_STOP = 60796.0, 61387.0   # 2025-05-01 .. 2026-12-13
+# Mission so far: from the SPHEREx survey start (the first DR1 listing exposure is MJD 60800.7) up to the latest listing.
+MJD_START, MJD_STOP = 60796.0, 61387.0   # survey start .. latest listing
+# Spacing in days of the archive cone searches along each body's path.
 STEP_D = 30.0
 CONE_DEG = 1.0
 POLITE_PAUSE_S = 1.0
 
+# Target designations as JPL Horizons expects them.
 BODIES = {
     "Makemake": "136472",
     "Eris": "136199",
@@ -57,7 +59,7 @@ BODIES = {
 }
 
 # ----------------------------------------------------------------------------------------------------------------
-# Published inputs. Every number below was read from the cited text while writing this script (2026-12-13); where a
+# Published inputs. Every number below was read from the cited text while writing this script; where a
 # number could not be found it is None and the JSON says "not found".
 # ----------------------------------------------------------------------------------------------------------------
 SOLAR_AB = {  # apparent AB magnitude of the Sun at 1 AU, Willmer 2018, Table 3 "Magnitudes of the Sun", column "App (AB)"
@@ -122,6 +124,7 @@ JWST_QUALITATIVE = ("Grundy et al. 2023 (arXiv:2309.05085) abstract: JWST/NIRSpe
 
 
 
+# Format a modified Julian date as a calendar day string.
 def mjd_to_iso(m: float) -> str:
     return (datetime(1858, 11, 17, tzinfo=UTC) + __import__("datetime").timedelta(days=m)).strftime("%Y-%m-%d")
 
@@ -161,11 +164,13 @@ def horizons_table(name: str, des: str, budget: Budget, online: bool) -> np.ndar
     return np.column_stack([meta, arr]), raw  # type: ignore[return-value]
 
 
+# Interpolate the body position at the given times, unwrapping right ascension across 0/360.
 def interp_radec(tab: np.ndarray, mjd: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     ra = np.rad2deg(np.unwrap(np.deg2rad(tab[:, 1])))
     return np.interp(mjd, tab[:, 0], ra) % 360.0, np.interp(mjd, tab[:, 0], tab[:, 2])
 
 
+# Fetch (or read from the cache) the archive listing of exposures near a position for one collection.
 def sia_listing(ra: float, dec: float, coll: str, budget: Budget, online: bool) -> tuple[bytes, dict]:
     params = {"COLLECTION": coll, "POS": f"CIRCLE {ra:.5f} {dec:.5f} {CONE_DEG}", "RESPONSEFORMAT": "VOTABLE"}
     url = str(httpx.Request("GET", archive.SIA_URL, params=params).url)
@@ -185,6 +190,7 @@ def sia_listing(ra: float, dec: float, coll: str, budget: Budget, online: bool) 
     return content, {"release": coll, "url": url, "sha256": hashlib.sha256(content).hexdigest(), "status": status}
 
 
+# Turn an archive VOTable into a list of science exposures with their times and footprints.
 def parse_listing(content: bytes, coll: str) -> list[dict]:
     t = parse_single_table(io.BytesIO(content)).to_table(use_names_over_ids=True)
     out = []
@@ -224,6 +230,7 @@ def polygon_contains(s_region: str, ra: float, dec: float) -> bool:
     return inside
 
 
+# List the exposures whose footprint covers the body at their mid-time and summarise the position.
 def count_body(name: str, des: str, budget: Budget, online: bool) -> dict:
     tab, raw = horizons_table(name, des, budget, online)
     centres = np.arange(MJD_START + STEP_D / 2, MJD_STOP, STEP_D)
@@ -326,10 +333,12 @@ def v_from_size(diam_km: float, p_v: float, r_au: float, delta_au: float) -> flo
     return -26.76 + 0.0 - 2.5 * math.log10(p_v * R * R / (r_au ** 2 * delta_au ** 2))
 
 
+# Signal to noise at a given AB magnitude from the 5 sigma limiting magnitude.
 def sn_at(m_ab: float, lim_ab: float) -> float:
     return 5.0 * 10 ** (0.4 * (lim_ab - m_ab))
 
 
+# Compare brightness with the published depth for each body and give a feasibility verdict.
 def assess(res: dict, geom: dict) -> dict:
     sun_v = SOLAR_AB["Johnson_V"]["sun_ab"]
     bodies = {}
@@ -395,6 +404,7 @@ def assess(res: dict, geom: dict) -> dict:
     return bodies
 
 
+# Fetch or read every table, run the counts and the assessment, and write the evidence JSON.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="never touch the network; fail if something is not cached")

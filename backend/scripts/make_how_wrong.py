@@ -39,6 +39,7 @@ ROWS = [
      "ASAS-SN saw RW Aur brighten the same way from September 2025 to September 2026 ({external.change_sep}); a re-run found nothing usable. Direction only.", "A colour closer to SPHEREx would help.", "submission/evidence/external_check_rw_aur.json"),
 ]
 
+# Fill the "how this could be wrong" rows with the display values from the claims registry.
 def build():
     reg = {c["id"]: c["display"] for c in json.loads((ROOT / "submission/FINAL_CLAIMS_AND_ASSETS.json").read_text())["claims"]}
     fill = lambda t: re.sub(r"\{([a-z0-9_.]+)\}", lambda m: str(reg[m.group(1)]), t)

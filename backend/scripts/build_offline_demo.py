@@ -21,6 +21,7 @@ from pathlib import Path
 
 from hipparchus.protection import is_protected_name
 
+# Repository root, demo output folder and manifest schema name.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 DEMO = ROOT / "demo" / "offline"
@@ -31,6 +32,7 @@ RW_AUR_EPOCHS = ["2025W36_1A_0233_2", "2026W10_2B_0591_3", "2026W37_1A_0234_2", 
 BARNARD_EPOCHS = 2                       # the two earliest cached D6 exposures: the tool must REFUSE to compare them
 CANDIDATE = "hc-6f2e8ca680bf"            # its 5 exposures of the development field
 
+# What the offline demo cannot do, written into its manifest.
 UNAVAILABLE = [
     "All-Sky Explorer: the sky viewer and its HiPS layers need the network; offline it shows its own unavailable message.",
     "Any target other than RW Aurigae and Barnard's Star, and any exposure not listed in DEMO_MANIFEST.json: no stored listing or cutout.",
@@ -40,10 +42,12 @@ UNAVAILABLE = [
 ]
 
 
+# SHA-256 of a file's bytes.
 def sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+# Copy the chosen cached cutouts and listings into the demo folder and write its manifest.
 def build() -> None:
     import re as _re
 
@@ -57,6 +61,7 @@ def build() -> None:
     (DEMO / "cache").mkdir(parents=True)
     (DEMO / "manifests").mkdir()
 
+    # Copy one cached cutout and its sidecar into the demo after checking the sidecar hash, and record it.
     def take(role: str, target: str, key: str, obs_id: str, detector: str | None, source_url: str, release: str | None, mjd) -> None:
         fits, side = cache / f"{key}.fits", cache / f"{key}.json"
         meta = json.loads(side.read_text())
@@ -124,6 +129,7 @@ def build() -> None:
     print(f"built {len(files)} cutouts, {manifest['total_bytes'] / 1e6:.1f} MB, in {DEMO.relative_to(ROOT)}")
 
 
+# Verify the demo folder against its manifest: hashes, sidecars, and no unlisted files.
 def check() -> int:
     m = json.loads((DEMO / "DEMO_MANIFEST.json").read_text())
     bad, expected = [], {"DEMO_MANIFEST.json"}

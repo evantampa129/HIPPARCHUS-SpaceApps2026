@@ -35,11 +35,13 @@ from scipy.stats import mannwhitneyu
 OUT = ROOT / "submission" / "benchmark" / "field_source_diagnosis.json"
 
 
+# Wavelength and bandwidth at pixel (x, y) of the epoch's own cutout file.
 def wave_at(ep, x, y, path_by_obs):
     with fits.open(path_by_obs[ep.obs_id]) as h:
         return spectral_cal.wcs_wave_table(h, x, y)
 
 
+# Measure field-source pairs, then compare flagged and unflagged positions on wavelength shift (H1) and brightness (H2).
 def main() -> None:
     warnings.filterwarnings("ignore")
     rng = np.random.default_rng(SEED)
@@ -50,6 +52,7 @@ def main() -> None:
         comps = [c for c in r["comparisons"] if c["a"] in eps and c["b"] in eps]
         # We draw exactly as run_injection_completeness.py does, so the pairs are the same.
         pick = sorted(rng.choice(len(comps), size=min(20, len(comps)), replace=False))
+        # Find each epoch's cached cutout file so wavelengths can be read at any position.
         paths = {}
         from urllib.parse import parse_qs, urlparse
 
@@ -80,11 +83,13 @@ def main() -> None:
                              "dlam_over_band": abs(la - lb) / min(ba, bb),
                              "dlam_target_over_band": abs(a.wavelength_um - b.wavelength_um) / min(a.bandwidth_um, b.bandwidth_um)})
         print(oid, len(rows), flush=True)
+    # Arrays for the H1 and H2 statistics: flagged mask, wavelength shift, S/N and fractional change.
     flag = np.array([abs(q["z"]) >= DETECTION_SIGMA for q in rows])
     d = np.array([q["dlam_over_band"] for q in rows])
     s = np.array([q["snr_a"] for q in rows])
     fc = np.abs(np.array([q["frac_change"] for q in rows]))
 
+    # Median of flagged and unflagged positions with a two-sided Mann-Whitney p-value.
     def summ(v):
         return {"flagged_median": float(np.median(v[flag])), "unflagged_median": float(np.median(v[~flag])),
                 "mann_whitney_p_two_sided": float(mannwhitneyu(v[flag], v[~flag]).pvalue)}
@@ -144,6 +149,7 @@ def add_h3() -> None:
     print(res["H3_post_hoc_centroid_offset_px"], res["H3_by_unique_position"])
 
 
+# With --h3-only the measurement is skipped and the H3 test is added to the existing output file.
 if __name__ == "__main__":
     import sys
     if "--h3-only" not in sys.argv:

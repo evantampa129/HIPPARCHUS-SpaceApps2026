@@ -14,12 +14,14 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from hipparchus import api
 
+# Selected stars, chip wording for each kind of verdict and the 5-sigma rule.
 ROOT = Path(__file__).resolve().parents[2]
 SEL = {r["name"]: r for r in json.loads((ROOT / "submission/experiments/fainter_stars/selection.json").read_text())["results"]}
 CHIP = {"changed": "Changed", "likely": "Likely changed", "refused": "We can't tell", "notsig": "No clear change"}
 RULE = 5.0
 
 
+# True when a significance reaches the rule.
 def ge(v):
     return v is not None and abs(v) >= RULE
 
@@ -50,6 +52,7 @@ def kind_of(comps):
     return "likely" if head.get("control_check") == "outside_floor" else "changed"
 
 
+# Ask the app about one star and summarise its pairs under the three error models.
 def star(client, name):
     s = SEL[name]
     d = client.get("/analyze", params={"ra": s["ra"], "dec": s["dec"], "detector": s["detector"]}).json()
@@ -77,6 +80,7 @@ def star(client, name):
     }
 
 
+# Write the evidence file for both stars and the test fixture used by the verdict test.
 def main():
     client = TestClient(api.app)
     w18, w12 = star(client, "WASP-18"), star(client, "WASP-12")
@@ -93,6 +97,7 @@ def main():
             "answer": "no: every flagged pair changes by more than the transit depth, so the transit cannot explain any of them",
         },
     }
+    # A transit cannot explain the flagged pairs only if each changes by more than the stated depth.
     assert w18["flagged_abs_flux_change"]["min"] > 0.01
     # The test fixture of the display rule: the same minimal pair fields for RW Aur (stored evidence, floor annotated as the server does), WASP-18 and WASP-12.
     from hipparchus import calibration_floor

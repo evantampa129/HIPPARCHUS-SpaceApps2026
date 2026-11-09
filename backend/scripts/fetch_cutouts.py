@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 
+# Verify or download every manifest file into dest, write each sidecar, and return the number of files.
 def fetch_all(manifest_path: Path, dest: Path, base: str | None = None, opener=urllib.request.urlopen) -> int:
     m = json.loads(Path(manifest_path).read_text())
     base = (base or f"https://huggingface.co/datasets/{m['dataset']}/resolve/main/cutouts").rstrip("/")

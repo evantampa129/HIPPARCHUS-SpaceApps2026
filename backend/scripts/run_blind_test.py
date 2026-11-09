@@ -79,10 +79,12 @@ WINDOW = 300_000_000_000_000
 MIN_STABLE_ROWS = 400
 
 
+# Current UTC time as text, for the run record.
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+# SHA-256 of a file, as hex.
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -102,6 +104,7 @@ def file_hashes() -> dict:
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "backend" / "hipparchus").rglob("*.py"))}
 
 
+# True when the pipeline code has no uncommitted changes.
 def tree_clean() -> bool:
     out = subprocess.run(["git", "status", "--porcelain", "--", "backend/hipparchus"], cwd=ROOT, capture_output=True, text=True).stdout
     return not out.strip()
@@ -109,6 +112,7 @@ def tree_clean() -> bool:
 
 # ---------------------------------------------------------------- catalogue
 
+# Run a Gaia TAP query, retrying on failure.
 def tap(adql: str, retries: int = 4) -> tuple[list[dict], str]:
     last = None
     for k in range(retries):
@@ -123,6 +127,7 @@ def tap(adql: str, retries: int = 4) -> tuple[list[dict], str]:
     raise RuntimeError(f"Gaia TAP failed: {last}")
 
 
+# Convert a value to a finite float, or return the default.
 def f(x, default=None):
     try:
         v = float(x)
@@ -131,6 +136,7 @@ def f(x, default=None):
         return default
 
 
+# Move a Gaia source to the observation epoch using its proper motion.
 def propagate(row: dict) -> tuple[float, float]:
     ra, dec = float(row["ra"]), float(row["dec"])
     pmra, pmde = f(row.get("pmra"), 0.0), f(row.get("pmdec"), 0.0)
@@ -138,6 +144,7 @@ def propagate(row: dict) -> tuple[float, float]:
     return (round(ra + pmra * dt / 3.6e6 / math.cos(math.radians(dec)), 6), round(dec + pmde * dt / 3.6e6, 6))
 
 
+# Angular separation of two sky positions, in degrees.
 def sep_deg(ra1, dec1, ra2, dec2) -> float:
     r1, d1, r2, d2 = map(math.radians, (ra1, dec1, ra2, dec2))
     h = math.sin((d2 - d1) / 2) ** 2 + math.cos(d1) * math.cos(d2) * math.sin((r2 - r1) / 2) ** 2
@@ -148,6 +155,7 @@ def measured_positions() -> list[tuple[float, float]]:
     """Every sky position recorded in the repository's evidence, benchmark and manifest files (a position is any 'ra'/'dec' pair or an obs_<ra>_<dec> name)."""
     pts: list[tuple[float, float]] = []
 
+    # Collect every sky position found anywhere in a nested structure.
     def walk(o):
         if isinstance(o, dict):
             ra = o.get("ra", o.get("ra_deg"))
@@ -193,6 +201,7 @@ def private_check(ra: float, dec: float) -> str:
         return "not_performed" if "could not be read" in str(e) else "protected"
 
 
+# True when no other Gaia source lies close enough to disturb the star.
 def isolated(row: dict) -> bool:
     g = f(row["phot_g_mean_mag"])
     ra, dec = float(row["ra"]), float(row["dec"])
@@ -245,6 +254,7 @@ def evaluate(row: dict, cls: str, excl: list, budget, counts: dict) -> dict | No
             "exposures_per_detector": cov["per_detector"], "private_set_check": pc, "listing_sources": cov.get("sources", [])}
 
 
+# Draw the target list by the committed rule and write it; refuses to redraw.
 def cmd_select() -> None:
     if OUT.exists() and TARGETS.exists():
         sys.exit("targets.json already exists: the list is fixed once drawn")
@@ -316,10 +326,12 @@ def cmd_select() -> None:
 
 # ---------------------------------------------------------------- measurement
 
+# Total size in bytes of the cutouts downloaded so far.
 def used_bytes() -> int:
     return sum(p.stat().st_size for p in (CACHE / "cutouts").glob("*.fits")) if (CACHE / "cutouts").exists() else 0
 
 
+# Measure one target, or return the saved result when it exists.
 def measure(t: dict, budget, deadline: float) -> dict:
     out = CACHE / "results" / f"gaia_{t['gaia_source_id']}.json"
     if out.exists():
@@ -354,6 +366,7 @@ def measure(t: dict, budget, deadline: float) -> dict:
     return res
 
 
+# Measure every target in the committed list, within the byte and time limits.
 def cmd_run() -> None:
     assert TARGETS.exists() and TARGETS_SHA.exists(), "no committed target list"
     if sha256_file(TARGETS) + "  targets.json" != TARGETS_SHA.read_text().strip():
@@ -388,6 +401,7 @@ def cmd_run() -> None:
 
 # ---------------------------------------------------------------- report
 
+# Class a target's result as detected, quiet, refused or blocked.
 def outcome(r: dict) -> str:
     if r["status"] != "measured":
         return "blocked" if r["status"] in ("blocked", "incomplete") else r["status"]
@@ -396,16 +410,19 @@ def outcome(r: dict) -> str:
     return "detected" if any(p["changed"] for p in r["pairs"]) else "quiet"
 
 
+# Say whether a pair reached the threshold under one floor setting, or None when nothing was measured.
 def floor_outcome(r: dict, key: str) -> str | None:
     if r["status"] != "measured" or r["n_valid_pairs"] == 0:
         return None
     return "detected" if any(p[key] is not None and abs(p[key]) >= 5.0 for p in r["pairs"]) else "quiet"
 
 
+# Fraction k out of n with its Wilson interval.
 def rate(k, n):
     return rb.wilson(k, n)
 
 
+# Write the blind-test report from the target list and the saved results.
 def cmd_report() -> None:
     doc = json.loads(TARGETS.read_text())
     state = json.loads((CACHE / "run_state.json").read_text()) if (CACHE / "run_state.json").exists() else {}
@@ -428,6 +445,7 @@ def cmd_report() -> None:
                     "refused_pairs": r.get("refused_pairs"), "failed_downloads": r.get("failed_downloads"),
                     "blocked": {"url": r.get("url"), "attempts": r.get("attempts")} if o == "blocked" else None})
 
+    # Rows and outcome counts of one class of targets.
     def cls(c, key="outcome"):
         rows = [x for x in per if x["class"] == c and x["outcome"] != "no_target"]
         cnt = {k: sum(1 for x in rows if x[key] == k) for k in ("detected", "quiet", "refused", "blocked", "not_run")}
@@ -438,6 +456,7 @@ def cmd_report() -> None:
     nv, ns = vc["detected"] + vc["quiet"], sc["detected"] + sc["quiet"]
     s1_rate, s2_rate = rate(vc["detected"], nv), rate(sc["detected"], ns)
 
+    # Say whether a success criterion is met, not met, or has too few targets to decide.
     def verdict(n, ok):
         return "inconclusive" if n < MIN_CLASS_N else ("met" if ok else "not met")
 
@@ -472,12 +491,14 @@ def cmd_report() -> None:
     print("wrote", EVIDENCE, "overall:", overall, "S1", s1, f"{vc['detected']}/{nv}", "S2", s2, f"{sc['detected']}/{ns}", "refused", vc["refused"], sc["refused"])
 
 
+# Check the listed positions against the private-position guard.
 def cmd_check_private() -> None:
     doc = json.loads(TARGETS.read_text())
     res = [private_check(t["ra"], t["dec"]) for t in doc["targets"] if t.get("gaia_source_id")]
     print({k: res.count(k) for k in ("ok", "protected", "not_performed")})
 
 
+# Command-line entry: select, run, report or check-private.
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("command", choices=["select", "run", "report", "check-private"])

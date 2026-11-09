@@ -21,13 +21,16 @@ from diagnose_stable_false_alarms import CACHE, ROOT, load_epochs
 from hipparchus.cache_io import atomic_write
 from hipparchus.compare import DETECTION_SIGMA, compare, native_photometry
 
+# Stable stars with enough retained pairs for the role-swap test.
 OBJECTS = ("p330e", "p177d", "g191b2b", "gd71", "gd153")
 
 
+# Robust spread of a sample: 1.4826 times the median absolute deviation.
 def robust_sd(v):
     return float(1.4826 * np.median(np.abs(v - np.median(v))))
 
 
+# Measure every retained pair three ways per star and write the per-star summary JSON.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=ROOT / "data" / "cache" / "benchmark" / "reprojection_bias.rerun.json")

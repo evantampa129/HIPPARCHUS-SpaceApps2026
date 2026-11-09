@@ -154,6 +154,7 @@ def test_counts() -> Counter:
     return c
 
 
+# Build the feature table from the FEATURES list and write the checklist files.
 def main() -> None:
     counts = test_counts()
     rows, missing = [], []
@@ -176,6 +177,7 @@ def main() -> None:
              "status_counts": dict(Counter(r["status"] for r in rows)), "features": rows}
     (ROOT / "submission" / "FEATURE_AUDIT.json").write_text(json.dumps(audit, indent=1, ensure_ascii=False) + "\n")
 
+    # Render a list of paths or names as backtick-quoted lines for a markdown table cell.
     def cell(xs):
         return "<br>".join(f"`{x}`" for x in xs) or "—"
     md = ["# Final implementation checklist", "",

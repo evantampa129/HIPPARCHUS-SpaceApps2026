@@ -18,15 +18,18 @@ import v1_inputs  # noqa: E402  (parses --data/--out/--check and puts backend/ o
 from hipparchus import quality, compare  # noqa: E402
 
 warnings.filterwarnings("ignore")
+# Assumed Gaussian width in pixels, the injected signal to noise values, positions per epoch and the random seed.
 SIGMA, SNRS, NPOS, SEED = 1.2, (1, 2, 3, 5, 10, 20), 12, 20261201
 
 
+# A circular Gaussian of the given total flux centred at (x, y) on an image grid.
 def gauss(shape, x, y, flux):
     yy, xx = np.mgrid[:shape[0], :shape[1]]
     g = np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * SIGMA ** 2))
     return flux * g / (2 * np.pi * SIGMA ** 2)
 
 
+# Inject sources at known signal to noise on the real cutouts, measure them back and write the recovery table.
 def main():
     data, out_dir, check = v1_inputs.parse("Injection-recovery on the real wide cutouts (SIMULATED, offline).")
     D = data / "targets_d31"

@@ -27,6 +27,7 @@ from hipparchus import cutouts, quality
 from hipparchus.cache_io import atomic_write
 from hipparchus.compare import photometry
 
+# Stored field listing, output path, candidate position, time of exposure b and the one-day window.
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data" / "cache" / "calibration_coverage" / "obs_149.4736_+85.4945.json"
 OUT = ROOT / "submission" / "benchmark" / "candidate1_simultaneous_d4.json"
@@ -36,6 +37,7 @@ WINDOW_DAYS = 1.0
 FIELD_RA, FIELD_DEC = 149.473645, 85.494492
 
 
+# Fetch one D4 cutout and measure the production aperture flux at the candidate position; a failure becomes an error row.
 def one(o):
     try:
         c = cutouts.fetch(o["access_url"], FIELD_RA, FIELD_DEC, 0.1)
@@ -52,6 +54,7 @@ def one(o):
             "sha256": c["sha256"], "release": o["release"]}
 
 
+# Measure every D4 exposure within a day of exposure b and compare the simultaneous one with the rest.
 def main() -> None:
     warnings.filterwarnings("ignore")
     obs = [o for o in json.loads(MANIFEST.read_text())["observations"] if o["detector"] == "SPHEREx-D4" and abs(o["mjd_mid"] - MJD_B) <= WINDOW_DAYS]

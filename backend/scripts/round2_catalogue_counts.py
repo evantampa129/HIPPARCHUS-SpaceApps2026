@@ -48,6 +48,7 @@ def lpv_pool(amin: float, rp: tuple[float, float], extra: str = "") -> str:
             f"AND g.phot_rp_mean_mag BETWEEN {rp[0]} AND {rp[1]} AND ABS(g.b) >= 10 AND g.dec BETWEEN -60 AND 60 {extra}")
 
 
+# Build the count query for a pool of variable stars with the given amplitude and magnitude cuts.
 def pool(table: str, ampcol: str, amin: float, rp: tuple[float, float], extra: str = "") -> str:
     return (f"SELECT COUNT(*) AS n FROM gaiadr4.{table} AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id "
             f"WHERE v.{ampcol} >= {amin} AND g.phot_rp_mean_mag BETWEEN {rp[0]} AND {rp[1]} AND ABS(g.b) >= 10 "
@@ -72,6 +73,7 @@ def windowed(table: str, ampcol: str, amin: float, rp: tuple[float, float]) -> d
     return {"n": total, "windows": parts}
 
 
+# Count one sky cell in slices of the source-id range, so each query stays small enough to finish.
 def windowed_cell(cell: str) -> dict:
     total, parts = 0, []
     for k in range(12):
@@ -109,6 +111,7 @@ def summarise(res: dict) -> dict:
     return res
 
 
+# Run the count queries for every pool and cell and write the counts.
 def main() -> None:
     res = {"title": "Round 2, catalogue counts for the variable pools (counts only; no list read; no draw)", "service": bt.TAP,
            "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"), "pools": {}, "cells": {}}

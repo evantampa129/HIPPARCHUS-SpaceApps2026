@@ -54,11 +54,13 @@ def _col(headers: list[str], key: str) -> int | None:
     return None
 
 
+# Read a rating answer as a whole number from 1 to 5, or None.
 def _scale(v: str) -> int | None:
     v = v.strip()
     return int(v) if v in {"1", "2", "3", "4", "5"} else None
 
 
+# Count the answers and write the summary text.
 def summarise(rows: list[dict[str, str]], headers: list[str]) -> str:
     c = {k: _col(headers, k) for k in [*SCALES, "1", "6b", "10", *OPEN]}
     get = lambda r, k: (r[headers[c[k]]] if c.get(k) is not None else "").strip()  # noqa: E731
@@ -115,6 +117,7 @@ def summarise(rows: list[dict[str, str]], headers: list[str]) -> str:
     return "\n".join(out)
 
 
+# Command-line entry: read the feedback CSV and write the summary.
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("csv", type=Path)

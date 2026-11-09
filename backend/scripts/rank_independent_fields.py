@@ -35,6 +35,7 @@ MIN_VISITS, MIN_REF_STARS, BOX_DEG, G_REF = 15, 10, 0.2, 15.5
 DEVELOPMENT_FIELD = "wd_0947p857"
 
 
+# IDs of the stars already used while developing the model, which must not count as independent.
 def dev_ids() -> set:
     ids = set()
     for f in glob.glob(str(ROOT / "data/cache/calibration_followup/*.json")) + glob.glob(str(ROOT / "data/cache/benchmark/results/*.json")):
@@ -45,6 +46,7 @@ def dev_ids() -> set:
     return ids
 
 
+# Rank the candidate fields by how many independent stars they add and write the ranking.
 def main() -> None:
     t0 = time.perf_counter()
     survey = json.loads(SURVEY.read_text())

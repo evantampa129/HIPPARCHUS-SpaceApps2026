@@ -10,7 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hipparchus import claims  # noqa: E402
 
+# Repository root, taken from the claims module.
 ROOT = claims.ROOT
+# Fixed introduction and table header of CLAIMS.md.
 HEAD = """# Public numbers and where they come from
 
 Every number we quote in the README, Judge Mode, the report and the portal texts has a row here: where it is stated, the evidence file and the field it is read from, and the test that fails if the number changes or disappears from a place that quotes it.
@@ -24,6 +26,7 @@ Status: `validated_real_observation` (a measurement on real SPHEREx data), `expe
 """
 
 
+# Build the whole CLAIMS.md text, one table row per claim of the registry.
 def render() -> str:
     reg = claims.build()
     rows = []

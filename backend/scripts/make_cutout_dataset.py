@@ -11,9 +11,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Make the backend package importable when this file is run as a script.
 sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import api, cutouts, mover_example  # noqa: E402
 
+# Dataset repository name and the acknowledgement text that SPHEREx asks users to show.
 DATASET = "evantampa129/hipparchus-cutouts"
 ACK = ('This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), '
        'which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration.')
@@ -25,6 +27,7 @@ def select() -> list[str]:
     return sorted(n[:-5] for n in names if (cutouts.CACHE_DIR / n).exists() and (cutouts.CACHE_DIR / (n[:-5] + ".json")).exists())
 
 
+# Check every cutout against its sidecar checksum and build the manifest of sizes, hashes and source URLs.
 def manifest(keys: list[str]) -> dict:
     files = {}
     for k in keys:
@@ -39,6 +42,7 @@ def manifest(keys: list[str]) -> dict:
     return {"dataset": DATASET, "n_files": len(files), "total_bytes": sum(f["bytes"] for f in files.values()), "presets": per, "files": files}
 
 
+# The dataset card (README) text for the Hugging Face Dataset.
 def card(m: dict) -> str:
     return f"""---
 license: other
@@ -61,6 +65,7 @@ IRSA states that most data it hosts are public with no usage restrictions. This 
 """
 
 
+# Copy the cutouts and sidecars into the output folder and write both manifests and the card.
 def main(out: Path) -> None:
     keys = select()
     m = manifest(keys)

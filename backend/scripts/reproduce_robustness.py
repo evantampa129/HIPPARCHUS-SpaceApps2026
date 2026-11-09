@@ -47,10 +47,12 @@ def claim_rw(rows):
     return bool(rows) and all(r["ratio"] > 1 for r in rows) and max(r["sig"] for r in rows) >= C.DETECTION_SIGMA
 
 
+# Claim holds when no pair reaches the detection threshold.
 def claim_none(rows):
     return all(abs(r["sig"]) < C.DETECTION_SIGMA for r in rows)
 
 
+# Claim holds when at least one pair has a flux ratio of 1.5 or more and reaches the threshold.
 def claim_rw_strong(rows):
     return any(r["ratio"] >= 1.5 and r["sig"] >= C.DETECTION_SIGMA for r in rows)
 
@@ -61,6 +63,7 @@ CLAIMS = {"rw_aur": [("brightened by at least x1.5 at >= 5 sigma in some pair", 
           "wise0855": [("no pair changes by >= 5 sigma", claim_none)]}
 
 
+# Read the published comparisons of a target, keyed by epoch pair.
 def published(tid, detector):
     p = EVID / f"{tid}_{detector.lower()}.json"
     d = json.loads(p.read_text())
@@ -118,6 +121,7 @@ def dlambda_variants(epochs, claims):
     return out
 
 
+# Vary the settings over all targets and record which claims survive.
 def main(wavelength_source: str | None = None, out: Path = OUT, current_floor: bool = False):
     t_all = time.perf_counter()
     floors = None

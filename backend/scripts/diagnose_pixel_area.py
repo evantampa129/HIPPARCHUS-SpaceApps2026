@@ -28,11 +28,13 @@ OBJECTS = ("p330e", "p177d", "g191b2b", "gd71", "gd153")
 OUT = ROOT / "submission" / "benchmark" / "pixel_area_native.json"
 
 
+# Robust standard deviation (1.4826 x MAD).
 def robust_sd(v):
     v = np.asarray(v, float)
     return float(1.4826 * np.median(np.abs(v - np.median(v))))
 
 
+# Compare native-grid photometry with and without the pixel solid-angle correction for each stable star.
 def main() -> None:
     warnings.filterwarnings("ignore")
     per = {}
@@ -50,6 +52,7 @@ def main() -> None:
             p = compare(a, b)
             bx, by = n["b_position"]
             om_a, om_b = pixel_area_arcsec2(a.wcs, a.x, a.y), pixel_area_arcsec2(b.wcs, bx, by)
+            # Ratio of the pixel areas of epoch b and epoch a at the target.
             k = om_b / om_a
             fa, fb = n["flux_a"], n["flux_b"]
             # We scale b's sum by its pixel area relative to a's, so both are fluxes in the same units.
@@ -69,6 +72,7 @@ def main() -> None:
                     "corrected_flagged": int(np.sum(np.abs(x[:, 3]) >= DETECTION_SIGMA)),
                     "production_flagged": int(np.sum(np.abs(x[:, 4]) >= DETECTION_SIGMA))}
         print(oid, per[oid], flush=True)
+    # Acceptance rule: every star within 0.3% after the correction, with no larger z spread than production.
     passed = all(abs(v["native_area_corrected_median_ratio_minus_1_pct"]) < 0.3
                  and v["corrected_z_robust_sd"] <= v["production_z_robust_sd"] for v in per.values())
     out = {"schema_version": 1, "label": "MEASURED on real SPHEREx D1 cutouts; descriptive (stable stars include held-out data)",

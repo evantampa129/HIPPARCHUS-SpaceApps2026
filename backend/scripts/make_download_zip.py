@@ -16,6 +16,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+# Paths, button labels for each kind of result, evidence file of each case and the fixed zip file date.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs"
 ZIP = OUT / "hipparchus_everything.zip"
@@ -25,6 +26,7 @@ FILM = ROOT / "video" / "hipparchus_demo_30s.mp4"
 FIXED = (2026, 1, 1, 0, 0, 0)
 
 
+# Find a Chrome or Chromium binary to print the one-page PDFs.
 def _chrome() -> str:
     for c in ("google-chrome", "chromium", "chromium-browser"):
         p = shutil.which(c)
@@ -33,11 +35,13 @@ def _chrome() -> str:
     raise SystemExit("no Chrome/Chromium found to make the one-page PDFs")
 
 
+# A case thumbnail as an inline data address so the one-page HTML needs no other file.
 def _img(name: str) -> str:
     b = (ROOT / "frontend" / "src" / "assets" / "cases" / name).read_bytes()
     return "data:image/webp;base64," + base64.b64encode(b).decode()
 
 
+# The one-page HTML of a stored case, repeating only words and numbers that already exist in the app data.
 def case_html(c: dict, plain: str, th: dict) -> str:
     e = html.escape
     return f"""<!doctype html><html lang='en'><meta charset='utf-8'><title>HIPPARCHUS {e(c['star'])}</title>
@@ -55,6 +59,7 @@ def case_html(c: dict, plain: str, th: dict) -> str:
 <p class='f s'>Experimental. Student project by team AETHENOVA. Not NASA.</p></html>"""
 
 
+# Make the one-page PDFs, collect the files, write the README with checksums and pack everything with fixed dates.
 def build() -> Path:
     cases = json.loads((ROOT / "frontend" / "src" / "homeCases.json").read_text())
     thumbs = json.loads((ROOT / "frontend" / "src" / "caseThumbs.json").read_text())["cases"]
@@ -81,6 +86,7 @@ def build() -> Path:
                 files[f"evidence/{name}"] = p
         for ws in ("WORKSHEET_BARNARD_MOTION.md", "WORKSHEET_WHY_NOT_COMPARE.md", "WORKSHEET_FIND_THE_ASTEROID.md"):
             files[f"classroom/{ws}"] = ROOT / "docs" / ws
+        # Checksum of every file, listed in README.txt.
         sums = {k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in files.items()}
         readme = ["HIPPARCHUS (team AETHENOVA): everything for judges in one file.", "Student project, not NASA. Method v2.1.", "",
                   "Every file below, with its sha256 (check with: sha256sum -c, or compare by hand):", ""]
@@ -88,6 +94,7 @@ def build() -> Path:
         readme += ["", "report.pdf          the research report", "slides.pdf          the seven slides", "film/               the 29-second film and its English captions",
                    "cases/              one page per stored case (RW Aur, WISE 0855, Barnard's Star)", "evidence/           the evidence files behind those pages", "classroom/          three short worksheets with answer keys", ""]
         ZIP.parent.mkdir(parents=True, exist_ok=True)
+        # README first, then the files in sorted order, each with the fixed date so a rebuild gives the same zip.
         with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
             for name, data in [("README.txt", "\n".join(readme).encode())] + [(k, files[k].read_bytes()) for k in sorted(files)]:
                 zi = zipfile.ZipInfo(name, FIXED); zi.compress_type = zipfile.ZIP_DEFLATED; zi.external_attr = 0o644 << 16
@@ -97,6 +104,7 @@ def build() -> Path:
     return ZIP
 
 
+# Zip size as text for the page, one decimal below 10 MB.
 def size_text() -> str:
     mb = ZIP.stat().st_size / 1e6
     return f"{mb:.0f} MB" if mb >= 10 else f"{mb:.1f} MB"

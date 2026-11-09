@@ -21,12 +21,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
+# Coverage survey in, time-overlap counts out.
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "submission" / "benchmark" / "calibration_coverage_v3.json"
 OUT = ROOT / "submission" / "benchmark" / "calibration_time_overlap.json"
 MIN_EXPOSURES_PER_STAR = 10  # the survey's own minimum for a usable star, applied to each time block
 
 
+# Read (year, week) from the start of an exposure id.
 def week_of(obs_id: str) -> tuple[int, int]:
     m = re.match(r"(\d{4})W(\d{1,2})_", obs_id)
     if not m:
@@ -64,9 +66,11 @@ def best_cut(fit_ids: dict, hold_ids: dict) -> dict:
     return out
 
 
+# Count the week overlap of the fit and holdout sets and the best time-disjoint cuts, then write the report.
 def main() -> None:
     d = json.loads(SRC.read_text())
     ps, C = d["proposed_split"], d["candidates"]
+    # Map star names to their sorted D1 exposure ids.
     ids = lambda names: {n: sorted(C[n]["coverage"]["d1_exposure_ids"]) for n in names}
     fit, hold = ids(ps["fit"]), ids(ps["holdout"])
     ov, cuts = overlap(fit, hold), best_cut(fit, hold)

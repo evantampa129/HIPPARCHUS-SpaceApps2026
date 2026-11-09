@@ -114,6 +114,7 @@ def groups(stars, conf):
     """Connected components of the conflict graph (union-find), ordered by first member id."""
     parent = {s: s for s in stars}
 
+    # Union-find lookup: the representative of the group that x belongs to.
     def find(x):
         while parent[x] != x:
             parent[x] = parent[parent[x]]
@@ -179,6 +180,7 @@ def visits(mjds, gap=0.5):
 
 # ------------------------------------------------------------ network parts
 
+# Current UTC time as text, for the run record.
 def now():
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -245,6 +247,7 @@ def development_exposures():
     return ids, {"n_exposures": len(ids), "sha256_of_sorted_ids": digest, "available": bool(ids)}
 
 
+# Count the archive observations that cover a position, per detector.
 def coverage(ra, dec):
     m = archive.query(ra, dec, timeout=60, retries=2, manifest_dir=CACHE)
     per_det = {}
@@ -260,6 +263,7 @@ def coverage(ra, dec):
             "per_detector": det, "d1_exposure_ids": d1}
 
 
+# Survey the coverage of the candidate fields and write the result.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT))

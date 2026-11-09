@@ -32,10 +32,12 @@ from hipparchus.compare import photometry
 OUT = ROOT / "submission" / "evidence"
 
 
+# Median and 95th percentile of a list of timings, in milliseconds.
 def pct(xs):
     return {"n": len(xs), "p50_ms": float(np.percentile(xs, 50)), "p95_ms": float(np.percentile(xs, 95))}
 
 
+# Run every target through the API and write the validation report with timings.
 def main():
     client = TestClient(api.app)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

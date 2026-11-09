@@ -11,15 +11,20 @@ import json
 import subprocess
 from pathlib import Path
 
+# Repository root.
 ROOT = Path(__file__).resolve().parents[2]
+# Path fragments that mark a file as one of the AI-generated images.
 AI_PATTERNS = ("logo_ai", "mark_ai", "logos_cutout/logos/", "src/assets/logos/", "docs/img/logos/", "public/brand/", "assets/aithenova-logo")
+# Typeset wordmarks are plain text, so images identical to them are not listed as AI images.
 TYPESET_DIR = ROOT / "presentation" / "assets" / "brand"
 
 
+# SHA-256 of a file.
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+# Tracked and untracked image files that match an AI pattern, without watermarked copies and typeset wordmarks.
 def ai_images() -> list[Path]:
     files = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, text=True).splitlines()
     typeset = {sha(p) for p in TYPESET_DIR.glob("*wordmark*.png")}
@@ -31,6 +36,7 @@ def ai_images() -> list[Path]:
     return sorted(out)
 
 
+# Write the registry with a hash for every AI image found.
 def main() -> None:
     reg = {"title": "AI-generated images: hashes and review", "rule": "shown only with a visible 'AI-generated' watermark; favicon under 64 px exempt; wordmarks are typeset text",
            "reviewed": {"date": "2026-12-14", "by": "Claude Code, looking at the two originals (hipparchus-logo_ai.png, aethenova-logo_ai.png) and the cut-outs",

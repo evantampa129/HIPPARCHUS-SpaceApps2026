@@ -31,6 +31,7 @@ D = ""  # set in main(): the folder with ledger.json and cutouts/
 RNG = np.random.default_rng(12345)  # fixed seed: deterministic report
 
 
+# Detect stars in a cutout with the production loader and return their positions.
 def detect(path, nsig=5.0, ra=0.0, dec=0.0):
     # We use the production loader so the bad-pixel definition (BAD_PLANES only; warn bits are not bad) is the project's own.
     from hipparchus import quality
@@ -54,6 +55,7 @@ def detect(path, nsig=5.0, ra=0.0, dec=0.0):
     return np.array(out).reshape(-1, 3), wcs, sig
 
 
+# Project sky positions onto the tangent plane around a reference point.
 def tangent(wcs, xy, ra0, dec0):
     ra, dec = wcs.all_pix2world(xy[:, 0], xy[:, 1], 0)
     a, d, a0, d0 = map(np.radians, (ra, dec, ra0, dec0))
@@ -62,12 +64,14 @@ def tangent(wcs, xy, ra0, dec0):
     return np.degrees(np.c_[xi, eta]) * 3600.0  # arcsec
 
 
+# Least-squares affine transform taking points p to points q.
 def affine(p, q):
     A = np.c_[p, np.ones(len(p))]
     M, *_ = np.linalg.lstsq(A, q, rcond=None)
     return M  # 3x2
 
 
+# Fit an affine transform robustly by random sampling of three-point sets.
 def ransac(p, q, tol, n=500):
     best = None
     for _ in range(n):
@@ -85,6 +89,7 @@ def ransac(p, q, tol, n=500):
     return M, best
 
 
+# Register one pair of exposures and report the residuals of the matched stars.
 def pair(fa, fb, pix_as):
     A, wa, sa = detect(D + "cutouts/" + fa["file"], ra=fa["center_ra"], dec=fa["center_dec"]); B, wb, sb = detect(D + "cutouts/" + fb["file"], ra=fa["center_ra"], dec=fa["center_dec"])
     ra0, dec0 = fa["center_ra"], fa["center_dec"]
@@ -111,6 +116,7 @@ def pair(fa, fb, pix_as):
     return res
 
 
+# Run the registration diagnostic over all pairs and write the result.
 def main():
     global D
     data, out_dir, check = v1_inputs.parse("Registration diagnostic on the wide cutouts (offline).")

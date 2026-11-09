@@ -24,6 +24,7 @@ MAX_SECONDS = 3 * 3600
 MIN_GAIA = 55
 
 
+# Pick the NEP and SEP positions by the fixed rule and write them to the fields file; refuses to run twice.
 def select():
     if FIELDS.exists():
         sys.exit("deep_calibration_fields.json exists: positions are fixed once chosen")
@@ -48,6 +49,7 @@ def select():
     print(json.dumps(chosen, indent=1))
 
 
+# Download the cutouts and write one flux table per chosen position, stopping at the byte or time cap.
 def measure():
     import numpy as np
     spec = json.loads(FIELDS.read_text())
@@ -73,6 +75,7 @@ def measure():
             print("cap reached; stopping"); break
 
 
+# Command line: select, measure or validate; validate itself is run by the guard at the end of the file.
 if __name__ == "__main__":
     cmd = sys.argv[1]
     {"select": select, "measure": measure, "validate": lambda: None}[cmd]()
@@ -88,6 +91,7 @@ def validate():
     spec = json.loads(FIELDS.read_text())
     add = OUT / "selection_addendum.json"
     fields = spec["fields"] + ([json.loads(add.read_text())["field"]] if add.exists() else [])
+    # Scratch folder layout so the calibration script writes there and leaves the repository's validation file alone.
     tmp = Path(tempfile.mkdtemp())
     (tmp / "backend").symlink_to(ROOT / "backend")
     (tmp / "submission" / "evidence").mkdir(parents=True)
@@ -99,6 +103,7 @@ def validate():
     res["title"] = "Ensemble v2.1 on two deep-field calibration positions: false-change rate and injection-recovery (calibration data, NOT blind)"
     res["calibration_fields"] = "submission/experiments/deep_field/deep_calibration_fields.json + selection_addendum.json"
     res["sysrem"] = "switched off for these runs (frozen v2.1 has a shape defect in its SysRem branch, reached only with 10 or more epochs and 20 or more stars; the frozen file is not edited)"
+    # Extra checks from the plan: visits, same-visit pairs and close Gaia neighbours for each position.
     extra = []
     for k, f in enumerate(fields):
         t = np.load(OUT / "tables" / f"field_{k}.npz")
@@ -107,6 +112,7 @@ def validate():
         same_visit = [(i, j) for i in range(len(mjd)) for j in range(i + 1, len(mjd)) if mjd[j] - mjd[i] <= 0.5]
         rows = d4.dr4_rows(f["ra"], f["dec"], mc.SIZE_DEG * 0.9)
         pos = [(float(r["ra"]), float(r["dec"]), bt.f(r["phot_rp_mean_mag"], 99.0)) for r in rows]
+        # Count measured stars that have another Gaia source within 2 pixels.
         conf = 0
         for a, d in t["sky"]:
             dist = sorted(bt.sep_deg(a, d, p[0], p[1]) * 3600 for p in pos if p[2] < 18.0)
@@ -123,5 +129,6 @@ def validate():
     print(json.dumps({"false_change": res["false_change"]}, indent=1)[:1500]); print(json.dumps(extra, indent=1))
 
 
+# Run validate here because it is defined after the command dispatcher above.
 if __name__ == "__main__" and sys.argv[1] == "validate":
     validate()

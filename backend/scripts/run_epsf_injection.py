@@ -97,6 +97,7 @@ def empty_positions(a, b) -> list[tuple[float, float, float, float]]:
     return out
 
 
+# Grid cell number of a coordinate value.
 def cell(v: float) -> int:
     return int(round(v / GRID))
 
@@ -143,6 +144,7 @@ def curve(rows: list[dict], star_of_pair: dict, n_boot: int) -> list[dict]:
         sky = np.array([q["local_sky"] for q in sel])
         edges = np.nanpercentile(sky, [33.3, 66.7])
         dedge = np.percentile(d, [33.3, 66.7])
+        # Completeness of one subset of positions, with its Wilson interval.
         def part(mask):
             n = int(mask.sum())
             return {"n": n, "completeness": float(rec[mask].mean()) if n else None,
@@ -194,6 +196,7 @@ INTERPRETATION_AFTER_REVIEW = {
 }
 
 
+# Inject sources at each signal-to-noise level, compare the two PSF models, and write the result.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pairs-per-object", type=int, default=20)

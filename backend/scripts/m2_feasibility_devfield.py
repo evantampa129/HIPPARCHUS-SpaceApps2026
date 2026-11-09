@@ -38,7 +38,9 @@ from hipparchus.compare import DETECTION_SIGMA, compatibility
 from hipparchus.protection import is_protected_name
 from scripts.run_blind_discovery import MANIFEST, MERGE_ARCSEC, ROOT, visit_ids
 
+# Where the descriptive result file is written.
 OUT = ROOT / "submission" / "benchmark" / "m2_feasibility_devfield.json"
+# Merge radius in pixels, the same one union_sources uses on the grid of epoch a.
 MATCH_PX = 1.5        # the merge radius union_sources uses on a's grid
 
 
@@ -61,7 +63,7 @@ def union_with_origin(a, b, det_a, det_b):
     return srcs
 
 
-FLOOR_S3, BIAS_S3 = 0.0141, -0.0083   # the section-3 floor sqrt(f^2+tau^2) and the median reprojection bias [REVIEWER v2]
+FLOOR_S3, BIAS_S3 = 0.0141, -0.0083   # the section-3 floor sqrt(f^2+tau^2) and the median reprojection bias
 
 
 def _components(adj):
@@ -128,6 +130,7 @@ def clique_dof(adj, nodes):
 
 
 
+# Split calibration-star pairs that share exposures by fit and holdout membership.
 def recount_shared_calibration_exposures(coverage: dict) -> dict:
     """Section 3 recount (revision 3): which calibration-star pairs share D1 exposures, by split membership. Reads ONLY
     names, split membership and obs_ids from the archive-coverage file (no photometry); protected stars are skipped."""
@@ -142,6 +145,7 @@ def recount_shared_calibration_exposures(coverage: dict) -> dict:
     return out
 
 
+# Counts and degrees of freedom of a comparability graph: components, cliques and the greedy and exact clique partitions.
 def _graph_summary(adj):
     comps = _components(adj)
     nq = sum(greedy_clique_partition(adj, c) for c in comps)
@@ -180,6 +184,7 @@ def _matched_on_real_graph(rs, rng, snr_t=140.0, n=40000, k=39):
     ix = {e: i for i, e in enumerate(eps)}
     ia = np.array([ix[r["ep_a"]] for r in rs]); ib = np.array([ix[r["ep_b"]] for r in rs]); E = len(eps)
 
+    # Rejection rate of the matched-control rule for one setup of controls, floor and shared exposure term.
     def run(snr_c, floor, shared, crowd=None, c_test=1.0):
         tau, f = floor * np.sqrt(shared), floor * np.sqrt(1.0 - shared)
         snr = np.concatenate([[snr_t], snr_c]); hits = 0
@@ -199,12 +204,13 @@ def _matched_on_real_graph(rs, rng, snr_t=140.0, n=40000, k=39):
             x = np.abs(e[:, :, ib] - e[:, :, ia]).max(-1)
             hits += int(((x[:, 1:] >= x[:, :1]).sum(1) <= 1).sum())
         return hits / (n // 4000 * 4000)
+    # Controls all at the window edge, or spread across the S/N window.
     edge, spread = np.full(k, 119.0), np.linspace(119, 161, k)
     out = {"n_pairs": len(rs), "n_epochs": E, "n_draws": n, "K": k, "test_snr": snr_t}
     for floor in (0.02, 0.0141):
         for shared in (0.0, 0.5, 1.0):
             out[f"floor{floor}_shared{shared}"] = {"edge": run(edge, floor, shared), "spread": run(spread, floor, shared)}
-    # Revision 3 (H3): sensitivity to the spatial coherence of the exposure term (test offset correlation c_test).
+    # Sensitivity to the spatial coherence of the exposure term (test offset correlation c_test).
     eq = np.full(k, snr_t)
     for floor, shared in ((0.0141, 0.5), (0.0141, 1.0), (0.02, 1.0)):
         out[f"R3_floor{floor}_shared{shared}"] = {"equal_snr_c1": run(eq, floor, shared), "equal_snr_c0": run(eq, floor, shared, c_test=0.0),
@@ -238,6 +244,7 @@ def _null_ranges(rs, z, rng, n_draw=20000):
             "share_of_iid_null_draws_with_max_abs_z_ge_observed": float(np.mean(mx >= obs_mx))}
 
 
+# Rebuild the pairs and measurements of the development field and write the descriptive per-place summary.
 def main() -> None:
     warnings.filterwarnings("ignore")
     t0 = time.perf_counter()
@@ -299,6 +306,7 @@ def main() -> None:
     by_place = defaultdict(list)
     for r, l in zip(rows, lab):
         by_place[int(l)].append(r)
+    # One entry per place, filled in the loop below with its pair set, z statistics and null ranges.
     places = []
     null_rng = np.random.default_rng(5)       # fixed seed: null ranges are reproducible
     wide_rng = np.random.default_rng(6)
@@ -319,7 +327,7 @@ def main() -> None:
         # partition of the measured comparison graph restricted to them (isolated epochs count as cliques of one).
         sub = {e: adj_c[e] & set(eps_p) for e in eps_p}
         p["dof_clique_chi2_comparison_graph"] = len(eps_p) - sum(greedy_clique_partition(sub, c) for c in _components(sub))
-        # Revision 3: the exact minimum cover, and the cover of the graph of the place's OWN valid pairs (field-centre
+        # The exact minimum cover, and the cover of the graph of the place's OWN valid pairs (field-centre
         # comparability is not comparability at the place: some pairs are wavelength-mismatched at the source).
         own = defaultdict(set)
         for r in rs:
@@ -350,7 +358,7 @@ def main() -> None:
                            "median_jaccard_by_sep_tercile": [float(np.median(sj[(sj[:, 0] >= lo) & (sj[:, 0] <= hi), 1]))
                                                              for lo, hi in zip(np.percentile(sj[:, 0], [0, 100 / 3, 200 / 3]), np.percentile(sj[:, 0], [100 / 3, 200 / 3, 100]))],
                            "sep_tercile_edges_arcsec": [float(x) for x in np.percentile(sj[:, 0], [0, 100 / 3, 200 / 3, 100])]}
-    # Revision 3 (H2): why do pair sets differ? We assign every invalid row to the nearest place centre within the merge
+    # Why do pair sets differ? We assign every invalid row to the nearest place centre within the merge
     # radius and, for places with >= 60 valid pairs, count the status in the OTHER place of each pair valid in only one.
     status = {p["place"]: {q: "valid" for q in p["_pset"]} for p in places}
     for r in invalid:

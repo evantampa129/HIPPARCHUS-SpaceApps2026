@@ -23,9 +23,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+# Repository root, the stored evidence and the figure this script writes.
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
 FIG = ROOT / "report" / "figures" / "channel_reliability.png"
+# Target id, display name and detector of the three stored runs.
 TARGETS = [("rw_aur", "RW Aurigae", "spherex-d1"), ("barnard", "Barnard's Star", "spherex-d6"),
            ("wise0855", "WISE 0855-0714", "spherex-d6")]
 
@@ -50,6 +52,7 @@ def channels(ev: dict) -> dict:
     return {"channel_width_um": width, "n_channels": n, "channels": rows}
 
 
+# Summarise all three targets, draw one panel each and write the JSON next to the evidence.
 def main():
     out = {"label": "MEASURED summary of stored evidence (engineering, not a calibration)",
            "caveat": ("Three targets on two detectors (D1, D6) only. Flags depend on the target's brightness and field, so a channel's "

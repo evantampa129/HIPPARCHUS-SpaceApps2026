@@ -48,6 +48,7 @@ WAITS_S = (10, 20, 40, 80, 160, 300)
 DEFAULT_BUDGET_S = 30 * 60
 
 
+# Current UTC time as text, for the run record.
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -78,6 +79,7 @@ def robust_bias(values: list[float]) -> dict:
 
 # ---------------------------------------------------------------- network
 
+# Raised when a request is given up on after all its retries.
 class Blocked(Exception):
     def __init__(self, url: str, attempts: list[dict]):
         super().__init__(f"{url}: gave up after {len(attempts)} attempts")
@@ -121,6 +123,7 @@ def polite_get(url: str, budget: Budget, timeout: float = 120.0, sleep=time.slee
         sleep(wait)
 
 
+# Build the archive search URL for a position and collection.
 def sia_url(ra: float, dec: float, collection: str) -> str:
     params = {"COLLECTION": collection, "POS": f"CIRCLE {ra} {dec} 0.001", "RESPONSEFORMAT": "VOTABLE"}
     return str(httpx.Request("GET", archive.SIA_URL, params=params).url)
@@ -157,6 +160,7 @@ def sia_query(ra: float, dec: float, budget: Budget, online: bool, cache: Path =
 
 # ---------------------------------------------------------------- coordinates
 
+# Look up the coordinates of a name, trying each name-resolver mirror in turn.
 def resolve(name: str, epoch: float = EPOCH) -> dict:
     from urllib.parse import quote
     errors = []
@@ -205,6 +209,7 @@ def summarize(pub: dict) -> dict:
     }
 
 
+# Fill in an object's position and details from its evidence file.
 def from_evidence(obj: dict, root: Path = ROOT) -> dict:
     ev = json.loads((root / obj["evidence"]).read_text())
     if obj["category"] == "known_asteroid":
@@ -221,6 +226,7 @@ def from_evidence(obj: dict, root: Path = ROOT) -> dict:
     return {"status": "measured", "source": obj["evidence"]} | summarize(ev)
 
 
+# Run one object through the archive search and measurement, using the saved result unless refreshed.
 def run_archive_object(obj: dict, budget: Budget, online: bool, refresh: bool = False) -> dict:
     out = CACHE / "results" / f"{obj['id']}.json"
     if out.exists() and not refresh:
@@ -280,6 +286,7 @@ def outcome(obj: dict, r: dict) -> str | None:
     return "FP" if r["n_changed"] else "TN"   # stable_control, low_snr
 
 
+# Count the outcomes per category and split from the object results.
 def metrics(objects: list[dict], results: dict, splits=("dev", "calibration", "held_out")) -> dict:
     sel = [o for o in objects if o["split"] in splits]
     oc = {o["id"]: outcome(o, results.get(o["id"], {})) for o in sel}
@@ -323,6 +330,7 @@ def metrics(objects: list[dict], results: dict, splits=("dev", "calibration", "h
 
 # ---------------------------------------------------------------- main
 
+# Resolve the positions of the objects that have none yet.
 def cmd_resolve(m: dict) -> dict:
     for o in m["objects"]:
         if o["source"] != "archive" or o.get("ra") is not None:
@@ -336,6 +344,7 @@ def cmd_resolve(m: dict) -> dict:
     return m
 
 
+# Run the benchmark objects within the time budget and save the results.
 def cmd_run(m: dict, online: bool, budget_s: float, only: set[str] | None, refresh: bool,
             manifest_path: Path = MANIFEST) -> dict:
     budget = Budget(budget_s)
@@ -366,6 +375,7 @@ def cmd_run(m: dict, online: bool, budget_s: float, only: set[str] | None, refre
     return report
 
 
+# Command-line entry: run the benchmark or resolve names.
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("command", nargs="?", default="run", choices=["run", "resolve"])

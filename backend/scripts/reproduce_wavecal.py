@@ -47,13 +47,14 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "evidence" / "wavecal_check.json"
 
 # A cached manifest can be a "partial" IRSA answer (one release only). On
-# 2026-11-15 23:59 obs_76.9560_+30.4010.json was rewritten that way: 38 D1 rows
+# obs_76.9560_+30.4010.json was once rewritten that way: 38 D1 rows
 # instead of the 56 behind the published RW Aur result. The published evidence
 # keeps each epoch's full archive record, so we add back any it lists that the
 # manifest lacks (read-only: the manifest file is not changed) and report it.
 RESTORED: dict = {}
 
 
+# Archive query that uses the saved listing and adds the targets' observations that it lacks.
 def published_query(ra, dec, **kw):
     m = RR.cached_query(ra, dec, **kw)
     have = {(o["obs_id"], o["detector"]) for o in m["observations"]}
@@ -77,6 +78,7 @@ PUBLISHED = {"rw_aur": "8 valid pairs, max flux ratio 2.56, every pair brighter 
              "barnard": "refused: no usable epoch"}
 
 
+# Summarise the absolute values of a list of numbers.
 def stats(v):
     v = np.abs(np.asarray([x for x in v if x is not None and np.isfinite(x)], float))
     if not v.size:
@@ -139,10 +141,12 @@ def decision(a, b):
     return {"kind": v.kind, "ratio": c["flux_ratio"], "sig": c["significance"]}
 
 
+# Copy an epoch with a different wavelength and bandwidth.
 def with_wave(ep, lam, dlam):
     return dataclasses.replace(ep, wavelength_um=lam, bandwidth_um=dlam)
 
 
+# Summarise a list of pair results: counts and the largest ratio.
 def summary(rows):
     comps = [r for r in rows if r["kind"] == "comparison"]
     return {"n_valid_pairs": len(comps), "n_null_tests": sum(r["kind"] == "null_test" for r in rows),
@@ -233,6 +237,7 @@ def mode_epochs(t, mode):
     return {e.obs_id: e for e in loaded["epochs"]}
 
 
+# Re-run one target with each wavelength source and compare the results.
 def audit_target(t):
     det = int(t["detector"].split("D")[-1])
     for_det = [o for o in archive.query(t["ra"], t["dec"])["observations"] if o["detector"] == t["detector"]]
@@ -413,6 +418,7 @@ def orientation_check():
     return out
 
 
+# Reduce a robustness result to the verdict and floor of each target.
 def robustness_summary(d):
     out = {}
     for tid, e in d["targets"].items():
@@ -447,6 +453,7 @@ def robustness_by_mode():
     return out
 
 
+# Run the wavelength-source comparison for every target and write the report.
 def main():
     report = {
         "status": ("wavelength source is selectable (quality.WAVELENGTH_SOURCES); the default and every "

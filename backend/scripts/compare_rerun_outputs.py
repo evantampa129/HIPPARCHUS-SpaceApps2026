@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Folder of the reproduction run, given as the first argument; each published file is paired with its rerun copy.
 work = Path(sys.argv[1])
 NAMES = ["stats.json", "release_mixing.json", "aperture_error_blank_sky.json", "pixel_area_native.json",
          "field_source_diagnosis.json", "cadence_audit.json", "reprojection_bias.json", "native_photometry_v2.json",
@@ -21,6 +22,7 @@ fails = 0
 checked = 0
 
 
+# Walk two JSON values together and count mismatches; floats use the tolerances above, everything else must match exactly.
 def cmp(a, b, path):
     global fails, checked
     if isinstance(a, dict):
@@ -45,6 +47,7 @@ def cmp(a, b, path):
             print("FAIL value", path, a, b); fails += 1
 
 
+# Compare each published output with its rerun copy.
 for pub, new in PAIRS:
     if not new.exists():
         # A missing output is a failure: a check that did not run must not look like a pass.

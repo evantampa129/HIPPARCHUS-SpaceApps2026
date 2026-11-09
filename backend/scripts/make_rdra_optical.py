@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "evidence" / "rdra_optical.json"
 
 
+# Reduce the clean photometry rows to one value per night.
 def build(rows: list[dict]) -> dict:
     nights: dict[str, list[float]] = collections.defaultdict(list)
     for r in rows:

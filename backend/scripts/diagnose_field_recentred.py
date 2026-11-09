@@ -69,6 +69,7 @@ BOX = 5               # centroid half-width in px
 MAX_ITER = 3
 NEIGHBOUR_PX = 7.0
 NULL_MEDIAN_ABS_Z = 0.6745
+# The decision rule as one string, copied into the output file.
 RULE = ("Primary unit: unique position (median |z| over its pairs). (a) re-centred median |z| < fixed-grid median |z| "
         "in >= 70% of positions AND one-sided sign test p < 0.05; (b) split positions at the median earlier-epoch S/N, "
         "Spearman(fixed-grid centroid offset, fixed-grid median |z|) >= 0.5 in both strata. SUPPORTED only if (a) and "
@@ -126,6 +127,7 @@ def by_position(rows: list[dict]) -> dict:
     return g
 
 
+# One summary record per unique position, with its median |z| before and after re-centring.
 def summarise(rows: list[dict]) -> list[dict]:
     out = []
     for (star, x, y), rs in by_position(rows).items():
@@ -209,6 +211,7 @@ def clean(o):
     return o
 
 
+# Re-measure every field-source pair at the fixed grid position and at the re-centred position.
 def measure() -> list[dict]:
     src = json.loads(SRC.read_text())
     by_star = defaultdict(list)
@@ -228,6 +231,7 @@ def measure() -> list[dict]:
             b_bad, _ = reproject_interp((b.bad.astype(float), b.wcs), a.wcs, shape_out=a.image.shape)
             bad = a.bad | (b_bad > 0) | (fp == 0) | ~np.isfinite(b_img)
 
+            # z of the flux change between the epochs at one a-grid position, plus epoch a's photometry there.
             def z_at(x, y):
                 pa = photometry(a.image, a.variance, a.bad, x, y)
                 pb = photometry(b_img, b_var, bad, x, y)
@@ -248,11 +252,13 @@ def measure() -> list[dict]:
     return rows
 
 
+# Run the measurement, summarise per position, apply the rule to the primary and sensitivity sets, and write the JSON.
 def main() -> None:
     warnings.filterwarnings("ignore")
     rows = measure()
     drift = max(abs(r["z_fixed"] - r["z_stored"]) for r in rows if np.isfinite(r["z_fixed"]) and np.isfinite(r["z_stored"]))
     pos = summarise(rows)
+    # Primary set: usable positions with no close neighbour; the sensitivity set keeps the neighbour-affected ones.
     primary = [p for p in pos if p["usable"] and not p["neighbour_affected"]]
     sens = [p for p in pos if p["usable"]]
     out = {

@@ -8,12 +8,14 @@ from hipparchus import calibration_floor as cf, compare, ensemble_v2, quality
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/"
 
+# Return a link to the first line of a repository file that matches the pattern.
 def line(path, pattern):
     for i, l in enumerate((ROOT / path).read_text().splitlines(), 1):
         if re.search(pattern, l):
             return f"{REPO}{path}#L{i}"
     raise SystemExit(f"{pattern} not found in {path}")
 
+# Build the method page, checking that the quoted formula is still the one in the code.
 def build():
     reg = {c["id"]: c["display"] for c in json.loads((ROOT / "submission/FINAL_CLAIMS_AND_ASSETS.json").read_text())["claims"]}
     src = inspect.getsource(cf.significance_with_floor)

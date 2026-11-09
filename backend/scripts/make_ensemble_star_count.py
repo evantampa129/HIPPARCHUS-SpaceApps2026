@@ -14,6 +14,7 @@ import numpy as np
 from scipy.ndimage import maximum_filter
 
 ROOT = Path(__file__).resolve().parents[2]
+# Make the backend package importable when this file is run as a script.
 sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import compare, cutouts, quality  # noqa: E402
 
@@ -22,6 +23,7 @@ MIN_STARS = 10
 SNR_MIN = 10.0
 
 
+# Candidate reference stars in epoch a: clean local maxima away from the target and the edge, detected above SNR_MIN.
 def _stars(a, b_img, bad):
     ny, nx = a.image.shape
     yy, xx = np.mgrid[0:ny, 0:nx]
@@ -39,12 +41,14 @@ def _stars(a, b_img, bad):
     return out
 
 
+# Count, for each valid pair, the reference stars that are also finite in epoch b, and decide whether the plan continues.
 def build() -> dict:
     run = json.loads((EVID / "rw_aur_spherex-d1.json").read_text())
     ra, dec = run["ra"], run["dec"]
     urls = {e["obs_id"]: e["provenance"]["obs"]["access_url"] for e in run["epochs"]}
     cache = {}
 
+    # Load each epoch once and reuse it for every pair.
     def epoch(obs_id):
         if obs_id not in cache:
             c = cutouts.fetch(urls[obs_id], ra, dec, offline=True)
@@ -72,6 +76,7 @@ def build() -> dict:
             "no_download": True}
 
 
+# Print the summary, and write the full JSON to the evidence folder with --write.
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--write", action="store_true")
     a = ap.parse_args()

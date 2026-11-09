@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+# Cached results, benchmark manifest and output path, plus the pattern that reads the pipeline version from a product URL.
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "data" / "cache" / "benchmark" / "results"
 OUT = ROOT / "submission" / "benchmark" / "release_mixing.json"
@@ -31,11 +32,13 @@ STABLE_CATEGORY = "stable_control"
 VERSION_RE = re.compile(r"/(l2b[\w-]*?-v\d+-\d{4}-\d{3})/")
 
 
+# Standard deviation estimated from the median absolute deviation, so a few outliers do not inflate it.
 def robust_sd(z):
     z = np.asarray(z, float)
     return float(1.4826 * np.median(np.abs(z - np.median(z)))) if len(z) else float("nan")
 
 
+# Count epochs by release and pipeline version, find exposures present in both releases, and summarise stable-star significance per release pair.
 def main() -> None:
     man = {o["id"]: o for o in json.loads(MANIFEST.read_text())["objects"]}
     epochs_by_release = Counter()
@@ -114,6 +117,7 @@ def stratified(seed: int = 20261123, n_perm: int = 20000) -> dict:
                        "median_dt_cross": float(np.median([r[3] for r in sub if r[1]])) if x else None,
                        "median_dt_same": float(np.median([r[3] for r in sub if not r[1]])) if y else None}
 
+    # Within-star permutation test of the release label on the selected pair indices.
     def perm_test(sel: list[int]) -> dict:
         # We permute the release label among the selected pairs of each star.
         lab = [rows[i][1] if i in sel else False for i in range(len(rows))]
@@ -137,6 +141,7 @@ def stratified(seed: int = 20261123, n_perm: int = 20000) -> dict:
         return {"n_pairs": len(sel), "mean_within_star_diff_median_abs_z": obs,
                 "p_one_sided": (ge1 + 1) / (n_perm + 1), "p_two_sided": (ge2 + 1) / (n_perm + 1)}
 
+    # Mean over stars of the median |z| difference between cross-release and same-release pairs.
     def stat_on(lab, keep):
         d = []
         for s in stars:

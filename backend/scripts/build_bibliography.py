@@ -8,6 +8,7 @@ from CORRECTIONS (each with its reason) so the raw files stay unchanged.
 import json
 from pathlib import Path
 
+# Verifier files in, merged bibliography out, with the keys that need special handling.
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs" / "research" / "bibliography_sources"
 OUT = ROOT / "docs" / "research" / "bibliography.json"
@@ -23,6 +24,7 @@ CORRECTIONS = {
 }
 
 
+# Merge all verifier files into one bibliography, applying corrections and marking what is verified.
 def main() -> None:
     entries, seen = [], set()
     for p in sorted(SRC.glob("group_*.json")):

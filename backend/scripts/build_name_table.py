@@ -16,6 +16,7 @@ from pathlib import Path
 
 import httpx
 
+# Output file and the SIMBAD TAP address.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "backend" / "hipparchus" / "name_table.json"
 TAP = "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
@@ -36,9 +37,11 @@ STARS = [
     ("* alf CMa", ["Sirius", "alpha Canis Majoris"]),
     ("* alf Cen C", ["Proxima Cen", "Proxima Centauri"]),
 ]
+# Alias prefixes worth keeping from the SIMBAD identifier list.
 KEEP_PREFIXES = ("HD ", "HIP ", "HR ", "GJ ", "NAME ", "Gaia DR3 ", "V* ", "* ", "WASP-", "WISE")
 
 
+# Run one ADQL query against SIMBAD and return the rows.
 def tap(query: str) -> list[dict]:
     for attempt in range(6):  # SIMBAD answers 503 when it is busy: wait and ask again, politely
         time.sleep(0.7 * (attempt + 1))
@@ -50,6 +53,7 @@ def tap(query: str) -> list[dict]:
     return []
 
 
+# Look one star up in SIMBAD and build its name-table entry, or None when it is not found.
 def entry_for(ident: str, labels: list[str]) -> dict | None:
     rows = tap("SELECT b.oid, b.main_id, b.ra, b.dec, b.pmra, b.pmdec, b.otype FROM basic b JOIN ident i ON i.oidref=b.oid "
                f"WHERE i.id='{ident}'")
@@ -64,6 +68,7 @@ def entry_for(ident: str, labels: list[str]) -> dict | None:
             "pm_ra_masyr": pm[0], "pm_dec_masyr": pm[1], "names": sorted(names)}
 
 
+# Query every listed star and write the name table, listing the names that were not found.
 def main() -> int:
     stars = list(STARS)
     blind = json.loads((ROOT / "submission" / "evidence" / "blind_test.json").read_text())

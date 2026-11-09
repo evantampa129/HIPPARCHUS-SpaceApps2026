@@ -36,9 +36,12 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
+# Repository root and the file this script writes.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "benchmark" / "m2_feasibility_simulations.json"
+# Fixed seed: every simulated number is reproducible.
 SEED = 20261124
+# The two error levels used in the exact tables (5% and 10%), kept as exact fractions.
 ALPHAS = (Fraction(1, 20), Fraction(1, 10))
 
 
@@ -49,6 +52,7 @@ def ceil_frac(x: Fraction) -> int:
     return -((-x.numerator) // x.denominator)
 
 
+# The m-th harmonic number as an exact fraction (needed for the BY level).
 def harmonic(m: int) -> Fraction:
     return sum((Fraction(1, i) for i in range(1, m + 1)), Fraction(0))
 
@@ -223,6 +227,7 @@ def bh_reject(p: np.ndarray, q: float) -> np.ndarray:
     return rej
 
 
+# Holm step-down on the last axis, vectorised over rows.
 def holm_reject(p: np.ndarray, a: float) -> np.ndarray:
     m = p.shape[-1]
     order = np.argsort(p, axis=-1, kind="stable")
@@ -353,6 +358,7 @@ def per_pair_fisher(z: np.ndarray) -> np.ndarray:
     return stats.chi2.sf(x, 2 * z.shape[-1])
 
 
+# S6: per-pair designs and matched controls when the place scale differs and the matcher ignores a covariate.
 def section_s6(rng) -> dict:
     n_exp, n_places, a = 18, 14, 0.05
     nd = n_exp // 2
@@ -396,6 +402,7 @@ def n_null_for_zero_exceedance(p_target: float, conf: float = 0.95) -> int:
     return math.ceil(math.log(1 - conf) / math.log1p(-p_target))
 
 
+# S7: null sample sizes needed to reach the target tail probabilities.
 def section_s7() -> dict:
     rows = []
     for m in (14, 56, 100):
@@ -432,6 +439,7 @@ def exact_selection_moments(t: float) -> dict:
             "E_z2_a_only": a_only_m2, "E_z2_both": both_m2, "E_z2_union": (2 * pa * a_only_m2 + pboth * both_m2) / union}
 
 
+# S8: exact selection moments for detect-then-measure, checked by simulation.
 def section_s8(rng) -> dict:
     c = 5.0
     n = 400000
@@ -478,8 +486,8 @@ def section_s8(rng) -> dict:
 
 # ----------------------------------------------------------------------------------------------- main
 
-# ----------------------------------------------------------------------------------------------- revision 1 (independent review)
-# Sections R1-R9 answer the first independent review (H1-H6, M1-M8). Each one reproduces, with our own code and seeds,
+# ----------------------------------------------------------------------------------------------- reproductions of reviewer-reported numbers
+# These sections answer reviewer questions. Each one reproduces, with our own code and seeds,
 # a number the reviewer reported, or computes it exactly where that is possible.
 
 def fisher_single_event_power(n_places: int, n_disjoint: int, m_family: int, k_signal: int, alpha: float = 0.05) -> Fraction:
@@ -591,6 +599,7 @@ def section_r_pooled_field_offsets(rng) -> dict:
     return out
 
 
+# One co-add scenario: select sources by their inverse-variance co-add S/N, then look at the bias of z among those selected.
 def _coadd_case(rng, n, gen, thr):
     f, v = gen(n)
     w = 1 / v
@@ -679,6 +688,7 @@ def fit_star_s_interval(rng, snr, n_exp, f=0.01, tau=0.01, s=1.3, n=2000) -> lis
     return [float(np.percentile(sh, 2.5)), float(np.percentile(sh, 97.5))]
 
 
+# 95% interval of the shared exposure term tau from the bright sources only.
 def tau_interval(rng, snr_src, n_exp=18, tau=0.01, f=0.01, s=1.3, n=2000, min_snr=50.0) -> dict:
     snr_src = np.asarray(snr_src, float)
     b = snr_src >= min_snr
@@ -759,7 +769,7 @@ FIELD_M = {  # ASSUMED / descriptive inputs; sources stated
 }
 
 
-# ------------------------------------------------------------------------------------ R2 revision 2 (second review)
+# ------------------------------------------------------------------------------------ out-of-family loading and clustered certification
 
 def range_cdf(r, n: int = 18):
     """EXACT (one-dimensional quadrature): CDF of place_extreme_range for n iid unit Gaussians,
@@ -925,6 +935,7 @@ def section_r3_loading_by_snr(rng, nf: int = 24, ns: int = 20000) -> dict:
     return out
 
 
+# Run every section in order and write the result file in one piece.
 def main() -> None:
     t0 = time.perf_counter()
     rng = np.random.default_rng(SEED)
@@ -945,12 +956,12 @@ def main() -> None:
     res["R_noise_model_sensitivity"] = section_r_noise_sensitivity(rng)
     res["R_matched_controls_exact"] = section_r_matched_exact()
     res["R_tarone_shared_big_k_fwer"] = {"label": "EXACT", "value": str(tarone_shared_big_k_fwer()), "float": float(tarone_shared_big_k_fwer())}
-    # We give the revision-2 sections their own generator, so every earlier number is reproduced unchanged.
+    # We give these sections their own generator, so every earlier number is reproduced unchanged.
     rng2 = np.random.default_rng(SEED + 2)
     res["R2_out_of_family_loading"] = section_r2_loading(rng2)
     res["R2_certification_clustered_fields"] = section_r2_certification_clustered(rng2)
     res["R2_field_conditional_fwer_large"] = section_r2_field_conditional(rng2)
-    # Revision-3 sections, again with their own generator; the revision-2 clustered certification above is kept for the
+    # The next sections again use their own generator; the clustered certification above is kept for the
     # record but superseded by R3_certification_exact_convolution.
     rng3 = np.random.default_rng(SEED + 3)
     res["R3_certification_exact_convolution"] = section_r3_certification_exact(rng3)

@@ -30,6 +30,7 @@ COLUMNS = ["target", "detector", "obs_id_a", "obs_id_b", "mjd_a", "mjd_b", "wave
            "wavelength_b_um", "dlambda_um", "dlambda_limit_um", "reason_codes"]
 
 
+# Run the pair check on each target and write the summary.
 def main() -> None:
     spectra = {t["id"]: t["spectrum"] for t in json.loads((EVIDENCE / "validation.json").read_text())["targets"]}
     summary, rows = {}, []

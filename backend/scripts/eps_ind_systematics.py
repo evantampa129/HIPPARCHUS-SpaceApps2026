@@ -34,11 +34,13 @@ from hipparchus import quality  # noqa: E402
 
 warnings.filterwarnings("ignore")
 EVID = v1_inputs.EVID
-# Gaia DR3 6412596012146801152 (epsilon Indi B), read-only TAP query on 6 Dec 2026: parallax 270.6580 +/- 0.6896 mas.
+# Gaia DR3 6412596012146801152 (epsilon Indi B), read-only TAP query: parallax 270.6580 +/- 0.6896 mas.
 PLX_MAS, PLX_ERR_MAS = 270.6580324694526, 0.6895573
 GAIA_PM = {"pmra_cosdec_arcsec_yr": 3.98197666296105, "pmdec_arcsec_yr": -2.4668318147663504}
+# Limits for the isolated Gaia stars used to measure each detector's position offset.
 G_MAX, MIN_SNR, MAX_STAR_SIGMA_PX, MAX_OFFSET_PX, ISO_ARCSEC = 17.5, 10.0, 0.3, 2.0, 25.0
 REF_MJD = 57388.0                # Gaia DR3 reference epoch 2016.0
+# Fixed seed so the bootstrap is repeatable.
 SEED = 20261206
 
 
@@ -71,6 +73,7 @@ def refit(rows, shifts=None, keep=None):
     return pm.fit_motion(rr)
 
 
+# Round a proper-motion fit into the compact form stored in the result, with its difference from Gaia.
 def summarize(f):
     if f.get("status") != "measured":
         return {"status": f.get("status")}
@@ -124,6 +127,7 @@ def field_offsets(D, led, gaia_rows):
     return out
 
 
+# Assign an exposure to the earlier (0) or later (1) group of epochs.
 def group_of(mjd):
     return 0 if mjd < 61000 else 1
 
@@ -152,6 +156,7 @@ def group_estimate(rows, shifts, keep):
     return res
 
 
+# Resample exposures within each group and return percentiles of the two-group proper motion.
 def bootstrap(rows, shifts, keep, n=2000):
     rng = np.random.default_rng(SEED)
     sel = [r for r in rows if r["selected"] and (r["obs_id"], r["detector"]) in keep]

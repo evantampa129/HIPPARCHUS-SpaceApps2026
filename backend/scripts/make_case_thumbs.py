@@ -12,13 +12,17 @@ from pathlib import Path
 
 from PIL import Image
 
+# Repository root, the folder of the thumbnails and the metadata file the app reads.
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "frontend" / "src" / "assets" / "cases"
 OUT = ROOT / "frontend" / "src" / "caseThumbs.json"
+# Side of each square thumbnail in pixels.
 SIZE = 288
+# Display name of each card star.
 STAR = {"rw_aur": "RW Aurigae", "barnard": "Barnard's Star", "wise0855": "WISE 0855-0714"}
 
 
+# Resize a rendered PNG to the thumbnail size and encode it as WebP.
 def _webp(png: bytes) -> bytes:
     im = Image.open(io.BytesIO(png)).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
     b = io.BytesIO()
@@ -26,6 +30,7 @@ def _webp(png: bytes) -> bytes:
     return b.getvalue()
 
 
+# Render the before and after thumbnails of the three cards through the app's own routes, with their date and wavelength.
 def build() -> tuple[dict, dict[str, bytes]]:
     from fastapi.testclient import TestClient
     from hipparchus import api
@@ -71,6 +76,7 @@ def build() -> tuple[dict, dict[str, bytes]]:
     return meta, files
 
 
+# Print the metadata, or with --write save the images and the JSON.
 def main() -> int:
     meta, files = build()
     text = json.dumps({"_note": "Made by backend/scripts/make_case_thumbs.py from the stored SPHEREx cutouts. Real data only.", "cases": meta}, indent=2) + "\n"

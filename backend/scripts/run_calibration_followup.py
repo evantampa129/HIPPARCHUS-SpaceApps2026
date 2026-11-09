@@ -22,6 +22,7 @@ GATE_MEDIAN_ABS = (0.55, 0.80)
 GATE_MAX_TAIL = 0.01
 
 
+# Reduce each pair to the numbers needed to test a floor value.
 def usable_pairs(result):
     rows = []
     for pair in result["comparisons"]:
@@ -34,6 +35,7 @@ def usable_pairs(result):
     return rows
 
 
+# Pair significance with the floor added to the formal error.
 def significance(row, floor):
     # We add the floor as a fraction of the mean pair flux, in quadrature with the formal error.
     # benchmark_stats.floor_sig_mean applies the same definition to the frozen held-out pairs.
@@ -68,6 +70,7 @@ def coverage_gate(fields, floor):
 
 def fit_floor(fields):
     """Give each star one vote by taking the median of its median |z|."""
+    # Median over the fields of the median absolute significance at a given floor.
     def objective(floor):
         return median(median(abs(significance(row, floor)) for row in rows) for rows in fields.values())
 
@@ -85,6 +88,7 @@ def fit_floor(fields):
     return hi
 
 
+# Fit the floor on the development objects and test it on the held-out ones.
 def report(manifest, measurements):
     fit, held, objects, saturation = {}, {}, {}, {}
     for target in manifest["objects"]:
@@ -139,6 +143,7 @@ def report(manifest, measurements):
     }
 
 
+# Command-line entry: measure the calibration objects and write the report.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true")

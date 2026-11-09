@@ -16,6 +16,7 @@ import run_blind_test as bt
 ROOT = mc.ROOT
 OUT = ROOT / "submission" / "evidence" / "dr4_relabel_calibration.json"
 SCATTER_CUTS = (0.005, 0.01)       # fractional robust scatter of G flux (1.4826 x MAD / mean flux); both reported, none tuned on the outcome
+# Two stars closer than this many pixels count as confused.
 CONFUSION_PX = 2.0
 
 
@@ -38,6 +39,7 @@ def dr4_rows(ra, dec, rad):
     return out
 
 
+# Match each measured star to the nearest Gaia DR4 source within 3 arcsec and read its variability label and scatter.
 def label_field(field, sky):
     rows = dr4_rows(field["ra"], field["dec"], mc.SIZE_DEG * 0.9)
     ref = [(float(r["ra"]), float(r["dec"]), r) for r in rows]
@@ -68,6 +70,7 @@ def confusion(sky, wcs_pix_scale_px_per_deg=None):
     return flags
 
 
+# Compute the false-change rates of one field's flux table for each DR3 and DR4 stability label.
 def run_table(tag, field, path, floors):
     import numpy as np
     from hipparchus import ensemble_v2 as ev
@@ -82,6 +85,7 @@ def run_table(tag, field, path, floors):
     dr4 = label_field(field, t["sky"])
     conf = confusion(t["sky"])
     stats = [mc._stat_flags(flux, err, pairs, s, floors) for s in range(n_s)]
+    # Count stars, evaluated stars and changes for the stars selected by one label mask.
     def tally(mask):
         idx = [i for i in range(n_s) if mask[i]]
         has = [i for i in idx if stats[i]["n_pairs"] > 0]
@@ -116,6 +120,7 @@ def sysrem_off():
         ev._series = f
 
 
+# Re-label every available calibration table, pool the rates and write the evidence JSON.
 def main(argv):
     from hipparchus import calibration_floor as cf
     sysrem_off()
@@ -134,6 +139,7 @@ def main(argv):
             p = deep / "tables" / f"field_{k}.npz"
             if p.exists(): jobs.append((f"deep-field position {f['name']}", f, p))
     res = [run_table(tag, f, p, floors) for tag, f, p in jobs]
+    # Add up the counts of the selected fields and attach Wilson intervals to the rates.
     def pool(tags, mask):
         keys = ("stars", "with_valid_pair", "v2_evaluated", "v2_refused", "v2_changed", "statistical", "central_floor", "conservative_floor")
         tot = {k: sum(r["rates"][mask][k] for r in res if tags(r["tag"])) for k in keys}

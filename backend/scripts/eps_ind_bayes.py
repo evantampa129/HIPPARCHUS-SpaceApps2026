@@ -48,6 +48,7 @@ def fit_centroid(ep):
     if not f0 > 0:
         return None
 
+    # Pixel-integrated Gaussian plus a flat background.
     def model(p):
         f, cx, cy, b = p
         t = 1 / (np.sqrt(2) * sigma)
@@ -68,6 +69,7 @@ def fit_centroid(ep):
             "flux": float(r.x[0]), "chi2_red": chi2r}
 
 
+# Fit the centroid in every usable epoch and express it as an east/north offset from the predicted position.
 def measure(OUT):
     led = json.load(open(OUT / "retrieval_ledger.json"))
     rows = []
@@ -113,6 +115,7 @@ def lnB(pos, sig, t_yr, mu, omega):
     return (n - 1) * np.log(omega) - n * np.log(2 * np.pi) - 2 * np.sum(np.log(sig ** 2)) / 2 * 1.0 - 0.5 * chi2 + np.log(2 * np.pi / W), chi2
 
 
+# Measure the centroids, compute the Bayes factor over a grid of systematic errors and window sizes, and write the result.
 def main():
     data, out_dir, check = v1_inputs.parse("Cross-identification Bayes factor for epsilon Indi B (EXPERIMENTAL, offline).")
     src = data / "targets"

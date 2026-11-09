@@ -6,6 +6,7 @@ repeated on the redeployed Space. Owner wording: the Status column says only wha
 """
 from __future__ import annotations
 
+# Status wording used in the table.
 FIXED = "Fixed and deployed; not seen in the later live audit"
 PARTLY = "Partly fixed: the file staging is fixed; the stored cutouts of ε Indi B and R Dra are not redistributed, so those two stay without stored data"
 
@@ -39,18 +40,21 @@ ROWS = [
      "A progress indicator, kept presets, a centre that follows the form, the corrected wording and masked saturated cores.", FIXED),
 ]
 
+# Heading and introduction shared by the README and Judge Mode renderings.
 TITLE = "What the live QA found and what we fixed"
 INTRO = ("We tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It found 14 issues: 3 high, 5 medium, 6 low. "
          "The comparison logic itself (what may be compared, and the refusal of everything else with a reason) behaved as specified; the faults lay around it. "
          "Each fix below is in the repository, covered by an automated test and deployed; a later full audit of the live app found none of these faults. The one partly fixed item says what stays open.")
 
 
+# The findings as a markdown section for the README.
 def markdown() -> str:
     out = [f"## {TITLE}", "", INTRO, "", "| # | Severity | What the test found | What we changed | Status |", "|---|---|---|---|---|"]
     out += [f"| {i} | {s} | {a} | {b} | {c} |" for i, s, a, b, c in ROWS]
     return "\n".join(out) + "\n"
 
 
+# The findings as an HTML section for Judge Mode; esc escapes the text.
 def html(esc) -> str:
     rows = "".join(f"<tr><td>{i}</td><td>{s}</td><td>{esc(a)}</td><td>{esc(b)}</td><td>{esc(c)}</td></tr>" for i, s, a, b, c in ROWS)
     return (f"<section id='live-qa' class='case' aria-label='{TITLE}'><h2>{TITLE}</h2><p>{esc(INTRO)}</p>"

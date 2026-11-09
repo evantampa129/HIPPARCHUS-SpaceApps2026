@@ -9,11 +9,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Repository root, the output PDF and the public address of the live app that the activity links to.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "classroom.pdf"
 APP = "https://evantampa129-hipparchus.hf.space"
 
 
+# The one-page activity as an HTML string, with the plain-language case sentences read from homeCases.json.
 def html() -> str:
     plain = json.loads((ROOT / "frontend" / "src" / "homeCases.json").read_text())["plain"]
     return f"""<!doctype html><html lang='en'><meta charset='utf-8'><title>HIPPARCHUS: classroom activity</title>
@@ -38,6 +40,7 @@ h1{{font-size:18pt;margin:0 0 4pt}}h2{{font-size:12pt;margin:10pt 0 3pt}}li{{mar
 </html>"""
 
 
+# Print the HTML to docs/classroom.pdf with headless Chrome or Chromium.
 def build() -> Path:
     chrome = next(p for p in (shutil.which(c) for c in ("google-chrome", "chromium", "chromium-browser")) if p)
     with tempfile.TemporaryDirectory() as d:

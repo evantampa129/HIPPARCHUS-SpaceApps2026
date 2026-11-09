@@ -39,6 +39,7 @@ def shown_table(path: Path | None = None) -> dict[str, str]:
     return {m.group(1): m.group(2).strip() for m in re.finditer(r"^\| ([a-z0-9_.]+) \| (.+?) \| `", text, re.M)}
 
 
+# Recompute the headline evidence from the cache, returning it with its timing.
 def fresh_evidence(cache: Path | None) -> tuple[dict, float]:
     if cache is not None:
         os.environ["HIPPARCHUS_CACHE_DIR"] = str(cache)
@@ -63,6 +64,7 @@ def fresh_evidence(cache: Path | None) -> tuple[dict, float]:
     return out, time.time() - t0
 
 
+# Compare the recomputed headline numbers with the published ones and report any difference.
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=None)

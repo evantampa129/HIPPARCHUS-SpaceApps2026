@@ -39,6 +39,7 @@ import numpy as np
 from hipparchus import bayes_baseline as bb
 from scipy import stats
 
+# Output and development-field input paths, the fixed seed and the grids used by every table.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "benchmark" / "bayes_baseline_benchmark.json"
 DEV = ROOT / "submission" / "benchmark" / "discovery_candidates.json"
@@ -66,6 +67,7 @@ def make_graph(rng, n_pairs: int):
     return [f"A{x:02d}" for x in a], [f"B{y:02d}" for y in b]
 
 
+# Draw unit-scale noise of the named kind (Gaussian, heavy-tailed or contaminated).
 def noise(rng, size, mode):
     if mode == "gaussian":
         return rng.standard_normal(size)
@@ -116,28 +118,33 @@ def simulate(rng, truth: str, n_pairs: int, snr: float, *, mode="gaussian", prio
     return dict(a=a, b=b, d=d, ea=ea, eb=eb, flux_scale=flux_scale, epoch=epoch, info=info)
 
 
+# Run the Bayesian baseline on one simulated place and return the prepared place with the result.
 def analyse(sim, priors=bb.DEFAULT_PRIORS, identity_epochs=False, top_k=1):
     place = bb.PreparedPlace(sim["a"], sim["b"], sim["d"], sim["ea"], sim["eb"], sim["flux_scale"],
                              epochs=None if identity_epochs else sim["epoch"])
     return place, bb.evaluate(place, priors, top_k=top_k)
 
 
+# Clopper-Pearson 95% interval for k successes in n trials.
 def ci(k, n):
     lo = 0.0 if k == 0 else stats.beta.ppf(0.025, k, n - k + 1)
     hi = 1.0 if k == n else stats.beta.ppf(0.975, k + 1, n - k)
     return [float(lo), float(hi)]
 
 
+# A count with its rate and interval, in the shape the output file uses.
 def rate(k, n):
     return {"k": int(k), "n": int(n), "rate": k / n, "ci95_clopper_pearson": ci(k, n)}
 
 
+# Random generator seeded from the global seed and the table cell, so each cell is reproducible alone.
 def cell_rng(*key):
     return np.random.default_rng(np.random.SeedSequence([SEED, *key]))
 
 
 # ------------------------------------------------------------------------------------------------------- tables
 
+# Label agreement and exposure identification over noise mode, pair count and S/N.
 def table_accuracy_and_ids(reps, modes=("gaussian", "heavy")):
     acc, ids = [], []
     for mi, mode in enumerate(modes):
@@ -170,6 +177,7 @@ def alarms(res):
     return old2, bool(old2 and pw["H2_vs_HT"] > LN10)
 
 
+# How often the alarm rules fire when the truth is H0 or H1.
 def table_false_alarm(reps, modes=("gaussian", "heavy")):
     out = []
     for mi, mode in enumerate(modes):
@@ -264,6 +272,7 @@ def table_rank_column(reps=60, n=24):
     return out
 
 
+# Re-score the same simulated places with one prior changed at a time.
 def table_sensitivity(reps, n=24, snr=40.0):
     grids = {"floor_scale": (0.01, 0.02, 0.05, 0.1, 0.2), "offset_scale": (1.0, 3.0, 10.0, 30.0),
              "event_scale": (3.0, 10.0, 30.0, 100.0)}
@@ -286,6 +295,7 @@ def table_sensitivity(reps, n=24, snr=40.0):
     return rows
 
 
+# Confusion table for H1 against H3 when every exposure is its own epoch.
 def table_epoch1(reps, n=24, snr=40.0):
     rng = cell_rng(4)
     conf = {t: {h: 0 for h in LABELS} for t in ("H1", "H3")}
@@ -298,6 +308,7 @@ def table_epoch1(reps, n=24, snr=40.0):
             "note": "one exposure per epoch: H1 and H3 have the same likelihood, so their order is set by the priors alone; the label is the merged EXTRA_VARIANCE_H1_H3"}
 
 
+# Seconds per place against the number of pairs.
 def table_runtime():
     out = []
     for n in (6, 12, 24, 48, 96):
@@ -353,6 +364,7 @@ def demonstration():
             "details": details}
 
 
+# Three candidate flux scales (median, mean, max of absolute flux) from the stored measurements.
 def _flux_choices(measurements):
     per = {}
     for r in measurements:
@@ -362,6 +374,7 @@ def _flux_choices(measurements):
     return {"median_abs_flux": float(np.median(v)), "mean_abs_flux": float(v.mean()), "max_abs_flux": float(v.max())}
 
 
+# Build every table and the labelled result dictionary.
 def run(reps_acc=100, reps_fa=150, reps_sens=60, reps_epoch=100, reps_k=150, reps_cont=200, reps_rank=60):
     t0 = time.perf_counter()
     acc, ids = table_accuracy_and_ids(reps_acc)
@@ -381,6 +394,7 @@ def run(reps_acc=100, reps_fa=150, reps_sens=60, reps_epoch=100, reps_k=150, rep
     return res
 
 
+# Run the benchmark and write the output file through a temporary file.
 def main():
     res = run()
     tmp = OUT.with_suffix(".json.tmp")

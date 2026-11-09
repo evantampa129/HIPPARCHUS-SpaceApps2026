@@ -42,13 +42,17 @@ from hipparchus import discovery as D
 from hipparchus.cache_io import atomic_write
 from hipparchus.compare import photometry
 
+# Inputs and output of the investigation, all inside the repository.
 ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES = ROOT / "submission" / "benchmark" / "discovery_candidates.json"
 MANIFEST = ROOT / "submission" / "benchmark" / "discovery_field_manifest.json"
 GAIA = ROOT / "data" / "cache" / "discovery_field" / "gaia.json"
 OUT = ROOT / "submission" / "benchmark" / "candidate_investigation.json"
+# Reference-star rules, fixed before looking at the result.
 REF_G_MAX, REF_PM_MAX_MASYR, REF_SNR_MIN, MIN_REFS, EXCLUDE_ARCSEC = 17.0, 50.0, 20.0, 3, 9.0
+# The two candidate ids under investigation.
 CAND1, CAND2 = "hc-6f2e8ca680bf", "hc-8df9b490a668"
+# Flag planes of the pipeline that are reported for the stamps.
 FLAG_WORDS = ("TRANSIENT", "HALO", "OUTLIER", "SOURCE", "GHOST", "OVERFLOW", "NONLINEAR", "PERSIST", "HOT", "COLD")
 
 
@@ -65,6 +69,7 @@ def clean(o):
     return o
 
 
+# Robust spread of the finite values: 1.4826 times the median absolute deviation.
 def robust_sd(v) -> float:
     v = np.asarray(v, float)
     v = v[np.isfinite(v)]
@@ -117,6 +122,7 @@ def stamp_info(path: str, ep, ra: float, dec: float, half: int = 4) -> dict:
             "stamp_flags_nonzero": [[int(v != 0) for v in row] for row in flags[sl][: 2 * half + 1]]}
 
 
+# Study the shared exposure of candidate 1: its pixels, flags, the flux at the position in other exposures and how unusual the exposure is.
 def candidate1(c, epochs, files, wl, detections) -> dict:
     ra, dec = c["ra"], c["dec"]
     b_id = "2026W38_1A_0673_1"
@@ -178,6 +184,7 @@ def candidate1(c, epochs, files, wl, detections) -> dict:
             "peak_vs_background_b": b["peak_above_background"]}
 
 
+# Test whether the negative offsets of candidate 2 are a common-mode flux-scale offset seen in the reference stars.
 def candidate2(c, epochs, files, wl, gaia) -> dict:
     ra_c, dec_c = c["ra"], c["dec"]
     rows = gaia["rows"]
@@ -253,6 +260,7 @@ def candidate2(c, epochs, files, wl, gaia) -> dict:
     return out
 
 
+# Load the candidates, epochs and Gaia data, run both investigations and write the JSON.
 def main() -> None:
     warnings.filterwarnings("ignore")
     t0 = time.perf_counter()

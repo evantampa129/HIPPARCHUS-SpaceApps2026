@@ -53,14 +53,17 @@ NSIDE_STAMP = 29                         # the preset cutouts
 NSIDE_FIELD = 61                         # the development-field exposures hold both candidates
 
 
+# SHA-256 of a file, as hex.
 def sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+# Random generator seeded from an observation ID, so the same ID always gives the same noise.
 def _rng(obs_id: str) -> np.random.Generator:
     return np.random.default_rng(int(hashlib.sha256(("synthetic|" + obs_id).encode()).hexdigest()[:16], 16))
 
 
+# Convert a modified Julian date to an ISO time string.
 def _mjd_to_date(mjd: float) -> str:
     from astropy.time import Time
     return Time(mjd, format="mjd").isot[:23]
@@ -145,10 +148,12 @@ def write_cutout(path: Path, *, obs_id: str, detector: int, mjd: float, centre: 
     hl.writeto(path, overwrite=False, output_verify="silentfix")
 
 
+# Mean position of a list of points.
 def _centre(positions: list[tuple[float, float]]) -> tuple[float, float]:
     return float(np.mean([p[0] for p in positions])), float(np.mean([p[1] for p in positions]))
 
 
+# Generate the synthetic evidence folder with its cutouts and manifest.
 def build(out: Path) -> dict:
     sys.path.insert(0, str(ROOT / "backend"))
     from hipparchus import archive, cutouts
@@ -160,6 +165,7 @@ def build(out: Path) -> dict:
     files, listings = [], []
     size = cutouts.DEFAULT_SIZE_DEG
 
+    # Write one synthetic cutout and add it to the manifest.
     def put(role, target, key, obs_id, detector, release, mjd, **kw):
         fp = cache / f"{key}.fits"
         write_cutout(fp, obs_id=obs_id, detector=int(detector[-1]), mjd=mjd, **kw)
@@ -237,10 +243,12 @@ def comparable_pairs(out: Path) -> None:
     (out / "DEMO_MANIFEST.json").write_text(json.dumps(m, indent=1) + "\n")
 
 
+# SHA-256 of every file under a folder, keyed by relative path.
 def digests(out: Path) -> dict[str, str]:
     return {p.relative_to(out).as_posix(): sha256(p) for p in sorted(out.rglob("*")) if p.is_file()}
 
 
+# Check a generated folder against its manifest and return an error count.
 def check(out: Path) -> int:
     m = json.loads((out / "DEMO_MANIFEST.json").read_text())
     bad, expected = [], {"DEMO_MANIFEST.json", "cache/SYNTHETIC_CUTOUTS.json"}

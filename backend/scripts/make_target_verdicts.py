@@ -13,10 +13,12 @@ EVID = ROOT / "submission" / "evidence"
 OUT = EVID / "target_verdicts.json"
 
 
+# Read one evidence JSON file by name.
 def _load(name):
     return json.loads((EVID / name).read_text())
 
 
+# Summarise one run: epoch counts and the largest significance.
 def _epoch_summary(ev):
     sig = [abs(c["significance"]) for c in ev["comparisons"] if c.get("significance") is not None]
     return {
@@ -29,6 +31,7 @@ def _epoch_summary(ev):
     }
 
 
+# Write one verdict per target from the committed run files.
 def build():
     rw = _load("rw_aur_spherex-d1.json")
     rws = _epoch_summary(rw)

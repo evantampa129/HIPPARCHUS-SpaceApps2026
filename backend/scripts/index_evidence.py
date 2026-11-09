@@ -69,6 +69,7 @@ WRITER = {
 }
 
 
+# Find the script that writes a given evidence file, by exact name or by prefix.
 def writer_of(name: str) -> str | None:
     for key, script in WRITER.items():
         if name == key or (key.endswith(("_", ".")) and name.startswith(key)):
@@ -76,6 +77,7 @@ def writer_of(name: str) -> str | None:
     return None
 
 
+# One manifest row (path, SHA-256, size, writer) for every evidence file.
 def build() -> list[dict]:
     rows = []
     for p in sorted(EVID.iterdir()):
@@ -87,6 +89,7 @@ def build() -> list[dict]:
     return rows
 
 
+# Rewrite the manifest's file list and leave its other keys as they are.
 def main():
     m = json.loads(MANIFEST.read_text())
     m["files"] = build()

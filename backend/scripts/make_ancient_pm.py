@@ -12,14 +12,17 @@ from pathlib import Path
 import astropy.units as u
 from astropy.coordinates import SkyCoord
 
+# Repository root, the input file of the sources and the JSON the app reads.
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs" / "data" / "ancient_proper_motion_sources.json"
 OUT = ROOT / "frontend" / "src" / "ancientPm.json"
+# The three stars by Hipparcos number.
 NAMES = {69673: "Arcturus", 32349: "Sirius", 21421: "Aldebaran"}
 EPOCH_PTOLEMY = 137.55          # 20 July 137 AD
 EPOCH_HIP = 1991.25
 
 
+# Compute, for each star, the motion expected between the two epochs and compare it with the width of Ptolemy's catalogue errors.
 def build() -> dict:
     d = json.loads(SRC.read_text())
     sig = d["ptolemy_catalogue"]["error_widths_arcmin"]

@@ -23,14 +23,17 @@ from pathlib import Path
 from hipparchus import archive, cutouts
 from hipparchus.cache_io import atomic_write
 
+# Repository root and the survey, output and cache locations this script reads and writes.
 ROOT = Path(__file__).resolve().parents[2]
 SURVEY = ROOT / "submission" / "benchmark" / "calibration_coverage_v3.json"
 OUT = ROOT / "submission" / "benchmark" / "discovery_field_manifest.json"
 CACHE = ROOT / "data" / "cache" / "calibration_coverage"
+# Cutout width in degrees, and the most exposures one run will fetch.
 SIZE_DEG = 0.1
 MAX_EXPOSURES = 90
 
 
+# Fetch the listed D1 cutouts of the chosen fit star and write the manifest of what was fetched.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--star", default="wd_0947p857")
@@ -48,6 +51,7 @@ def main() -> None:
                  key=lambda o: o["mjd_mid"])[:MAX_EXPOSURES]
     t0 = time.perf_counter()
 
+    # Download one exposure's cutout; a failure becomes a row with an error so no exposure goes missing silently.
     def one(o):
         try:
             c = cutouts.fetch(o["access_url"], ra, dec, SIZE_DEG)

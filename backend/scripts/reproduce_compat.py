@@ -24,6 +24,7 @@ TARGETS = {"rw_aur": "rw_aur_spherex-d1.json", "barnard": "barnard_spherex-d6.js
 THRESHOLDS = (0.5, 0.7)
 
 
+# Test whether epochs of different bandpass are compatible and collect the result.
 def main():
     result = {
         "assumption": ("Each exposure's response at the star is one channel centred on the wavelength at the "
@@ -75,6 +76,7 @@ def main():
     figure(graphs)
 
 
+# Draw the compatibility figure.
 def figure(graphs):
     import matplotlib
     matplotlib.use("Agg")

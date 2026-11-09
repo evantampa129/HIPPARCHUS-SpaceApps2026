@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "submission/evidence/motion_check.json"
 
 
+# Load the Kleopatra field and its detections from the saved report.
 def kleopatra():
     report = json.loads(EVIDENCE.read_text())
     field = report["field"]
@@ -33,10 +34,12 @@ def kleopatra():
     return t, xi, eta, err, epoch
 
 
+# Link the detections of the real field into tracks.
 def field_tracks(field):
     return run_link_vetted(*(field[key] for key in ("mjd", "xi", "eta", "error", "epoch")))[1]
 
 
+# Shuffle the visit labels count times and link the detections again, to see how many tracks arise by chance.
 def shuffled_controls(detections, count, seed):
     t, xi, eta, err, epoch = detections
     labels = motion.visits(t)

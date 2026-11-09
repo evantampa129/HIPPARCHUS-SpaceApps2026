@@ -99,6 +99,7 @@ INTERPRETATION_AFTER_REVIEW = {
 }
 
 
+# Compare the PSF models at matched signal-to-noise and write the result.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pairs-per-object", type=int, default=20)
@@ -173,6 +174,7 @@ def main() -> None:
                      for s in LEVELS} for v in VARIANTS}
     aperture_fraction = {p: float(np.median([q["aperture_fraction"] for q in lab[f"{p}_shot"][5]])) for p in ("gaussian", "epsf")}
 
+    # Difference in recovery between two models at one signal-to-noise level, with intervals.
     def diff(va, vb, s):
         return three_intervals(rec[va][s] - rec[vb][s], star, expo, args.boot)
 

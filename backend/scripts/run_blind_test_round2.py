@@ -50,6 +50,7 @@ Q_BH_5SIGMA = math.erfc(5.0 / math.sqrt(2))
 CELLS = [(a, d) for d in ((-60, -20), (-20, 20), (20, 60)) for a in ((0, 90), (90, 180), (180, 270), (270, 360))]
 
 
+# Index of the sky cell that holds the position, or None outside the cells.
 def cell_of(ra: float, dec: float) -> int | None:
     for k, ((a0, a1), (d0, d1)) in enumerate(CELLS):
         if a0 <= ra % 360 < a1 and d0 <= dec < d1:
@@ -70,10 +71,12 @@ def round_robin(by_cell: dict[int, list], n: int) -> list:
 
 # ---------------------------------------------------------------- pair statistics (primary and secondary verdicts)
 
+# Two-sided p-value of a significance given in sigma.
 def p_two_sided(s: float) -> float:
     return math.erfc(abs(s) / math.sqrt(2))
 
 
+# Benjamini-Hochberg test: is at least one p-value rejected at false discovery rate q.
 def bh_reject_any(ps: list[float], q: float) -> bool:
     m = len(ps)
     return any(p <= q * (i + 1) / m for i, p in enumerate(sorted(ps)))
@@ -85,6 +88,7 @@ def verdicts_from_pairs(pairs: list[dict]) -> dict:
     if not pairs:
         return {**out, "primary_central_floor": "refused"}
 
+    # Detected or quiet by the 5-sigma rule over the pairs' values for one key, or None when there are none.
     def any5(key):
         v = [p[key] for p in pairs if p.get(key) is not None]
         return None if not v else ("detected" if any(abs(x) >= 5.0 for x in v) else "quiet")
@@ -135,6 +139,7 @@ def adql_variables(table: str, ampcol: str, amin: float) -> str:
             f"AND g.dec BETWEEN -60 AND 60 ORDER BY g.source_id")
 
 
+# Gaia DR4 query for stable stars in a magnitude slice.
 def adql_stable(lo: int, hi: int) -> str:
     return ("SELECT TOP 4000 g.source_id, g.ra, g.dec, g.pmra, g.pmdec, g.phot_g_mean_mag, g.phot_rp_mean_mag, g.b, g.ruwe "
             "FROM gaiadr4.gaia_source AS g LEFT OUTER JOIN gaiadr4.vari_classifier_result AS c ON g.source_id = c.source_id "
@@ -163,6 +168,7 @@ def isolated_dr4(row: dict) -> bool:
     return not any(bt.f(r["phot_g_mean_mag"], 99.0) <= g + bt.ISOLATION_DELTA_G for r in rows)
 
 
+# Draw the second-round target list by the committed rule and write it; refuses to redraw.
 def cmd_select() -> None:
     bt.isolated = isolated_dr4          # evaluate() in round 1 calls isolated(): use the DR4 version here
     if TARGETS.exists():
@@ -243,6 +249,7 @@ def v21_for_target(t: dict, flux, err, mjd, target_col: int) -> dict:
     return {"verdict": r["verdict"].get("verdict"), "reason": r["verdict"].get("reason")}
 
 
+# Measure one target, or return the saved result when it exists.
 def measure(t: dict, budget) -> dict:
     from hipparchus import calibration_floor as cf, cutouts, pipeline
     out = CACHE / "results" / f"gaia_{t['gaia_source_id']}.json"
@@ -293,11 +300,13 @@ def v21_from_cutouts(t: dict) -> dict:
         return {"verdict": None, "reason": f"{type(e).__name__}: {str(e)[:120]}"}
 
 
+# Total size in bytes of the cutouts downloaded so far.
 def cutout_bytes() -> int:
     d = CACHE / "cutouts"
     return sum(p.stat().st_size for p in d.glob("*.fits")) if d.exists() else 0
 
 
+# Measure every target in the committed list, within the byte and time limits.
 def cmd_run() -> None:
     assert TARGETS.exists() and TARGETS_SHA.exists(), "no committed target list"
     if bt.sha256_file(TARGETS) + "  targets.json" != TARGETS_SHA.read_text().strip():
@@ -326,6 +335,7 @@ def cmd_run() -> None:
                                                       "code_at_run": bt.code_hash(), "file_hashes_at_run": bt.file_hashes()}))
 
 
+# Write the second-round report from the target list and the saved results.
 def cmd_report() -> None:
     doc = json.loads(TARGETS.read_text())
     state = json.loads((CACHE / "run_state.json").read_text()) if (CACHE / "run_state.json").exists() else {}
@@ -353,6 +363,7 @@ def cmd_report() -> None:
     print("wrote", EVIDENCE, "overall:", rep["score"]["overall"])
 
 
+# Check the listed positions against the private-position guard.
 def cmd_check_private() -> None:
     doc = json.loads(TARGETS.read_text())
     res = [bt.private_check(t["ra"], t["dec"]) for t in doc["targets"] if t.get("gaia_source_id")]
@@ -361,6 +372,7 @@ def cmd_check_private() -> None:
 
 # ---------------------------------------------------------------- offline self-test (synthetic data only)
 
+# Self-check of the cell assignment and the selection rule on made-up input.
 def selftest() -> None:
     import random
     # cells and round robin
@@ -406,6 +418,7 @@ def selftest() -> None:
     print("selftest ok")
 
 
+# Command-line entry: selftest, select, run, report or check-private.
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("command", choices=["selftest", "select", "run", "report", "check-private"])

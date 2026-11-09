@@ -72,6 +72,7 @@ def visit_ids(epochs) -> dict:
     return out
 
 
+# Gaia answer for the field, read from the cache or queried once and saved.
 def gaia_answer(ra, dec, radius_arcsec):
     GAIA_CACHE.parent.mkdir(parents=True, exist_ok=True)
     if GAIA_CACHE.exists():
@@ -95,6 +96,7 @@ def union_sources(a, b, det_a, det_b):
     return srcs
 
 
+# Pick random positions on the image away from every catalogued source.
 def blank_positions(a, sources, rng, n):
     ny, nx = a.image.shape
     out, tries = [], 0
@@ -106,6 +108,7 @@ def blank_positions(a, sources, rng, n):
     return out
 
 
+# Run the blind discovery test and write its results and candidate list.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=OUT)
@@ -160,9 +163,11 @@ def main() -> None:
         per_pair.append({"a": a.obs_id, "b": b.obs_id, "kind": kind, "n_sources": len(srcs), "n_measured": sum(r["reason"] is None for r in meas),
                          "n_blank_measured": sum(r["reason"] is None for r in blanks)})
 
+    # Significances of the usable rows of one kind.
     def sig(rows, kind):
         return np.array([r["significance"] for r in rows if r["reason"] is None and r["kind"] == kind and np.isfinite(r["significance"])], float)
 
+    # Group labels of the usable rows of one kind.
     def grp(rows, kind):
         return np.array([r["group"] for r in rows if r["reason"] is None and r["kind"] == kind and np.isfinite(r["significance"])])
 

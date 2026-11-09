@@ -26,6 +26,7 @@ import math
 import statistics
 from pathlib import Path
 
+# Evidence folder and the fixed settings of the check, as set in the proposal.
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
 WINDOW_DAYS = 10.0
@@ -39,6 +40,7 @@ GROUP_SPLITS = (61200.0, 61250.0)  # first epochs after these MJDs start the nex
 PAIRS = (("sep2025", "mar2026"), ("sep2025", "sep2026"))
 
 
+# Dates of the usable SPHEREx epochs, split into the three observing groups.
 def groups_from_run(run: dict) -> dict[str, list[float]]:
     mjds = sorted(e["mjd"] for e in run["epochs"] if e.get("usable"))
     out: dict[str, list[float]] = {"sep2025": [], "mar2026": [], "sep2026": []}
@@ -67,11 +69,13 @@ def spherex_signs(table: dict) -> dict[str, dict]:
     return res
 
 
+# Rows of the ground light curve CSV, without the leading comment lines.
 def read_curve(path: Path) -> list[dict]:
     with path.open(newline="") as fh:
         return list(csv.DictReader(line for line in fh if not line.startswith("#")))
 
 
+# Points to keep: drop rows hit by the quality mask, optionally non-detections, and rows without a finite magnitude.
 def usable(rows: list[dict], mask: int, detected_only: bool) -> list[tuple[float, float]]:
     pts = []
     for r in rows:
@@ -89,6 +93,7 @@ def usable(rows: list[dict], mask: int, detected_only: bool) -> list[tuple[float
     return pts
 
 
+# Median magnitude and its error for the ground points near a group's mean date, or not covered if too few.
 def group_stats(pts: list[tuple[float, float]], centre: float) -> dict:
     sel = sorted(m for t, m in pts if abs(t - centre) <= WINDOW_DAYS)
     n = len(sel)
@@ -100,6 +105,7 @@ def group_stats(pts: list[tuple[float, float]], centre: float) -> dict:
     return {"centre_mjd": round(centre, 3), "n": n, "covered": True, "median_mag": round(med, 4), "err_mag": round(err, 4)}
 
 
+# Compare each group pair with the SPHEREx direction and give the overall verdict with per-pair detail.
 def verdict(sx: dict[str, dict], gs: dict[str, dict]) -> tuple[str, dict]:
     detail = {}
     outcomes = []
@@ -132,6 +138,7 @@ def verdict(sx: dict[str, dict], gs: dict[str, dict]) -> tuple[str, dict]:
     return v, detail
 
 
+# Run the whole analysis for one mask setting.
 def analyse(rows: list[dict], run: dict, table: dict, mask: int, detected_only: bool) -> dict:
     pts = usable(rows, mask, detected_only)
     grp = groups_from_run(run)
@@ -141,6 +148,7 @@ def analyse(rows: list[dict], run: dict, table: dict, mask: int, detected_only: 
     return {"mask": hex(mask), "detected_only": detected_only, "n_rows_kept": len(pts), "groups": gs, "pairs": detail, "verdict": v}
 
 
+# The full result: source details, caveats, the primary run, two sensitivity runs and the verdict.
 def build(csv_path: Path, retrieved: str) -> dict:
     raw = csv_path.read_bytes()
     rows = read_curve(csv_path)
@@ -185,6 +193,7 @@ def build(csv_path: Path, retrieved: str) -> dict:
     }
 
 
+# Command line entry: read the light curve and write the result file.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", type=Path)

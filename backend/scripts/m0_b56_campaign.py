@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+# Folder of this script; the package and the test helpers are put on the import path from here.
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "tests"))
@@ -21,15 +22,18 @@ from hipparchus import m0_identifiability_theory as T
 from hipparchus.protection import is_protected_name
 from socket_guard import SocketGuard
 
+# Repository root, the input file and the fixed seed of every random draw.
 REPO = HERE.parent.parent
 SRC = REPO / "submission" / "benchmark" / "m0_redesign_fit_only.json"
 SEED = 20261126
 
 
+# SHA-256 of a file, used to record exactly which inputs and code a run read.
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+# Read the per-star exposure counts and wavelength ranges from the stored fit-only summary, checking that no protected star is in it.
 def design_cfg():
     d = json.load(open(SRC))["task_A"]["per_star"]
     names = list(d)
@@ -37,16 +41,19 @@ def design_cfg():
     return names, {"exposures_per_star": [d[s]["n_suitable"] for s in names], "lambda_range_per_star": [d[s]["wavelength_range_um"] for s in names]}
 
 
+# Build the common plan dictionary that every campaign stage starts from.
 def base_plan(names, cfg, **campaign):
     return {"data_source": "synthetic", "model": "B5", "fit_stars": names, "excluded_stars": "protected holdout stars (hashed in hipparchus.protection)",
             "identifiability_criteria": {"cond_limit": 30.0, "min_pairs_per_term": 10}, "seed": SEED, "split_um": 0.85,
             "split_source": "preregistered", "campaign": {"design": cfg, "budget_s": 1100, **campaign}}
 
 
+# Hashes of the harness, simulator and theory modules, recorded next to the results.
 def code_hashes():
     return {f: sha(HERE.parent / "hipparchus" / f) for f in ("m0_b56_harness.py", "m0_b56_sim.py", "m0_identifiability_theory.py", "m0_identifiability.py")}
 
 
+# Identifiability theory stage: practical identifiability, gradient resolution, step equivalence and alias rank on a simulated design.
 def theory(cfg):
     rng = np.random.default_rng(SEED)
     des = SIM.make_design(cfg, rng)
@@ -93,12 +100,14 @@ def theory(cfg):
     return out
 
 
+# Plan that varies one axis (ratio, gradient, SED sigma) over a null scenario plus optional control scenarios.
 def power_axis(names, cfg, axis, values, base, n_rep, controls=()):
     sc = [{"name": "null", "truth": {"f": 0.015}, "n_rep": n_rep}] + list(controls)
     p = base_plan(names, cfg, scenarios=sc, null_scenario="null", power={"axis": axis, "values": values, "base_truth": base, "n_rep": n_rep})
     return p
 
 
+# Run the chosen stage or stages, write each result file and update the checksum list.
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -107,6 +116,7 @@ def main():
     ch = {**code_hashes(), "m0_redesign_fit_only.json(read, aggregate numbers only)": sha(SRC)}
     written = {}
 
+    # Write one result file and remember its hash.
     def save(name, obj):
         p = out / name
         p.write_text(json.dumps(obj, indent=1, sort_keys=True, default=float))
@@ -117,6 +127,7 @@ def main():
         th = theory(cfg)
         th["wall_s"] = time.perf_counter() - t0
         save("m0_theory.json", th)
+    # One plan per power stage: B5 step ratio, B6 gradient and the confound checks.
     plans = {
         "b5": power_axis(names, cfg, "ratio", [1.25, 1.5, 2.0, 3.0, 5.0], {"f_red": 0.015}, 200),
         "b6": power_axis(names, cfg, "g_y", [0.02, 0.05, 0.1, 0.2], {"f": 0.015}, 200,
@@ -128,6 +139,7 @@ def main():
             {"name": "heavy_tails_t4", "truth": {"f": 0.015, "t_df": 4}, "n_rep": 200},
             {"name": "formal_errors_2x_too_large_k0.55", "truth": {"f": 0.015, "k_true": 0.55}, "n_rep": 200}]),
     }
+    # Plan with the error scale k left free, tested against formal errors that are too large.
     kf = base_plan(names, cfg, scenarios=[{"name": "null", "truth": {"f": 0.015}, "n_rep": 200},
                                           {"name": "k0.55_formal_errors_too_large", "truth": {"f": 0.015, "k_true": 0.55}, "n_rep": 200},
                                           {"name": "step_ratio_2", "truth": {"step_axis": "lambda", "split_um": 0.85, "f_blue": 0.03, "f_red": 0.015}, "n_rep": 200},

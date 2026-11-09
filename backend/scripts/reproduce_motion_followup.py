@@ -63,6 +63,7 @@ def _cached(kind, key, fetch):
     return data, "live"
 
 
+# HTTP request with repeated tries and a wait between them.
 def _http(method, url, tries=5, wait=15, **kw):
     last = None
     for k in range(tries):
@@ -79,6 +80,7 @@ def _http(method, url, tries=5, wait=15, **kw):
 
 # ---------------------------------------------------------------- services
 
+# Query a VizieR catalogue around a position.
 def vizier(cat, ra, dec, radius=CAT_RADIUS):
     from astropy.io.votable import parse
     params = {"-source": cat, "-c": f"{ra:.6f} {dec:+.6f}", "-c.rs": str(radius), "-out.max": "50",
@@ -97,6 +99,7 @@ def vizier(cat, ra, dec, radius=CAT_RADIUS):
     return {"url": url, "status": status, "n": len(rows), "rows": rows}
 
 
+# Query SIMBAD around a position.
 def simbad(ra, dec, radius=CAT_RADIUS * 2):
     from astropy.io.votable import parse
     q = (f"SELECT main_id, ra, dec, otype, DISTANCE(POINT('ICRS',ra,dec),POINT('ICRS',{ra:.6f},{dec:+.6f}))*3600 AS sep "
@@ -227,6 +230,7 @@ def vetted_kleopatra(run):
     return out
 
 
+# PSF width in pixels, taken from the exposure's FWHM.
 def _sigma_px(e):
     fwhm = e.psf_fwhm_arcsec if np.isfinite(e.psf_fwhm_arcsec) else 9.0
     return fwhm / M.pixel_scale_arcsec(e.wcs) * M.FWHM_TO_SIGMA
@@ -252,6 +256,7 @@ def forced_table(run, ra, dec):
     return rows
 
 
+# Summarise the matched detections for the short and the long wavelength band.
 def _band_summary(rows):
     out = {}
     for name, sel in (("short_lt_2.42um", lambda r: r["wavelength_um"] < SHORT_UM),
@@ -264,6 +269,7 @@ def _band_summary(rows):
     return out
 
 
+# Vet the second candidate track against catalogues, bands and image stamps.
 def vet_second_track(run):
     dets, t, xi, eta, err = run["dets"], run["t"], run["xi"], run["eta"], run["err"]
     ra0, dec0 = run["ra0"], run["dec0"]
@@ -358,6 +364,7 @@ def vet_second_track(run):
     }
 
 
+# Draw the figure for the second track.
 def track2_figure(run, vet):
     import matplotlib
     matplotlib.use("Agg")
@@ -407,6 +414,7 @@ def track2_figure(run, vet):
     return str(path.relative_to(ROOT))
 
 
+# Cut a small noise-scaled stamp around a pixel position.
 def _stamp(e, x, y, h=6):
     s = np.where(e.bad, np.nan, e.image / np.sqrt(np.where(e.variance > 0, e.variance, np.nan)))
     xi_, yi_ = int(round(x)), int(round(y))
@@ -480,6 +488,7 @@ def run_case(case):
     srt = np.argsort(mjds)
     m_arr = np.array(mjds)
 
+    # Predicted position at the given times, interpolated from the ephemeris.
     def pos(tt):
         return np.interp(tt, m_arr[srt], hx[srt]), np.interp(tt, m_arr[srt], hy[srt])
 
@@ -528,6 +537,7 @@ def run_case(case):
                                    "flagged_static": bool(static[j]), "in_linked_track": j in members}
         exposures.append(row)
 
+    # Mean and scatter of the position residuals of the selected tracks.
     def stats(sel):
         if not sel:
             return None
@@ -591,6 +601,7 @@ def run_case(case):
     return result
 
 
+# Draw the figure for the real-case follow-up.
 def case_figure(r, epochs, xi, eta, t, target, hx, hy):
     import matplotlib
     matplotlib.use("Agg")
@@ -668,6 +679,7 @@ CASE_SEARCH = {
 }
 
 
+# Run both parts of the follow-up and write the result.
 def main():
     t0 = time.time()
     started = datetime.now(UTC).isoformat(timespec="seconds")

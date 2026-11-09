@@ -14,6 +14,7 @@ import os
 import sys
 from pathlib import Path
 
+# Work only from stored listings and the local cache, with no network.
 os.environ.setdefault("HIPPARCHUS_PUBLIC", "1")   # stored listings only
 os.environ.setdefault("HIPPARCHUS_OFFLINE", "1")
 
@@ -21,6 +22,7 @@ import numpy as np
 from reproject import reproject_interp
 
 ROOT = Path(__file__).resolve().parents[2]
+# Make the backend package importable when this file is run as a script.
 sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import cutouts, pipeline  # noqa: E402
 
@@ -81,6 +83,7 @@ def to_rgb(channels, q=STRETCH_Q, threshold=THRESHOLD_SIGMA):
     return (y * 255.0 + 0.5).astype(np.uint8)
 
 
+# Load the stored epochs, average each wavelength range on the grid of the first green epoch and stretch to RGB.
 def build(cache_dir):
     f = lambda url, ra, dec, size: cutouts.fetch(url, ra, dec, size, cache_dir=Path(cache_dir), offline=True)  # noqa: E731
     loaded = pipeline.load_epochs(TARGET["ra"], TARGET["dec"], TARGET["detector"], fetch_cutout=f)
@@ -94,6 +97,7 @@ def build(cache_dir):
     return epochs, groups, rgb
 
 
+# Draw the false-colour image with its range labels and caveat, and save it as a PNG.
 def figure(rgb, groups, path):
     import matplotlib
     matplotlib.use("Agg")
@@ -112,6 +116,7 @@ def figure(rgb, groups, path):
     plt.close(fig)
 
 
+# The evidence record: ranges, stretch settings, epochs per channel and a hash of the image.
 def evidence(epochs, groups, rgb):
     return {
         "label": "display only; not a measurement",
@@ -127,6 +132,7 @@ def evidence(epochs, groups, rgb):
     }
 
 
+# Command line entry: build the image, save the figure and its Judge Mode copy, write the evidence.
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.environ.get("HIPPARCHUS_CACHE_DIR"), help="directory of stored cutouts (default: $HIPPARCHUS_CACHE_DIR)")

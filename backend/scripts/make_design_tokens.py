@@ -13,14 +13,17 @@ TOKENS = ROOT / "design" / "tokens.json"
 OUT = ROOT / "frontend" / "src" / "tokens.css"
 
 
+# Read the design tokens from design/tokens.json.
 def load() -> dict:
     return json.loads(TOKENS.read_text())
 
 
+# Turn a name-to-value map into one line of CSS variable declarations.
 def _decl(d: dict) -> str:
     return "; ".join(f"--{k}: {v}" for k, v in d.items()) + ";"
 
 
+# Latin Modern Roman faces: file stem, font style, weight.
 FACES = (("lmroman10-regular", "normal", 400), ("lmroman10-bold", "normal", 700), ("lmroman10-italic", "italic", 400))
 
 
@@ -42,6 +45,7 @@ def font_faces(prefix: str) -> str:
     return lm + jost + mono
 
 
+# The full tokens.css text: fonts, dark theme as the default and the light theme override.
 def css(t: dict | None = None) -> str:
     t = t or load()
     c = t["colors"]
@@ -57,6 +61,7 @@ def judge_css(t: dict | None = None) -> str:
     """The :root block of Judge Mode, in its own variable names, from the same tokens (dark by default, light by the browser's setting)."""
     t = t or load()
     m = {"bg": "bg", "card": "card", "fg": "text", "muted": "muted", "line": "line", "ok": "heat-ok", "no": "heat-no", "na": "heat-na", "acc": "accent", "warn": "tag-warn"}
+    # One colour scheme of the Judge Mode variables, mapped from the token names.
     def block(scheme):
         return ";".join(f"--{k}:{t['colors'][scheme][v]}" for k, v in m.items())
     fixed = ";".join(f"--{k}:{v}" for k, v in {**t["colors"]["fixed"], **t["colors"]["identity"]}.items())
@@ -64,6 +69,7 @@ def judge_css(t: dict | None = None) -> str:
             f"@media (prefers-color-scheme: light){{:root{{{block('light')}}}}}")
 
 
+# Print the CSS, or write it to tokens.css with --write.
 if __name__ == "__main__":
     text = css()
     if "--write" in sys.argv:

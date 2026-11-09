@@ -34,6 +34,7 @@ def _lazy(fn):
     """Images below the first screen load lazily (the section text is otherwise unchanged)."""
     import functools
 
+    # Add lazy loading to every image tag the wrapped page builder produces.
     @functools.wraps(fn)
     def wrapped(*a, **k):
         return re.sub(r"<img (?![^>]*loading=)", "<img loading='lazy' decoding='async' ", fn(*a, **k))
@@ -42,13 +43,14 @@ EVID = ROOT / "submission" / "evidence"
 OUT = ROOT / "docs"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
 LIVE_APP = "https://evantampa129-hipparchus.hf.space"
-# The feedback form (owner 2026-12-14): the address lives in frontend/src/feedbackConfig.json, the same file the app reads. Empty address = no link at all (no dead link).
+# The feedback form: the address lives in frontend/src/feedbackConfig.json, the same file the app reads. Empty address = no link at all (no dead link).
 _FB = json.loads((ROOT / "frontend" / "src" / "feedbackConfig.json").read_text())
 _FB_URL = (_FB.get("FEEDBACK_FORM_URL") or "").strip()
 FEEDBACK_HTML = (f"<p class='small' data-testid='judge-feedback'><a href='{html.escape(_FB_URL, quote=True)}' target='_blank' rel='noopener noreferrer'>Give feedback (2 min)</a> "
                  "· Opens a Google Form. Optional; no data is stored by this page.</p>") if _FB_URL.startswith("https://") else ""
 
 
+# Offline stand-in for the archive query: read the saved complete listing, never call the archive.
 def cached_query(ra, dec, **_):
     # Same rule as reproduce_robustness.py: the saved complete listing, never a live call.
     m = json.loads(archive._manifest_path(ra, dec).read_text())
@@ -259,7 +261,7 @@ def proper_motion_section() -> str:
     m1 = lambda x: f"{abs(x):.1f}"  # noqa: E731
     # The page text must match the evidence file.
     assert abs(b["published"]["diff_E_sigma"]) < 0.5 and abs(w["published"]["diff_total_sigma"]) < 2 and abs(e["published"]["diff_E_sigma"]) > 3
-    # B3 (owner 2026-12-17): the parallax-corrected numbers are the primary ones, exactly as in the app and the README; the old fit stays below, labelled "without parallax".
+    # The parallax-corrected numbers are the primary ones, exactly as in the app and the README; the old fit stays below, labelled "without parallax".
     pp = json.loads((EVID / "proper_motion_parallax.json").read_text())["targets"]
     prim_rows = []
     for key, ref_pick in (("barnard", 0), ("eps_ind_b", 1), ("wise0855", 0)):
@@ -472,6 +474,7 @@ def epsf_section() -> str:
 """
 
 
+# Draw the stability grid as an HTML table, one row per claim and one column per setting.
 def heatmap(rob: dict, settings: dict, show_ratio: bool = True) -> str:
     claims = rob.get("claims", [])
     if not claims:
@@ -503,6 +506,7 @@ def heatmap(rob: dict, settings: dict, show_ratio: bool = True) -> str:
             f"(robust = all checks, sensitive = at least half); they are not probabilities.</p>")
 
 
+# Draw the table of epoch pairs with their significance, with and without the calibration floor.
 def pair_table(d: dict, rob: dict) -> str:
     sys_sig = {(p["a"], p["b"]): (p.get("sig_with_floor_central"), p.get("sig_with_floor_conservative")) for p in rob.get("pairs", [])}
     date = {e["obs_id"]: e["date_obs"][:10] for e in d["epochs"]}
@@ -637,6 +641,7 @@ def verdicts_section() -> str:
     pm = json.loads((EVID / "proper_motion.json").read_text())["targets"]["eps_ind_b"]
     link = lambda f: f"<a href='{REPO}/blob/main/submission/evidence/{f}'>evidence</a>"  # noqa: E731
 
+    # Count the epoch pairs the target's run refused to compare.
     def refused(t):
         k = t["numbers"]
         return n(k["n_epochs"] * (k["n_epochs"] - 1) // 2 - k["n_comparisons"]), n(k["n_epochs"] * (k["n_epochs"] - 1) // 2)
@@ -680,6 +685,7 @@ def objectives_section() -> str:
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines]
     head, body = rows[0], rows[1:]
 
+    # Turn markdown links in one table cell into HTML links, pointing repository paths at the repository.
     def cell(c: str) -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
@@ -700,6 +706,7 @@ def future_section(text: str) -> str:
     block = text.split("## Future work", 1)[1].split("\n## ", 1)[0]
     mark = lambda s: re.sub(r"(?<![*\w])\*([^*\n]+?)\*(?![*\w])", r"<i>\1</i>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s)))  # noqa: E731
     out, items = "", []
+    # Close the list being collected and append it to the output.
     def flush():
         nonlocal out, items
         if items:
@@ -915,6 +922,7 @@ def _light_images(page: str) -> str:
     and every image outside the hero loads lazily. The PNG files stay where they are."""
     from PIL import Image
 
+    # Replace one image reference with its WebP copy, converting the file when it exists.
     def webp(m):
         src = OUT / m.group(1)
         dst = src.with_suffix(".webp")
@@ -995,6 +1003,7 @@ def fold_sections(page: str) -> str:
     return page.replace("<!--TOC-->", toc_html).replace("</main></body></html>", script + "</main></body></html>")
 
 
+# Rebuild the whole Judge Mode site: pages, images, downloads and the zip.
 def main():
     # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
     # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
@@ -1008,20 +1017,20 @@ def main():
         shutil.copy(ROOT / "report" / "figures" / name, OUT / "img" / name)
     for logo in ("hipparchus-logo_ai.png", "aethenova-logo_ai.png"):
         shutil.copy(ROOT / "presentation" / "assets" / logo, OUT / "img" / logo)
-    # owner 2026-12-08: the page shows the cut-out logos (same files as the app); the dark theme takes the *_light files, the light theme the *_dark files
+    # The page shows the cut-out logos (same files as the app); the dark theme takes the *_light files, the light theme the *_dark files
     (OUT / "img" / "logos").mkdir(exist_ok=True)
     for k in ("hipparchus_mark",):
         for v in ("light", "dark"):
             shutil.copy(ROOT / "frontend" / "src" / "assets" / "logos" / f"{k}_{v}.webp", OUT / "img" / "logos" / f"{k}_{v}.webp")
-    # Item 12 (owner 2026-12-15): the report and the slides open as PDFs from this site under plain names. They are copies of the committed PDFs, made here on every run,
+    # The report and the slides open as PDFs from this site under plain names. They are copies of the committed PDFs, made here on every run,
     # so they cannot drift (backend/tests/test_judge_pdfs.py compares the checksums).
     for src, dst in (("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "report.pdf"), ("presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "slides.pdf")):
         shutil.copy2(ROOT / src, OUT / dst)
-    # Group 3 (owner 2026-12-15): one zip with the report, the slides, the film, the three one-page case PDFs and the evidence files.
+    # One zip with the report, the slides, the film, the three one-page case PDFs and the evidence files.
     import make_download_zip
     make_download_zip.build()
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
-    film = ROOT / "video" / "hipparchus_demo_30s.mp4"  # owner 2026-12-17: the latest film is published under this name
+    film = ROOT / "video" / "hipparchus_demo_30s.mp4"  # the latest film is published under this name
     cap_srt = ROOT / "video" / "hipparchus_aethenova_29s.en.srt"
     (OUT / "media").mkdir(exist_ok=True)
     # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
@@ -1032,7 +1041,7 @@ def main():
                         str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
-    cuts = [film]  # only the 29.4 s film is public (owner, 2026-12-13); the longer cuts are local
+    cuts = [film]  # only the 29.4 s film is public; the longer cuts are local
     for v in cuts:
         shutil.copy(v, OUT / "media" / v.name)
         if cap_srt.exists():

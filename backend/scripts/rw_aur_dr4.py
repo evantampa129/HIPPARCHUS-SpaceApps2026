@@ -12,10 +12,12 @@ OUT = ROOT / "submission" / "evidence" / "rw_aur_dr4.json"
 RA, DEC, RADIUS = 76.9575, 30.4017, 0.006      # RW Aur, 0.006 degrees = 21.6 arcsec (both resolved components lie within 3 arcsec)
 
 
+# Difference in magnitudes between two fluxes.
 def mag_range(fmin, fmax):
     return 2.5 * math.log10(fmax / fmin)
 
 
+# List the Gaia DR4 sources around RW Aur and print what they imply for the field.
 def main():
     src, _ = bt.tap("SELECT source_id, ra, dec, phot_g_mean_mag, phot_rp_mean_mag, phot_variable_flag, phot_variable_score, phot_variable_best_class, phot_g_n_obs "
                     f"FROM gaiadr4.gaia_source WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {RA}, {DEC}, {RADIUS}))")

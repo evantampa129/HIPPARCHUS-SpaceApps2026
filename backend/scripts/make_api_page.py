@@ -10,11 +10,14 @@ import json
 import sys
 from pathlib import Path
 
+# Repository root and the page this script writes.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "API.md"
+# Fields that change on every call, replaced by a note so the page stays the same between runs.
 VOLATILE = {"repo_commit": "<the commit this server was built from, or null>", "analysis_id": "<a new id on every call>", "generated_at": "<the time of the call>"}
 
 
+# Cut long lists to their first items and swap the volatile fields for their note.
 def shorten(x, keep: int = 2):
     if isinstance(x, dict):
         return {k: (VOLATILE[k] if k in VOLATILE else shorten(v, keep)) for k, v in x.items()}
@@ -26,10 +29,12 @@ def shorten(x, keep: int = 2):
     return x
 
 
+# Wrap an object as a formatted JSON code block.
 def block(obj) -> str:
     return "```json\n" + json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n```\n"
 
 
+# Call the stored read-only routes and return the whole page as Markdown.
 def build() -> str:
     from fastapi.testclient import TestClient
 
@@ -81,6 +86,7 @@ The method version, the repository commit (`null` when the server does not know 
 {block(shorten(repro.json()))}"""
 
 
+# Write the page to docs and print its path.
 def main() -> int:
     sys.path.insert(0, str(ROOT / "backend"))
     OUT.write_text(build(), encoding="utf-8")

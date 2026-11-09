@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 EVID = ROOT / "submission" / "evidence"
 
 
+# Read the command-line options shared by the version 1 rerun scripts.
 def parse(description: str):
     ap = argparse.ArgumentParser(description=description)
     ap.add_argument("--data", default=os.environ.get("HIPPARCHUS_V1_DATA"), help="folder with targets/ and targets_d31/ (or set HIPPARCHUS_V1_DATA)")
@@ -41,6 +42,7 @@ def parse(description: str):
     return data, out, a.check
 
 
+# SHA-256 of a file, as hex.
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
@@ -51,6 +53,7 @@ def check_cutouts(evidence_name: str, folder: Path) -> list[str]:
     return [n for n, h in sorted(rec.items()) if (folder / n).exists() and sha256_file(folder / n) != h]
 
 
+# Walk two nested structures together and record where they differ.
 def _walk(a, b, path, out, rel):
     if isinstance(a, dict) and isinstance(b, dict):
         for k in sorted(set(a) | set(b), key=str):

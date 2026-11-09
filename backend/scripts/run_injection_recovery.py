@@ -67,10 +67,12 @@ CANDIDATE1 = {"id": "hc-6f2e8ca680bf", "obs_id": "2026W38_1A_0673_1", "pixel_xy_
 N_NOISE_SIM = 3
 
 
+# SHA-256 of a file, as hex.
 def sha256(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+# Pick the host exposures that the injections go into.
 def load_hosts(man):
     hosts = []
     for r in man["exposures"]:
@@ -208,6 +210,7 @@ def clean(o):
     return o
 
 
+# Rows that belong to one group.
 def rows_of(frows, group):
     return [r for r in frows if r["group"] == group]
 
@@ -250,6 +253,7 @@ LIMITATIONS = [
     "photometry_v2 has an additive offset of about 0.17 formal sigma; the cause is not isolated."]
 
 
+# Run the injection-recovery test and write the result.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=OUT)
@@ -306,6 +310,7 @@ def main() -> None:
                         rows.append(r)
         done.append(e.obs_id)
 
+    # Flatten one result row into the fields saved to file.
     def flat(r):
         f = {"group": r["group"], "host": r["host"], "rep": r["replicate"], "level": r["level"], "x": r["x"], "y": r["y"],
              "snr_ach": r["snr_achieved"], "d_flag": r["d_flag"], "pixel_snr": r["pixel_snr"],

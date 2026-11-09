@@ -15,11 +15,13 @@ from hipparchus.archive import _parse
 from hipparchus.cutouts import _key
 from hipparchus.linking import observer_state_from_header
 
+# Repository root and the cache and evidence folders this script reads and writes.
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "cache"
 EVID = ROOT / "submission" / "evidence"
 
 
+# Match each recorded exposure to its cached cutout by hash, read its spacecraft position and write the vectors file.
 def main():
     fu = json.loads((EVID / "motion_followup.json").read_text())
     out = {"source": "SPHEREx Level-2 cutout headers (X_SC/Y_SC/Z_SC, XYZ_SC_SYSTEM=GEOCENTER), "

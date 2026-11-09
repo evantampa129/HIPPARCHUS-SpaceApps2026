@@ -112,6 +112,7 @@ def naive_pair(a, b):
     return (fb[0] - fa[0]) / err
 
 
+# Run the naive pixel-difference baseline on one target and count what it flags.
 def run_target(tid, name, ra, dec, det):
     loaded = pipeline.load_epochs(ra, dec, det)
     epochs = sorted(loaded["epochs"], key=lambda e: e.mjd)
@@ -174,6 +175,7 @@ def check_against_published(rows):
             sys.exit(f"{r['id']}: {r['pipeline']['null_tests']} null tests here, {len(ev['null_tests'])} published")
 
 
+# Run the baseline on every target, check against the published counts, and print the totals.
 def main():
     rows = [run_target(*t) for t in TARGETS]
     check_against_published(rows)

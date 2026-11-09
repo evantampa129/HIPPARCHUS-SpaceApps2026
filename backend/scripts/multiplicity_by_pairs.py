@@ -30,6 +30,7 @@ Q5 = math.erfc(5.0 / math.sqrt(2))   # two-sided tail probability of 5 sigma (5.
 SEED = 20261214
 
 
+# Wilson confidence interval for a fraction k out of n.
 def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
     if n == 0:
         return [math.nan, math.nan]
@@ -40,10 +41,12 @@ def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
     return [round(max(0.0, c - h), 4), round(min(1.0, c + h), 4)]
 
 
+# Two-sided p-value of a significance given in sigma.
 def p_two_sided(s: float) -> float:
     return math.erfc(abs(s) / math.sqrt(2))
 
 
+# Benjamini-Hochberg test: is at least one p-value rejected at false discovery rate q.
 def bh_any(ps: list[float], q: float = Q) -> bool:
     m = len(ps)
     srt = sorted(ps)
@@ -68,6 +71,7 @@ def star_flags(flux, err, pairs, col, floor):
     return len(sfs), any(abs(s) >= DETECTION_SIGMA for s in sfs), bh_any(ps), bh_any(ps, Q5)
 
 
+# Count false alarms by number of pairs for each source set and print the table.
 def main() -> None:
     from hipparchus import calibration_floor as cf, ensemble_v2 as ev
     floor = cf.load()["floor"]

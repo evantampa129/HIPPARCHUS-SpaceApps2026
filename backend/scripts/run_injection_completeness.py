@@ -44,6 +44,7 @@ LEVELS = (3, 4, 5, 6, 7, 8, 10, 12)
 SEED = 20261123
 
 
+# Wilson confidence interval for a fraction k out of n.
 def wilson(k: int, n: int, z: float = 1.959964) -> list[float]:
     if n == 0:
         return [float("nan"), float("nan")]
@@ -54,6 +55,7 @@ def wilson(k: int, n: int, z: float = 1.959964) -> list[float]:
     return [max(0.0, c - h), min(1.0, c + h)]
 
 
+# Bootstrap interval that resamples whole pairs, not single positions.
 def boot_by_pair(groups: list[np.ndarray], n: int = 2000, seed: int = SEED) -> list[float]:
     rng = np.random.default_rng(seed)
     m = len(groups)
@@ -65,6 +67,7 @@ def boot_by_pair(groups: list[np.ndarray], n: int = 2000, seed: int = SEED) -> l
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
 
 
+# Inject sources at each signal-to-noise level and write the completeness curve.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pairs-per-object", type=int, default=20)
@@ -108,6 +111,7 @@ def main() -> None:
             used.append(key)
         print(oid, len(used), f"{time.perf_counter() - t0:.0f}s", flush=True)
 
+    # Completeness at each level for one set of rows.
     def curve_for(rows_c):
       out_c = []
       for s in LEVELS:
@@ -127,6 +131,7 @@ def main() -> None:
 
     curve = curve_for([q for q in rows if q["category"] == "empty"])
     curve_all = curve_for(rows)
+    # Summarise the blank-sky significances: count above threshold and robust scatter.
     def null_stats(sel):
         z = np.array([q["significance"] for q in sel], float)
         n5 = int(np.sum(np.abs(z) >= DETECTION_SIGMA))

@@ -19,6 +19,7 @@ from scripts.probe_calibration_photometry import CACHE, DETECTOR
 OUT = BENCH / "calibration_pair_scarcity.json"
 
 
+# For each fit star, count which production rule refuses each pair of suitable exposures.
 def main() -> None:
     survey = json.loads((BENCH / "calibration_coverage_v3.json").read_text())
     out = {"label": "MEASURED, fit stars only; reasons are the production compatibility codes", "stars": {}}
@@ -28,8 +29,10 @@ def main() -> None:
         manifest = archive.query(c["ra"], c["dec"], timeout=60, retries=2, manifest_dir=CACHE)
         url = {o["obs_id"]: o["access_url"] for o in manifest["observations"] if o["detector"] == DETECTOR}
         suit = [i for i, r in rows.items() if r["suitable"]]
+        # Load the cached cutout of every suitable exposure.
         eps = {i: quality.load(cutouts.fetch(url[i], c["ra"], c["dec"])["path"], i, c["ra"], c["dec"], None) for i in suit}
         order = sorted(suit, key=lambda i: eps[i].mjd)
+        # Tally refusal reasons and pair kinds over all pairs of suitable exposures.
         reasons, kinds, dlam_ok_pairs = Counter(), Counter(), []
         for i, a in enumerate(order):
             for b in order[i + 1:]:
@@ -46,6 +49,7 @@ def main() -> None:
             lim = compare.MAX_DLAMBDA_FRACTION * np.minimum(width[i], width)
             near = (np.abs(lam - lam[i]) <= lim) & (np.abs(t - t[i]) >= SAME_VISIT_DAYS)
             partners.append(int(near.sum()))
+        # Per-star summary of pair kinds, refusal codes, wavelength spread and time span.
         out["stars"][s] = {
             "n_records": len(rows), "n_suitable": len(suit), "n_pairs_total": len(order) * (len(order) - 1) // 2,
             "pair_kinds": dict(kinds), "refusal_codes": dict(reasons),

@@ -21,6 +21,7 @@ EVID = ROOT / "submission" / "evidence"
 MAX_GAP_DAYS = 10.0
 
 
+# Find the epoch pairs that were refused for a short gap and measure what the data would have shown.
 def build() -> dict:
     run = json.loads((EVID / "rw_aur_spherex-d1.json").read_text())
     ra, dec = run["ra"], run["dec"]
@@ -33,6 +34,7 @@ def build() -> dict:
             stored[frozenset((r["obs_id_a"], r["obs_id_b"]))] = r
     loaded = {}
 
+    # Load one epoch's cutout from the offline cache, once.
     def load(o):
         if o not in loaded:
             c = cutouts.fetch(ep[o]["provenance"]["obs"]["access_url"], ra, dec, offline=True)

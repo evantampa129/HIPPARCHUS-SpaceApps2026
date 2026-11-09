@@ -47,6 +47,7 @@ from astropy.wcs import WCS
 from hipparchus import catalogs
 from hipparchus.cache_io import atomic_write
 
+# Output and raw-cache locations, then the selection rule constants fixed in the module docstring.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "benchmark" / "field_star_gaia_dataset.json"
 RAW = ROOT / "data" / "cache" / "gaia_fields"
@@ -62,6 +63,7 @@ MIN_STARS, MIN_PER_BIN, MIN_FIELDS = 10, 3, 3
 MIN_PAIR_DAYS = 0.5  # a same-detector pair closer than this is a same-visit pair, a noise test and not a change test
 
 
+# Convert an MJD to a decimal year.
 def epoch_year(mjd: float) -> float:
     return 2000.0 + (mjd - 51544.5) / 365.25
 
@@ -86,6 +88,7 @@ def group_fields(files):
     return fields
 
 
+# Gaia cone for one field, read from the raw cache or queried and cached when the answer is ok.
 def gaia_for(field, idx):
     RAW.mkdir(parents=True, exist_ok=True)
     p = RAW / f"field_{idx:03d}.json"
@@ -98,6 +101,7 @@ def gaia_for(field, idx):
     return g
 
 
+# Select isolated Gaia stars in every field, count how many pass the fixed rule, add the stricter audit, and write the dataset.
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--output", type=Path, default=OUT)
@@ -180,7 +184,7 @@ def main() -> None:
         outcome = "BLOCKED_BY_EXTERNAL_SERVICE"
     else:
         outcome = "ADEQUATE" if adequate else "INSUFFICIENT_SAMPLE"
-    # Review-driven audit, not part of the rule above. The field criterion counts groups of cutouts, and groups
+    # Extra check, not part of the rule above. The field criterion counts groups of cutouts, and groups
     # can share exposures, so we also count exposure sets (fields joined by an identical (MJD, detector)
     # exposure), the stars that have a same-detector pair at least MIN_PAIR_DAYS apart, and the stars whose
     # isolation check reaches beyond the Gaia cone.
@@ -193,6 +197,7 @@ def main() -> None:
             vid += 1
         visit_of[m_] = vid
 
+    # Number of groups of fields that remain after joining fields that share a key (union-find).
     def count_sets(key):
         keys = [{key(rec) for rec in fld["cutouts"]} for fld in fields]
         parent = list(range(len(fields)))
@@ -208,6 +213,7 @@ def main() -> None:
         return len({find(i_) for i_ in range(len(fields))})
     sets_by_exposure = count_sets(lambda rec: (round(rec["mjd"], 5), rec["detector"]))
     exposure_sets = count_sets(lambda rec: visit_of[round(rec["mjd"], 5)])
+    # True when a star has two epochs on one detector at least MIN_PAIR_DAYS apart.
     def has_pair(st):
         by_det = defaultdict(list)
         for e_ in st["epochs"]:

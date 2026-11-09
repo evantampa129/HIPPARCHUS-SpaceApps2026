@@ -16,10 +16,12 @@ import scipy
 from hipparchus import discovery as D
 from hipparchus import falsealarm as F
 
+# Output location of the runtime benchmark.
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "benchmark" / "algorithm_benchmarks.json"
 
 
+# Fastest wall time over several calls of fn, together with the last result.
 def best(fn, repeats=5):
     t = []
     for _ in range(repeats):
@@ -29,6 +31,7 @@ def best(fn, repeats=5):
     return min(t), r
 
 
+# True when two label arrays describe the same clustering whatever the label names.
 def same_partition(a, b) -> bool:
     # Two label arrays describe the same clustering if labels map one to one.
     m = {}
@@ -38,6 +41,7 @@ def same_partition(a, b) -> bool:
     return len(set(m.values())) == len(m)
 
 
+# Time each fast algorithm against its simple reference, check the results agree, and write the table.
 def main() -> None:
     rng = np.random.default_rng(0)
     out = {"label": "MEASURED runtimes on synthetic inputs; speed only", "machine": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,

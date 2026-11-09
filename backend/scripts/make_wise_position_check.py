@@ -16,6 +16,7 @@ SRC = ROOT / "submission" / "evidence" / "proper_motion.json"
 OUT = ROOT / "submission" / "evidence" / "wise0855_position_check.json"
 
 
+# Compare the measured position of the WISE target with the catalogue positions.
 def build() -> dict:
     d = json.loads(SRC.read_text())
     sel, w = d["selection"], d["targets"]["wise0855"]

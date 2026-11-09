@@ -4,12 +4,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import run_benchmark as rb, deep_field_coverage as dc
 ROOT = Path(__file__).resolve().parents[2]
+# Count independent visits: a new visit starts when the gap to the previous exposure is over one day.
 def visits(m):
     m = sorted(m); v = 1
     for a, c in zip(m, m[1:]):
         if c - a > 1.0: v += 1
     return v
 if __name__ == "__main__":
+    # Count exposures and visits on the best detector at each position, then compare deep with all-sky.
     rows = []
     for kind, lst in (("deep", dc.DEEP), ("all-sky", dc.ALLSKY)):
         for n, ra, dec in lst:
@@ -18,6 +20,7 @@ if __name__ == "__main__":
             for o in q["observations"]: det.setdefault(o["detector"], []).append(o["mjd_mid"])
             best = max(det, key=lambda d: len(det[d]))
             rows.append({"name": n, "kind": kind, "best_detector": best, "n_exposures": len(det[best]), "n_independent_visits": visits(det[best])})
+    # Median of one column over the rows of one kind.
     med = lambda k, key: st.median(r[key] for r in rows if r["kind"] == k)
     res = {"title": "Independent visits (exposures chained within 1 day) on the best detector, from SIA listings", "rows": rows,
            "median_visits": {k: med(k, "n_independent_visits") for k in ("deep", "all-sky")}, "median_exposures": {k: med(k, "n_exposures") for k in ("deep", "all-sky")}}

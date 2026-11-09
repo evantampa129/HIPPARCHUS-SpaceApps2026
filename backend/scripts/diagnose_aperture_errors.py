@@ -32,11 +32,13 @@ MIN_SIZE = 60   # px; smaller cutouts cannot hold an annulus that misses the tar
 MIN_DIST = 15   # px from the target: 7 px annulus + 2 px aperture + about 2 PSF FWHM
 
 
+# Robust standard deviation (1.4826 x MAD).
 def rsd(z):
     z = np.asarray(z, float)
     return float(1.4826 * np.median(np.abs(z - np.median(z))))
 
 
+# Place apertures on blank sky in the large cutouts and compare their real scatter with the error models.
 def main() -> None:
     rng = np.random.default_rng(SEED)
     rows, n_files = [], 0
@@ -55,6 +57,7 @@ def main() -> None:
         src = (flags & planes.get("SOURCE", 0)) != 0
         ny, nx = img.shape
         cx, cy = (nx - 1) / 2, (ny - 1) / 2
+        # Try random positions away from the target and keep those with enough clean sky.
         for _ in range(PER_FILE):
             x, y = rng.uniform(SKY_OUTER + 1, nx - SKY_OUTER - 2), rng.uniform(SKY_OUTER + 1, ny - SKY_OUTER - 2)
             if np.hypot(x - cx, y - cy) < MIN_DIST:
@@ -69,9 +72,11 @@ def main() -> None:
             rows.append((float(np.sum(img[ap] - b)), float(np.sqrt(var[ap].sum())),
                          float(np.sqrt(n ** 2 * np.var(img[ok]) / ok.sum())), float(np.sqrt(n ** 2 * mad ** 2 / ok.sum())),
                          bool(src[ap].any() or src[sky].any())))
+    # Split the rows into the measured numbers (sum and three error terms) and a source-in-aperture flag.
     r = np.array([x[:4] for x in rows])
     has_src = np.array([x[4] for x in rows])
 
+    # Scatter of flux over error for each error model, over the apertures selected by mask m.
     def summary(m):
         models = {"production": np.hypot(r[m, 1], r[m, 2]), "variance_only": r[m, 1],
                   "variance_plus_mad_sky": np.hypot(r[m, 1], r[m, 3])}
@@ -79,6 +84,7 @@ def main() -> None:
                 "median_sky_over_variance_term": float(np.median(r[m, 2] / r[m, 1])),
                 "flux_over_error_robust_sd": {k: rsd(r[m, 0] / e) for k, e in models.items()}}
 
+    # Build the result record and write it as JSON.
     out = {
         "schema_version": 1,
         "label": "MEASURED on real SPHEREx cutouts (DR1 and QR3) of at least 60 px, at least 15 px from the target",

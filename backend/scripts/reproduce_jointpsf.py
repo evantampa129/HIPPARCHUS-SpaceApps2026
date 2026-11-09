@@ -69,6 +69,7 @@ def sky_to_pix(ep, ra, dec):
     return np.array([[xe - x0, xn - x0], [ye - y0, yn - y0]], float)
 
 
+# Load the epochs of RW Aur that the robustness run used.
 def load(rob):
     t = next(x for x in api.TARGETS if x["id"] == "rw_aur")
     paths = R.epoch_paths(t)
@@ -80,6 +81,7 @@ def load(rob):
     return out
 
 
+# Cut the stamps used by the joint fit around each epoch's stars.
 def boxes(epochs, setting):
     E, meta = [], []
     from astropy.time import Time
@@ -111,6 +113,7 @@ def ratios(rob, oids, fluxes):
     return {"pairs": out, "max_abs_dev": max(map(abs, d)), "rms_dev": float(np.sqrt(np.mean(np.square(d))))}
 
 
+# Run the joint PSF fit under one setting.
 def run_setting(rob, epochs, setting):
     t0 = time.perf_counter()
     oids = [o for o, _, _ in epochs]
@@ -250,6 +253,7 @@ def decide(res, sim):
             "SPHEREx separates RW Aur A and B", "failed_criteria": why}
 
 
+# Draw the figures for the joint fit.
 def figures(res):
     import matplotlib
     matplotlib.use("Agg")
@@ -317,6 +321,7 @@ def figures(res):
     plt.close(fig)
 
 
+# Run the joint PSF experiment for all settings and write the result.
 def main():
     t0 = time.perf_counter()
     rob = json.loads((EVID / "robustness.json").read_text())
@@ -360,6 +365,7 @@ def main():
     print("wrote", OUT, report["benchmark"])
 
 
+# Write the plain-language reading of the joint-fit result.
 def interpretation(res, sim, dec):
     s, pub = res["field_stars+sky_scale"], res["published"]
     fi = s["fisher_per_epoch"]

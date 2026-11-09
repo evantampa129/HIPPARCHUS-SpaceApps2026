@@ -17,6 +17,7 @@ STATUSES = ("DONE", "IN_PROGRESS", "PENDING", "BLOCKED", "UNVERIFIED")
 FIELDS = ("id", "title", "owner", "depends_on", "status", "acceptance", "evidence", "last_verified", "next_action")
 
 
+# Check the progress file and return a list of problems, empty when it is valid.
 def validate(doc: dict) -> list[str]:
     errs, ids = [], {t.get("id") for t in doc.get("tasks", [])}
     for t in doc.get("tasks", []):
@@ -35,6 +36,7 @@ def validate(doc: dict) -> list[str]:
     return errs
 
 
+# Render the progress file as markdown.
 def render(doc: dict) -> str:
     L = ["# HIPPARCHUS master progress", "", f"Updated: {doc['updated']}. Source of truth: `HIPPARCHUS_MASTER_PROGRESS.json` (this file is rendered from it).",
          "Statuses: " + ", ".join(STATUSES) + ". No completion percentages and no time estimates are given on purpose.", "",
@@ -48,11 +50,13 @@ def render(doc: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+# Read the value after a command-line option, or return the default.
 def _option(name: str, default: Path) -> Path:
     # We take "--src PATH" and "--out PATH" so the logic can be exercised on a public fixture; the defaults are the internal tracker files.
     return Path(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
 
+# Validate the progress file and write the rendered markdown.
 def main() -> int:
     src, out = _option("--src", SRC), _option("--out", OUT)
     doc = json.loads(src.read_text())
