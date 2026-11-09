@@ -58,3 +58,25 @@ test("the pair table and the pair view use these sentences", async () => {
   for (const s of ["verdictLine(p)", "controlLine(p", "floorLine(p)", "controlCell(p)", "With floor", "Significance (statistical)", 'data-testid="floor-note"']) assert.ok(app.includes(s), s);
   assert.doesNotMatch(app, /stable, so the calibration of the two epochs agrees/);
 });
+
+test("zero null tests is 'not possible', with the reason, and never a pass", () => {
+  const r = { null_tests: [], null_test_status: { possible: false, ran: 0, reason: "of 7 same-visit pairs, 7 fall at wavelengths further apart than half a channel; none could be compared" } };
+  const t = C.nullTestText(r);
+  assert.equal(t.ran, false);
+  assert.equal(t.headline, "null test not possible");
+  assert.match(t.detail, /^Null test not possible for this target, because of 7 same-visit pairs/);
+  assert.match(t.detail, /not a pass/);
+  assert.doesNotMatch(t.detail, /passed|0 same-visit null tests/);
+});
+
+test("stored evidence without the status still says it was not possible, and a run is counted", () => {
+  assert.match(C.nullTestText({ null_tests: [] }).detail, /half-channel wavelength rule/);
+  assert.deepEqual(C.nullTestText({ null_tests: [1, 2] }), { ran: true, headline: "2 same-visit null tests", detail: "" });
+  assert.equal(C.nullTestText({ null_tests: [1] }).headline, "1 same-visit null test");
+});
+
+test("the summary shows the status instead of a zero", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes('data-testid="null-test-status"') && app.includes("null test not possible"));
+  assert.doesNotMatch(app, /\{r\.null_tests\.length\}<\/b><span>same-visit null tests/);
+});

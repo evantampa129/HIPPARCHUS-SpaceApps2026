@@ -72,6 +72,7 @@ export interface Analysis {
   epochs: Epoch[]; failed_downloads: unknown[];
   refused_pairs: Record<string, number>;
   comparisons: Pair[]; null_tests: Pair[];
+  null_test_status?: { possible: boolean; ran: number; same_visit_pairs: number; reason: string | null };
 }
 
 export interface Observations {

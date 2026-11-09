@@ -49,3 +49,12 @@ export function controlCell(p: PairNumbers): string {
   if (!p.control_star) return "none (not checked)";
   return `${f1(p.control_star.significance)}σ`;
 }
+
+/** The status of the same-visit null test, as the server sent it (null_test_status) or, for stored evidence without it, derived from the count. */
+export function nullTestText(r: { null_tests: unknown[]; null_test_status?: { possible: boolean; ran: number; reason: string | null } | null }): { ran: boolean; headline: string; detail: string } {
+  const st = r.null_test_status;
+  const ran = st ? st.ran : r.null_tests.length;
+  if (ran > 0) return { ran: true, headline: `${ran} same-visit null test${ran === 1 ? "" : "s"}`, detail: "" };
+  const why = st?.reason ?? "exposures of one visit see the star at different wavelengths, so they fail the half-channel wavelength rule and cannot be compared";
+  return { ran: false, headline: "null test not possible", detail: `Null test not possible for this target, because ${why}. No null test was run, so this is not a pass: the noise level is not checked against a same-visit pair here.` };
+}
