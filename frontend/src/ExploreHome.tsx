@@ -18,6 +18,7 @@ const STEPS = [
   ["You see the answer", "Brighter, fainter, or no change. Or a clear no."],
 ];
 
+// Short explanation of how the app works, shown on the front door.
 export function HowItWorks() {
   return (
     <section className="how" aria-labelledby="how-h" data-testid="how-it-works-steps">
@@ -31,10 +32,11 @@ export function HowItWorks() {
   );
 }
 
+// Name or position search box with the list of stored star names.
 export function StarSearch({ onSearch, busy, names = [] }: { onSearch: (name: string) => void; busy: boolean; names?: string[] }) {
   const [q, setQ] = useState("");
   const [hint, setHint] = useState("");
-  // Audit L12: the button stays enabled; an empty box says what to type instead of doing nothing.
+  // The button stays enabled; an empty box says what to type instead of doing nothing.
   const go = (e: FormEvent) => { e.preventDefault(); if (!q.trim()) { setHint("Type a star name."); return; } setHint(""); onSearch(q.trim()); };
   return (
     <form className="star-search" onSubmit={go} role="search" data-testid="star-search">
@@ -51,6 +53,7 @@ export function StarSearch({ onSearch, busy, names = [] }: { onSearch: (name: st
 type Thumb = { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; note: string; clean?: { a: string; b: string } };
 const THUMBS = thumbs.cases as unknown as Record<string, Thumb>;
 const IMG = import.meta.glob("./assets/cases/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+// Finds the bundled image for a case card by file name.
 const src = (file: string) => IMG[`./assets/cases/${file}`];
 /** The picture file of one side. Red marks (the pixels we ignore) are off by default on the home; a star without a clean file has no marks at all. */
 export const thumbFile = (t: Thumb, side: "a" | "b", marked: boolean): string => (!marked && t.clean ? t.clean[side] : t[side].file);
@@ -120,6 +123,7 @@ function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES
   );
 }
 
+// The cards of the stored stars, with a surprise button and the search box.
 export function Gallery({ targets, surpriseFrom, onOpen, busy = false, search, storyHref, ready = true }: { targets: Target[]; surpriseFrom?: Target[]; onOpen: (t: Target) => void; busy?: boolean; search?: ReactNode; storyHref?: string; ready?: boolean }) {
   // "Surprise me" draws only from stars whose result this server stores (never a live run).
   const pool = surpriseFrom ?? targets.filter((t) => !t.live);

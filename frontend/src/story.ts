@@ -1,4 +1,5 @@
 // HIPPARCHUS: the short story behind the name. The life dates and the "1 degree per century" rate come from the MacTutor biography (it also gives the 36 arcseconds a year of Ptolemy); the modern rate, 5028.796195 arcseconds per Julian century or about 50.29 a year, is the IAU 2006 precession (Hilton et al. 2006); dates use BC throughout; the new-star story is Pliny's, as read by modern historians (Schironi 2024; Gysembergh, Williams and Zingg 2022). Full citations: README and report/story_references.bib.
+// The text and links of the story card.
 export const STORY = {
   title: "Why the name Hipparchus?",
   paragraphs: [

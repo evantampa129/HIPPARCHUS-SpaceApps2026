@@ -23,6 +23,7 @@ function BootGone() {
   return null;
 }
 
+// Mount the app, with the boot-screen remover beside it.
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

@@ -2,6 +2,7 @@
 // (tests/targetEvidence.test.mjs). The rule behind all of it: an epoch with a reject-level quality issue is SHOWN as an image, labelled, and never measured.
 import type { Analysis, Epoch, Target } from "./api";
 
+// Labels and banners shown beside flagged and rejected epochs.
 export const SHOW_FLAGGED_LABEL = "Show flagged epochs as images (not measurements)";
 export const PLAY_USABLE_LABEL = "Play usable epochs in time order";
 export const PLAY_ALL_LABEL = "Play all epochs in time order (flagged ones are labelled)";
@@ -39,6 +40,7 @@ export function frameCaption(seq: Epoch[], e: Epoch): string {
   return `${pos}${frameDate(e)} UTC${e.usable ? "" : ", flagged: shown as an image, not a measurement"}.`;
 }
 
+// Helpers on the epochs and presets: any flagged epoch, a preset with stored evidence, and an analysis that only displays.
 export const hasFlagged = (epochs: Epoch[]): boolean => epochs.some((e) => !e.usable);
 
 export const isEvidencePreset = (t: Target): boolean => t.evidence !== undefined;
@@ -56,6 +58,7 @@ export function disabledReason(r: Analysis | null | undefined, feature: string):
   return d ? d.reason : null;
 }
 
+// One flag of an epoch with its meaning, and the pattern of a flag in a quality message.
 export interface FlagLine { name: string; pixels: number | null; meaning: string; definition: string }
 
 const FLAG_IN_MESSAGE = /([A-Z][A-Z_]+) \((\d+) px\)/g;

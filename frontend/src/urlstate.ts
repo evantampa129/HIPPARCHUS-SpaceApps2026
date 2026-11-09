@@ -1,4 +1,4 @@
-// Pure helpers for the field of view and for the address of the page (official considerations P4 and P6). No imports on purpose: the unit tests
+// Pure helpers for the field of view and for the address of the page. No imports on purpose: the unit tests
 // transpile this file alone (tests/urlstate.test.mjs).
 //
 // ======================= URL CONTRACT (the only description of it; there is no docs/*.md) =======================
@@ -20,7 +20,7 @@
 //                link "Share this result" copies for a stored star. An id we do not store is reported and nothing starts.
 //
 // AUTO-RUN RULE (decided once, here). Only a link that carries ra and dec (or a star) can start work on load, never a bare page.
-//   * RULE CHANGE (owner 2026-12-15, item 13): a position within PRESET_RADIUS_DEG of a stored preset, at that preset's detector (or with no detector in the link) and at
+//   * RULE CHANGE: a position within PRESET_RADIUS_DEG of a stored preset, at that preset's detector (or with no detector in the link) and at
 //     the default field, opens the stored result of that preset directly, on any server. No archive query is made. This comes before the rules below.
 //   * Search lists (/observations) may start by themselves when the position is a stored preset OR the server is live.
 //   * An analysis (/analyze) starts by itself only when ALL hold: the position and detector are a stored preset (exact decimal coordinates), the field is
@@ -34,6 +34,7 @@
 // the Back button is not touched) and leaves the #hash view and unknown keys alone.
 // ==================================================================================================================
 
+// The views the address can name, and the detectors it accepts.
 export const VIEW_IDS = ["analysis", "sky", "spectral", "candidates"] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
 
@@ -46,16 +47,19 @@ export const FOV_LIMITS: FovLimitsLite = { default_arcmin: 3, min_arcmin: 2, max
 
 /** How close a position has to be to a stored preset to be that preset (degrees; the radius the name search has always used: 0.6 arcmin, well inside the 3 arcmin cutout). */
 export const PRESET_RADIUS_DEG = 0.01;
+// Longest query, longest single value and longest field-of-view text accepted.
 export const MAX_QUERY = 2000;
 export const MAX_VALUE = 64;
 export const MAX_FOV_TEXT = 16;
 
+// Result of checking a typed field of view: the value in arcmin, or why it is refused.
 export type FovCheck = { ok: true; arcmin: number; isDefault: boolean } | { ok: false; message: string };
 
 // The same rules, in the same words, as hipparchus/fov.py:parse_fov (tests/fixtures/fov_cases.json is checked by both sides).
 // Python's "{x:g}": six significant digits, no trailing zeros.
 const g = (x: number): string => String(Number(x.toPrecision(6)));
 const FOV_NUMBER = /^[+-]?([0-9]{1,6}(\.[0-9]{0,9})?|\.[0-9]{1,9})$/;
+// Checks a typed field of view against the limits, with the same rules and wording as the server.
 export function checkFov(raw: string, lim: FovLimitsLite = FOV_LIMITS): FovCheck {
   const text = String(raw ?? "").trim().replace(/,/g, ".");
   if (text.length > MAX_FOV_TEXT || !FOV_NUMBER.test(text)) {
@@ -78,6 +82,7 @@ export function fovQuery(raw: string, lim: FovLimitsLite = FOV_LIMITS): Record<s
   return c.ok && !c.isDefault ? { fov_arcmin: String(c.arcmin) } : {};
 }
 
+// A field of view as text, and the notice shown under the control.
 export const fmtArcmin = (x: number): string => `${Number(x.toFixed(1))} arcmin`;
 
 export interface FovNotice { kind: "default" | "stored-only" | "live" | "error"; text: string }
@@ -96,6 +101,7 @@ export function fovNotice(raw: string, storedOnly: boolean, lim: FovLimitsLite =
 
 // ---------------------------------------------------------------- reading the address
 
+// What the address says (each field null when absent), the problems found in it, and the result of reading it.
 export interface UrlState {
   ra: string | null; dec: string | null; epoch: string | null; pmRa: string | null; pmDec: string | null;
   detector: string | null; fov: string | null; view: ViewId | null; embed: boolean; autorun: boolean; star: string | null;
@@ -103,6 +109,7 @@ export interface UrlState {
 export interface UrlIssue { key: string; message: string }
 export interface UrlParse { state: UrlState; issues: UrlIssue[]; hasPosition: boolean }
 
+// An address that says nothing; and the characters that are never accepted in a value.
 export const EMPTY_URL_STATE: UrlState = { ra: null, dec: null, epoch: null, pmRa: null, pmDec: null, detector: null, fov: null, view: null, embed: false, autorun: true, star: null };
 
 // eslint-disable-next-line no-control-regex
@@ -170,8 +177,10 @@ export function parseUrl(search: string, hash = ""): UrlParse {
 
 // ---------------------------------------------------------------- writing the address
 
+// What the page writes into a link.
 export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null; example?: boolean }
 
+// The query keys this page owns; every other key is left alone.
 const OWN_KEYS = ["star", "ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun"] as const;
 
 // The query for `s`, written over `current`: our keys are replaced or removed, every other key stays where it was. `view` goes into a link, not into the
@@ -180,11 +189,11 @@ export function buildSearch(current: string, s: ShareState, opts: { view: boolea
   let q: URLSearchParams;
   try { q = new URLSearchParams(current.length <= MAX_QUERY ? current : ""); } catch { q = new URLSearchParams(); }
   for (const k of OWN_KEYS) q.delete(k);
-  q.delete("example");   // A8 item 9: written below only for the stored example, never beside a star or a position
+  q.delete("example");   // written below only for the stored example, never beside a star or a position
   const put = (k: string, v: string) => { const t = v.trim(); if (t && t.length <= MAX_VALUE && !CONTROL.test(t)) q.set(k, t); };
   const hasPosition = s.ra.trim() !== "" && s.dec.trim() !== "";
-  // Audit H1/M5: a shown stored star is named by its id alone, for every star (RW Aur too), instead of by a position.
-  // A8 item 9: the stored moving-object example is named by ?example=moving ALONE; it is never written together with star, ra, dec or detector.
+  // A shown stored star is named by its id alone, for every star (RW Aur too), instead of by a position.
+  // The stored moving-object example is named by ?example=moving ALONE; it is never written together with star, ra, dec or detector.
   if (s.example) q.set("example", "moving");
   else if (s.star && /^[a-z0-9_]{1,40}$/i.test(s.star)) q.set("star", s.star);
   else { put("ra", s.ra); put("dec", s.dec); if (hasPosition) put("detector", s.detector); }
@@ -198,14 +207,16 @@ export function buildSearch(current: string, s: ShareState, opts: { view: boolea
   return out ? `?${out}` : "";
 }
 
+// Full link to share, built from the form state.
 export const shareLink = (base: string, s: ShareState): string => `${base}${buildSearch("", s, { view: true })}`;
-/** The clean link of a stored star (item 15): only its id. */
+/** The clean link of a stored star: only its id. */
 export const starLink = (base: string, id: string): string => `${base}?star=${encodeURIComponent(id)}`;
-/** The clean link of a result at a position (item 15): the position and the detector, nothing else. */
+/** The clean link of a result at a position: the position and the detector, nothing else. */
 export const positionLink = (base: string, ra: number | string, dec: number | string, detector: string): string => `${base}?${new URLSearchParams({ ra: String(ra), dec: String(dec), detector }).toString()}`;
 
 // ---------------------------------------------------------------- the auto-run rule
 
+// A stored preset as the auto-run rule reads it, and the situation it decides on.
 export interface PresetLite { ra: number; dec: number; detector: string; id?: string }
 export interface AutorunContext {
   hasUrlPosition: boolean; autorun: boolean; view: ViewId; storedOnly: boolean;
@@ -213,8 +224,10 @@ export interface AutorunContext {
   /** The detector the link itself carried (null: none). Absent: `detector` is taken as the link's. */
   linkDetector?: string | null;
 }
+// What to start on load: nothing, the archive search, the analysis, or a stored preset, with the reason to tell the visitor.
 export interface AutorunPlan { run: "none" | "search" | "analyze" | "preset"; reason: string; presetId?: string }
 
+// A plain decimal number, with an optional sign.
 const PLAIN = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
 
 /** The nearest stored preset within PRESET_RADIUS_DEG of a plain-number position at that preset's detector (any detector when the link names none). */
@@ -230,6 +243,7 @@ export function matchPreset(presets: PresetLite[], ra: string, dec: string, dete
   return best;
 }
 
+// Applies the auto-run rule described at the top of this file.
 export function autorunPlan(c: AutorunContext): AutorunPlan {
   if (!c.hasUrlPosition) return { run: "none", reason: "" };
   if (!c.autorun) return { run: "none", reason: "The link says autorun=0, so nothing was started." };

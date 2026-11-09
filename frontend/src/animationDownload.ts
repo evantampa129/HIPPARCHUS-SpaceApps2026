@@ -2,6 +2,7 @@
 // the player shows, with the date burned into each frame. Pure helpers, no runtime imports (tests/animationDownload.test.mjs transpiles this file alone).
 export type AnimationFormat = "gif" | "mp4";
 
+// Builds the download address of the animation for a format and speed.
 export function animationUrl(api: string, analysisId: string, format: AnimationFormat, speed: number, showFlagged: boolean): string {
   return `${api}/analysis/${analysisId}/animation.${format}?speed=${encodeURIComponent(String(speed))}&flagged=${showFlagged ? "true" : "false"}`;
 }

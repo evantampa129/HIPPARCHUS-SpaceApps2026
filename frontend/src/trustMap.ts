@@ -2,11 +2,13 @@
 // refused results. DISPLAY ONLY: the verdict of every pair comes from GET /explore/trust_map/{aid}, which calls the production compatibility rule; nothing here decides
 // whether a pair can be compared. No imports, so the unit tests transpile and load this file alone.
 
+// Shapes of the trust map: a pair kind, one epoch, one cell of the grid, and the whole map.
 export type CellKind = "comparison" | "null_test" | "refused" | "not_measured";
 export interface TrustEpoch { obs_id: string; date_obs: string; mjd: number | null; wavelength_um: number | null; usable: boolean }
 export interface TrustCell { i: number; j: number; kind: CellKind; codes: string[]; reasons: string[] }
 export interface TrustMapData { analysis_id: string; n_epochs: number; counts: Record<string, number>; epochs: TrustEpoch[]; cells: TrustCell[] }
 
+// The kinds of cell with their labels and meanings.
 export const KINDS: { kind: CellKind; label: string; meaning: string }[] = [
   { kind: "comparison", label: "Comparison", meaning: "Valid pair: same detector, matching wavelength, clean pixels. Measured." },
   { kind: "null_test", label: "Null test", meaning: "Two exposures of the same visit, minutes apart: nothing should change, so this checks the method." },
@@ -14,6 +16,7 @@ export const KINDS: { kind: CellKind; label: string; meaning: string }[] = [
   { kind: "not_measured", label: "Not measured", meaning: "The rules allow it but no measurement was stored for this pair." },
 ];
 
+// A count with its noun, in the plural when needed.
 const plural = (n: number, one: string, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** One sentence with the number of epochs, the number of pairs and how they split. */
@@ -24,6 +27,7 @@ export function countsSentence(d: TrustMapData): string {
   return `${plural(total, "pair")} of ${plural(d.n_epochs, "epoch")}: ${parts.length ? parts.join(", ") : "none classified"}.`;
 }
 
+// A wavelength in micrometres, or a note that it is unknown.
 const wl = (v: number | null) => (v == null ? "wavelength unknown" : `${v.toFixed(3)} µm`);
 
 /** The hover text of one cell: both dates and wavelengths, the kind, and the reasons of a refusal. */
@@ -33,6 +37,7 @@ export function cellTitle(d: TrustMapData, c: TrustCell): string {
   return c.reasons.length ? `${head}. ${c.reasons.join(" ")}` : head;
 }
 
+// A plain message for a result with nothing to compare.
 export interface ResultMessage { tone: "empty" | "refused"; title: string; body: string }
 
 /** A plain message when there is nothing to compare: no exposures, no usable epoch, or every pair refused. Null when there is at least one valid comparison. */
@@ -50,6 +55,7 @@ export function resultMessage(r: { n_epochs: number; n_usable: number; compariso
   return null;
 }
 
+// The steps of the first-visit tour.
 export const FIRST_RUN_STEPS = [
   { n: 1, title: "Pick a target", body: "Press one of the preset targets, or enter coordinates and a detector." },
   { n: 2, title: "Analyze epochs", body: "hipparchus checks every pair of exposures before it measures anything." },

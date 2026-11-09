@@ -5,10 +5,12 @@ import { chartHeight, useChartWidth } from "./useChartWidth";
 
 const M0 = { l: 62, r: 16, t: 12, b: 40 };
 const LINE_PX = 15, CHAR_PX = 6.8;   // 12 px labels: about 6.8 px a character along the plot height
+// Formats an axis tick, using exponent form for very large or small values.
 const fmtTick = (v: number) => (Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-2) ? v.toExponential(1) : String(+v.toPrecision(4)));
 
 // Optional (the light curve of the Explore result): dates on the x axis, a light band for the calibration allowance, points that are not buttons, a text alternative.
 export interface ChartExtras { dateAxis?: boolean; xLabel?: string; band?: { lo: number; hi: number; label: string }; readOnly?: boolean; text?: string }
+// Scatter chart of one quantity against time where each point opens its epoch.
 export default function SeriesChart({ id, title, yLabel, points, selected, highlighted, onSelect, note, dateAxis, xLabel, band, readOnly, text }: {
   id: string; title: string; yLabel: string; points: SeriesPoint[]; selected: string | null; highlighted: string[]; onSelect: (id: string) => void; note?: string;
 } & ChartExtras) {

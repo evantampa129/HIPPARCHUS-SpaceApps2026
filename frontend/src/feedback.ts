@@ -1,5 +1,6 @@
 // HIPPARCHUS: the feedback links. The app stores NOTHING; a link only opens the owner's Google Form in a new tab, prefilled with the star name and the plain answer.
 // Pure and import-free so node can test it. The address and the entry ids live in feedbackConfig.json; with an empty address every link is hidden (no dead links).
+// The form address, and the ids of the form entries to prefill.
 export type FeedbackConfig = { FEEDBACK_FORM_URL: string; entry_star?: string; entry_answer?: string; entry_clear?: string };
 export const MAX_ANSWER_CHARS = 300;
 

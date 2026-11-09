@@ -7,6 +7,7 @@ import { CompletenessRow, M1Completeness as Resp, curvesOf, fracText, intervalTe
 // Completeness of the M1 detector on SYNTHETIC injections (stored summary). Read-only; every number is the stored one.
 // It is not how the detector performs on real unknown sources, and it is not a calibrated detection probability.
 
+// SVG chart of the fraction recovered against the S/N label, with and without the variance map.
 function Chart({ rows, name }: { rows: CompletenessRow[]; name: string }) {
   const W = 520, H = 190, pad = 30;
   const x = (i: number) => pad + (i / Math.max(1, rows.length - 1)) * (W - 2 * pad);
@@ -26,6 +27,7 @@ function Chart({ rows, name }: { rows: CompletenessRow[]; name: string }) {
   );
 }
 
+// Loads and shows the stored completeness table.
 export default function M1CompletenessPanel() {
   const [r, setR] = useState<Resp | null>(null);
   const [error, setError] = useState<string | null>(null);

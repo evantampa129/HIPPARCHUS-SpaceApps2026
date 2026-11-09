@@ -31,15 +31,18 @@ export function parseCoords(text: string): { ra: number; dec: number } | null {
   return Math.abs(dec) <= 90 ? { ra, dec } : null;
 }
 
+// Formats right ascension in degrees as hours, minutes and seconds.
 const hms = (ra: number) => {
   const h = ra / 15, hh = Math.floor(h), mm = Math.floor((h - hh) * 60), ss = ((h - hh) * 60 - mm) * 60;
   return `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}m${ss.toFixed(2).padStart(5, "0")}s`;
 };
+// Formats declination in degrees as degrees, arcminutes and arcseconds.
 const dms = (dec: number) => {
   const s = dec < 0 ? "−" : "+", a = Math.abs(dec), d = Math.floor(a), m = Math.floor((a - d) * 60), x = ((a - d) * 60 - m) * 60;
   return `${s}${String(d).padStart(2, "0")}°${String(m).padStart(2, "0")}′${x.toFixed(1).padStart(4, "0")}″`;
 };
 
+// Props of the sky explorer.
 interface Props {
   meta: ExploreMeta | null;
   frame: number;
@@ -49,6 +52,7 @@ interface Props {
   embed?: boolean;   // the embedded layout carries no link to the static Judge Mode page
 }
 
+// Interactive sky view (Aladin) where a position can be looked up or chosen and handed to the page.
 export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = null, embed = false }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const al = useRef<AladinNS>(null);

@@ -11,20 +11,22 @@ const EVIDENCE: Record<string, string> = {
   rw_aur: "submission/evidence/rw_aur_spherex-d1.json", barnard: "submission/evidence/barnard_spherex-d6.json", wise0855: "submission/evidence/wise0855_spherex-d6.json",
 };
 const FILM = `${JUDGE}media/hipparchus_demo_30s.mp4`;
-// Tour order = the order of the gallery cards (audit L4/Q17).
+// Tour order = the order of the gallery cards.
 const GALLERY_ORDER = ["rw_aur", "wise0855", "barnard"];
+// Builds the link to a file in the repository.
 const blob = (p: string) => `${REPO}/blob/main/${p}`;
 
+// The Judge Mode tour: links, the film and the evidence in the order of the gallery.
 export default function JudgeTour({ onExit }: { onExit: () => void }) {
   const [i, setI] = useState(0);
   const root = useRef<HTMLElement>(null);
-  // Audit M9/Q12: the tour is plain content, not a dialog: focus moves to it when it opens, and Escape leaves it.
+  // The tour is plain content, not a dialog: focus moves to it when it opens, and Escape leaves it.
   useEffect(() => { root.current?.focus({ preventScroll: false }); }, []);
   const N = 5;
   const b = TOUR_BLIND;
   const steps = [
     <div key="film"><h2>Watch the 29-second film</h2><p>Real screen recordings and real NASA images, with English subtitles.</p>
-      {/* Audit Q13: the film plays here, in the tour. No autoplay; nothing is downloaded until Play. */}
+      {/* The film plays here, in the tour. No autoplay; nothing is downloaded until Play. */}
       <video controls preload="none" playsInline crossOrigin="anonymous" data-testid="tour-video" aria-label="HIPPARCHUS, the 29-second film, with captions" style={{ width: "100%", maxWidth: 640 }}>
         <source src={FILM} type="video/mp4" />
       </video>

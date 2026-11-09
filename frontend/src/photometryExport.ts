@@ -3,6 +3,7 @@
 import { abMag, apertureMicroJy, sigmaMag } from "./magnitude";
 import { fluxSeries } from "./series";
 
+// Shapes of the epochs, pairs and result this export reads, and of one output row.
 export interface ExIssue { code: string }
 export interface ExEpoch { obs_id: string; mjd: number; date_obs: string; wavelength_um: number; usable: boolean; issues?: ExIssue[]; provenance?: { obs?: { detector?: string } } }
 interface Ph { flux: number; flux_err: number }
@@ -20,8 +21,10 @@ const PLAIN: Record<string, string> = {
 };
 export const plainFlag = (code: string): string => PLAIN[code] ?? code.replace(/_/g, " ");
 
+// A number, or null when it is missing or not finite.
 const num = (x: number | null | undefined): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
+// One row per epoch with its flux, AB magnitude, flags and whether it was used.
 export function photometryRows(inp: ExInput): PhotRow[] {
   const flux = new Map(fluxSeries(inp.epochs, inp.pairs).map((q) => [q.id, q]));
   const sr = inp.pairs.map((p) => p.sr_per_pixel).find((v) => typeof v === "number" && Number.isFinite(v)) ?? null;
@@ -37,14 +40,18 @@ export function photometryRows(inp: ExInput): PhotRow[] {
   });
 }
 
+// Column names, the value formatter and the row-to-cells step shared by the CSV and the VOTable.
 const HEAD = ["date_utc", "mjd", "detector", "wavelength_um", "flux_mjy_per_sr_aperture_sum", "flux_error_mjy_per_sr", "m_ab", "m_ab_error", "flag", "used"] as const;
 const cell = (v: number | string | null, digits?: number): string => v === null ? "" : typeof v === "number" ? (digits ? v.toPrecision(digits) : String(v)) : v;
 const rowValues = (r: PhotRow): (string)[] => [cell(r.date_utc), cell(r.mjd), cell(r.detector), cell(r.wavelength_um), cell(r.flux_mjy_sr, 9), cell(r.flux_err_mjy_sr, 9), cell(r.m_ab, 6), cell(r.m_ab_err, 6), cell(r.flag), cell(r.used)];
+// Quote a CSV field that holds a comma, quote or line break.
 const csvq = (s: string) => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+// The rows as CSV text.
 export function photometryCsv(rows: PhotRow[]): string {
   return [HEAD.join(","), ...rows.map((r) => rowValues(r).map(csvq).join(","))].join("\n") + "\n";
 }
 
+// Escape text for an XML attribute or element.
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** VOTable 1.4: one TABLE with ten FIELDs and a PARAM block (target, position, method version, citation, provenance). Empty cells are written as empty TD (a null). */
 export function photometryVotable(inp: ExInput, rows: PhotRow[]): string {

@@ -1,6 +1,7 @@
 // Data of the two time charts (flux against time, wavelength against time). DISPLAY ONLY: every value is one the analysis already holds, nothing is re-measured here.
 // No imports, so the unit tests transpile and load this file alone.
 
+// One chart point, and the parts of an epoch and a pair that the series read.
 export interface SeriesPoint { id: string; mjd: number; y: number; err: number | null; usable: boolean; label: string }
 interface E { obs_id: string; mjd: number; date_obs: string; wavelength_um: number; usable: boolean }
 interface Ph { flux: number; flux_err: number }
@@ -32,11 +33,12 @@ export function fluxSeries(epochs: E[], pairs: Pr[]): SeriesPoint[] {
 /** The calendar date (YYYY-MM-DD, UTC) of a modified Julian date: MJD 40587 is 1970-01-01. */
 export const mjdDate = (mjd: number): string => new Date(Math.round((mjd - 40587) * 86400000)).toISOString().slice(0, 10);
 
+// The extra shapes of the light curve: the curve itself, and the epochs and pairs it reads.
 interface EW extends E { wavelength_um: number }
 interface PrF extends Pr { significance?: number | null; calibration_floor?: number | null; flux_ratio?: number | null }
 export interface LightCurve { points: SeriesPoint[]; lamMin: number; lamMax: number; floor: number | null; first: string; last: string }
 
-/** "Brightness over time" for one result (owner 2026-12-15, item 16): the epochs that sit in a valid pair with the shown pair's two epochs (the pair rule already
+/** "Brightness over time" for one result: the epochs that sit in a valid pair with the shown pair's two epochs (the pair rule already
  *  keeps those at the same wavelength), with the flux and error the pairs already hold. Nothing is measured here. Null when fewer than two such epochs exist. */
 export function lightCurve(epochs: EW[], pairs: PrF[], shown: { a: string; b: string } | null): LightCurve | null {
   if (!shown) return null;
@@ -51,8 +53,10 @@ export function lightCurve(epochs: EW[], pairs: PrF[], shown: { a: string; b: st
   return { points, lamMin: Math.min(...lam), lamMax: Math.max(...lam), floor: floors.length ? floors[0] : null, first: mjdDate(points[0].mjd), last: mjdDate(points[points.length - 1].mjd) };
 }
 
+// The mapping from data to drawing coordinates, with the tick values and the limits.
 export interface Frame { x: (mjd: number) => number; y: (v: number) => number; xTicks: number[]; yTicks: number[]; yMin: number; yMax: number; xMin: number; xMax: number }
 
+// Round tick values between lo and hi, about n of them.
 const niceTicks = (lo: number, hi: number, n = 4): number[] => {
   if (!(hi > lo)) return [lo];
   const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -68,7 +72,7 @@ export function frame(points: SeriesPoint[], W: number, H: number, m: { l: numbe
   const xs = points.map((p) => p.mjd);
   const lo = Math.min(...points.map((p) => p.y - (p.err ?? 0))), hi = Math.max(...points.map((p) => p.y + (p.err ?? 0)));
   const pad = (hi - lo || Math.abs(hi) || 1) * 0.08;
-  // Audit 2026-12-16: with the axis ending at the data's own padding, the lowest points sat below the lowest labelled line and looked cut off.
+  // With the axis ending at the data's own padding, the lowest points sat below the lowest labelled line and looked cut off.
   // The axis now ends on labelled lines: the lowest and highest points are always between two gridlines.
   const step0 = niceTicks(lo - pad, hi + pad, 4);
   const step = step0.length > 1 ? step0[1] - step0[0] : 0;
@@ -102,7 +106,7 @@ export function beeswarm(xs: number[], minDx: number, rowPx: number): { offsets:
 }
 
 /** An axis label broken into lines of at most `max` characters (at spaces), so a long label such as "aperture flux (MJy/sr summed over aperture pixels)" fits along the axis
- *  instead of running off the chart (audit 2026-12-16: it was cut at "...aperture pi"). A single word longer than `max` stays whole. */
+ *  instead of running off the chart (it was once cut at "...aperture pi"). A single word longer than `max` stays whole. */
 export function wrapLabel(label: string, max: number): string[] {
   const lines: string[] = [];
   let cur = "";

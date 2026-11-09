@@ -1,5 +1,6 @@
 // What the All-Sky Explorer hands to the Analysis form when the map still shows the position a name was resolved to. No imports, so the tests load it on their own.
 
+// A resolved name's position with its proper motion, and the motion handed to the form.
 export interface ResolvedPosition { ra: number; dec: number; epoch: number; pm_ra_masyr: number | null; pm_dec_masyr: number | null }
 export interface Motion { epoch: number; pmRa: number; pmDec: number }
 

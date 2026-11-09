@@ -9,9 +9,13 @@ import { SEQUENTIAL_MAPS, STRETCHES, Stretch, lut, percentile, stretch } from ".
 // Pixel inspector for the stored development-field cutouts of one candidate. The backend decodes the
 // flag planes (hipparchus.quality); this component only draws what it is given.
 
+// Reference to one stored cutout of a candidate.
 interface CutoutRef { obs_id: string; detector: string | null; mjd_mid: number | null; roles: string[] }
+// The answer of the cutout list route.
 interface CutoutList { notice: string; candidate_id: string; cutouts: CutoutRef[]; default_stamp_pixels: number }
+// One quality-flag plane and how the pipeline treats it.
 interface FlagPlane { name: string; bit: number; description: string | null; pipeline_class: "reject" | "warn" | "info"; n_pixels_in_stamp: number; mask: number[][] }
+// The pixel stamp of one cutout with its flag planes.
 interface Stamp {
   flag_note: string; obs_id: string; size: number; x0: number; y0: number; target_xy: [number, number];
   cutout_shape: [number, number]; image: (number | null)[][]; image_unit: string; mjd: number; wavelength_um: number;
@@ -24,8 +28,10 @@ const CELL = 16;
 // the plane name is always in the readout, so colour is never the only signal.
 const OVERLAY = ["#ff4d4d", "#ffd23f", "#3fe0ff", "#ff7ae0", "#7dff6a", "#ff9a3f", "#b58cff", "#ffffff"];
 
+// Formats a pixel value, using exponent form for very large or small values.
 const fmtv = (v: number) => (v !== 0 && (Math.abs(v) < 0.01 || Math.abs(v) >= 1e4) ? v.toExponential(3) : v.toFixed(Math.abs(v) < 1 ? 4 : 3));
 
+// Lets the visitor look at the stored cutout stamps of a candidate and their flags.
 export default function CutoutInspector({ candidateId }: { candidateId: string }) {
   const [list, setList] = useState<CutoutList | null>(null);
   const [obs, setObs] = useState("");

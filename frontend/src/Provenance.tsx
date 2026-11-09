@@ -56,6 +56,7 @@ function EvidenceStatus() {
   );
 }
 
+// Block listing the data DOIs, credits and the evidence files.
 export default function Provenance({ dois, note, showEvidence }: { dois?: Record<string, string>; note: string; showEvidence?: boolean }) {
   return (
     <aside className="card prov" aria-label="Data provenance and attribution">
@@ -67,7 +68,7 @@ export default function Provenance({ dois, note, showEvidence }: { dois?: Record
               <span key={rel}>{i ? "; " : ""}{rel} <span className="mono">doi:{doi}</span></span>))}.</>
           : <>Release DOIs: see the evidence file.</>}
       </p>
-      {/* M13 (owner 2026-12-17): credit to the IRSA SPHEREx tutorial notebooks, whose use of the SIA and cutout services we follow. */}
+      {/* Credit to the IRSA SPHEREx tutorial notebooks, whose use of the SIA and cutout services we follow. */}
       <p className="hint" data-testid="irsa-tutorial-credit">Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of NASA/IPAC IRSA (<a href="https://caltech-ipac.github.io/irsa-tutorials/spherex-intro/" target="_blank" rel="noreferrer">introduction</a>, <a href="https://caltech-ipac.github.io/irsa-tutorials/spherex-cutouts/" target="_blank" rel="noreferrer">cutouts</a>). The code is our own. Student project, not NASA.</p>
       <details className="prov-note" data-testid="prov-details">
         <summary>Where these data come from</summary>

@@ -9,8 +9,10 @@ import { markerSizes, shiftLabel } from "./motionLabel";
 //   <MotionNotice motion={response.motion} />                           the label, the stored values and, when nothing is drawn, the reason
 // The parent must be `position: relative` and as large as the image; the SVG uses the pixel grid as its viewBox (origin lower left, like the PNGs).
 
+// Screen-reader text for one predicted track.
 const label = (o: MotionObject) => `${o.name}: expected positions at ${o.positions.length} epochs, ${o.shift_first_to_last.total_arcsec.toFixed(2)} arcsec between the first and the last`;
 
+// SVG overlay of the predicted positions of a moving object on the image.
 export default function MotionOverlay({ motion, shape }: { motion: Motion; shape: number[] }) {
   const [ny, nx] = shape;
   if (!motion.objects.length) return null;
@@ -48,6 +50,7 @@ export default function MotionOverlay({ motion, shape }: { motion: Motion; shape
   );
 }
 
+// Plain notice saying which objects are expected in the field and which are not.
 export function MotionNotice({ motion }: { motion: Motion }) {
   return (
     <div className="hint" data-testid="motion-notice">

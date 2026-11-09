@@ -1,4 +1,4 @@
-// HIPPARCHUS (round A7, item 2): what to say when a pair's difference is "inside the noise". Import-free so node can test it. Display only: it reads the numbers the
+// HIPPARCHUS: what to say when a pair's difference is "inside the noise". Import-free so node can test it. Display only: it reads the numbers the
 // pair already carries and decides nothing about the verdict.
 //
 // Two different situations used to share the words "within the noise":

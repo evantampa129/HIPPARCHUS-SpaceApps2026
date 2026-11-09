@@ -1,5 +1,6 @@
 // HIPPARCHUS: "Listen": the light curve as sound. Import-free so node can test it. The plan is a list of events in time; a separate component plays it with Web Audio.
 // Brighter is a higher note; a photo that was not used is a soft click at its place in time. Nothing is measured here.
+// One light-curve point (date and magnitude), one sound event, and the length and pitch limits.
 export interface ListenPoint { mjd: number; m: number }
 export interface ListenEvent { t: number; kind: "tone" | "click"; freq?: number }
 export const MIN_SECONDS = 10, MAX_SECONDS = 20, LOW_HZ = 220, HIGH_HZ = 880;
@@ -13,6 +14,7 @@ export function freqOf(m: number, mMin: number, mMax: number): number {
   return LOW_HZ * Math.pow(HIGH_HZ / LOW_HZ, Math.min(1, Math.max(0, u)));
 }
 
+// The list of tones (one per point) and clicks (one per unused photo) spread over the playing time; null with fewer than two points.
 export function listenPlan(points: ListenPoint[], flaggedMjd: number[]): { seconds: number; events: ListenEvent[] } | null {
   if (points.length < 2) return null;
   const all = [...points.map((p) => p.mjd), ...flaggedMjd];

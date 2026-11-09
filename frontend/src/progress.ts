@@ -1,4 +1,5 @@
 // Progress of a running live analysis: the page makes up an id, sends it with /analyze and polls GET /progress/<id>. Import-free so node can test it.
+// What the server reports about a running analysis.
 export interface Progress { stage: string; downloaded: number; checked: number; n: number; pairs_done: number; pairs_total: number; stored?: boolean; message?: string | null }
 
 /** 16 hexadecimal digits, the shape the server accepts (8 to 32). */
@@ -6,6 +7,7 @@ export function newProgressId(random: (a: Uint8Array) => Uint8Array = (a) => cry
   return Array.from(random(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// A count written with thousands separators.
 const nf = (x: number) => x.toLocaleString("en-US");
 
 /** The sentence under the busy message, or null when there is nothing to say (no data yet, finished, or an id the server does not know). */
@@ -16,7 +18,7 @@ export function progressText(p: Progress | null | undefined): string | null {
   if (p.stage === "archive") return "Step 1 of 4: asking the IRSA archive which exposures cover this position.";
   if (p.stage === "waiting") return "Another request for the same position is already running; waiting for its result.";
   if (p.stage === "download") {
-    // Audit H3: only the step that is running now (downloads first, then the quality checks), never two steps at once.
+    // Only the step that is running now (downloads first, then the quality checks), never two steps at once.
     if (p.n <= 0) return "Step 2 of 4: no exposure of this detector covers the position.";
     return p.downloaded < p.n ? `Step 2 of 4: downloading cutouts, ${nf(p.downloaded)} of ${nf(p.n)}.` : `Step 3 of 4: quality checks, ${nf(p.checked)} of ${nf(p.n)}.`;
   }

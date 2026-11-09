@@ -1,4 +1,5 @@
 // HIPPARCHUS: pure helpers for the NEOSSat (CADC) card. No runtime imports (tests/neossat.test.mjs transpiles this file alone).
+// One NEOSSat observation listed by CADC, and how many are shown at first.
 export interface NeossatObs { observation_id: string; date: string | null; exposure_s: number | null; url: string; preview_url?: string | null }
 export const NEOSSAT_SHOWN = 3;
 /** A preview address is only ever one on CADC itself (the browser loads it from there; nothing passes through this server). */
@@ -8,10 +9,13 @@ export function shownObservations(a: NeossatAnswer): { shown: NeossatObs[]; more
   const shown = a.observations.slice(0, NEOSSAT_SHOWN), rest = a.observations.length - shown.length;
   return { shown, more: rest > 0 ? `${rest} more ${rest === 1 ? "is" : "are"} listed at CADC; the ${NEOSSAT_SHOWN} newest are shown.` : null };
 }
+// The whole answer of the server for one position.
 export interface NeossatAnswer { status: "ok" | "unavailable"; reason: string | null; archive: string; credit: string; note: string; radius_deg: number; observations: NeossatObs[] }
 
+// Server path of the search at a position.
 export const neossatPath = (ra: number, dec: number) => `/explore/neossat?ra=${encodeURIComponent(ra.toFixed(6))}&dec=${encodeURIComponent(dec.toFixed(6))}`;
 
+// True when a response has a known status and an observation list.
 export function validNeossat(v: unknown): v is NeossatAnswer {
   const a = v as NeossatAnswer | null;
   return !!a && (a.status === "ok" || a.status === "unavailable") && Array.isArray(a.observations);
@@ -33,7 +37,7 @@ export function neossatErrorText(message: string | null): string {
   return m.length > 0 && m.length < 160 ? m : "The NEOSSat list is unavailable at the moment.";
 }
 
-/** The exposure as a rounded number with its unit ("1.1 s"), or "unknown" (A7 item 12). Display only. */
+/** The exposure as a rounded number with its unit ("1.1 s"), or "unknown". Display only. */
 export function exposureText(s: number | null | undefined): string {
   if (s == null || !Number.isFinite(s)) return "unknown";
   const r = s >= 100 ? Math.round(s) : Math.round(s * 10) / 10;

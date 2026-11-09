@@ -1,11 +1,14 @@
-// HIPPARCHUS: pure helpers for the per-detector co-added images (C5). No runtime imports (tests/detectorCoadd.test.mjs transpiles this file alone).
+// HIPPARCHUS: pure helpers for the per-detector co-added images. No runtime imports (tests/detectorCoadd.test.mjs transpiles this file alone).
+// Shapes of the server's list of per-detector co-added images.
 export interface DetectorCoadd { detector: number; n_epochs: number }
 export interface DetectorCoaddOther extends DetectorCoadd { reason: string }
 export interface DetectorCoadds { detectors: DetectorCoadd[]; others?: DetectorCoaddOther[]; note: string }
 
+// Server paths of the co-add list of one analysis and of one detector's image.
 export const coaddListPath = (aid: string) => `/combine/${aid}/detector_coadds`;
 export const coaddImagePath = (aid: string, detector: number) => `/combine/${aid}/detector_coadd.png?detector=${detector}`;
 
+// True when the response has the expected shape (a detectors array and a note).
 export function validCoadds(v: unknown): v is DetectorCoadds {
   const c = v as DetectorCoadds | null;
   return !!c && Array.isArray(c.detectors) && typeof c.note === "string";

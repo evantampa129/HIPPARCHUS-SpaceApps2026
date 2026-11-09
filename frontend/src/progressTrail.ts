@@ -1,7 +1,9 @@
 // HIPPARCHUS: the stage trail and the honest time left of a live run. Import-free so node can test it. Display only; nothing here changes a result.
+// The progress counts this module reads, and one step of the trail.
 export interface TrailProgress { stage: string; downloaded: number; checked: number; n: number; pairs_done: number; pairs_total: number; stored?: boolean }
 export interface TrailStep { id: "archive" | "download" | "measure" | "compare"; label: string; state: "done" | "now" | "next" }
 
+// The four steps, in the order they run.
 const ORDER = ["archive", "download", "measure", "compare"] as const;
 
 /** Which of the four steps is running: the server's stage plus its counts (downloads first, then the quality checks, then the pairs). */
@@ -40,7 +42,7 @@ export function timeLeftText(fraction: number | null, elapsedSeconds: number): s
   return `${t[0].toUpperCase()}${t.slice(1)} left, by this run's own pace; this can change.`;
 }
 
-/** Round A8, item 8: the line under a LIVE run's trail. Until the run's own pace can be told it says so ("Time left: estimating…"); then the estimate of timeLeftText; near the end, nothing. */
+/** The line under a LIVE run's trail. Until the run's own pace can be told it says so ("Time left: estimating…"); then the estimate of timeLeftText; near the end, nothing. */
 export const ESTIMATING_TEXT = "Time left: estimating…";
 export function timeLeftLine(fraction: number | null, elapsedSeconds: number, live: boolean): string | null {
   const est = timeLeftText(fraction, elapsedSeconds);

@@ -25,6 +25,7 @@ export function usePosition(inputs: PositionInputs, fovParams: Record<string, st
   return state.key === key ? state : { key, res: null, err: null };
 }
 
+// Props of the notice shown for a searched position.
 interface NoticeProps {
   res: PositionResult | null; err: string | null;
   held: "search" | "analyze" | null;
@@ -110,7 +111,7 @@ export function OfficialTargetsPanel({ onUse }: { onUse: (u: UseOfficialCoordina
   );
 }
 
-// Minor (owner 2026-12-17): the page shows plain words, not the internal level and status names (they stay in data attributes for the tests).
+// The page shows plain words, not the internal level and status names (they stay in data attributes for the tests).
 const STATUS_TEXT: Record<string, string> = {
   PRESET_WITH_STORED_EVIDENCE: "stored result available", PRESET_REFUSED_BY_DESIGN: "refused by design (saturated)", LIVE_RESOLVE_ONLY_NOT_TESTED: "live lookup only, not tested",
   NOT_COVERED: "not covered", SEE_LEVELS: "see the levels below",
@@ -120,6 +121,7 @@ const LEVEL_TEXT: Record<string, string> = {
   SCIENTIFIC_MEASUREMENT_VALIDATED: "Brightness measurement validated",
 };
 
+// Props of the field-of-view control.
 interface FovControlProps { value: string; onChange: (v: string) => void; limits: FovLimitsLite; storedOnly: boolean; disabled?: boolean }
 
 // The field-of-view control: a slider and a number box that edit the same text, the default marked on both, and the sentence about what the choice costs.

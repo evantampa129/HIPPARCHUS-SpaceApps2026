@@ -6,8 +6,10 @@ import { observe } from "./api";
 import { SPEEDS, frameDelay, speedLabel } from "./player";
 import { MotionTrack as Track, fitAt, summary, trackPoints, validTrack, viewBox, visibleCount } from "./motionTrack";
 
+// True when the visitor asked the system for reduced motion.
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+// Loads and shows the measured motion track of one analysis.
 export default function MotionTrackPanel({ id }: { id: string }) {
   const [t, setT] = useState<Track | null>(null);
   const [k, setK] = useState(0);

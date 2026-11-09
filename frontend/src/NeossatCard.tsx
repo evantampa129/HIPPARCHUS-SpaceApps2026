@@ -16,6 +16,7 @@ function Preview({ o }: { o: NeossatObs }) {
     </figure>);
 }
 
+// Looks up NEOSSat observations for a position, only when the button is pressed.
 export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
   const [ask, setAsk] = useState(false);
   const [a, setA] = useState<NeossatAnswer | null>(null);

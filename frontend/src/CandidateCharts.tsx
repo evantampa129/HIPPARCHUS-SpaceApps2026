@@ -6,6 +6,7 @@ import { useId, useMemo, useState } from "react";
 // Everything plotted is a value the backend returned; the only derived thing is the pixel position.
 // The nominal significance is an uncalibrated score: the charts label it so and never call it a probability.
 
+// One measurement the charts can draw: value, error and the epoch it belongs to.
 export interface ChartMeasurement {
   mjd_a: number | null; mjd_b: number | null;
   wavelength_a_um: number | null; wavelength_b_um: number | null;
@@ -14,11 +15,14 @@ export interface ChartMeasurement {
   obs_a: string | null; obs_b: string | null;
 }
 
+// A point already placed in chart coordinates.
 interface Pt {
   key: string; x: number; y: number; err?: number; shape?: "circle" | "square"; accent?: boolean;
   label: string;     // full text for the tooltip and the accessible name
 }
+// A horizontal reference line and its label.
 interface Line { y: number; label: string }
+// A line segment in chart coordinates.
 interface Seg { x1: number; y1: number; x2: number; y2: number }
 
 const W = 640, H = 300, M = { l: 62, r: 14, t: 14, b: 46 };
@@ -41,8 +45,10 @@ export function tickDecimals(ticks: number[]): number {
   const step = Math.abs(ticks[1] - ticks[0]);
   return step > 0 ? Math.max(0, Math.ceil(-Math.log10(step) - 1e-9)) : 0;
 }
+// Formats an axis tick, switching to exponent form for very large or small values.
 export const tick = (v: number, dec: number) => (dec > 6 || Math.abs(v) >= 1e9 ? v.toExponential(2) : v.toFixed(dec));
 
+// SVG scatter of one quantity with error bars and optional reference lines.
 function Scatter(props: {
   title: string; summary: string; xLabel: string; yLabel: string; xInt?: boolean;
   pts: Pt[]; lines?: Line[]; segs?: Seg[]; legend?: string; empty: string;
@@ -130,8 +136,10 @@ function Scatter(props: {
   );
 }
 
+// Formats a number to fixed decimals.
 const f = (x: number, d = 3) => x.toFixed(d);
 
+// The set of charts for one candidate's measurements against the threshold.
 export default function CandidateCharts({ measurements, threshold }: { measurements: ChartMeasurement[]; threshold: number | null }) {
   const sig: Pt[] = [], dflux: Pt[] = [], wl: Pt[] = [];
   const wlSegs: Seg[] = [];

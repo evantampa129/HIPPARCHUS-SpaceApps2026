@@ -3,9 +3,11 @@
 import { pairMagnitudes, type MagPair } from "./magnitude";
 
 export const DM_CAPTION = "Dust passing in front of a star usually dims it more at short wavelengths; a change intrinsic to the star can look different. This plot shows the data, not the cause.";
+// Fewest points to draw, and the wavelength window in micrometres for the plot.
 export const DM_MIN_POINTS = 3;
 export const LAM_MIN = 0.75, LAM_MAX = 5;
 
+// One compared pair with its two wavelengths, and one point drawn for it.
 export interface DmPair extends MagPair { a: string; b: string; dt_days?: number | null; lambda_a_um: number; lambda_b_um: number }
 export interface DmPoint { id: string; lam: number; dm: number; err: number | null; floor: number | null; dtDays: number | null }
 
@@ -33,10 +35,11 @@ export function bandHalf(points: DmPoint[]): number | null {
   return f.length ? Math.max(...f) : null;
 }
 
-/** Round A8, item 10: the points of ONE time gap at a time. Pairs are grouped by their days apart, each group spanning at most GAP_TOLERANCE_DAYS from its smallest value (so 182, 184 and 188 days are one group);
+/** The points of ONE time gap at a time. Pairs are grouped by their days apart, each group spanning at most GAP_TOLERANCE_DAYS from its smallest value (so 182, 184 and 188 days are one group);
  *  pairs with no stored time gap are never drawn and are counted instead. */
 export const GAP_TOLERANCE_DAYS = 10;
 export interface Baseline { days: number; maxDays: number; label: string; points: DmPoint[] }
+// Text of a time gap: one value, or the low and high ends of a group.
 export const gapLabel = (lo: number, hi: number): string => (lo === hi ? `${lo} days` : `${lo}\u2013${hi} days`);
 export function baselines(points: DmPoint[]): { groups: Baseline[]; noGap: number } {
   const timed = points.filter((p) => p.dtDays !== null).sort((a, b) => Math.round(a.dtDays!) - Math.round(b.dtDays!));
@@ -61,5 +64,6 @@ export function lamRange(points: DmPoint[]): [number, number] {
   const pad = Math.max(0.1, (hi - lo) * 0.1);
   return [Math.max(0, lo - pad), hi + pad];
 }
+// Captions under the plot: the group drawn, and the fall-back to another group.
 export const spanCaption = (label: string, n: number): string => `Drawn: ${n} pair${n === 1 ? "" : "s"} with the same time gap, ${label}, between the two photos.`;
 export const fallbackCaption = (headlineLabel: string, label: string, n: number): string => `The time gap of the headline pair (${headlineLabel}) has too few pairs; showing ${label} (${n} pairs).`;

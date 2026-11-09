@@ -1,5 +1,6 @@
 // HIPPARCHUS: keyboard shortcuts of the image player: Space play/pause, Left and Right step, L loop. Pure helpers, no runtime imports
 // (tests/playerKeys.test.mjs transpiles this file alone). The shortcuts never fire while a person is typing, or when the key already has a job on the focused control.
+// The four actions a key can have, and the parts of a key event this module reads.
 export type PlayerKey = "toggle" | "back" | "forward" | "loop";
 
 export interface KeyEventLike {
@@ -7,8 +8,10 @@ export interface KeyEventLike {
   target?: { tagName?: string; isContentEditable?: boolean; getAttribute?: (name: string) => string | null } | null;
 }
 
+// Hint line shown beside the player.
 export const PLAYER_KEYS_HINT = "Keyboard: Space play or pause, ◀ ▶ step, L loop.";
 
+// Fields where typing must never trigger a shortcut, and roles whose arrow keys and Space belong to the control itself.
 const TYPING = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 const OWN_ARROWS = new Set(["slider", "tab", "option", "menuitem", "radio", "spinbutton", "listbox", "tablist", "grid", "combobox"]);
 

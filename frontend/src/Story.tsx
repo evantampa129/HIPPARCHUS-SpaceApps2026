@@ -2,13 +2,14 @@ import { useState } from "react";
 import { HeroBlink } from "./ExploreHome";
 import { PLAIN_SENTENCES } from "./plain";
 
-/** F2 (owner 2026-12-15): the RW Aur story in three short screens, each at most 40 words. The result sentence comes from the stored evidence (plain.ts). */
+/** The RW Aur story in three short screens, each at most 40 words. The result sentence comes from the stored evidence (plain.ts). */
 export const STORY_SCREENS = [
   { h: "What is it?", t: "RW Aurigae is a young star in the constellation Auriga. It is still forming, so its brightness is known to change." },
   { h: "What SPHEREx saw", t: "NASA's SPHEREx telescope took two photos of the star, a year apart, in the same colour of infrared light. Watch them blink." },
   { h: "What it means", t: `${PLAIN_SENTENCES.rw_aur} The change is clear on photon noise alone, but it stays unconfirmed.` },
 ] as const;
 
+// The RW Aur story in short screens.
 export default function Story({ onBack, onOpen }: { onBack: () => void; onOpen: () => void }) {
   const [i, setI] = useState(0);
   const s = STORY_SCREENS[i];

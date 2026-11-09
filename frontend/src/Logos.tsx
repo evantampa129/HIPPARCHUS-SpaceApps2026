@@ -15,6 +15,7 @@ const WORDMARKS = {
   aethenova: { text: "by AETHENOVA", w: 250, size: 17 },
 } as const;
 
+// Draws one of the partner wordmarks with its alt text.
 export function Wordmark({ kind, alt, className }: { kind: keyof typeof WORDMARKS; alt: string; className?: string }) {
   const f = WORDMARKS[kind];
   return (
@@ -24,6 +25,7 @@ export function Wordmark({ kind, alt, className }: { kind: keyof typeof WORDMARK
   );
 }
 
+// Draws the project mark or a partner wordmark.
 export default function Logo({ kind, alt, className }: { kind: "mark" | keyof typeof WORDMARKS; alt: string; className?: string }) {
   if (kind !== "mark") return <Wordmark kind={kind} alt={alt} className={className} />;
   return (

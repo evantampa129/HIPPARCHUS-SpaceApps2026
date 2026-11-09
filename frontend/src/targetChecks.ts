@@ -1,5 +1,6 @@
-// HIPPARCHUS: the "Why not?" checklist for a whole target (C1b). DISPLAY ONLY: the rows come from the server (backend/hipparchus/target_checks.py), which
+// HIPPARCHUS: the "Why not?" checklist for a whole target. DISPLAY ONLY: the rows come from the server (backend/hipparchus/target_checks.py), which
 // reads existing outputs of the analysis (quality flags, pair verdicts, floors, stored stability run). Nothing here decides anything. No React import, so tests load it alone.
+// The four states of a check, one row of the list, and the whole answer.
 export type CheckState = "passed" | "refused" | "caution" | "na";
 
 export interface CheckRow {

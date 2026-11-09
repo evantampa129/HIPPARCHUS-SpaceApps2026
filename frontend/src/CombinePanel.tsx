@@ -27,6 +27,7 @@ const LEGEND_BG: Record<string, string> = {
   z: "linear-gradient(90deg, #053061, #92c5de, #f7f7f7, #f4a582, #67001f)",
 };
 
+// Controls for combining chosen epochs (sum, mean, difference, significance) and the result.
 export default function CombinePanel({ r }: { r: Analysis }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [op, setOp] = useState<CombineOp>("sum");
@@ -97,6 +98,7 @@ export default function CombinePanel({ r }: { r: Analysis }) {
   );
 }
 
+// Shows one combined image with its numbers and the optional motion overlay.
 export function CombineResult({ data, request, showMotion, onMotion }: { data: CombineResponse; request: CombineRequest; showMotion: boolean; onMotion: (v: boolean) => void }) {
   const [ny, nx] = data.shape;
   const url = useMemo(() => combineImageUrl(data.analysis_id, request, "result"), [data.analysis_id, request]);

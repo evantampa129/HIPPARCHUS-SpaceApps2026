@@ -4,10 +4,12 @@ import cases from "./homeCases.json";
 import { Chip, ChipKind } from "./Chip";
 import { Target } from "./api";
 
+// Text and verdict kind of one case card.
 export interface HomeCase { id: string; star: string; kind: ChipKind; label: string; eyebrow: string; title: string; key: string; detail: string }
 export const HOME_CASES = cases.cases as HomeCase[];
 export const FLOOR_INFO = cases.floor as { rule_sigma: number; central: number; conservative: number; n_control_ratios: number; note: string };
 
+// The case cards; each opens the same stored analysis as its preset button.
 export default function CaseCards({ targets, onOpen, focus }: { targets: Target[]; onOpen: (t: Target) => void; focus?: boolean }) {
   return (
     <section className="home-cases" aria-labelledby="cases-h" data-testid="home-cases">

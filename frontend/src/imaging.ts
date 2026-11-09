@@ -23,7 +23,9 @@ export const DIVERGING_MAPS = [
   { id: "puor", label: "purple–orange (colour-blind safe)" },
 ];
 
+// Colour lookup tables already built, by map name.
 const LUTS: Record<string, Uint8ClampedArray> = {};
+// A 256-entry RGB table for a colour map; an unknown name falls back to grey.
 export function lut(name: string): Uint8ClampedArray {
   if (LUTS[name]) return LUTS[name];
   const a = ANCHORS[name] ?? ANCHORS.gray;
@@ -36,6 +38,7 @@ export function lut(name: string): Uint8ClampedArray {
   return (LUTS[name] = out);
 }
 
+// The stretches offered in the viewer, with their labels.
 export type Stretch = "linear" | "sqrt" | "asinh" | "log";
 export const STRETCHES: { id: Stretch; label: string }[] = [
   { id: "linear", label: "linear" }, { id: "sqrt", label: "square root" },
@@ -51,6 +54,7 @@ export function stretch(t: number, s: Stretch): number {
   return t;
 }
 
+// The p-th percentile of a list (nearest rank); NaN for an empty list.
 export function percentile(vals: number[], p: number): number {
   if (!vals.length) return NaN;
   const s = [...vals].sort((a, b) => a - b);
@@ -60,6 +64,7 @@ export function percentile(vals: number[], p: number): number {
 
 // ---- PNG metadata: we add tEXt chunks so the exported file carries its own credit line.
 
+// Lookup table of the CRC-32 that every PNG chunk carries.
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -70,6 +75,7 @@ const CRC_TABLE = (() => {
   return t;
 })();
 
+// CRC-32 of a byte array, as PNG chunks need.
 function crc32(bytes: Uint8Array): number {
   let c = 0xffffffff;
   for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
@@ -80,6 +86,7 @@ function crc32(bytes: Uint8Array): number {
 const latin1 = (s: string) => s.replace(/″/g, "\"").replace(/′/g, "'").replace(/σ/g, "sigma").replace(/[—–−]/g, "-")
   .replace(/→/g, "->").replace(/[^\x20-\x7e\n\xa0-\xff]/g, "?");
 
+// Returns a copy of a PNG with one tEXt chunk per entry, so the exported image carries its own credit and settings.
 export async function addPngText(blob: Blob, entries: Record<string, string>): Promise<Blob> {
   const src = new Uint8Array(await blob.arrayBuffer());
   const chunks: Uint8Array[] = [];
@@ -104,6 +111,7 @@ export async function addPngText(blob: Blob, entries: Record<string, string>): P
   return new Blob([out], { type: "image/png" });
 }
 
+// Saves a blob as a file by clicking a temporary link.
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -112,7 +120,9 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// The credit line written into every exported image.
 export const CREDIT = "SPHEREx data: NASA/IPAC Infrared Science Archive (IRSA). Processed with HIPPARCHUS, team AETHENOVA, NASA Space Apps 2026. Not an official NASA product.";
 
+// True when the visitor's system asks for less motion.
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

@@ -6,6 +6,7 @@ import { typo } from "./typography";
 import MoreFold from "./MoreFold";
 import { PANEL_HEADLINE, PSF_NOTE, PANEL_NOTE, ShiftStackSummary, controlsSentence, falseAlarmSentence, recoverySentence, validShiftStack } from "./shiftStack";
 
+// Loads and shows the stored shift-and-stack run on simulated movers.
 export default function ShiftStackPanel() {
   const [s, setS] = useState<ShiftStackSummary | null>(null);
   useEffect(() => observe<ShiftStackSummary>("/shift_stack_summary", (v) => setS(validShiftStack(v) ? v : null), () => setS(null)), []);

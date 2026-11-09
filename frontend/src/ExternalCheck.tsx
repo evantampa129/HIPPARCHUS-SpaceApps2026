@@ -6,6 +6,7 @@ import { OPTICAL_VS_INFRARED_NOTE } from "./magnitude";
 import { typo } from "./typography";
 import { ExternalCheck as External, externalPairSentence, plainCaveat, validExternal } from "./externalCheck";
 
+// Loads and shows the stored comparison with the outside ASAS-SN light curve.
 export default function ExternalCheck({ id }: { id: string }) {
   const [o, setO] = useState<External | null>(null);
   useEffect(() => {

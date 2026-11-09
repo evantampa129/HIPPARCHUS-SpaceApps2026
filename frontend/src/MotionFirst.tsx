@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { MotionSummary, catalogueLine, fitDetailLine, motionSentence, oldFitLine, saturationNote, validSummary } from "./motionFirst";
 
+// Loads and shows the motion-first sentence of a moving object.
 export default function MotionFirst({ id, live = false }: { id: string; live?: boolean }) {
   const [m, setM] = useState<MotionSummary | null>(null);
   useEffect(() => {

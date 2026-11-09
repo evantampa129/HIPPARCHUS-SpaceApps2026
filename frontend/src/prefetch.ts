@@ -6,6 +6,7 @@ import { storedPresetAnalysisPath } from "./movers";
 
 import { PREFETCH_IDS } from "./prefetchRules";
 export { idsToPrefetch, mayPrefetch, warmFromLink } from "./prefetchRules";
+// Answers already asked for, by path; and whether the visitor has started something.
 const warm = new Map<string, Promise<unknown>>();
 let engaged = false;
 /** The visitor has started something (a result, a run, a link): the idle warm-up asks for nothing more, so it never competes with a page action or a navigation. */

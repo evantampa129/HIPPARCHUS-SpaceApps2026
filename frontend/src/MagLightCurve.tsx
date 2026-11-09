@@ -6,6 +6,7 @@ import { mjdDate } from "./series";
 import { chartHeight, useChartWidth } from "./useChartWidth";
 
 const M = { l: 62, r: 16, t: 14, b: 40 };
+// One comparison of the analysis.
 type Pair = Analysis["comparisons"][number];
 
 /** "Brightness over time in AB magnitudes": brighter is up, one error bar per epoch, the calibration allowance as a band, the photos that were not used marked on the

@@ -13,9 +13,12 @@ import { FlaggedPixel, SIGMA_CMAP, planePixels, sigmaScale } from "./overlays";
 // square (nearest neighbour) and never smooth: a cutout is ~29x29 pixels, and
 // interpolation would invent detail the detector never recorded.
 
+// Zoom level and centre of the viewer.
 export interface View { zoom: number; cx: number; cy: number }
+// One labelled image grid the viewer can show.
 export interface Frame { label: string; data: Grid }
 
+// Props of the pixel viewer.
 export interface PixelViewerProps {
   title: string;
   frames: Frame[];          // 1 frame, or 2 for a blink pair (always on one shared scale)
@@ -29,6 +32,7 @@ export interface PixelViewerProps {
   overlaysPath?: string;    // when given (single-epoch viewer), the two opt-in overlays are offered; they are fetched only when switched on
 }
 
+// The ways the display range can be clipped.
 type Clip = "p1max" | "p05" | "p1" | "maxabs" | "s3" | "s5" | "s10";
 const CLIPS: Record<PixelViewerProps["kind"], { id: Clip; label: string }[]> = {
   flux: [{ id: "p1max", label: "1st percentile – max (as the PNGs)" }, { id: "p05", label: "0.5–99.5 percentile" }, { id: "p1", label: "1–99 percentile" }],
@@ -44,11 +48,13 @@ function unstretch(l: number, s: Stretch): number {
   return l;
 }
 
+// Formats a pixel value, using exponent form for very large or small values.
 const fmtv = (v: number) => {
   const a = Math.abs(v);
   return a !== 0 && (a < 0.01 || a >= 1e4) ? v.toExponential(2) : v.toFixed(a < 1 ? 3 : a < 100 ? 2 : 1);
 };
 
+// Everything one canvas draw needs.
 interface DrawOpts {
   grid: Grid; masked: number[][]; lo: number; hi: number; st: Stretch; cmap: string;
   showMask: boolean; showAp: boolean; x: number; y: number; rAp: number; annulus: [number, number];
@@ -126,6 +132,7 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, scale: number
   ctx.restore();
 }
 
+// Draws the colour bar with its tick labels and unit.
 function colourbar(ctx: CanvasRenderingContext2D, x0: number, y0: number, W: number, H: number, cmap: string, st: Stretch, lo: number, hi: number, unit: string, label: string, textColor: string) {
   const L = lut(cmap);
   for (let i = 0; i < W; i++) {
@@ -143,6 +150,7 @@ function colourbar(ctx: CanvasRenderingContext2D, x0: number, y0: number, W: num
   ctx.fillText(`${unit} · ${label}`, x0, y0 + H + 17);
 }
 
+// Canvas viewer with zoom, pan, stretch, colour map, overlays and PNG export.
 export default function PixelViewer(p: PixelViewerProps) {
   const h = p.frames[0].data.length, w = p.frames[0].data[0]?.length ?? 0;
   const home: View = { zoom: 1, cx: (w - 1) / 2, cy: (h - 1) / 2 };

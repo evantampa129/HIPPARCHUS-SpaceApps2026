@@ -1,8 +1,9 @@
-// HIPPARCHUS: "Why not?" drawings for a refused pair (C1). DISPLAY ONLY: the verdict, the wavelength shift, the allowed shift and the flagged pixels all come from
+// HIPPARCHUS: "Why not?" drawings for a refused pair. DISPLAY ONLY: the verdict, the wavelength shift, the allowed shift and the flagged pixels all come from
 // the production answers (/explore/compat, /explore/pixels/.../overlays); nothing here decides whether a pair can be compared. No imports of React, so tests load it alone.
 import { runIndexSet } from "./overlays";
 import type { TrustMapData } from "./trustMap";
 
+// Input and output of the wavelength drawing; the axis width is in drawing units.
 export interface WavelengthRow { wavelength_a: number; wavelength_b: number; limit_um: number }
 export interface WavelengthDrawing {
   lo: number; hi: number;            // the axis, in µm
@@ -22,12 +23,14 @@ export function wavelengthDrawing(r: WavelengthRow): WavelengthDrawing {
   return { lo, hi, xa: x(r.wavelength_a), xb: x(r.wavelength_b), bandLo: x(r.wavelength_a - r.limit_um), bandHi: x(r.wavelength_a + r.limit_um), shift, limit: r.limit_um, within: shift <= r.limit_um, W: AXIS_W };
 }
 
+// The sentence under the wavelength drawing.
 export function wavelengthSentence(d: WavelengthDrawing): string {
   return d.within
     ? `The two wavelengths differ by ${d.shift.toFixed(3)} µm, inside the ${d.limit.toFixed(3)} µm allowed: wavelength is not the reason.`
     : `The star fell ${d.shift.toFixed(3)} µm apart on the filter, more than the ${d.limit.toFixed(3)} µm allowed (${(d.shift / d.limit).toFixed(1)} times), so a change in brightness could just be the star's spectrum.`;
 }
 
+// Shapes of the flagged-pixel drawing and of the overlay answer it reads.
 export interface FlagCell { x: number; y: number; inAperture: boolean }
 export interface FlagDrawing { nx: number; ny: number; cells: FlagCell[]; star: { x: number; y: number } | null; radius: number; nInAperture: number; planes: string[] }
 interface Overlays {
@@ -48,6 +51,7 @@ export function flagDrawing(o: Overlays): FlagDrawing {
   return { nx, ny, cells, star, radius: o.geometry.aperture_radius_px, nInAperture: cells.filter((c) => c.inAperture).length, planes: planes.filter((p) => p.n_in_aperture > 0).map((p) => p.name) };
 }
 
+// The sentence under the flagged-pixel drawing.
 export function flagSentence(d: FlagDrawing, which: string): string {
   return d.nInAperture === 0
     ? `${which}: no rejected pixel falls inside the star's aperture.`
@@ -61,9 +65,11 @@ export const reasonOf = (codes: string[]): string => [...new Set(codes.map((x) =
  *  `reason` keeps only the pairs with exactly that reason; the list is capped so it stays usable (`total` says how many matched). */
 export const PICK_CAP = 200;
 export interface Pick { key: string; label: string; reason: string }
+// The refused pairs only.
 export function refusedPairs(d: TrustMapData, reason = "", cap = PICK_CAP): Pick[] {
   return refusedPicker(d, reason, cap).pairs;
 }
+// The refused pairs with the total and a count per reason, for the picker.
 export function refusedPicker(d: TrustMapData, reason = "", cap = PICK_CAP): { pairs: Pick[]; total: number; reasons: { reason: string; count: number }[] } {
   const all = d.cells.filter((c) => c.kind === "refused").map((c) => {
     const a = d.epochs[c.i], b = d.epochs[c.j], r = reasonOf(c.codes);

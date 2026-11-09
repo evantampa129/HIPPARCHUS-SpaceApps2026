@@ -1,6 +1,7 @@
 // Display-only helpers for the candidate list: filter, sort, and the URL query that keeps the view linkable.
 // Nothing scientific happens here: values are shown as the backend returned them.
 
+// The fields of a list row that filtering and sorting read.
 export interface ListRow {
   candidate_id: string;
   field: string | null;
@@ -9,9 +10,12 @@ export interface ListRow {
   max_abs_nominal_significance: number | null;
 }
 
+// The columns the list can be sorted by.
 export type SortKey = "id" | "significance" | "measurements";
+// Sort direction.
 export type SortDir = "asc" | "desc";
 
+// The filter, sort and search choices of the list.
 export interface ViewState {
   status: string;      // "" = all
   field: string;       // "" = all
@@ -27,6 +31,7 @@ export const DEFAULT_VIEW: ViewState = { status: "", field: "", minMeasurements:
 const KEYS = { status: "cs", field: "cf", minMeasurements: "cm", q: "cq", sort: "cso", dir: "cd", sel: "cc" } as const;
 const SORTS: SortKey[] = ["id", "significance", "measurements"];
 
+// Keeps the rows that match the status filter and the search text.
 export function filterRows<T extends ListRow>(rows: T[], v: ViewState): T[] {
   const q = v.q.trim().toLowerCase();
   return rows.filter((r) =>
@@ -51,6 +56,7 @@ export function sortRows<T extends ListRow>(rows: T[], key: SortKey, dir: SortDi
   });
 }
 
+// The rows to show: filtered, then sorted.
 export function visibleRows<T extends ListRow>(rows: T[], v: ViewState): T[] {
   return sortRows(filterRows(rows, v), v.sort, v.dir);
 }

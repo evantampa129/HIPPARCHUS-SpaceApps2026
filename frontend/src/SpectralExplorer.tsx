@@ -10,8 +10,10 @@ import { words } from "./typography";
 // star, and what it measured there. Every point is one exposure; nothing here
 // is stacked or co-added, so the time axis is a real time axis.
 
+// Converts a modified Julian date to a calendar date text.
 const mjdToDate = (m: number) => new Date((m - 40587) * 86400000).toISOString().slice(0, 10);
 
+// Round tick positions covering a range, at most about n of them.
 function ticks(lo: number, hi: number, n = 5): number[] {
   const span = hi - lo || Math.abs(hi) || 1;
   const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
@@ -21,6 +23,7 @@ function ticks(lo: number, hi: number, n = 5): number[] {
   return out;
 }
 
+// Widens a range by a fraction so points do not sit on the edge.
 const pad = (lo: number, hi: number, f = 0.06): [number, number] => {
   const d = (hi - lo) || Math.abs(hi) * 0.1 || 1;
   return [lo - d * f, hi + d * f];
@@ -28,11 +31,14 @@ const pad = (lo: number, hi: number, f = 0.06): [number, number] => {
 
 // Colour by date with cividis, which stays readable for colour-blind viewers.
 const CIV = lut("cividis");
+// Maps 0 to 1 onto the colour scale used for dates.
 const civ = (t: number) => { const k = Math.round(Math.min(1, Math.max(0, t)) * 230) * 3; return `rgb(${CIV[k]},${CIV[k + 1]},${CIV[k + 2]})`; };
 
+// Plot area size and margins in pixels.
 interface Frame { W: number; H: number; L: number; R: number; T: number; B: number }
 const FR: Frame = { W: 640, H: 300, L: 70, R: 14, T: 14, B: 46 };
 
+// SVG axes with ticks and labels for the spectrum plots.
 function Axes({ xr, yr, xt, yt, xlab, ylab, xfmt }: { xr: [number, number]; yr: [number, number]; xt: number[]; yt: number[]; xlab: string; ylab: string; xfmt: (v: number) => string }) {
   const X = (v: number) => FR.L + ((v - xr[0]) / (xr[1] - xr[0])) * (FR.W - FR.L - FR.R);
   const Y = (v: number) => FR.H - FR.B - ((v - yr[0]) / (yr[1] - yr[0])) * (FR.H - FR.T - FR.B);
@@ -47,6 +53,7 @@ function Axes({ xr, yr, xt, yt, xlab, ylab, xfmt }: { xr: [number, number]; yr: 
   );
 }
 
+// Props of the spectral explorer.
 interface Props {
   res: Analysis | null;
   targets: Target[];
@@ -55,6 +62,7 @@ interface Props {
   onOpenChannel: (frame: number) => void;
 }
 
+// Plots of the exposures of the searched position by wavelength and by date.
 export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, onOpenChannel }: Props) {
   const [spec, setSpec] = useState<Spectrum | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -92,8 +100,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
   const inChan = (p: SpecPoint) => lc != null && Math.abs(p.wavelength_um - lc) <= tol * p.bandwidth_um;
 
   const tr = useMemo<[number, number]>(() => pts.length ? pad(Math.min(...pts.map((p) => p.mjd)), Math.max(...pts.map((p) => p.mjd))) : [0, 1], [pts]);
-  // Audit 2026-12-16: the colour scale used the padded axis range and labelled itself 2025-08-10 to 2026-10-02 while the data run 2025-09-01 to 2026-09-09. The colour
-  // scale and its two date labels now use the date range of the exposures drawn.
+  // The colour scale and its two date labels use the date range of the exposures drawn, not the padded axis range.
   const dr = useMemo<[number, number]>(() => pts.length ? [Math.min(...pts.map((p) => p.mjd)), Math.max(...pts.map((p) => p.mjd))] : [0, 1], [pts]);
   const t01 = (m: number) => (m - dr[0]) / (dr[1] - dr[0] || 1);
 
@@ -250,6 +257,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
   );
 }
 
+// Explains why two exposures cannot always be paired, with the counts of refusals.
 function WhyNotPaired({ tol, refused, nPairs }: { tol: number; refused: Record<string, number> | null; nPairs?: number }) {
   return (
     <aside className="why" aria-labelledby="why-h">

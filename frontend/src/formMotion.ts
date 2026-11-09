@@ -4,6 +4,7 @@
 export const REFERENCE_EPOCH = 2026.0;     // backend/hipparchus/position.py REFERENCE_EPOCH
 export interface FormMotion { pmRa: number; pmDec: number; atYear: number; source?: "stored" }
 
+// A number from a text field, or null when it is empty or not finite.
 const num = (s: string): number | null => { const t = s.trim(); if (!t) return null; const v = Number(t); return Number.isFinite(v) ? v : null; };
 
 /** The proper motion of the form, or null unless the epoch AND both components are given (then the form has moved the position to REFERENCE_EPOCH). */
@@ -13,11 +14,12 @@ export function formMotion(epoch: string, pmRa: string, pmDec: string): FormMoti
   return { pmRa: a, pmDec: d, atYear: REFERENCE_EPOCH };
 }
 
+// The query-string part that sends the proper motion to the server.
 export function formMotionQuery(m: FormMotion): string {
   return `&pm_ra=${encodeURIComponent(String(m.pmRa))}&pm_dec=${encodeURIComponent(String(m.pmDec))}&at_year=${encodeURIComponent(String(m.atYear))}${m.source === "stored" ? "&pm_source=stored" : ""}`;
 }
 
-/** A position this close to a stored example is that example (owner, round 1b): used to offer its stored result and to use the proper motion already stored for it. */
+/** A position this close to a stored example is that example: used to offer its stored result and to use the proper motion already stored for it. */
 export const STORED_MATCH_ARCSEC = 10;
 export interface StoredFacts { ra: number; dec: number; proper_motion?: { pm_ra: number; pm_dec: number; at_year: number } }
 
@@ -37,6 +39,7 @@ export function storedMotion<T extends StoredFacts>(items: T[], ra: number, dec:
   return pm && Number.isFinite(pm.pm_ra) && Number.isFinite(pm.pm_dec) ? { pmRa: pm.pm_ra, pmDec: pm.pm_dec, atYear: pm.at_year, source: "stored" } : null;
 }
 
+// Labels of the checkbox for the typed and for the stored proper motion.
 export const FORM_MOTION_CHECKBOX = "Show the predicted position (the proper motion given with the position)";
 
 export const STORED_MOTION_CHECKBOX = "Show the predicted position (stored proper motion)";

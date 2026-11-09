@@ -1,8 +1,9 @@
-// HIPPARCHUS: the 29-second film in a small window on the page itself (owner 2026-12-15, item 11). It is the file Judge Mode uses. The English captions are burned into the picture, so there is no second caption track.
+// HIPPARCHUS: the 29-second film in a small window on the page itself. It is the file Judge Mode uses. The English captions are burned into the picture, so there is no second caption track.
 // No autoplay and nothing is fetched until the visitor presses play (preload="none"). Escape and the Close button shut it; focus stays inside while it is open
 // and goes back to the link that opened it.
 import { useEffect, useRef } from "react";
 
+// Small window that plays the film and returns focus when closed.
 export function VideoModal({ open, onClose, src, returnTo }: { open: boolean; onClose: () => void; src: string; returnTo: React.MutableRefObject<HTMLElement | null> }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);

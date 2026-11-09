@@ -4,6 +4,7 @@ import { feedbackEnabled, feedbackUrl } from "./feedback";
 
 export const feedbackOn = feedbackEnabled(config);
 
+// Link to the feedback form; it renders nothing while the form address is empty.
 export function FeedbackLink({ star, answer, testid = "feedback-link", children = "Give feedback (2 min)" }: { star?: string; answer?: string; testid?: string; children?: string }) {
   const href = feedbackUrl(config, star, answer);
   if (!href) return null;

@@ -2,6 +2,7 @@
 // service as the form (/position reads decimal degrees and sexagesimal), so the position used is exactly the one typed and no name resolver sees it.
 // Pure text handling; the server parser stays the one place that reads the values.
 
+// Patterns: a number, one coordinate token, and a plain number.
 const NUM = String.raw`[+-]?\d+(?:\.\d+)?`;
 // One coordinate token: 279.23, -7.2424, 08h55m10.8s, -7d14m42.5s, 18:36:56.3, -07:14:42.5, 18h, 38°47′01″. Letters are limited to the unit marks h m s d.
 const TOKEN = new RegExp(String.raw`^(?:${NUM}(?:[hdms°'′"″:]|\s)*)+$`, "i");

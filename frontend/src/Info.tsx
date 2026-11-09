@@ -2,6 +2,7 @@
 // The text is always in the document (hidden while closed) so that aria-describedby on a field can point at it; the button carries the same text as its title and aria-label.
 import { useEffect, useId, useRef, useState } from "react";
 
+// Small "i" button that shows an explanation text.
 export default function Info({ label, text, id, testId }: { label: string; text: string; id?: string; testId?: string }) {
   const auto = useId();
   const tipId = id ?? auto;

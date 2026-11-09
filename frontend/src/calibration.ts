@@ -2,6 +2,7 @@
 // "Stable" is said only when the control star lies within the calibration floor measured from the stored control stars;
 // a change without a control star says its calibration was not checked; a source detected at S/N < 3 is "barely detected", never "no change".
 
+// The numbers of one pair that the verdict sentences use.
 export interface PairNumbers {
   significance: number | null; changed: boolean;
   significance_with_floor?: number | null; calibration_floor?: number | null;
@@ -11,9 +12,12 @@ export interface PairNumbers {
   snr_a?: number | null; snr_b?: number | null; barely_detected?: boolean;
 }
 
+// Formats a number with one decimal, or "n/a" when it is missing.
 const f1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(1));
+// Formats a fraction as a percentage.
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 
+// The one-line brightness verdict of a pair and the tone it is drawn in.
 export function verdictLine(p: PairNumbers): { tone: "bad" | "ok" | "warn"; text: string } {
   if (p.changed) return { tone: "bad", text: `Brightness changed at ${f1(p.significance)}σ (statistical errors only)` };
   if (p.barely_detected) {
@@ -61,6 +65,7 @@ export function significantWithFloor(p: PairNumbers): boolean | null {
   return s == null || !Number.isFinite(s) ? null : Math.abs(s) >= 5;
 }
 
+// The line about the control star check and the tone it is drawn in.
 export function controlLine(p: PairNumbers, x?: number, y?: number): { tone: "ok" | "bad" | "warn"; text: string } {
   const c = p.control_star;
   if (!c || p.control_check === "no_control_star") return { tone: "warn", text: "No control star, calibration not checked: this result rests on the statistical errors only." };
@@ -89,7 +94,7 @@ export function nullTestText(r: { null_tests: unknown[]; null_test_status?: { po
   const ran = st ? st.ran : r.null_tests.length;
   if (ran > 0) return { ran: true, headline: `${ran} same-visit null test${ran === 1 ? "" : "s"}`, detail: "" };
   // The server text counts with fixed plurals ("1 have"); the frozen pipeline code is not edited, so the singular is set here.
-  // A7 item 13: "because of 136 same-visit pairs, 135 fall ..." is two clauses run together; a colon joins them.
+  // "because of 136 same-visit pairs, 135 fall ..." is two clauses run together; a colon joins them.
   const why = (st?.reason ?? "exposures of one visit see the star at different wavelengths, so they fail the half-channel wavelength rule and cannot be compared").replace(/\b1 fall at /g, "1 falls at ").replace(/\b1 have /g, "1 has ").replace(/^(of \d+ same-visit pairs), /, "$1: ");
   return { ran: false, headline: "null test not possible", detail: `Null test not possible for this target, because ${why}. No null test was run, so this is not a pass: the noise level is not checked against a same-visit pair here.` };
 }

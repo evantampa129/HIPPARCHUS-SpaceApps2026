@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { API, observe } from "./api";
 import { DetectorCoadds as Coadds, coaddImagePath, coaddLabel, coaddListPath, coaddOtherLabel, validCoadds } from "./detectorCoadd";
 
+// Shows the median image of each detector from the server.
 export default function DetectorCoadds({ aid, detector, plain = false }: { aid: string; detector?: string; plain?: boolean }) {
   const [open, setOpen] = useState(false);
   const [c, setC] = useState<Coadds | null>(null);

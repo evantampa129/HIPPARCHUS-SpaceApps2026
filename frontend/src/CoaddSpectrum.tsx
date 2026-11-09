@@ -14,6 +14,7 @@ import "./combine.css";
 
 const W = 640, H = 300, L = 70, R = 14, T = 14, B = 46;
 
+// Loads and shows the co-added spectrum of one analysis.
 export default function CoaddSpectrum({ res }: { res: Analysis }) {
   const [sp, setSp] = useState<SpectrumCoadd | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export default function CoaddSpectrum({ res }: { res: Analysis }) {
   );
 }
 
+// Draws the co-added spectrum in the chosen flux unit.
 export function CoaddView({ sp, unit }: { sp: SpectrumCoadd; unit: "mjy" | "native" }) {
   const val = (b: SpectrumBin) => (unit === "mjy" ? b.flux_mjy : b.flux);
   const errv = (b: SpectrumBin) => (unit === "mjy" ? b.flux_err_mjy : b.flux_err);

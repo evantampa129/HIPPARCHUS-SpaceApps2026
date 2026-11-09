@@ -1,6 +1,7 @@
-// HIPPARCHUS: "Save this result" (owner 2026-12-15, Group 3). Pure text builders for the one-page print view and the plain-text and CSV downloads.
+// HIPPARCHUS: "Save this result". Pure text builders for the one-page print view and the plain-text and CSV downloads.
 // Pipeline stage: Explain. Inputs: what the result screen already shows. Outputs: strings. No computation and nothing stored on the server.
 
+// Everything the print view and the downloads need, taken from the result screen.
 export interface SaveInfo {
   name: string; title: string; answer: string; kindLabel: string;
   imageA?: string; imageB?: string; dateA?: string; dateB?: string;
@@ -10,10 +11,12 @@ export interface SaveInfo {
   link: string;
 }
 
+// Fixed lines of method, disclaimer and citation used by every format.
 export const METHOD_LINE = "Method v2.1 (frozen). Detection threshold 5 sigma.";
 export const DISCLAIMER = "Experimental. Student project by team AETHENOVA. Not NASA.";
 export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}. Method v2.1. ${i.link}`;
 
+// Escape text for HTML.
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The one-page print view: a standalone HTML document sized for one A4 page. */
@@ -49,11 +52,13 @@ ${i.chartSvg ? `<div class="chart">${i.chartSvg}</div>` : ""}
 </body></html>`;
 }
 
+// The plain-text download.
 export function textFile(i: SaveInfo): string {
   return [`HIPPARCHUS result: ${i.title}`, i.kindLabel, "", i.answer, "", ...i.numbers.map(([k, v]) => `${k}: ${v}`), "",
     `Source: ${i.source}${i.dois.length ? ` (DOI ${i.dois.join(", ")})` : ""}`, METHOD_LINE, `Link: ${i.link}`, `Cite: ${cite(i)}`, DISCLAIMER, ""].join("\n");
 }
 
+// The CSV download: a name column and a value column.
 export function csvFile(i: SaveInfo): string {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
   return ["name,value", ...[["star", i.name], ["result", i.kindLabel], ["answer", i.answer], ...i.numbers, ["source", i.source], ["method", METHOD_LINE], ["link", i.link]] .map(([k, v]) => `${q(k)},${q(v)}`)].join("\n") + "\n";

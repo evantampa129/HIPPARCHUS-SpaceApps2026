@@ -34,6 +34,7 @@ export function DmLambda({ r }: { r: Analysis }) {
   );
 }
 
+// SVG plot of magnitude change against wavelength, with the allowed band.
 function Plot({ pts, band }: { pts: DmPoint[]; band: number | null }) {
   const [W, ref] = useChartWidth(), H = chartHeight(W, 260), [LAM_MIN, LAM_MAX] = lamRange(pts);
   const lo = Math.min(...pts.map((p) => p.dm - (p.err ?? 0)), -(band ?? 0)), hi = Math.max(...pts.map((p) => p.dm + (p.err ?? 0)), band ?? 0);

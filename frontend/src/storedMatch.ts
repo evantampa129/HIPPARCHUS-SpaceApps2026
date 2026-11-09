@@ -2,6 +2,7 @@
 // A searched name or position that lands on one of them opens its stored analysis first; the live run (at most 8 epochs) is only a "Quick look".
 // Pure functions, no imports, so the unit tests can transpile this file alone.
 
+// One stored analysis of a star that is not a preset, as served.
 export interface StoredAnalysis {
   id: string; name: string; ra: number; dec: number; detector: string; gaia_g: number | null;
   n_epochs: number; n_usable: number; valid_pairs: number;
@@ -27,7 +28,7 @@ export const quickUsed = (r: { epoch_cap?: { used: number } | null; n_epochs: nu
 
 /** The sentence that labels a live run of a limited number of epochs on a star whose full analysis is stored. It says what the quick look is and that it may differ. */
 export function quickLookNote(s: Pick<StoredAnalysis, "name" | "chip" | "valid_pairs" | "n_epochs">): string {
-  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the badge at the top of the result carries "Live quick look (n of N images)", so this note no longer repeats the words or the count.
+  // RULE CHANGE: the badge at the top of the result carries "Live quick look (n of N images)", so this note no longer repeats the words or the count.
   return `The full stored analysis of ${s.name} uses all ${s.n_epochs} epochs and says: ${s.chip}, ${s.valid_pairs} valid pairs. This verdict may differ from it.`;
 }
 
@@ -35,6 +36,6 @@ export function quickLookNote(s: Pick<StoredAnalysis, "name" | "chip" | "valid_p
 export function liveTargetNote(name: string, verdict: string, id = ""): string {
   const what = id === "r_dra" ? `The stored result for ${name} says` : `The stored evidence for ${name} says its brightness is`;
   const tail = id === "r_dra" ? `its brightness is ${verdict}` : verdict;
-  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the counts are in the badge at the top of the result.
+  // RULE CHANGE: the counts are in the badge at the top of the result.
   return `${what} ${tail}. This live result is not a confirmation.`;
 }

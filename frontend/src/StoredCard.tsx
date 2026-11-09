@@ -3,6 +3,7 @@ import { floorsInMag } from "./magnitude";
 import { Chip } from "./Chip";
 import type { StoredAnalysis } from "./storedMatch";
 
+// Card for a stored result with a quick-open button.
 export function StoredCard({ s, onQuick, busy }: { s: StoredAnalysis; onQuick: () => void; busy: boolean }) {
   const pct = (x: number) => `${+(x * 100).toFixed(1)}%`;
   return (

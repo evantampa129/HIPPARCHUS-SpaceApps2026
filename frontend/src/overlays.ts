@@ -3,8 +3,10 @@
 // This file has only type imports, so the unit tests transpile and load it on its own.
 import type { EpochOverlays, FlagPlaneOverlay, OverlayGeometry, UncertaintyMap } from "./api";
 
+// Server path of the overlays of one epoch.
 export const overlaysPath = (aid: string, obsId: string) => `/explore/pixels/${aid}/epoch/${obsId}/overlays`;
 
+// Labels and notes shown with the uncertainty map and the flag overlay, and the colour map of the former.
 export const SIGMA_LABEL = "Uncertainty (1σ) map";
 export const FLAG_LABEL = "Quality-flag overlay";
 export const SIGMA_DISCLAIMER = "Display of the stored variance (square root), not a measurement and not a calibrated error bar.";
@@ -28,6 +30,7 @@ export function runIndexSet(runs: number[], nx: number, ny: number): Set<number>
   return out;
 }
 
+// One flagged pixel by column and row, and whether it lies in the photometry aperture.
 export interface FlaggedPixel { i: number; j: number; inAperture: boolean }
 
 /** Pixels of one plane as [column i, row j] with their membership of the photometry aperture (both from the backend's masks). */
@@ -37,6 +40,7 @@ export function planePixels(plane: FlagPlaneOverlay, geometry: OverlayGeometry, 
   return [...runIndexSet(plane.runs, nx, ny)].sort((a, b) => a - b).map((k) => ({ i: k % nx, j: Math.floor(k / nx), inAperture: ap.has(k) }));
 }
 
+// A number written short: exponent form for very small or large values, else three or four decimals.
 const trim = (v: number) => {
   const a = Math.abs(v);
   return a !== 0 && (a < 0.01 || a >= 1e4) ? v.toExponential(2) : v.toFixed(a < 1 ? 4 : a < 100 ? 3 : 1);
@@ -49,6 +53,7 @@ export function sigmaScale(u: UncertaintyMap | null | undefined): { lo: number; 
   return { lo: u.min, hi: u.max };
 }
 
+// The caption of the sigma map: colour scale, median and the pixels without a value.
 export function sigmaLegend(u: UncertaintyMap): string {
   const parts = [`Colour scale: ${SIGMA_CMAP}, linear, from ${fmtSigma(u.min)} (dark) to ${fmtSigma(u.max)} (bright) ${u.unit}; median ${fmtSigma(u.median)} ${u.unit}.`];
   const missing = u.n_nonfinite + u.n_negative;
@@ -56,12 +61,14 @@ export function sigmaLegend(u: UncertaintyMap): string {
   return parts.join(" ");
 }
 
+// How many pixels of a flag plane are set, and where they lie.
 export function planeCounts(p: FlagPlaneOverlay, g: OverlayGeometry): string {
   const px = (n: number) => `${n} pixel${n === 1 ? "" : "s"}`;
   if (p.n_set === 0) return "No pixel of this cutout has this flag set.";
   return `${px(p.n_set)} set in the cutout: ${p.n_in_aperture} inside the photometry aperture (r = ${g.aperture_radius_px} px) and ${p.n_in_annulus} in the sky annulus (${g.sky_annulus_px[0]}–${g.sky_annulus_px[1]} px); the rest elsewhere.`;
 }
 
+// What the quality rules do with a flag plane, and its label in the list.
 export const planeRoleText = (p: FlagPlaneOverlay) =>
   !p.named ? "Not named in the file header."
     : p.role === "reject" ? "The quality rules treat this plane as reject-level when it touches the aperture."
@@ -75,6 +82,7 @@ export function defaultPlane(planes: FlagPlaneOverlay[]): string {
   return (planes.find((p) => p.n_set > 0) ?? planes[0])?.name ?? "";
 }
 
+// What the overlay switches and the loaded data currently are.
 export interface OverlayState { sigmaOn: boolean; flagOn: boolean; plane: string; data: EpochOverlays | null; loading: boolean; error: string | null }
 
 /** The sentences of the status line (aria-live): what is being shown, or why nothing is. Empty when no overlay is on. */

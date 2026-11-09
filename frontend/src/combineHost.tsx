@@ -35,4 +35,5 @@ function Host() {
   );
 }
 
+// Mount the test host into the page's root element.
 createRoot(document.getElementById("root")!).render(<Host />);

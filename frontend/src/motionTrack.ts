@@ -1,6 +1,7 @@
 // Pure helpers of the motion-track panel: where the measured centroids and the fitted vector fall on the sky, frame by frame. DISPLAY ONLY: every number comes from
 // GET /motion_track/{id} (the stored proper-motion evidence); nothing here measures or fits. No imports, so the unit tests transpile and load this file alone.
 
+// Shapes of the motion-track response: one measured epoch, the fit, and the whole track.
 export interface TrackEpoch { obs_id: string; mjd: number; ra: number; dec: number; sx_px: number; sy_px: number; pix_arcsec: number; selected: boolean }
 export interface TrackFit {
   status: string; ref_ra_deg: number; ref_dec_deg: number; t0_mjd: number;
@@ -10,6 +11,7 @@ export interface MotionTrack {
   label: string; name: string; fit: TrackFit; epochs: TrackEpoch[];
   published: { source: string; published_mu_E_arcsec_yr?: number; published_mu_N_arcsec_yr?: number; published_mu_total_arcsec_yr?: number } | null;
 }
+// One epoch as arcsec east and north of the reference position, with its centroid error.
 export interface TrackPoint { obs_id: string; mjd: number; date: string; e: number; n: number; se: number; sn: number }
 
 /** Modified Julian Date to a calendar day (UTC), for the label of a frame. */

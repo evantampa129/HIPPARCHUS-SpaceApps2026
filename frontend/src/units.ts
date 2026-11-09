@@ -3,11 +3,13 @@
 // The measured quantity is an APERTURE SUM OF SURFACE BRIGHTNESS: the pixel values (MJy/sr) added over the aperture pixels, after the local sky is removed.
 // That is not a flux density. Multiplied by the solid angle of one pixel it is the flux density inside the aperture, which the Spectral Explorer shows in mJy.
 
+// The two units of an aperture sum, and the words that name each.
 export type FluxUnit = "native" | "mjy";
 
 export const UNIT_NATIVE_LABEL = "MJy/sr summed over the aperture pixels (aperture sum of surface brightness, not a flux density)";
 export const UNIT_MJY_LABEL = "mJy in the aperture (the aperture sum times the pixel solid angle; not total flux)";
 
+// Long and short names of a unit.
 export const unitLabel = (u: FluxUnit): string => (u === "mjy" ? UNIT_MJY_LABEL : UNIT_NATIVE_LABEL);
 export const unitShort = (u: FluxUnit): string => (u === "mjy" ? "mJy" : "MJy/sr summed");
 

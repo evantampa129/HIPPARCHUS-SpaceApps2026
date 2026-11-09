@@ -13,8 +13,10 @@ const SRI = "sha384-/ymkiSIIZYSHUE2kIcPf4PWW4meM/MIvDZbgCurNjz4k6/Fe21cxLQ9cEn0D
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AladinNS = any;
 
+// The one shared load of the sky viewer script.
 let loading: Promise<AladinNS> | null = null;
 
+// Loads the sky viewer script once, checked against its pinned hash.
 export function loadAladin(): Promise<AladinNS> {
   if (!loading) {
     loading = (async () => {

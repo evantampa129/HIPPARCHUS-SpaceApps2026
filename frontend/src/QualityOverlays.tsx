@@ -9,12 +9,14 @@ import {
 // The two opt-in overlays of the pixel viewer. Both are OFF at first; the data are fetched only when one is switched on, and they are the stored
 // variance and the stored flag planes of the epoch, drawn as returned by the backend (display only: no value is computed here).
 
+// State and setters of the quality overlays.
 export interface OverlayControl {
   sigmaOn: boolean; flagOn: boolean; plane: string;
   data: EpochOverlays | null; loading: boolean; error: string | null;
   setSigma: (v: boolean) => void; setFlag: (v: boolean) => void; setPlane: (name: string) => void;
 }
 
+// Holds the overlay switches and loads the overlay data when one is turned on.
 export function useOverlays(path: string | undefined): OverlayControl {
   const [sigmaOn, setSigma] = useState(false);
   const [flagOn, setFlag] = useState(false);
@@ -32,6 +34,7 @@ export function useOverlays(path: string | undefined): OverlayControl {
   return { sigmaOn, flagOn, plane, data, loading: wanted && !data && !error, error, setSigma, setFlag, setPlane };
 }
 
+// The checkboxes and flag-plane choice for the quality overlays.
 export default function OverlayControls({ c, rAp, annulus }: { c: OverlayControl; rAp: number; annulus: [number, number] }) {
   const id = useId();
   const status = overlayStatus({ sigmaOn: c.sigmaOn, flagOn: c.flagOn, plane: c.plane, data: c.data, loading: c.loading, error: c.error });

@@ -1,4 +1,5 @@
 // HIPPARCHUS: pure helpers for the R Draconis optical check (ASAS-SN g band on the SPHEREx dates). No runtime imports.
+// Shapes of the stored optical check: one night's value, and the whole check.
 export interface OpticalDay { date: string; g: number; n: number }
 export interface OpticalCheck {
   name: string; source: string; n_clean_dates: number; n_clean_measurements: number; days: OpticalDay[];
@@ -6,6 +7,7 @@ export interface OpticalCheck {
   spherex: string; caveat: string; label?: string; acknowledgement?: string;
 }
 
+// True when the check has several days and the first, last and faintest ones.
 export function validOptical(v: unknown): v is OpticalCheck {
   const o = v as OpticalCheck | null;
   return !!o && Array.isArray(o.days) && o.days.length > 1 && !!o.first && !!o.last && !!o.faintest && typeof o.faded_mag === "number";

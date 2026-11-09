@@ -2,6 +2,7 @@
 // No runtime imports on purpose (the unit tests transpile this file alone): the fetch itself lives in PositionNotice.tsx.
 import type { PositionResult, PositionWarning, UseOfficialCoordinates } from "./api";
 
+// The text of the form fields, as typed.
 export interface PositionInputs { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string }
 
 export const EMPTY_INPUTS: PositionInputs = { ra: "", dec: "", epoch: "", pmRa: "", pmDec: "" };
@@ -20,9 +21,11 @@ export function positionParams(i: PositionInputs, fovParams: Record<string, stri
   return p;
 }
 
+// A plain decimal number, with an optional sign and no exponent.
 const PLAIN_DECIMAL = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
 export const isPlainDecimal = (s: string): boolean => PLAIN_DECIMAL.test(s.trim());
 
+// A number with at most six decimals, as text.
 const round6 = (x: number): string => String(Number(x.toFixed(6)));
 
 // The coordinates the archive request gets. A plain decimal pair with no epoch or proper motion goes out exactly as typed (that is what presets and
@@ -36,12 +39,15 @@ export function archiveCoords(i: PositionInputs, res: PositionResult): { ra: str
 // A "warning" means the target is outside the cutout: we hold the request until the person confirms. Cautions and notes never block.
 export const blockingWarnings = (res: PositionResult | null): PositionWarning[] => (res?.warnings ?? []).filter((w) => w.severity === "warning");
 
+// The form inputs that use the official coordinates offered by the server.
 export function officialInputs(u: UseOfficialCoordinates): PositionInputs {
   return { ra: u.ra_text, dec: u.dec_text, epoch: String(u.epoch), pmRa: String(u.pm_ra_masyr), pmDec: String(u.pm_dec_masyr) };
 }
 
+// Degrees with a real minus sign.
 export const fmtDeg = (x: number, digits = 7): string => x.toFixed(digits).replace("-", "−");
 
+// Words for the three kinds of position warning.
 export const SEVERITY_LABEL: Record<PositionWarning["severity"], string> = { warning: "Warning", caution: "Caution", info: "Note" };
 
 // The sentences of the live region, in reading order: what we understood, what we did to it, then what the person should know.

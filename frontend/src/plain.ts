@@ -1,9 +1,10 @@
-// Plain words for the Explore screens (owner, 2026-12-14): "photo" for exposure, "brighter or fainter" for the flux ratio, no Greek letters.
+// Plain words for the Explore screens: "photo" for exposure, "brighter or fainter" for the flux ratio, no Greek letters.
 // Technical terms stay in Science mode and behind "How do we know?". Every number here is one the analysis or the stored evidence already holds.
 import type { Analysis, Pair } from "./api";
 import type { ChipKind } from "./Chip";
 import cases from "./homeCases.json";
 
+// Fixed sentences and the blind-test numbers, both read from homeCases.json.
 export const PLAIN_SENTENCES = cases.plain as Record<string, string>;
 export const TOUR_BLIND = cases.tour.blind as {
   variables_total: number; variables_refused: number; steady_flagged: number; steady_n: number; steady_flagged_with_calibration: number; overall: string; evidence: string; doc: string;
@@ -33,11 +34,11 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
   const n = r.comparisons.length;
   if (kind === "likely" && !r.comparisons.some((c) => c.control_check === "outside_floor") && r.comparisons.some((c) => c.significance_with_floor_conservative != null) && !r.comparisons.some((c) => c.significance_with_floor_conservative != null && Math.abs(c.significance_with_floor_conservative) >= 5)) {
-    // RULE CHANGE (owner 2026-12-17): likely also when the change holds with the central floor but not with the cautious one.
+    // RULE CHANGE: likely also when the change holds with the central floor but not with the cautious one.
     return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed: it does not hold once the cautious calibration allowance is counted.`;
   }
   if (kind === "likely") {
-    // Item 0.3: the comparison-star reason is told only for a pair whose OWN comparison star is outside the floor, with that pair's own star; it is never borrowed from another pair.
+    // The comparison-star reason is told only for a pair whose OWN comparison star is outside the floor, with that pair's own star; it is never borrowed from another pair.
     const lead = `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed.`;
     if (p.control_check === "outside_floor" && p.control_star) return `${lead} A comparison star differs by ${controlPercent(p)}% ± ${controlErrorPercent(p)}%, so the readings may have shifted.`;
     if (p.control_check === "within_floor") return `${lead} The comparison star of this pair agrees, but one in another pair of photos differs, so the readings may have shifted.`;
@@ -62,7 +63,7 @@ export function plainCount(r: Pick<Analysis, "comparisons" | "n_epochs" | "n_usa
   return `We could compare ${n} pairs of photos.`;
 }
 
-/** Audit Q15: the closest stored star name to what was typed (at most two edits away after dropping case, spaces and punctuation), else null. */
+/** The closest stored star name to what was typed (at most two edits away after dropping case, spaces and punctuation), else null. */
 export function didYouMean(typed: string, names: string[]): string | null {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const a = norm(typed);
@@ -96,14 +97,16 @@ const CODE_TEXT: Record<string, { what: string; next: string }> = {
   daily_limit: { what: "The live searches for today are used up.", next: "Open one of the three stars above." },
   analysis_timeout: { what: "That took too long and was stopped.", next: "Try again, or open one of the three stars above." },
 };
+// Plain words for a failed request; the server's code decides the cause when it sends one.
 export function plainError(msg: string, code?: string | null): { what: string; next: string } {
   // The server's own code decides the cause when it sends one; the wording of the message is the fallback.
   const e = (code && CODE_TEXT[code]) || plainErrorBase(msg);
   const m = msg.match(/Did you mean "([^"]+)"\?/);
   return m ? { ...e, next: `${e.next} Did you mean ${m[1]}?` } : e;
 }
+// Fallback: guess the cause from the wording of the message.
 function plainErrorBase(msg: string): { what: string; next: string } {
-  // Audit H4: each cause gets its own sentence, and "the list" is always "the three stars above" (there is no list, only three cards).
+  // Each cause gets its own sentence, and "the list" is always "the three stars above" (there is no list, only three cards).
   if (/Name resolution|Sesame|name (look ?up|resolution).{0,30}disabled/i.test(msg)) return { what: "This demo cannot look up star names here.", next: "Try one of the three stars above." };
   if (/stored.?only|only (has|holds) the three stored|not stored here|needs a live archive request/i.test(msg)) return { what: "This server only has the three stored stars.", next: "Open one of the three stars above." };
   if (/no (spherex )?(exposures?|photos?|observations?)|not covered|no coverage/i.test(msg)) return { what: "SPHEREx has no photos of this spot yet.", next: "Try another star, or open one of the three stars above." };

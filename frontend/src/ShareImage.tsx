@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CARD_H, CARD_W, shareCardLines, shareFileName, type ShareCardInput } from "./shareCard";
 
+// Draws the share card on a canvas from its text lines.
 function draw(i: ShareCardInput): HTMLCanvasElement {
   const L = shareCardLines(i);
   const c = document.createElement("canvas"); c.width = CARD_W; c.height = CARD_H;

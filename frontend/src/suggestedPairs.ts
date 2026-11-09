@@ -1,8 +1,10 @@
-// HIPPARCHUS: the short list "Suggested pairs at the same wavelength" of the image-series card (feature 3). Pure helpers; no runtime imports
+// HIPPARCHUS: the short list "Suggested pairs at the same wavelength" of the image-series card. Pure helpers; no runtime imports
 // (tests/suggestedPairs.test.mjs transpiles this file alone). It reads the pairs the existing pair check already made: nothing is recomputed here.
+// The parts of a pair this list reads, and a pair with its verdict and wavelength gap.
 export interface SuggestedInput { pair_id: number; a: string; b: string; dt_days: number; lambda_a_um: number; lambda_b_um: number }
 export interface Suggested<P extends SuggestedInput> { pair: P; valid: boolean; dlambda_um: number }
 
+// The most pairs offered.
 export const MAX_SUGGESTED = 5;
 
 /** Valid comparisons first, then the same-visit pairs (the null tests), each group closest in wavelength first, at most MAX_SUGGESTED in all. */

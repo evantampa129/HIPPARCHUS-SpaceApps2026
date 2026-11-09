@@ -3,6 +3,7 @@
 import { abMag, apertureMicroJy, floorMag, sigmaMag } from "./magnitude";
 import { lightCurve, mjdDate } from "./series";
 
+// Shapes of the epochs and pairs this module reads, and of the curve it returns.
 interface E { obs_id: string; mjd: number; date_obs: string; wavelength_um: number; bandwidth_um?: number; usable: boolean; issues?: { code: string; message?: string }[] }
 interface Ph { flux: number; flux_err: number }
 interface Pr { a: string; b: string; flux_a: Ph; flux_b: Ph; sr_per_pixel?: number | null; calibration_floor?: number | null; flux_ratio?: number | null; significance?: number | null }
@@ -10,6 +11,7 @@ export interface MagPoint { id: string; mjd: number; date: string; m: number; er
 export interface FlaggedEpoch { id: string; mjd: number; date: string; reason: string }
 export interface MagCurve { points: MagPoint[]; flagged: FlaggedEpoch[]; floor: number | null; lam: string; first: string; last: string }
 
+// True for a finite number.
 const ok = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 
 /** Null when the light curve has fewer than two epochs or the pixel size (needed for an AB magnitude) is missing. */

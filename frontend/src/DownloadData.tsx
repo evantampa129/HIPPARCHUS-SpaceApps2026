@@ -6,6 +6,7 @@ import { photometryCsv, photometryRows, photometryVotable, type ExInput } from "
 /** The method version as the repository names it (the same string the Reproduce card shows). */
 export const METHOD_VERSION = "ensemble-v2.1";
 
+// Saves text to a file by clicking a temporary download link.
 function save(body: string, mime: string, filename: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([body], { type: mime }));

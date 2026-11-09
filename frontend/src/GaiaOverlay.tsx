@@ -3,6 +3,7 @@
 import { gridToSvg } from "./combine";
 import { GaiaFrame, markRadius } from "./gaiaFrame";
 
+// SVG circles for catalogue stars at the date of the shown frame.
 export default function GaiaOverlay({ gaia, kind = "gaia" }: { gaia: GaiaFrame; kind?: "gaia" | "catwise" }) {
   const wise = kind === "catwise";
   const name = wise ? "CatWISE2020" : "Gaia DR3";

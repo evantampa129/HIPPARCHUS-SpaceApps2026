@@ -7,12 +7,14 @@
 // Nothing here is measured: every number is a re-expression of one the analysis already holds. A ratio at or below zero, a missing value or a value
 // that is not finite gives null, never NaN.
 
+// Constants of the magnitude formulas above: 2.5 / ln 10, and the AB zero point for fluxes in microjansky.
 export const MAG_PER_LN = 2.5 / Math.LN10; // 1.0857362...
 export const AB_ZERO_UJY = 23.9;
 
 /** Optical (ASAS-SN) and infrared (SPHEREx) magnitudes are measured in different bands: the sentence shown beside every ASAS-SN card. */
 export const OPTICAL_VS_INFRARED_NOTE = "Optical (ASAS-SN) and infrared (SPHEREx) magnitude changes are not directly comparable; the comparison is qualitative.";
 
+// True for a finite number; a missing or non-finite value never reaches a formula.
 const ok = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x);
 
 /** Change in magnitude for a later / earlier flux ratio. Null unless the ratio is a finite number above zero. */
@@ -50,6 +52,7 @@ export function apertureMicroJy(sumMJyPerSr: number | null | undefined, srPerPix
   return Number.isFinite(v) ? v : null;
 }
 
+// The real minus sign used in signed magnitudes.
 const MINUS = "\u2212";
 /** A signed magnitude with a real minus sign and two decimals (three below 0.1): "−1.02", "+0.25", "+0.025". */
 export function fmtSigned(m: number): string {
@@ -125,7 +128,7 @@ export function abLine(p: MagPair | null | undefined): string | null {
 /** The two calibration floors of the stored control stars (central 2.34%, conservative 10.03%), as fractions: the floors a page text names when it does not carry its own. */
 export const STANDARD_FLOORS: readonly number[] = [0.0234, 0.1003];
 
-/** Round A6, item 3: puts the size in magnitudes beside every percentage of a text that is one of the given floors ("2.3%" becomes "2.3% (0.025 mag)", "10%" becomes "10% (0.10 mag)").
+/** Puts the size in magnitudes beside every percentage of a text that is one of the given floors ("2.3%" becomes "2.3% (0.025 mag)", "10%" becomes "10% (0.10 mag)").
  *  Only the percentages of those floors are touched, each once (a text already carrying the magnitude is left as it is), so the sentences of the page and their tests keep their own wording. */
 export function floorsInMag(text: string, floors: readonly (number | null | undefined)[] = STANDARD_FLOORS): string {
   let out = text;

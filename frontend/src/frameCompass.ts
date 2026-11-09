@@ -1,6 +1,7 @@
 // HIPPARCHUS: the compass (north and east) and the scale bar drawn on every frame of the image player, from the WCS of each frame (display only).
 // Pure helpers, no runtime imports (tests/frameCompass.test.mjs transpiles this file alone). The server returns, per frame, the directions of north and east in
 // the pixel grid (x to the right, y upwards, as the PNGs) and the arcsec per pixel (GET /explore/frame_geometry/{aid}).
+// Per frame: north and east in the pixel grid, the arcsec per pixel and the image size.
 export interface FrameGeometry { north: [number, number]; east: [number, number]; pixel_arcsec: number; shape: [number, number] }
 export interface CompassLayout {
   /** Where the arrow of north and of east ends, in a 0-100 square (y downwards, as the screen), starting at `centre`. */
@@ -10,6 +11,7 @@ export interface CompassLayout {
   label: string;
 }
 
+// Round scale-bar lengths to choose from, and the sizes of the drawing in the 0-100 square.
 export const BAR_CHOICES_ARCSEC = [1, 2, 5, 10, 15, 20, 30, 60, 120, 300];
 const ARROW = 11;          // length of an arrow in the 0-100 square
 const LETTER_MARGIN = 7;         // the letters of the compass stay this far from every edge of the frame (0-100 square)

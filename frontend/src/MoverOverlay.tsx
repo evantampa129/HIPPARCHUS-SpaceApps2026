@@ -3,6 +3,7 @@
 import { gridToSvg } from "./combine";
 import { MoversAnswer } from "./movers";
 
+// SVG marks for the fitted position of each found track on one frame.
 export default function MoverOverlay({ movers, obsId, shape }: { movers: MoversAnswer; obsId: string; shape: number[] }) {
   const marks = movers.tracks.map((t) => ({ t, f: t.frames[obsId] })).filter((m) => m.f);
   if (marks.length === 0) return null;

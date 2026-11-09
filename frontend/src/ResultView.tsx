@@ -35,16 +35,20 @@ import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
 import { typo, words } from "./typography";
 
+// The three views of the compare stage.
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
 
+// Formats a number with one decimal, or "n/a" when it is missing.
 const f1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(1));
+// Formats a number with two decimals, or "n/a" when it is missing.
 const f2 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(2));
+// The date part of an epoch's observation time.
 const day = (e?: Epoch) => e?.date_obs.slice(0, 10) ?? "";
 
 export { headlinePair, runVerdict };
 
-/** Round 1d: the stored asteroid example is a moving object, so no sentence of it says "star" and no brightness verdict is given. */
+/** The stored asteroid example is a moving object, so no sentence of it says "star" and no brightness verdict is given. */
 export const movingHeadline = (name: string, frames: number): string => `${name}: tracked across ${frames} frames; no brightness comparison is made for a moving object`;
 export const MOVING_SENTENCE = "This is a known moving object. The frames show it crossing the field, and the line follows it. No brightness comparison is made for a moving object.";
 
@@ -53,7 +57,7 @@ export function resultTitle(name: string, kind: ChipKind, p: Pair | null, cautio
   if (kind === "refused") return `${name}: no valid comparison`;
   if (kind === "notsig") return `${name}: no clear change`;
   const down = !!p && p.flux_ratio != null && p.flux_ratio < 1;
-  // Item 1 (round A4): a pair that is statistically different but fails the cautious floor says so in the headline, in the words the sentence below uses.
+  // A pair that is statistically different but fails the cautious floor says so in the headline, in the words the sentence below uses.
   if (kind === "likely" && cautious) return `${name}: statistically different, but not once the cautious calibration allowance is counted. Not confirmed`;
   if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
   return `${name} ${down ? "faded" : "brightened"}`;
@@ -73,17 +77,17 @@ export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat:
 export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "n_epochs">, kind: ChipKind): string {
   const k = ruleCounts(r);
   if (kind === "refused") return r.n_usable === 0 ? "No epoch passed the quality checks, so nothing was compared and nothing is said about the star." : "No pair of exposures can be compared, so nothing is said about the star.";
-  // RULE CHANGE (owner 2026-12-16): pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
+  // Pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
-  // RULE CHANGE (owner 2026-12-17): "likely" also covers a change that holds with the central floor but not with the cautious one.
+  // "likely" also covers a change that holds with the central floor but not with the cautious one.
   if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still ${(k.central ?? 0) === 1 ? "does" : "do"} with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
   if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but ${r.comparisons.some((c) => c.control_check === "outside_floor") ? "a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change)" : "no comparison star in these photos could check the calibration"}, so a calibration shift cannot be ruled out and the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still ${k.conservative === 1 ? "does" : "do"} with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
 
-/** E2 (owner 2026-12-15): a three-level "How sure are we" line made only from the counts the result already carries. */
+/** A three-level "How sure are we" line made only from the counts the result already carries. */
 export function bhText(r: Pick<Analysis, "comparisons">): string {
   const sig = r.comparisons.map((c) => c.significance_with_floor).filter((x): x is number => x != null && Number.isFinite(x));
   const k = ruleCounts(r);
@@ -99,6 +103,7 @@ function likelyLevel(r: Pick<Analysis, "comparisons">): string {
   return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;
 }
 
+// The "How sure are we" line, built from the counts the result already holds.
 export function sureLine(r: Pick<Analysis, "comparisons">): string {
   const k = ruleCounts(r);
   const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
@@ -106,6 +111,7 @@ export function sureLine(r: Pick<Analysis, "comparisons">): string {
   return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
 }
 
+// Props of the result view.
 interface Props {
   r: Analysis;
   name: string;
@@ -135,6 +141,7 @@ const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye;
 /** The wavelength rule of the pair check: |Δλ| of at most this fraction of the narrower channel (backend/hipparchus/compare.py MAX_DLAMBDA_FRACTION; a test keeps the two equal). */
 export const MAX_DLAMBDA_FRACTION = 0.5;
 
+// The result page: compare stage, epoch timeline and side panel.
 export default function ResultView({ r, name, official, simbadId, quickLook, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
   const moving = !!r.stored_example;
   const kind = displayOnly || moving ? null : runVerdict(r);
@@ -162,7 +169,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     catch { setShareNote(`Your browser did not allow copying. The link is ${shareUrl}`); }
   };
   const ea = p ? r.epochs.find((e) => e.obs_id === p.a) : undefined, eb = p ? r.epochs.find((e) => e.obs_id === p.b) : undefined;
-  // Group 3 (owner 2026-12-15): "Save this result" builds a one-page print view from what is already on screen. Nothing is computed or stored on the server.
+  // "Save this result" builds a one-page print view from what is already on screen. Nothing is computed or stored on the server.
   const saveInfo = (): SaveInfo => {
     const link = shareUrl ?? window.location.href;
     const base = p ? `${new URL(API, window.location.href).href.replace(/\/$/, "")}/analysis/${r.analysis_id}/pair/${p.pair_id}` : "";
@@ -269,18 +276,20 @@ function WhatItMeans({ id }: { id: string }) {
 }
 
 // A refusal is a result, so it shows what was refused: the first and the last photo as the server draws them (the pixels we ignore in red, so the overloaded core is
-// marked), and one plain sentence on why we say no. (Owner 2026-12-15, item 5: this replaces the empty "There is no pair to show" box.)
+// marked), and one plain sentence on why we say no. (This replaces the empty "There is no pair to show" box.)
 /** True when every photo has its flagged pixels reported as saturated or overloaded (the message the pipeline wrote), so the plain reason is "too bright". */
 export function tooBright(r: Pick<Analysis, "epochs" | "n_usable">): boolean {
   return r.n_usable === 0 && r.epochs.length > 0 && r.epochs.every((e) => e.issues.some((i) => i.code === "flagged_pixels" && /SATURAT|OVERFLOW|BLOOM/i.test(i.message)));
 }
-/** Audit Q3/Q9: the reason on the result itself, in the owner's words, only when the pipeline's own flags say so. */
+/** The reason on the result itself, in the owner's words, only when the pipeline's own flags say so. */
 export const TOO_BRIGHT_LINE = "Too bright for SPHEREx: its pixels are overloaded, so nobody can measure a change.";
+// One plain sentence on why no pair can be compared.
 export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): string {
   return r.n_usable === 0
     ? `We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
     : `We say no: no two of the ${r.n_epochs} photos can be compared fairly, so any comparison would measure the camera, not the star.`;
 }
+// What the stage shows when there is no pair to compare.
 function NoStage({ r, displayOnly, name, moving = false }: { r: Analysis; displayOnly: boolean; name: string; moving?: boolean }) {
   const eps = [...r.epochs].sort((a, b) => a.mjd - b.mjd);
   const pair = eps.length >= 2 ? [eps[0], eps[eps.length - 1]] : [];
@@ -311,7 +320,7 @@ function NoStage({ r, displayOnly, name, moving = false }: { r: Analysis; displa
 // The control is a real range input laid over the picture, so the keyboard and the pointer both work and a screen reader hears both epochs and wavelengths.
 function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb?: Epoch; explore: boolean }) {
   const [mode, setMode] = useState<StageMode>("split");
-  // Audit M14: the split line starts off the centre, where the star is, so the handle does not hide it.
+  // The split line starts off the centre, where the star is, so the handle does not hide it.
   const [v, setV] = useState(30);
   const [fail, setFail] = useState(false);
   useEffect(() => setFail(false), [p.pair_id]);
@@ -383,7 +392,7 @@ function StageTimeline({ r, p, onPick, explore }: { r: Analysis; p: Pair | null;
 }
 
 
-/** A7 item 2: the line for a pair inside the noise: "within the noise" only where photon noise itself is below the rule; otherwise the allowance sentence. */
+/** The line for a pair inside the noise: "within the noise" only where photon noise itself is below the rule; otherwise the allowance sentence. */
 function noiseLine(p: Pair, kind: ChipKind | null, explore: boolean): string | null {
   const nk = noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: withinNoise(p, kind, FLOOR_INFO.rule_sigma), ruleSigma: FLOOR_INFO.rule_sigma });
   if (nk === null) return null;
@@ -391,13 +400,14 @@ function noiseLine(p: Pair, kind: ChipKind | null, explore: boolean): string | n
   return allowanceSentence({ significance: p.significance!, significanceWithFloor: p.significance_with_floor!, floorPercent: ((p.calibration_floor ?? FLOOR_INFO.central) * 100).toFixed(1), floorMagText: floorMag(p.calibration_floor ?? FLOOR_INFO.central) == null ? null : fmtSize(floorMag(p.calibration_floor ?? FLOOR_INFO.central)!) }, explore);
 }
 
-/** The words after the big ratio. Audit Q8/H6: a ratio that is within the noise is never worded as "fainter" or "brighter"; it says so. */
+/** The words after the big ratio. A ratio that is within the noise is never worded as "fainter" or "brighter"; it says so. */
 function bigNumUnit(p: Pair, kind: ChipKind | null): string {
   const d = Math.round(p.dt_days);
   const nl = noiseLine(p, kind, false);
   return nl ? `between two photos ${d} days apart. ${nl}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
 }
 
+// The side panel with the verdict, the numbers and the next steps for the chosen pair.
 function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
   const { pkind, pr } = pairView(r, p, kind);
   const moving = !!r.stored_example;
@@ -491,7 +501,7 @@ function MagLines({ p }: { p: Pair | null }) {
 }
 
 /** Before and after as two bars on one scale, with the pair's own uncertainty on each bar and, when the difference is inside it, the plain line saying so
- *  (owner 2026-12-15, item 3: a result that is not significant never gets bars that look like a big change). */
+ *  (a result that is not significant never gets bars that look like a big change). */
 function BeforeAfter({ p, kind }: { p: Pair; kind: ChipKind | null }) {
   const b = brightnessBarsWithError(p);
   if (!b) return null;
@@ -519,7 +529,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
   // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
   const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
-    // Round A5, item 1: a pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
+    // A pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
     : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, within the cautious calibration allowance: not confirmed`
     : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
     : "there is no clear change";

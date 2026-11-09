@@ -1,4 +1,5 @@
-// HIPPARCHUS: pure helpers for the moving-object search (R4). No runtime imports (tests/movers.test.mjs transpiles this file alone).
+// HIPPARCHUS: pure helpers for the moving-object search. No runtime imports (tests/movers.test.mjs transpiles this file alone).
+// Shapes of the moving-object answer: one frame of a track, the known-body match, a track, and the whole answer.
 export interface MoverFrame { x: number; y: number; detected: boolean }
 export interface MoverMatch { status: "matched" | "no_match" | "unavailable"; note: string; name?: string; separation_arcsec?: number }
 export interface MoverTrack {
@@ -7,6 +8,7 @@ export interface MoverTrack {
 }
 export interface MoversAnswer { status: "ok" | "too_few_frames" | "unavailable"; label: string; reason: string | null; n_frames: number; tracks: MoverTrack[]; what?: string; example?: boolean; shape?: number[]; ra?: number; dec?: number; detector?: string }
 
+// Server paths: the search of one analysis, the stored example, and a stored star's result.
 export const moversPath = (aid: string) => `/explore/movers/${aid}`;
 /** The stored example: a known asteroid in stored cutouts (the same finder, compared with stored JPL Horizons positions). */
 export const moverExamplePath = "/explore/mover_example";
@@ -15,11 +17,13 @@ export const moverExampleAnalysisPath = "/explore/mover_example/analysis";
 // The stored result of a preset star, built only from the stored files of the server (no archive request).
 export const storedPresetAnalysisPath = (id: string): string => `/explore/stored_preset/${id}/analysis`;
 
+// True when a response has a known status, a track list and a label.
 export function validMovers(v: unknown): v is MoversAnswer {
   const a = v as MoversAnswer | null;
   return !!a && (a.status === "ok" || a.status === "too_few_frames" || a.status === "unavailable") && Array.isArray(a.tracks) && typeof a.label === "string";
 }
 
+// Compass point of a bearing in degrees (0 is north, 90 is east).
 const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 export const bearingWord = (deg: number): string => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 
@@ -30,6 +34,7 @@ export function trackLine(t: MoverTrack): string {
   return `Track ${t.id}: ${t.speed_arcsec_per_hour.toFixed(1)} arcsec per hour toward the ${bearingWord(t.bearing_deg)}, ${t.n_detections} detections in ${t.n_visits} visits.${m}`;
 }
 
+// The one sentence about how many tracks were found, or why no search was made.
 export function moversSummary(a: MoversAnswer): string {
   if (a.status === "too_few_frames" || a.status === "unavailable") return a.reason ?? "Too few usable frames for a search.";
   const n = a.tracks.length;

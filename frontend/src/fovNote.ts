@@ -1,4 +1,4 @@
-// HIPPARCHUS: the notes about the field of view (fix round M1 and M11, owner 2026-12-17). No imports (tests/fovNote.test.mjs transpiles this file alone). Wording only.
+// HIPPARCHUS: the notes about the field of view. No imports (tests/fovNote.test.mjs transpiles this file alone). Wording only.
 
 /** Under the control: the image of the series changes only when a new analysis is run. */
 export const FOV_REFRESH_NOTE = "The field you choose is used the next time you press Analyse (or open a star); the images and the answer on the page do not change until then.";

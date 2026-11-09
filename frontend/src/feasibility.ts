@@ -1,4 +1,4 @@
-// HIPPARCHUS: the Planet X feasibility illustration (R2). Geometry and a stored table only; nothing here is measured or calibrated.
+// HIPPARCHUS: the Planet X feasibility illustration. Geometry and a stored table only; nothing here is measured or calibrated.
 // Assumptions, each cited or taken from a stored file:
 //  - Reflex (parallax) motion near opposition = Earth's mean motion 0.9856 deg/day divided by the distance in AU, i.e. 3548.2 arcsec/day / d
 //    (Gaussian gravitational constant k = 0.01720209895 rad/day; the body's own orbital motion, about 5% of this at 400 AU and less beyond, is neglected).
@@ -15,6 +15,7 @@ export const PAIR_GAP_DAYS = { min: 182, max: 371 }; // the 8 accepted RW Aur pa
 // completeness at S/N > 3 against injected flux in units of the local flux error (stored, SIMULATED, 57 injections per level)
 export const RECOVERY: ReadonlyArray<readonly [number, number]> = [[1, 0.14035], [2, 0.19298], [3, 0.33333], [5, 0.77193], [10, 1.0], [20, 1.0]];
 
+// Motion of a body at a given distance: arcsec per day, pixels per day, days to cross the cutout, pixels moved in some days.
 export const motionArcsecPerDay = (au: number) => ARCSEC_PER_DAY_AT_1AU / au;
 export const motionPixelsPerDay = (au: number) => motionArcsecPerDay(au) / PIXEL_ARCSEC;
 export const daysToCrossCutout = (au: number) => CUTOUT_PIXELS / motionPixelsPerDay(au);
@@ -33,6 +34,7 @@ export function recoveryAt(k: number): number {
   return RECOVERY[RECOVERY.length - 1][1];
 }
 
+// What the two sliders produce: wording for the motion and the flux, and a level.
 export type Verdict = { motion: string; stays: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
 
 /** What the two sliders mean. fluxAt400 is the body's flux, in local flux errors, if it were at 400 AU; it is scaled to the chosen distance. */

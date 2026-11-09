@@ -10,6 +10,7 @@ import { words } from "./typography";
 // Compare any two epochs of an analysis. Whether two exposures may be compared is
 // decided by the backend (compare.compatibility); this file only shows its answer.
 
+// Formats a number to fixed decimals, or "n/a" when it is missing.
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 
 // Compatibility of every other epoch with the reference epoch; null while loading or without a reference.
@@ -24,11 +25,13 @@ export function useCompat(r: Analysis | null, ref: string | null) {
   return { data, err };
 }
 
+// The three ways two images can be compared.
 type Mode = "side" | "blink" | "slider";
 const MODES: { id: Mode; label: string }[] = [
   { id: "side", label: "Side by side" }, { id: "blink", label: "Blink" }, { id: "slider", label: "Before / after slider" },
 ];
 
+// Props of the epoch compare view.
 interface Props {
   r: Analysis;
   refId: string | null;
@@ -37,6 +40,7 @@ interface Props {
   onPair: (p: Pair) => void;
 }
 
+// Pick a reference epoch and compare it with another, side by side, blinking or with a slider.
 export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props) {
   const [other, setOther] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<CompatRow | null>(null);
@@ -129,6 +133,7 @@ export default function EpochCompare({ r, refId, onRef, compat, onPair }: Props)
   );
 }
 
+// Draws the chosen comparison mode for one pair, with a fallback when an image fails.
 function PairModes({ r, p, mode }: { r: Analysis; p: Pair; mode: Mode }) {
   const base = `${API}/analysis/${r.analysis_id}/pair/${p.pair_id}`;
   const ea = r.epochs.find((e) => e.obs_id === p.a), eb = r.epochs.find((e) => e.obs_id === p.b);
@@ -155,8 +160,10 @@ function PairModes({ r, p, mode }: { r: Analysis; p: Pair; mode: Mode }) {
   );
 }
 
+// Props shared by the blink and slider views.
 interface ImgProps { a: string; b: string; la: string; lb: string; alt: (w: string, l: string) => string; onErr: () => void }
 
+// Alternates the two images; it does not start by itself when reduced motion is asked for.
 function Blink({ a, b, la, lb, alt, onErr }: ImgProps) {
   // Blinking never starts by itself for people who asked their system for less motion.
   const [on, setOn] = useState(!prefersReducedMotion());
@@ -180,6 +187,7 @@ function Blink({ a, b, la, lb, alt, onErr }: ImgProps) {
   );
 }
 
+// Shows the two images stacked with a slider that cuts one away.
 function Slider({ a, b, la, lb, alt, onErr }: ImgProps) {
   // The later image lies under the earlier one; the slider sets how much of the earlier one is cut away on the right.
   const [v, setV] = useState(50);

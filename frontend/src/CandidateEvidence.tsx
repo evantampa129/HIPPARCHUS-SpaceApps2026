@@ -17,6 +17,7 @@ const HYPOTHESES: [string, string][] = [
   ["H3", "H3, per-epoch offsets"], ["HT", "HT, a heavy-tail point"],
 ];
 
+// Table of the prior sensitivity of the stored model comparison.
 function Sensitivity({ mc }: { mc: ModelComparison }) {
   const rows = sensitivityRows(mc.sensitivity, "event_scale");
   if (rows.length < 2) return <p role="status">Prior sensitivity: unavailable in the stored evidence.</p>;
@@ -51,6 +52,7 @@ function Sensitivity({ mc }: { mc: ModelComparison }) {
   );
 }
 
+// Shows the stored model comparison of one candidate, with its limits.
 function ModelPanel({ mc }: { mc: ModelComparison }) {
   return (
     <section aria-labelledby="ev-mc-h">
@@ -92,6 +94,7 @@ function ModelPanel({ mc }: { mc: ModelComparison }) {
   );
 }
 
+// Loads and shows the stored evidence for one candidate id.
 export default function CandidateEvidence({ candidateId }: { candidateId: string }) {
   const [ev, setEv] = useState<Evidence | null>(null);
   const [error, setError] = useState<string | null>(null);

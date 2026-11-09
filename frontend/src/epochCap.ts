@@ -1,5 +1,6 @@
 // The notice for a capped live analysis, and the label of the stored stability table. No imports, so the tests load it on its own.
 
+// How many epochs the server used out of those available, and the date span.
 export interface EpochCap { used: number; available: number; first_date?: string; last_date?: string }
 
 /** The sentence to show when the server capped the analysis, else null. `published` is where the all-epoch result is. */
@@ -7,7 +8,7 @@ export function capNotice(cap: EpochCap | undefined | null, stored = true): stri
   if (!cap || !(cap.used < cap.available)) return null;
   const span = cap.first_date && cap.last_date ? `, spread over ${cap.first_date}\u2013${cap.last_date}` : "";
   const used = `${cap.used} of ${cap.available} epochs used${span} (the first and the last epoch and an even spread between them)`;
-  // Audit H5: only a stored star has a published full run; a free search says just what it used.
+  // Only a stored star has a published full run; a free search says just what it used.
   return stored ? `${used}; the published result uses all ${cap.available}: see` : `${used}.`;
 }
 

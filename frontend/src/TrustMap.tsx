@@ -8,6 +8,7 @@ import { typo } from "./typography";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
 import { refusedPicker } from "./whyNot";
 
+// Grid of epoch pairs coloured by whether they were compared, tested as null or refused.
 export default function TrustMap({ aid, message, onHover }: { aid: string; message: ResultMessage | null; onHover?: (obsIds: string[]) => void }) {
   const [d, setD] = useState<TrustMapData | null>(null);
   const [err, setErr] = useState("");

@@ -2,28 +2,34 @@
 // the page only parses and shows what the stored artifacts say. A response without the status flags is refused, so a
 // malformed or tampered answer can never be drawn as if it were evidence.
 
+// Status vocabularies used by the stored evidence files.
 export type ModuleStatus = "BLOCKED" | "EXPERIMENTAL" | "NOT_CALIBRATED";
 export type EvidenceState = "current" | "stale" | "partial" | "unavailable" | "modified" | "unreadable";
 export type ArtifactCheck = "verified" | "missing" | "hash_mismatch" | "unreadable";
 export type CandidateStatus = "UNCALIBRATED" | "INCONCLUSIVE" | "REQUIRES_REVIEW" | "SUPPORTED_CANDIDATE" | "REJECTED";
 
+// Where a stored file lives and whether its recorded hash still matches.
 export interface ArtifactProvenance {
   id: string; path: string; sha256: string | null; expected_sha256: string; size_bytes: number | null;
   check: ArtifactCheck; artifact_status: "current" | "stale" | "partial"; stale_reason: string | null;
 }
+// A module's review state, and the summary of one module with its stored files.
 export interface ReviewInfo { state: string; verdict: string | null; note: string }
 export interface ModuleSummary {
   module: string; name: string; scientific_status: ModuleStatus; evidence_state: EvidenceState;
   review: ReviewInfo; limitations: string[]; artifacts: ArtifactProvenance[];
 }
+// The index of all modules, as served.
 export interface EvidenceIndex {
   notice: string; schema_version: string; is_discovery: false; validated: false;
   modules: ModuleSummary[]; registry: ArtifactProvenance | null;
 }
+// One detection in a benchmark image, and one row of the prior-sensitivity table.
 export interface Detection { x: number; y: number; peak_snr: number; sharpness: number; n_pix: number }
 export interface SensitivityPoint {
   varied: string; value: number; log_bf_H1: number; log_bf_H2: number; log_bf_H3: number; log_bf_HT: number; top_scoring: string;
 }
+// Single-exposure reading and the project's own flag counts for a candidate.
 export interface SingleExposureReading {
   exposure: string; event_z_in_own_error: number; chi2_H0: number; chi2_after_one_free_delta: number;
   max_log_likelihood_ratio: number; delta_mle_over_own_formal_error: number;
@@ -32,6 +38,7 @@ export interface ProjectRecord {
   n_flagged: number; n_independent_flagged: number; reliability_category: string;
   empirical_p_numeric: number | null; empirical_p_bonferroni_adjusted: number | null;
 }
+// The stored model comparison of a candidate; its scores are not probabilities.
 export interface ModelComparison {
   module: "M4"; scientific_status: ModuleStatus; scores_are_probabilities: false; reading: string; field_label: string;
   development_field_only: true; caveat: string; n_pairs: number; n_exposures: number; snr: number; max_abs_nominal_z: number;
@@ -41,11 +48,13 @@ export interface ModelComparison {
   trend_z_fitted_extra_variance: number | null; sensitivity: SensitivityPoint[];
   single_exposure_reading: SingleExposureReading | null; single_exposure_note: string; project_record: ProjectRecord | null; m2_note: string;
 }
+// The stored benchmark of what a detector finds at the candidate's position.
 export interface Detectability {
   module: "M1"; scientific_status: ModuleStatus; kind: "candidate_reproduction"; benchmark_label: string; obs_id: string;
   pixel_xy: number[]; image_value: number; variance_pixel: number; variance_5x5_median: number; variance_factor: number;
   detections: Record<string, Detection | null>; reading: string[]; benchmark_limitations: string[]; not_a_completeness_claim: true;
 }
+// A reason a piece of evidence is not available, and the full response for one candidate.
 export interface UnavailableEvidence { kind: string; module: string; reason: string }
 export interface CandidateEvidence {
   notice: string; schema_version: string; candidate_id: string; scientific_status: CandidateStatus; statistical_validity: string;
@@ -54,9 +63,11 @@ export interface CandidateEvidence {
   modules: ModuleSummary[]; provenance: ArtifactProvenance[];
 }
 
+// Values accepted when checking a response.
 const MODULE_STATUSES: ModuleStatus[] = ["BLOCKED", "EXPERIMENTAL", "NOT_CALIBRATED"];
 const CANDIDATE_STATUSES: CandidateStatus[] = ["UNCALIBRATED", "INCONCLUSIVE", "REQUIRES_REVIEW", "SUPPORTED_CANDIDATE", "REJECTED"];
 
+// True for a plain object (not null, not an array).
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
 /** Refuse anything that is not a well-formed, honest evidence response. Throws with a short reason. */
@@ -78,6 +89,7 @@ export function parseCandidateEvidence(x: unknown): CandidateEvidence {
   return x as unknown as CandidateEvidence;
 }
 
+// Refuse an evidence index that is malformed or lacks the status flags.
 export function parseEvidenceIndex(x: unknown): EvidenceIndex {
   if (!isObj(x) || x.is_discovery !== false || x.validated !== false || !Array.isArray(x.modules)) throw new Error("the evidence index is malformed");
   for (const m of x.modules as unknown[]) {
@@ -122,12 +134,14 @@ export function logXPoints(rows: SensitivityPoint[], key: "log_bf_H1" | "log_bf_
 }
 
 // ---- M1 completeness summary (synthetic injection-recovery) ----
+// A recovered fraction with its stored intervals, and one row of the completeness table.
 export interface Fraction {
   k: number; n: number; fraction: number; cp95_independent: number[]; bootstrap95_host_epochs: number[] | null;
   design_effect_host: number | null; cp95_design_effect_corrected: number[] | null;
 }
 export interface CompletenessRow { level: string; n_injected: number; snr_achieved_median: number | null; with_variance_map: Fraction; without_variance_map: Fraction }
 export interface CompletenessCurve { kind: string; axis: "label_expected_aperture_snr" | "matched_filter_snr_bin"; rows: CompletenessRow[] }
+// The stored completeness data and the full response around it.
 export interface M1CompletenessData {
   label: string; kind: "synthetic_injection_recovery"; not_performance_on_real_unknown_sources: true; source: { path: string; sha256: string };
   seed: number; detection_nsigma: number; match_radius_px: number; n_host_epochs: number; independent_unit: string; curves: CompletenessCurve[];
@@ -160,6 +174,7 @@ export const fracText = (f: Fraction | null | undefined): string => (f == null |
 export const intervalText = (iv: number[] | null | undefined): string => (iv && iv.length === 2 && iv.every(isFinite) ? `[${(100 * iv[0]).toFixed(1)}, ${(100 * iv[1]).toFixed(1)}]%` : "unavailable");
 
 // ---- reproduction bundles and reports (existing /api/reproduce) ----
+// A reproduction case offered for download.
 export interface ReproCase { case: string; title: string }
 const CASE_ID = /^[a-z0-9_]{1,40}$/;
 
@@ -169,9 +184,11 @@ export function parseReproCases(x: unknown): ReproCase[] {
   return x.filter((c): c is Record<string, unknown> => isObj(c) && typeof c.case === "string" && CASE_ID.test(c.case) && typeof c.title === "string")
     .map((c) => ({ case: c.case as string, title: c.title as string }));
 }
+// Download links of a case, built from its id.
 export const reproLinks = (id: string): { bundle: string; report: string } => ({ bundle: `/api/reproduce/${encodeURIComponent(id)}.zip`, report: `/api/report/${encodeURIComponent(id)}.html` });
 
 // ---- offline demonstration dataset ----
+// One file of the offline demonstration dataset, and the status of the whole dataset.
 export interface DemoFile { role: string; target: string; obs_id: string; detector: string | null; bytes: number; fits_sha256: string; check: "verified" | "missing" | "hash_mismatch" }
 export interface DemoStatus {
   notice: string; schema_version: string; enabled: boolean; scientific_status: ModuleStatus; is_discovery: false; validated: false; reason: string | null;
@@ -179,6 +196,7 @@ export interface DemoStatus {
   all_verified: boolean | null; total_bytes: number | null; files: DemoFile[]; unavailable_offline: string[];
 }
 
+// Refuse a demonstration status that is malformed or lacks the status flags.
 export function parseDemoStatus(x: unknown): DemoStatus {
   if (!isObj(x) || x.is_discovery !== false || x.validated !== false || typeof x.enabled !== "boolean" || !Array.isArray(x.files) || !Array.isArray(x.unavailable_offline)) {
     throw new Error("the demonstration status is malformed or does not declare is_discovery=false and validated=false");
@@ -195,12 +213,14 @@ export function demoVerdict(d: DemoStatus): string {
 }
 
 // ---- exposure -> candidate relationships (identifier match only) ----
+// Shapes of the exposure-to-candidate relationship response.
 export interface FileProvenance { path: string; sha256: string; size_bytes: number }
 export interface ExposureCandidate { candidate_id: string; scientific_status: CandidateStatus; roles: string[]; cutout_available: boolean }
 export interface ExposureRelations {
   notice: string; schema_version: string; obs_id: string; is_discovery: false; validated: false; basis: string;
   in_development_field_manifest: boolean; candidates: ExposureCandidate[]; unavailable: UnavailableEvidence | null; provenance: FileProvenance[];
 }
+// Pattern of an exposure identifier, and the test for it.
 const OBS_ID = /^20\d\dW\d\d_\d[A-Z]_\d{4}_\d$/;
 export const isObsId = (s: string): boolean => OBS_ID.test(s);
 

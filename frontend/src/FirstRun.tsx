@@ -1,10 +1,11 @@
-// HIPPARCHUS: the four-step guided tour. It is collapsed behind a "How it works?" link (U2); the same steps open from the link until an analysis exists. Closing it still remembers the choice under the same key.
+// HIPPARCHUS: the four-step guided tour. It is collapsed behind a "How it works?" link; the same steps open from the link until an analysis exists. Closing it still remembers the choice under the same key.
 // Pipeline stage: Explain. Display only. Each step marks the part of the page it is about (onStep tells the page which one).
 import { useEffect, useState } from "react";
 import { FIRST_RUN_STEPS, tourMove } from "./trustMap";
 
 const KEY = "hipparchus.firstrun.closed";
 
+// The guided tour that can be opened and closed, and tells the page which step is shown.
 export default function FirstRun({ open, onOpenChange, onStep }: { open: boolean; onOpenChange: (open: boolean) => void; onStep?: (step: number | null) => void }) {
   const [step, setStep] = useState(0);
   useEffect(() => { if (open) setStep(0); }, [open]);

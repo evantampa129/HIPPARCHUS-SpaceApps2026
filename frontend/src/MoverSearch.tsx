@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { MoversAnswer, moversPath, moversSummary, trackLine, validMovers } from "./movers";
 
+// Button and result list for the search for moving objects in the field.
 export default function MoverSearch({ aid, answer, onAnswer, onExample, exampleNote }: { aid: string; answer: MoversAnswer | null; onAnswer: (a: MoversAnswer | null) => void; onExample?: () => void; exampleNote?: string | null }) {
   const [ask, setAsk] = useState(false);
   const [err, setErr] = useState<string | null>(null);
