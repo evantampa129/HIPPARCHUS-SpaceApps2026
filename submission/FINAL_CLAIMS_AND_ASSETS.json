@@ -32,7 +32,7 @@
    "id": "rw_aur.formal_sigma",
    "status": "validated_real_observation",
    "claim": "Formal significance of the largest change.",
-   "caveat": "Formal only; about 12σ once a 12.5% calibration floor is added.",
+   "caveat": "Statistical only; 25.7σ with the central calibration floor (2.3%) and 6.1σ with the conservative one (10.0%); the floor rests on N=6 control ratios and is poorly constrained.",
    "value": 175.07751792388433,
    "display": "175",
    "evidence": "submission/evidence/rw_aur_spherex-d1.json",

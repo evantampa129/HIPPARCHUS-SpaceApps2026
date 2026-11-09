@@ -37,11 +37,11 @@ def cached_query(ra, dec, **_):
 archive.query = cached_query
 
 LIMITS = {
-    "rw_aur": ["The 175σ value is the formal statistical significance. With the 12.5% calibration floor measured from "
-               "field stars it is at most 12.4σ; the size of the change (×2.5) is the robust result.",
+    "rw_aur": ["The 175σ value is the formal statistical significance. With the control-star calibration floor "
+               "it is 25.7σ (central 2.3%) and 6.1σ (conservative 10.0%); the floor rests on N=6 control ratios and is poorly constrained. The size of the change (×2.5) is the robust result.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (1.6″ apart) and a "
                "faint G = 18.8 star: this is the combined light of the system.",
-               "The field-star calibration uses only 0–2 reference stars per cutout, so the 12.5% floor is itself uncertain.",
+               "An earlier 12.5% field-star floor (0–2 reference stars per cutout) is retired; the floor above is the only one.",
                "“Brighter in every pair” is sensitive: it fails with a 1.5 px aperture. “At least ×1.5 at ≥5σ” holds in every check.",
                "RW Aur is a known variable young star: a measurement, not a discovery."],
     "barnard": ["Refused because every epoch is saturated or flagged at the star in detector 6; this is a property of "
@@ -73,7 +73,7 @@ SUMMARY = {
 CARDS = [
     ("rw_aur", "RW Aurigae", "MEASURED VARIABILITY", "ok", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
      "The young star is brighter one year later at the same wavelength, while a control star in the same images is not.",
-     "×2.56 at 0.763/0.770 µm · 175σ formal, ≈12σ with calibration systematics",
+     "×2.56 at 0.763/0.770 µm · 175σ statistical, 25.7σ central floor, 6.1σ conservative floor",
      "Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery."),
     ("barnard", "Barnard's Star", "COMPARISON REJECTED", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
      "The star saturates the detector, so any brightness difference would be an artefact; HIPPARCHUS refuses to compare.",
@@ -885,7 +885,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
    <em>RW Aur “×1.5 at ≥5σ”: holds 24/24 → robust · “brighter in every pair”: 18/24 → sensitive</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
-   <em>175σ formal → ≈12σ with the 12.5% field-star calibration floor; binary unresolved</em></li>
+   <em>175σ statistical → 25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); binary unresolved</em></li>
  </ol>
 </section>
 

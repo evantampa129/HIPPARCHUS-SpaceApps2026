@@ -71,8 +71,8 @@ only the instrument. HIPPARCHUS checks first, measures second, and then challeng
    it and links every number back to its cutout checksum and dataset DOI.
 
 **Results on real data.**
-- RW Aurigae: 2.56× brighter in a year at 0.76 µm; 8 of 1540 pairs pass the checks; 175σ formal, about 12σ with a
-  12.5% calibration floor; "≥1.5× at ≥5σ" holds in 24/24 analysis settings. RW Aur is a known variable young binary
+- RW Aurigae: 2.56× brighter in a year at 0.76 µm; 8 of 1540 pairs pass the checks; 175σ statistical, 25.7σ with the central
+  calibration floor (2.3%) and 6.1σ with the conservative one (10.0%; N=6, poorly constrained); "≥1.5× at ≥5σ" holds in 24/24 analysis settings. RW Aur is a known variable young binary
   that SPHEREx does not resolve, so this is a measurement, not a discovery.
 - Barnard's Star: comparison refused; 0 of 58 epochs usable because of saturation flags on the star.
 - WISE 0855−0714: no significant change (27 valid pairs, largest 1.9σ); too faint to prove it is constant.
