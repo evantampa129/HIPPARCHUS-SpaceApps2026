@@ -839,7 +839,8 @@ def glance_section() -> str:
         ("Blind test, round 1", f"pre-registered, failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
         ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED x2 steps."),
         ("Multiple comparisons", f"with many epochs a stable star shows a false change in {c['multi.any_pair_rate']} of random subsets; a Benjamini-Hochberg step flags {c['multi.bh_q05_rate']}."),
-        ("External check", f"ASAS-SN, a different telescope, saw RW Aur brighten the same way over the same dates ({c['external.change_sep']}); direction only."),
+        ("External check", f"ASAS-SN, a different telescope: a check on 2026-12-07 found the same direction ({c['external.change_mar']} from September 2025 to March 2026, {c['external.change_sep']} to September 2026); a re-run on 2026-12-15 found no usable rows. Direction only."),
+        ("Random sample, not a blind test", f"{c['random.sampled']} of {c['random.planned']} planned stars were drawn (the catalogue service failed); {c['random.no_usable']} had no usable epoch so we cannot tell, {c['random.valid_pairs']} could be compared and showed no clear change, {c['random.changed']} were called Changed."),
     ]
     lis = "".join(f"<li><b>{esc(k)}:</b> {esc(v)}</li>" for k, v in rows)
     return f"<aside class='glance' aria-labelledby='glance-h'><h3 id='glance-h'>Validation at a glance</h3><ul>{lis}</ul></aside>"

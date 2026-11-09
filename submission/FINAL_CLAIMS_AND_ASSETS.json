@@ -1129,6 +1129,91 @@
    ]
   },
   {
+   "id": "random.planned",
+   "status": "experimental_real_observation",
+   "claim": "Stars planned for the random search of 2026-12-15 (10 bright, 10 G 8-12, 10 G 12-16).",
+   "caveat": "A random sample, not a blind test.",
+   "value": 30,
+   "display": "30",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.sampled",
+   "status": "experimental_real_observation",
+   "claim": "Stars actually drawn: the Gaia catalogue service failed on most sky-cell queries, and no star was added by hand.",
+   "caveat": "A random sample, not a blind test.",
+   "value": 17,
+   "display": "17",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.no_usable",
+   "status": "experimental_real_observation",
+   "claim": "Analysed stars with no usable epoch among the 8 the live mode analyses (all bright and all G 8-12 stars), so we cannot tell.",
+   "caveat": "The live mode analyses at most 8 epochs per star.",
+   "value": 14,
+   "display": "14",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.valid_pairs",
+   "status": "experimental_real_observation",
+   "claim": "Stars with at least one valid pair; that star shows no clear change.",
+   "caveat": "",
+   "value": 1,
+   "display": "1",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.changed",
+   "status": "experimental_real_observation",
+   "claim": "Stars called Changed in the random search.",
+   "caveat": "",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "external.window_days",
    "status": "experimental_real_observation",
    "claim": "Window around each SPHEREx epoch group for the ground-based points (fixed before the data were seen).",

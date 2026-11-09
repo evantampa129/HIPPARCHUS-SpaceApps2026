@@ -348,6 +348,12 @@
    "written_by": "backend/scripts/reproduce_psfsub.py"
   },
   {
+   "file": "submission/evidence/random_search_summary.json",
+   "sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "bytes": 6662,
+   "written_by": null
+  },
+  {
    "file": "submission/evidence/refused_pairs.csv",
    "sha256": "d173e14f47f2b237fb06d54be846cf673b094a69c5812469a6b4030af7520e99",
    "bytes": 616914,

@@ -62,8 +62,13 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | distant.feasible | 2 of 4 distant bodies | `distant_bodies_feasibility.json` | experimental_real_observation | report |
 | rwaur.dr4 | 2 of 2 | `rw_aur_dr4.json` | experimental_real_observation | README, Judge Mode, report |
 | refused.total | 4,148 of 4,183 | `refused_pairs.csv` | validated_real_observation | README |
-| external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README |
+| external.change_mar | 0.32 mag (about ×1.34) | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode |
 | external.change_sep | 0.74 mag (about ×1.98) | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
+| random.planned | 30 | `random_search_summary.json` | experimental_real_observation | README, Judge Mode, report, app |
+| random.sampled | 17 | `random_search_summary.json` | experimental_real_observation | README, Judge Mode, report, app |
+| random.no_usable | 14 | `random_search_summary.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
+| random.valid_pairs | 1 | `random_search_summary.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
+| random.changed | 0 | `random_search_summary.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
 | external.window_days | ±10 days | `external_check_rw_aur.json` | experimental_real_observation | README |
 | external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README, Judge Mode, app |
 | followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode, app |

@@ -21,6 +21,8 @@ ROWS = [
      "We refuse them and say so. Refusing is the correct answer.", "Nothing to fix.", "submission/evidence/blind_test.json"),
     ("Our own control star moved.", "A comparison star in the same two RW Aur photos changed by {rw_aur.control_deviation}, more than the {floor.conservative} cautious allowance.", TYPES[1],
      "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.", "More control stars from more SPHEREx fields.", "submission/evidence/rw_aur_spherex-d1.json"),
+    ("A random sample mostly said we cannot tell.", "Of {random.sampled} stars drawn at random, {random.no_usable} had no usable epoch and only {random.valid_pairs} could be compared.", TYPES[1],
+     "We say we cannot tell. This was a random sample, not a blind test.", "More epochs per star in the live mode.", "submission/evidence/random_search_summary.json"),
     ("Few photos of the same colour per star.", "Of {rw_aur.all_pairs} RW Aur pairs, only {rw_aur.valid_pairs} could be compared. {rw_aur.refused_pairs} were refused.", TYPES[1],
      "We keep only fair pairs and list every refusal with its reason.", "Each new SPHEREx release adds visits.", "submission/evidence/rw_aur_spherex-d1.json"),
     ("Crowded deep fields blur neighbours together.", "SPHEREx pixels are large. The floor flagged {deep.central_false} quiet stars in the deep fields.", TYPES[2],
