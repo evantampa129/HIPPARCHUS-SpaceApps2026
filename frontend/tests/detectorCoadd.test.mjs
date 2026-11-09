@@ -1,3 +1,4 @@
+// Guards the co-added image paths, labels and captions per detector.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

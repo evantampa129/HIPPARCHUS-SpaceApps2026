@@ -6,20 +6,26 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
 
 describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the preset result at the given size.
   const analyse = async (viewport) => {
     const page = await suite.newPage(viewport);
     await page.goto(`${base}/?${PRESET}&autorun=0`);
@@ -31,7 +37,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const page = await analyse({ width: 1300, height: 1000 });
     const hint = page.getByTestId("first-run");
     assert.equal(await hint.count(), 0, "U2: the tour is collapsed by default");
-    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
+    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner): "How it works?" now sits behind More
     await page.getByTestId("how-it-works").click();
     await hint.waitFor();
     assert.equal(await hint.locator("ol li").count(), 4);
@@ -144,7 +150,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
 
   test("the footer carries the privacy note of the Space README", async () => {
     const page = await analyse({ width: 390, height: 900 });
-    // RULE CHANGE (owner 2026-12-15, item 19): the footer has one short line and a Privacy link; the full note is on its own page (#privacy).
+    // RULE CHANGE (owner): the footer has one short line and a Privacy link; the full note is on its own page (#privacy).
     assert.match(await page.getByTestId("foot-privacy").innerText(), /No cookies, no accounts, no analytics/);
     await page.getByTestId("foot-privacy-link").click();
     await page.getByTestId("privacy-note").waitFor();
@@ -314,7 +320,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the guided tour has four steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const tour = page.getByTestId("first-run");
-    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
+    await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner): "How it works?" now sits behind More
     await page.getByTestId("how-it-works").click();
     await tour.waitFor();
     const status = page.getByTestId("tour-status");
@@ -349,7 +355,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
   test("the tour card fits at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });
-      await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner 2026-12-14, easy front door): "How it works?" now sits behind More
+      await page.getByTestId("home-more").locator("summary").click();   // RULE CHANGE (owner): "How it works?" now sits behind More
     await page.getByTestId("how-it-works").click();
       await page.getByTestId("first-run").waitFor();
       { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }

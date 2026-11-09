@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile a source file from src/ and import it.
 const load = async (f) => {
   const src = await readFile(new URL(`../src/${f}`, import.meta.url), "utf8");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -12,6 +13,7 @@ const load = async (f) => {
 const DATE = /\b20\d\d-\d\d-\d\d\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:\d{1,2}, )?20\d\d\b/g;
 // A date may appear only when the caller put it there as an observation date of a shown epoch.
 const OBS = ["2025-09-02", "2026-09-08"];
+// Fail when the text holds a date that is not a stated observation date.
 const clean = (what, text) => assert.deepEqual([...text.matchAll(DATE)].map((m) => m[0]).filter((d) => !OBS.includes(d)), [], `${what} carries a date`);
 
 test("the print view, the text file and the CSV of a saved result have no save date", async () => {

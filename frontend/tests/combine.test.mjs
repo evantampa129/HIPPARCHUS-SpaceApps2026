@@ -18,6 +18,7 @@ for (const f of ["combine.ts", "imaging.ts", "MotionOverlay.tsx", "CombinePanel.
     .replace(/from "\.\/([A-Za-z]+)"/g, 'from "./$1.mjs"');
   writeFileSync(join(out, f.replace(/\.tsx?$/, ".mjs")), js);
 }
+// Import one of the transpiled modules from the cache folder.
 const load = (n) => import(pathToFileURL(join(out, n)).href);
 const C = await load("combine.mjs");
 const { renderToStaticMarkup } = await import("react-dom/server");
@@ -45,6 +46,7 @@ const combo = (over = {}) => ({
   excluded_pixels: [{ obs_id: "A", n_pixels: 441, flagged: 2, outside_footprint: 0, nonfinite: 0, no_variance: 0 }, { obs_id: "B", n_pixels: 441, flagged: 0, outside_footprint: 41, nonfinite: 0, no_variance: 0 }],
   bad_planes: ["HOT", "OUTLIER"], display: { kind: "flux", unit: "MJy/sr", lo: 0, hi: 10, stretch: "asinh", scale: "own" }, measured_pair_id: null, motion, pixels: null, ...over,
 });
+// A small combination spec used by the CSV tests.
 const spec = () => ({
   analysis_ids: ["0123456789abcdef"], detectors: ["SPHEREx-D1"], ra: 76.956, dec: 30.401, n_empty_bins: 1, n_used: 4, n_input: 5, excluded: [{ obs_id: "x", reason: "rejected by the quality checks: saturated" }],
   mjd_min: 60000, mjd_max: 60200, date_min: "2023-02-25", date_max: "2023-09-13", weights: "inverse variance (1 / flux_err^2)", bin_um_requested: null, window_requested: [null, null],
@@ -144,7 +146,7 @@ test("motion overlay: label, track, arrow, accessible name; nothing without obje
   const svg = renderToStaticMarkup(h(Motion.default, { motion, shape: [21, 21] }));
   assert.match(svg, /prediction from stored proper motion, not a detection/);
   assert.match(svg, /polyline class="track"/); assert.match(svg, /polygon class="arrow"/); assert.match(svg, /role="img"/);
-  // RULE CHANGE (owner, round 1b): the path also carries a start ring and an end dot with a minimum drawn size, and a short label with the predicted shift.
+  // RULE CHANGE (owner): the path also carries a start ring and an end dot with a minimum drawn size, and a short label with the predicted shift.
   assert.equal((svg.match(/<circle class="pt"/g) ?? []).length, 2);
   assert.equal((svg.match(/<circle class="start"/g) ?? []).length, 1); assert.equal((svg.match(/<circle class="end"/g) ?? []).length, 1);
   assert.match(svg, /data-testid="motion-shift-label">predicted shift 8\.15″ over 1\.0 yr</);

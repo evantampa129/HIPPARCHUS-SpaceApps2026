@@ -12,9 +12,12 @@ import { missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
+// Ids of the two development candidates.
 const C1 = "hc-6f2e8ca680bf", C2 = "hc-8df9b490a668";
+// Read a stored benchmark artifact.
 const art = (name) => JSON.parse(readFileSync(join(root, "submission", "benchmark", name), "utf8"));
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
 
 describe("Scientific evidence panel (offline)", { skip: required ? false : (missing ?? false) }, () => {
@@ -22,16 +25,19 @@ describe("Scientific evidence panel (offline)", { skip: required ? false : (miss
   const bayes = art("bayes_baseline_benchmark.json").demonstration;
   const d1 = bayes.details[C1], d2 = bayes.details[C2];
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`offline E2E prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence" });
     ({ base, browser } = suite);
     page = await suite.newPage({ width: 1300, height: 1000 });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => {
     await suite?.stop();
   });
 
+  // Open the evidence panel of one candidate.
   const open = async (id) => {
     await page.goto(`${base}/#candidates`);
     await page.getByRole("button", { name: id }).click();

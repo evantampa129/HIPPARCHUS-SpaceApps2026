@@ -1,4 +1,4 @@
-// Owner round of 2026-12-15, Group 3: "Save this result" is one click away at 390 and 1300 px, opens a one-page print view (A4) with the plain verdict, the two photos,
+// "Save this result" is one click away at 390 and 1300 px, opens a one-page print view (A4) with the plain verdict, the two photos,
 // the key numbers, the source, the method line and the disclaimer, and the other formats are offered under "More formats". OFFLINE on the SYNTHETIC dataset.
 //   npm run build && node --test e2e/save.e2e.mjs
 import assert from "node:assert/strict";
@@ -6,19 +6,24 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Save this result on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Run the same checks at phone and desktop width.
   for (const width of [390, 1300]) {
     test(`the print view opens in one click at ${width} px and fits one A4 page`, async () => {
       const page = await suite.newPage({ width, height: 900 }, { mode: "explore" });
@@ -61,7 +66,7 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     await page.close();
   });
 
-  // Group 4 (owner 2026-12-15): "Be the astronomer" reaches the answer in two taps, can be skipped for good, and the footer has "For teachers".
+  // "Be the astronomer" reaches the answer in two taps, can be skipped for good, and the footer has "For teachers".
   test("Be the astronomer: guess then answer in two taps; Skip hides it and the choice is remembered; footer links the classroom PDF", async () => {
     const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
     await page.goto(`${base}/`);
@@ -80,13 +85,13 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     await page.close();
   });
 
-  // Audit M16 (owner 2026-12-15): at 390x844 the first card is partly visible above the fold.
+  // At 390x844 the first card is partly visible above the fold.
   test("M16: at 390 x 844 the first gallery card starts above the fold", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("home-cases").waitFor();
     const top = await page.getByTestId("home-cases").locator("article.case").first().evaluate((n) => n.getBoundingClientRect().top);
-    // RULE CHANGE (owner 2026-12-17, M9): the first card starts clearly above the fold, below 760 px (it was 829 px).
+    // RULE CHANGE (owner): the first card starts clearly above the fold, below 760 px (it was 829 px).
     assert.ok(top < 760, `the first card starts at ${Math.round(top)} px, below the fold`);
     await page.close();
   });

@@ -64,9 +64,9 @@ test("the picker lists only refused pairs, with both dates and the reason in wor
     { i: 1, j: 2, kind: "refused", codes: ["flagged_pixels", "wavelength_mismatch"], reasons: ["y"] },
   ];
   const p = W.refusedPairs({ analysis_id: "a", n_epochs: 3, counts: {}, epochs, cells });
-  // RULE CHANGE (owner 2026-12-16): the list is sorted by reason, then date, so equal reasons sit together.
+  // RULE CHANGE (owner): the list is sorted by reason, then date, so equal reasons sit together.
   assert.deepEqual(p.map((x) => x.key), ["1-2", "0-2"]);
-  // RULE CHANGE (owner 2026-12-16, audit): a row names the two exposures with their dates (many rows had identical dates) and never repeats a reason.
+  // RULE CHANGE (owner): a row names the two exposures with their dates (many rows had identical dates) and never repeats a reason.
   assert.equal(p[1].label, "E1 (2025-01-01) and E3 (2025-01-03): wavelength mismatch");
   assert.match(p[0].label, /E2 \(2025-01-02\) and E3 \(2025-01-03\): flagged pixels, wavelength mismatch$/);
 });

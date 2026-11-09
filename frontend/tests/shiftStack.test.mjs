@@ -1,8 +1,10 @@
+// Guards the shift-and-stack texts and the validity rule for its summary.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import ts from "typescript";
 import { readFileSync } from "node:fs";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/shiftStack.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const S = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

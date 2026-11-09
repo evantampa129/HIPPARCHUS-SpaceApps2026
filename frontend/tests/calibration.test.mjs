@@ -1,3 +1,4 @@
+// Guards the calibration sentences: control-star stability, barely detected sources and the null-test summary.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -93,7 +94,7 @@ test("the conservative floor decides and the central value is shown beside it", 
   assert.equal(C.significantWithFloor({ significance: 3, changed: false, control_star: null }), null);
 });
 
-// Audit 2026-12-16: "1 have flagged pixels" must read "1 has flagged pixels". The grammar is set in the app because the frozen pipeline code is not edited.
+// "1 have flagged pixels" must read "1 has flagged pixels". The grammar is set in the app because the frozen pipeline code is not edited.
 test("one same-visit pair reads has and falls, not have and fall", () => {
   const reason = "of 2 same-visit pairs, 1 fall at wavelengths further apart than half a channel and 1 have flagged pixels or another refusal; none could be compared";
   const t = C.nullTestText({ null_tests: [], null_test_status: { possible: false, ran: 0, reason } });

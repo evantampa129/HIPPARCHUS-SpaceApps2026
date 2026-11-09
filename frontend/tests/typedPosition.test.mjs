@@ -1,3 +1,4 @@
+// Guards reading a typed position as decimals or sexagesimal, and never reading a name as one.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

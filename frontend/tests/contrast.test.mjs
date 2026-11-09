@@ -4,15 +4,19 @@ import { test } from "node:test";
 
 // WCAG 2.x contrast of the CSS colour tokens that carry text and focus indication (the palette is the one of Judge Mode: bg, card, line, accent).
 const css = (await readFile(new URL("../src/tokens.css", import.meta.url), "utf8")) + "\n" + (await readFile(new URL("../src/styles.css", import.meta.url), "utf8"));
+// The text of the CSS block that starts at the given index.
 const block = (start) => css.slice(start, css.indexOf("}", start));
+// Map of colour token name to hex value inside a CSS block.
 const read = (b) => Object.fromEntries([...b.matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
 const dark = read(block(css.indexOf(":root {")));                                        // the first :root block is the dark theme
 const light = { ...dark, ...read(block(css.indexOf(':root[data-theme="light"]'))) };
 const tok = dark;
+// Relative luminance of a hex colour, as WCAG defines it.
 const lum = (hex) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
+// WCAG contrast ratio of two hex colours.
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test("the palette tokens are present", () => {

@@ -8,18 +8,23 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
 const OFFICIAL_RA = "08h55m10.831s", OFFICIAL_DEC = "-7d14m42.53s";     // verbatim from the official challenge page
 
 describe("Position form and official targets (offline)", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base, page;
+  // Archive requests the page sent, to show none leave while the target is outside the cutout.
   const archiveRequests = [];
+  // The status line under the position form.
   const status = () => page.getByTestId("position-status");
+  // Type the official coordinates into the form.
   const typeOfficial = async () => {
     await page.getByLabel("RA (deg)").fill(OFFICIAL_RA);
     await page.getByLabel("Dec (deg)").fill(OFFICIAL_DEC);
   };
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`offline E2E prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/targets" });
@@ -27,6 +32,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     page = await suite.newPage({ width: 1300, height: 1000 });
     page.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) archiveRequests.push(u.pathname + u.search); });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("the official coordinates, typed as published, are parsed and the cutout warning appears; nothing is sent to the archive", async () => {
@@ -97,7 +103,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     assert.equal(await cov("wise0855"), "PRESET_WITH_STORED_EVIDENCE");
     assert.equal(await cov("rw_aur"), "PRESET_WITH_STORED_EVIDENCE");
     assert.equal(await cov("r_dra"), "SEE_LEVELS");
-    // RULE CHANGE (owner 2026-12-17): the page shows plain words; the level names are in data-level attributes.
+    // RULE CHANGE (owner): the page shows plain words; the level names are in data-level attributes.
     assert.match(await levels("eps_indi_b"), /OBSERVATIONS_AVAILABLE: no[\s\S]*SCIENTIFIC_MEASUREMENT_VALIDATED: no/);   // no evidence directory in this suite
     assert.match(await page.getByTestId("official-barnard").innerText(), /58 of 58 stored epochs have flagged pixels/);
     assert.match(await page.getByTestId("official-wise0855").innerText(), /08h55m10\.831s/);
@@ -134,7 +140,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
   });
 
   test("coordinates typed in the name box are never sent to a name resolver; the typed position reaches the archive unchanged", async () => {
-    // RULE CHANGE (owner 2026-12-16, final fix round, item 1): numbers in the star-name box are a position, not a name.
+    // RULE CHANGE (owner): numbers in the star-name box are a position, not a name.
     const seen = [];
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });   // the name box lives on the Explore home
     ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname)) seen.push(u.pathname + u.search); });
@@ -144,10 +150,10 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.goto(`${base}/?autorun=0`);
       await ex.getByLabel("Star name").fill("279.23 38.78");
       await ex.getByTestId("star-search-go").click();
-      // RULE CHANGE (owner, round A2): a typed position that is not a stored star is not run at once. The page offers the live run and waits for the click;
+      // RULE CHANGE (owner): a typed position that is not a stored star is not run at once. The page offers the live run and waits for the click;
       // nothing is requested from the archive before it.
       await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
-      // Batch A item 2: the page says first that the box was read as a position.
+      // The page says first that the box was read as a position.
       assert.equal((await ex.getByTestId("typed-note").innerText()).trim(), "Read as a position: RA 279.23, Dec 38.78 (not a star name)");
       assert.match(await ex.getByTestId("start-live-run").innerText(), /^Start a live run \(about 5 minutes\)$/);
       await ex.waitForTimeout(1500);
@@ -195,7 +201,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
   });
 
   test("a position that matches a stored analysis (WASP-18) opens the stored answer first, with the live run offered only as a labelled quick look", async () => {
-    // RULE CHANGE (owner 2026-12-16, final fix round, item 2): stored analysis first, "Quick look" second. RULE CHANGE (owner 2026-12-17): the button no longer states a number; the answer states the number the run really used.
+    // RULE CHANGE (owner): stored analysis first, "Quick look" second. RULE CHANGE (owner): the button no longer states a number; the answer states the number the run really used.
     const sent = [];
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) sent.push(u.pathname); });
@@ -240,7 +246,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.getByTestId("quick-look").click();
       const note = ex.getByTestId("quick-look-note");
       await note.waitFor({ timeout: 30000 });
-      // RULE CHANGE (owner, improvement plan round 1, item 1.2): the count of the response is in the badge, not in the note.
+      // RULE CHANGE (owner): the count of the response is in the badge, not in the note.
       assert.match(await ex.getByTestId("result-badge").innerText(), /^Live quick look \(7 of \d+ images\)$/, "the badge must carry the count of the response");
       assert.doesNotMatch(await note.innerText(), /quick look|\b7\b/i, "the note does not repeat the badge");
       assert.equal(urls.length, 1);

@@ -1,3 +1,4 @@
+// Guards the plain-language sentences of the stars and the verdict wording: no technical words, short, easy to read.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -5,15 +6,18 @@ import { readFile } from "node:fs/promises";
 const cases = JSON.parse(await readFile(new URL("../src/homeCases.json", import.meta.url), "utf8"));
 const plainSrc = await readFile(new URL("../src/plain.ts", import.meta.url), "utf8");
 const BANNED = /\b(sigma|PSF|ePSF|epochs?|floor|detectors?|flux|WCS|apertures?)\b|σ/i;
+// The words of a text.
 const wordsOf = (t) => t.match(/[A-Za-z][A-Za-z'’\-]*/g) ?? [];
+// Rough syllable count of a word.
 const syl = (w) => Math.max(1, (w.toLowerCase().replace(/e$/, "").match(/[aeiouy]+/g) ?? [""]).length);
+// Flesch reading ease of a text.
 const flesch = (t) => { const s = Math.max(1, (t.match(/[.!?]+(\s|$)/g) ?? []).length), w = wordsOf(t); return 206.835 - 1.015 * (w.length / s) - 84.6 * (w.reduce((a, x) => a + syl(x), 0) / w.length); };
 
 test("the plain sentences of the stars: no technical word, at most 25 words, reading ease at least 60", () => {
   for (const [id, t] of Object.entries(cases.plain)) {
     assert.equal(t.match(BANNED), null, `${id}: ${t}`);
     assert.ok(wordsOf(t).length <= 25, `${id}: ${wordsOf(t).length} words`);
-    // RULE CHANGE (owner, challenge round T3): the RW Aur sentence is reworded with the same meaning (2.6 times brighter, not confirmed, the comparison star differs by 14% ± 9%, the readings may have shifted), so every sentence keeps the 60 floor again.
+    // RULE CHANGE (owner): the RW Aur sentence is reworded with the same meaning (2.6 times brighter, not confirmed, the comparison star differs by 14% ± 9%, the readings may have shifted), so every sentence keeps the 60 floor again.
     assert.ok(flesch(t) >= 60, `${id}: reading ease ${flesch(t).toFixed(1)}`);
   }
 });
@@ -50,25 +54,25 @@ test("item 14: the plain card picks the best-covered detector itself", async () 
   assert.equal(m.bestDetector({ "SPHEREx-D1": 0 }), null);
 });
 
-// Audit C1 (owner 2026-12-15): the headline, the chip, the plain sentence and "How sure are we" never disagree with the control-star line.
+// The headline, the chip, the plain sentence and "How sure are we" never disagree with the control-star line.
 import ts from "typescript";
 const plainJs = ts.transpileModule(plainSrc.replace(/import cases from "\.\/homeCases\.json";/, "const cases = { plain: {}, tour: { blind: {} } };"),
   { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const plainM = await import("data:text/javascript;base64," + Buffer.from(plainJs).toString("base64"));
 const rv = await readFile(new URL("../src/ResultView.tsx", import.meta.url), "utf8");
-const vd = await readFile(new URL("../src/verdict.ts", import.meta.url), "utf8");   // RULE CHANGE (owner 2026-12-16): the run verdict moved from ResultView.tsx to verdict.ts
+const vd = await readFile(new URL("../src/verdict.ts", import.meta.url), "utf8");   // RULE CHANGE (owner): the run verdict moved from ResultView.tsx to verdict.ts
 
 test("C1: a change whose control star moved beyond the floor is 'likely', in the chip, headline, sentence and how-sure line", () => {
   const pair = { flux_ratio: 2.5586, dt_days: 371.2, control_check: "outside_floor", control_star: { ratio: 0.8649, significance: -1.44 }, significance: 175, changed: true };
   const s = plainM.plainAnswer("RW Aurigae", "likely", pair, { comparisons: [pair] });
-  // RULE CHANGE (owner, challenge round T3): reading ease 60 or more with the same meaning; the comparison star "differs by 14% ± 9%" (its own error), never "also changed"; within the 25-word cap.
+  // RULE CHANGE (owner): reading ease 60 or more with the same meaning; the comparison star "differs by 14% ± 9%" (its own error), never "also changed"; within the 25-word cap.
   assert.equal(s, "RW Aurigae looks 2.6 times brighter. This is not confirmed. A comparison star differs by 14% ± 9%, so the readings may have shifted.");
-  assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner 2026-12-16): same assertion, now on verdict.ts
+  assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner): same assertion, now on verdict.ts
   assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
-  // RULE CHANGE (owner 2026-12-16, final fix round): the how-sure line no longer says "a comparison star also changed"; it uses the registry wording through likelyLevel().
+  // RULE CHANGE (owner): the how-sure line no longer says "a comparison star also changed"; it uses the registry wording through likelyLevel().
   assert.match(rv, /runVerdict\(r\) === "likely" \? likelyLevel\(r\)/);
   assert.match(rv, /Not confirmed, \$\{how\}, so a calibration shift cannot be ruled out/);
-  assert.doesNotMatch(rv, /comparison star also changed/);   // RULE CHANGE (owner 2026-12-16): the old wording must never come back
+  assert.doesNotMatch(rv, /comparison star also changed/);   // RULE CHANGE (owner): the old wording must never come back
   assert.match(rv, /kind === "likely"\) return `\$\{k\.stat\} of/);
   assert.equal(cases.cases.find((c) => c.id === "rw_aur").kind, "likely");
   assert.equal(cases.plain.rw_aur, s);

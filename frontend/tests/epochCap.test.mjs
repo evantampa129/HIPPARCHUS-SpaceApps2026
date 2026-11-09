@@ -1,3 +1,4 @@
+// Guards the notice shown when an analysis used only some of the available epochs.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -31,7 +32,7 @@ test("the stability table is labelled as the stored result over all epochs", () 
 
 test("the page wires both: the notice from the analysis cap and the label on the stability table", async () => {
   const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-  // RULE CHANGE (audit H3/M-items, 2026-12-15): capNotice takes a second argument, so the stored (preset) results skip the Judge Mode sentence.
+  // RULE CHANGE: capNotice takes a second argument, so the stored (preset) results skip the Judge Mode sentence.
   assert.match(app, /capNotice\(res\.epoch_cap, /);
   assert.match(app, /data-testid="epoch-cap-notice"/);
   assert.match(app, /stabilityLabel\(d\.run\?\.n_epochs\)/);

@@ -1,4 +1,4 @@
-// The logo is a link home from every view (owner, 2026-12-14), and the feedback links appear only when the form address is set. OFFLINE, SYNTHETIC dataset.
+// The logo is a link home from every view (owner), and the feedback links appear only when the form address is set. OFFLINE, SYNTHETIC dataset.
 //   npm run build && node --test e2e/logo_feedback.e2e.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,31 +7,40 @@ import { fileURLToPath } from "node:url";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// The feedback settings shipped with the app.
 const CONFIG = JSON.parse(readFileSync(fileURLToPath(new URL("../src/feedbackConfig.json", import.meta.url)), "utf8"));
+// True when a feedback form address is set.
 const ON = /^https:\/\//.test(CONFIG.FEEDBACK_FORM_URL.trim());
 
 describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the home page at the given size and mode.
   const home = async (viewport, mode = "explore") => {
     const page = await suite.newPage(viewport, { mode });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
     return page;
   };
+  // Open the RW Aur result from the home page.
   const openRw = async (page) => {
     await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
   };
+  // True when the page shows the front door (the simple home).
   const isFrontDoor = async (page) => {
     await page.getByTestId("pick-star").waitFor({ timeout: 10000 });
     assert.equal(await page.getByTestId("plain-answer").count(), 0, "no result is left on the front door");
@@ -40,7 +49,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
   };
 
   for (const [w, h] of [[390, 844], [1300, 900]]) {
-    // RULE CHANGE (owner 2026-12-15, audit L10): the accessible name starts with the visible text (WCAG 2.5.3), so it is now 'AI-generated HIPPARCHUS by AETHENOVA, home'.
+    // RULE CHANGE (owner): the accessible name starts with the visible text (WCAG 2.5.3), so it is now 'AI-generated HIPPARCHUS by AETHENOVA, home'.
     test(`the logo is a keyboard-reachable link named 'AI-generated HIPPARCHUS by AETHENOVA, home' at ${w} px`, async () => {
       const page = await home({ width: w, height: h });
       const a = page.getByTestId("brand-home");
@@ -54,7 +63,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
       await page.close();
     });
 
-    test(`each of the three parts of the lockup (symbol, HIPPARCHUS, by AETHENOVA) is inside the one home link and returns to the front door at ${w} px`, async () => {   // owner 2026-12-15 (A3b)
+    test(`each of the three parts of the lockup (symbol, HIPPARCHUS, by AETHENOVA) is inside the one home link and returns to the front door at ${w} px`, async () => {
       const page = await home({ width: w, height: h });
       await page.evaluate(() => { window.__noReload = "same page"; });
       for (const part of [".logo-mark-wrap", ".wordmark-wrap", ".by-wrap"]) {
@@ -84,7 +93,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
       await page.getByTestId("mode-science").click();
       await page.getByTestId("brand-home").click();
       await isFrontDoor(page);
-      await page.getByTestId("mode-science").click();   // RULE CHANGE (2026-12-15): the tabs live behind Tools
+      await page.getByTestId("mode-science").click();   // RULE CHANGE: the tabs live behind Tools
       // 3. another tab
       await page.getByRole("tab", { name: "Candidates" }).click();
       assert.equal(new URL(page.url()).hash, "#candidates");

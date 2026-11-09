@@ -1,10 +1,13 @@
+// Guards the plan for the sound version of a light curve: length, pitch and clicks.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/listenPlan.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const L = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
+// n evenly spaced magnitude points.
 const pts = (n) => Array.from({ length: n }, (_, i) => ({ mjd: 60000 + i * 10, m: 15 + (i % 3) * 0.1 }));
 test("the length is 10 to 20 seconds whatever the number of points", () => {
   for (const n of [2, 5, 20, 40, 400]) { const p = L.listenPlan(pts(n), []); assert.ok(p.seconds >= 10 && p.seconds <= 20, `${n}: ${p.seconds}`); }

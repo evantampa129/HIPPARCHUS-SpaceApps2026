@@ -7,6 +7,7 @@ import ts from "typescript";
 
 // targetChecks.ts has no imports, so it is transpiled alone. The picture's rows come from the server; this file only tests how they are read.
 const dir = await mkdtemp(join(tmpdir(), "checks-"));
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/targetChecks.ts", import.meta.url), "utf8");
 await writeFile(join(dir, "targetChecks.mjs"), ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText);
 const C = await import(join(dir, "targetChecks.mjs"));

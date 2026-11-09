@@ -1,4 +1,4 @@
-// HIPPARCHUS (round A8, guard G1): the visible text of a page, with every fold and tab opened, and the typography rules it must obey.
+// HIPPARCHUS: the visible text of a page, with every fold and tab opened, and the typography rules it must obey.
 export const RULES = [
   [/(^|[\s(])x\d/, "x1.5 instead of ×1.5"], [/>=/, ">= instead of ≥"], [/<=/, "<= instead of ≤"], [/\+\/-/, "+/- instead of ±"],
   [/\bum\b/, "um instead of µm"], [/micron/i, "micron instead of µm"], [/\bnan\b/, "lowercase nan"], [/\bsigma\b/i, "the word sigma instead of σ"],
@@ -9,6 +9,7 @@ export const PINNED = [];
 // Named exceptions (reported to the owner as questions): the glossary entry that names the symbol, and the run tag of a live or cached run, which carries the day it was made.
 export const ALLOWED = [["GLOSSARY_SYMBOL_NAME", /^σ \(sigma\)$/], ["RUN_TAG_DATE", /^Run [0-9a-f]{8} \(/]];
 /** Opens every <details> and every collapsed disclosure button (aria-expanded="false") inside the page body, never the top navigation, and returns when nothing new opens. */
+// Open every fold and tab of the page, so that all its text becomes visible.
 export async function openEverything(pg) {
   for (let round = 0; round < 4; round++) {
     const opened = await pg.evaluate(() => {
@@ -21,6 +22,7 @@ export async function openEverything(pg) {
     if (!opened) break;
   }
 }
+// The visible text of the page, one line per text node.
 export async function visibleText(pg) {
   return pg.evaluate(() => {
     const out = [];
@@ -33,6 +35,7 @@ export async function visibleText(pg) {
     return out;
   });
 }
+// Return the lines that break a typography rule, each with the rule it breaks.
 export function lint(lines) {
   const bad = [];
   lines.forEach((l, i) => { if (/^How sure are we\??$/.test(l) && /^How sure are we/i.test(lines[i + 1] ?? "")) bad.push(`duplicated How sure are we: ${lines[i + 1].slice(0, 100)}`); });

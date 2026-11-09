@@ -1,8 +1,10 @@
+// Guards the light and dark theme choice and the inline script in index.html.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/theme.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
@@ -30,6 +32,7 @@ test("loading and applying survive a browser without storage", () => {
 });
 
 test("without a saved choice the system setting decides; a saved choice wins", () => {
+  // A fake window with the given stored choice and system setting.
   const win = (stored, light) => ({ localStorage: { getItem: () => stored }, matchMedia: () => ({ matches: light }) });
   globalThis.window = win(null, true);  assert.equal(m.loadTheme(), "light");
   globalThis.window = win(null, false); assert.equal(m.loadTheme(), "dark");
@@ -44,6 +47,7 @@ test("index.html sets the theme in an inline script before the module and before
   const inline = html.indexOf("<script>"), mod = html.indexOf('type="module"');
   assert.ok(inline > 0 && mod > inline, "the inline theme script must come before the app script");
   const code = html.slice(inline + 8, html.indexOf("</script>", inline));
+  // Run the theme code against a fake window.
   const run = (stored, light) => {
     let attr = null;
     const win = { localStorage: { getItem: () => stored }, matchMedia: () => ({ matches: light }) };

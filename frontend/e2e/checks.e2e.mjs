@@ -6,21 +6,28 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
+// The ids of the eight checks listed for a target.
 const IDS = ["quality", "wavelength", "pairs", "null", "significance", "floors", "control", "stability"];
 
 describe("The per-target checklist on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the preset result at the given size and theme.
   const analyse = async (viewport, theme = "dark") => {
     const page = await suite.newPage(viewport);
     await page.addInitScript(() => localStorage.setItem("hipparchus.mode", "science")  /* the checklist is open in the science view (open={science} in App.tsx); the test asserts exactly that */);

@@ -1,7 +1,9 @@
+// Guards the links that open a position in Aladin Lite, WiseView and SIMBAD.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/openIn.ts", import.meta.url), "utf8");
 const m = await import("data:text/javascript;base64," + Buffer.from(ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText).toString("base64"));
 test("Aladin Lite link carries the position in decimal degrees and the field in degrees", () => {

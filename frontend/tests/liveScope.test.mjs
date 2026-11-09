@@ -1,16 +1,19 @@
-// Item 7 (owner 2026-12-17): a live answer that says "We can't tell", or has few usable pairs, states what was checked and what was not, with numbers read from the run.
+// A live answer that says "We can't tell", or has few usable pairs, states what was checked and what was not, with numbers read from the run.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile a source file from src/ and import it.
 const load = async (f) => { const s = await readFile(new URL(`../src/${f}`, import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(s, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
   return import(`data:text/javascript,${encodeURIComponent(outputText)}`); };
 const M = await load("liveScope.ts");
 
 const sat = { code: "flagged_pixels", severity: "reject", message: "Pixels on the target are flagged: OVERFLOW, BLOOM." };
+// n unusable epochs, each with the given issue.
 const bad = (n, issue) => Array.from({ length: n }, () => ({ usable: false, issues: [issue] }));
+// n usable epochs.
 const good = (n) => Array.from({ length: n }, () => ({ usable: true, issues: [] }));
 
 test("the owner's example: 8 of 101 images on D3, all with saturation, 93 not checked", () => {

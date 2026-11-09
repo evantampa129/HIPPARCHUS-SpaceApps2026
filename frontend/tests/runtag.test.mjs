@@ -1,9 +1,11 @@
+// Guards the run label shown with run numbers: stored, live and cached.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/runTag.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

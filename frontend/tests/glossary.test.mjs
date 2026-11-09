@@ -1,17 +1,19 @@
+// Guards the glossary words: each is explained in plain sentences without stating a result.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/glossary.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const G = (await import(`data:text/javascript,${encodeURIComponent(outputText)}`)).GLOSSARY;
 
 test("the five words of the brief are explained, each in one to three plain sentences", () => {
-  // RULE CHANGE (owner 2026-12-15, F3): the five words of the brief stay; eight more words of Show details are added, one sentence each
+  // RULE CHANGE (owner): the five words of the brief stay; eight more words of Show details are added, one sentence each
   const five = ["epoch", "floor", "refused", "sigma", "wavelength"];
   for (const k of five) assert.ok(k in G, k);
-  // RULE CHANGE (owner, improvement plan round 1, item 1.4): the glossary gains the word "magnitude".
+  // RULE CHANGE (owner): the glossary gains the word "magnitude".
   assert.deepEqual(Object.keys(G).sort(), [...five, "bh", "cautious", "central", "flux", "magnitude", "pair", "photon", "ratio", "saturated"].sort());
   for (const g of Object.values(G)) {
     const n = g.text.split(/(?<=\.)\s/).length;

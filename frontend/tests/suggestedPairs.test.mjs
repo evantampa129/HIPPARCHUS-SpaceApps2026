@@ -1,7 +1,9 @@
+// Guards the pairs suggested for comparison: order, limit and the line that describes each.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/suggestedPairs.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const S = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

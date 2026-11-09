@@ -7,7 +7,9 @@ const ts = await readFile(new URL("../src/story.ts", import.meta.url), "utf8");
 const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const bib = await readFile(new URL("../../report/story_references.bib", import.meta.url), "utf8");
+// The paragraphs written in story.ts.
 const paragraphs = [...ts.matchAll(/^    "(.+)",$/gm)].map((m) => m[1]);
+// The source labels written in story.ts.
 const labels = [...ts.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
 const title = ts.match(/title: "([^"]+)"/)[1];
 
@@ -28,7 +30,7 @@ test("the sources are present: MacTutor, Pliny, Schironi, Gysembergh et al., wit
 });
 
 test("the new-star story is worded as Pliny's, undated by Pliny, and read with caution", () => {
-  // RULE CHANGE (owner 2026-12-16, audit): dates use BC throughout (one form), and the precession values are the modern IAU 2006 rate and the rate Ptolemy reports.
+  // RULE CHANGE (owner): dates use BC throughout (one form), and the precession values are the modern IAU 2006 rate and the rate Ptolemy reports.
   const all = paragraphs.join(" ");
   assert.ok(!/BCE/.test(all + readme), "one era form");
   assert.ok(all.includes("now 50.29″ a year (IAU 2006)") && all.includes("at least 1° a century (about 36″ a year, per Ptolemy)"));
@@ -45,7 +47,7 @@ test("the README tells the same three paragraphs", () => {
 });
 
 test("the app shows it outside the embed view", () => {
-  // RULE CHANGE (owner 2026-12-15, simple and clean UI): the story is OFF the home; it is the full story in Tools (Science) and on the "About the name" page reached from the footer, hidden in embed and on results.
+  // RULE CHANGE (owner): the story is OFF the home; it is the full story in Tools (Science) and on the "About the name" page reached from the footer, hidden in embed and on results.
   assert.match(app, /\{!embed && \(science \|\| about\) && <NameStory collapsed=\{false\} \/>\}/);
 });
 

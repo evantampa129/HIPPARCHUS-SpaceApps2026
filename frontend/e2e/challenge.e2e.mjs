@@ -11,17 +11,20 @@ import { missingPrerequisite, startSuite } from "./harness.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
+// Epoch ids used by the tests: a reference epoch, a compatible partner (OK) and an incompatible one (BAD).
 const A = "2025W36_1A_0233_3", OK = "2026W37_1A_0234_3", BAD = "2025W36_1A_0446_1";
 
 // Prerequisite: REAL RW Aurigae cutouts that are already in a local cache (HIPPARCHUS_CHALLENGE_CACHE=<dir>). The suite never downloads them: it runs with
 // HIPPARCHUS_OFFLINE=1 and the Python outbound guard, so without that directory it is SKIPPED (also in required mode: the data are not obtainable offline
 // and the synthetic fixture has other exposure names). Its earlier run against a live archive is what the network isolation rules forbid.
 const cache = process.env.HIPPARCHUS_CHALLENGE_CACHE;
+// The reason the suite is skipped, or null when it can run.
 const missing = !cache || !existsSync(cache) ? "needs HIPPARCHUS_CHALLENGE_CACHE=<local directory with the real RW Aurigae cutouts>; nothing is downloaded" : missingPrerequisite();
 
 describe("Challenge views", { skip: missing ?? false }, () => {
   let suite, browser, base, page;
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     suite = await startSuite({ probePath: "/api/targets", cacheDir: cache });
     ({ base, browser } = suite);
@@ -34,10 +37,12 @@ describe("Challenge views", { skip: missing ?? false }, () => {
     await page.locator("[data-testid=cmp-table]").waitFor();
   });
 
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => {
     await suite?.stop();
   });
 
+  // The comparison table row that contains the given epoch id.
   const rowFor = (id) => page.locator("[data-testid=cmp-table] tbody tr", { hasText: id });
 
   test("an incompatible epoch is greyed out with its reason, and selecting it refuses", async () => {

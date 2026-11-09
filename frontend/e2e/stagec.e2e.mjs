@@ -1,4 +1,4 @@
-// Stage C browser tests (OFFLINE, SYNTHETIC dataset): the stage trail of a live run, "Download data".
+// Browser tests (OFFLINE, SYNTHETIC dataset): the stage trail of a live run, "Download data".
 //   npm run build && node --test e2e/stagec.e2e.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,17 +6,21 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("C1: a live run shows its stages with the count of the running one and Cancel stays visible at 390 px", async () => {

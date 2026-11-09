@@ -10,19 +10,30 @@ import { extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, root, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// Where the screenshots are written.
 const out = join(root, "docs", "img");
+// Set HIPPARCHUS_SHOTS=0 to skip writing screenshots.
 const shots = process.env.HIPPARCHUS_SHOTS !== "0";
+// The two window sizes checked.
 const SIZES = { "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
+// Content types for the local static server that serves Judge Mode.
 const MIME = { ".html": "text/html", ".png": "image/png", ".woff": "font/woff", ".css": "text/css", ".json": "application/json", ".vtt": "text/vtt" };
 
 // Runs in the page: horizontal overflow and the contrast of every visible text element.
 const auditInPage = () => {
+  // Read a CSS colour as red, green, blue and alpha.
   const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] ?? 1 }; };
+  // Linear value of one colour channel.
   const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  // Relative luminance of a colour.
   const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  // Blend a colour with alpha over a background.
   const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+  // The background colour behind an element, resolved through its parents.
   const bgOf = (el) => {
     const stack = [];
     for (let e = el; e; e = e.parentElement) {
@@ -67,6 +78,7 @@ const auditInPage = () => {
 
 describe("Style parity of the app and Judge Mode", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base, site, siteBase;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
@@ -80,6 +92,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     await new Promise((r) => site.listen(0, "127.0.0.1", r));
     siteBase = `http://127.0.0.1:${site.address().port}`;
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); site?.close(); });
 
   // The app starts in the dark default and React applies the stored theme after the first paint; body, cards, inputs and buttons then fade over .2 s
@@ -98,6 +111,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     });
   };
 
+  // Open the app or Judge Mode at a size and colour scheme.
   const open = async (which, size, scheme) => {
     const ctx = await suite.browser.newContext({ viewport: SIZES[size], colorScheme: scheme, serviceWorkers: "block" });
     await ctx.addInitScript((s) => { try { localStorage.setItem("hipparchus.theme", s); localStorage.setItem("hipparchus.firstRun", "seen"); } catch { /* none */ } }, scheme);
@@ -109,7 +123,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     const page = await ctx.newPage();
     if (which === "app") {
       await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
-      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
     } else {
       await page.goto(`${siteBase}/index.html`);
       await page.waitForLoadState("load");
@@ -119,6 +133,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     return { page, ctx };
   };
 
+  // One check per page, size and colour scheme.
   for (const which of ["app", "judge"]) for (const size of ["1300", "390"]) for (const scheme of ["dark", "light"]) {
     test(`${which} at ${size} px, ${scheme}: no sideways overflow, text reaches AA, screenshot saved`, async () => {
       const { page, ctx } = await open(which, size, scheme);

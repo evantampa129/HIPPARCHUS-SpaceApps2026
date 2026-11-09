@@ -12,11 +12,13 @@ import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from 
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
+// Ids of the two development candidates.
 const C1 = "hc-6f2e8ca680bf", C2 = "hc-8df9b490a668"; // the two development candidates
 
 // The cutouts of the stamp inspector live in an unavailable cache, so this suite serves a SYNTHETIC dataset instead (generated deterministically by
 // backend/scripts/synthetic_cutouts.py, labelled SYNTHETIC in every response, served only with HIPPARCHUS_OFFLINE=1). It never runs against real data.
 const missing = missingPrerequisite();
+// Start the guarded backend on a freshly generated synthetic dataset.
 const startSynthetic = () => { const dir = makeSyntheticDataset(); return startSuite({ probePath: "/api/candidates", cacheDir: join(dir, "cache"), synthetic: true, env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(dir, "manifests") } }); };
 
 describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () => {
@@ -28,10 +30,12 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
     page = await suite.newPage({ width: 1300, height: 1000 });
   });
 
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => {
     await suite?.stop();
   });
 
+  // The candidate ids shown in the table, in row order.
   const rowIds = () => page.locator("[data-testid=candidate-table] tbody tr td:first-child button").evaluateAll((els) => els.map((e) => e.textContent));
 
   test("list shows both candidates with status text and the notice", async () => {
@@ -152,6 +156,7 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
 describe("Candidates suite: no outbound attempts", { skip: required ? false : (missing ?? false) }, () => {
   let suite;
   before(async () => { suite = await startSynthetic(); });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("a full tour of list, detail and both candidates' stamps makes 0 outbound attempts, in the backend and in the browser", async () => {

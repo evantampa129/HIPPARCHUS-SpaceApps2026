@@ -10,24 +10,32 @@ import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// Folder of real stored cutouts; the stored-target views are skipped without it.
 const evDir = process.env.HIPPARCHUS_TARGET_EVIDENCE_DIR ?? "";
+// The reason those views are skipped, or false when they can run.
 const evSkip = !evDir ? "HIPPARCHUS_TARGET_EVIDENCE_DIR is not set: the stored target views need the operator-supplied real cutouts (not in the repository)"
   : !existsSync(join(evDir, "retrieval_ledger.json")) ? `HIPPARCHUS_TARGET_EVIDENCE_DIR=${evDir} has no retrieval_ledger.json` : false;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
+// Id of the first development candidate.
 const C1 = "hc-6f2e8ca680bf";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
 
 // The audit runs inside the page. It returns a list of human-readable violations (an empty list means the rules hold).
 const auditInPage = () => {
+  // The rule violations found, each as a plain sentence.
   const bad = [];
+  // True for an element that takes space and is shown.
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
   const label = (el) => `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""}>`;
   const textOf = (el) => (el.textContent ?? "").trim();
   const byId = (id) => document.getElementById(id);
+  // True when every id named by an ARIA attribute exists on the page.
   const refsOk = (el, attr) => (el.getAttribute(attr) ?? "").split(/\s+/).filter(Boolean).every((id) => byId(id));
+  // The accessible name of an element, in the order a screen reader looks.
   const name = (el) => {
     const al = el.getAttribute("aria-label"); if (al && al.trim()) return al.trim();
     const lb = el.getAttribute("aria-labelledby");
@@ -91,14 +99,17 @@ const auditInPage = () => {
 
 describe("Accessibility audit (offline, DOM level)", { skip: required ? false : (missing ?? false) }, () => {
   let suite, browser, base, page;
+  // The four views checked in turn.
   const views = ["analysis", "sky", "spectral", "candidates"];
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`offline E2E prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence" });
     ({ base, browser } = suite);
     page = await suite.newPage({ width: 1300, height: 1000 });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => {
     await suite?.stop();
   });
@@ -106,7 +117,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
   for (const v of views) {
     test(`structure and names: ${v} view`, async () => {
       await page.goto(`${base}/#${v}`);
-      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
       await page.waitForLoadState("networkidle").catch(() => {});
       const bad = await page.evaluate(auditInPage);
       assert.deepEqual(bad, [], `${v}: ${bad.join(" | ")}`);
@@ -173,7 +184,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
   test("keyboard: every interactive element can receive focus and shows a visible focus indicator", async () => {
     for (const v of views) {
       await page.goto(`${base}/#${v}`);
-      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
+      await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
       const stops = [];
       await page.locator("body").click({ position: { x: 1, y: 1 } });
       await page.evaluate(() => document.activeElement?.blur());
@@ -202,7 +213,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       await page.setViewportSize({ width: w, height: 900 });
       for (const v of views) {
         await page.goto(`${base}/#${v}`);
-        await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner 2026-12-15): the explorer tabs are in Tools only, so "ready" is the top bar
+        await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
         const o = await page.evaluate(overflowProbe);
         assert.ok(o.over <= 1, overflowMessage(o, `view ${v}`));
       }
@@ -273,11 +284,11 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(`${base}/`);
-      await page.getByTestId("brand-home").waitFor();   // RULE CHANGE (owner 2026-12-15): the home h1 is the question; the brand is the lockup link
+      await page.getByTestId("brand-home").waitFor();   // RULE CHANGE (owner): the home h1 is the question; the brand is the lockup link
       await page.waitForFunction(() => [...document.querySelectorAll("img.logo")].every((i) => i.complete), null, { timeout: 15000 });
       const r = await page.evaluate(() => {
         const h = document.querySelector("header");
-        // owner 2026-12-08: cut-out logos, one footer disclosure. Only the logos of the current theme and width are shown (the others are display:none).
+        // Cut-out logos and one footer disclosure. Only the logos of the current theme and width are shown (the others are display:none).
         const imgs = [...document.querySelectorAll("img.logo")].filter((i) => i.getClientRects().length > 0).map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0, right: i.getBoundingClientRect().right }));
         const bar = document.querySelector("[data-testid=topbar]");
         const text = h.textContent + " " + bar.textContent;
@@ -290,12 +301,12 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
         if (h.getBoundingClientRect().right > window.innerWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1) wide.push("HEADER-OR-PAGE");
         return { imgs, marks, watermarks, text, footer, wide, title: document.title };
       });
-      // RULE CHANGE (owner 2026-12-13): only the symbol is an image now; the wordmarks are inline SVG text with aria-labels
+      // RULE CHANGE (owner): only the symbol is an image now; the wordmarks are inline SVG text with aria-labels
       assert.deepEqual(r.imgs.map((i) => i.alt), [""]);
       assert.ok(r.marks >= 1 && r.watermarks >= 1, "the visible AI symbol must carry the watermark");
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       assert.ok(r.imgs.every((i) => i.right <= w + 1), "a logo is cut off");
-      assert.ok(r.text.includes("Pick a star"));   // RULE CHANGE (owner 2026-12-15): the hero has one button; the tour is a footer link
+      assert.ok(r.text.includes("Pick a star"));   // RULE CHANGE (owner): the hero has one button; the tour is a footer link
       assert.ok(/AI-generated/.test(r.text), "the watermark is part of the hero's visible text");
       assert.equal(r.footer.split("Logos are AI-generated.").length - 1, 1, "the footer credits say it once");
       assert.ok(!r.text.includes("The universe is never still"), "U2: the team line is in the footer only");
@@ -348,9 +359,9 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     const toggle = page.getByTestId("theme-toggle");
     await toggle.waitFor();
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(await bg(), "rgb(11, 20, 38)");   // RULE CHANGE (owner 2026-12-15): deep navy #0b1426
+    assert.equal(await bg(), "rgb(11, 20, 38)");   // RULE CHANGE (owner): deep navy #0b1426
     assert.equal(await toggle.getAttribute("aria-label"), "Switch to the light theme");
-    // RULE CHANGE (owner 2026-12-15): the theme button is an icon (sun or moon) with an aria-label, not a text button
+    // RULE CHANGE (owner): the theme button is an icon (sun or moon) with an aria-label, not a text button
     assert.equal(await toggle.locator("svg").count(), 1, "an icon button");
     await toggle.click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
@@ -388,13 +399,16 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
 // the official-targets levels), on the REAL stored cutouts. Same DOM audit, then reflow at 390 and 320 px. Skipped, with the reason, without the directory.
 describe("Accessibility audit of the stored target evidence views (real cutouts, offline)", { skip: missing ?? evSkip }, () => {
   let suite, base, page;
+  // Start the guarded offline backend and browser.
   before(async () => {
     suite = await startSuite({ probePath: "/api/targets", env: { HIPPARCHUS_TARGET_EVIDENCE_DIR: evDir } });
     ({ base } = suite);
     page = await suite.newPage({ width: 1300, height: 1000 });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open a stored target view by name.
   const open = async (name) => {
     await page.goto(`${base}/#analysis`);
     await page.getByRole("button", { name, exact: true }).click();
@@ -402,6 +416,7 @@ describe("Accessibility audit of the stored target evidence views (real cutouts,
     await page.getByTestId("evidence-notice").waitFor({ timeout: 60000 });
     await page.waitForFunction(() => { const i = document.querySelector('[data-testid="epoch-frame"] img'); return i && i.complete && i.naturalWidth === 320; }, null, { timeout: 30000 });
   };
+  // Check that the page has no sideways scroll at 390 px and 320 px.
   const reflow = async (what) => {
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });

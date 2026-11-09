@@ -8,6 +8,7 @@ const source = await readFile(new URL("../src/trustMap.ts", import.meta.url), "u
 const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const T = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
 
+// Build a usable epoch for the given day and wavelength.
 const ep = (d, w) => ({ obs_id: `E${d}`, date_obs: `2025-01-0${d}T00:00:00`, mjd: 60000 + d, wavelength_um: w, usable: true });
 const data = (cells, counts, epochs = [ep(1, 0.74), ep(2, 0.86), ep(3, 0.74)]) => ({ analysis_id: "a", n_epochs: epochs.length, counts, epochs, cells });
 const cell = (i, j, kind, reasons = [], codes = []) => ({ i, j, kind, reasons, codes });

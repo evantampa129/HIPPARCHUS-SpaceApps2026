@@ -6,21 +6,28 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
+// Count the words of a text.
 const words = (t) => (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.%×+\-−]*/gu) ?? []).length;
 
 describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the home page at the given size and mode.
   const home = async (viewport, mode = "explore") => {
     const page = await suite.newPage(viewport, { mode });
     await page.goto(`${base}/?autorun=0`);
@@ -35,27 +42,28 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     hide.forEach((n) => { n.style.display = n.dataset.d; });
     return t;
   });
+  // Number of words on the page.
   const bodyWords = (page) => visibleText(page).then(words);
 
   test("Explore home: hero with the watermarked symbol, one primary action, three cases, at most 180 words", async () => {
     const page = await home({ width: 1300, height: 1000 });
-    assert.equal(await page.getByTestId("pick-star").count(), 1);   // RULE CHANGE (owner 2026-12-14): "Start with RW Aur" is replaced by "Pick a star" and "60-second tour"
+    assert.equal(await page.getByTestId("pick-star").count(), 1);   // RULE CHANGE (owner): "Start with RW Aur" is replaced by "Pick a star" and "60-second tour"
     assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
-    assert.match(await page.getByTestId("topbar").innerText(), /AI-generated/);   // the symbol sits in the top bar, next to the hero. RULE CHANGE (owner 2026-12-13): the AI symbol carries a visible watermark
+    assert.match(await page.getByTestId("topbar").innerText(), /AI-generated/);   // the symbol sits in the top bar, next to the hero. RULE CHANGE (owner): the AI symbol carries a visible watermark
     assert.equal(await page.locator("h1").count(), 1);
     const n = await bodyWords(page);
     console.log(`Home (Explore, without footer): ${n} words`); if (n > 260) console.log(await visibleText(page));
-    // RULE CHANGE (owner 2026-12-15, final round): the home gained Be the astronomer, three first-visit tips and Surprise me, so the budget is 260 words (the cards and steps keep their own limits).
+    // RULE CHANGE (owner): the home gained Be the astronomer, three first-visit tips and Surprise me, so the budget is 260 words (the cards and steps keep their own limits).
     assert.ok(n <= 260, `Home has ${n} words, the budget is 260`);
-    // RULE CHANGE (owner 2026-12-15): the cards carry two real thumbnails with dates and no More line; the µm unit is checked in the hero caption
+    // RULE CHANGE (owner): the cards carry two real thumbnails with dates and no More line; the µm unit is checked in the hero caption
     assert.equal(await page.getByTestId("home-cases").locator("article.case img").count() >= 6, true, "every card shows a real before and after thumbnail");
     assert.match(await page.getByTestId("hero").innerText(), /0\.76 µm/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     await page.close();
   });
 
   test("at 390 px the hero picture is at least 200 px wide and its caption runs the screen width, with no sideways scroll", async () => {
-    // RULE CHANGE (owner 2026-12-16, final fix round, item 16): the 120 px picture and its narrow caption column were not readable.
+    // RULE CHANGE (owner): the 120 px picture and its narrow caption column were not readable.
     const page = await home({ width: 390, height: 900 });
     const m = await page.evaluate(() => { const f = document.querySelector("[data-testid=hero-blink]");
       const s = f.querySelector(".blink-stack").getBoundingClientRect(), c = f.querySelector("figcaption").getBoundingClientRect();
@@ -126,7 +134,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     assert.ok(n <= 60, `the panel has ${n} words, the budget is 60: ${side}`);
     assert.ok(await page.getByTestId("stage-timeline").count() >= 0);
     await page.getByTestId("to-science").click();
-    // RULE CHANGE (owner 2026-12-15, audit M8, final round): Show details opens the details in place under this one result; the app is not switched to Tools and the choice is not kept. The same button then reads "Hide details".
+    // RULE CHANGE (owner): Show details opens the details in place under this one result; the app is not switched to Tools and the choice is not kept. The same button then reads "Hide details".
     await page.getByTestId("to-explore").waitFor();
     assert.equal(await page.getByTestId("mode-explore").count(), 0, "the app mode did not change");
     await page.close();

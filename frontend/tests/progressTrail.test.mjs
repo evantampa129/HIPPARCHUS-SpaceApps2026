@@ -1,10 +1,13 @@
+// Guards the step trail of a live run, including the time-left estimate.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/progressTrail.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const T = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
+// Build a progress object with the given overrides.
 const P = (o) => ({ stage: "download", downloaded: 0, checked: 0, n: 8, pairs_done: 0, pairs_total: 0, ...o });
 test("downloads show the count and the later steps are next", () => {
   const t = T.trail(P({ downloaded: 3 }));

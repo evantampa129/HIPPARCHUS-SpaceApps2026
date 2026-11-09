@@ -1,8 +1,10 @@
+// Guards the result badge: Stored result versus Live quick look and its counts.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile a source file from src/ and import it.
 const load = async (f) => {
   const src = await readFile(new URL(`../src/${f}`, import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });

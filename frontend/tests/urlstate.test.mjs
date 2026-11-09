@@ -126,6 +126,7 @@ test("no input makes the parser throw", () => {
   const nasty = ["?%", "?%E0%A4%A", "?=&=&&", "?ra", "?ra=&dec=", "?\u0000", "?ra=\ud800", "?__proto__=1&constructor=2", "?ra[]=1", "#", "?view=__proto__", "?fov=%", "?" + "%41".repeat(900)];
   for (const s of nasty) for (const h of ["", "#sky", "#%", "#__proto__"]) assert.doesNotThrow(() => U.parseUrl(s, h), `${s} ${h}`);
   let seed = 7;
+  // Small seeded random generator, so the fuzz cases are repeatable.
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const alphabet = "?&=%#abcrdeclfovwi0123456789.:+-_ é\u0000";
   for (let i = 0; i < 400; i++) {
@@ -180,7 +181,7 @@ test("auto-run rule: a page without a position in its link starts nothing", () =
   assert.equal(U.autorunPlan(ctx({ hasUrlPosition: false })).run, "none");
 });
 
-// RULE CHANGE (owner 2026-12-15, item 13): a position within the preset radius opens the stored result of that preset directly ("preset"), on any server; it no
+// RULE CHANGE (owner): a position within the preset radius opens the stored result of that preset directly ("preset"), on any server; it no
 // longer waits for a click on a live server and no longer needs the exact coordinates.
 test("auto-run rule: a stored preset at the default field opens its stored result, on a stored-only server and on a live one", () => {
   for (const storedOnly of [true, false]) {

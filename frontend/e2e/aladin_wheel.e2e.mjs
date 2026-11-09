@@ -1,4 +1,4 @@
-// Real-browser test of the sky-map wheel rule (audit 2026-12-16: the wheel over the map swallowed the page scroll).
+// Real-browser test of the sky-map wheel rule (the wheel over the map swallowed the page scroll).
 // Aladin Lite is loaded from a CDN at run time and the offline suites refuse every outside request, so this test is NOT part of test:e2e:offline.
 // Give it the pinned file (the page checks its SHA-384, so any other file is refused):
 //   curl -o /tmp/aladin.js https://cdn.jsdelivr.net/npm/aladin-lite@3.8.2/dist/aladin.js
@@ -11,6 +11,7 @@ import { makeSyntheticDataset, startSuite } from "./harness.mjs";
 
 describe("the sky map and the mouse wheel", () => {
   let suite, aladin;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (!process.env.HIPPARCHUS_ALADIN_JS) throw new Error("set HIPPARCHUS_ALADIN_JS to a copy of aladin-lite@3.8.2/dist/aladin.js (see the header of this file)");
     aladin = readFileSync(process.env.HIPPARCHUS_ALADIN_JS);
@@ -18,6 +19,7 @@ describe("the sky map and the mouse wheel", () => {
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("page scroll over the map scrolls the page and does not zoom; a click makes the wheel zoom", async () => {

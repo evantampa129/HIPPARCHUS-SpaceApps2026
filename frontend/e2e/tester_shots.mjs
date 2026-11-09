@@ -4,11 +4,14 @@
 import { startSuite } from "./harness.mjs";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+// Folder of stored cutouts the screenshots are taken from.
 const cache = process.env.HIPPARCHUS_SHOTS_CACHE ?? join("..", "data", "cache");
+// Where the screenshots are written.
 const out = "../docs/img/tester/";
 mkdirSync(out, { recursive: true });
 const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
 const base = suite.base;
+// Browser window size used for the shots.
 const V = { width: 1300, height: 900 };
 try {
   let page = await suite.newPage(V, { mode: "explore" });

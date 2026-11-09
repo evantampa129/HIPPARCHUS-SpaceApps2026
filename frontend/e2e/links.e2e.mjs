@@ -1,4 +1,4 @@
-// Owner round of 2026-12-15 (items 11, 12, 13, 15, 16, 18, 19), OFFLINE on the SYNTHETIC dataset: shared links open the stored result without an archive query, "Share this
+// OFFLINE on the SYNTHETIC dataset: shared links open the stored result without an archive query, "Share this
 // result" copies a clean link that reopens it, the light curve and the bars show their uncertainty, every inner page has its own address (Back works), the video window
 // opens and closes at 390 and 1300 px, and the footer has the "For judges & experts" links.
 //   npm run build && node --test e2e/links.e2e.mjs
@@ -7,18 +7,23 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("links, share, light curve, inner pages and video on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
+  // Open a new page in the Explore layout.
   const explore = (vp = { width: 1300, height: 1000 }) => suite.newPage(vp, { mode: "explore" });
 
   test("item 13: a link with the position of a stored star opens its stored result; no archive search is made", async () => {
@@ -63,7 +68,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
     const lc = page.getByTestId("light-curve");
     assert.equal(await lc.count(), 1, "the result has a light curve");
     {
-      // RULE CHANGE (owner 2026-12-16): a likely change reads "the likely change is ×N brighter, not confirmed", never a plain "the change is".
+      // RULE CHANGE (owner): a likely change reads "the likely change is ×N brighter, not confirmed", never a plain "the change is".
       assert.match(await page.getByTestId("chart-lightcurve-text").innerText(), /^\d+ measurements of .+ from \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}, all at .+ µm; (the change is ×|the likely change is ×\d+\.\d+ (?:brighter|fainter), not confirmed|there is no clear change)/);
       assert.equal(await lc.locator("svg").getAttribute("role"), "img");
       assert.match(await lc.locator("svg text").filter({ hasText: /^\d{4}-\d{2}-\d{2}$/ }).first().textContent(), /^\d{4}-\d{2}-\d{2}$/, "dates on the x axis");
@@ -116,7 +121,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
       const v = page.getByTestId("video-player");
       assert.equal(await v.getAttribute("preload"), "none");
       assert.equal(await v.evaluate((n) => n.autoplay || !n.paused), false);
-      // RULE CHANGE (owner 2026-12-15): the English captions are burned into the film, so the player has no second caption track (phones showed them twice).
+      // RULE CHANGE (owner): the English captions are burned into the film, so the player has no second caption track (phones showed them twice).
       assert.equal(await v.locator("track").count(), 0);
       assert.match(await v.locator("source").getAttribute("src"), /media\/hipparchus_demo_30s\.mp4$/);
       assert.ok(!asked.some((u) => /\.mp4/.test(u)), "the film is not requested until play");

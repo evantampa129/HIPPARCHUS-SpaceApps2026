@@ -1,3 +1,4 @@
+// Guards api.ts: a late pixel result or error from an earlier selection is ignored.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";

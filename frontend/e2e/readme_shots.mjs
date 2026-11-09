@@ -3,11 +3,15 @@
 //   npm run build && HIPPARCHUS_SHOTS_CACHE=<directory of stored cutouts> node e2e/readme_shots.mjs [name ...]
 import { startSuite } from "./harness.mjs";
 import { join } from "node:path";
+// Folder of stored cutouts the screenshots are taken from.
 const cache = process.env.HIPPARCHUS_SHOTS_CACHE ?? join("..", "data", "cache");
+// Names of the shots to make; all of them when none is given.
 const only = process.argv.slice(2);
 const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
 const base = suite.base, out = "../docs/img/";
+// Browser window size used for the shots.
 const V = { width: 1300, height: 900 };
+// One function per screenshot, keyed by its name.
 const shots = {
   async rw_aur_result() {
     const page = await suite.newPage(V, { mode: "explore" });
@@ -28,7 +32,7 @@ const shots = {
   },
   async series_player() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
-    await page.goto(`${base}/?star=barnard`);   // Stage B4: the stored result of Barnard's Star, so the picture carries the stored label and no live-run wording
+    await page.goto(`${base}/?star=barnard`);   // The stored result of Barnard's Star, so the picture carries the stored label and no live-run wording
     await page.getByTestId("open-series").waitFor({ timeout: 120000 });
     await page.getByTestId("open-series").click();
     await page.getByTestId("epoch-section").waitFor();
@@ -54,11 +58,11 @@ const shots = {
     await page.waitForTimeout(900);   // the page rewrites its address after a short delay
     const head = await page.getByTestId("result-view").innerText();
     if (!/Kleopatra/.test(head) || /RW Aur/i.test(head)) throw new Error("the example result carries the wrong name: " + head.slice(0, 120));
-    // Round 1d: a moving object is never called a star, and no brightness verdict is given for it.
+    // A moving object is never called a star, and no brightness verdict is given for it.
     if (!/tracked across 7 frames; no brightness comparison is made for a moving object/.test(head)) throw new Error("the example headline is not the moving-object wording: " + head.slice(0, 160));
     if (/\bstar\b/i.test(head)) throw new Error("the example result calls the moving object a star: " + (head.match(/.{30}\bstar\b.{30}/i) ?? [""])[0]);
     if (analyzed.length) throw new Error("the example started an /analyze request: " + analyzed.join(" "));
-    // Batch A item 3: a moving object has no comparison, so the "photos · good enough to use · pick one to compare" line is not shown.
+    // A moving object has no comparison, so the "photos · good enough to use · pick one to compare" line is not shown.
     if (await page.getByTestId("timeline-count").count()) throw new Error("the moving object still shows the pick-one-to-compare line");
     if (/pick one to compare/.test(head)) throw new Error("the moving object still says pick one to compare");
     if (/star=/.test(page.url())) throw new Error("a star id is left in the address: " + page.url());
@@ -173,6 +177,7 @@ const shots = {
   },
 };
 try {
+  // Run the chosen shots one by one.
   for (const [name, fn] of Object.entries(shots)) {
     if (only.length && !only.includes(name)) continue;
     try { await fn(); console.log("ok", name); } catch (e) { console.log("FAILED", name, String(e.message).split("\n")[0]); }

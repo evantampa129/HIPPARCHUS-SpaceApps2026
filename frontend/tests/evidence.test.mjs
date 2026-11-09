@@ -1,3 +1,4 @@
+// Guards parsing and wording of the stored evidence responses (sweeps, completeness, reproduction cases, exposures).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -73,6 +74,7 @@ test("chart points: nothing to draw with fewer than two rows, finite coordinates
 
 // ---- M1 completeness and reproduction helpers ----
 const m1 = JSON.parse(await readFile(new URL("../../submission/benchmark/m1_completeness_summary.json", import.meta.url), "utf8"));
+// Build one completeness fraction row.
 const frac = (k, n, f) => ({ k, n, fraction: f, cp95_independent: [0.1, 0.3], bootstrap95_host_epochs: null, design_effect_host: null, cp95_design_effect_corrected: null });
 const m1good = (over = {}) => ({ is_discovery: false, validated: false, synthetic_only: true, scientific_status: "EXPERIMENTAL", data: { not_performance_on_real_unknown_sources: true, curves: [] }, unavailable: null, ...over });
 

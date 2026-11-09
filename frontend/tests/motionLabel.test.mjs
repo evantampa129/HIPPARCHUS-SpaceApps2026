@@ -1,7 +1,9 @@
+// Guards the predicted-shift label of the motion overlay.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/motionLabel.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

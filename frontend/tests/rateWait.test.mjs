@@ -1,3 +1,4 @@
+// Guards the rate-limit wait: Retry-After parsing and the countdown text.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

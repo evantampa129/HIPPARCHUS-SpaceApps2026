@@ -1,7 +1,9 @@
+// Guards the outside-check sentence: it states the size of the change and never says confirmed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/externalCheck.ts", import.meta.url), "utf8");
 const m = await import("data:text/javascript;base64," + Buffer.from(ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText).toString("base64"));
 const p = { from: "September 2025", to: "March 2026", delta_mag: -0.3182, ground_direction: "brighter", spherex_direction: "brighter", outcome: "consistent" };

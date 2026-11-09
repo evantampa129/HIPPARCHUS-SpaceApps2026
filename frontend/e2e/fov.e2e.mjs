@@ -8,21 +8,28 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite, root } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
 const realDemo = join(root, "demo", "offline");
 const synthetic = !existsSync(join(realDemo, "DEMO_MANIFEST.json"));
+// The stored demo files when they exist, otherwise the generated offline dataset.
 const demoDir = missing ? null : synthetic ? makeSyntheticDataset() : realDemo;
 const OFFICIAL = "ra=08h55m10.831s&dec=-7d14m42.53s&detector=SPHEREx-D6";    // verbatim from the official challenge page
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
 
 // The DOM audit of e2e/a11y.e2e.mjs (copied: that file does not export it and is not edited here).
 const auditInPage = () => {
+  // The rule violations found, each as a plain sentence.
   const bad = [];
+  // True for an element that takes space and is shown.
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
   const label = (el) => `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""}>`;
   const textOf = (el) => (el.textContent ?? "").trim();
   const byId = (id) => document.getElementById(id);
+  // True when every id named by an ARIA attribute exists on the page.
   const refsOk = (el, attr) => (el.getAttribute(attr) ?? "").split(/\s+/).filter(Boolean).every((id) => byId(id));
+  // The accessible name of an element, in the order a screen reader looks.
   const name = (el) => {
     const al = el.getAttribute("aria-label"); if (al && al.trim()) return al.trim();
     const lb = el.getAttribute("aria-labelledby");
@@ -84,8 +91,11 @@ const auditInPage = () => {
   return bad;
 };
 
+// The analysis requests the page sent, so tests can check what was asked.
 const api = [];
+// The running suite and its address, shared by the tests below.
 let suite, base;
+// Open a page address and record the analysis requests it sends.
 const open = async (path, viewport = { width: 1300, height: 1000 }) => {
   const page = await suite.newPage(viewport);
   page.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) { u.searchParams.delete("progress_id"); api.push(u.pathname + (u.searchParams.size ? "?" + u.searchParams : "")); } });
@@ -93,20 +103,24 @@ const open = async (path, viewport = { width: 1300, height: 1000 }) => {
   await page.getByRole("tab", { selected: true }).waitFor();
   return page;
 };
+// The position and field-of-view inputs of the form.
 const form = (page) => ({
   ra: page.getByLabel("RA (deg)"), dec: page.getByLabel("Dec (deg)"), detector: page.getByLabel("Detector"),
   epoch: page.getByLabel("Epoch (decimal year)"), pmRa: page.getByLabel("PM RA, mu_alpha cos delta (mas/yr)"), pmDec: page.getByLabel("PM Dec (mas/yr)"),
   fov: page.getByTestId("fov-input"),
 });
+// The current text of every form field.
 const values = async (page) => { const f = form(page); return { ra: await f.ra.inputValue(), dec: await f.dec.inputValue(), detector: await f.detector.inputValue(), epoch: await f.epoch.inputValue(), pmRa: await f.pmRa.inputValue(), pmDec: await f.pmDec.inputValue(), fov: await f.fov.inputValue() }; };
 
 describe("Field of view and shareable addresses (offline)", { skip: required ? false : (missing ?? false) }, () => {
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`offline E2E prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("the official WISE 0855 coordinates in the address fill the form as typed and start nothing on a stored-only server", async () => {
@@ -116,7 +130,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.deepEqual([await f.ra.inputValue(), await f.dec.inputValue(), await f.detector.inputValue()], ["08h55m10.831s", "-7d14m42.53s", "SPHEREx-D6"]);
     await page.locator('[data-code="OFF_CUTOUT"]').waitFor({ timeout: 10000 });
     assert.match(await page.getByTestId("position-status").innerText(), /RA 133\.7951292° \(hours\)/);
-    // RULE CHANGE (owner 2026-12-15, item 13): a stored preset in the address opens its stored result directly (any server), and the note says so.
+    // RULE CHANGE (owner): a stored preset in the address opens its stored result directly (any server), and the note says so.
     assert.match(await page.getByTestId("autorun-note").innerText(), /stored-only and the position is not a stored preset, so nothing was started/);
     await page.waitForTimeout(600);
     assert.deepEqual(api, [], "no archive request without a click");
@@ -138,7 +152,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.deepEqual(api, ["/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1"], "no fov parameter for the default field");
     assert.match(await page.getByTestId("autorun-note").innerText(), /stored result was opened/);
     // the address was kept in step with the form, without a new history entry
-    // RULE CHANGE (owner 2026-12-15, audit H1/M5): a stored star is written as ?star=<id>, which reopens the same stored result.
+    // RULE CHANGE (owner): a stored star is written as ?star=<id>, which reopens the same stored result.
     assert.match(page.url(), /\?(ra=76\.956&dec=30\.401&detector=SPHEREx-D1|star=rw_aur)$/);
     await page.close();
   });
@@ -309,7 +323,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.equal(await page.locator('[data-embed="1"]').count(), 1);
     for (const t of ["Analysis", "All-Sky Explorer", "Spectral Explorer", "Candidates"]) assert.equal(await page.getByRole("tab", { name: t }).count(), 1);
     assert.equal(await page.getByTestId("fov-control").count(), 1);
-    // RULE CHANGE (owner, challenge round): the player plays every epoch with an image by default, so its button is "Play all epochs ...".
+    // RULE CHANGE (owner): the player plays every epoch with an image by default, so its button is "Play all epochs ...".
     assert.equal(await page.getByRole("button", { name: /^Play (usable|all) epochs in time order/ }).count(), 1);
     assert.match(await page.locator("footer").innerText(), /Data: NASA SPHEREx via NASA\/IPAC/, "the data credit stays");
     // the embed flag survives into the address and into a copied link
@@ -355,8 +369,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     // the default is marked on the slider and in the words
     assert.equal(await page.locator('datalist#fov-ticks option[value="3"]').count(), 1);
     assert.equal((await page.getByTestId("fov-status").innerText()).trim(), "", "U2: no separate default line");
-    // RULE CHANGE (owner, challenge round C3): the helper line also says that a larger field is a bigger transfer.
-    // RULE CHANGE (owner, fix round M1): it also says that a larger field can reduce the epochs used and so change the answer, and which default we recommend.
+    // RULE CHANGE (owner): the helper line also says that a larger field is a bigger transfer.
+    // RULE CHANGE (owner): it also says that a larger field can reduce the epochs used and so change the answer, and which default we recommend.
     assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer. A larger field can also reduce the epochs that can be used, and so change the answer: the default (3 arcmin) is the one we recommend.");
     // Copy link by keyboard
     await page.getByTestId("copy-link").focus();

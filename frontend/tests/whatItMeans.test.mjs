@@ -1,8 +1,10 @@
+// Guards the What it means panel for each stored star: sentences cite listed DOIs and carry no numbers.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/whatItMeans.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const { MEANING } = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);

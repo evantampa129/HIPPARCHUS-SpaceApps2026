@@ -1,7 +1,9 @@
+// Guards the optical-versus-infrared check: its sentence and plotted points.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = readFileSync(new URL("../src/opticalCheck.ts", import.meta.url), "utf8");
 const m = await import("data:text/javascript;base64," + Buffer.from(ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText).toString("base64"));
 const o = { name: "R Draconis", days: [{ date: "2025-06-02", g: 8.69, n: 3 }, { date: "2025-10-19", g: 12.13, n: 4 }, { date: "2026-06-07", g: 13.35, n: 2 }, { date: "2026-07-16", g: 11.1, n: 3 }],

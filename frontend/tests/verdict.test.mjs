@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
-// RULE CHANGE (owner 2026-12-16): the chip "Likely changed" / "Changed" needs at least one valid pair that passes the 5-sigma rule with the CENTRAL floor (2.3%).
+// RULE CHANGE (owner): the chip "Likely changed" / "Changed" needs at least one valid pair that passes the 5-sigma rule with the CENTRAL floor (2.3%).
 // The pair numbers are real: RW Aur from the stored evidence (floor annotated as the server does) and WASP-18 / WASP-12 from the fainter-star run
 // (frontend/tests/fixtures/verdict_pairs.json, written by backend/scripts/make_fainter_stars_evidence.py).
 // verdict.ts imports withinAllowance from plain.ts (which has a JSON import), so the test loads that one function from plain.ts and drops the import line.
@@ -14,6 +14,7 @@ const src = verdictSrc + "\n" + helper.replace("export function withinAllowance"
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const V = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
 const fx = JSON.parse(await readFile(new URL("./fixtures/verdict_pairs.json", import.meta.url), "utf8"));
+// Wrap comparison pairs as one run.
 const run = (pairs) => ({ comparisons: pairs });
 
 test("RW Aur stays Likely changed: 7 of its 8 valid pairs pass the central floor", () => {
@@ -42,7 +43,7 @@ test("WASP-12 is No clear change and a run with no valid pair is still refused",
 test("one pair that passes the central floor gives Likely changed, the cautious floor too gives Changed, and without floor numbers the old rule applies", () => {
   const strong = { changed: true, significance: 9, significance_with_floor: 6, control_check: "within_floor" };
   const weak = { changed: true, significance: 7, significance_with_floor: 3, control_check: "within_floor" };
-  // RULE CHANGE (owner 2026-12-17): a pair that passes only the central floor is "likely"; "changed" also needs the cautious floor and a comparison star that agrees.
+  // RULE CHANGE (owner): a pair that passes only the central floor is "likely"; "changed" also needs the cautious floor and a comparison star that agrees.
   assert.equal(V.runVerdict(run([weak, strong])), "likely");
   assert.equal(V.runVerdict(run([weak, { ...strong, significance_with_floor_conservative: 5.5 }])), "changed");
   assert.equal(V.runVerdict(run([weak, weak])), "notsig");
@@ -57,7 +58,7 @@ test("the sentences for a difference within the allowance say so", async () => {
   assert.match(pl, /RULE CHANGE \(owner 2026-12-16\)/);
 });
 
-// RULE CHANGE (owner 2026-12-17): ONE rule for every target. Changed needs a pair that passes 5 sigma with the conservative floor and whose comparison star agrees; Likely changed needs the central floor only.
+// RULE CHANGE (owner): ONE rule for every target. Changed needs a pair that passes 5 sigma with the conservative floor and whose comparison star agrees; Likely changed needs the central floor only.
 // The same cases are read by backend/tests/test_display_verdict.py, so the app and the Python mirror give the same chip for the same numbers.
 const rule = JSON.parse(await readFile(new URL("./fixtures/verdict_rule_cases.json", import.meta.url), "utf8"));
 for (const c of rule.cases) {

@@ -1,3 +1,4 @@
+// Guards the motion-first wording: speed and direction in plain words next to the catalogue value.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -16,7 +17,7 @@ test("the sentence has speed and direction in plain words", () => {
   assert.equal(M.motionSentence({ ...barnard, speed_arcsec_yr: 4.684, compass: "east-south-east" }), "Moves 4.7″ per year toward east south east.");
 });
 test("the catalogue value is next to it, with agreement and an unreliable row said as such", () => {
-  assert.match(M.catalogueLine(barnard.catalogues[0]), /^Gaia DR3: 10\.39″ per year \(agrees with the fit; largest difference on one axis −0\.4σ\)\.$/);  // RULE CHANGE: owner-approved typography, A8 item 12
+  assert.match(M.catalogueLine(barnard.catalogues[0]), /^Gaia DR3: 10\.39″ per year \(agrees with the fit; largest difference on one axis −0\.4σ\)\.$/);  // RULE CHANGE: owner-approved typography
   assert.match(M.catalogueLine({ ...barnard.catalogues[0], reliable: false }), /not a valid check/);
   assert.match(M.catalogueLine({ ...barnard.catalogues[0], agrees: false }), /does not agree/);
 });

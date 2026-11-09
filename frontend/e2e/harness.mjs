@@ -14,8 +14,10 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SYNTHETIC_SCRIPT = join(root, "backend", "scripts", "synthetic_cutouts.py");
 export const required = process.env.HIPPARCHUS_E2E_REQUIRED === "1";
+// Folder holding the Python outbound-connection guard.
 const GUARD_DIR = join(root, "backend", "tests", "e2e_guard");
 
+// The first Chrome or Chromium executable found, or null.
 export function findBrowser() {
   const cands = [process.env.HIPPARCHUS_CHROME, "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
   const cache = join(homedir(), ".cache", "ms-playwright");
@@ -23,12 +25,14 @@ export function findBrowser() {
   return cands.find((p) => p && existsSync(p)) ?? null;
 }
 
+// Ask the system for a free local TCP port.
 export const freePort = () => new Promise((res, rej) => {
   const s = createServer();
   s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => res(port)); });
   s.on("error", rej);
 });
 
+// The Python interpreter used for the backend.
 export const pythonPath = () => process.env.HIPPARCHUS_PYTHON || join(root, "backend", ".venv", "bin", "python");
 
 /** The reason a suite cannot run (null when it can). `needs` lists further paths that must exist. */
@@ -85,6 +89,7 @@ export function assertGuardRefuses(env, python = pythonPath()) {
   }
 }
 
+// A one-line fingerprint of data/cache, to detect any change during a suite.
 const cacheState = () => { const d = join(root, "data", "cache"); return existsSync(d) ? readdirSync(d).sort().join("|") : "(absent)"; };
 
 /**

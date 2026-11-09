@@ -1,7 +1,9 @@
+// Guards the How to read cards: each says what it is and what it does not mean.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/howToRead.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const H = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);

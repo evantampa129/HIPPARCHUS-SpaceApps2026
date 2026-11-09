@@ -1,7 +1,7 @@
 // Browser suite of the stored target evidence (Epsilon Indi B, R Draconis) on the REAL retrieved cutouts, OFFLINE and guarded: HIPPARCHUS_OFFLINE=1, the Python outbound
 // guard, every non-local browser request aborted. Nothing is downloaded; the cutouts are read from the operator's directory:
 //   npm run build && HIPPARCHUS_TARGET_EVIDENCE_DIR=<p3/evidence/targets> node --test e2e/targets.e2e.mjs
-// Without that variable (or without the directory) the suite is SKIPPED and says why: the files are not in the repository (register L-31).
+// Without that variable (or without the directory) the suite is SKIPPED and says why: the files are not in the repository.
 // What it exercises is what backend/hipparchus/target_evidence.py BROWSER_VERIFIED claims: the time-ordered view of both targets and the spectral view of Epsilon Indi B.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -9,28 +9,37 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { missingPrerequisite, startSuite } from "./harness.mjs";
 
+// Folder of the operator's real stored cutouts.
 const dir = process.env.HIPPARCHUS_TARGET_EVIDENCE_DIR ?? "";
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The reason the suite is skipped, or false.
 const skip = missing ?? (!dir ? "HIPPARCHUS_TARGET_EVIDENCE_DIR is not set: the stored cutouts of Epsilon Indi B and R Draconis are operator-supplied and not in the repository"
   : !existsSync(join(dir, "retrieval_ledger.json")) ? `HIPPARCHUS_TARGET_EVIDENCE_DIR=${dir} has no retrieval_ledger.json` : false);
 
 describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (real cutouts)", { skip }, () => {
   let suite, base, page, aid = {};
+  // Run the analysis of a named stored target.
   const analyze = async (name) => {
     await page.goto(`${base}/#analysis`);
     await page.getByRole("button", { name, exact: true }).click();
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
     await page.getByTestId("evidence-notice").waitFor({ timeout: 60000 });
   };
+  // Wait until the epoch frame image has loaded.
   const frameLoaded = () => page.waitForFunction(() => { const i = document.querySelector('[data-testid="epoch-frame"] img'); return i && i.complete && i.naturalWidth === 320; }, null, { timeout: 30000 });
+  // The text of the Status cell of the result table.
   const statusCell = async () => (await page.locator("table.kv tr", { hasText: "Status" }).locator("td").first().innerText()).trim();
+  // The heading of the epoch section.
   const heading = async () => (await page.locator("[data-testid=epoch-section] h2").innerText()).trim();
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     suite = await startSuite({ probePath: "/api/targets", env: { HIPPARCHUS_TARGET_EVIDENCE_DIR: dir } });
     ({ base } = suite);
     page = await suite.newPage({ width: 1300, height: 1000 });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("the two presets appear after the three existing ones, and the existing ones are unchanged", async () => {
@@ -83,7 +92,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
   });
 
   test("Epsilon Indi B: playback of usable epochs shows only usable frames; the labelled option adds the flagged ones as images", async () => {
-    // RULE CHANGE (owner, challenge round): the player shows every epoch with an image by default, flagged ones labelled; unticking the option returns to usable epochs only.
+    // RULE CHANGE (owner): the player shows every epoch with an image by default, flagged ones labelled; unticking the option returns to usable epochs only.
     assert.equal(await page.getByTestId("show-flagged").isChecked(), true, "on by default");
     await page.getByTestId("show-flagged").uncheck();
     const play = page.getByRole("button", { name: "Play usable epochs in time order" });
@@ -142,7 +151,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
     assert.equal(await page.getByRole("heading", { name: "Valid comparisons" }).count(), 0);
     assert.match(await page.getByTestId("disabled-compare").innerText(), /DISABLED/);
     await frameLoaded();
-    // RULE CHANGE (owner, challenge round): flagged frames play by default, so the usable-only rule is checked after unticking the option.
+    // RULE CHANGE (owner): flagged frames play by default, so the usable-only rule is checked after unticking the option.
     await page.getByTestId("show-flagged").uncheck();
     assert.equal(await page.getByRole("button", { name: "Play usable epochs in time order" }).isDisabled(), true, "usable playback needs two usable epochs: not relaxed");
     await page.getByTestId("show-flagged").check();
@@ -186,7 +195,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
     await page.goto(`${base}/#analysis`);
     await page.getByText("Show the five targets and their coverage").click();
     for (const [id, spectral] of [["eps_indi_b", "yes"], ["r_dra", "no"]]) {
-      // RULE CHANGE (owner 2026-12-17): level names are in data-level attributes, the page shows plain words.
+      // RULE CHANGE (owner): level names are in data-level attributes, the page shows plain words.
       const lv = (await page.getByTestId(`levels-${id}`).locator("[data-level]").evaluateAll((els) => els.map((e) => `${e.getAttribute("data-level")}: ${e.querySelector("b").textContent}`).join("\n")) + " " + await page.getByTestId(`levels-${id}`).innerText());
       assert.match(lv, /SEARCH_SUPPORTED: yes/); assert.match(lv, /OBSERVATIONS_AVAILABLE: yes/); assert.match(lv, /TEMPORAL_VIEW_VERIFIED: yes/);
       assert.match(lv, new RegExp(`SPECTRAL_VIEW_VERIFIED: ${spectral}`)); assert.match(lv, /SCIENTIFIC_MEASUREMENT_VALIDATED: no/);
@@ -205,12 +214,14 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
 
 describe("Without the evidence directory the two targets say so and nothing is invented (guarded backend)", { skip: missing ?? false }, () => {
   let suite, base, page;
+  // Start the guarded offline backend and browser.
   before(async () => { suite = await startSuite({ probePath: "/api/targets" }); ({ base } = suite); page = await suite.newPage(); });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   test("/targets keeps the three presets and adds the two live presets, the status says why, the official panel shows the levels as not available", async () => {
     const t = await (await fetch(`${base}/api/targets`)).json();
-    // RULE CHANGE (owner, challenge round): Epsilon Indi B and R Draconis are public presets that are fetched live from IRSA when the operator cutouts are not here.
+    // RULE CHANGE (owner): Epsilon Indi B and R Draconis are public presets that are fetched live from IRSA when the operator cutouts are not here.
     assert.deepEqual(t.map((x) => x.id), ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]);
     assert.deepEqual(t.filter((x) => x.live).map((x) => x.id), ["eps_indi_b", "r_dra"]);
     assert.ok(t.every((x) => !x.evidence), "no stored cutouts are claimed for them");

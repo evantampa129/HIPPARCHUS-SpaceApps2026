@@ -4,8 +4,10 @@
 import { startSuite } from "./harness.mjs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+// Folder of stored cutouts the screenshots are taken from.
 const cache = process.env.HIPPARCHUS_SHOTS_CACHE ?? join(homedir(), "projects/HIPPARCHUS/data/cache");
 const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
+// Where the screenshots are written.
 const out = "../docs/img/";
 try {
   let page = await suite.newPage({ width: 1100, height: 760 });

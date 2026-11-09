@@ -10,23 +10,30 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite, root } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
 const realDemo = join(root, "demo", "offline");
 // We always use the generated dataset: the assertions below (flag pixels on the star, glossary wording) are written for it, and a local ignored demo/offline must not change them.
 const synthetic = true;
+// The stored demo files when they exist, otherwise the generated offline dataset.
 const demoDir = missing ? null : synthetic ? makeSyntheticDataset() : realDemo;
 // The single-epoch viewer is the only one whose title starts with "SPHEREx" (the pair viewers of the comparison are on the page as well).
 const EPOCH_CANVAS = 'canvas[data-testid=pv-canvas][aria-label*="SPHEREx"]';
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
 
 // The DOM audit of e2e/a11y.e2e.mjs.
 const auditInPage = () => {
+  // The rule violations found, each as a plain sentence.
   const bad = [];
+  // True for an element that takes space and is shown.
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
   const label = (el) => `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""}>`;
   const textOf = (el) => (el.textContent ?? "").trim();
   const byId = (id) => document.getElementById(id);
+  // True when every id named by an ARIA attribute exists on the page.
   const refsOk = (el, attr) => (el.getAttribute(attr) ?? "").split(/\s+/).filter(Boolean).every((id) => byId(id));
+  // The accessible name of an element, in the order a screen reader looks.
   const name = (el) => {
     const al = el.getAttribute("aria-label"); if (al && al.trim()) return al.trim();
     const lb = el.getAttribute("aria-labelledby");
@@ -90,14 +97,17 @@ const auditInPage = () => {
 
 describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base, external;
+  // The overlay requests the page made.
   const overlayCalls = [];
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base, external } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   // The analysis of RW Aurigae, then the native-pixel inspector of the first epoch with its display options open.
@@ -114,6 +124,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     await page.getByTestId("overlay-controls").waitFor();
     return page;
   };
+  // The overlay status line of a page.
   const status = (page) => page.getByTestId("overlay-status");
 
   test("both overlays are off by default, nothing is fetched until one is switched on, and the quantity and its limits are named", async () => {
@@ -125,7 +136,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.equal(overlayCalls.length, 0, "no overlay request before the user opts in");
     assert.equal((await status(page).innerText()).trim(), "");
     const text = await box.innerText();
-    assert.match(text, /Uncertainty \(1σ\) map/);  // RULE CHANGE: owner-approved typography, A8 item 12
+    assert.match(text, /Uncertainty \(1σ\) map/);  // RULE CHANGE: owner-approved typography
     assert.match(text, /not a measurement and not a calibrated error bar/);
     assert.match(text, /Quality-flag overlay/);
     assert.equal(await page.getByTestId("ov-plane").count(), 0, "the plane selector exists only when the overlay is on");
@@ -145,7 +156,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.equal(await status(page).getAttribute("aria-live"), "polite");
     assert.equal(await status(page).getAttribute("role"), "status");
     assert.match(await status(page).innerText(), /Showing the stored 1σ uncertainty, [0-9.e-]+ to [0-9.e-]+ MJy\/sr\. Display of the stored variance/);
-    assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1σ\) map of the stored variance: /);  // RULE CHANGE: owner-approved typography, A8 item 12
+    assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1σ\) map of the stored variance: /);  // RULE CHANGE: owner-approved typography
     const shown = await canvas.screenshot();
     assert.ok(!before.equals(shown), "the canvas changes when the map is on");
     assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1σ values/);

@@ -1,4 +1,4 @@
-// Round A8 browser tests (OFFLINE, SYNTHETIC dataset). Each test names its A8 item.
+// Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stagea8.e2e.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,17 +8,21 @@ import { checkGolden } from "./golden.mjs";
 import { lint, openEverything, visibleText } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   // Opens the stored result "case-rw_aur" with every comparison replaced by the given numbers (or none), and returns the page.
@@ -36,6 +40,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     return pg;
   };
+  // A response patch that marks every comparison as changed with fixed numbers, plus the given overrides.
   const numbers = (o) => (j) => { for (const c of j.comparisons ?? []) Object.assign(c, { changed: true, significance: 175, flux_ratio: 2.56, calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 }, o); };
 
   test("A8 item 1: the one-word verdict and the chip agree for every kind (both floors pass, central only, no change, refused)", async () => {
@@ -183,7 +188,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
     assert.match(pg.url(), /example=moving/);
     assert.ok(pg.url().startsWith(base), "still in the app");
-    // A8 item 9 (owner correction): the example is never in the address together with a star or a position, and a reload on it shows the example again, read-only.
+    // The example is never in the address together with a star or a position, and a reload on it shows the example again, read-only.
     const noMix = (u) => { const q = new URL(u).searchParams; assert.ok(!(q.has("example") && (q.has("star") || q.has("ra") || q.has("dec"))), `example with star/ra/dec in ${u}`); };
     noMix(pg.url());
     const live = []; pg.on("request", (rq) => { if (/\/api\/(analyze|explore\/(search|live))/.test(rq.url())) live.push(rq.url()); });

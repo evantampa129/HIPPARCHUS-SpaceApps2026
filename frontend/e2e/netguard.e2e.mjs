@@ -10,9 +10,11 @@ import { spawnSync } from "node:child_process";
 import { assertGuardRefuses, guardedEnv, pythonPath, required, root } from "./harness.mjs";
 import { existsSync } from "node:fs";
 
+// Skip when the backend interpreter is not installed.
 const missing = existsSync(pythonPath()) ? null : "backend/.venv is missing (or set HIPPARCHUS_PYTHON)";
 
 describe("E2E network guard", { skip: required ? false : (missing ?? false) }, () => {
+  // A fresh temporary log file for the guard.
   const log = () => join(mkdtempSync(join(tmpdir(), "hip-ng-")), "g.log");
 
   test("a deliberate outbound connection, name resolution and raw connect are refused and logged; loopback is allowed", () => {

@@ -1,3 +1,4 @@
+// Guards matching a typed position to a stored analysis and the quick-look sentences.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -25,7 +26,7 @@ test("the distance is the sky distance: RA differences shrink with cos(dec)", ()
 });
 
 test("the quick-look sentence says what the full stored analysis found and that this verdict may differ; the count of this run is in the badge", () => {
-  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the note no longer repeats the words "Quick look" or the number of epochs used; the badge at the top carries them.
+  // RULE CHANGE (owner): the note no longer repeats the words "Quick look" or the number of epochs used; the badge at the top carries them.
   const t = M.quickLookNote(items[0]);
   assert.match(t, /^The full stored analysis of WASP-18 uses all 78 epochs and says: No clear change, 92 valid pairs\. This verdict may differ from it\.$/);
 });
@@ -38,7 +39,7 @@ test("the epoch count of a quick look is the server's own: epoch_cap.used, else 
 });
 
 test("a live run of a preset whose stored evidence gives a verdict says what that is and that it is not a confirmation (both live presets); n and N are in the badge", () => {
-  // RULE CHANGE (owner, improvement plan round 1, item 1.2): the counts moved to the badge at the top of the result.
+  // RULE CHANGE (owner): the counts moved to the badge at the top of the result.
   assert.equal(M.liveTargetNote("Epsilon Indi B", "not measurable", "eps_indi_b"),
     "The stored evidence for Epsilon Indi B says its brightness is not measurable. This live result is not a confirmation.");
   assert.equal(M.liveTargetNote("R Draconis", "not measurable", "r_dra"),

@@ -12,12 +12,15 @@ import { fileURLToPath } from "node:url";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// The reason the suite cannot run here (the combine host page must be built too).
 const missing = missingPrerequisite([[join(root, "frontend", "dist", "combine-host.html"), "frontend/dist/combine-host.html is missing: run `npm run build` first"]]);
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Combination views on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base, page, external, epochs;
 
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/health", cacheDir: join(demoDir, "cache"), synthetic: true,
@@ -30,13 +33,17 @@ describe("Combination views on the SYNTHETIC offline dataset", { skip: required 
     await page.goto(`${base}/combine-host.html?target=rw_aur`);
     await page.getByTestId("combine-panel").waitFor({ timeout: 60000 });
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Tick the given epochs in the epoch list.
   const pick = async (ids) => {
     for (const cb of await page.locator('[data-testid="combine-panel"] fieldset.cb-epochs input[type=checkbox]').all()) if (await cb.isChecked()) await cb.uncheck();
     for (const id of ids) await page.locator("label.check", { hasText: id }).first().locator("input").check();
   };
+  // The radio button of one combination operation.
   const op = (label) => page.getByRole("radio", { name: label });
+  // The status line of the combination panel.
   const status = () => page.getByTestId("combine-status");
 
   test("the panel states that it is exploratory before anything is chosen, and asks for epochs", async () => {

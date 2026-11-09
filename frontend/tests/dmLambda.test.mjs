@@ -1,3 +1,4 @@
+// Guards the change-versus-wavelength plot data: ordering, time-gap groups and the caption.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -9,6 +10,7 @@ const tr = async (f, map = {}) => {
   return `data:text/javascript,${encodeURIComponent(outputText)}`;
 };
 const D = await import(await tr("dmLambda.ts", { magnitude: await tr("magnitude.ts") }));
+// Build a comparison pair at one wavelength with the given flux ratio.
 const pr = (a, b, lam, ratio) => ({ a, b, lambda_a_um: lam, lambda_b_um: lam, flux_ratio: ratio, delta_flux_err: 0.02, flux_a: { flux: 1, flux_err: 0.01 }, calibration_floor: 0.023, dt_days: 100 });
 test("points are sorted by wavelength; a fainter star has a positive change", () => {
   const p = D.dmPoints([pr("a", "b", 3, 0.8), pr("c", "d", 1, 1.25), pr("e", "f", 2, 1)]);

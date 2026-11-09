@@ -1,4 +1,4 @@
-// "Easy for everyone" (owner, 2026-12-14), OFFLINE on the SYNTHETIC dataset. Plain words, reading ease, card length, clicks to an answer and to the evidence, and no sideways scroll
+// "Easy for everyone" (owner), OFFLINE on the SYNTHETIC dataset. Plain words, reading ease, card length, clicks to an answer and to the evidence, and no sideways scroll
 // at 320, 390 and 1300 px in both themes.
 //   npm run build && node --test e2e/easy.e2e.mjs
 import assert from "node:assert/strict";
@@ -8,12 +8,18 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// Technical words that must not appear in plain-language text.
 const BANNED = /\b(sigma|σ|PSF|ePSF|epochs?|floor|detectors?|flux|WCS|apertures?)\b|σ/i;
+// The words of a text.
 const wordsOf = (t) => t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) ?? [];
+// Rough syllable count of a word.
 const syllables = (w) => { const x = w.toLowerCase().replace(/[^a-z]/g, ""); if (!x) return 1; const m = x.replace(/e$/, "").match(/[aeiouy]+/g); return Math.max(1, m ? m.length : 1); };
 /** Flesch reading ease: 206.835 - 1.015 * words/sentences - 84.6 * syllables/words. */
+// Flesch reading ease of a text.
 export function flesch(text) {
   const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) ?? []).length);
   const ws = wordsOf(text).filter((w) => /[A-Za-z]/.test(w));
@@ -23,14 +29,17 @@ export function flesch(text) {
 
 describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the home page at the given size and theme.
   const home = async (viewport, theme = "dark") => {
     const page = await suite.newPage(viewport, { mode: "explore" });
     await page.context().addInitScript((t) => { try { localStorage.setItem("hipparchus.theme", t); } catch { /* none */ } }, theme);
@@ -40,6 +49,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   };
   // Visible text of the main area (the footer and the skip link are left out). Closed <details> and tooltips are not part of innerText.
   const mainText = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? document.body.innerText);
+  // Open the RW Aur result from the home page.
   const openRw = async (page) => {
     await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
@@ -60,7 +70,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     for (const li of await page.getByTestId("how-it-works-steps").locator("li").all()) assert.ok(wordsOf(await li.innerText()).length <= 25);
     for (const c of await page.getByTestId("home-cases").locator("article.case").all()) {
       const t = await c.evaluate((n) => { const k = n.cloneNode(true); k.querySelectorAll("details").forEach((d) => d.remove()); k.querySelectorAll("button").forEach((b) => b.remove()); return k.innerText; });
-      // RULE CHANGE (owner 2026-12-15, C1): the RW Aur sentence is the owner's exact 23-word sentence, so the whole card (date, chip, name, sentence) cannot stay at 25 words. The sentence itself stays at 25 or fewer and the whole card at 40 or fewer.
+      // RULE CHANGE (owner): the RW Aur sentence is the owner's exact 23-word sentence, so the whole card (date, chip, name, sentence) cannot stay at 25 words. The sentence itself stays at 25 or fewer and the whole card at 40 or fewer.
       assert.ok(wordsOf(await c.locator(".case-key").innerText()).length <= 25, "the card sentence is longer than 25 words");
       assert.ok(wordsOf(t).length <= 40, `card has ${wordsOf(t).length} words before More: ${t}`);
     }
@@ -74,9 +84,9 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     assert.ok(clicks <= 3);
     await page.getByTestId("before-after").waitFor();
-    // RULE CHANGE (owner 2026-12-16): the flux unit has ONE name everywhere, "MJy/sr summed over aperture pixels", so that exact name is allowed on the light-curve axis; "aperture" stays banned in every other sentence.
-    // The axis label may wrap over lines now (final fix round, item 11), so white space is compared as one space.
-    // RULE CHANGE (owner, final fix round 5): the co-added image button has ONE name in both views, "Co-added image per detector", so that exact name is allowed in Explore.
+    // RULE CHANGE (owner): the flux unit has ONE name everywhere, "MJy/sr summed over aperture pixels", so that exact name is allowed on the light-curve axis; "aperture" stays banned in every other sentence.
+    // The axis label may wrap over lines now now, so white space is compared as one space.
+    // RULE CHANGE (owner): the co-added image button has ONE name in both views, "Co-added image per detector", so that exact name is allowed in Explore.
     const text = (await mainText(page)).replace(/MJy\/sr\s+summed\s+over\s+aperture\s+pixels/g, "MJy/sr").replace(/Co-added image per detector/g, "Co-added image");
     const hit = text.match(BANNED);
     assert.equal(hit, null, `technical word in the Explore result: ${hit?.[0]}`);
@@ -148,7 +158,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   for (const width of [390, 1300]) {
     test(`the app footer links the report, the slides and the video at ${width} px`, async () => {
       const page = await home({ width, height: 900 });
-      for (const id of ["foot-video", "foot-report", "foot-slides"]) {   // RULE CHANGE (owner 2026-12-15, item 12): the footer section "For judges & experts" has three links: the report PDF, the slides PDF and the video (which opens the in-app player)
+      for (const id of ["foot-video", "foot-report", "foot-slides"]) {   // RULE CHANGE (owner): the footer section "For judges & experts" has three links: the report PDF, the slides PDF and the video (which opens the in-app player)
         const a = page.getByTestId(id);
         await a.scrollIntoViewIfNeeded();
         const b = await a.boundingBox();
@@ -162,7 +172,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("while a live download runs, the waiting card says so, shows a bar and a working 'ready example' link", async () => {
     const p2 = await home({ width: 390, height: 844 });
     await p2.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "x", otype: null, resolver: "test", ra: 10.5, dec: -20.5, ra_j2000: 10.5, dec_j2000: -20.5, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
-    // RULE CHANGE (owner 2026-12-16, C3): a name search first asks which SPHEREx photos cover the star and uses that detector, so this test gives the search a listing.
+    // RULE CHANGE (owner): a name search first asks which SPHEREx photos cover the star and uses that detector, so this test gives the search a listing.
     await p2.route("**/observations*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ archive_status: "live", errors: [], sources: [], per_detector: { "SPHEREx-D1": 4, "SPHEREx-D3": 9 }, observations: [] }) }));
     let first = true;
     await p2.route("**/api/analyze*", (r) => { if (first) { first = false; return; /* never answered: a live download in progress */ } return r.continue(); });
@@ -179,7 +189,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("a candidate photo the server does not store says so in plain words (no raw error, no broken image)", async () => {
     const page = await home({ width: 390, height: 844 });
     await page.route("**/candidates/*/cutouts/*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "no such cutout" }) }));
-    await page.getByTestId("mode-science").click();   // RULE CHANGE (owner 2026-12-15): the tabs live behind Tools
+    await page.getByTestId("mode-science").click();   // RULE CHANGE (owner): the tabs live behind Tools
     await page.getByRole("tab", { name: "Candidates" }).click();
     const first = page.locator("main").getByRole("button", { name: /^hc-/ }).first();
     await first.waitFor({ timeout: 30000 });

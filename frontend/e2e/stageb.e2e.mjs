@@ -1,23 +1,28 @@
-// Stage B browser tests (OFFLINE, SYNTHETIC dataset): "How to read this result", "Reproduce this result".
+// Browser tests (OFFLINE, SYNTHETIC dataset): "How to read this result", "Reproduce this result".
 //   npm run build && node --test e2e/stageb.e2e.mjs
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open a stored result at the given width.
   const openStored = async (width) => {
     const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });

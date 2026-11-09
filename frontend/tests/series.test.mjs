@@ -1,13 +1,16 @@
+// Guards the chart data series (wavelength, flux, light curve, timeline) and their frames.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/series.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
 const ep = (id, mjd, wl, usable = true) => ({ obs_id: id, mjd, date_obs: `2025-09-0${mjd - 60000}T00:00:00`, wavelength_um: wl, usable });
 const E = [ep("a", 60001, 0.75), ep("b", 60003, 0.75), ep("c", 60005, 0.9, false), ep("d", 60006, 0.75)];
+// A photometry value with its error.
 const ph = (flux, err) => ({ flux, flux_err: err });
 const P = [{ a: "a", b: "b", flux_a: ph(10, 0.5), flux_b: ph(14, 0.6) }, { a: "a", b: "d", flux_a: ph(12, 0.4), flux_b: ph(15, 0.2) }];
 

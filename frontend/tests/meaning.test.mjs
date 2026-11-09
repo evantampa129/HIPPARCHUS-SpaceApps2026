@@ -1,11 +1,14 @@
+// Guards the two-sentence meaning given for each verdict.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/calibration.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const C = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
+// Build a pair with default values that a test can override.
 const p = (x) => ({ significance: 2, changed: false, control_star: null, ...x });
 
 test("every verdict gets exactly two sentences", () => {

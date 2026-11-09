@@ -1,11 +1,14 @@
+// Guards the run progress sentences and fraction.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile the module under test and import it, so the test needs no build step.
 const src = await readFile(new URL("../src/progress.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+// Build a progress object with the given overrides.
 const P = (o) => ({ stage: "download", downloaded: 0, checked: 0, n: 0, pairs_done: 0, pairs_total: 0, ...o });
 
 test("the id has 16 hexadecimal digits, the shape the server accepts", () => {
@@ -15,7 +18,7 @@ test("the id has 16 hexadecimal digits, the shape the server accepts", () => {
 
 test("each stage has a sentence with its own counts", () => {
   assert.match(m.progressText(P({ stage: "archive" })), /^Step 1 of 4: asking the IRSA archive/);
-  // RULE CHANGE (owner 2026-12-15, audit H3): only the current step is shown, never "Step 2" and "Step 3" at the same time.
+  // RULE CHANGE (owner): only the current step is shown, never "Step 2" and "Step 3" at the same time.
   assert.equal(m.progressText(P({ n: 56, downloaded: 12, checked: 10 })), "Step 2 of 4: downloading cutouts, 12 of 56.");
   assert.equal(m.progressText(P({ n: 56, downloaded: 56, checked: 10 })), "Step 3 of 4: quality checks, 10 of 56.");
   assert.equal(m.progressText(P({ stage: "pairs", pairs_done: 700, pairs_total: 1540 })), "Step 4 of 4: comparing pairs, 700 of 1,540.");

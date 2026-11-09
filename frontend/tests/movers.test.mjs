@@ -1,3 +1,4 @@
+// Guards the wording of moving-object tracks: bearing words and match versus discovery.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -5,6 +6,7 @@ import ts from "typescript";
 const source = await readFile(new URL("../src/movers.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const V = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
+// Build a moving-object track with the given match.
 const track = (match) => ({ id: 1, n_detections: 6, n_frames: 6, n_visits: 3, speed_arcsec_per_hour: 20.4, bearing_deg: 270, rms_arcsec: 1, first_date: "a", last_date: "b", frames: {}, match });
 test("bearing words", () => { assert.equal(V.bearingWord(270), "west"); assert.equal(V.bearingWord(359), "north"); assert.equal(V.bearingWord(45), "north-east"); });
 test("a match is a match, not a discovery", () => {

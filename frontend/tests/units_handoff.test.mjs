@@ -1,8 +1,10 @@
+// Guards the flux unit labels and the hand-off of a resolved name's motion to the form.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
+// Transpile a source file from src/ and import it.
 const load = async (f) => {
   const { outputText } = ts.transpileModule(await readFile(new URL(`../src/${f}`, import.meta.url), "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
   return import(`data:text/javascript,${encodeURIComponent(outputText)}`);

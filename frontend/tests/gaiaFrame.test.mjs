@@ -1,3 +1,4 @@
+// Guards the Gaia overlay on a frame: caption, unavailable state, mark sizes and the reason an overlay is not drawn.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

@@ -1,4 +1,4 @@
-// Item 0 of the final master list (OFFLINE, SYNTHETIC dataset). Each test names its item.
+// Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stageb0.e2e.mjs
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -6,22 +6,27 @@ import { after, before, describe, test } from "node:test";
 import { lint, openEverything, visibleText } from "./renderedLint.mjs";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 
 describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
   for (const [label, only] of [["first five", ["1.10", "1.20", "1.30", "1.40", "1.50"]], ["no comparison star", ["1.10", "1.60", "1.50"]]]) {
   test(`0.3: every valid RW Aurigae pair (${label}), opened one by one, gives a reason that matches its own numbers`, async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    // Calibration floors used for every pair of this test.
     const F = { calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 };
     // ratio -> the pair's own numbers; the ratio identifies the pair on the page
     const all = {

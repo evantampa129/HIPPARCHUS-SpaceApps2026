@@ -54,6 +54,7 @@ test("plane texts: counts, role, option label, default plane", () => {
 });
 
 const data = (extra = {}) => ({ uncertainty: u(), flags: { available: true, message: null, planes: [plane("HOT", [0, 2], 2, 1)] }, ...extra });
+// Build an overlay state with the given overrides.
 const st = (extra) => ({ sigmaOn: false, flagOn: false, plane: "HOT", data: null, loading: false, error: null, ...extra });
 
 test("status line: silent when off, loading, error, and each overlay's own message", () => {

@@ -1,3 +1,4 @@
+// Guards the magnitude curve built from pairs: ordering, band and flagged epochs.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -12,6 +13,7 @@ const mag = await tr("magnitude.ts"), ser = await tr("series.ts");
 const C = await import(await tr("magCurve.ts", { magnitude: mag, series: ser }));
 const M = await import(mag);
 const ep = (id, mjd, usable, issues = []) => ({ obs_id: id, mjd, date_obs: "2025-09-01T00:00:00", wavelength_um: 1.07, bandwidth_um: 0.03, usable, issues });
+// Build a pair from the two fluxes.
 const pr = (a, b, fa, fb) => ({ a, b, flux_a: { flux: fa, flux_err: fa * 0.01 }, flux_b: { flux: fb, flux_err: fb * 0.01 }, sr_per_pixel: 2.3e-11, calibration_floor: 0.1, flux_ratio: fb / fa, significance: 1 });
 const epochs = [ep("a", 60900, true), ep("b", 60910, true), ep("c", 60920, true), ep("x", 60915, false, [{ code: "flagged_pixels" }])];
 const pairs = [pr("a", "b", 100, 125), pr("b", "c", 125, 100), pr("a", "c", 100, 100)];

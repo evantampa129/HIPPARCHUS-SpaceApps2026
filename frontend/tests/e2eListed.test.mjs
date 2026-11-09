@@ -1,4 +1,4 @@
-// Round A7: an e2e file that no script runs is a test that never fails. This fails when one exists.
+// An e2e file that no script runs is a test that never fails. This fails when one exists.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";

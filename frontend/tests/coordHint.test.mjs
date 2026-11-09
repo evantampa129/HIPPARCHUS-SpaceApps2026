@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-// Audit 2026-12-16: the hint under RA/Dec showed the coordinates of WISE 0855 while the fields held RW Aur. The hint is now a neutral format example.
+// The hint under RA/Dec showed the coordinates of WISE 0855 while the fields held RW Aur. The hint is now a neutral format example.
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 
 test("the RA and Dec format hints are neutral examples, not the position of a particular star", () => {

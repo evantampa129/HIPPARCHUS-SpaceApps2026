@@ -7,30 +7,39 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
 
+// The reason the suite cannot run here (null when it can).
 const missing = missingPrerequisite();
+// The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
+// The query of the stored preset star, as it appears in the page address.
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
 
+// Build one measured position a number of years after the start.
 const at = (yr, i) => ({ obs_id: `SYN_${i}`, mjd: 60000 + yr * 365.25, ra: 76.956 + (2 * yr) / 3600 / Math.cos((30.401 * Math.PI) / 180), dec: 30.401 - yr / 3600,
   sx_px: 0.1, sy_px: 0.1, pix_arcsec: 6.15, selected: true });
+// A made-up motion track returned by the mocked route.
 const TRACK = { label: "EXPERIMENTAL", name: "Synthetic mover", published: null,
   fit: { status: "measured", ref_ra_deg: 76.956, ref_dec_deg: 30.401, t0_mjd: 60000, mu_E_arcsec_yr: 2, mu_N_arcsec_yr: -1, mu_E_err: 0.1, mu_N_err: 0.1, n_selected: 5, baseline_days: 730 },
   epochs: [-1, -0.5, 0, 0.5, 1].map(at) };
 
+// A made-up summary returned with the track.
 const SUMMARY = { name: "Synthetic mover", label: "EXPERIMENTAL", speed_arcsec_yr: 2.236, speed_err: 0.14, bearing_deg: 116.6, compass: "east-south-east", baseline_days: 730, n_epochs: 5,
   parallax_mas: 100, parallax_source: "synthetic test value", old_speed_arcsec_yr: 2.3, old_speed_err: 0.15, gaia_note: null,
   catalogues: [{ label: "Gaia DR3", source: "synthetic test row", reliable: true, speed_arcsec_yr: 2.25, bearing_deg: 116, difference_sigma: -0.1, agrees: true }] };
 
 describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
+  // Start the guarded offline backend and browser.
   before(async () => {
     if (missing) throw new Error(`prerequisites are missing: ${missing}`);
     suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
       env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
     ({ base } = suite);
   });
+  // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
 
+  // Open the page with the motion-track response mocked to the given track.
   const open = async (viewport, track) => {
     const page = await suite.newPage(viewport);
     // The server says which presets have a stored track; this mock stands for a server that has one (the page does not ask for a track otherwise).

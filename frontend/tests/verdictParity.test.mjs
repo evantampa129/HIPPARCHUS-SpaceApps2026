@@ -1,4 +1,4 @@
-// Round A8, item 1 (guard G3): the one-word verdict and the chip come from the same display result. For every case of the shared verdict fixture the word is the chip's text
+// The one-word verdict and the chip come from the same display result. For every case of the shared verdict fixture the word is the chip's text
 // (the one exception is the refused word, "Can't tell" beside the chip "We can't tell").
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

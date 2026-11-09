@@ -6,7 +6,9 @@ import { test } from "node:test";
 const ts = await readFile(new URL("../src/challenge.ts", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+// Read one stored evidence JSON file.
 const ev = async (f) => JSON.parse(await readFile(new URL(`../../submission/evidence/${f}`, import.meta.url), "utf8"));
+// The challenge rows exactly as written in challenge.ts.
 const rows = [...ts.matchAll(/objective: "([^"]+)",\s*feature: "([^"]+)",\s*evidence: \{ label: "([^"]+)", href: EV \+ "([^"]+)"/g)].map((m) => ({ objective: m[1], feature: m[2], label: m[3], file: m[4] }));
 
 test("six rows, each with an objective, a plain feature sentence and an evidence file that exists", async () => {
