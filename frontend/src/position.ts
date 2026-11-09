@@ -47,8 +47,15 @@ export const SEVERITY_LABEL: Record<PositionWarning["severity"], string> = { war
 // The sentences of the live region, in reading order: what we understood, what we did to it, then what the person should know.
 export function noticeLines(res: PositionResult): string[] {
   const i = res.input;
-  const lines = [`Read as RA ${fmtDeg(i.ra)}° (${res.ra_read_as}) and Dec ${fmtDeg(i.dec)}° (${res.dec_read_as}): ${res.ra_sexagesimal}, ${res.dec_sexagesimal}.`];
+  const used = res.propagation.to_epoch;
+  const typed = i.epoch ?? res.propagation.from_epoch;
+  const given = typed != null ? `epoch ${typed} (as given)` : `epoch ${used} (none given, so taken as ${used})`;
+  // The degrees are the position as typed, at the epoch the person gave; the sexagesimal text is the position used, at the epoch of the presets.
+  // When no proper motion moves it they are the same position, and one line says so; otherwise the two are labelled apart.
+  const lines = res.propagation.applied
+    ? [`Read as RA ${fmtDeg(i.ra)}° (${res.ra_read_as}) and Dec ${fmtDeg(i.dec)}° (${res.dec_read_as}), ${given}.`]
+    : [`Read as RA ${fmtDeg(i.ra)}° (${res.ra_read_as}) and Dec ${fmtDeg(i.dec)}° (${res.dec_read_as}), ${given}: ${res.ra_sexagesimal}, ${res.dec_sexagesimal}.`];
   lines.push(res.propagation.note);
-  if (res.propagation.applied) lines.push(`Position used for the archive request: RA ${fmtDeg(res.ra)}°, Dec ${fmtDeg(res.dec)}° (epoch ${res.propagation.to_epoch}).`);
+  if (res.propagation.applied) lines.push(`Position used for the archive request: RA ${fmtDeg(res.ra)}°, Dec ${fmtDeg(res.dec)}° (epoch ${used}): ${res.ra_sexagesimal}, ${res.dec_sexagesimal} at epoch ${used}.`);
   return lines;
 }

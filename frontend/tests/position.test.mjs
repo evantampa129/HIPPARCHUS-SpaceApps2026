@@ -42,10 +42,14 @@ test("the live-region sentences show the parsed decimals of the official WISE 08
   assert.match(lines[0], /RA 133\.7951292° \(hours\)/);
   assert.match(lines[0], /Dec −7\.2451472° \(sexagesimal degrees\)/);
   assert.match(lines[0], /08h55m10\.831s, -07d14m42\.53s/);
+  assert.match(lines[0], /epoch 2026 \(none given, so taken as 2026\)/, "the epoch of the typed position is named");
   assert.equal(lines.length, 2);
   const moved = P.noticeLines(result({ ra: 133.7598708, dec: -7.2422474, propagation: { applied: true, from_epoch: 2010.5, to_epoch: 2026, shift_arcsec: 126.3, east_arcsec: -125.9, north_arcsec: 10.4, note: "Moved from epoch 2010.5 to 2026." } }));
   assert.equal(moved.length, 3);
   assert.match(moved[2], /RA 133\.7598708°, Dec −7\.2422474° \(epoch 2026\)/);
+  assert.doesNotMatch(moved[0], /08h55m/, "the typed degrees are not shown beside the sexagesimal text of the moved position");
+  assert.match(moved[2], /08h55m10\.831s, -07d14m42\.53s at epoch 2026\./, "the sexagesimal text carries its epoch");
+  assert.match(moved[0], /epoch 2010\.5 \(as given\)/);
 });
 
 test("the official-coordinates action fills every field as text", () => {

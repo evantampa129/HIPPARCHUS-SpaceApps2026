@@ -26,6 +26,8 @@ import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
+import { Motion } from "./handoff";
+import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
 import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
@@ -96,6 +98,7 @@ export default function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
   const [error, setError] = useState<string | null>(null);
@@ -210,9 +213,11 @@ export default function App() {
   };
 
   // From the sky map: we hand the position to the same real archive search as the form.
-  const exploreHere = (r: number, d: number) => {
+  const exploreHere = (r: number, d: number, motion?: Motion | null) => {
     const pos = { ra: String(r), dec: String(d) };
     setRa(pos.ra); setDec(pos.dec);
+    // A name resolved by the explorer comes with its proper motion: the form keeps it with the epoch of the position, so it does not say it has none.
+    setEpoch(motion ? String(motion.epoch) : ""); setPmRa(motion ? String(motion.pmRa) : ""); setPmDec(motion ? String(motion.pmDec) : "");
     go("analysis");
     search(pos);
   };
@@ -424,8 +429,8 @@ export default function App() {
             ? <DisabledPanel id="compare" title="Pair comparison, photometry and combination" reason={disabledReason(res, "pair_comparison") ?? "Disabled."} />
             : <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
           <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
-          {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} />}
-          {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />}
+          {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} unit={fluxUnit} onUnit={setFluxUnit} />}
+          {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
           {preset && !preset.evidence && <Stability id={preset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
           {preset && !preset.evidence && <TargetReport id={preset.id} />}
           {preset && <MotionTrackPanel id={preset.id} />}
@@ -692,14 +697,19 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   );
 }
 
-function Pairs({ r, selected, onSelect }: { r: Analysis; selected: Pair | null; onSelect: (p: Pair) => void }) {
+function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected: Pair | null; onSelect: (p: Pair) => void; unit: FluxUnit; onUnit: (u: FluxUnit) => void }) {
   const rows = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0));
   if (rows.length === 0 && r.null_tests.length === 0) return null;
   return (
     <section className="card">
       <h2>Valid comparisons</h2>
+      <fieldset className="unit-choice" data-testid="flux-unit">
+        <legend>Unit of the flux columns</legend>
+        <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
+        <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
+      </fieldset>
       <table className="pairs">
-        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change</th><th>Significance (statistical)</th><th>With floor</th><th>Centroid shift</th><th>Control star</th></tr></thead>
+        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th>λ (µm)</th><th>Flux change ({unitShort(unit)})</th><th>Significance (statistical)</th><th>With floor</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (
             <tr key={p.pair_id} onClick={() => onSelect(p)} className={selected?.pair_id === p.pair_id ? "sel" : ""}
@@ -708,7 +718,7 @@ function Pairs({ r, selected, onSelect }: { r: Analysis; selected: Pair | null; 
               <td className="mono">{p.a}</td><td className="mono">{p.b}</td>
               <td>{fmt(p.dt_days, 1)}{p.dt_days < 0.5 ? " (null test)" : ""}</td>
               <td>{fmt(p.lambda_a_um, 3)} / {fmt(p.lambda_b_um, 3)}</td>
-              <td>{fmt(p.delta_flux, 1)} ± {fmt(p.delta_flux_err, 1)}</td>
+              <td>{fmtFlux(inUnit(p.delta_flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.delta_flux_err, p.sr_per_pixel, unit), unit)}</td>
               <td className={p.changed ? "badt" : ""}>{fmt(p.significance, 1)}σ</td>
               <td>{p.significance_with_floor != null ? `${fmt(p.significance_with_floor, 1)}σ` : "n/a"}</td>
               <td>{fmt(p.centroid_shift_arcsec.total, 2)}″</td>
@@ -717,7 +727,7 @@ function Pairs({ r, selected, onSelect }: { r: Analysis; selected: Pair | null; 
           ))}
         </tbody>
       </table>
-      <p className="hint">Flux is the aperture sum above the local sky, in MJy/sr summed over pixels, after removing the pipeline's zodiacal-light model.</p>
+      <p className="hint" data-testid="flux-unit-note">Flux change: {unitLabel(unit)}. It is the aperture sum above the local sky, after removing the pipeline's zodiacal-light model. The significance does not depend on the unit.</p>
       {r.calibration_floor && (
         <p className="hint" data-testid="floor-note">
           Calibration floor (EXPERIMENTAL): {(100 * r.calibration_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.interval_68[1]).toFixed(1)}%,
@@ -738,7 +748,7 @@ function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   };
 }
 
-function PairView({ r, p, fovArcmin }: { r: Analysis; p: Pair; fovArcmin: number }) {
+function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: number; unit: FluxUnit }) {
   const [px, setPx] = useState<PairPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
   // One zoom and pan for the three panels, so the same pixel stays under the eye.
@@ -794,7 +804,7 @@ function PairView({ r, p, fovArcmin }: { r: Analysis; p: Pair; fovArcmin: number
         <div className="verdict">
           <p className={`${verdictLine(p).tone === "bad" ? "badt" : verdictLine(p).tone === "ok" ? "okt" : "warn"} big`} data-testid="pair-verdict">{verdictLine(p).text}</p>
           {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
-          <p>Flux {fmt(p.flux_a.flux, 1)} ± {fmt(p.flux_a.flux_err, 1)} → {fmt(p.flux_b.flux, 1)} ± {fmt(p.flux_b.flux_err, 1)} (MJy/sr summed over aperture pixels)</p>
+          <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
           <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}</p>
           <p>Time between epochs: {fmt(p.dt_days, 1)} days</p>
           <p className={controlLine(p).tone === "ok" ? "okt" : controlLine(p).tone === "bad" ? "badt" : "warn"} data-testid="pair-control">

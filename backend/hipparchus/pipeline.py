@@ -52,6 +52,7 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
             if progress:
                 progress.bump("downloaded")
             ep = quality.load(c["path"], o["obs_id"], ra, dec, wavelength_source)
+            note_outside_band(ep, o)
             if progress:
                 progress.bump("checked")
             return ep, {"obs": o, "cutout": {k: c[k] for k in ("url", "sha256", "cached")}}
@@ -71,6 +72,20 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
     rng = epoch_select.date_range(obs) if len(obs) < n_available else None
     return {"manifest": manifest, "epochs": epochs, "provenance": prov, "failed": failed, "n_available": n_available, "n_requested": len(obs),
             "cap_dates": {"first_date": rng[0], "last_date": rng[1]} if rng else {}}
+
+
+def note_outside_band(ep, obs: dict) -> None:
+    """Flag, never hide, an epoch whose wavelength at the star lies outside the nominal bandpass of its detector.
+
+    The wavelength is read at the star's pixel from the linear variable filter solution and can fall slightly past the nominal band edge
+    (the band limits come from the archive record). The epoch stays usable; the message says what the number is and is not."""
+    lo, hi = obs.get("em_min_um"), obs.get("em_max_um")
+    if lo is None or hi is None or lo <= ep.wavelength_um <= hi:
+        return
+    ep.issues.append(quality.Issue(
+        "outside_band", "warn",
+        f"The wavelength at the star ({ep.wavelength_um:.4f} um) is outside the nominal band of this detector ({lo:.4f}-{hi:.4f} um). "
+        "It comes from the filter solution at the edge of the detector; the epoch is kept and its colour should be read with extra care."))
 
 
 def null_test_status(n_run: int, same_visit: Counter) -> dict:
