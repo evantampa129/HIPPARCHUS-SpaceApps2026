@@ -63,7 +63,11 @@ COPY submission/benchmark submission/benchmark
 COPY data/targets data/targets
 COPY --from=web /src/frontend/dist frontend/dist
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
-RUN mkdir -p data/cache data/runtime && chown -R app:app data
+# The 159 cutouts of the three presets (RW Aur 56, Barnard's Star 58, WISE 0855 45) come from the public dataset evantampa129/hipparchus-cutouts at BUILD time;
+# every file is checked against the SHA-256 pinned in deploy/cutouts_manifest.json and the build stops on any difference, so the presets run on all epochs at start.
+COPY deploy/cutouts_manifest.json /tmp/cutouts_manifest.json
+COPY backend/scripts/fetch_cutouts.py /tmp/fetch_cutouts.py
+RUN mkdir -p data/cache data/runtime && python /tmp/fetch_cutouts.py /tmp/cutouts_manifest.json data/cache && rm /tmp/fetch_cutouts.py && chown -R app:app data
 USER app
 ENV PORT=7860
 EXPOSE 7860
