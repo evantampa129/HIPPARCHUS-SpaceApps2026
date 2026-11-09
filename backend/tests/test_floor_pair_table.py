@@ -1,3 +1,4 @@
+# Tests for the table of floor pairs: its counts, and that the stored file is what the script builds.
 import json
 import subprocess
 import sys
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Import the table script and build the table in memory.
 def _built():
     sys.path.insert(0, str(ROOT / "backend" / "scripts"))
     import make_floor_pair_table as m

@@ -4,6 +4,7 @@ from types import SimpleNamespace as NS
 from hipparchus import pipeline
 
 
+# Minimal epoch record with the given index.
 def _ep(i):
     return NS(obs_id=f"o{i}", mjd=60000.0 + i, date_obs="d", wavelength_um=1.0, bandwidth_um=0.01,
               wavelength_source="header", usable=True, issues=[])
@@ -15,6 +16,7 @@ def test_analyze_sorts_pairs_and_counts_refusals(monkeypatch):
               "provenance": {e.obs_id: {} for e in epochs}, "failed": []}
     monkeypatch.setattr(pipeline, "load_epochs", lambda *a, **k: loaded)
 
+    # Comparability check that accepts one fixed pair as a null test and no other.
     def fake_compat(a, b):
         pair = (a.obs_id, b.obs_id)
         if pair == ("o1", "o2"):

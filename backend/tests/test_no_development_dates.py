@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEV = re.compile(r"\b2026-12-\d\d\b|\b\d{1,2} December 2026\b|\bDecember \d{1,2}, 2026\b|\bDecember 2026\b|\bNovember 2026\b|\b2026-11-\d\d\b")
 
 
+# Text a reader sees in the file, without markup.
 def _visible(rel: str) -> str:
     t = (ROOT / rel).read_text()
     if rel.endswith(".html"):

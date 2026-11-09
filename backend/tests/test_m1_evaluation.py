@@ -11,6 +11,7 @@ ROOT = Path(E.__file__).parent
 ALLOWED_IMPORTS = {"__future__", "math", "numpy", "scipy", "hipparchus"}  # hipparchus only for m1_noise_null -> m1_evaluation
 
 
+# The top-level module names a source file imports.
 def _imports(path):
     tree = ast.parse(Path(path).read_text())
     out = set()
@@ -60,6 +61,7 @@ def make_world(n_units=20, per_unit=10, snr=10.0, p_detect=0.7, seed=0, n_fp_per
     return images, truth, dets
 
 
+# Evaluate with default settings for this file; keyword arguments replace them.
 def run(images, truth, dets, **kw):
     kw.setdefault("unit_key", "host")
     kw.setdefault("radius", 1.5)
@@ -243,6 +245,7 @@ def test_empty_tables():
 
 # ------------------------------------------------------------------ refusals
 
+# The smallest valid input: one image, one truth object and one detection on it.
 def base():
     return ([{"image_id": "a", "host": 0, "area": 1.0}], [{"truth_id": "t", "image_id": "a", "x": 5, "y": 5, "snr": 9}],
             [{"det_id": "d", "image_id": "a", "x": 5, "y": 5}])

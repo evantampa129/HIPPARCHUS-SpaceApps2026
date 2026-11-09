@@ -34,6 +34,7 @@ def test_unknown_analysis_is_404():
 PARAMS = {"ra": 20, "dec": 30, "detector": "SPHEREx-D1"}
 
 
+# Minimal analysis result used by the expiry tests.
 def _result(status="live", failures=()):
     return {"archive_status": status, "comparisons": [], "null_tests": [], "failed_downloads": list(failures)}
 
@@ -61,11 +62,13 @@ def test_concurrent_analyses_share_the_same_job(monkeypatch):
     started = Event()
     calls = []
 
+    # Future that signals when the test thread starts waiting on its result.
     class TrackedFuture(Future):
         def result(self, timeout=None):
             queued.set()
             return super().result(timeout)
 
+    # Stand-in analysis that records its call, then waits until the test lets it finish.
     def analyze(*args, **kwargs):
         calls.append(args)
         started.set()

@@ -14,6 +14,7 @@ from hipparchus import jobs
 from m5_snapshot_util import publish
 
 BACKEND = Path(__file__).resolve().parents[1]
+# Script run in a child interpreter: calls many spellings of the jobs routes in public mode and prints what each returns.
 SCRIPT = r'''
 import json, os, re, sys, tempfile
 sys.path[:0] = [sys.argv[1], sys.argv[1] + "/tests"]
@@ -72,12 +73,14 @@ print("RESULT" + json.dumps({"type": type(serve.app).__name__, "n_templates": le
 '''
 
 
+# Environment for a child interpreter: the backend on the path and cache folders inside the temporary path.
 def _env(tmp_path, extra):
     site = Path(__import__("fastapi").__file__).resolve().parents[1]
     return {"PATH": os.environ["PATH"], "HOME": "/tmp", "PYTHONPATH": f"{BACKEND}:{site}", "PYTHONDONTWRITEBYTECODE": "1",
             "HIPPARCHUS_CACHE_DIR": str(tmp_path / "c"), "HIPPARCHUS_RUNTIME_MANIFEST_DIR": str(tmp_path / "m"), **extra}
 
 
+# Put a real jobs snapshot with a recognisable job name on disk and return its details.
 @pytest.fixture
 def planted(tmp_path):
     store = jobs.JobStore(tmp_path / "live" / "j.db")

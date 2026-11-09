@@ -12,6 +12,7 @@ RW_AUR = {"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}
 SESAME_OK = ('<Sesame><Target><name>X</name><Resolver name="S=Simbad"><jradeg>10.5</jradeg><jdedeg>-20.25</jdedeg></Resolver></Target></Sesame>')
 
 
+# A test client with the archive switched on, run-time listings in a temporary folder, no sleeping and an empty name-resolve cache.
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     monkeypatch.setattr(archive, "OFFLINE", False)
@@ -23,6 +24,7 @@ def client(monkeypatch, tmp_path):
     return TestClient(api.app)
 
 
+# Stand-in for an HTTP call that always fails with a connection error.
 def _down(*a, **k):
     raise httpx.ConnectError("mocked outage")
 

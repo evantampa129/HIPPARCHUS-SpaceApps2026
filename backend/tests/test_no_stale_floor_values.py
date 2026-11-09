@@ -23,6 +23,7 @@ FILES = (["README.md", "REPRODUCE.md", "CLAIMS.md", "docs/index.html", "docs/NUM
             for p in ROOT.glob(pat)])
 
 
+# Yield the text of each listed file that exists.
 def _texts():
     for f in sorted(set(FILES)):
         p = ROOT / f
@@ -51,7 +52,7 @@ def test_the_current_counts_are_what_the_slides_and_the_credits_show():
 
 
 def test_the_stays_list_is_complete():
-    # RULE CHANGE (owner 2026-12-15, after the public-scope audit): docs/ops moved out of git, so the list names only tracked files; the check also fails on an untracked entry
+    # RULE CHANGE: docs/ops moved out of git, so the list names only tracked files; the check also fails on an untracked entry
     import subprocess
     tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
     assert all((ROOT / k).exists() and k in tracked for k in STAYS)

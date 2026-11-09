@@ -11,9 +11,11 @@ from hipparchus import api
 from hipparchus import target_evidence as te
 from target_evidence_synth import build_dir
 
+# Folder with the operator-supplied real cutouts, if configured.
 REAL = os.environ.get("HIPPARCHUS_TARGET_EVIDENCE_DIR", "")
 
 
+# Block every outbound connection and clear the evidence settings around each test.
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
     def refuse(*a, **k):
@@ -32,6 +34,7 @@ def client():
     return TestClient(api.app)
 
 
+# Point the evidence module at a synthetic evidence directory.
 @pytest.fixture
 def ev(tmp_path, monkeypatch):
     monkeypatch.setenv(te.ENV_DIR, str(build_dir(tmp_path / "evidence")))
@@ -44,10 +47,10 @@ def _plain(targets):
 
 
 def test_default_targets_are_exactly_the_three_presets_and_the_stored_targets_are_refused_with_a_reason(client):
-    # RULE CHANGE (owner, challenge round): without verified operator cutouts the two stored targets are listed as LIVE presets (fetched from IRSA at the click, nothing stored).
+    # RULE CHANGE: without verified operator cutouts the two stored targets are listed as LIVE presets (fetched from IRSA at the click, nothing stored).
     ids = [t["id"] for t in client.get("/targets").json()]
     assert ids == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]
-    # RULE CHANGE (owner, round 1b): each preset now also carries the number of epochs this server stores (stored_epochs) and the proper motion stored in the repository (proper_motion); the rest is exactly the preset.
+    # RULE CHANGE: each preset now also carries the number of epochs this server stores (stored_epochs) and the proper motion stored in the repository (proper_motion); the rest is exactly the preset.
     stored_facts = ("stored_epochs", "proper_motion")
     assert [{k: v for k, v in t.items() if k not in stored_facts} for t in _plain([t for t in client.get("/targets").json() if not t.get("live")])] == api.TARGETS
     assert all(t["live"] and "evidence" not in t for t in client.get("/targets").json() if t["id"] in ("eps_indi_b", "r_dra"))
@@ -70,7 +73,7 @@ def test_official_targets_default_levels_say_nothing_is_stored(client):
 
 def test_with_evidence_the_presets_are_appended_and_the_levels_are_separate(client, ev):
     t = client.get("/targets").json()
-    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and [{k: v for k, v in x.items() if k not in ("stored_epochs", "proper_motion")} for x in _plain(t[:3])] == api.TARGETS   # RULE CHANGE (owner, round 1b): the presets also carry stored_epochs and proper_motion
+    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and [{k: v for k, v in x.items() if k not in ("stored_epochs", "proper_motion")} for x in _plain(t[:3])] == api.TARGETS   # RULE CHANGE: the presets also carry stored_epochs and proper_motion
     assert all(set(("id", "name", "ra", "dec", "detector", "why")) <= set(x) for x in t)
     by = {x["id"]: x for x in client.get("/official-targets").json()["targets"]}
     assert by["eps_indi_b"]["preset_id"] == "eps_indi_b" and by["eps_indi_b"]["levels"]["TEMPORAL_VIEW_VERIFIED"]["value"] is False       # a synthetic directory is not the ledger the browser suite exercised
@@ -156,7 +159,7 @@ def test_a_misconfigured_directory_never_breaks_the_other_routes(client, tmp_pat
     (tmp_path / "retrieval_ledger.json").write_text('{"files": [{"bytes": "x"}]}')
     monkeypatch.setenv(te.ENV_DIR, str(tmp_path))
     te.reset_for_tests()
-    assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]   # RULE CHANGE (owner, challenge round): live presets
+    assert [t["id"] for t in client.get("/targets").json()] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"]   # RULE CHANGE: live presets
     assert client.get("/target-evidence/eps_indi_b/analysis").status_code == 503
     assert client.get("/analysis/0123456789abcdef/evidence.json").status_code == 404
     assert client.get("/official-targets").status_code == 200 and client.get("/position", params={"ra": 10, "dec": 10}).status_code == 200

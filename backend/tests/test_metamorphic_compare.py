@@ -23,6 +23,7 @@ from metamorphic_helpers import make_epoch, make_wcs, noisy_stamp
 N = 41
 
 
+# Build a pair of noisy stamps, on the same grid or on a shifted and rotated one.
 def _pair(seed=8101, amp_a=300.0, amp_b=420.0, same_grid=True, **kw):
     ia, va, _ = noisy_stamp(seed, n=N, x=20.0, y=20.0, amp=amp_a, with_neighbour=False)
     ib, vb, _ = noisy_stamp(seed + 1, n=N, x=20.0, y=20.0, amp=amp_b, with_neighbour=False)
@@ -111,6 +112,7 @@ def test_a_flagged_aperture_pixel_refuses_in_both_directions_whatever_it_holds()
 
 # ---------------------------------------------------------------- compatibility
 
+# Epoch with random wavelength, detector and date unless they are given; can carry a reject issue.
 def _random_epoch(rng, obs, det=None, wl=None, bw=None, mjd=None, reject=False):
     n = 5
     issues = [quality.Issue("flagged_pixels", "reject", "pixels flagged")] if reject else []
@@ -118,6 +120,7 @@ def _random_epoch(rng, obs, det=None, wl=None, bw=None, mjd=None, reject=False):
                       bw=float(bw if bw is not None else rng.uniform(0.01, 0.2)), det=int(det if det is not None else rng.integers(1, 7)), issues=issues)
 
 
+# Yield random epoch pairs, mostly on the same detector and sometimes far apart in time.
 def _random_pairs(seed, count):
     rng = np.random.default_rng(seed)
     for _ in range(count):

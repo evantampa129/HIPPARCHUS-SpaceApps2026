@@ -15,15 +15,17 @@ from hipparchus import falsealarm as F
 N_PAIRS = 84          # pairs of the reviewer's example place (hc-8df9b490a668)
 
 
+# The statistic of one place: the largest absolute value among its pair statistics.
 def _place_extreme(rng, n=N_PAIRS, scale=1.0):
     return float(np.abs(rng.normal(0, scale, n)).max())
 
 
+# Share of p-values at or below x, that is the observed false-alarm rate at level x.
 def _p_le(p, x=0.05):
     return float(np.mean(np.asarray(p) <= x))
 
 
-# --- A1: the visit-group null is not exchangeable with a whole place --------------------------------------------------
+# --- the visit-group null is not exchangeable with a whole place --------------------------------------------------
 
 @pytest.mark.parametrize("sizes,expect", [([5] * 40, "anti_conservative"), ([84] * 40, "about_right"), ([400] * 40, "too_conservative")])
 def test_v1_group_level_p_is_invalid_for_a_place_statistic_and_place_level_p_is_valid(sizes, expect):
@@ -64,7 +66,7 @@ def test_ties_count_against_the_test_statistic_and_non_finite_controls_are_refus
             F.place_pvalue(1.0, bad)
 
 
-# --- A2: S/N matching ------------------------------------------------------------------------------------------------
+# --- S/N matching ------------------------------------------------------------------------------------------------
 
 def _scale_of_snr(snr, floor=0.02):
     """Nominal-z spread when each exposure carries a 2% systematic that the formal error omits: sqrt(1 + (floor * S/N)^2)."""
@@ -93,6 +95,7 @@ def test_match_controls_refuses_the_controls_whose_snr_stratum_is_the_failure_ab
     assert m["status"] == "UNCALIBRATED_TOO_FEW_CONTROLS" and m["counts"]["snr_outside_stratum"] == 39 and m["controls"] == []
 
 
+# A control place with the fields the control matcher compares.
 def _ctrl(snr=100.0, pair_ids=("a", "b"), det="D1", band="1.0", stat=1.0):
     return {"snr": snr, "pair_ids": pair_ids, "detector": det, "wavelength_bin": band, "stat_abs": stat}
 
@@ -116,7 +119,7 @@ def test_match_controls_enforces_pair_set_detector_band_and_a_relative_snr_strat
         F.match_controls({"snr": 1.0, "detector": "D1", "wavelength_bin": "1.0"}, controls, min_controls=3)
 
 
-# --- A3: shared exposures --------------------------------------------------------------------------------------------
+# --- shared exposures --------------------------------------------------------------------------------------------
 
 def test_shared_exposures_are_harmless_to_place_level_p_because_exchangeability_not_independence_is_needed():
     """Candidate and controls share every exposure (identical pair set), so a common exposure factor hits all of them alike."""
@@ -124,6 +127,7 @@ def test_shared_exposures_are_harmless_to_place_level_p_because_exchangeability_
     trials, hits = 1500, []
     for _ in range(trials):
         exposure_effect = rng.normal(0, 1.5, N_PAIRS)                       # shared by candidate and all controls: the same 84 pairs
+        # One simulated place whose pair statistics share a common exposure effect.
         def place():
             return float(np.abs(exposure_effect * 0.9 + rng.normal(0, 0.436, N_PAIRS)).max())    # within-place correlation about 0.9 across places
         hits.append(F.place_pvalue(place(), [place() for _ in range(39)]))
@@ -143,7 +147,7 @@ def test_the_measurement_level_group_floor_is_not_a_dependence_correction():
     assert _p_le(hits, 0.06) > 0.065                                   # above the nominal level: the floor repairs the resolution, not the validity
 
 
-# --- A5: the number of controls ---------------------------------------------------------------------------------------
+# --- the number of controls ---------------------------------------------------------------------------------------
 
 def test_required_controls_is_the_exact_ceiling_and_counts_places_not_visits():
     assert F.required_controls(50, 0.05) == 999 and F.required_controls(1, 0.05) == 19 and F.required_controls(14, 0.05) == 279
@@ -162,12 +166,14 @@ def test_required_controls_is_the_exact_ceiling_and_counts_places_not_visits():
 ARG = "controls are isolated stars of the same field measured in the identical pair set"
 
 
+# A candidate place record with the fields the family decision reads; keyword arguments replace single fields.
 def _place(i, stat, snr=100.0, **kw):
     base = {"id": f"p{i}", "stat_abs": stat, "snr": snr, "pair_ids": ("a-b", "a-c"), "detector": "D1", "wavelength_bin": "1.0", "n_flagged": 3,
             "n_independent_flagged": 2, "sign_consistent": True, "controls_passed": True}
     return {**base, **kw}
 
 
+# k control places with the same pair set, detector and band as the candidate place.
 def _controls(k, rng, snr=100.0):
     return [{"id": f"c{i}", "stat_abs": _place_extreme(rng, n=20), "snr": snr, "pair_ids": ("a-b", "a-c"), "detector": "D1", "wavelength_bin": "1.0"} for i in range(k)]
 
@@ -224,6 +230,7 @@ def test_family_wise_error_of_the_place_level_holm_decision_stays_within_alpha_u
 
 # --- the reviewer's bypasses of assess_places (second review of protocol v2), each a regression case ---------------------------
 
+# A family of places (the first one strong) together with exactly the number of controls the rule requires, unless k is given.
 def _family(rng, n_places=3, k=None, **place_kw):
     need = F.required_controls(n_places, 0.05)
     k = need if k is None else k

@@ -9,6 +9,7 @@ from hipparchus import calibration_floor as cf
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Load the calibration floor script as a module.
 def _script():
     spec = importlib.util.spec_from_file_location("make_calibration_floor", ROOT / "backend" / "scripts" / "make_calibration_floor.py")
     m = importlib.util.module_from_spec(spec)
@@ -16,6 +17,7 @@ def _script():
     return m
 
 
+# Make comparison rows from deviations and statistical sigmas.
 def _rows(devs, sig):
     return [{"a": "a", "b": "b", "ratio": 1 + d, "deviation": d, "sigma_stat": s} for d, s in zip(devs, sig, strict=True)]
 
@@ -54,6 +56,7 @@ def test_the_report_table_values_follow_from_the_formula():
     assert cf.significance_with_floor(1.5, 1.0, 0.0, 0.05) is None
 
 
+# Make one pair record with a flux ratio, signal-to-noise and optional control star.
 def _pair(ratio=1.62, snr=(30.0, 31.0), ctrl=None):
     return {"flux_ratio": ratio, "delta_flux_err": 0.5, "flux_a": {"flux": 100.0, "flux_err": 100.0 / snr[0]}, "flux_b": {"flux": 100.0 * ratio, "flux_err": 100.0 * ratio / snr[1]},
             "control_star": ctrl}

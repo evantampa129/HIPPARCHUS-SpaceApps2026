@@ -8,9 +8,13 @@ from fastapi.testclient import TestClient
 from hipparchus import api
 
 ROOT = Path(__file__).resolve().parents[2]
+# Folder with the stored evidence files.
 EV = ROOT / "submission" / "evidence"
+# The stability run that uses the current floors.
 CUR = json.loads((EV / "robustness_current_floor.json").read_text())
+# The earlier stability run, which must stay untouched.
 FROZEN = json.loads((EV / "robustness.json").read_text())
+# The stored calibration floor.
 FLOOR = json.loads((EV / "calibration_floor.json").read_text())
 
 

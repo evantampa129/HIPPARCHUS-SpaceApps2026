@@ -6,6 +6,7 @@ import pytest
 from hipparchus import spectrum_coadd as sc
 
 
+# Build one per-exposure photometry point; an unusable point carries a flagged-pixels reason.
 def pt(obs, lam, f, e, mjd=60000.0, det="SPHEREx-D1", bw=0.02, n_pix=13, usable=True, measured=True, sr=1e-11):
     return {"obs_id": obs, "detector": det, "mjd": mjd, "wavelength_um": lam, "bandwidth_um": bw, "usable": usable, "measured": measured,
             "reasons": [] if usable else ["flagged_pixels"], "flux": f, "flux_err": e, "n_pix": n_pix,

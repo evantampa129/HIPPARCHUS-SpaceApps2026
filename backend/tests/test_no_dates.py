@@ -21,6 +21,7 @@ DATE = re.compile(r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[
 ISO_DAY = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 
 
+# Every day an exposure or a light-curve point of the stored evidence was taken.
 def _observation_dates() -> set[str]:
     """Every day an exposure or an ASAS-SN point of the stored evidence was taken: the strings under keys named date, date_obs, first_date, last_date, date_min, date_max."""
     days: set[str] = set()
@@ -47,6 +48,7 @@ OBS = _observation_dates()
 OBS_MONTHS = {f"{MONTHS[int(d[5:7]) - 1]} {d[:4]}" for d in OBS}
 
 
+# True if a date found in text is an allowed observation day or a stored time stamp.
 def _allowed(m: str) -> bool:
     if ISO_DAY.fullmatch(m[:10]):
         # a full time stamp is a run time, not an observation day, unless the stored files hold that exact stamp (an exposure's own start time)
@@ -54,6 +56,7 @@ def _allowed(m: str) -> bool:
     return m in OBS_MONTHS
 
 
+# Every full time stamp that the stored evidence files contain.
 def _stamps() -> set[str]:
     out: set[str] = set()
     for f in [*EVIDENCE.glob("*.json"), *(ROOT / "data" / "manifests").glob("*.json"), *(ROOT / "backend" / "hipparchus").glob("*.json"), *(ROOT / "data" / "manifests").glob("*/*.json")]:
@@ -64,6 +67,7 @@ def _stamps() -> set[str]:
 _STAMPS = _stamps()
 
 
+# Page text a reader sees, without comments, scripts, styles and tags.
 def _visible(text: str) -> str:
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
     text = re.sub(r"<(script|style)\b.*?</\1>", " ", text, flags=re.S | re.I)
@@ -71,10 +75,12 @@ def _visible(text: str) -> str:
     return html.unescape(text)
 
 
+# List the dates found in `text`, each with a little context.
 def _bad(name: str, text: str) -> list[str]:
     return [f"{name}: {m.group(0)!r} in ...{text[max(0, m.start() - 50):m.end() + 20]!r}" for m in DATE.finditer(text) if not _allowed(m.group(0))]
 
 
+# Yield the path and value of every string in a nested structure.
 def strings(o, path=""):
     if isinstance(o, str):
         yield path, o

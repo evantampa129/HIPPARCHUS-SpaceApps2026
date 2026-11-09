@@ -9,6 +9,7 @@ sv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sv)
 
 
+# Make one star record with its exposure ids.
 def star(ra, dec, exps):
     return {"ra": ra, "dec": dec, "exposures": exps}
 
@@ -40,6 +41,7 @@ def test_groups_are_transitive():
     assert sv.groups(s, sv.conflicts(s)) == [["a", "b", "c"], ["d"]]
 
 
+# Make n stars spaced 5 degrees apart, each with its own twelve exposures.
 def _field(prefix, n, ra0):
     # n stars one degree apart-ish would conflict; we space them 5 deg and give each its own exposures
     return {f"{prefix}{i}": star(ra0 + 5 * i, 0, [f"{prefix}{i}_e{j}" for j in range(12)]) for i in range(n)}
@@ -82,6 +84,7 @@ import numpy as np
 import pytest
 
 
+# Make groups of exposure ids with the given sizes.
 def _groups(sizes):
     return [[f"g{i}_{k}" for k in range(n)] for i, n in enumerate(sizes)]
 
@@ -109,6 +112,7 @@ def _reference_best_min(sizes, min_fit, min_hold):
     return max(cand) if cand else None
 
 
+# Check that a fit/holdout split keeps whole groups together and meets both minimum sizes.
 def _check_partition(r, gs, min_fit, min_hold):
     fit, hold = set(r["fit"]), set(r["holdout"])
     assert not fit & hold and fit | hold == {s for g in gs for s in g}
@@ -212,6 +216,7 @@ def _run_survey(monkeypatch, tmp_path, answers, coverage_ids, dev=frozenset()):
     return _json.loads(out.read_text())
 
 
+# Make an "ok" name-lookup answer.
 def _ok(ra, dec, name):
     return {"status": "ok", "simbad_name": name, "ra": ra, "dec": dec}
 

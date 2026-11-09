@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from hipparchus import api, archive, cutouts, serve
 
 
+# Install the network guard with a temporary cache and clear its record of attempts.
 @pytest.fixture
 def guarded(tmp_path, monkeypatch):
     G.ATTEMPTS.clear()
@@ -26,6 +27,7 @@ def guarded(tmp_path, monkeypatch):
     G.ATTEMPTS.clear()
 
 
+# Sorted list of the files under a folder.
 def _files(root):
     return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
 

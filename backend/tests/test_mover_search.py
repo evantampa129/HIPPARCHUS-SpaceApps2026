@@ -10,6 +10,7 @@ RA0, DEC0 = 120.0, 10.0
 SCALE = 6.15
 
 
+# Small sky-projected coordinate system for the simulated frames.
 def _wcs():
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -19,6 +20,7 @@ def _wcs():
     return w
 
 
+# One simulated epoch: noise, one fixed star and, optionally, the mover at the given position.
 def _epoch(k, mjd, mover_xy, rng):
     yy, xx = np.mgrid[0:N, 0:N]
     img = rng.normal(0.0, 1.0, (N, N))
@@ -28,6 +30,7 @@ def _epoch(k, mjd, mover_xy, rng):
                          wcs=_wcs(), x=(N - 1) / 2, y=(N - 1) / 2, wavelength_um=1.1, bandwidth_um=0.04, psf_fwhm_arcsec=12.0, issues=[])
 
 
+# Six epochs in three visits, with or without the mover.
 def _frames(with_mover=True):
     rng = np.random.default_rng(7)
     out = []
@@ -37,6 +40,7 @@ def _frames(with_mover=True):
     return out
 
 
+# Turn the archive switch on, clear the search cache and stub the catalogue lookup.
 @pytest.fixture(autouse=True)
 def _live(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", False)

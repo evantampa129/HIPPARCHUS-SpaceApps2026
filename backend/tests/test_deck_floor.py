@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 pptx = pytest.importorskip("pptx")
 
 
+# All text of the final deck, checked to have seven slides.
 def _text() -> str:
     prs = pptx.Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
     assert len(prs.slides) == 7

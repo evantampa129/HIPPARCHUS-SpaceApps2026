@@ -31,6 +31,7 @@ from hipparchus.coords import (
 ARCSEC = 1.0 / 3600.0
 
 
+# Smallest angle between two directions in degrees, wrapping at 360.
 def _angdiff(a, b):
     return abs((a - b + 180.0) % 360.0 - 180.0)
 

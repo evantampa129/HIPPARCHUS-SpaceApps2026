@@ -16,6 +16,7 @@ client = TestClient(app)
 AID = "0123456789abcdee"
 
 
+# Analysis of the stored RW Aur pair plus fake neighbours, used by the compatibility tests.
 @pytest.fixture
 def analysis():
     a = quality.load(str(FX / "rwaur_d1_2025.fits"), "2025W36_1A_0233_3", *RW_AUR)

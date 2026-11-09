@@ -22,6 +22,7 @@ from hipparchus.checkpoint import (
 )
 
 
+# Temporary workspace with a data file and a script file.
 @pytest.fixture
 def ws(tmp_path):
     (tmp_path / "data.txt").write_text("rows")
@@ -29,6 +30,7 @@ def ws(tmp_path):
     return tmp_path
 
 
+# Open a run checkpoint in the workspace with a standard config.
 def open_cp(ws, run_id="r1", config=None, force_new=False, **kw):
     return RunCheckpoint(ws / "run.ckpt.json", run_id, config={"thr": 3.0, "seed": 7} if config is None else config,
                          inputs=[ws / "data.txt"], code_file=ws / "script.py", root=ws, force_new=force_new, **kw)
@@ -41,6 +43,7 @@ def test_atomic_write_survives_a_crash_between_temp_and_replace(ws, monkeypatch)
     before = (ws / "run.ckpt.json").read_bytes()
     real = os.replace
 
+    # Stand-in for os.replace that simulates a power cut.
     def crash(src, dst):
         raise OSError("power cut")
     monkeypatch.setattr(os, "replace", crash)
@@ -61,6 +64,7 @@ def test_atomic_write_survives_a_crash_between_temp_and_replace(ws, monkeypatch)
 def test_resume_skips_completed_stages_and_returns_stored_results(ws):
     calls = []
 
+    # Make a stage function that records its name and returns a value.
     def mk(name, value):
         def fn(prev):
             calls.append(name)
@@ -79,6 +83,7 @@ def test_resume_skips_completed_stages_and_returns_stored_results(ws):
 def test_failure_is_recorded_and_the_next_run_resumes_at_the_failed_stage(ws):
     state = {"boom": True}
 
+    # Stage that fails while the test says so, with a message that has a home path and a token in it.
     def s2(prev):
         if state["boom"]:
             raise RuntimeError(f"bad {Path.home()}/x token=abc123")

@@ -19,6 +19,7 @@ RA0, DEC0 = 76.956, 30.401
 AID, AID2 = "0123456789abcdef", "fedcba9876543210"
 
 
+# Build a small tangent-plane sky projection, optionally shifted or rotated.
 def make_wcs(ra, dec, shift=(0.0, 0.0), rot_deg=0.0, scale=6.15, n=N):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -30,6 +31,7 @@ def make_wcs(ra, dec, shift=(0.0, 0.0), rot_deg=0.0, scale=6.15, n=N):
     return w
 
 
+# Sky values linear in position, so resampling must reproduce them exactly.
 def sky_function(w, n=N):
     # A function that is linear in tangent-plane offsets (arcsec), so bilinear resampling reproduces it exactly: f = 100 + 2 east + 3 north.
     yy, xx = np.mgrid[0:n, 0:n]
@@ -39,6 +41,7 @@ def sky_function(w, n=N):
     return 100 + 2 * east + 3 * north
 
 
+# Build a fake epoch on the linear sky, with an optional star.
 def epoch(obs_id, mjd, wl=1.10, det=1, wcs=None, image=None, var=None, bad=None, bw=0.04, usable=True, star=0.0, centre=(RA0, DEC0)):
     wcs = wcs or make_wcs(*centre)
     img = sky_function(wcs) if image is None else image
@@ -51,6 +54,7 @@ def epoch(obs_id, mjd, wl=1.10, det=1, wcs=None, image=None, var=None, bad=None,
                          wcs=wcs, x=(N - 1) / 2, y=(N - 1) / 2, wavelength_um=wl, bandwidth_um=bw, psf_fwhm_arcsec=6.0, issues=issues)
 
 
+# Store a fake analysis with these epochs in the API's result table.
 def install(aid, eps, comparisons=(), extra=None):
     full = {"ra": RA0, "dec": DEC0, "detector": "SPHEREx-D1", "_epochs": eps,
             "epochs": [{"obs_id": e.obs_id, "provenance": {"obs": {"release": "DR1", "doi": "10.26131/IRSA678"}, "cutout": {"sha256": "x"}}} for e in eps],
@@ -59,6 +63,7 @@ def install(aid, eps, comparisons=(), extra=None):
         api._RESULTS[aid] = {"full": full, "public": {}}
 
 
+# Three epochs with different shifts and rotations of the same field.
 @pytest.fixture
 def three():
     a = epoch("A", 60000.0)
@@ -71,6 +76,7 @@ def three():
         api._RESULTS.pop(AID2, None)
 
 
+# GET a combine route of the test analysis.
 def get(path, **params):
     return client.get(f"/combine/{AID}{path}", params=params)
 
@@ -224,6 +230,7 @@ def test_motion_endpoint_says_why_when_nothing_is_stored():
     assert m["objects"] == [] and "No overlay" in m["reason"] and "Nothing is estimated" in m["reason"]
 
 
+# Five epochs with a bright star: three close in time, two much later, one at another wavelength.
 def _spec_epochs():
     eps = [epoch(f"S{i}", 60000.0 + d, wl=wl, star=500.0 * (1 + 0.1 * i), var=np.full((N, N), 2.0))
            for i, (d, wl) in enumerate([(0, 1.100), (2, 1.102), (4, 1.101), (200, 1.100), (202, 1.250)])]
@@ -264,6 +271,7 @@ def test_spectrum_extra_analysis_rules(three):
 
 
 def test_no_network_is_touched(three, monkeypatch):
+    # Stand-in for a network call; it fails the test if reached.
     def boom(*a, **k):
         raise AssertionError("network access attempted")
     monkeypatch.setattr(socket.socket, "connect", boom)
@@ -302,7 +310,7 @@ def test_real_fixture_pair_agrees_with_the_existing_comparison():
 
 
 def test_the_detector_coadd_lists_detectors_and_draws_a_median_png(three):
-    # C5: a median image per detector, from the usable epochs only; display only.
+    # A median image per detector, from the usable epochs only; display only.
     lst = get("/detector_coadds").json()
     assert lst["detectors"] == [{"detector": 1, "n_epochs": 3}] and "not a brightness" in lst["note"]
     # the other five detectors are listed with the reason they have no image (none of their cutouts is stored for this test position)

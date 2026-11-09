@@ -16,6 +16,7 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "compare_irsa_tools.py"
 
 
+# Load the comparison script as a module.
 @pytest.fixture(scope="module")
 def cit():
     spec = importlib.util.spec_from_file_location("compare_irsa_tools", SCRIPT)
@@ -46,6 +47,7 @@ def test_parse_most_ipac_simulated(cit):
     assert rows[2]["ra_obj"] == pytest.approx(201.41)
 
 
+# A simulated exposure record, either measured or flagged as not measurable.
 def _sim_exposure(obs_id, det, ra, dec, measured=True):
     e = {"obs_id": obs_id, "detector": det, "mjd_mid": 60843.49765,
          "horizons_spherex": {"ra": ra, "dec": dec},
@@ -127,6 +129,7 @@ def test_compare_pairs_simulated(cit):
     assert p["sdt_changed"] and p["ours_changed"]
 
 
+# A fake HTTP response body that works as a context manager.
 class _Resp(io.BytesIO):
     status = 200
 

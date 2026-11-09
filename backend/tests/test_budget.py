@@ -18,16 +18,19 @@ PRESET = {"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}
 OTHER = {"ra": 10.0, "dec": 10.0, "detector": "SPHEREx-D1"}
 
 
+# UTC timestamp for a calendar moment.
 def ts(y, m, d, h=0, mi=0, s=0):
     return datetime(y, m, d, h, mi, s, tzinfo=UTC).timestamp()
 
 
+# Make a live budget on a controllable clock; returns the budget and the clock cell.
 def make(tmp_path, clock=None, **kw):
     now = [ts(2026, 11, 25, 12)]
     b = B.LiveBudget(tmp_path / "state" / "live_budget.json", clock=clock or (lambda: now[0]), **kw)
     return b, now
 
 
+# Small app with an analyze route and an observations route, plus the list of calls it received.
 def stub():
     inner = FastAPI(); seen = []
 
@@ -41,6 +44,7 @@ def stub():
     return inner, seen
 
 
+# Wrap the stub app in the public guard with generous rate limits and return a test client.
 def guarded(budget, **kw):
     inner, seen = stub()
     s = Settings(); s.rates = {"analyze": (1000, 60), "search": (1000, 60), "other": (1000, 60)}
@@ -91,6 +95,7 @@ def test_a_state_dated_in_the_future_is_not_reset(tmp_path):
 def test_concurrent_reservations_never_exceed_the_cap(tmp_path):
     b, _ = make(tmp_path, max_analyses=25)
     ok = []
+    # Reserve ten analyses from one thread and record each answer.
     def work():
         for _ in range(10):
             ok.append(b.reserve("analyses").ok)
@@ -103,6 +108,7 @@ def test_two_budget_objects_on_one_file_share_the_flock(tmp_path):
     a, _ = make(tmp_path, max_analyses=10)
     c, _ = make(tmp_path, max_analyses=10)
     res = []
+    # Reserve ten analyses on one budget object and record each answer.
     def work(x):
         for _ in range(10): res.append(x.reserve("analyses").ok)
     t = [threading.Thread(target=work, args=(x,)) for x in (a, c)]
@@ -225,6 +231,7 @@ def test_exhausted_budget_blocks_the_download_before_any_connection_and_cache_hi
 def test_a_real_download_is_charged_in_bytes(tmp_path, monkeypatch):
     import httpx
 
+    # Fake streaming response that yields a tiny FITS-like body.
     class Resp:
         request = type("R", (), {"url": "https://irsa.example.invalid/x"})()
         def raise_for_status(self): pass
@@ -267,6 +274,7 @@ def test_guard_spares_preset_cutouts_after_a_slow_request(tmp_path):
     assert (cache / "c0.fits").exists() and sum(1 for _ in cache.glob("*.fits")) < 4
     # a failing lookup skips pruning instead of deleting
     (cache / "c9.fits").write_bytes(b"x" * 900_000)
+    # Stand-in for the protected-cutout list that fails if it is called.
     def boom(): raise RuntimeError
     c2 = TestClient(PublicGuard(inner, s, cache_dir=cache, protected_cutouts=boom))
     before = sorted(p.name for p in cache.glob("*.fits"))
@@ -327,6 +335,7 @@ print("RESULT" + json.dumps(out))
 '''
 
 
+# Run the guarded app in a child process with the given environment and return what it reports.
 def e2e(env, mode=""):
     import os
     import subprocess

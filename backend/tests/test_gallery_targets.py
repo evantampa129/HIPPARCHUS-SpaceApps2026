@@ -1,3 +1,4 @@
+# Checks of the stored summary of the gallery runs: the byte cap and the verdict of each target.
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 import summarise_gallery_targets as sg

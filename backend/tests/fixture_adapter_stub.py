@@ -12,18 +12,21 @@ from m3_contracts import adapter, common, generator
 from m3_contracts.constants import RESOURCE_LIMIT_MAX
 
 
+# Raised when the stub refuses a request; carries the plain reason.
 class Rejected(Exception):
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
 
 
+# Minimal stand-in adapter that enforces the path and request rules without any real science code.
 class StubAdapter:
     def __init__(self, mount_root, out_root, allowlist=None):
         self.mount = os.path.realpath(mount_root)
         self.out = os.path.realpath(out_root)
         self.allow = [os.path.realpath(p) for p in (allowlist or [mount_root])]
 
+    # Read the detections blob named in the request, after the path policy and the size and hash checks.
     def _read_blob(self, request):
         blob = request["detections_blob"]
         rel = blob["relative_path"]
@@ -67,6 +70,7 @@ class StubAdapter:
             raise Rejected("n_detections differs from the table")
         return doc
 
+    # Validate the request and return a status record: INPUT_REJECTED, or the result of the stub run.
     def run(self, request):
         errs = adapter.validate_request(request)
         if errs:
@@ -93,6 +97,7 @@ class StubAdapter:
         return {"status": "OK", "lines": lines, "output_name": name,
                 "output_sha256": hashlib.sha256(payload).hexdigest()}
 
+    # Wrap a stub result in the adapter output record the contract describes.
     def to_output_record(self, request, result):
         n = max(1, len(request["q_inverse_au_exact"]))
         ok = result["status"] == "OK"

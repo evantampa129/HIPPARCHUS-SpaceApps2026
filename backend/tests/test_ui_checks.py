@@ -6,7 +6,9 @@ from pathlib import Path
 from hipparchus import ui_checks
 
 ROOT = Path(__file__).resolve().parents[2]
+# The text of every TypeScript source file of the frontend.
 FRONT = "\n".join(p.read_text() for p in sorted((ROOT / "frontend" / "src").glob("*.ts*")))
+# Documentation file that holds the published table of checks.
 DOC = ROOT / "docs" / "UI_CHECKS.md"
 
 

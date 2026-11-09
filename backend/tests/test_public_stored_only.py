@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
+# Script run in a child interpreter: imports the app in public mode and prints the archive modes, route answers and any outbound attempts.
 HARNESS = r'''
 import json, os, sys, tempfile
 from pathlib import Path
@@ -38,6 +39,7 @@ print("RESULT" + json.dumps(out))
 '''
 
 
+# Run the harness in a fresh interpreter with the given environment and return its JSON result.
 def scenario(**env) -> dict:
     site = next((Path(sys.prefix) / "lib").glob("python3.*/site-packages"))
     e = {"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/tmp"), "PYTHONPATH": f"{BACKEND}:{site}", "PYTHONDONTWRITEBYTECODE": "1", **env}

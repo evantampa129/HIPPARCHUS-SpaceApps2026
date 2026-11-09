@@ -1,3 +1,4 @@
+# Tests that the contract package imports no engine, harness or network modules, by source audit and by a clean child process.
 import os
 import subprocess
 import sys

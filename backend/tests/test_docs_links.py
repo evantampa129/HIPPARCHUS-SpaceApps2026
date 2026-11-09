@@ -7,6 +7,7 @@ FILES = [ROOT / n for n in ("README.md", "REPRODUCE.md", "CLAIMS.md", "CHANGELOG
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
 
+# All link targets a markdown or HTML page offers: heading slugs, ids and named anchors.
 def _anchors(text):
     heads = {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s+(.*)$", text, flags=re.M)}
     return heads | set(re.findall(r"\bid=\"([^\"]+)\"", text)) | set(re.findall(r"<a name=\"([^\"]+)\"", text))

@@ -13,6 +13,7 @@ client = TestClient(api.app)
 N = 21
 
 
+# A pixel-to-sky mapping with a chosen rotation and pixel scale, optionally mirrored.
 def make_wcs(rot_deg=0.0, scale=6.15, flip=False):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]

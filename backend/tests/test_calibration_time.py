@@ -10,6 +10,7 @@ ct = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ct)
 
 
+# Make exposure ids spread evenly over the given (year, week) pairs.
 def ids(*weeks, n=12):
     return [f"{y}W{w:02d}_1A_{k:04d}_1" for (y, w) in weeks for k in range(n // len(weeks))]
 

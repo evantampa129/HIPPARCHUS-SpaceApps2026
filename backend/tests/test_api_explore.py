@@ -23,12 +23,14 @@ SESAME_RW = """<?xml version="1.0" encoding="UTF-8"?><Sesame><Target option="SNV
 SESAME_NONE = """<?xml version="1.0"?><Sesame><Target><name>x</name><INFO> *** Nothing found *** </INFO></Target></Sesame>"""
 
 
+# Fake HTTP response with a text, a status and a URL.
 class _Fake:
     def __init__(self, text="", status=200, url="https://cds.unistra.fr/x"):
         self.text, self.status_code, self.url = text, status, url
         self.content = text.encode()
 
 
+# Empty the name and sky-tile caches so tests do not see each other's answers.
 @pytest.fixture(autouse=True)
 def _clear_caches():
     api_explore._RESOLVE_CACHE.clear()
@@ -44,7 +46,7 @@ def test_resolver_rejects_bad_names(monkeypatch):
 
 
 def test_resolver_parses_moves_and_caches(monkeypatch):
-    # RULE CHANGE (owner 2026-12-16): the stored SIMBAD table is checked FIRST, so a listed name never reaches the network or the budget; this test uses a name that is not in the table.
+    # RULE CHANGE: the stored SIMBAD table is checked FIRST, so a listed name never reaches the network or the budget; this test uses a name that is not in the table.
     calls = []
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: calls.append(url) or _Fake(SESAME_RW))
     r = client.get("/explore/resolve", params={"name": "Zeta  Test Star"}).json()
@@ -66,10 +68,11 @@ def test_resolver_not_found_and_outage(monkeypatch):
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: _Fake(SESAME_NONE))
     assert client.get("/explore/resolve", params={"name": "nothing here"}).status_code == 404
 
+    # Stand-in fetch that always times out.
     def boom(url, t):
         raise httpx.ConnectTimeout("slow")
     monkeypatch.setattr(api_explore, "_fetch", boom)
-    # RULE CHANGE (owner 2026-12-16, audit): a name in the stored SIMBAD table (RW Aur, Vega, ...) now still resolves when the name service is down, so the outage
+    # RULE CHANGE: a name in the stored SIMBAD table (RW Aur, Vega, ...) now still resolves when the name service is down, so the outage
     # checks use a name that is not in the table; the table fallback has its own tests below.
     r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})
     assert r.status_code == 504 and "RA/Dec" in r.json()["detail"]
@@ -80,7 +83,7 @@ def test_resolver_not_found_and_outage(monkeypatch):
 
 def test_resolver_refuses_unknown_redirect_host(monkeypatch):
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: _Fake(SESAME_RW, url="https://evil.example/x"))
-    # RULE CHANGE (owner 2026-12-16): RW Aur is in the stored table, so an unlisted name proves the redirect refusal.
+    # RULE CHANGE: RW Aur is in the stored table, so an unlisted name proves the redirect refusal.
     assert client.get("/explore/resolve", params={"name": "Zeta Test Star"}).status_code == 502
 
 
@@ -108,6 +111,7 @@ def test_hips_ok_parses_cube(monkeypatch):
     assert all(layer["kind"] == "context" and "not SPHEREx" in layer["label"] for layer in d["layers"][1:])
 
 
+# A real stored analysis of RW Aur built from two test cutouts.
 @pytest.fixture
 def analysis():
     a = quality.load(str(FX / "rwaur_d1_2025.fits"), "2025W36_1A_0233_3", *RW_AUR)
@@ -151,8 +155,8 @@ def test_pixels_endpoints(analysis):
 
 
 def test_a_listed_name_answers_from_the_table_without_any_network_call(monkeypatch):
-    # Audit 2026-12-16: on the live Space Vega, WISE 0855-0714 and RW Aur all ended in a 504 after 13 s. Names a visitor tries first are stored (from SIMBAD).
-    # RULE CHANGE (owner 2026-12-16): the table is checked FIRST; a listed name makes no request at all (the old test only covered a fallback after every mirror failed).
+    # On the live Space Vega, WISE 0855-0714 and RW Aur all ended in a 504 after 13 s. Names a visitor tries first are stored (from SIMBAD).
+    # RULE CHANGE: the table is checked FIRST; a listed name makes no request at all (the old test only covered a fallback after every mirror failed).
     monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("a listed name must not touch the network"))
     monkeypatch.setattr(api_explore.httpx, "get", lambda *a, **k: pytest.fail("a listed name must not touch the network"))
     api_explore._RESOLVE_CACHE.clear()
@@ -170,6 +174,7 @@ def test_a_listed_name_answers_from_the_table_without_any_network_call(monkeypat
 def test_an_unlisted_name_still_uses_the_mirrors_in_order_and_a_failure_is_a_clear_504(monkeypatch):
     urls = []
 
+    # Stand-in fetch that records the URL it was asked for, then times out.
     def boom(url, t):
         urls.append(url)
         raise httpx.ConnectTimeout("slow")
@@ -201,7 +206,7 @@ def test_the_resolver_has_three_mirrors_and_a_15_second_budget():
 
 @pytest.mark.parametrize("typed", ["279.23 38.78", "279.23, 38.78", "18:36:56.3 +38:47:01", "08h55m10.831s -7d14m42.53s", "18 36 56.3 +38 47 01"])
 def test_numbers_are_never_sent_to_a_name_resolver(monkeypatch, typed):
-    # Audit 2026-12-16: "279.23 38.78" in the name box went to Sesame and came back as Vega.
+    # Earlier bug: "279.23 38.78" in the name box went to Sesame and came back as Vega.
     monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("coordinates must not reach a name service"))
     r = client.get("/explore/resolve", params={"name": typed})
     assert r.status_code == 422 and "coordinates" in r.json()["detail"]
@@ -213,7 +218,7 @@ def test_names_with_digits_are_not_mistaken_for_coordinates(name):
 
 
 def test_the_meta_states_the_real_name_lookup_numbers():
-    # Audit 2026-12-16: the All-Sky page said "a 6 s timeout" while the code used 15 s and three mirrors; the page now reads these numbers.
+    # Earlier bug: the All-Sky page said "a 6 s timeout" while the code used 15 s and three mirrors; the page now reads these numbers.
     m = client.get("/explore/meta").json()["name_lookup"]
     assert m == {"timeout_s": api_explore.RESOLVE_TIMEOUT_S, "mirrors": len(api_explore.SESAME_URLS)} and m["timeout_s"] == 15.0 and m["mirrors"] == 3
 
@@ -225,6 +230,7 @@ def test_a_misspelled_name_gets_a_suggestion_from_the_stored_table_only(monkeypa
     # the suggestion is added whether the name service answers "not found" or cannot be reached; the table itself never calls the network
     none = '<?xml version="1.0"?><Sesame><Target><name>x</name></Target></Sesame>'
 
+    # Fake response whose body has no usable name match.
     class R:
         text, status_code, url, content = none, 200, "https://cds.unistra.fr/x", none.encode()
     monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: R())

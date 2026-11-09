@@ -8,6 +8,7 @@ FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs
 HISTORY = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md"}  # the pre-registration record keeps its original sentence; its addendum states the current wording
 
 
+# Split page text into sentence-like pieces after removing tags.
 def _segments(text):
     text = re.sub(r"<[^>]+>", " ", text)
     return re.split(r"[.;|\n]", text)

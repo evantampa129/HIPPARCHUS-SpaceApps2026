@@ -11,6 +11,7 @@ ROWS = re.findall(r'objective: "([^"]+)",\s*feature: "([^"]+)",\s*evidence: \{ l
 BLOB = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/"
 
 
+# Return the part of the text from start up to end.
 def _section(text, start, end):
     i = text.index(start)
     return text[i:text.index(end, i)]
@@ -23,7 +24,7 @@ def test_every_row_evidence_file_exists():
 
 
 def test_readme_table_links_resolve():
-    # RULE CHANGE (owner, round A7 item 13): the README heading "How HIPPARCHUS helps the search for Planet X" is now upper case; only the end marker changed.
+    # RULE CHANGE: the README heading "How HIPPARCHUS helps the search for Planet X" is now upper case; only the end marker changed.
     sec = _section(README, "## How HIPPARCHUS answers the Planet X and SPHEREx challenge", "\n## How HIPPARCHUS helps")
     links = re.findall(r"\]\((submission/evidence/[^)\s]+)\)", sec)
     assert len(links) >= 6

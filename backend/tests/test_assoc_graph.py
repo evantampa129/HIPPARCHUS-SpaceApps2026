@@ -10,10 +10,12 @@ from hipparchus import linking as LK
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Linking limits used by the synthetic fields.
 def _params():
     return LK.LinkParams(v_max_arcsec_h=50, dt_max_hours=30, stationary_dt_hours=6, v_min_arcsec_h=2.0)
 
 
+# Synthetic field with two movers, static sources and a few spurious detections.
 def _field(seed=0):
     mv = [dict(rate_arcsec_h=10.0, pa_deg=40.0, ra=200.0, dec=-8.0),
           dict(rate_arcsec_h=20.0, pa_deg=130.0, ra=200.01, dec=-8.01)]

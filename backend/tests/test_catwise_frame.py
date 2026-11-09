@@ -7,6 +7,7 @@ from astropy.wcs import WCS
 
 from hipparchus import archive, catwise_frame
 
+# Build a one-row CatWISE table in IPAC text form.
 def _ipac() -> str:
     import io
 
@@ -17,6 +18,7 @@ def _ipac() -> str:
     return buf.getvalue()
 
 
+# Make a fake epoch on a 40-pixel frame at the given date.
 def _ep(mjd):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -26,12 +28,14 @@ def _ep(mjd):
     return SimpleNamespace(image=np.zeros((40, 40)), wcs=w, mjd=mjd, obs_id="E1")
 
 
+# Allow live lookups and empty the frame cache for each test.
 @pytest.fixture(autouse=True)
 def _live(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", False)
     catwise_frame._CACHE.clear()
 
 
+# Make an "ok" catalogue answer with the given rows.
 def _ok(rows):
     return {"status": "ok", "server": "test", "rows": rows, "errors": []}
 

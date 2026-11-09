@@ -6,9 +6,11 @@ from hipparchus import budget as B
 from hipparchus import guard
 from hipparchus.guard import PublicGuard, Settings
 
+# A stored preset (RA, Dec, detector) that is never charged against the live limits.
 PRESET = (76.956, 30.401, "SPHEREx-D1")
 
 
+# Build a guarded test client around a dummy analyze route with the given hourly and daily limits.
 def _client(tmp_path, per_hour=10, cached=lambda q: False, daily=60):
     inner = FastAPI()
 

@@ -27,7 +27,7 @@ def test_the_app_logo_is_one_link_home_named_hipparchus_home():
     app = (SRC / "App.tsx").read_text()
     m = re.search(r'<a className="brand-home"[^>]*>', app)
     assert m, "the logo is not a link"
-    # RULE CHANGE (owner 2026-12-15, audit L10): the accessible name now contains the visible text ("AI-generated HIPPARCHUS by AETHENOVA") and still says "home".
+    # RULE CHANGE (owner): the accessible name now contains the visible text ("AI-generated HIPPARCHUS by AETHENOVA") and still says "home".
     assert 'aria-label="AI-generated HIPPARCHUS by AETHENOVA, home"' in m.group(0) and "onClick={goHome}" in m.group(0)
     go = app[app.index("const goHome"):app.index("const clearResult")]
     assert "e.preventDefault()" in go and "location.reload" not in go and "window.location.href" not in go, "going home must not reload the page"
@@ -38,7 +38,7 @@ def test_the_app_logo_is_one_link_home_named_hipparchus_home():
 def test_judge_mode_logo_goes_to_the_top_of_the_page():
     assert "<header id='top'>" in INDEX
     assert re.search(r"<a class='brand' href='#top' aria-label='HIPPARCHUS, home'>", INDEX)
-    # RULE CHANGE (owner, round 1b item 4): the logo is the first thing in the page header, at the top left, before the hero (it used to sit inside the hero text column).
+    # RULE CHANGE (owner): the logo is the first thing in the page header, at the top left, before the hero (it used to sit inside the hero text column).
     assert re.search(r"<header id='top'>\s*<a class='brand' href='#top'", INDEX)
     assert INDEX.index("<a class='brand' href='#top'") < INDEX.index("<div class='hero'")
 

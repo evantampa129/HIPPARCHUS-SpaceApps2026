@@ -16,11 +16,13 @@ def test_failed_stage_publication_requires_reopen_and_never_invents_progress(tmp
         fsync = os.fsync
         replace = os.replace
 
+        # Directory fsync fails, as a failed publication of the new file would.
         def fail_fsync(fd):
             if stat.S_ISDIR(os.fstat(fd).st_mode):
                 raise OSError(errno.EIO, "simulated directory fsync failure")
             return fsync(fd)
 
+        # Rename of the temporary file onto the target fails.
         def fail_replace(src, dest):
             if dest == path:
                 raise OSError(errno.EIO, "simulated temporary file publication failure")

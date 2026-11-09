@@ -27,6 +27,7 @@ def _v(p):
         raise ValueError("unknown parameter")
 
 
+# Job that sleeps and logs its start and end times, to show whether two jobs overlapped.
 @jobs.register("test_api.span")
 def _span(ctx):
     t0 = time.time()
@@ -39,6 +40,7 @@ def _span(ctx):
 jobs_registry.declare_job("test_api.span", "EXPERIMENTAL", "test only", _v)
 
 
+# Build a jobs app and test client on a temporary database.
 def make(tmp_path, allow=("selftest",), **kw):
     s = JobsSettings(db_path=tmp_path / "jobs.db", input_root=tmp_path / "inputs", allow=frozenset(allow),
                      modules=("hipparchus.jobs_registry", "test_api_jobs"), **kw)
@@ -48,11 +50,13 @@ def make(tmp_path, allow=("selftest",), **kw):
     return svc, TestClient(app)
 
 
+# Jobs app and client for one test.
 @pytest.fixture
 def env(tmp_path):
     return make(tmp_path)
 
 
+# POST a job to the jobs route.
 def post(c, name="selftest", **body):
     return c.post("/api/jobs", json={"name": name, **body})
 
@@ -217,6 +221,7 @@ def test_asgi_body_is_bounded_and_has_a_total_read_deadline(env, monkeypatch):
     svc, c = env
     monkeypatch.setattr(api_jobs, "BODY_READ_TIMEOUT_S", 0.04)
 
+    # Send one raw request to the app, delivering the body in the given chunks.
     async def send_request(headers, frames, delay=0.0):
         received, sent = [], []
         remaining = iter(frames)

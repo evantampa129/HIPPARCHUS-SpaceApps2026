@@ -8,6 +8,7 @@ from astropy.io import fits
 from hipparchus import psf_photometry as P
 
 
+# A normalised Gaussian ePSF stamp that can be made lopsided with a skew term.
 def _epsf(fwhm_px=1.5, ovs=5, n=33, skew=0.0):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2

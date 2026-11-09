@@ -35,6 +35,7 @@ from m5_anchor_util import (
 MODES = ["unkeyed", "hmac"]
 
 
+# Run each test in every anchor mode; returns the store, a new job and the mode.
 @pytest.fixture(params=MODES)
 def env(request, tmp_path, monkeypatch):
     set_mode(tmp_path, monkeypatch, request.param)
@@ -67,6 +68,7 @@ def test_the_first_append_creates_the_count_zero_row_before_the_first_data_row(e
     seen = []
     real = store.anchor_put
 
+    # Records each anchor write (row count, first-write flag) before passing it on.
     def spy(job_id, attempt_id, rec, prev):
         seen.append((rec["row_count"], prev is None))
         return real(job_id, attempt_id, rec, prev)
@@ -295,6 +297,7 @@ def test_wrong_missing_and_downgraded_key_with_a_database_anchor(tmp_path, monke
 
 # ---------- set_result: the anchor moves in the same transaction as the result ----------
 
+# Claim the queued job so it is in the RUNNING state.
 def _running(store, job):
     claimed = store.claim()
     assert claimed.job_id == job.job_id and claimed.state == jobs.RUNNING
@@ -409,6 +412,7 @@ def test_normal_run_leaves_file_and_database_in_agreement(env):
 
 # ---------- migration ----------
 
+# Drop the newer tables and reset the schema version so the database looks like an older one.
 def _downgrade(path, to):
     with sqlite3.connect(path) as c:
         c.executescript("DROP TABLE checkpoint_anchors; DROP TABLE checkpoint_anchor_events; PRAGMA user_version=2;")
@@ -416,6 +420,7 @@ def _downgrade(path, to):
             c.executescript("DROP TABLE execution_policy_history; PRAGMA user_version=1;")
 
 
+# Insert three jobs the way old code wrote them.
 def _insert_jobs(path):
     """Three rows as old code wrote them: QUEUED, RUNNING with an open attempt (a runner that died) and SUCCEEDED."""
     with sqlite3.connect(path) as c:
@@ -508,6 +513,7 @@ def test_old_code_refuses_a_v3_database_and_a_v3_snapshot(tmp_path):
 
 # ---------- pre-v3 checkpoints: strict, then an explicit operator step ----------
 
+# Write a checkpoint the way the previous schema did: file plus file anchor, no database row.
 def _prev3_checkpoint(store, job, rows=3, attempt=1):
     """A checkpoint written by v2 code: file and file anchor, no database row."""
     cp = jc.Checkpoint(store.checkpoint_path(job.job_id), job_id=job.job_id, attempt_id=attempt, db_anchor=None)
@@ -627,6 +633,7 @@ def test_legacy_reseal_now_anchors_in_the_database_too(env, capsys):
 
 # ---------- snapshots: manifest schema 3 and read-only mounts of v1, v2 and v3 ----------
 
+# Create a live store of the given schema with one finished and one checkpointed job.
 def _live(tmp_path, schema):
     store = new_store(tmp_path, f"live{schema}.db")
     store.submit("selftest", {"value": f"s{schema}"})
@@ -691,6 +698,7 @@ def test_concurrent_threads_share_one_store_and_end_in_agreement(env):
     errors = []
     barrier = threading.Barrier(4)
 
+    # One writer thread appending to the shared checkpoint.
     def work(w):
         try:
             cp = store.checkpoint(job.job_id, 1)

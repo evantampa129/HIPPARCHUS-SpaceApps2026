@@ -22,11 +22,13 @@ pytestmark = pytest.mark.skipif(os.environ.get("HIPPARCHUS_SLOW_TESTS") != "1",
                                 reason="slow lifecycle test: set HIPPARCHUS_SLOW_TESTS=1")
 
 
+# Accept only the parameter "s".
 def _validate(p):
     if set(p) - {"s"}:
         raise ValueError("unknown parameter")
 
 
+# Job body that sleeps for the requested seconds.
 @jobs.register("test_lifecycle.sleep")
 def _sleep(ctx):
     time.sleep(float(ctx.params["s"]))
@@ -36,6 +38,7 @@ def _sleep(ctx):
 jobs_registry.declare_job("test_lifecycle.sleep", "INFRASTRUCTURE_TEST", "lifecycle test only", _validate)
 
 
+# Poll the job until it reaches the wanted state or the time runs out.
 def _wait(c, jid, until, timeout):
     t0 = time.monotonic()
     while time.monotonic() - t0 < timeout:

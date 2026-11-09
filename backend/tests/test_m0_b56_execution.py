@@ -8,6 +8,7 @@ from hipparchus import m0_b56_harness as H
 from hipparchus import m0_b56_sim as S
 
 
+# A plan with a small campaign (a null and a step scenario) on synthetic data; keyword arguments replace campaign fields.
 def cplan(**camp):
     c = {"design": {"exposures_per_star": [14, 14, 14], "lambda_range_per_star": [[0.75, 1.1]] * 3},
          "scenarios": [{"name": "null", "truth": {"f": 0.015}, "n_rep": 6}, {"name": "step", "truth": {

@@ -19,6 +19,7 @@ FILES = ["evidence_registry.json", "m1_completeness_summary.json", "bayes_baseli
          "linking_benchmark_stale_notice.json", "m2_feasibility_simulations.json", "m0_redesign_fit_only.json", "discovery_candidates.json", "discovery_field_manifest.json"]
 
 
+# A test client for an app that mounts only the candidate and evidence routers.
 def _app() -> TestClient:
     app = FastAPI()
     app.include_router(candidates_api.router)
@@ -37,6 +38,7 @@ def ev(tmp_path, monkeypatch):
     return tmp_path, _app()
 
 
+# Read one stored evidence file from the repository as JSON.
 def stored(name):
     return json.loads((REAL / name).read_text())
 
@@ -189,6 +191,7 @@ def test_unknown_or_malformed_candidate_ids_are_404(ev, cid):
 
 # ---------- leakage, finiteness, vocabulary, schema ----------
 
+# Yield (path, key, value) for every entry of a nested JSON value, depth first.
 def _walk(x, path=""):
     if isinstance(x, dict):
         for k, v in x.items():
@@ -378,6 +381,7 @@ def test_m1_models_match_the_typescript_types():
 
 # ---------- reproduction bundles and reports (existing routes) ----------
 
+# A test client for the full application, used by the reproduction tests.
 def _repro():
     from hipparchus import serve
     return TestClient(serve.app)

@@ -12,20 +12,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
+# Text of REPRODUCE.md.
 DOC = (ROOT / "REPRODUCE.md").read_text()
+# Every inline code span in the document.
 SPANS = re.findall(r"`([^`\n]+)`", DOC)
+# Shape of a repository path written in a code span.
 REPO_PATH = re.compile(r"^(?:submission|report|docs|presentation|backend|data|frontend)/[\w./<>-]*[\w>]$")
 
 
+# Repository paths named in the document, without placeholders.
 def _repo_paths():
     return sorted({s for s in SPANS if REPO_PATH.match(s) and "<" not in s})
 
 
+# Code spans that are shell commands.
 def _commands():
     return [s for s in SPANS if re.match(r"^(?:python|pytest|cd|scripts/|HIPPARCHUS_)", s)]
 
 
+# Folder that exists only on a local machine and is not in the repository.
 LOCAL_CACHE = "data/cache"
+# Words the document must use next to a path in the local cache.
 LOCAL_CACHE_NOTE = "local cache, not in the repository"
 
 

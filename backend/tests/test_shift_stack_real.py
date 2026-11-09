@@ -11,9 +11,11 @@ from hipparchus import pair_check
 from hipparchus import shift_stack_real as S
 
 ROOT = Path(__file__).resolve().parents[2]
+# Folder with the stored evidence files.
 EVID = ROOT / "submission" / "evidence"
 
 
+# A small tangent-plane WCS around RW Aur, shifted and rotated as requested.
 def make_wcs(shift=(0.0, 0.0), angle_deg=0.0):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -25,11 +27,13 @@ def make_wcs(shift=(0.0, 0.0), angle_deg=0.0):
     return w
 
 
+# A fake epoch of Gaussian noise that carries the given time and WCS.
 def fake_epoch(i, mjd, rng, wcs, shape=(29, 29), sigma=1.0):
     return SimpleNamespace(obs_id=f"fake_{i}", mjd=mjd, image=rng.normal(0, sigma, shape), variance=np.full(shape, sigma ** 2),
                            bad=np.zeros(shape, bool), wcs=wcs)
 
 
+# Build n noise epochs over a span of days, each shifted (and optionally rotated) a little more than the last.
 def make_frames(n=8, span=2.0, rotate=False, seed=0):
     rng = np.random.default_rng(seed)
     eps = []
@@ -41,6 +45,7 @@ def make_frames(n=8, span=2.0, rotate=False, seed=0):
     return eps, frames, dts
 
 
+# Run the shift-and-stack search over the velocity grid and return its result.
 def run_search(frames, dts, images=None, vmax=1.6):
     base = max(dts) - min(dts)
     vg = S.velocity_grid(base, vmax)
@@ -124,6 +129,7 @@ def test_recovered_needs_both_the_threshold_and_the_right_track():
 
 # ---- the stored evidence file -------------------------------------------------------------------
 
+# The stored real-data study.
 @pytest.fixture(scope="module")
 def ev():
     return json.loads((EVID / "shift_stack_real.json").read_text())

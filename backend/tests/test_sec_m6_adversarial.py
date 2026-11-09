@@ -30,14 +30,16 @@ from hipparchus.guard import (
     rate_key,
 )
 
+# Address of the directly connected client in the tests.
 PEER = "198.51.100.7"
 
 
+# Build a header list of byte pairs from (name, value) text pairs.
 def H(*pairs):
     return [(k.encode(), v.encode()) for k, v in pairs]
 
 
-# ============================== D4: X-Forwarded-For under a simulated proxy chain, hops 0 / 1 / 2 ==============================
+# ============================== X-Forwarded-For under a simulated proxy chain, hops 0 / 1 / 2 ==============================
 @pytest.mark.parametrize("hops,headers,expected", [
     # hops 0: no proxy, the header is only ever a client claim
     (0, [], PEER),
@@ -87,6 +89,7 @@ def test_an_ipv6_client_is_counted_by_its_slash_64_and_spelling_variants_are_one
     assert rate_key(forwarded_address(H(("x-forwarded-for", "::ffff:203.0.113.9")), (PEER, 1), 1)) == "203.0.113.9"
 
 
+# Build a public guard around a dummy app that trusts the given number of proxy hops.
 def _guard(hops):
     async def app(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
@@ -97,6 +100,7 @@ def _guard(hops):
     return PublicGuard(app, s)
 
 
+# Send one request with the given headers and peer through the guard and return the status code.
 async def _hit(g, headers, peer=PEER, path="/api/health"):
     out = {}
     scope = {"type": "http", "method": "GET", "path": path, "query_string": b"", "headers": headers, "client": (peer, 1)}
@@ -144,7 +148,7 @@ def test_an_ipv6_client_rotating_inside_its_64_does_not_get_fresh_quotas():
     assert codes[:3] == [200] * 3 and set(codes[3:]) == {429}
 
 
-# ============================== D5: the limiter's table is bounded and its scan is amortised ==============================
+# ============================== the limiter's table is bounded and its scan is amortised ==============================
 def test_the_limiter_table_stays_bounded_under_address_rotation_and_does_not_scan_on_every_request():
     now = [1000.0]
     rl = RateLimiter({"other": (5, 3600)}, clock=lambda: now[0])
@@ -157,7 +161,7 @@ def test_the_limiter_table_stays_bounded_under_address_rotation_and_does_not_sca
         rl.check(f"198.51.{i // 250}.{i % 250}", "other")
         now[0] += 0.0001                                   # 2 s of clock in all: every key is live, none idle
         biggest = max(biggest, len(rl.hits))
-    assert biggest <= 2 * 500 + 1                          # D5: this grew to 20000 keys (and was scanned on every request past 20000)
+    assert biggest <= 2 * 500 + 1                          # this grew to 20000 keys (and was scanned on every request past 20000)
     assert len(scans) <= 20000 // 500 + 5                  # each scan frees about MAX_KEYS entries: amortised constant cost
 
 
@@ -202,9 +206,11 @@ def test_the_public_guard_refuses_long_queries_and_unsafe_methods_without_touchi
 
 
 # ============================== operator authentication: boundaries ==============================
+# The operator token used in the tests.
 T1 = "t" * 40
 
 
+# A small app with job routes and a health route; it counts calls in the given list.
 def stub_app(calls=None):
     app = FastAPI()
 
@@ -218,6 +224,7 @@ def stub_app(calls=None):
     return app
 
 
+# A test client for the stub app wrapped in operator authentication.
 def auth_client(calls=None, **kw):
     kw.setdefault("throttle", O.FailureThrottle(max_failures=10000))
     return TestClient(O.OperatorAuth(stub_app(calls), T1, **kw), raise_server_exceptions=False)
@@ -319,6 +326,7 @@ def test_an_ipv6_attacker_rotating_inside_its_64_is_throttled_as_one_client():
 
 
 # ============================== token rotation under attack ==============================
+# Write a token file with the given content and permissions.
 def _tok(tmp_path, content=T1, mode=0o600):
     p = tmp_path / "tok"
     p.write_text(content + "\n")
@@ -326,11 +334,13 @@ def _tok(tmp_path, content=T1, mode=0o600):
     return p
 
 
+# Return a token file path and a client whose token source reads it.
 def rot_client(tmp_path, audit=None):
     p = _tok(tmp_path)
     return p, TestClient(O.OperatorAuth(stub_app(), source=O.TokenSource(p, audit), audit=audit, throttle=O.FailureThrottle(max_failures=10000)), raise_server_exceptions=False)
 
 
+# Status code of a jobs request that carries the given token.
 def ok(c, token=T1):
     return c.get("/api/jobs", headers={"Authorization": "Bearer " + token}).status_code
 
@@ -414,6 +424,7 @@ def test_rotation_races_never_authenticate_a_wrong_token_nor_crash(tmp_path):
 
 
 # ============================== audit log ==============================
+# Parse the audit log file into one record per line.
 def lines(p):
     return [json.loads(x) for x in Path(p).read_text().splitlines()]
 
@@ -543,6 +554,7 @@ def test_a_writer_killed_while_holding_the_state_lock_does_not_wedge_or_corrupt_
 
 
 # ============================== request size and slow clients on a real server (loopback) ==============================
+# Start a real server on a free loopback port in a thread and wait until it accepts connections.
 def _serve(app, **cfg):
     import uvicorn
     s = socket.socket()
@@ -561,6 +573,7 @@ def _serve(app, **cfg):
     return server, t, port
 
 
+# Send raw bytes to a loopback port and return everything it answers within the wait time.
 def _raw(port, data: bytes, wait=1.0, more=None):
     c = socket.create_connection(("127.0.0.1", port), 2)
     c.sendall(data)

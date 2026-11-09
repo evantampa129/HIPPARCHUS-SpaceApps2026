@@ -12,10 +12,12 @@ RUN = json.loads((ROOT / "submission" / "evidence" / "rw_aur_spherex-d1.json").r
 TABLE = json.loads((ROOT / "submission" / "evidence" / "floor_pair_table.json").read_text())
 
 
+# Rows in the external light-curve format, one per (date, magnitude) pair, with a quality flag.
 def _rows(mags_by_mjd, quality=0):
     return [{"bjd": str(m + mec.MJD_OFFSET), "mag": str(g), "quality": str(quality), "detected": "1"} for m, g in mags_by_mjd]
 
 
+# A synthetic light curve with five points around the middle of each of the three date groups, at the given magnitudes.
 def _curve(mags):
     g = mec.groups_from_run(RUN)
     out = []

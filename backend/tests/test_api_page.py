@@ -7,6 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Load the script that makes the API page.
 def _script():
     spec = importlib.util.spec_from_file_location("make_api_page", ROOT / "backend" / "scripts" / "make_api_page.py")
     m = importlib.util.module_from_spec(spec)

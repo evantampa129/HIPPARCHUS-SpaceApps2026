@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from hipparchus.guard import AggregateStats, PublicGuard
 
 
+# A test client for a guarded app with two trivial routes.
 def make():
     app = FastAPI()
 

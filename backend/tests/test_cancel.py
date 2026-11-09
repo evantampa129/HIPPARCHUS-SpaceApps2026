@@ -9,6 +9,7 @@ client = TestClient(api.app)
 PID = "0123456789abcdef"
 
 
+# Reset the API's result and job tables for one test.
 def _fresh(monkeypatch):
     monkeypatch.setattr(api, "_RESULTS", {})
     monkeypatch.setattr(api, "_IN_FLIGHT", {})
@@ -19,6 +20,7 @@ def _fresh(monkeypatch):
 
 def _slow_analyze(started: threading.Event, wrote: list):
     """A stand-in for the pipeline: it finishes one cutout at a time (each one counts, as the real download loop does) until the tracker stops it."""
+    # Slow stand-in analysis that reports download progress until it is cancelled.
     def fake(ra, dec, detector, limit, *, progress=None, **kw):
         progress.stage("download", n=100)
         started.set()
@@ -84,6 +86,7 @@ def test_no_partial_cache_file_is_left_by_an_interrupted_write(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+# Fake HTTP response that returns its body in two halves.
 class _FakeResponse:
     """What httpx.stream gives the real cutout downloader: a small FITS-looking body, delivered in two chunks."""
     def __init__(self, url, body):
@@ -99,6 +102,7 @@ class _FakeResponse:
         yield self._body[half:]
 
 
+# Fake stream context manager around a fake response.
 class _FakeStream:
     def __init__(self, url, body):
         self._r = _FakeResponse(url, body)
@@ -125,6 +129,7 @@ def test_a_cancelled_run_that_was_writing_cutouts_leaves_no_partial_file_and_no_
     monkeypatch.setattr(cutouts, "DOWNLOAD_GATE", None)
     started, done = threading.Event(), []
 
+    # Stand-in analysis that downloads through the real cutout writer so the cache can be checked after a cancel.
     def fake(ra, dec, detector, limit, *, progress=None, **kw):
         progress.stage("download", n=100)
         started.set()

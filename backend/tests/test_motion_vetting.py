@@ -7,6 +7,7 @@ from hipparchus import motion as M
 SCALE = 6.15
 
 
+# Small sky-projected coordinate system for the simulated frames.
 def _wcs(n=40):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -67,6 +68,7 @@ def test_peak_sharpness_separates_cosmic_ray_from_psf():
     assert abs(r_star - expected) < 1.5 and r_hit > 3 * expected
 
 
+# Simulated field with one steady mover and three static clumps that line up.
 def _mover_plus_clumps(rng):
     """SIMULATED field: one steady mover, and three static clumps that line up.
 

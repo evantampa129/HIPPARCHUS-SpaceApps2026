@@ -9,6 +9,7 @@ from astropy.io import fits
 from hipparchus import spectral_cal as S
 
 
+# A fake streamed HTTP response that yields the given bytes.
 class _Resp:
     def __init__(self, data):
         self._d = data
@@ -20,6 +21,7 @@ class _Resp:
         yield self._d
 
 
+# Build a replacement for the HTTP stream call that returns the given bytes.
 def _fake_stream(data):
     @contextmanager
     def stream(*a, **k):

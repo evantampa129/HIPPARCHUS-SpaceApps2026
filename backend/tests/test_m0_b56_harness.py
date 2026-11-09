@@ -8,6 +8,7 @@ from hipparchus import m0_b56_harness as H
 FIX = Path(__file__).parent / "fixtures" / "m0_b56_synthetic_v1.json"
 
 
+# A plan on synthetic data for the given model; the extra model terms depend on the model.
 def plan(model="B5", **kw):
     p = {"data_source": "synthetic", "model": model, "fit_stars": ["syn_00", "syn_01"], "excluded_stars": ["hold_a"],
          "identifiability_criteria": {"cond_limit": 30.0, "min_pairs_per_term": 10}, "seed": 1}

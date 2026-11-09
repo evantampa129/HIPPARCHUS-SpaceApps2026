@@ -190,6 +190,7 @@ def test_tarone_example_with_one_shared_control_set_by_position_count():
 
 # ----------------------------------------------------------------------------------------------- S4 BH under joint exchangeability
 
+# The set of indices rejected by the Benjamini-Hochberg step-up rule at level q.
 def _bh_rejections(p, q):
     m = len(p)
     order = sorted(range(m), key=lambda i: p[i])
@@ -378,6 +379,7 @@ def test_coadd_selection_gaussian_unbiased_and_outliers_not():
     assert abs(g["selected"]["E_z"]) <= TOL_SE * g["selected"]["se_E_z"]
     assert abs(g["selected"]["E_z2"] - 1.0) < 0.02
 
+    # Draw k by 6 values around 1.2 with about one percent of them pushed far out, and their variance.
     def outl(k):
         e = rng.standard_normal((k, 6)) * sig
         e = np.where(rng.random((k, 6)) < 0.01, e + np.abs(rng.standard_normal((k, 6))) * 8 * sig, e)
@@ -570,6 +572,7 @@ def test_conditional_fwer_tail_by_binomial_identity(m, k, doc):
     assert val == pytest.approx(doc, abs=0.0005)
 
 
+# Find a root of f between lo and hi by repeated halving.
 def _bisect(f, lo, hi, n=200):
     for _ in range(n):
         mid = 0.5 * (lo + hi)
@@ -673,6 +676,7 @@ def test_selection_table_every_cell_by_two_dimensional_integration():
 
 def _count_products_le(n_factors, s_, lim):
     """Number of tuples in {1..s_}^n_factors whose product is <= lim, by meet in the middle over integer products."""
+    # Counts of products reachable with nf factors, as a map from product to the number of ways.
     def table(nf):
         d = {1: 1}
         for _ in range(nf):

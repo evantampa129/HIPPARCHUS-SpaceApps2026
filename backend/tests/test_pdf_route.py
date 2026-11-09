@@ -17,6 +17,7 @@ needs_tex = pytest.mark.skipif(not (shutil.which("pdflatex") and shutil.which("p
 RW = {"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}
 
 
+# Run an analysis and return its id.
 def _aid(client):
     r = client.get("/analyze", params=RW)
     assert r.status_code == 200
@@ -53,6 +54,7 @@ def test_pdf_is_made_from_the_same_tex_as_the_zip():
 def test_a_slow_compile_is_stopped_with_a_plain_message(monkeypatch):
     monkeypatch.setattr(pdf_compile, "tool", lambda: "/bin/true")
 
+    # Compile step that times out.
     def slow(cmd, cwd):
         raise subprocess.TimeoutExpired(cmd, 20)
     monkeypatch.setattr(pdf_compile, "_run", slow)
@@ -64,6 +66,7 @@ def test_a_third_compile_at_once_is_told_to_try_again(monkeypatch):
     monkeypatch.setattr(pdf_compile, "tool", lambda: "/bin/true")
     started, release = threading.Semaphore(0), threading.Event()
 
+    # Compile step that signals it started, waits, then writes a fake PDF.
     def fake(cmd, cwd):
         started.release()
         release.wait(5)

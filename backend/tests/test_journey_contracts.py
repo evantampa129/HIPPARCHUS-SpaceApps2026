@@ -45,6 +45,7 @@ def check_against_ts(file: str, ts_name: str, payload: dict, label: str) -> list
     return problems
 
 
+# True when every number inside a nested value is finite.
 def finite(x) -> bool:
     if isinstance(x, float):
         return math.isfinite(x)
@@ -55,6 +56,7 @@ def finite(x) -> bool:
     return True
 
 
+# A test client with the listing folders moved to a temporary directory and no sleeping.
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     from hipparchus import api
@@ -71,6 +73,7 @@ def test_observations_contract_for_live_cached_and_unavailable_answers(client, m
     live = client.get("/observations", params={"ra": ra, "dec": dec}).json()
     assert live["archive_status"] == "live" and check_against_ts("api.ts", "Observations", live, "live") == []
 
+    # Stand-in for an HTTP call to an archive that cannot be reached.
     def down(url, params, timeout):
         raise httpx.ConnectError("down")
     monkeypatch.setattr(archive.httpx, "get", down)

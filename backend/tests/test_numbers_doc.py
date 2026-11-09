@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Load the numbers-document generator script as a module.
 def _gen():
     spec = importlib.util.spec_from_file_location("make_numbers_md", ROOT / "backend" / "scripts" / "make_numbers_md.py")
     m = importlib.util.module_from_spec(spec)

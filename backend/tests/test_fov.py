@@ -24,6 +24,7 @@ LISTING = ROOT / "data" / "manifests" / "obs_76.9560_+30.4010.json"
 URL = "https://irsa.example.invalid/a.fits"
 
 
+# Install the network guard for every test and fail the test if anything tried to go online.
 @pytest.fixture(autouse=True)
 def no_network():
     G.install(); G.ATTEMPTS.clear()
@@ -48,6 +49,7 @@ def stored_only(tmp_path, monkeypatch):
     monkeypatch.setattr(cutouts, "OFFLINE", True)
     monkeypatch.setattr(cutouts, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(api, "_RESULTS", {})
+    # Fail loudly if any HTTP call is made.
     def boom(*a, **k):
         raise AssertionError("an outbound HTTP request was attempted")
     monkeypatch.setattr(httpx, "get", boom); monkeypatch.setattr(httpx, "stream", boom)
@@ -124,6 +126,7 @@ def test_a_cutout_stored_at_one_size_is_never_served_for_another(tmp_path):
 
 def test_the_archive_request_carries_the_size_of_the_field(tmp_path, monkeypatch):
     seen = []
+    # Fake streaming response that delivers a tiny file.
     class Resp:
         request = type("R", (), {"url": "https://irsa.example.invalid/x"})()
         def raise_for_status(self): pass
@@ -138,6 +141,7 @@ def test_the_archive_request_carries_the_size_of_the_field(tmp_path, monkeypatch
 
 # ---------------------------------------------------------------- the API: results are keyed by the field
 
+# A stand-in for the analysis that records which field size it was asked for.
 def _fake_analyze(calls):
     def analyze(ra, dec, detector, limit, wavelength_source=None, **kw):
         calls.append(kw.get("size", "default"))
@@ -277,6 +281,7 @@ def test_the_allow_list_gained_exactly_the_field_and_unknown_parameters_are_stil
         assert err and part in err, bad
 
 
+# The public guard around a tiny app, with generous limits; returns the client, the calls the app saw and the live budget.
 def _guarded(tmp_path, **settings):
     inner = FastAPI(); seen = []
 
@@ -318,6 +323,7 @@ def test_a_non_default_field_of_a_preset_is_charged_and_limited_like_a_live_requ
 def test_a_larger_field_is_charged_in_bytes_as_received_and_the_cap_still_stops_it(tmp_path, monkeypatch):
     b = B.LiveBudget(tmp_path / "s" / "b.json", max_bytes=100 * 1024 ** 2)
     monkeypatch.setattr(cutouts, "DOWNLOAD_GATE", B.DownloadGate(b))
+    # A fake streaming response that delivers the given number of bytes.
     def stream(sizes):
         class Resp:
             request = type("R", (), {"url": "https://irsa.example.invalid/x"})()

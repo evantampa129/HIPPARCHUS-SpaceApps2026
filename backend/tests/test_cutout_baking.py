@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = json.loads((ROOT / "deploy" / "cutouts_manifest.json").read_text())
 
 
+# Load the cutout fetch script as a module.
 def _fetch_module():
     import importlib.util
     spec = importlib.util.spec_from_file_location("fetch_cutouts", ROOT / "backend/scripts/fetch_cutouts.py")
@@ -19,7 +20,7 @@ def _fetch_module():
 
 
 def test_the_pinned_manifest_covers_every_preset_epoch():
-    # RULE CHANGE (owner, features round): the 7 stored cutouts of the known-asteroid example of "Find moving objects" are pinned with the presets (159 + 7).
+    # RULE CHANGE: the 7 stored cutouts of the known-asteroid example of "Find moving objects" are pinned with the presets (159 + 7).
     assert MANIFEST["presets"] == {"rw_aur": 56, "barnard": 58, "wise0855": 45, "kleopatra_example": 7}
     assert MANIFEST["n_files"] == len(MANIFEST["files"]) == 166
     assert all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) and f["bytes"] > 0 for f in MANIFEST["files"].values())
@@ -32,6 +33,7 @@ def test_the_manifest_names_exactly_the_files_the_presets_read():
     assert set(MANIFEST["files"]) == want
 
 
+# Make a fake URL opener that serves the given files by name.
 def _fake(files: dict):
     def opener(url, timeout=0):
         return io.BytesIO(files[url.rsplit("/", 1)[1]])
@@ -76,6 +78,7 @@ def test_a_baked_file_that_matches_the_manifest_is_not_downloaded(tmp_path):
     out = tmp_path / "out"; out.mkdir()
     (out / "a.fits").write_bytes(b"abc")                      # baked in, correct
 
+    # Fake opener that fails the test if a file that is already baked gets downloaded.
     def opener(url, timeout=0):
         assert url.endswith("b.fits"), f"a baked file was downloaded: {url}"
         return io.BytesIO(data["b.fits"])

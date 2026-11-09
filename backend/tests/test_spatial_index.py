@@ -16,15 +16,20 @@ from hipparchus import spatial_index_bench as B
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
+# Hypothesis settings for the main property tests: fixed examples, no database, no deadline.
 SET = settings(max_examples=150, derandomize=True, database=None, deadline=None,
                suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large, HealthCheck.filter_too_much])
+# The same settings with fewer examples, for the slower tests.
 SET_SMALL = settings(max_examples=60, derandomize=True, database=None, deadline=None,
                      suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large, HealthCheck.filter_too_much])
 
+# The extra pair-search methods of the benchmark module.
 EXTRA = B.METHODS_EXTRA
+# The three linking methods, which must give array-identical pairs.
 LINKING = B.METHODS_LINKING
 
 
+# Run one pair-search method on plain RA and Dec arrays.
 def run(method, ra, dec, radius):
     return B.pairs_by_method(method, np.asarray(ra, float), np.asarray(dec, float), radius)
 
@@ -37,7 +42,7 @@ def check_all(ra, dec, radius):
     # The two independent formulas must agree with each other away from a boundary.
     hav = B.pair_set(*B.reference_pairs(ra, dec, radius, formula="haversine", scale=1 - 1e-7))
     assert hav <= outer
-    # PERFORMANCE FINDING P1 (not a wrong answer): linking's HEALPix picks nside from the MEDIAN radius and then enumerates the
+    # PERFORMANCE FINDING (not a wrong answer): linking's HEALPix picks nside from the MEDIAN radius and then enumerates the
     # cone of every point's own radius, so one radius 300x the median takes minutes (measured: 50x 0.36 s, 300x > 3 min for 40
     # points). We therefore leave HEALPix out of cases whose largest radius exceeds 20x the median.
     skip_hp = len(radius) > 0 and radius.max() > 20.0 * np.median(radius)
@@ -62,12 +67,14 @@ def check_all(ra, dec, radius):
 # strategies
 # ---------------------------------------------------------------------------
 
+# Strategies for the search radius (arcsec), declination and right ascension (degrees).
 _log_radius = st.floats(min_value=0.0, max_value=math.log10(7200.0), allow_nan=False).map(lambda e: 10.0 ** e)
 radius_s = st.one_of(_log_radius, st.sampled_from([1.0, 3.0, 30.0, 180.0, 7200.0]))
 dec_s = st.floats(-90.0, 90.0, allow_nan=False)
 ra_s = st.floats(0.0, 360.0, exclude_max=True, allow_nan=False)
 
 
+# Strategy for lists of RA and Dec: anywhere on the sphere, near the RA wrap, or near a pole.
 def points(kind):
     n = st.integers(0 if kind == "any" else 1, 40)
     if kind == "wrap":
@@ -80,6 +87,7 @@ def points(kind):
     return n.flatmap(lambda k: st.tuples(st.lists(ra, min_size=k, max_size=k), st.lists(dec, min_size=k, max_size=k)))
 
 
+# Strategy for clusters of nearby points, some of them exact duplicates.
 @st.composite
 def clustered(draw):
     k = draw(st.integers(1, 6))

@@ -10,6 +10,7 @@ pr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pr)
 
 
+# Probe row for one star with the given suitability, flags and signal-to-noise.
 def row(star="s", suitable=True, reasons=(), sat=False, snr=20.0, release="spherex_dr1", wave=0.9):
     return {"star": star, "suitable": suitable, "reasons": list(reasons), "saturation_flagged": sat, "snr": snr,
             "release": release, "detector": "SPHEREx-D1", "wavelength_um": wave}
@@ -39,6 +40,7 @@ def test_saturation_means_the_overflow_or_nonlinear_planes_only():
     assert not pr.saturated({"HOT": 3, "PERSIST": 1}) and not pr.saturated({})
 
 
+# Gaia source record with optional overrides.
 def _gaia(**kw):
     base = {"source_id": "1", "ra": 10.0, "dec": 20.0, "pmra": None, "pmdec": None, "g": 12.0}
     return {**base, **kw}

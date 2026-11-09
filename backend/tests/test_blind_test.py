@@ -15,6 +15,7 @@ TARGETS = ROOT / "submission" / "blind_test" / "targets.json"
 EVID = ROOT / "submission" / "evidence" / "blind_test.json"
 
 
+# Load the blind-test runner script as a module.
 def _script():
     sys.path.insert(0, str(ROOT / "backend" / "scripts"))
     spec = importlib.util.spec_from_file_location("run_blind_test_under_test", ROOT / "backend" / "scripts" / "run_blind_test.py")
@@ -75,6 +76,7 @@ def test_the_script_does_not_read_or_print_the_private_list():
     assert "calibration_coverage_v3" not in t and "proposed_split" not in t
 
 
+# Make one result row with a class and an outcome.
 def _row(cls, outcome):
     return {"class": cls, "outcome": outcome}
 
@@ -103,6 +105,7 @@ def test_propagation_and_separation_helpers():
     assert s.sep_deg(0, 89.99, 180, 89.99) < 0.03
 
 
+# Read the stored blind-test evidence file.
 def _evidence():
     return json.loads(EVID.read_text())
 

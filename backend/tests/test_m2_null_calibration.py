@@ -233,10 +233,12 @@ def test_nominal_pair_z_is_unit_normal_when_uncorrelated_and_not_when_correlated
 
 # ============================================================================================ (c) M2 functions on the fixtures
 
+# p-value of a place range read from the table of the range distribution (18 pairs).
 def _range_p(e):
     return 1.0 - TABLE(S.place_extreme_range(e))
 
 
+# Run the null calibration of the place range, with the p-value read from the stored table.
 def _range_calibration(spec, assumed_sigma=None, n=20000, seed=100):
     draw = lambda rng, m: S.place_extreme_range(X.standardised_residuals(X.draw_exposure_sets(spec, rng, m), spec, assumed_sigma))
     return C.run_null_calibration(draw, lambda r: 1.0 - TABLE(r), n_trials=n, seed=seed, alphas=(0.5, 0.1, 0.05, 0.01, 0.001))
@@ -305,6 +307,7 @@ def test_rank_place_pvalue_exact_calibration_and_exchangeability_violation(contr
     k = 19
     test_spec, ctrl_spec = X.NullSpec(), X.NullSpec(sigma=control_sigma)
 
+    # Draw one test place and k control places for each trial, as one row per trial.
     def draw(rng, n):
         t = S.place_extreme_range(X.standardised_residuals(X.draw_exposure_sets(test_spec, rng, n), test_spec))
         c = np.stack([S.place_extreme_range(X.standardised_residuals(X.draw_exposure_sets(ctrl_spec, rng, n), ctrl_spec, assumed_sigma=1.0)) for _ in range(k)], 1)

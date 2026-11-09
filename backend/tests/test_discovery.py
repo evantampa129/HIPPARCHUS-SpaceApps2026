@@ -12,6 +12,7 @@ FX = Path(__file__).parent / "fixtures"
 RW_AUR = (76.956, 30.401)
 
 
+# Load the stored RW Aur pair of cutouts.
 def _pair():
     a = quality.load(str(FX / "rwaur_d1_2025.fits"), "2025W36_1A_0233_3", *RW_AUR)
     b = quality.load(str(FX / "rwaur_d1_2026.fits"), "2026W37_1A_0234_3", *RW_AUR)
@@ -126,6 +127,7 @@ def test_measure_pair_refuses_incompatible_pairs_and_marks_a_source_whose_wavele
 
 # ---- sky clustering ----------------------------------------------------------------------------
 
+# Turn a list of cluster labels into a set of index sets, so the label numbers do not matter.
 def _partition(labels):
     out = {}
     for i, l in enumerate(labels):
@@ -155,6 +157,7 @@ def test_cluster_sky_links_across_ra_zero_and_over_the_pole_and_not_by_raw_ra_di
 
 # ---- records -----------------------------------------------------------------------------------
 
+# Make measurement rows from significances and exposure pairs.
 def _rows(sigs, pairs):
     return [{"significance": s, "obs_a": a, "obs_b": b, "ra": 10.0, "dec": 5.0} for s, (a, b) in zip(sigs, pairs)]
 

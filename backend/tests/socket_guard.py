@@ -2,10 +2,12 @@
 import socket
 
 
+# Raised when a guarded network call is attempted.
 class NetworkBlocked(OSError):
     pass
 
 
+# Context manager that replaces the socket calls with blockers and records every attempt.
 class SocketGuard:
     NAMES = ("create_connection", "getaddrinfo", "gethostbyname", "gethostbyname_ex")
     METHODS = ("connect", "connect_ex", "sendto")
@@ -14,6 +16,7 @@ class SocketGuard:
         self.attempts = []
         self._saved = []
 
+    # Make a replacement function that records its label and arguments, then raises.
     def _blocker(self, label):
         def blocked(*args, **kwargs):
             self.attempts.append((label, tuple(repr(a) for a in args[:3])))

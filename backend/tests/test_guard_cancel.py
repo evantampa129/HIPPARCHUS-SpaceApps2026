@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from hipparchus.guard import PublicGuard, Settings
 
 
+# A guarded stand-in app with a cancel route and an analyze route; also returns the list of cancelled ids.
 def _app():
     inner = FastAPI()
     seen = []

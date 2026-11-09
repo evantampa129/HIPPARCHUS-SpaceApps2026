@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GOLD = ROOT / "tests" / "golden"
 
 
+# The visible text of the Judge Mode page, one non-empty line per row.
 def _judge_text() -> str:
     t = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     t = re.sub(r"<(script|style)\b.*?</\1>", "", t, flags=re.S | re.I)
@@ -23,6 +24,7 @@ def _judge_text() -> str:
     return "\n".join(ln.strip() for ln in html.unescape(t).splitlines() if ln.strip()) + "\n"
 
 
+# The check rows of the stored result of a target as text, or None when the stored cutouts are not present.
 def _checks_text(target: str) -> str:
     from fastapi.testclient import TestClient
 
@@ -36,6 +38,7 @@ def _checks_text(target: str) -> str:
     return "".join(f"{r['id']} | {r['title']} | {r['state']} | {r['value']} | {r['why']}\n" for r in rows)
 
 
+# Compare text with its golden file, or rewrite the golden file when the write switch is set.
 def _compare(name: str, now: str) -> None:
     f = GOLD / name
     if os.environ.get("HIPPARCHUS_GOLDEN_WRITE") == "1":

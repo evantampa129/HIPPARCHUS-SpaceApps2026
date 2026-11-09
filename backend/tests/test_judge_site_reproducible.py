@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = (ROOT / "docs" / "index.html").read_text()
 
 
+# Load the Judge Mode site script as a module.
 def _site():
     scripts = str(ROOT / "backend" / "scripts")
     if scripts not in sys.path:

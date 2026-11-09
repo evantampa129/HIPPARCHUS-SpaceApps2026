@@ -2,10 +2,12 @@
 from hipparchus import target_checks
 
 
+# One pair comparison with the given fluxes, errors and significance.
 def _comp(fa, ea, fb, eb, sig):
     return {"flux_a": {"flux": fa, "flux_err": ea}, "flux_b": {"flux": fb, "flux_err": eb}, "significance": sig}
 
 
+# Build the checks table from the given comparisons and return its significance row.
 def _row(comps):
     out = target_checks.build({"n_epochs": 2, "n_usable": 2, "comparisons": comps, "refused_pairs": {}, "null_tests": []}, None, floor=None)
     return next(r for r in out["rows"] if r["id"] == "significance")

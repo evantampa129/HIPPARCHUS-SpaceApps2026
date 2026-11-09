@@ -21,6 +21,7 @@ PRESETS = {t["id"]: t for t in api.TARGETS}
 STORED = json.loads((EVIDENCE / "catalog_match.json").read_text())["targets"]
 
 
+# Run without the operator's evidence folder so the tests describe the default server.
 @pytest.fixture(autouse=True)
 def no_evidence_dir(monkeypatch):
     # These tests describe the default server: they must pass whether or not the operator exported HIPPARCHUS_TARGET_EVIDENCE_DIR.
@@ -29,6 +30,7 @@ def no_evidence_dir(monkeypatch):
     target_evidence.reset_for_tests()
 
 
+# Fail the test if anything tries to open a network connection.
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
     # These endpoints must never need the network: any socket connection fails the test.
@@ -38,11 +40,13 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
 
 
+# Test client for the API app.
 @pytest.fixture
 def client():
     return TestClient(api.app)
 
 
+# The official position of the target, parsed from sexagesimal text.
 def official():
     return coords.parse_position("08h55m10.831s", "-7d14m42.53s")
 

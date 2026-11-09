@@ -30,11 +30,13 @@ if not (DEMO / "DEMO_MANIFEST.json").is_file():
 MANIFEST = json.loads((DEMO / "DEMO_MANIFEST.json").read_text())
 
 
+# The real app in offline mode on the demonstration data, with network connections forbidden.
 @pytest.fixture
 def client(monkeypatch):
     """The real application in offline mode on the demonstration data, with every network connection forbidden."""
     from hipparchus import api, archive, cutouts, serve
 
+    # Fail the test if anything tries to open a network connection.
     def no_network(*a, **k):
         raise AssertionError("network access attempted in offline demonstration mode")
 

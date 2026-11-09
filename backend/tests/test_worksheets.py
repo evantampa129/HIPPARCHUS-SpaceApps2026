@@ -4,9 +4,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The three worksheet files.
 NAMES = ("WORKSHEET_BARNARD_MOTION.md", "WORKSHEET_WHY_NOT_COMPARE.md", "WORKSHEET_FIND_THE_ASTEROID.md")
 
 
+# Text of one worksheet in the docs folder.
 def _text(n):
     return (ROOT / "docs" / n).read_text()
 

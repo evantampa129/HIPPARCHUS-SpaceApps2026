@@ -69,6 +69,7 @@ def test_explicit_authorisation_list_is_not_in_the_catalogue():
     assert gated and not (set(gated) & set(R.CATALOG))
 
 
+# In-memory stand-in for the job checkpoint.
 class _Checkpoint:
     def __init__(self):
         self.rows = []

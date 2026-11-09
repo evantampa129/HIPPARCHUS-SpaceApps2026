@@ -9,6 +9,7 @@ from hipparchus.compare import photometry
 from hipparchus.quality import pixel_area_arcsec2
 from realdata import CACHE, open_fits, sample
 
+# Real cutouts, two per detector.
 FILES = sample(n_per_detector=2)
 
 

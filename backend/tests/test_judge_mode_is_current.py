@@ -33,10 +33,12 @@ ZIP_MEMBERS = {
 }
 
 
+# A short SHA-256 prefix, enough to compare two files.
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()[:16]
 
 
+# Read a repository file as bytes; fail if it is missing.
 def _file(rel: str) -> bytes:
     p = ROOT / rel
     assert p.exists(), f"{rel} is missing"

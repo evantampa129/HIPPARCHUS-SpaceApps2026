@@ -11,6 +11,7 @@ SB = np.array([[1.0, 4.0], [4.0, 1.0]])
 NOBAD = np.zeros((2, 2), bool)
 
 
+# Make a combine layer from image, variance and bad-pixel lists.
 def L(img, var, bad=NOBAD):
     return co.Layer(np.array(img, float), np.array(var, float), np.array(bad, bool))
 

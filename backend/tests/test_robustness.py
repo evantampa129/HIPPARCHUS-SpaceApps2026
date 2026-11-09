@@ -5,6 +5,7 @@ from hipparchus import robustness as R
 from hipparchus.compare import photometry
 
 
+# A blank image with unit variance and no flagged pixels.
 def _flat(n=29):
     return np.zeros((n, n)), np.ones((n, n)), np.zeros((n, n), bool)
 
@@ -52,6 +53,7 @@ def test_classify_rule():
     assert R.classify("x", []) == "inconclusive"
 
 
+# A synthetic field of five Gaussian stars in two epochs; the second epoch is scaled by scale_b.
 def _field(scale_b, n=41, seed=3):
     rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:n, 0:n]

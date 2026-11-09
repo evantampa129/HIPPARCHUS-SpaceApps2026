@@ -15,6 +15,7 @@ needs_tex = pytest.mark.skipif(not shutil.which("latexmk") or not shutil.which("
 NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w])")
 
 
+# Collect every number found in the leaves of a nested evidence structure.
 def _leaves(o, out):
     if isinstance(o, bool):
         return
@@ -31,6 +32,7 @@ def _leaves(o, out):
             _leaves(v, out)
 
 
+# Every number the evidence of the case and the files the report reads holds, plus list lengths.
 def _allowed(case):
     """Every number the evidence of the case (and the files the report reads) holds, plus counts of lists and of issue codes."""
     spec = bundle.CASES[case]
@@ -45,6 +47,7 @@ def _allowed(case):
     return out
 
 
+# Strip DOIs, URLs and similar text so only real numbers remain.
 def _clean(text):
     t = text.replace("−", "-")
     t = re.sub(r"10\.\d{4,}/\S+", " ", t)                       # DOIs
@@ -60,6 +63,7 @@ def _clean(text):
     return t
 
 
+# True if the token matches an allowed number at the precision it is written.
 def _matches(tok, allowed):
     d = len(tok.split(".")[1]) if "." in tok else 0
     v = float(tok)

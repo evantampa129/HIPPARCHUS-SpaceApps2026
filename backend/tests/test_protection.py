@@ -10,15 +10,18 @@ sys.path.insert(0, str(Path(__file__).parent))
 from hipparchus import protection as P
 from protected_helper import NAMES, need_names
 
+# Separator characters that are ignored before a name is hashed.
 SEP = re.compile(r"[\s_.+-]")
 
 
+# Build one hash row for a made-up name, in the same shape as the real protected rows.
 def _rows_for(canonical: str, left: bool):
     norm = SEP.sub("", canonical)
     h = lambda s: hashlib.sha256(s.encode()).hexdigest()
     return (h(norm), len(norm), left, h(canonical), len(canonical))
 
 
+# Replace the protected list with one made-up name so the mechanism is tested without any real name.
 @pytest.fixture
 def synthetic(monkeypatch):
     # We inject a made-up protected name so the mechanism is tested without any real holdout name.
@@ -39,6 +42,7 @@ def test_real_hash_list_has_five_rows():
     assert len(P._ROWS) == 5 == P.PROTECTED_COUNT
 
 
+# Guards that the module source itself contains no protected name.
 def test_no_literal_names_in_module_source():
     src = Path(P.__file__).read_text()
     assert not P.is_protected_name(src) and not P.contains_protected(src.replace("_", " ")[:0])

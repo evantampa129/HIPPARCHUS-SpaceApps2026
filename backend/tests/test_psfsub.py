@@ -9,10 +9,13 @@ import pytest
 from hipparchus import compare, quality
 from hipparchus import psfsub as S
 
+# Folder with the real RW Aur cutouts used by the smoke test.
 FX = Path(__file__).parent / "fixtures"
+# RW Aur sky position (RA, Dec in degrees) used when loading the fixture cutouts.
 RW_AUR = (76.956, 30.401)
 
 
+# A normalised Gaussian ePSF (with its oversampling) for simulated stars of a given width.
 def _gauss_epsf(fwhm_px, ovs=5, n=33):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2

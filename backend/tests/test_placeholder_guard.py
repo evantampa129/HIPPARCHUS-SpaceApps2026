@@ -15,6 +15,7 @@ ALWAYS = ("SPACE-REVISION", "TODO")
 UNVERIFIED_WHERE = (".tex", ".bib", "README.md", "REPRODUCE.md")   # a status word elsewhere (a data field, a test) is a different thing
 
 
+# Tracked public text files that the placeholder check covers.
 def _files():
     out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
     for f in out:

@@ -6,6 +6,7 @@ from hipparchus import ensemble_v2 as ev
 from hipparchus.compare import DETECTION_SIGMA
 
 
+# Synthetic exposures-by-stars flux table with one shared zero point per exposure and a chosen noise level.
 def table(n_e=20, n_s=40, noise=0.01, seed=1):
     rng = np.random.default_rng(seed)
     mu = rng.uniform(5, 9, n_s)

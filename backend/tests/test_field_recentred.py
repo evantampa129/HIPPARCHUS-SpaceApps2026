@@ -11,6 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 import diagnose_field_recentred as D
 
 
+# A synthetic Gaussian star on a blank image, with an empty mask and optional noise.
 def star(shape=(40, 40), cx=20.0, cy=20.0, amp=1000.0, sig=1.2, noise=0.0, seed=0):
     yy, xx = np.mgrid[0:shape[0], 0:shape[1]]
     img = amp * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * sig ** 2))
@@ -46,6 +47,7 @@ def test_sign_test_known_values():
     assert np.isnan(D.sign_test_p(0, 0))
 
 
+# One per-position result row, with the z value before and after recentring.
 def _row(star, x, y, zf, zr, snr=10.0, off=1.0, nb=False):
     return {"star": star, "x": x, "y": y, "z_fixed": zf, "z_recentred": zr, "snr_a": snr,
             "offset_px": off, "converged": True, "neighbour": nb}

@@ -4,19 +4,24 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Public texts checked for unqualified claims about RW Aur.
 FILES = ["README.md", "SUBMISSION.md", "CITATION.cff", ".zenodo.json", "submission/portal_texts.md", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "deploy").glob("space_README*.md"))]
+# Words that claim a change of the star.
 CLAIM = re.compile(r"\b(brighten(?:ed|s|ing)?|brighter|changed)\b", re.I)
+# Words that qualify a claim, so the sentence is acceptable.
 SAFE = re.compile(r"likely|not confirmed|unconfirmed|not call it|do not call|no clear change|no significant change", re.I)
 # ASAS-SN sentences report that independent check's own numbers, each with its pair of dates and its caveats (direction only), not our result.
 # Sentences about the method, not about the star: what the plain (naive) test calls, what a check would need, a past tense about our own wording.
 ABOUT_METHOD = re.compile(r"naive|plain differencing|we changed|what we changed|after the hackathon|stable (?:star|control)|control stars? .{0,40}stay|ASAS-SN", re.I)
 
 
+# Split text into sentences, also at table separators.
 def _sentences(text):
     flat = re.sub(r"\s+", " ", text)
     return re.split(r"(?<=[.!?])\s+|\s\|\s", flat)
 
 
+# Sentences that mention RW Aur and make an unqualified change claim.
 def _bad(text):
     return [s.strip() for s in _sentences(text) if re.search(r"RW\s*Aur", s) and CLAIM.search(s) and not SAFE.search(s) and not ABOUT_METHOD.search(s)]
 

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from hipparchus import pipeline, quality
 
 
+# Epoch that has only a wavelength.
 def _ep(lam):
     return SimpleNamespace(wavelength_um=lam, issues=[])
 

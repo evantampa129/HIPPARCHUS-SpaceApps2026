@@ -4,6 +4,7 @@ from m3_contracts import common
 from m3_contracts.contracts import VALIDATORS
 
 
+# Build pytest params for every fixture of one contract prefix and kind (valid or invalid).
 def fixture_params(prefix, kind):
     out = []
     for path, wrapper in common.load_fixtures():
@@ -12,6 +13,7 @@ def fixture_params(prefix, kind):
     return out
 
 
+# Assert a fixture passes its validator when valid, or is rejected when invalid.
 def check_fixture(wrapper):
     errors = VALIDATORS[wrapper["contract"]](wrapper["document"])
     if wrapper["kind"] == "valid":
@@ -22,6 +24,7 @@ def check_fixture(wrapper):
     return errors
 
 
+# Return the document of the named fixture of one contract.
 def first_fixture(contract, name):
     for path, wrapper in common.load_fixtures():
         if wrapper["contract"] == contract and path.stem == name:

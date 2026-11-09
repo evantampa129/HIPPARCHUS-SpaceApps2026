@@ -26,12 +26,14 @@ BACKEND = HERE.parent
 MOD = "test_m5_wave2_faults"
 
 
+# Simulated death of the process at an injected point.
 class Crash(BaseException):
     """A simulated process death at an injected point (not an Exception, so nothing swallows it)."""
 
 
 # ---- job functions run by the Runner in spawned children (this module is imported there) ----
 
+# Job body that appends one checkpoint row per step and can fail after a chosen row.
 @jobs.register("wave2.steps", resumable=True)
 def _steps(ctx):
     done = ctx.checkpoint.done("step")
@@ -45,6 +47,7 @@ def _steps(ctx):
     return {"steps": sorted(ctx.checkpoint.done("step"))}
 
 
+# Job body that fails on its first attempt before any checkpoint row exists.
 @jobs.register("wave2.fail_before", resumable=True)
 def _fail_before(ctx):
     if ctx.attempt == 1:
@@ -53,6 +56,7 @@ def _fail_before(ctx):
     return {"steps": sorted(ctx.checkpoint.done("step"))}
 
 
+# Job body that appends large rows slowly so a kill lands in the middle.
 @jobs.register("wave2.slow_append", resumable=True)
 def _slow_append(ctx):
     for i in range(10_000):
@@ -61,17 +65,20 @@ def _slow_append(ctx):
     return {}
 
 
+# Runner on the test module with a short poll time.
 def runner(store, **kw):
     kw.setdefault("modules", [MOD])
     kw.setdefault("poll_s", 0.05)
     return Runner(store, **kw)
 
 
+# Fresh job store in a temporary folder.
 @pytest.fixture
 def store(tmp_path):
     return JobStore(tmp_path / "jobs.db", input_root=tmp_path)
 
 
+# Job context for a job, as the runner would build it.
 def ctx_for(store, job):
     return JobContext(store, job, jobs.JsonLog(store.work_dir / "jobs.log.jsonl"))
 
@@ -136,6 +143,7 @@ def test_two_writers_with_the_same_attempt_keep_one_valid_chain(store):
     j = store.claim()
     errs = []
 
+    # One writer appending 30 rows to the shared checkpoint.
     def writer(tag):
         try:
             cp = store.checkpoint(job.job_id, j.attempt_id)
@@ -215,6 +223,7 @@ def test_crash_during_each_anchor_write_leaves_a_resumable_checkpoint(tmp_path, 
         path = tmp_path / f"a{crash_at}" / "c.jsonl"
         calls = []
 
+        # Anchor write that raises the simulated crash at the chosen call.
         def faulty(p, data, mode=0o644, _n=crash_at):
             calls.append(1)
             if str(p).endswith(".anchor") and len(calls) == _n + 2:            # calls 1-2 are the header and the initial anchor
@@ -253,6 +262,7 @@ def test_fault_at_every_publication_step_never_leaves_a_mixed_or_half_published_
     old = js.export_snapshot(src_a, dest, name="jobs.db")
     real_rename, real_fsync, n = os.rename, os.fsync, []
 
+    # Wrap a real function so it fails on its `fail_at`-th call.
     def count(real):
         def inner(*a):
             n.append(1)
@@ -297,6 +307,7 @@ def test_readers_during_replace_publication_see_only_whole_pairs_or_a_clean_refu
     known = {js.export_snapshot(srcs[0], dest, name="jobs.db")["db_sha256"]}
     stop, bad, seen = threading.Event(), [], {"ok": 0, "refused": 0}
 
+    # Reader that keeps verifying the snapshot while it is being replaced.
     def reader():
         while not stop.is_set():
             try:
@@ -335,6 +346,7 @@ def test_a_mounted_guard_turns_off_during_replace_and_a_remount_serves_the_new_p
 
 # ---------- multi-process ----------
 
+# Run the jobs command line as a child process.
 def _cli(*args):
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(HERE), str(BACKEND)])}
     return subprocess.Popen([sys.executable, "-m", "hipparchus.jobs", *map(str, args)], cwd=BACKEND, env=env,
@@ -366,6 +378,7 @@ def test_snapshot_removed_between_hash_and_final_stat_is_a_clean_refusal(tmp_pat
     db = tmp_path / "pub" / "jobs.db"
     real, seen = os.lstat, []
 
+    # Stat that records calls to the database path.
     def lstat(path, *a, **k):
         if str(path) == str(db):
             seen.append(1)

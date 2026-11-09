@@ -51,6 +51,7 @@ def embed(arrays, dx, dy, big=61, fill_seed=0):
     return out
 
 
+# Build a small tangent-plane sky projection, optionally shifted or rotated.
 def make_wcs(ra, dec, n, shift=(0.0, 0.0), rot_deg=0.0, scale=6.15):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -62,6 +63,7 @@ def make_wcs(ra, dec, n, shift=(0.0, 0.0), rot_deg=0.0, scale=6.15):
     return w
 
 
+# Build a quality.Epoch from a stamp, its variance and a default sky projection.
 def make_epoch(obs_id, mjd, image, variance, bad=None, wcs=None, wl=1.10, bw=0.04, det=1, issues=None, n=None):
     n = image.shape[0]
     wcs = wcs or make_wcs(76.956, 30.401, n)

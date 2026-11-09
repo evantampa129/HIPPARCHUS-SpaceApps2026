@@ -18,15 +18,18 @@ from hipparchus import budget as B
 MIB = 1024**2
 
 
+# UTC timestamp for a calendar moment, with microseconds.
 def ts(y, m, d, h=0, mi=0, s=0, us=0):
     return datetime(y, m, d, h, mi, s, us, tzinfo=UTC).timestamp()
 
 
+# Make a live budget on a controllable clock; returns the budget and the clock cell.
 def make(tmp_path, now=None, **kw):
     now = now if now is not None else [ts(2026, 11, 25, 12)]
     return B.LiveBudget(tmp_path / "s" / "live_budget.json", clock=lambda: now[0], **kw), now
 
 
+# Run fn(i) in n threads released together; returns their results and any errors.
 def run_threads(n, fn):
     barrier = threading.Barrier(n); out = [None] * n; errors = []
     def work(i):
@@ -68,6 +71,7 @@ def test_a_reservation_of_the_previous_day_does_not_refund_into_the_new_day(tmp_
     snap = b.snapshot(); assert snap["day"] == "2026-11-26" and snap["bytes"] == 10 * MIB
 
 
+# Replace the HTTP stream with fake chunks, optionally ending in an error.
 def _fake_stream(monkeypatch, chunks, error=None):
     class Resp:
         request = type("R", (), {"url": "https://irsa.example.invalid/x"})()
@@ -154,6 +158,7 @@ def test_many_workers_objects_on_one_file_share_the_budget(tmp_path):
     assert sum(got) == 40 and workers[0].snapshot()["analyses"] == 40
 
 
+# Child process body: reserve from a shared budget file and put the count on the queue.
 def _proc(path, kind, n, barrier, q):
     b = B.LiveBudget(Path(path), max_analyses=25, max_bytes=100 * MIB, clock=lambda: ts(2026, 11, 25, 12))
     barrier.wait()
@@ -243,7 +248,7 @@ def test_resolve_is_refused_with_503_when_the_fetch_budget_is_used_up_and_makes_
     try:
         b, _ = make(tmp_path, max_fetches=0)
         monkeypatch.setattr(api_explore, "FETCH_GATE", B.fetch_gate(b))
-        r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): Betelgeuse is in the stored table and now answers without a unit
+        r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE: Betelgeuse is in the stored table and now answers without a unit
         assert r.status_code == 503 and r.headers["retry-after"] == "3600" and "daily live name-resolution" in r.json()["detail"]
         assert G.ATTEMPTS == []
     finally:
@@ -266,6 +271,7 @@ def test_one_unit_is_charged_per_real_outbound_get_and_cached_answers_are_free(t
     b, _ = make(tmp_path, max_fetches=10)
     monkeypatch.setattr(api_explore, "FETCH_GATE", B.fetch_gate(b))
     calls = []
+    # Stand-in name lookup that records the URL and returns a valid answer.
     def fake_get(url, **kw):
         calls.append(url)
         return httpx.Response(200, text=SESAME_OK, request=httpx.Request("GET", url))
@@ -279,7 +285,7 @@ def test_one_unit_is_charged_per_real_outbound_get_and_cached_answers_are_free(t
 def test_corrupt_state_refuses_explorer_lookups(tmp_path, monkeypatch, explore):
     b, _ = make(tmp_path); b.path.parent.mkdir(parents=True); b.path.write_text("{")
     monkeypatch.setattr(api_explore, "FETCH_GATE", B.fetch_gate(b))
-    r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): a listed name (Betelgeuse) is answered from the table, not refused
+    r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE: a listed name (Betelgeuse) is answered from the table, not refused
     assert r.status_code == 503 and "unavailable" in r.json()["detail"]
 
 
@@ -317,6 +323,7 @@ print("RESULT" + json.dumps({"resolve": [r.status_code, r.json().get("detail", "
 '''
 
 
+# Run the explore routes in a child process with the given environment and return what it reports.
 def e2e_explore(env):
     import os
     import subprocess
@@ -337,7 +344,7 @@ def test_end_to_end_explorer_lookups_are_refused_without_network_when_the_fetch_
 
 
 def test_end_to_end_explorer_lookups_are_charged_per_outbound_get():
-    # RULE CHANGE (owner 2026-12-16, audit): Betelgeuse is now in the stored SIMBAD table and would resolve from it when the network is refused, and there
+    # RULE CHANGE: Betelgeuse is now in the stored SIMBAD table and would resolve from it when the network is refused, and there
     # are three Sesame mirrors, not two; an unlisted name keeps the original check (502 when every attempt is refused).
     r = e2e_explore({"HIPPARCHUS_LIVE_MAX_EXPLORE_FETCHES_PER_DAY": "100", "TEST_NAME": "Zeta Test Star"})
     assert r["resolve"][0] == 502 and r["resolve_attempts"] > 0                  # the network guard refused the real attempts

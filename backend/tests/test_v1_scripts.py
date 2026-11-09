@@ -21,6 +21,7 @@ PAIRS = {  # script -> (evidence file, key of its log inside "data")
     "registration_diag_wide.py": ("registration_diagnostic_wide", "registration_diag_wide"),
     "eps_ind_systematics.py": ("eps_ind_b_systematics", "eps_ind_systematics"),
 }
+# The scripts that are checked for local paths and protected names.
 FILES = list(PAIRS) + ["v1_inputs.py"]
 
 
@@ -63,6 +64,7 @@ def test_compare_with_stored_reports_a_difference(tmp_path, capsys):
     assert "median_ratio" in capsys.readouterr().out
 
 
+# Folder with the v1.0 cutouts, if the operator has set it.
 V1 = os.environ.get("HIPPARCHUS_V1_DATA")
 
 

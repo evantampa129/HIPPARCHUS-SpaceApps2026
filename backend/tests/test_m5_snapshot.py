@@ -18,6 +18,7 @@ from hipparchus import jobs_snapshot as js
 OFF = "job database is unavailable"
 
 
+# Create a live job database of the given schema with one submitted job.
 def live_db(tmp_path, name="live.db", schema=3):
     path = tmp_path / "live" / name
     store = jobs.JobStore(path)
@@ -32,33 +33,39 @@ def live_db(tmp_path, name="live.db", schema=3):
     return path
 
 
+# Export a live database as a published snapshot and return its path.
 def publish(tmp_path, **kw):
     src = live_db(tmp_path, **kw)
     js.export_snapshot(src, tmp_path / "pub", name="jobs.db")
     return tmp_path / "pub" / "jobs.db"
 
 
+# Map of file name to bytes, mode and inode for every file in a folder.
 def tree(d):
     return {p.name: (p.read_bytes(), p.stat().st_mode, p.stat().st_ino) for p in Path(d).iterdir()}
 
 
+# Serve a snapshot read-only through a small app and return a test client.
 def mount(db, **env):
     e = {"HIPPARCHUS_JOBS_DB": str(db), "HIPPARCHUS_JOBS_PUBLIC_READONLY": "1", **env}
     app = FastAPI()
     app.include_router(api_jobs.router_from_env(e))
 
+    # Health route of the small test app.
     @app.get("/api/health")
     def health():
         return {"ok": True}
     return TestClient(app)
 
 
+# Overwrite a read-only file with new bytes and make it read-only again.
 def rewrite(path, data):
     path.chmod(0o644)
     path.write_bytes(data)
     path.chmod(0o444)
 
 
+# Error code that verification of the snapshot gives.
 def code_of(db):
     with pytest.raises(js.SnapshotVerificationError) as e:
         js.verify_snapshot(db)
@@ -124,6 +131,7 @@ def test_failed_export_leaves_no_temp_files_and_no_half_published_pair(tmp_path,
         real = os.rename
         n = []
 
+        # Rename that fails on the second call (the manifest, which is the commit point).
         def rename(a, b):
             n.append(b)
             if len(n) == 2:                                          # the manifest rename (commit point) fails
@@ -163,6 +171,7 @@ def test_v1_v2_and_v3_schema_snapshots_are_served(tmp_path, schema):
     assert c.get("/api/jobs").status_code == 200 and c.get("/api/jobs").json()["policy"]["read_only"] is True
 
 
+# Damage a published snapshot in the way named by `how`.
 def _bad(tmp_path, how):
     db = publish(tmp_path)
     man = js.manifest_path(db)

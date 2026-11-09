@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Page files that the frontend build lists as inputs.
 def _rollup_inputs():
     cfg = (ROOT / "frontend" / "vite.config.ts").read_text()
     block = re.search(r"rollupOptions:\s*\{\s*input:\s*\{(.*?)\}\s*\}", cfg, re.S).group(1)
@@ -33,6 +34,7 @@ def test_every_rollup_input_is_staged_by_the_script(tmp_path):
         assert not missing, f"{mode}: not staged: {missing}"
 
 
+# Run the deploy script in staging mode into a temporary folder and return the result.
 def _stage(tmp_path, mode="live", extra_env=None):
     target = tmp_path / f"stage_{mode}"
     target.mkdir()
@@ -118,6 +120,7 @@ def test_the_deploy_parity_check_builds_from_files_only_and_runs_in_ci():
         assert path in live, path
 
 
+# Source paths of the COPY lines of a Dockerfile, with line continuations joined.
 def _copy_sources(dockerfile: str) -> list[str]:
     text = dockerfile.replace("\\\n", " ")
     out = []
@@ -141,7 +144,7 @@ def test_every_copy_source_of_the_dockerfiles_is_a_file_or_a_non_empty_directory
         sources = _copy_sources((staged / "Dockerfile").read_text())
         assert sources, mode
         for s in sources:
-            if any(c in s for c in "*?["):   # RULE CHANGE: owner-ordered wildcard COPY (COMMI[T]) in A8 item 6: resolve the pattern, it must match a file in the staged tree
+            if any(c in s for c in "*?["):   # RULE CHANGE: a wildcard COPY (COMMI[T]) is allowed: resolve the pattern, it must match a file in the staged tree
                 assert [m for m in staged.glob(s) if m.is_file()], f"{mode}: COPY source {s} matches nothing in the staged tree"
                 continue
             p = staged / s.rstrip("/")

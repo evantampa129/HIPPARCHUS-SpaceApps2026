@@ -14,16 +14,19 @@ from hipparchus import bayes_baseline as bb
 from hipparchus import m4_validation_fixtures as V
 
 
+# A simulated place under the chosen truth; the event truth gets event_k 10 unless a keyword argument says otherwise.
 def place(seed=1, truth="H2", **kw):
     spec = V.TruthSpec(truth=truth, **({"event_k": 10.0} if truth == "H2" else {}) | kw)
     return V.generate(spec, np.random.default_rng(seed))
 
 
+# Turn a simulated place into the model input, rescaling its differences, errors and flux by one factor.
 def build(g, scale=1.0, **kw):
     n = len(g["d"])
     return bb.PreparedPlace(g["a"], g["b"], g["d"] * scale, np.full(n, scale), np.full(n, scale), g["spec"].flux * scale, **kw)
 
 
+# The log Bayes factor of the top model against the null.
 def lbf(p, priors=bb.DEFAULT_PRIORS):
     return bb.evaluate(p, priors, top_k=1)["log_bf_vs_H0"]
 
@@ -107,6 +110,7 @@ def test_unit_scale_beyond_the_supported_range_raises_or_is_correct_never_silent
 
 # ------------------------------------------------------------------------------------------ constants added to the data
 
+# The pair rows of a simulated place, with a constant added to every exposure flux.
 def _rows(g, shift=0.0):
     f = {e: v + shift for e, v in g["y"].items()}
     return [{"obs_a": a, "obs_b": b, "flux_a": f[a], "flux_b": f[b], "err_a": 1.0, "err_b": 1.0} for a, b in zip(g["a"], g["b"])]

@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import zero_point_gaia_xp as Z  # noqa: E402
 
+# Stored result of the zero-point check from Gaia XP spectra.
 EV = json.loads((ROOT / "submission/evidence/zero_point_gaia_xp.json").read_text())
+# Stored list of the stars used.
 STARS = json.loads((ROOT / "submission/evidence/zero_point_gaia_xp_stars.json").read_text())
 
 

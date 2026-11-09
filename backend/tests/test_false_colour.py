@@ -17,6 +17,7 @@ from hipparchus.quality import Epoch
 EVID = ROOT / "submission" / "evidence" / "false_colour.json"
 
 
+# A small pixel-to-sky mapping centred on the target at 6.15 arcsec per pixel.
 def _wcs():
     w = WCS(naxis=2)
     w.wcs.crpix = [15.0, 15.0]
@@ -26,6 +27,7 @@ def _wcs():
     return w
 
 
+# A fake epoch at wavelength wl, flat at the given level; an unusable one has a flagged pixel in its centre.
 def _ep(i, wl, level=1.0, usable=True):
     img = np.full((29, 29), level)
     bad = np.zeros((29, 29), bool)

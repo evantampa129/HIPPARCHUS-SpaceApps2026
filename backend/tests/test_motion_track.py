@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from hipparchus import api
 
 
+# App client with a stored proper-motion result in a temporary folder.
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     f = tmp_path / "proper_motion.json"

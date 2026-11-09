@@ -7,6 +7,7 @@ from hipparchus import jointpsf as J
 from hipparchus import psf_photometry as P
 
 
+# A normalised oversampled Gaussian ePSF with its oversampling factor.
 def _gauss_epsf(fwhm_px=1.4, ovs=5, n=33):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2

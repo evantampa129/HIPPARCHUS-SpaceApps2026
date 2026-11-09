@@ -41,6 +41,7 @@ MODES = ["unkeyed", "hmac"]
 TOTAL = 5
 
 
+# Run each test in every anchor mode; returns the store, a new job and the mode.
 @pytest.fixture(params=MODES)
 def env(request, tmp_path, monkeypatch):
     set_mode(tmp_path, monkeypatch, request.param)
@@ -48,10 +49,12 @@ def env(request, tmp_path, monkeypatch):
     return store, new_job(store), request.param
 
 
+# Number of rows currently in the checkpoint file.
 def file_rows(cp):
     return len(cp._scan(cp.path.read_bytes(), tolerate_torn=True).rows)
 
 
+# Row count recorded in the checkpoint's file anchor.
 def anchor_rows(cp):
     return json.loads(cp.anchor_path.read_bytes())["row_count"]
 
@@ -170,6 +173,7 @@ os._exit(0)
 '''
 
 
+# Start a child process that holds a writer inside the window between file row and database commit.
 def _hold_child(store, job):
     ready_r, ready_w = os.pipe()
     go_r, go_w = os.pipe()
@@ -231,6 +235,7 @@ def test_disk_full_on_the_row_write_is_rolled_back_and_the_database_is_untouched
     size, before = cp.path.stat().st_size, dict(db_rows(store)[job.job_id])
     real = jc._write_all
 
+    # Write that fails with "disk full" for data rows.
     def full(fd, data):
         if b'"prev_digest"' in data:
             raise OSError(errno.ENOSPC, "No space left on device")
@@ -250,6 +255,7 @@ def test_disk_full_on_the_database_write_removes_the_row_again(env, monkeypatch)
     size, before = cp.path.stat().st_size, dict(db_rows(store)[job.job_id])
     real = jobs.JobStore._put_anchor
 
+    # Database anchor write that fails with "disk full".
     def full(c, *a, **k):
         raise sqlite3.OperationalError("database or disk is full")
     monkeypatch.setattr(jobs.JobStore, "_put_anchor", staticmethod(full))
@@ -286,6 +292,7 @@ def test_failure_of_the_file_anchor_write_after_the_database_commit_is_legal(env
     cp = fill(store, job, 2)
     real = jc.atomic_write_bytes
 
+    # Anchor file write that fails with "disk full".
     def die(path, data, mode=0o644):
         raise OSError(errno.ENOSPC, "No space left on device")
     monkeypatch.setattr(jc, "atomic_write_bytes", die)
@@ -323,16 +330,19 @@ def test_torn_tail_at_every_byte_offset_of_the_in_flight_row(env):
     assert store.checkpoint(job.job_id, 1).done("item") == {0, 1, 2, 3, 4}
 
 
+# Scan the given bytes with the job's checkpoint and return the probe with its result.
 def _scan_of(store, job, data):
     probe = store.checkpoint(job.job_id, 1)
     return probe, probe._scan(data, tolerate_torn=True)
 
 
+# Database record the anchor would hold for the first `n` rows of `data`.
 def _rec_for(store, job, n, data):
     probe, s = _scan_of(store, job, data)
     return probe._db_record(n, s.digests[n], 1)
 
 
+# File-anchor bytes for the first `n` rows of `data`.
 def _anchor_for(store, job, n, data):
     probe, s = _scan_of(store, job, data)
     return probe._anchor_bytes(n, s.digests[n], 1)
@@ -355,6 +365,7 @@ def test_file_truncated_at_every_byte_offset_is_never_accepted_silently(env):
 
 # ---------- property-style mutation tests (fixed seeds) ----------
 
+# Apply one random corruption (flip, delete, duplicate, swap, truncate, garbage and so on) to the file bytes.
 def _mutate(rng, data, other):
     lines = data.splitlines(keepends=True)
     kind = rng.choice(["flip", "delete_line", "dup_line", "swap", "truncate", "garbage", "foreign", "empty_line"])
@@ -466,6 +477,7 @@ for i in range(n):
 '''
 
 
+# Let the writer processes go and check that all of them exit cleanly.
 def _release(procs, go_w):
     os.close(go_w)
     for p in procs:
@@ -704,6 +716,7 @@ def test_PIN_spawned_job_children_do_not_inherit_the_checkpoint_lock(env):
     assert proc.exitcode == 0
 
 
+# Child process body: signal that it started and wait to be stopped.
 def _child_waits(started, stop):      # runs in the spawned child
     started.set()
     stop.wait(60)
@@ -714,6 +727,7 @@ def _child_waits(started, stop):      # runs in the spawned child
 MOD = "test_m5_anchor_faults"
 
 
+# Job body that appends items and dies after a row is in the file but before its database commit.
 @jobs.register("anchor.lagging")
 def _lagging(ctx):
     """Appends items; at `die_at` the process dies after the row is fsynced and before its database commit."""
@@ -722,6 +736,7 @@ def _lagging(ctx):
         if i in done:
             continue
         if i == ctx.params.get("die_at"):
+            # Replacement anchor write that kills the process.
             def die(*a, **k):
                 os._exit(9)
             ctx._store.anchor_put = die
@@ -733,6 +748,7 @@ def _lagging(ctx):
     return {}
 
 
+# Run the job runner until idle with the shared test module loaded.
 def _run(store, **kw):
     return jobs.Runner(store, [MOD], poll_s=0.05, **kw).run(max_seconds=90)
 

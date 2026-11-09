@@ -14,6 +14,7 @@ EVIDENCE = ROOT / "submission" / "evidence"
 FILES = {"rw_aur": "rw_aur_spherex-d1.json", "barnard": "barnard_spherex-d6.json", "wise0855": "wise0855_spherex-d6.json"}
 
 
+# Epoch record with the given wavelength, bandwidth, time, issues and detector.
 def _ep(lam, width=0.02, mjd=60000.0, issues=(), detector=None):
     e = {"obs_id": f"x{lam}{mjd}", "wavelength_um": lam, "bandwidth_um": width, "mjd": mjd, "issues": list(issues)}
     if detector is not None:
@@ -28,6 +29,7 @@ def test_the_wavelength_limit_is_half_the_narrower_channel():
     assert v["kind"] == "refused" and v["codes"] == ["wavelength_mismatch"] and v["reasons"]
 
 
+# Run the pair check on two epochs.
 def check(a, b):
     return pair_check.check_pair(a, b)
 

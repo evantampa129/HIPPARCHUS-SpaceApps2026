@@ -14,6 +14,7 @@ from hipparchus import api_jobs, jobs, jobs_registry
 from m5_snapshot_util import publish
 
 
+# Build a job service with the given allow-list and settings.
 def service(root, allowed, **settings):
     return api_jobs.JobService(api_jobs.JobsSettings(root / "jobs.db", root / "inputs", frozenset(allowed), **settings))
 
@@ -36,6 +37,7 @@ def test_policy_conflict_in_both_directions_and_third_instance(tmp_path, first):
 def test_simultaneous_conflicting_policy_initialisation(tmp_path):
     ready = Barrier(2)
 
+    # Start one service on the shared database once the other side is ready.
     def start(allow):
         svc = service(tmp_path, allow)
         ready.wait(timeout=5)
@@ -56,6 +58,7 @@ def test_schema_retries_transient_wal_switch_contention(tmp_path, monkeypatch):
     connect = sqlite3.connect
     switches = []
 
+    # Connection that makes the first switch to WAL mode fail as contended.
     class ContendedConnection(sqlite3.Connection):
         def execute(self, sql, parameters=()):
             if sql == "PRAGMA journal_mode=WAL":
@@ -148,6 +151,7 @@ def test_pre_spawn_shutdown_refunds_and_restart_runs_once(tmp_path, monkeypatch,
     runner = svc.runner
     calls = []
 
+    # Wrap a step so the process is stopped once the step named by `boundary` has run.
     def stop_after(name, original):
         def call(*args, **kwargs):
             calls.append(name)
@@ -221,6 +225,7 @@ jobs_registry.declare_job("m5test.resumable", "INFRASTRUCTURE_TEST", "test fixtu
 jobs_registry.declare_job("m5test.nonresumable", "INFRASTRUCTURE_TEST", "test fixture", lambda params: None)
 
 
+# Test client for the service, optionally behind the public guard.
 def client(svc, *, public=False):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
@@ -335,6 +340,7 @@ def test_retry_rechecks_policy_in_transaction(tmp_path, monkeypatch):
     assert svc.run_pending()["failed"] == 1
     verify = manifest.verify_inputs
 
+    # Revoke the allow-list just before the check, so the policy changes inside the retry.
     def change_policy(*args):
         svc.store.set_execution_allowlist((), replace=True)
         return verify(*args)
@@ -387,6 +393,7 @@ def test_retry_manifest_outbox_replaces_previous_attempt_after_restart(tmp_path,
     assert http.get(base + "/manifest").json()["manifest"]["run"]["attempt_id"] == 1
     assert http.post(base + "/retry").status_code == 200
 
+    # Manifest write that fails to publish.
     def interrupted_write(*args):
         raise OSError("simulated publication failure")
 

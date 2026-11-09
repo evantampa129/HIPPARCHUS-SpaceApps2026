@@ -8,18 +8,23 @@ from fastapi.testclient import TestClient
 from hipparchus import api, target_checks
 
 ROOT = Path(__file__).resolve().parents[2]
+# Folder with the stored evidence files.
 EV = ROOT / "submission" / "evidence"
+# The eight checks, in the order the table shows them.
 IDS = ["quality", "wavelength", "pairs", "null", "significance", "floors", "control", "stability"]
 
 
+# Load a stored evidence file by name.
 def _ev(name):
     return json.loads((EV / name).read_text())
 
 
+# Build the checks table for a stored analysis and the robustness record of a target.
 def _build(name, tid):
     return target_checks.build(_ev(name), api.robustness(tid))
 
 
+# Index the rows of a checks table by their id.
 def _by(d):
     return {r["id"]: r for r in d["rows"]}
 
@@ -116,7 +121,7 @@ def test_the_endpoint_serves_the_same_rows_and_404s_an_unknown_analysis(client):
 
 
 def test_rw_aur_null_row_says_136_same_visit_pairs_exist_but_none_is_comparable():
-    # Audit 2026-12-16: the row said "none exists here" although 136 pairs were taken within 0.5 days; they exist, none can be compared.
+    # The row said "none exists here" although 136 pairs were taken within 0.5 days; they exist, none can be compared.
     rows = _by(_build("rw_aur_spherex-d1.json", "rw_aur"))
     row = rows["null"]
     assert row["state"] == "na" and "136 same-visit pairs, none comparable" in row["value"]
@@ -124,15 +129,15 @@ def test_rw_aur_null_row_says_136_same_visit_pairs_exist_but_none_is_comparable(
 
 
 def test_the_25_checks_are_broken_down_so_they_agree_with_the_12_cell_table():
-    # Audit 2026-12-16: "25 of 25" next to a table of 12 cells: 12 cells + 8 leave-one-pair-out + 2 floors + 3 wavelength rules = 25.
+    # "25 of 25" next to a table of 12 cells: 12 cells + 8 leave-one-pair-out + 2 floors + 3 wavelength rules = 25.
     row = _by(_build("rw_aur_spherex-d1.json", "rw_aur"))["stability"]
-    assert "The 25 checks are the 12 aperture × annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]  # RULE CHANGE: owner-approved typography, A8 item 12
+    assert "The 25 checks are the 12 aperture × annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]  # RULE CHANGE: owner-approved typography
     assert "2 calibration floors" in row["why"] and "3 wavelength rules" in row["why"]
     assert 12 + 8 + 2 + 3 == 25
 
 
 def test_a_stored_analysis_finds_its_stored_stability_run_without_being_told_the_target():
-    # Audit 2026-12-16: the app said "NOT AVAILABLE: no stored stability run" for RW Aur while Judge Mode said 25 of 25 passed. The page named the
+    # The app said "NOT AVAILABLE: no stored stability run" for RW Aur while Judge Mode said 25 of 25 passed. The page named the
     # target only when the form held the preset's exact text; the endpoint now infers it from the analysis position and detector.
     from hipparchus import api
     assert api.infer_stored_target({"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}) == "rw_aur"

@@ -1,9 +1,11 @@
 import pytest
 from hipparchus import provenance as p
 
+# A valid-looking 64-character digest for building chains.
 SHA = "a" * 64
 
 
+# Build a provenance chain from fixed defaults; keyword arguments override them.
 def _chain(**kw):
     a = dict(exposure_id="2025W1_1B_0001", cutout_file="c.fits", cutout_sha256=SHA, header_keys={"B": 1, "A": 2},
              qc_flags=["z", "y"], measurement="forced_photometry", source="IRSA SPHEREx")

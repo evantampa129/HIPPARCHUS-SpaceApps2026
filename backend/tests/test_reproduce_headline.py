@@ -8,11 +8,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "backend" / "scripts" / "reproduce_headline.py"
+# True when the stored cutouts needed for the real run are on this machine.
 CACHE_OK = len(list((ROOT / "data" / "cache").glob("*.fits"))) >= 159
 
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 
 
+# Run the headline script from the backend folder and return the finished process.
 def _run(*args):
     return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, cwd=ROOT / "backend", timeout=500)
 

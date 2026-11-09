@@ -7,6 +7,7 @@ from hipparchus import motion as M
 SCALE = 6.15  # arcsec/pixel, as SPHEREx
 
 
+# Small sky-projected coordinate system for the simulated frames.
 def _wcs(n=80, ra=200.0, dec=-8.0):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -16,6 +17,7 @@ def _wcs(n=80, ra=200.0, dec=-8.0):
     return w
 
 
+# Simulated frames of static stars plus one mover, with unit Gaussian noise.
 def _sequence(rng, mover=(8.0, -5.0), accel=0.0, amp=12.0, n_stars=25, times=None, with_mover=True):
     """SIMULATED: static stars + one mover, unit Gaussian noise, unit variance."""
     w = _wcs()

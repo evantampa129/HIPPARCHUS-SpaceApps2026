@@ -17,18 +17,20 @@ SESAME_NO_PM = """<?xml version="1.0"?><Sesame><Target option="SNV"><name>x</nam
 <jradeg>10.0</jradeg><jdedeg>20.0</jdedeg></Resolver></Target></Sesame>"""
 
 
+# Minimal stand-in for an HTTP response from the name resolver.
 class _Fake:
     def __init__(self, text):
         self.text, self.status_code, self.content = text, 200, text.encode()
         self.url = "https://cds.unistra.fr/x"
 
 
+# Empty the name-resolver cache so each test starts clean.
 @pytest.fixture(autouse=True)
 def _clear():
     api_explore._RESOLVE_CACHE.clear()
 
 
-# RULE CHANGE (owner 2026-12-16): the stored SIMBAD table is checked first, so HIP 87937 and that Gaia number (both listed) no longer reach Sesame; the faked-Sesame
+# RULE CHANGE: the stored SIMBAD table is checked first, so HIP 87937 and that Gaia number (both listed) no longer reach Sesame; the faked-Sesame
 # path is checked with HIP and Gaia numbers that are not in the table, and the listed ones are checked to carry the same proper motion from the table, with no request.
 @pytest.mark.parametrize("typed,sent", [("hip99991", "HIP 99991"), ("HIP 99991", "HIP 99991"),
                                          ("gaia 1111111111111111111", "Gaia DR3 1111111111111111111")])

@@ -1,3 +1,4 @@
+# Tests that the identifiability diagnostics stay correct for degenerate designs and for very large or small column units.
 import math
 
 import numpy as np

@@ -10,16 +10,19 @@ CLAIM = re.compile(r"\b(brighten(?:ed|s)?|brighter|changed|changes)\b", re.I)
 SAFE = re.compile(r"likely|not confirmed", re.I)
 
 
+# The caption texts written in the film's captions source file.
 def _cues_ts():
     src = (V / "remotion" / "src" / "captions.ts").read_text()
     return [json.loads(f'"{m.group(3)}"') for m in re.finditer(r'startMs: (\d+), endMs: (\d+), text: "((?:[^"\\]|\\.)*)"', src)]
 
 
+# The caption texts of a subtitle file, one line per cue.
 def _cues_srt(name):
     blocks = [b for b in (V / name).read_text().split("\n\n") if "-->" in b]
     return [b.strip().split("\n", 2)[2].replace("\n", " ") for b in blocks]
 
 
+# Sentences about RW Aur that make a claim without a hedge.
 def _bad(text):
     return [s for s in re.split(r"(?<=[.!?])\s+", text) if re.search(r"RW\s*Aur", s, re.I) and CLAIM.search(s) and not SAFE.search(s)]
 

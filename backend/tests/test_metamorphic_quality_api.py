@@ -31,11 +31,13 @@ FX = Path(__file__).parent / "fixtures"
 RWAUR = (76.956, 30.401)
 
 
+# Flag plane bits read from the test FITS file.
 def _planes(path=FX / "rwaur_d1_2025.fits"):
     with fits.open(path) as h:
         return quality.plane_bits(h["FLAGS"].header)
 
 
+# json.loads that refuses the NaN and Infinity tokens Python would otherwise accept.
 def _strict(text):
     """json.loads that refuses the NaN / Infinity / -Infinity tokens Python would otherwise accept."""
     def refuse(tok):
@@ -43,6 +45,7 @@ def _strict(text):
     return json.loads(text, parse_constant=refuse)
 
 
+# Fail the test if anything tries to open a network connection.
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
     def refuse(*a, **k):
@@ -53,6 +56,7 @@ def no_network(monkeypatch):
 
 # ---------------------------------------------------------------- flag decoding on the real header, synthetic pixels
 
+# Copy the test FITS file and write the given flag array into it.
 def _with_flags(tmp_path, flags, name="f.fits"):
     dst = tmp_path / name
     shutil.copy(FX / "rwaur_d1_2025.fits", dst)
@@ -61,6 +65,7 @@ def _with_flags(tmp_path, flags, name="f.fits"):
     return dst
 
 
+# Random flag patterns over all 31 bits, sparse enough that the aperture is often clean.
 def _random_flags(seed, shape=(29, 29)):
     """Random bit patterns over ALL 31 bits (named and unnamed planes), sparse enough that the aperture is often clean."""
     rng = np.random.default_rng(seed)
@@ -111,6 +116,7 @@ def test_a_single_plane_gives_exactly_its_own_mask(tmp_path):
             assert not ep.bad.any(), name
 
 
+# Small epoch used to check how the quality gate treats a pixel flag.
 def _epoch_for_check(n=21):
     img = np.ones((n, n))
     ep = make_epoch("E", 60000.0, img, np.ones((n, n)), wl=1.0, bw=0.02, wcs=make_wcs(*RWAUR, n))
@@ -211,11 +217,13 @@ def test_plane_bits_reads_exactly_the_cards_it_is_given():
 
 # ---------------------------------------------------------------- /position
 
+# Test client for the API app.
 @pytest.fixture(scope="module")
 def pos_client():
     return TestClient(api.app)
 
 
+# Random position query, written in degrees or in sexagesimal form.
 def _random_position_query(rng):
     q = {"ra": f"{rng.uniform(0, 360):.6f}" if rng.random() < 0.5 else f"{int(rng.integers(0, 24)):02d}h{int(rng.integers(0, 60)):02d}m{rng.uniform(0, 59.99):05.2f}s",
          "dec": f"{rng.uniform(-90, 90):.6f}" if rng.random() < 0.5 else f"{'-' if rng.random() < 0.5 else '+'}{int(rng.integers(0, 90)):02d}d{int(rng.integers(0, 60)):02d}m{rng.uniform(0, 59.99):05.2f}s"}
@@ -274,6 +282,7 @@ app.include_router(api_combine.router)
 client = TestClient(app)
 
 
+# Put a finished result with the given epochs into the API's store.
 def _install(eps):
     full = {"ra": RWAUR[0], "dec": RWAUR[1], "detector": "SPHEREx-D1", "_epochs": eps,
             "epochs": [{"obs_id": e.obs_id, "provenance": {"obs": {"release": "DR1", "doi": "x"}, "cutout": {"sha256": "x"}}} for e in eps],
@@ -282,6 +291,7 @@ def _install(eps):
         api._RESULTS[AID] = {"full": full, "public": {}}
 
 
+# Fixture that gives `_install` and removes the stored result afterwards.
 @pytest.fixture
 def installed():
     yield _install
@@ -289,6 +299,7 @@ def installed():
         api._RESULTS.pop(AID, None)
 
 
+# Random epochs, with some poisoned values, for the API checks.
 def _random_epochs(seed, n_epochs=3, poison=True):
     rng = np.random.default_rng(seed)
     eps = []

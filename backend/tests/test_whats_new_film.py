@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# The What's new film.
 FILM = ROOT / "video" / "hipparchus_whats_new_60s.mp4"
+# SHA-256 of the older film, which must stay as it was.
 OLD_FILM_SHA256 = "b9cbb860f63b0199b245746407d16678592601737d620d935109cbfb399056e2"
 
 

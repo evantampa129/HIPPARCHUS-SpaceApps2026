@@ -8,6 +8,7 @@ PLAN = (ROOT / "docs" / "DENSE_CADENCE_PLAN.md").read_text()
 FEAS = (ROOT / "frontend" / "src" / "feasibility.ts").read_text()
 
 
+# Read one numeric constant from the feasibility source file.
 def _c(name):
     return float(re.search(rf"export const {name} = ([0-9.]+);", FEAS).group(1))
 

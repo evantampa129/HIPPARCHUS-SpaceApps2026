@@ -14,6 +14,7 @@ FIX = Path(__file__).parent / "fixtures"
 EVID = bundle.EVIDENCE
 
 
+# SHA-256 of a file.
 def _sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
@@ -33,10 +34,12 @@ def evidence_copy(tmp_path):
     return d, ev
 
 
+# Build a bundle for a case from the given evidence folder.
 def _build(tmp_path, evidence_dir, case="rw_aur"):
     return bundle.build(case, out_dir=tmp_path / "out", evidence_dir=evidence_dir, with_env=False, with_report=False)
 
 
+# Make a cache folder with the given source files under made-up names.
 def _fake_cache(tmp_path, items):
     c = tmp_path / "cache"
     c.mkdir()
@@ -92,6 +95,7 @@ def test_verify_network_mode_with_fake_fetch(tmp_path, evidence_copy):
     z = _build(tmp_path, d)
     url0 = ev["epochs"][0]["provenance"]["cutout"]["url"]
 
+    # Fake download: serves one known file and fails on every other URL.
     def fetch(url):
         if url == url0:
             return (FIX / "rwaur_d1_2025.fits").read_bytes()

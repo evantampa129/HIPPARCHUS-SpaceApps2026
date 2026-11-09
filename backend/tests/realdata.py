@@ -33,13 +33,16 @@ def sample(n_per_detector: int = 4) -> list[Path]:
     return out
 
 
+# Read the JSON sidecar that sits next to a cutout file.
 def sidecar(path: Path) -> dict:
     return json.loads(path.with_suffix(".json").read_text())
 
 
+# SHA-256 of a file's bytes.
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# Open a FITS file.
 def open_fits(path: Path) -> fits.HDUList:
     return fits.open(path)

@@ -42,6 +42,7 @@ def test_if_then_and_refs():
 
 
 def test_all_shipped_schemas_use_only_supported_keywords():
+    # Walk the schema and apply the check to every property definition.
     def walk(node, where):
         if isinstance(node, dict):
             for key, val in node.items():

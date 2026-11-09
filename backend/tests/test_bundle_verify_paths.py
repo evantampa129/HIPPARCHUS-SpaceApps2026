@@ -9,10 +9,12 @@ import pytest
 from hipparchus import bundle
 
 
+# SHA-256 of some bytes.
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+# Write a small bundle folder with a manifest that lists one file by URL and hash.
 def _make_dir_bundle(tmp_path, good: bytes, url="http://example.invalid/a.fits"):
     d = tmp_path / "b"
     d.mkdir()
@@ -42,6 +44,7 @@ def test_network_mode_match_drift_unreachable(tmp_path):
     r = bundle.verify(d, network=True, fetch=lambda u: b"changed", root=None)
     assert r["items"][0]["status"] == "DRIFT" and "reprocessed" in r["items"][0]["note"]
 
+    # Fake download that always fails.
     def boom(u):
         raise OSError("dead link")
     r = bundle.verify(d, network=True, fetch=boom, root=None, limit=1)
@@ -66,6 +69,7 @@ def test_cache_mode_uses_sidecar_index(tmp_path):
 def test_http_fetch_retries_then_raises(monkeypatch):
     calls = []
 
+    # Fake URL opener that counts the call and always fails.
     def fail(req, timeout=None):
         calls.append(1)
         raise urllib.error.URLError("503")

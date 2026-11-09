@@ -3,7 +3,7 @@ from pathlib import Path
 from hipparchus import archive
 
 # A real response from IRSA's SIA service (spherex_dr1, around Barnard's Star),
-# saved on 2026-11-15, so we can test the parser without a network connection.
+# saved earlier, so we can test the parser without a network connection.
 FIXTURE = Path(__file__).parent / "fixtures" / "sia_dr1_barnard.xml"
 
 
@@ -35,6 +35,7 @@ def test_partial_answer_does_not_overwrite_saved_listing(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "RUNTIME_MANIFEST_DIR", tmp_path)
     body = FIXTURE.read_bytes()
 
+    # Stand-in for the archive query: the first collection fails, the second answers.
     def fake_get(url, params, timeout):
         if params["COLLECTION"] == "spherex_qr3":
             raise httpx.ConnectError("down")

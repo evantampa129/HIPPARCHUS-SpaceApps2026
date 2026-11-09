@@ -35,6 +35,7 @@ print("RESULT" + json.dumps(out))
 '''
 
 
+# Run code in a child interpreter that has the network guard on its path, and return the finished process.
 def run(code, extra_env, site_flag=False, log=None):
     site = Path(__import__("fastapi").__file__).resolve().parents[1]
     env = {"PATH": os.environ["PATH"], "HOME": "/tmp", "PYTHONPATH": f"{GUARD_DIR}:{site}", "PYTHONDONTWRITEBYTECODE": "1", **extra_env}

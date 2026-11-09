@@ -9,6 +9,7 @@ c = TestClient(app)
 ROUTES = ("/targets", "/explore/stored_preset/{target_id}/analysis", "/explore/stored_preset/{target_id}/reproduce")
 
 
+# Fetch the OpenAPI document from the app.
 def _spec():
     return c.get("/api/openapi.json").json()
 

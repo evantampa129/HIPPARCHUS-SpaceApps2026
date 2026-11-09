@@ -42,6 +42,7 @@ def test_dev_objects_score_from_published_evidence():
     assert got["kleopatra"] == "recovered"
 
 
+# Make a benchmark result from a list of pair records.
 def _r(pairs):
     return {"status": "measured", "n_valid_pairs": len(pairs), "n_changed": sum(p["changed"] for p in pairs), "pairs": pairs}
 
@@ -68,6 +69,7 @@ def test_metrics_on_hand_made_results():
     assert m["objects_by_status"]["stable_control"][rb.BLOCKED] == 1
 
 
+# Fake HTTP client that always answers 502 and counts the calls.
 class _Fake502:
     def __init__(self):
         self.calls = 0

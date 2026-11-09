@@ -8,14 +8,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# Text of SUBMISSION.md.
 TEXT = (ROOT / "SUBMISSION.md").read_text()
+# Every Markdown link and every link in angle brackets in the text.
 LINKS = re.findall(r"\]\(([^)\s]+)\)", TEXT) + re.findall(r"<(https?://[^>]+)>", TEXT)
 
 
 def test_it_is_the_first_link_of_the_readme_and_lists_every_required_item():
     readme = (ROOT / "README.md").read_text()
-    # RULE CHANGE (owner 2026-12-14): the app link comes first, then Judge Mode and SUBMISSION.md, all three on the line under the title
-    # RULE CHANGE (owner 2026-12-15): title, one sentence, the large "Open the live app" link, then Judge Mode, film, report, slides and SUBMISSION.md
+    # RULE CHANGE: the app link comes first, then Judge Mode and SUBMISSION.md, all three on the line under the title
+    # RULE CHANGE: title, one sentence, the large "Open the live app" link, then Judge Mode, film, report, slides and SUBMISSION.md
     top = "\n".join(readme.splitlines()[:14])
     assert top.index("Open the live app") < top.index("Judge Mode") < top.index("SUBMISSION.md")
     for needle in ("evantampa129-hipparchus.hf.space", "29.4 seconds", "English subtitles", "7 slides", ".tex", ".pdf", "Judge Mode",
@@ -57,7 +59,7 @@ def test_the_demo_film_is_at_most_30_seconds_and_has_a_subtitle_file_with_the_bu
 
 
 def test_the_film_files_named_in_it_exist():
-    # RULE CHANGE (owner 2026-12-17): the film file is video/hipparchus_demo_30s.mp4; its captions keep their names.
+    # RULE CHANGE: the film file is video/hipparchus_demo_30s.mp4; its captions keep their names.
     assert (ROOT / "video" / "hipparchus_demo_30s.mp4").exists()
     for ext in ("en.srt", "en.vtt"):
         assert (ROOT / "video" / f"hipparchus_aethenova_29s.{ext}").exists()

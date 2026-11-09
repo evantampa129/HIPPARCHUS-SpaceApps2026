@@ -27,6 +27,7 @@ def test_no_same_visit_pair_at_all_is_a_different_reason():
 
 
 def test_the_analysis_carries_the_status():
+    # Cutout fetch that must not be called in this test.
     def fail(*a, **k):
         raise RuntimeError("no cutout in this test")
     man = {"archive_status": "cached", "sources": [], "observations": [{"obs_id": "E0", "detector": "SPHEREx-D1", "access_url": "u0"}]}

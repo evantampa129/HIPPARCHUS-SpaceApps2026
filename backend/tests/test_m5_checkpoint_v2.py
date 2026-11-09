@@ -26,10 +26,12 @@ HERE = Path(__file__).resolve().parent
 BACKEND = HERE.parent
 
 
+# Open a checkpoint with the default job and attempt.
 def mk(path, job=JOB, attempt=1, key=None, **kw):
     return jc.Checkpoint(path, job_id=job, attempt_id=attempt, key=key, **kw)
 
 
+# Create a checkpoint with `n` rows and return it.
 def fill(path, n=5, **kw):
     cp = mk(path, **kw)
     for i in range(n):
@@ -37,6 +39,7 @@ def fill(path, n=5, **kw):
     return cp
 
 
+# Write an operator key file with the given bytes and permissions.
 def keyfile(tmp_path, data=b"k" * 40, name="op.key", mode=0o600):
     p = tmp_path / name
     p.write_bytes(data)
@@ -44,6 +47,7 @@ def keyfile(tmp_path, data=b"k" * 40, name="op.key", mode=0o600):
     return p
 
 
+# Path of the checkpoint file inside a fresh folder.
 @pytest.fixture
 def cp_path(tmp_path):
     return tmp_path / "ck" / "job.jsonl"
@@ -254,6 +258,7 @@ def test_key_file_rules(tmp_path, monkeypatch):
 LEGACY = [{"item": 0}, {"item": 1, "extra": "x"}]
 
 
+# Write an old-format checkpoint file, with or without per-row hashes.
 def legacy_file(path, rows=LEGACY, hashed=True):
     out = []
     for r in rows:
@@ -399,6 +404,7 @@ def test_crash_between_append_and_anchor_leaves_a_longer_file_that_still_verifie
     cp = fill(cp_path, 2)
     real = jc.atomic_write_bytes
 
+    # Anchor write that fails as if the process crashed before replacing it.
     def die(path, data, mode=0o644):
         raise OSError(errno.EIO, "simulated crash before the anchor was replaced")
     monkeypatch.setattr(jc, "atomic_write_bytes", die)
@@ -417,6 +423,7 @@ def test_anchor_is_replaced_atomically_never_half_written(cp_path, monkeypatch):
     before = cp.anchor_path.read_bytes()
     real_replace = os.replace
 
+    # Rename that fails as if the process crashed before it.
     def boom(a, b):
         raise OSError(errno.EIO, "crash before rename")
     monkeypatch.setattr(os, "replace", boom)
@@ -433,6 +440,7 @@ def test_disk_full_during_append_is_rolled_back_and_explicit(cp_path, monkeypatc
     real = os.write
     calls = []
 
+    # Write that puts half a row on disk and then fails with "disk full".
     def short_write(fd, data):
         if not calls and fd != 1 and len(data) > 100:
             calls.append(1)
@@ -461,6 +469,7 @@ def test_anchor_every_window_is_the_documented_limit(cp_path):
 
 # ---------- property-style randomized tamper ----------
 
+# Return a tampered copy of the good lines, using one random kind of change.
 def _mutations(good_lines, rng):
     n = len(good_lines)
     kind = rng.choice(["flip", "delete", "swap", "duplicate", "truncate_last", "drop_newline", "replace_line"])
@@ -525,6 +534,7 @@ def test_property_keyed_chain_detects_a_recomputed_unkeyed_chain_for_every_row_c
 def test_concurrent_threads_append_one_valid_chain(cp_path):
     errs = []
 
+    # One writer thread appending 25 rows to the shared checkpoint.
     def worker(w):
         try:
             cp = mk(cp_path)

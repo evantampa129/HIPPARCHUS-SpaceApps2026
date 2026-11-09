@@ -19,10 +19,12 @@ OTHER = "2025W99_9Z_0001_1"   # in the manifest but not a measurement of the can
 RA, DEC = 76.956, 30.401
 
 
+# Make a measurement record for the pair of exposures a and b.
 def _meas(a, b):
     return {"pair_kind": "comparison", "obs_a": a, "obs_b": b, "mjd_a": 1.0, "mjd_b": 2.0, "significance": 4.0}
 
 
+# Temporary repository with a cached cutout, and the API pointed at it.
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     root = tmp_path / "repo"

@@ -6,6 +6,7 @@ import pytest
 from scripts import analyze_calibration_fit as A
 
 
+# Draw n synthetic flux pairs with a true extra scatter f_true.
 def _sample(f_true, n=20000, seed=0):
     rng = np.random.default_rng(seed)
     fa = rng.uniform(5, 200, n)

@@ -10,12 +10,15 @@ from fastapi.testclient import TestClient
 from hipparchus.serve import app
 
 ROOT = Path(__file__).resolve().parents[2]
+# Developer wording (setting names and internal terms) that must not reach a visitor.
 FORBIDDEN = re.compile(r"HIPPARCHUS_[A-Z][A-Z_]{2,}|(?i:\bcoordinator\b|in this task|no network|\benvironment variable\b|\benv var\b)")
+# Routes whose answer text is scanned.
 ROUTES = ["/api/health", "/api/targets", "/api/target-evidence/status", "/api/official-targets", "/api/candidates", "/api/evidence", "/api/robustness/rw_aur",
           "/api/motion_track/wise0855", "/api/explore/meta", "/api/position?ra=76.956&dec=30.401", "/api/reproduce", "/api/target-evidence/eps_indi_b/analysis",
           "/api/observations?ra=76.956&dec=30.401"]
 
 
+# Yield every string in a nested answer together with its path.
 def _strings(o, path=""):
     if isinstance(o, str):
         yield path, o

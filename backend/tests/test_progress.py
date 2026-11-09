@@ -46,6 +46,7 @@ def test_analyze_endpoint_passes_a_tracker_only_when_asked(monkeypatch):
     monkeypatch.setattr(progress, "_ENTRIES", {})
     got = {}
 
+    # Stand-in analysis that records its arguments and reports one progress stage.
     def fake(*a, **kw):
         got.update(kw)
         kw["progress"].stage("pairs", pairs_done=3, pairs_total=10) if "progress" in kw else None

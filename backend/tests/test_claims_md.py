@@ -29,6 +29,7 @@ def _numbers(text):
     return out
 
 
+# Collect the numbers quoted in the README proof and results sections, leaving out names that only contain digits.
 def _headline():
     proof = README.split("## Proof")[1].split("## Try it")[0]
     results = README.split("## Results")[1].split("results_at_a_glance")[0]
@@ -37,6 +38,7 @@ def _headline():
     return re.sub(r"\((\d+)\) (Kleopatra|Tamriko|Eros)|\((\d+)\)", " asteroid ", text)  # asteroid designations, e.g. (216) Kleopatra
 
 
+# Numbers that the claims registry has registered for display.
 def _registered():
     return set().union(*[_numbers(c["display"] + " ") | {n for n in re.findall(r"\d+(?:\.\d+)?", c["display"].replace(",", ""))} for c in claims.build()["claims"]])
 

@@ -9,6 +9,7 @@ BODIES = ("Makemake", "Eris", "Haumea", "Sedna")
 RELEASES = ("spherex_dr1", "spherex_qr3")
 
 
+# Read the stored feasibility evidence file.
 def load():
     return json.loads(EVIDENCE.read_text())
 

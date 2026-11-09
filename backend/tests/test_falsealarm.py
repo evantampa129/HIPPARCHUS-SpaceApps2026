@@ -25,6 +25,7 @@ def bh_reference(p, q):
     return np.array([a <= fq for a in adj], bool)
 
 
+# Benjamini-Yekutieli in exact arithmetic: the BH reference with the harmonic-sum correction.
 def by_reference(p, q):
     from fractions import Fraction
     m = len(p)
@@ -331,6 +332,7 @@ def make_null(units=40, per_unit=25, seed=0, shift=0.0, scale=1.0):
     return z, g, ev
 
 
+# A valid null-evidence record; keyword arguments replace single fields.
 def _null_ev(**kw):
     base = {"statistic": "nominal significance of compare()", "dataset": "matched stable stars, field X", "detector": "SPHEREx-D1",
             "wavelength_um": [0.75, 1.12], "release": "spherex_dr1", "grouping_unit": "visit", "n_realizations": 400,
@@ -458,6 +460,7 @@ def test_every_category_is_reachable_and_in_the_allowed_set():
         assert got["category"] == want and got["category"] in F.CATEGORIES and got["reasons"], (want, got)
 
 
+# The null-size counts the reliability check needs: measurements, independent units and number of tests.
 def _nr(units, tests):
     return {"n_null_measurements": 10 * units, "n_null_independent_units": units, "n_tests": tests}
 
@@ -503,12 +506,14 @@ def test_rejection_outranks_calibration_and_a_small_number_alone_never_supports_
 
 # ---------------------------------------------------------------- integration with discovery records
 
+# A candidate record with one or two flagged measurements of the given significance and sign.
 def _record(n_tests=1000, max_sig=9.0, indep=2, sign=1, group_prefix="cand"):
     rows = [{"significance": sign * max_sig, "obs_a": "a", "obs_b": "b", "ra": 10.0, "dec": 5.0, "flux_a": 1.0, "group": f"{group_prefix}0"},
             {"significance": sign * (max_sig - 1), "obs_a": "c", "obs_b": "d", "ra": 10.0, "dec": 5.0, "flux_a": 2.0, "group": f"{group_prefix}1"}][:indep]
     return D.candidate_record(rows, "field0", n_tests=n_tests)
 
 
+# Assess a candidate against a synthetic null; extra keywords replace the defaults.
 def _assess(rec, units=40, per_unit=25, seed=0, **kw):
     z, g, ev = make_null(units, per_unit, seed)
     base = dict(null_evidence=ev, null_stats=z, null_groups=g)

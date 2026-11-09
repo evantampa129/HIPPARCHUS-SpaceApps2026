@@ -38,6 +38,7 @@ def test_the_stored_records_come_from_the_evidence_file_only():
     assert pm.stored_records(evidence_dir=__import__("pathlib").Path("/nonexistent")) == []
 
 
+# Sky-projected coordinate system at the given centre and pixel scale.
 def _wcs(ra, dec, scale_arcsec=6.15, n=29):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -47,6 +48,7 @@ def _wcs(ra, dec, scale_arcsec=6.15, n=29):
     return w
 
 
+# Minimal epoch with a blank image and the given coordinate system.
 def _ep(obs_id, mjd, wcs, n=29):
     return SimpleNamespace(obs_id=obs_id, date_obs="x", mjd=mjd, wcs=wcs, image=np.zeros((n, n)))
 

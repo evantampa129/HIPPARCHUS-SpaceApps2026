@@ -7,6 +7,7 @@ from hipparchus.api import TARGETS
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Load the live QA script as a module.
 def _load():
     spec = importlib.util.spec_from_file_location("live_qa", ROOT / "backend" / "scripts" / "live_qa.py")
     m = importlib.util.module_from_spec(spec)

@@ -10,11 +10,15 @@ from astropy.wcs import WCS, FITSFixedWarning
 from hipparchus import quality
 from hipparchus import spectral_cal as S
 
+# Folder with the real cutouts used as fixtures.
 FX = Path(__file__).parent / "fixtures"
+# Barnard cutout with its exposure id and sky position (RA, Dec).
 BARNARD = (FX / "barnard_d6.fits", "2025W33_2C_0321_1", 269.4463, 4.7667)
+# RW Aur cutout with its exposure id and sky position (RA, Dec).
 RW_AUR = (FX / "rwaur_d1_2025.fits", "2025W36_1A_0233_3", 76.956, 30.401)
 
 
+# The alternate wavelength WCS of a cutout, with or without its SIP terms.
 def _wcs_w(h, sip=True):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", FITSFixedWarning)

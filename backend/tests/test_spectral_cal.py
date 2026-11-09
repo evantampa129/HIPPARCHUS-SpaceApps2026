@@ -9,6 +9,7 @@ from hipparchus import spectral_cal as S
 CRPIX1A, CRPIX2A = -451.0, -1510.0   # cutout pixel 0 -> parent pixel 452 (x), 1511 (y)
 
 
+# Simulated wavelength and bandwidth maps for a whole detector.
 def _maps():
     # SIMULATED: wavelength rises along y, bandwidth along x, so a swapped axis
     # or an off-by-one in the parent mapping gives a different number.
@@ -53,6 +54,7 @@ def _cutout(det=6, sip=False):
     return fits.HDUList([fits.PrimaryHDU(), img, t])
 
 
+# A simulated calibration record built from the simulated maps.
 def _cal(det=6):
     cw, cb = _maps()
     return {"cwave": cw, "cband": cb, "detector": det, "sha256": "x", "verified": None, "version": "sim"}

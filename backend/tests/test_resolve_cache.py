@@ -6,10 +6,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from hipparchus import resolve_cache as rc
 
+# A good resolver answer, used as the reference reply.
 GOOD = {"status": "ok", "simbad_name": "GD 71", "j2000": [88.115, 15.886], "pm_mas_yr": [76.0, -170.0],
         "ra": 88.1167, "dec": 15.8851, "resolver_url": "https://example.test/sesame?GD%2071"}
 
 
+# A fake name resolver that returns the given answers in turn and records every call.
 class Fetch:
     def __init__(self, *answers):
         self.answers, self.calls = list(answers), []
@@ -191,6 +193,7 @@ def test_threads_asking_for_one_name_make_one_network_call(tmp_path):
     assert all(rc.scientific_part(o) == GOOD for o in out)
 
 
+# Child-process entry point: resolve one name through the cache with a slow fake resolver that logs the process id.
 def _worker(args):
     cache_dir, log = args
     def slow(name):

@@ -32,17 +32,20 @@ PROP = settings(derandomize=True, database=None, deadline=None, max_examples=60,
                 suppress_health_check=[HealthCheck.function_scoped_fixture])
 
 
+# Job body that sleeps for the requested seconds.
 @jobs.register("l3.sleep")
 def _sleep(ctx):
     time.sleep(ctx.params["s"])
     return "slept"
 
 
+# Job body that returns its parameter.
 @jobs.register("l3.ok")
 def _ok(ctx):
     return {"v": ctx.params.get("v")}
 
 
+# Build a job service with the given allow-list and settings.
 def make(tmp_path, allow=("selftest",), **kw):
     s = JobsSettings(db_path=tmp_path / "jobs.db", input_root=tmp_path / "inputs", allow=frozenset(allow),
                      modules=("hipparchus.jobs_registry", "test_m5_l3_fixes"), **kw)
@@ -52,10 +55,12 @@ def make(tmp_path, allow=("selftest",), **kw):
     return svc, TestClient(app)
 
 
+# POST a job submission and return the response.
 def post(c, name="selftest", **body):
     return c.post("/api/jobs", json={"name": name, **body})
 
 
+# Write a job row straight into the database, the way an attacker or a careless operator would.
 def insert_job(store, job_id, state, *, result="1", attempts=0, job_type="selftest"):
     """A row written straight into the database, the way an attacker or a careless operator would."""
     import sqlite3
@@ -125,6 +130,7 @@ def test_bodyless_posts_need_no_content_type(tmp_path):
 
 # ---------- 3. file modes ----------
 
+# Permission bits of a file.
 def modes(path):
     return stat.S_IMODE(os.stat(path).st_mode)
 
@@ -245,10 +251,12 @@ def test_absolute_paths_are_redacted_only_when_asked_and_path_lists_are_one_unit
 
 # ---------- 5. manifest outbox ----------
 
+# Finish a job while the manifest writer fails; `fail` says whether it fails.
 def _finish_with_failing_writer(tmp_path, monkeypatch, store, fail):
     real = mf.write_manifest
     state = {"fail": fail}
 
+    # Manifest writer that fails while the flag is set and works afterwards.
     def flaky(path, manifest):
         if state["fail"]:
             raise OSError("disk full (injected)")
@@ -364,6 +372,7 @@ def test_listings_and_attempt_log_name_their_columns(tmp_path):
     statements = []
     real = JobStore._connect
 
+    # Open the database connection with a trace that records every SQL statement.
     def traced(self):
         con = real(self)
         con.set_trace_callback(statements.append)
@@ -442,6 +451,7 @@ def test_two_runners_on_one_database_do_not_both_execute(tmp_path):
 
 # ---------- 7. input identity ----------
 
+# Create a file under the input root.
 def put(svc, rel, text="data"):
     p = svc.s.input_root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -577,6 +587,7 @@ def test_input_swapped_for_a_symlink_between_check_and_open_is_refused(tmp_path,
     real_open = os.open
     swapped = []
 
+    # Open that replaces the checked file by a symlink just before it is opened.
     def swap_then_open(path, flags, *a, **k):
         if Path(path) == ok.resolve() and not swapped:
             swapped.append(1)
@@ -593,6 +604,7 @@ def test_input_removed_in_the_window_is_a_404(tmp_path, monkeypatch):
     ok = put(svc, "ok.dat")
     real_open = os.open
 
+    # Open that removes the checked file just before it is opened.
     def vanish_then_open(path, flags, *a, **k):
         if Path(path) == ok.resolve():
             ok.unlink()
@@ -624,6 +636,7 @@ def test_cancel_settles_a_result_stored_while_the_request_was_in_flight(tmp_path
     claimed = svc.store.claim()                                                # RUNNING, no result yet when the route reads it
     real = svc.store.cancel
 
+    # Store the job result while the cancel request is still in flight.
     def late_result(job_id):
         svc.store.set_result(job_id, claimed.attempt_id, {"value": "w"})      # the callable finishes right now
         return real(job_id)
@@ -634,6 +647,7 @@ def test_cancel_settles_a_result_stored_while_the_request_was_in_flight(tmp_path
 
 # ---------- outbox: status beyond the first page, conflicts, paging ----------
 
+# Stage `n` pending manifest entries directly in the database.
 def _stage_many(store, n):
     import sqlite3
     con = sqlite3.connect(store.path)
@@ -695,6 +709,7 @@ import re as _re
 _OLD_HOME_GENERIC = _re.compile(r"(?:/home|/Users)/[^/\s\"'\\:]+|[A-Za-z]:\\Users\\[^\\\s\"']+")
 
 
+# Scrub function as it was in the code before the path rules changed.
 def _old_scrub_text(text):      # copied from the base code (manifest.scrub_text before the path rules)
     home = str(Path.home())
     if len(home) > 1:
@@ -706,6 +721,7 @@ def _old_scrub_text(text):      # copied from the base code (manifest.scrub_text
     return mf._SECRET_VALUE.sub(mf.REDACTED, text)
 
 
+# Old structure-walking scrub, kept to build manifests the old way.
 def _old_scrub(x):              # copied from the base code (manifest.scrub)
     x = mf.jsonable(x)
     if isinstance(x, str):
@@ -721,6 +737,7 @@ OLD_FORMS = {"count": {"n_tokens": 12}, "fileurl": {"a": "file:///srv/data/x.fit
              "pathlist": {"a": "/usr/bin:/opt/p/q"}, "root": {"a": "/root/work"}, "unc": {"a": "\\\\host\\share\\f"}}
 
 
+# Job body that always fails.
 @jobs.register("l3.fail")
 def _fail(ctx):
     raise RuntimeError("planned")
@@ -751,6 +768,7 @@ def test_retry_replaces_an_old_scrub_manifest_without_a_conflict(tmp_path, monke
     real = mf.write_manifest
     state = {"fail": True}
 
+    # Manifest writer that fails while the flag is set and works afterwards.
     def flaky(path, manifest):
         if state["fail"]:
             raise OSError("disk full (injected)")
@@ -773,6 +791,7 @@ def test_a_database_error_in_the_periodic_outbox_retry_does_not_abort_the_loop(t
     runner.manifest_retry_s = 0.1
     calls = []
 
+    # Page query that always reports a locked database.
     def locked(after, limit=50):
         calls.append(1)
         raise sqlite3.OperationalError("database is locked")

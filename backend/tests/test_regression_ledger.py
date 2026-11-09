@@ -4,7 +4,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Entries of the regression ledger, one per fixed finding.
 LEDGER = json.loads((ROOT / "tests" / "regression_ledger.json").read_text(encoding="utf-8"))["entries"]
+# Text that must never appear in a ledger entry: a date, the word audit, owner or an at sign.
 PRIVATE = re.compile(r"\b20\d\d-\d\d-\d\d\b|audit|owner|@")
 
 
@@ -33,7 +35,9 @@ def test_every_entry_names_an_existing_unskipped_test():
                 assert not re.search(r"skip|todo|xfail", window, re.I), f"{e['id']}: {t['name']!r} in {t['file']} is skipped"
 
 
+# The only reason a test may give when it skips.
 SKIP_REASON = "stored files of this preset are not on this machine"
+# Source of the live smoke script, which must cover every skipped test.
 SMOKE = (ROOT / "backend" / "scripts" / "live_smoke.py").read_text(encoding="utf-8")
 
 

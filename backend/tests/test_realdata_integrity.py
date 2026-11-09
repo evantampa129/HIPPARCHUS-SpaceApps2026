@@ -11,8 +11,11 @@ from hipparchus import quality
 from hipparchus.compare import photometry
 from realdata import open_fits, sample, sha256, sidecar
 
+# A small sample of the real cutouts found on this machine.
 FILES = sample()
+# Flag planes that a file may leave out.
 OPTIONAL_PLANES = {"SNOWBALL"}
+# Extensions every real cutout must contain, in order.
 EXPECTED_HDUS = ["PRIMARY", "IMAGE", "FLAGS", "VARIANCE", "ZODI", "EPSF", "WCS-WAVE"]
 
 

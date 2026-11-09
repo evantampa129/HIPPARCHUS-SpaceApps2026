@@ -35,6 +35,7 @@ finite = dict(allow_nan=False, allow_infinity=False)
 ARCSEC_RAD = math.pi / 180 / 3600
 
 
+# Smallest angle between two directions in degrees, wrapping at 360.
 def _angdiff(a, b):
     return abs((a - b + 180.0) % 360.0 - 180.0)
 
@@ -118,6 +119,7 @@ motion = dict(ra=st.floats(0.0, 360.0, exclude_max=True, **finite), dec=st.float
               pa=st.floats(-3000.0, 3000.0, **finite), pd=st.floats(-3000.0, 3000.0, **finite), dt=st.floats(-30.0, 30.0, **finite))
 
 
+# Allowed gap between the first-order move and the exact one, which grows with the square of the step.
 def _bound(pa, pd, dt, dec):
     s = math.hypot(pa, pd) * math.radians(1 / 3.6e6) * abs(dt)
     return 8.0 * s * s * 206264.806 * (1 + math.tan(math.radians(dec)) ** 2) + 1e-7
@@ -251,6 +253,7 @@ def test_property_values_under_the_mask_never_matter(layers, garbage):
         np.testing.assert_array_equal(a.n_used, b.n_used)
 
 
+# Strategy that draws a list of spectrum points with random fluxes, wavelengths and detectors.
 @st.composite
 def spectrum_points(draw):
     n = draw(st.integers(1, 12))
@@ -265,6 +268,7 @@ def spectrum_points(draw):
     return pts
 
 
+# Sort key of a bin: detector and lower wavelength edge.
 def _key(b):
     return (b["detector"], b["lambda_lo_um"])
 

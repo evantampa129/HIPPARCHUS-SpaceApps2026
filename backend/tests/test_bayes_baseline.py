@@ -15,6 +15,7 @@ from scripts import benchmark_bayes_baseline as BM
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Make one synthetic place: a random graph with errors and a measured flux difference.
 def make_place(seed=1, n=7, epochs=None, flux=30.0, scale=1.0):
     rng = np.random.default_rng(seed)
     a, b = BM.make_graph(rng, n)
@@ -24,6 +25,7 @@ def make_place(seed=1, n=7, epochs=None, flux=30.0, scale=1.0):
     return a, b, d, err_a, err_b, flux * scale, epochs
 
 
+# Turn the tuple from make_place into a PreparedPlace.
 def build(args, **kw):
     a, b, d, ea, eb, F, ep = args
     return bb.PreparedPlace(a, b, d, ea, eb, F, epochs=ep, **kw)
@@ -47,12 +49,14 @@ def explicit_cov(place, extra_exposure=0.0, epoch_var=0.0):
     return C
 
 
+# Reference log-likelihood from scipy's multivariate normal.
 def ref_logL(place, C):
     return stats.multivariate_normal(np.zeros(place.n), C, allow_singular=False).logpdf(place.d)
 
 
 def ref_halfnormal_marginal(place, make_C, c_eff):
     """log of integral hn(t) L(t)/L0 dt by adaptive quad, building C(t) directly each time."""
+    # Integrand of the half-normal marginal, written in the log of the scale.
     def f(lt):
         t = math.exp(lt)
         return math.exp(ref_logL(place, make_C(t)) - place.logL0 + math.log(2 / math.sqrt(2 * math.pi)) - t * t / 2 + lt)

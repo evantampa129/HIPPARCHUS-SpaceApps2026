@@ -20,6 +20,7 @@ PUBLIC = ["README.md", "docs/EXPERT_PACK.md", "docs/TESTER_KIT.md", "docs/index.
           "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "report/hipparchus_live_qa_report.tex"]
 
 
+# Read a public file as plain text (HTML tags removed); skip the test when the file does not exist.
 def _text(rel):
     p = ROOT / rel
     if not p.exists():
@@ -28,6 +29,7 @@ def _text(rel):
     return re.sub(r"<[^>]+>", " ", t) if rel.endswith(".html") else t
 
 
+# Collapse spacing and drop typesetting marks so numbers can be matched in plain text.
 def _norm(t):
     return re.sub(r"\s+", " ", t.replace(chr(160), " ").replace("~", " ").replace("$", "").replace("\\%", "%"))
 

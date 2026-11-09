@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 D = json.loads((ROOT / "submission" / "evidence" / "planetx_sensitivity_map.json").read_text())
 
 
+# Flux levels of the stored sets, collected into half and full lists.
 def _levels():
     half, full = [], []
     for st in ("U1", "U2"):
@@ -18,6 +19,7 @@ def _levels():
     return (min(half), max(half)), (min(full), max(full))
 
 
+# The one-sentence paragraph of the text.
 def _para(text):
     i = text.index("In one sentence (SIMULATED, one field).")
     return text[i:text.index("\n", i)]

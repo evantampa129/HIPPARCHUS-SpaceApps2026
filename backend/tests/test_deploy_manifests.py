@@ -116,6 +116,7 @@ def dotenv(s):
     return out
 
 
+# Set of HIPPARCHUS_ variable names that appear in a text.
 def mentioned(s):
     return set(re.findall(r"\bHIPPARCHUS_[A-Z0-9_]+\b", s))
 

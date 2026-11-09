@@ -8,12 +8,14 @@ from test_epsf_injection import _real_pair
 K = 0.0013  # MJy/sr, the size of the fitted shot-noise slope
 
 
+# Run the matched-S/N injection for four variants (Gaussian and ePSF, each with the flag off and on), one seeded generator per variant.
 def _run(a, b, bp, levels, pos, seed=0):
     variants = {"g0": ("gaussian", False), "g1": ("gaussian", True), "e0": ("epsf", False), "e1": ("epsf", True)}
     rngs = {n: np.random.default_rng([seed, i]) for i, n in enumerate(variants)}
     return V.matched_snr_injection(a, b, bp, levels, pos, variants, K, rngs)
 
 
+# The first six test positions on the image of the first epoch.
 def _positions(a):
     return V.test_positions(a.image.shape, a.x, a.y)[:6]
 

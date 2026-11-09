@@ -14,12 +14,14 @@ AID = "00aa11bb22cc33dd"
 N = 21
 
 
+# Make a fake epoch with a seeded random image.
 def ep(obs_id, mjd, date, usable=True):
     rng = np.random.default_rng(int(mjd))
     return SimpleNamespace(obs_id=obs_id, mjd=mjd, date_obs=date + "T01:02:03", usable=usable, image=rng.normal(5, 1, (N, N)),
                            bad=np.zeros((N, N), bool), x=10.0, y=10.0)
 
 
+# Register three fake epochs (one unusable, out of date order) as a stored result and clean up after.
 @pytest.fixture
 def series():
     eps = [ep("C", 60200.0, "2026-03-01"), ep("A", 60000.0, "2025-09-01"), ep("B", 60100.0, "2025-12-10", usable=False)]

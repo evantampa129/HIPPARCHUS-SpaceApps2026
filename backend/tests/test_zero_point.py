@@ -14,6 +14,7 @@ def test_expected_flux_is_interpolated_only_inside_the_2mass_range():
     assert Z.expected_jy(row, 1.235) == pytest_approx(1594.0 * 10 ** -4.0)
 
 
+# Wrapper around pytest.approx with a tight relative tolerance.
 def pytest_approx(v):
     import pytest
     return pytest.approx(v, rel=1e-6)

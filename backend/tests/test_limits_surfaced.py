@@ -20,6 +20,7 @@ SURFACES = {
 }
 
 
+# The names of the rate and size limit settings that the live image sets.
 def _limit_settings():
     text = (ROOT / "deploy" / "Dockerfile.live").read_text()
     return set(re.findall(r"\b(HIPPARCHUS_(?:RATE_\w+|MAX_\w+|LIVE_MAX_\w+))=", text))

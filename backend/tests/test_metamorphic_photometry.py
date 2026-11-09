@@ -24,10 +24,12 @@ X0, Y0 = 20.3, 19.6
 KEYS = ("flux", "flux_err", "sky")
 
 
+# Run a photometry function on a stamp at the default position.
 def _phot(fn, img, var, bad, x=X0, y=Y0):
     return fn(img, var, bad, x, y)
 
 
+# True where two values agree within the tolerances.
 def _close(a, b, rtol=1e-9, atol=1e-9):
     return np.isclose(a, b, rtol=rtol, atol=atol)
 
@@ -237,6 +239,7 @@ def test_centroids_follow_an_integer_translation_of_the_star(dx, dy):
     noise = rng.normal(0.0, 0.5, (n, n))
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
 
+    # Gaussian star on a fixed noise background, centred at (cx, cy).
     def stamp(cx, cy):
         s = 1.3
         return 10.0 + noise + 400.0 * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * s * s)) / (2 * np.pi * s * s)
@@ -255,6 +258,7 @@ def test_centroids_follow_an_integer_translation_of_the_star(dx, dy):
 
 # ---------------------------------------------------------------- PSF fit
 
+# Gaussian PSF model sampled at the given oversampling.
 def _gaussian_epsf(ovs=5, size=33, sigma_native=1.0):
     c = (size - 1) / 2
     yy, xx = np.mgrid[0:size, 0:size].astype(float)
@@ -262,6 +266,7 @@ def _gaussian_epsf(ovs=5, size=33, sigma_native=1.0):
     return {"psf": g / g.sum(), "ovs": ovs}
 
 
+# Simulated star stamp built from the Gaussian PSF model plus noise.
 def _fit_stamp(seed, n=31, x=15.4, y=14.7, amp=500.0, bkg=8.0, sigma=1.0):
     epsf = _gaussian_epsf()
     rng = np.random.default_rng(seed)

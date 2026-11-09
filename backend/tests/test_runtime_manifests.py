@@ -8,14 +8,18 @@ import pytest
 from fastapi.testclient import TestClient
 from hipparchus import archive
 
+# A saved archive reply for Barnard's Star, used instead of a live query.
 FIXTURE = Path(__file__).parent / "fixtures" / "sia_dr1_barnard.xml"
+# Barnard's Star sky position (RA, Dec in degrees).
 RA, DEC = 269.452, 4.693
 
 
+# Map each file name in a folder to its SHA-256, to see whether anything was written.
 def _tree(d: Path) -> dict:
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(d.glob("*")) if p.is_file()}
 
 
+# Point the archive at a tracked and a runtime folder inside the temporary path; the tracked one holds one old listing.
 @pytest.fixture
 def dirs(tmp_path, monkeypatch):
     tracked, runtime = tmp_path / "tracked", tmp_path / "runtime"
@@ -29,11 +33,13 @@ def dirs(tmp_path, monkeypatch):
     return tracked, runtime
 
 
+# Make the archive query answer with the saved reply.
 def _live(monkeypatch):
     body = FIXTURE.read_bytes()
     monkeypatch.setattr(archive.httpx, "get", lambda url, params, timeout: httpx.Response(200, content=body, request=httpx.Request("GET", url)))
 
 
+# Make every archive query fail as if the archive were down.
 def _down(monkeypatch):
     def boom(url, params, timeout):
         raise httpx.ConnectError("down")

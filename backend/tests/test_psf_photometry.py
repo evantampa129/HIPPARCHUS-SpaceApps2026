@@ -5,6 +5,7 @@ from astropy.io import fits
 from hipparchus import psf_photometry as P
 
 
+# A normalised Gaussian ePSF on an oversampled grid, used as the simulated star shape.
 def _gauss_epsf(fwhm_px=1.5, ovs=5, n=33):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2
@@ -12,6 +13,7 @@ def _gauss_epsf(fwhm_px=1.5, ovs=5, n=33):
     return g / g.sum()
 
 
+# A small FITS file with an image and, optionally, an EPSF table with two zones.
 def _hdul(psf, with_epsf=True):
     img = fits.ImageHDU(np.zeros((29, 29)), name="IMAGE")
     img.header["CRPIX1A"], img.header["CRPIX2A"] = -100.0, -200.0

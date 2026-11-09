@@ -1,3 +1,4 @@
+# Tests for the outbound host allow-list: which names pass, and that install and uninstall are clean.
 import socket
 
 import pytest
@@ -5,6 +6,7 @@ import pytest
 from hipparchus import egress
 
 
+# Take the allow-list off after each test so the next test starts unguarded.
 @pytest.fixture(autouse=True)
 def _restore():
     yield

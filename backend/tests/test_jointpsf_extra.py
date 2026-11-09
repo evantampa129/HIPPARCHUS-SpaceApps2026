@@ -8,6 +8,7 @@ from hipparchus import jointpsf as J
 from hipparchus import psf_photometry as P
 
 
+# A normalised oversampled Gaussian ePSF with its oversampling factor.
 def _gauss_epsf(fwhm_px=1.4, ovs=5, n=33):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2
@@ -15,6 +16,7 @@ def _gauss_epsf(fwhm_px=1.4, ovs=5, n=33):
     return {"psf": g / g.sum(), "ovs": ovs}
 
 
+# A simulated 29 by 29 image of point sources on a flat sky with noise, its variance map and the ePSF.
 def _image(rng, comps, fluxes, sky=3.0, sigma=0.5, size=29):
     e = _gauss_epsf()
     yy, xx = np.mgrid[0:size, 0:size].astype(float)
@@ -22,6 +24,7 @@ def _image(rng, comps, fluxes, sky=3.0, sigma=0.5, size=29):
     return img + rng.normal(0, sigma, img.shape), np.full(img.shape, sigma ** 2), e
 
 
+# The fit box of a simulated epoch centred on pixel 14, 14; the assumed positions default to the true ones.
 def _epoch(rng, comps, fluxes, assumed=None, **kw):
     img, var, e = _image(rng, comps, fluxes, **kw)
     return J.epoch_box(img, var, np.zeros(img.shape, bool), 14.0, 14.0, e, assumed or comps)

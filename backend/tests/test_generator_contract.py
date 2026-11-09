@@ -1,3 +1,4 @@
+# Tests for the generator contract: its fixtures and the hand-checked cadence arithmetic.
 import hashlib
 import json
 

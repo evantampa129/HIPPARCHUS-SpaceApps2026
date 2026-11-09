@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 # Owner-decision records are kept word for word and never edited.
 RECORDS = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md", "BLIND_TEST_PREREGISTRATION.md", "BLIND_TEST_ROUND2_PREREGISTRATION.md", "EXPERIMENTS_DATA.md"}
+# Typography patterns that text read by a person must not contain, each with the message shown when one is found.
 RULES = [
     (re.compile(r"(?<![\w/.\-])x\d"), "x1.5 instead of ×1.5"), (re.compile(r">="), ">= instead of ≥"), (re.compile(r"<="), "<= instead of ≤"),
     (re.compile(r"\+/-"), "+/- instead of ±"), (re.compile(r"\bum\b"), "um instead of µm"), (re.compile(r"micron", re.I), "micron instead of µm"),
@@ -25,9 +26,11 @@ EXCEPTIONS = {
     "JOINT_MODEL_PLAN.md": ["5 sigma rule"],                   # test_joint_model_plan asserts "5 sigma rule"
     "WORKSHEET_WHY_NOT_COMPARE.md": ["1.069 um and 1.094 um. The shift of 0.026 um is larger than the 0.014 um allowed"], # test_worksheets asserts the app's raw text "1.069 um and 1.094 um"
 }
+# Matches the product name written in lowercase outside paths and URLs.
 LOWER = re.compile(r"(?<![\w/.\-@#=:])hipparchus(?![\w/.\-])")
 
 
+# Strip code, links and URLs from Markdown so only prose lines are scanned.
 def _prose_md(text: str) -> list[str]:
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     text = re.sub(r"`[^`\n]*`", "", text)
@@ -36,6 +39,7 @@ def _prose_md(text: str) -> list[str]:
     return text.splitlines()
 
 
+# Strip scripts, tags and URLs from an HTML page and return its visible text lines.
 def _prose_html(text: str) -> list[str]:
     text = re.sub(r"<(script|style|code|pre)\b.*?</\1>", "", text, flags=re.S | re.I)
     text = re.sub(r"<[^>]+>", "\n", text)
@@ -43,6 +47,7 @@ def _prose_html(text: str) -> list[str]:
     return [ln.strip() for ln in text.splitlines() if ln.strip()]
 
 
+# Return one message per line that breaks a typography rule, after removing the excused strings.
 def _scan(name: str, lines: list[str]) -> list[str]:
     bad = []
     for ln in lines:
@@ -70,6 +75,7 @@ def test_judge_mode_follows_the_typography_rules():
     assert not (bad := _scan("docs/index.html", _prose_html(page.read_text(encoding="utf-8")))), "\n".join(bad[:60]) + f"\n({len(bad)} lines)"
 
 
+# Flatten markup and links to plain words so README and Judge Mode text can be compared.
 def _plain(text: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\[`?([^\]`]*)`?\]\([^)]*\)", r"\1", text)

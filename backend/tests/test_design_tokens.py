@@ -12,11 +12,13 @@ import make_design_tokens as mdt  # noqa: E402
 HEX = re.compile(r"(?<![\w&/\"-])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])")
 
 
+# Lower-case a hex colour and expand the three-digit form.
 def _norm(h: str) -> str:
     h = h.lower()
     return "#" + "".join(c * 2 for c in h) if len(h) == 3 else "#" + h
 
 
+# All colours declared in the design tokens file, normalised.
 def _token_hexes() -> set[str]:
     t = json.loads((ROOT / "design" / "tokens.json").read_text())
     out = set()
@@ -25,6 +27,7 @@ def _token_hexes() -> set[str]:
     return out
 
 
+# Frontend, script and docs files that may use colours.
 def _used_files():
     fe = ROOT / "frontend"
     files = [*sorted((fe / "src").glob("*.tsx")), *sorted((fe / "src").glob("*.ts")), fe / "src" / "styles.css", fe / "src" / "combine.css",
@@ -86,7 +89,7 @@ def test_both_pages_set_the_title_in_the_display_sans_and_the_serif_stays_in_the
     app = (ROOT / "frontend" / "src" / "styles.css").read_text() + (ROOT / "frontend" / "src" / "hero.css").read_text()
     judge = (ROOT / "docs" / "index.html").read_text()
     assert "font-family: var(--font-display)" in app and "font-family:var(--font-display)" in judge
-    # D6 (owner): Latin Modern is used in the app only under "Aa Paper" (html.paper); no other rule may use the serif.
+    # Latin Modern is used in the app only under "Aa Paper" (html.paper); no other rule may use the serif.
     app = app.replace("html.paper body { font-family: var(--font-serif); }", "")
     assert "var(--font-serif)" not in app and "var(--font-serif)" not in judge.split("</style>")[0].replace("--font-serif:", ""), "the serif is for the PDF/LaTeX reports only"
 
@@ -114,7 +117,7 @@ def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_aethenova_log
     assert css.strip() in html, "Judge Mode does not carry the hero stylesheet of the app"
     svg = (ROOT / "frontend" / "src" / "assets" / "hero_art.svg").read_text()
     assert svg.strip() in html
-    # RULE CHANGE (owner 2026-12-16, final fix round, item 17): Judge Mode has plain factual headings and no slogans; the logo appears once.
+    # RULE CHANGE: Judge Mode has plain factual headings and no slogans; the logo appears once.
     # The app keeps its own heading and tagline; both still carry the AI-generated mark.
     app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
     for needle in ("HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery."):

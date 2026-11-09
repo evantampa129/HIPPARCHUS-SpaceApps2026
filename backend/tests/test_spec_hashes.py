@@ -5,9 +5,13 @@ from pathlib import Path
 import pytest
 from m3_contracts import common
 
+# Folder of the contract package.
 PKG = common.PKG_DIR
+# Folder of the tests.
 TESTS = Path(__file__).parent
+# Frozen spec files whose hashes the package records.
 SOURCES = common.load_json(PKG / "spec_sources.json")["files"]
+# The rule registry of the package.
 RULES = common.load_json(PKG / "rules.json")["rules"]
 # Rules with no invalid fixture are enforced by named executable tests instead.
 TEST_COVERED = {
@@ -20,10 +24,12 @@ TEST_COVERED = {
 }
 
 
+# Collapse whitespace so quotes can be matched across line breaks.
 def _norm(text):
     return re.sub(r"\s+", " ", text)
 
 
+# Collect every hash map embedded in the package's JSON files.
 def _embedded_hash_maps():
     out = []
     for path in sorted(PKG.rglob("*.json")):
@@ -88,6 +94,7 @@ def test_drift_detection_logic_with_synthetic_files(tmp_path):
     assert common.recompute_spec_hash("a.md", tmp_path / "nowhere") is None
 
 
+# Skip the calling test when the frozen methodology files cannot be read.
 def _need_frozen():
     if not common.frozen_available():
         pytest.skip("frozen methodology package is not readable here")

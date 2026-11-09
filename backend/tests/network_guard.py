@@ -13,14 +13,17 @@ ATTEMPTS: list[str] = []
 _ORIG = {}
 
 
+# Raised when code tries to reach a non-loopback host.
 class NetworkBlocked(OSError):
     pass
 
 
+# Pull the host out of a socket address.
 def _host(addr) -> str:
     return str(addr[0]) if isinstance(addr, (tuple, list)) and addr else str(addr)
 
 
+# True for localhost and loopback addresses, which the guard allows.
 def is_loopback(host: str) -> bool:
     if host in ("localhost", "localhost.localdomain", ""):
         return True
@@ -30,11 +33,13 @@ def is_loopback(host: str) -> bool:
         return False
 
 
+# Replace the socket entry points with versions that record and refuse outside hosts.
 def install() -> None:
     if _ORIG:
         return
     _ORIG.update(connect=socket.socket.connect, connect_ex=socket.socket.connect_ex, create_connection=socket.create_connection, getaddrinfo=socket.getaddrinfo)
 
+    # Record an attempt to a non-loopback host and raise NetworkBlocked.
     def guard(host: str, what: str) -> None:
         if not is_loopback(host):
             ATTEMPTS.append(f"{what}:{host}")
@@ -66,6 +71,7 @@ def install() -> None:
     socket.create_connection, socket.getaddrinfo = create_connection, getaddrinfo
 
 
+# Put the original socket functions back.
 def uninstall() -> None:
     if not _ORIG:
         return

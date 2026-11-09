@@ -7,6 +7,7 @@ import pytest
 from hipparchus import manifest as mf
 
 
+# Temporary project root with two small input files.
 @pytest.fixture
 def root(tmp_path):
     (tmp_path / "data").mkdir()
@@ -15,6 +16,7 @@ def root(tmp_path):
     return tmp_path
 
 
+# Build a manifest for the two inputs with default settings, overridable per test.
 def _build(root, **kw):
     args = dict(inputs=["data/a.json", "data/b.txt"], modules=["hipparchus.manifest"], parameters={"n": 3, "seed": 7},
                 exit_status=0, job_type="demo", root=root, include_git=False)

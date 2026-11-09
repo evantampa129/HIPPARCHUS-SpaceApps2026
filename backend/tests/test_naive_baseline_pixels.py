@@ -8,6 +8,7 @@ EVID = ROOT / "submission" / "evidence"
 FILES = {"rw_aur": "rw_aur_spherex-d1.json", "barnard": "barnard_spherex-d6.json", "wise0855": "wise0855_spherex-d6.json"}
 
 
+# Load the stored naive-baseline evidence file.
 def _stored():
     return json.loads((EVID / "naive_baseline_pixels.json").read_text())
 

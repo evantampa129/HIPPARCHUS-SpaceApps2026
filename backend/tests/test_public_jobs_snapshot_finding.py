@@ -13,6 +13,7 @@ from hipparchus import jobs
 from m5_snapshot_util import publish
 
 BACKEND = Path(__file__).resolve().parents[1]
+# Script run in a child interpreter: imports the app in public mode and prints what the jobs routes return.
 SCRIPT = r'''
 import json, os, sys, tempfile
 sys.path[:0] = [sys.argv[1], sys.argv[1] + "/tests"]
@@ -35,6 +36,7 @@ print("RESULT" + json.dumps(out))
 '''
 
 
+# Run the script in a fresh interpreter with the given environment and return its JSON result.
 def run(env):
     site = Path(__import__("fastapi").__file__).resolve().parents[1]
     e = {"PATH": os.environ["PATH"], "HOME": "/tmp", "PYTHONPATH": f"{BACKEND}:{site}", "PYTHONDONTWRITEBYTECODE": "1"}
@@ -44,6 +46,7 @@ def run(env):
     return json.loads(line[6:])
 
 
+# Publish a read-only snapshot of a jobs database that holds one operator-only job.
 def snapshot(tmp_path):
     store = jobs.JobStore(tmp_path / "live" / "j.db")
     store.submit("selftest", {"note": "operator-only parameter"})

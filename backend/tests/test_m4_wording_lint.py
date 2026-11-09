@@ -15,6 +15,7 @@ FORBIDDEN = re.compile(r"detect|significan|confiden|p[- ]?value|false[- ]alarm r
 NEGATION = re.compile(r"\b(not|no|never|without|neither|nor)\b", re.IGNORECASE)
 
 
+# Yield every dict key and string value of a nested result for the wording scan.
 def _strings(obj):
     """Yield every dict key and every string value of a nested result."""
     if isinstance(obj, dict):
@@ -28,6 +29,7 @@ def _strings(obj):
         yield obj
 
 
+# One simulated result that the wording tests scan.
 def _result():
     g = V.generate(V.TruthSpec(truth="H2", event_k=10.0), np.random.default_rng(3))
     n = len(g["d"])

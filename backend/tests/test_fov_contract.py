@@ -11,6 +11,7 @@ from hipparchus import api, cutouts, fov, guard
 from test_api_contracts import SRC, build_openapi, compare, parse_ts
 
 
+# The OpenAPI document built once for all tests in this file.
 @pytest.fixture(scope="module")
 def spec(tmp_path_factory):
     return build_openapi(tmp_path_factory.mktemp("oa-fov"))
@@ -55,7 +56,7 @@ def test_the_parameter_the_page_sends_is_the_one_the_guard_allows_and_nothing_el
     assert guard.ALLOWED_PARAMS["search"] - {"ra", "dec"} == {"fov_arcmin"}
     # the page's own query keys (the URL contract) are never forwarded to the API: only the field of view is
     keys = set(re.search(r"const OWN_KEYS = \[(.*?)\] as const", (SRC / "urlstate.ts").read_text(), re.DOTALL).group(1).replace('"', "").replace(" ", "").split(","))
-    # RULE CHANGE (owner 2026-12-15, audit H1/Q7): "star" is a new page-only key (?star=<id> opens a stored result); it is never forwarded to the API either.
+    # RULE CHANGE (owner): "star" is a new page-only key (?star=<id> opens a stored result); it is never forwarded to the API either.
     assert keys == {"ra", "dec", "detector", "fov", "epoch", "pm_ra", "pm_dec", "view", "embed", "autorun", "star"}
 
 

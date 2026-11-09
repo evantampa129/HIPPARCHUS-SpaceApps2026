@@ -5,8 +5,11 @@ from pathlib import Path
 import numpy as np
 from hipparchus import quality
 
+# Folder with the real cutouts used as fixtures.
 FX = Path(__file__).parent / "fixtures"
+# RW Aur sky position (RA, Dec in degrees).
 RW_AUR = (76.956, 30.401)
+# Barnard's Star sky position (RA, Dec in degrees).
 BARNARD = (269.4463, 4.7667)
 
 

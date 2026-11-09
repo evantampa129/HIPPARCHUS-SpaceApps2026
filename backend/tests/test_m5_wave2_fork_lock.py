@@ -17,10 +17,12 @@ from hipparchus.checkpoint import CheckpointLocked, RunCheckpoint
 pytestmark = pytest.mark.skipif(not hasattr(os, "fork") or not hasattr(os, "sched_setaffinity"), reason="needs fork and affinity")
 
 
+# Open the run checkpoint of the workspace.
 def _open(ws):
     return RunCheckpoint(ws / "run.ckpt.json", "r1", config={"a": 1}, inputs=[ws / "data.txt"], code_file=ws / "script.py", root=ws)
 
 
+# Workspace folder with one input file and one script file.
 @pytest.fixture
 def ws(tmp_path):
     (tmp_path / "data.txt").write_text("rows")

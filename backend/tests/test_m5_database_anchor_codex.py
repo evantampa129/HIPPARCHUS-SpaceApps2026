@@ -9,6 +9,7 @@ from hipparchus import jobs
 from hipparchus import jobs_checkpoint as jc
 
 
+# Make a job store with one submitted job.
 def make_store(tmp_path):
     store = jobs.JobStore(tmp_path / "jobs.sqlite", input_root=tmp_path)
     job, _ = store.submit("selftest", {})
@@ -39,6 +40,7 @@ def test_database_write_failure_keeps_previously_durable_rows(tmp_path, monkeypa
     cp = store.checkpoint(job.job_id)
     cp.append({"step": 1})
 
+    # Stand-in for a database write that fails.
     def disk_error(*args):
         raise sqlite3.OperationalError("injected SQLite write failure")
 
@@ -59,6 +61,7 @@ def test_result_and_anchor_share_transaction_even_at_same_head(tmp_path, monkeyp
     cp.append({"step": 1})
     update = cp.finish(defer_db=True)["db_update"]
 
+    # Stand-in for a database write that fails.
     def disk_error(*args):
         raise sqlite3.OperationalError("injected SQLite write failure")
 

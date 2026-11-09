@@ -12,6 +12,7 @@ CID = "hc-0123456789ab"
 CID2 = "hc-ba9876543210"
 
 
+# Make one measurement record with the given significance.
 def _meas(sig):
     return {"pair_kind": "comparison", "obs_a": "A_1", "obs_b": "B_1", "mjd_a": 1.0, "mjd_b": 2.0,
             "lambda_a_um": 1.1, "lambda_b_um": 1.2, "flux_a": 0.1, "flux_b": 2.0, "err_a": 0.1, "err_b": 0.2,
@@ -19,6 +20,7 @@ def _meas(sig):
             "source_kind": "detected", "reason": "flagged pixel in aperture"}
 
 
+# Make one candidate record, with an optional reliability block.
 def _rec(cid, reliability=None):
     r = {"candidate_id": cid, "state": "NEW", "field": "f", "ra": 10.0, "dec": 20.0,
          "statistic": {"name": "nominal significance, uncalibrated", "max_abs": 9.5},
@@ -30,6 +32,7 @@ def _rec(cid, reliability=None):
     return r
 
 
+# Write a candidates file to a temporary evidence folder and point the API at it.
 @pytest.fixture
 def evidence(tmp_path, monkeypatch):
     rel = {"category": "REQUIRES_REVIEW", "reasons": ["why"], "p_value_record": {"status": "NUMERICAL_ONLY"}}
@@ -42,6 +45,7 @@ def evidence(tmp_path, monkeypatch):
     return tmp_path
 
 
+# Test client for the candidates router.
 @pytest.fixture
 def client(evidence):
     app = FastAPI()

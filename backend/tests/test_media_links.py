@@ -24,23 +24,23 @@ def test_film_and_papers_exist_and_the_film_is_at_most_30_seconds_and_light():
 def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
     head = PAGE[: PAGE.index("id='cases'")]
     i = head.index("id='starthere-h'")
-    # RULE CHANGE (owner 2026-12-16, final fix round, item 17): the Judge Mode heading is plain and factual, not the bare name.
+    # RULE CHANGE: the Judge Mode heading is plain and factual, not the bare name.
     assert head.index("<h1>Judge Mode: the evidence behind HIPPARCHUS</h1>") < i
     block = head[i: head.index("</section>", i)]
     assert re.search(r"<video controls preload='metadata' playsinline poster='img/film_poster\.(png|webp)'", block)
     assert "media/hipparchus_demo_30s.mp4" in block and "AI-generated" in block
-    # RULE CHANGE (owner 2026-12-15): the English captions are burned into the film, so the page has no second caption track
+    # RULE CHANGE: the English captions are burned into the film, so the page has no second caption track
     assert "<track" not in block and "burned into the picture" in block and "29-second film" in block
     assert re.findall(r"<b>([^<]+)</b>", block) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]
-    # RULE CHANGE (owner 2026-12-15, item 12): the buttons open the PDFs themselves, served from this site as report.pdf and slides.pdf (copies of the committed files)
+    # RULE CHANGE: the buttons open the PDFs themselves, served from this site as report.pdf and slides.pdf (copies of the committed files)
     assert "href='report.pdf'" in block and "href='slides.pdf'" in block and "https://evantampa129-hipparchus.hf.space" in block
     assert PAGE.count("<video controls preload='metadata'") == 1, "one film player on the page (the scene clips use preload none)"
 
 
 def test_app_footer_and_readme_link_the_film_and_report():
     app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
-    # RULE CHANGE (owner 2026-12-15, item 12): the footer section "For judges & experts" has the report PDF, the slides PDF and the video (in-app player); it replaces the one
-    # link "Video and report" of 2026-12-14, whose report link did not open the report.
+    # RULE CHANGE: the footer section "For judges & experts" has the report PDF, the slides PDF and the video (in-app player); it replaces the older
+    # link "Video and report", whose report link did not open the report.
     assert "For judges &amp; experts" in app and "Read the report (PDF)" in app and "Slides (PDF)" in app and "Watch the video" in app and "Video and report" not in app
     first = "\n".join((ROOT / "README.md").read_text().splitlines()[:20])
     for t in ("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "video/hipparchus_demo_30s.mp4", "https://evantampa129-hipparchus.hf.space"):

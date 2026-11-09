@@ -17,10 +17,12 @@ sys.path.insert(0, str(SCRIPT.parent))
 import render_master_progress as rmp
 
 
+# Load the progress fixture as a dict.
 def doc():
     return json.loads(FIXTURE.read_text())
 
 
+# Run the progress script with the given arguments and capture its output.
 def run(*args):
     return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)
 

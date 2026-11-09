@@ -11,6 +11,7 @@ from hipparchus import m1_validation as V
 ROOT = Path(V.__file__).parent
 
 
+# The module names a source file imports.
 def _imports(path):
     tree = ast.parse(Path(path).read_text())
     out = set()
@@ -27,6 +28,7 @@ def test_scorer_imports_only_numpy_scipy_math_and_the_evaluation_module():
     assert imp <= {"__future__.annotations", "math", "numpy", "scipy.optimize,stats", "hipparchus.m1_evaluation"}, imp
 
 
+# A tiny world of two images, four truth objects and their detections, with one isolated false positive and one duplicate detection.
 def tiny():
     images = [{"image_id": "i1", "block": "A", "area": 100.0, "width": 100, "height": 100, "bkg": 1.0},
               {"image_id": "i2", "block": "B", "area": 100.0, "width": 100, "height": 100, "bkg": 2.0}]

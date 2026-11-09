@@ -21,6 +21,7 @@ PAIRS = {  # TypeScript interface -> Pydantic model
 }
 
 
+# OpenAPI document of the combine router.
 @pytest.fixture(scope="module")
 def spec():
     app = FastAPI()

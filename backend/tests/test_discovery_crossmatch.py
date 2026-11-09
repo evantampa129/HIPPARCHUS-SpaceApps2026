@@ -6,14 +6,17 @@ import pytest
 from hipparchus import discovery as D
 
 
+# Make one catalogue row.
 def row(i, ra, dec, g=15.0, pmra=None, pmdec=None):
     return {"source_id": str(i), "ra": ra, "dec": dec, "pmra": pmra, "pmdec": pmdec, "g": g}
 
 
+# Make an "ok" catalogue answer with the given rows.
 def ok(rows):
     return {"status": "ok", "rows": rows, "server": "test", "sha256": "abc", "errors": []}
 
 
+# Slow reference nearest-neighbour search on the unit sphere.
 def brute_nearest(ra, dec, rows):
     best = None
     for r in rows:

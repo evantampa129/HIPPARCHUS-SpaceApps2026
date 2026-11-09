@@ -29,7 +29,7 @@ def test_validation_at_a_glance_uses_the_registry():
     reg = {c["id"]: c["display"] for c in json.loads((ROOT / "submission" / "FINAL_CLAIMS_AND_ASSETS.json").read_text())["claims"]}
     box = PAGE[PAGE.index("Validation at a glance"):]
     box = box[:box.index("</aside>")]
-    # RULE CHANGE (owner 2026-12-15, Group 5): a sixth line, "Random sample, not a blind test", was added.
+    # RULE CHANGE (owner): a sixth line, "Random sample, not a blind test", was added.
     assert box.count("<li>") == 6
     for k in ("random.sampled", "random.planned", "random.no_usable", "random.valid_pairs", "random.changed", "external.change_mar"):
         assert reg[k] in box, k
@@ -45,15 +45,15 @@ def test_long_sections_fold_and_the_contents_list_them():
     toc = PAGE[PAGE.index("aria-label='Contents'"):]
     toc = toc[:toc.index("</div>")]
     for f in folds:
-        # RULE CHANGE (owner, round 1d): a block without an id of its own is linked by the id of the block itself (fold-part-N); the old links to #part-N led nowhere.
+        # RULE CHANGE (owner): a block without an id of its own is linked by the id of the block itself (fold-part-N); the old links to #part-N led nowhere.
         assert f"href='#{f}'" in toc or f"href='#fold-{f}'" in toc, f
     assert "function openFor" in PAGE, "an address inside a closed block opens it"
     assert PAGE.count("<details") == PAGE.count("</details>")
 
 
 def test_space_readme_short_description():
-    # RULE CHANGE (owner 2026-12-15, L3): the Space description is the owner's shorter wording.
-    # RULE CHANGE (owner 2026-12-15): Hugging Face allows at most 60 characters, so "really" was dropped.
+    # RULE CHANGE (owner): the Space description is the owner's shorter wording.
+    # RULE CHANGE (owner): Hugging Face allows at most 60 characters, so "really" was dropped.
     want = "short_description: Has this star changed? NASA SPHEREx photos compared fairly."
     for n in ("space_README.md", "space_README_live.md"):
         assert want in (ROOT / "deploy" / n).read_text(), n

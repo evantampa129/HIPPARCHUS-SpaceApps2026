@@ -17,7 +17,7 @@ from target_evidence_synth import build_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "submission" / "evidence"
-# The same rules as RULES in frontend/e2e/renderedLint.mjs, plus the two strings of item 0.2.
+# The same rules as RULES in frontend/e2e/renderedLint.mjs, plus two extra strings.
 RULES = [(r"(^|[\s(])x\d", "x1.5 instead of ×1.5"), (r">=", ">= instead of ≥"), (r"<=", "<= instead of ≤"), (r"\+/-", "+/- instead of ±"),
          (r"\bum\b", "um instead of µm"), (r"micron", "micron instead of µm"), (r"\bnan\b", "lowercase nan"), (r"\bsigma\b", "the word sigma instead of σ"),
          (r"\bepsilon Indi\b", "epsilon Indi instead of ε Indi"), (r"\bnan pixels\b", "nan pixels instead of pixels with no data (NaN)")]
@@ -26,6 +26,7 @@ EXCEPTIONS = [("FLOOR_FORMULA", re.compile(r"and sigma = \|d"))]
 SKIP_KEYS = re.compile(r"(^|\.)(analysis_id|obs_id|id|sha256|path|url|doi|file|detector)(\[|$|\.)")
 
 
+# Walk a nested structure and yield the path and text of every string.
 def strings(o, path=""):
     if isinstance(o, str):
         yield path, o
@@ -37,6 +38,7 @@ def strings(o, path=""):
             yield from strings(v, f"{path}[{i}]")
 
 
+# Strings of an API answer that break a typography rule, skipping excepted paths and texts.
 def violations(name, obj, after_typo):
     bad = []
     for p, s in strings(obj):
@@ -47,6 +49,7 @@ def violations(name, obj, after_typo):
     return bad
 
 
+# Test client for the whole API app.
 @pytest.fixture(scope="module")
 def client():
     return TestClient(api.app)

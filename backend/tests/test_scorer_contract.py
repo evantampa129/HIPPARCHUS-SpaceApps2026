@@ -7,6 +7,7 @@ from cp_reference import clopper_pearson
 from m3_contracts import scorer
 from m3_contracts.constants import JOB_STATUSES
 
+# A full scorer output taken from the fixtures, used as the base for built variants.
 OUT = first_fixture("scorer.output", "output_full")
 
 
@@ -55,6 +56,7 @@ def test_paired_outcome_hand_oracle():
     assert scorer.paired_outcomes(p["fields"])["difference_count_bounds"] == [0, 1]
 
 
+# Build one field endpoint record from status counts and k false fields; the interval is the exact one when any cell completed.
 def _endpoint(sc, k, tracklets=None):
     n, big = sc["OK"], sum(sc.values())
     iv = None
@@ -76,6 +78,7 @@ def _endpoint(sc, k, tracklets=None):
             "interval": iv, "interval_reason": None if n else "zero denominator", "descriptive_only": False}
 
 
+# A copy of the base output that carries only the given endpoint.
 def _with(ep):
     return {**OUT, "field_endpoints": [ep], "paired_contrasts": [], "recall_estimands": [], "false_discovery": []}
 

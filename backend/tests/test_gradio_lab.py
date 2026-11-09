@@ -21,11 +21,13 @@ from hipparchus import archive, cutouts
 from hipparchus import candidates_api as ca
 
 
+# Sky position and detector of a named preset.
 def _preset(pid="rw_aur"):
     ra, dec, det = L.preset_position(pid)
     return ra, dec, det
 
 
+# True when the preset's listing and one cutout are already stored, so the test can run offline.
 def _cached_ready(pid="rw_aur"):
     ra, dec, det = _preset(pid)
     try:
@@ -40,6 +42,7 @@ def _cached_ready(pid="rw_aur"):
 needs_cache = pytest.mark.skipif(not _cached_ready(), reason="preset cutouts not cached")
 
 
+# Make any network use fail the test.
 @pytest.fixture
 def no_network(monkeypatch):
     def boom(*a, **k):
@@ -161,6 +164,7 @@ def test_negative_match_wording_with_mocked_service(monkeypatch, tmp_path):
         pytest.skip("no cached listing")
     monkeypatch.setenv("HIPPARCHUS_LAB_ALLOW_NETWORK", "1")
 
+    # Stand-in for the moving-object lookup that finds nothing.
     class Mod:
         @staticmethod
         def sb_ident(mjd, ra, dec, hw):
@@ -171,8 +175,10 @@ def test_negative_match_wording_with_mocked_service(monkeypatch, tmp_path):
     assert r.ok and "NO CATALOGUED BODY LISTED" in r.markdown and "Scope of a negative match" in r.markdown
 
 
+# Point the candidate evidence folder at a temporary file holding one development candidate.
 @pytest.fixture
 def evidence(tmp_path, monkeypatch):
+    # One comparison measurement with the given significance.
     def meas(sig):
         return {"pair_kind": "comparison", "obs_a": "2025W01_1A_0001_1", "obs_b": "2025W02_1A_0002_1", "mjd_a": 1.0,
                 "mjd_b": 2.0, "lambda_a_um": 1.1, "lambda_b_um": 1.1, "flux_a": 0.1, "flux_b": 2.0, "err_a": 0.1,

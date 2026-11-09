@@ -10,6 +10,7 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parents[1]
 
 
+# Import the app in a fresh interpreter with the given environment and report the app type.
 def _import_serve(extra_env):
     # We start from a clean environment so the host's flags cannot change the outcome.
     env = {k: v for k, v in os.environ.items() if not k.startswith("HIPPARCHUS_")}

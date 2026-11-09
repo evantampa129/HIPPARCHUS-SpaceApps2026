@@ -33,10 +33,12 @@ RAD_TO_ARCSEC = 3600.0 * 180.0 / math.pi
 MAS_TO_RAD = math.radians(1.0 / 3.6e6)
 
 
+# Size of the proper-motion step in radians over `dt` years.
 def _step_rad(pm_ra, pm_dec, dt):
     return math.hypot(pm_ra, pm_dec) * MAS_TO_RAD * abs(dt)
 
 
+# Yield random positions, proper motions and epoch pairs within the given limits.
 def _draw(rng, n, max_dec=80.0, max_pm=3000.0, max_dt=30.0):
     for _ in range(n):
         yield (float(rng.uniform(0, 360)), float(rng.uniform(-max_dec, max_dec)), float(rng.uniform(-max_pm, max_pm)),
@@ -108,6 +110,7 @@ def test_mirror_symmetries_of_the_sphere():
 SECOND_ORDER_C = 8.0
 
 
+# Allowed gap between the first-order move and the exact one, which grows with the square of the step.
 def _second_order_bound(pa, pd, dt, dec):
     s = _step_rad(pa, pd, dt)
     return SECOND_ORDER_C * s * s * RAD_TO_ARCSEC * (1.0 + math.tan(math.radians(dec)) ** 2) + 1e-7
@@ -186,6 +189,7 @@ def test_the_motion_across_ra_zero_is_continuous(ra0, pa, expected_side):
 
 # ---------------------------------------------------------------- differential: astropy
 
+# Move the position with astropy for comparison, ignoring its distance warning.
 def _astropy_move(ra, dec, pa, pd, t0, t1):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")                  # ERFA says the distance is overridden: that is what we want (no parallax effect)

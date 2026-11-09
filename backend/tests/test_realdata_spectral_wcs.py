@@ -10,9 +10,11 @@ from astropy.wcs import WCS, FITSFixedWarning
 from hipparchus import quality, spectral_cal
 from realdata import open_fits, sample
 
+# A small sample of the real cutouts found on this machine.
 FILES = sample()
 
 
+# Pixel coordinates of the centre of the image.
 def _centre(h):
     ny, nx = h["IMAGE"].data.shape
     return (nx - 1) / 2, (ny - 1) / 2

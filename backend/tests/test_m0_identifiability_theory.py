@@ -4,6 +4,7 @@ import pytest
 from hipparchus import m0_identifiability_theory as T
 
 
+# A synthetic design with stars at random positions whose wavelength follows the y position plus a small scatter.
 def design(n_stars=3, n=24, seed=0, resid=0.00077):
     rng = np.random.default_rng(seed)
     star, lam, x, y = [], [], [], []

@@ -52,6 +52,7 @@ print(json.dumps(lat))
 CONFIGS = ["v2-file-only", "db-every-1", "db-every-10", "db-every-10-file-anchor-10"]
 
 
+# Run one benchmark child process for a config and mode, optionally under strace.
 def child(tmp, config, mode, n, strace=None):
     env = {**os.environ, "PYTHONPATH": str(BACKEND), "HIPPARCHUS_OFFLINE": "1"}
     cmd = [sys.executable, "-c", CHILD, tmp, config, mode, str(n)]
@@ -63,6 +64,7 @@ def child(tmp, config, mode, n, strace=None):
     return r.stdout
 
 
+# Read an strace summary file and count the sync and rename calls.
 def syscalls(path):
     counts = {}
     for line in Path(path).read_text().splitlines():
@@ -72,6 +74,7 @@ def syscalls(path):
     return counts
 
 
+# Make a fresh temporary folder with an operator key file for one benchmark run.
 def fresh():
     tmp = tempfile.mkdtemp(prefix="m5bench-", dir=os.environ.get("BENCH_DIR"))
     key = Path(tmp) / "op.key"
@@ -80,6 +83,7 @@ def fresh():
     return tmp
 
 
+# Run every config in each mode and print the timing and syscall table.
 def main():
     rows = []
     for mode in ("unkeyed", "hmac"):

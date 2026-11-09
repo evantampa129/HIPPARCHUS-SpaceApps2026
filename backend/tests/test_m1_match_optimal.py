@@ -1,3 +1,4 @@
+# Tests that the optimal matcher finds the largest and cheapest matching, checked against brute force.
 from itertools import combinations, permutations
 from math import hypot
 
@@ -6,6 +7,7 @@ import pytest
 from hipparchus import m1_evaluation as m1
 
 
+# A truth or detection row at (x, y) on an image.
 def row(i, x, y=0, image="x"):
     return {"id": i, "image": image, "x": x, "y": y}
 
@@ -17,6 +19,7 @@ def test_greedy_loses_a_feasible_link_and_candidate_recovers_it():
     assert m1.match_optimal(truth, dets, .6) == {"a": "d2", "b": "d1"}
 
 
+# Brute force: the largest number of links within the radius and the smallest total distance for that number.
 def exhaustive(truth, dets, radius):
     for k in range(min(len(truth), len(dets)), -1, -1):
         costs = []

@@ -73,6 +73,7 @@ def test_runs_hand_computed_and_edges():
 
 # ---------- the flag planes: hand-computed counts ----------
 
+# Flag array with a few flagged pixels at known distances from the target.
 def _flags():
     # 9 x 9, target at (4, 4): the aperture is d2 <= 2^2, the annulus 4^2 <= d2 <= 7^2 (read from compare, see the assertions below).
     f = np.zeros((9, 9), dtype=np.int64)
@@ -104,6 +105,7 @@ def test_plane_counts_inside_and_outside_the_aperture_and_unnamed_bits():
     assert fl.n_named_in_header == 4 and fl.available
 
 
+# Decode run-length data on the 9 x 9 test grid.
 def decode(runs):
     return overlays.decode_runs(runs, (9, 9))
 
@@ -125,6 +127,7 @@ def test_an_empty_flags_plane_with_no_named_planes_says_so():
 RA, DEC = 76.956, 30.401
 
 
+# Analysis stored in a temporary cache with a synthetic cutout that is never fetched.
 @pytest.fixture
 def analysis(tmp_path, monkeypatch):
     cache = tmp_path / "cache"
@@ -213,6 +216,7 @@ def test_overlays_do_not_change_what_the_quality_rules_decide(analysis):
 
 # ---------- contract with api.ts (same reader as test_api_contracts) ----------
 
+# The app's OpenAPI document.
 def _spec():
     return app.openapi()
 

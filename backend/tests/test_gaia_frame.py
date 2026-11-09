@@ -8,6 +8,7 @@ from astropy.wcs import WCS
 from hipparchus import archive, catalogs, gaia_frame
 
 
+# A fake epoch: a blank 40 by 40 pixel image with its sky mapping and date.
 def _ep(mjd):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -17,12 +18,14 @@ def _ep(mjd):
     return SimpleNamespace(image=np.zeros((40, 40)), wcs=w, mjd=mjd, obs_id="E1")
 
 
+# Switch the archive to live mode and empty the catalogue cache before each test.
 @pytest.fixture(autouse=True)
 def _live(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", False)
     gaia_frame._CACHE.clear()
 
 
+# A catalogue answer in the shape the module expects, holding the given rows.
 def _answer(rows):
     return {"status": "ok", "server": "test", "rows": rows, "empty": not rows, "errors": []}
 

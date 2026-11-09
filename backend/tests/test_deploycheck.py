@@ -15,12 +15,14 @@ SAFE_LIVE = {"HIPPARCHUS_PUBLIC": "1", "HIPPARCHUS_PUBLIC_LIVE": "1", "HIPPARCHU
 SAFE_STORED = {"HIPPARCHUS_PUBLIC": "1", "HIPPARCHUS_TRUSTED_PROXY_HOPS": "0", "HIPPARCHUS_CACHE_DIR": "/srv/hipparchus/cache"}
 
 
+# Build a settings environment from a base, filling in the temporary path; UNSET removes a variable.
 def env(tmp_path, base, **kw):
     e = {k: v.format(tmp=tmp_path) for k, v in base.items()}
     e.update({k: str(v) for k, v in kw.items()})
     return {k: v for k, v in e.items() if v != "UNSET"}
 
 
+# Findings that belong to one rule.
 def hit(findings, rule):
     return [f for f in findings if f.rule == rule]
 
@@ -147,6 +149,7 @@ def test_log_findings_logs_and_never_raises(tmp_path, caplog, monkeypatch):
     assert D.log_findings({}) == []
 
 
+# Run the deploy check command in a clean child process and return the result.
 def run_cli(tmp_path, base, *args, **kw):
     site = Path(__import__("fastapi").__file__).resolve().parents[1]
     backend = Path(__file__).resolve().parents[1]

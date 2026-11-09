@@ -56,6 +56,7 @@ VIZIER_ROW = "2776162887566514560\t12.082954\t13.498788\t-0.592\t2.960\t19.73\n"
 
 def _stub(monkeypatch, gator, vizier):
     """Replace the network call: each argument is a text to return or an exception to raise."""
+    # Stand-in for the catalogue request: returns the stubbed answer or raises the stubbed error for each service.
     def fake(url, params, timeout):
         what = gator if url == c.GATOR_URL else vizier
         if isinstance(what, Exception):

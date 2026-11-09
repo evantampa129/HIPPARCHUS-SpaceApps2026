@@ -19,7 +19,9 @@ from target_evidence_synth import build_dir
 
 BACKEND = Path(__file__).resolve().parents[1]
 
+# Folder with the operator-supplied real cutouts, if configured.
 REAL = os.environ.get("HIPPARCHUS_TARGET_EVIDENCE_DIR", "")
+# Marker that skips the tests of the real cutouts when they are not available.
 real_dir = pytest.mark.skipif(not REAL or not (Path(REAL) / "retrieval_ledger.json").is_file(),
                               reason="HIPPARCHUS_TARGET_EVIDENCE_DIR is not set (or has no retrieval_ledger.json): the 23 real cutouts are operator-supplied, not in the repository")
 
@@ -44,6 +46,7 @@ def fresh(monkeypatch):
 
 # ---------------------------------------------------------------- the synthetic evidence directory
 
+# A synthetic evidence directory, selected through the environment.
 @pytest.fixture
 def evdir(tmp_path, monkeypatch):
     d = build_dir(tmp_path / "evidence")
@@ -290,10 +293,12 @@ def test_search_supported_with_a_synthetic_directory_has_no_stored_listing_so_st
 
 # ---------------------------------------------------------------- a misconfigured directory never breaks anything else
 
+# Read the retrieval ledger of an evidence directory.
 def _ledger(d):
     return json.loads((d / "retrieval_ledger.json").read_text())
 
 
+# Write a modified ledger back and reset the evidence module.
 def _write_ledger(d, led):
     (d / "retrieval_ledger.json").write_text(json.dumps(led))
     te.reset_for_tests()
@@ -438,6 +443,7 @@ def test_real_every_file_matches_the_ledger_sha256_independently_of_our_verifier
         del os.environ[te.ENV_DIR]
 
 
+# Point the evidence module at the real cutouts.
 @pytest.fixture
 def real(monkeypatch):
     monkeypatch.setenv(te.ENV_DIR, REAL)

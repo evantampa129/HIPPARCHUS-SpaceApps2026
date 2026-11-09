@@ -14,6 +14,7 @@ from scipy.special import logsumexp
 SEEDS = list(range(30))
 
 
+# Share of seeds whose label equals `label`, plus the full label counts.
 def agree(spec, label):
     c = V.label_agreement(spec, SEEDS)["counts"]
     return c.get(label, 0) / len(SEEDS), c
@@ -57,6 +58,7 @@ def test_h1_truth_is_labelled_with_the_merged_label_and_h3_truth_with_h3():
     assert rate3 == 1.0, c3
 
 
+# The documented labelling rule written out again, so the module's own version can be checked against it.
 def independent_label(lbf, identity_epochs):
     """The documented rule, re-implemented: argmax over H0..H3, ties to the simpler; H1/H3 win merge when epochs are exposures."""
     best = max(("H0", "H1", "H2", "H3"), key=lambda h: (lbf[h], -("H0", "H1", "H2", "H3").index(h)))
@@ -103,6 +105,7 @@ def test_bayes_factors_are_not_probabilities():
     # the same data and the same truth: an arbitrary prior scale moves the 'normalised' H2 share from >0.9 to <0.3, so it is no probability of H2
     assert pseudo[3.0] > 0.9 and pseudo[1e4] < 0.3
 
+    # Collect every dict key of a nested result into `acc`.
     def keys(o, acc):
         if isinstance(o, dict):
             for k, v in o.items():
@@ -122,6 +125,7 @@ def test_bayes_factors_are_not_probabilities():
 
 # ---------------------------------------------------------------- independent quadrature of marginal likelihoods
 
+# Covariance rebuilt from the pair lists without the module's own matrix, to cross-check it.
 def own_cov(place, extra=0.0):
     """Covariance from the pair lists, built without the module's B: sum over exposures of variance * g g^T plus the mismatch term."""
     n = place.n
@@ -133,11 +137,13 @@ def own_cov(place, extra=0.0):
     return C + (place.mismatch * place.sigma_ref) ** 2 * np.eye(n), cols
 
 
+# Gaussian log density of `d` under covariance `C`, computed directly with slogdet.
 def own_logpdf(d, C):
     s, ld = np.linalg.slogdet(2 * math.pi * C)
     return -0.5 * (ld + d @ np.linalg.solve(C, d))
 
 
+# Build a prepared place from simulated truth for the marginal-likelihood checks.
 def _prepared(seed, truth, **kw):
     g = V.generate(V.TruthSpec(truth=truth, **kw), np.random.default_rng(seed))
     p = bb.PreparedPlace(g["a"], g["b"], g["d"], np.ones(len(g["d"])), np.ones(len(g["d"])), 40.0, mismatch=0.05)

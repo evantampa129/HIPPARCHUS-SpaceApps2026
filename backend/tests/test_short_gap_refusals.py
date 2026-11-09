@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import make_short_gap_refusals as msg  # noqa: E402
 
+# Stored result of the short-gap refusal study.
 EV = json.loads((ROOT / "submission" / "evidence" / "short_gap_refusals.json").read_text())
+# Text of the dense-cadence plan, which must report the same result.
 PLAN = (ROOT / "docs" / "DENSE_CADENCE_PLAN.md").read_text()
 
 

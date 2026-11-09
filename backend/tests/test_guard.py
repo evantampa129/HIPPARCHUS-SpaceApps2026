@@ -19,6 +19,7 @@ from hipparchus.guard import (
 )
 
 
+# A small stand-in API: an analyze route that records its query (and can be slow), plus observations and health routes.
 def _stub(delay: float = 0.0):
     inner = FastAPI()
     inner.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
@@ -41,6 +42,7 @@ def _stub(delay: float = 0.0):
     return inner, seen
 
 
+# Wrap the stub in the public guard, with the given settings changed.
 def _guard(inner, **kw):
     s = Settings()
     for k, v in kw.items():
@@ -109,6 +111,7 @@ def test_read_only_and_cors_and_query_length():
     assert ok.headers.get("access-control-allow-origin")
 
 
+# Run a coroutine to completion.
 def _run(coro):
     return asyncio.run(coro)
 

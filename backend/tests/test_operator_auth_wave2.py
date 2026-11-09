@@ -15,6 +15,7 @@ T2 = "second-" + "Z9y8X7w6" * 5
 H = lambda t: {"Authorization": f"Bearer {t}"}
 
 
+# Small app with the job routes; counts how often the protected route is reached.
 def stub(calls=None):
     app = FastAPI()
     def hit():
@@ -26,16 +27,19 @@ def stub(calls=None):
     return app
 
 
+# Write a token file with the given content and permissions.
 def tokfile(tmp_path, content=T1, mode=0o600, name="tok"):
     p = tmp_path / name; p.write_text(content + "\n"); p.chmod(mode); return p
 
 
+# Client behind operator auth with a rotating token file; returns the file path and the client.
 def rotating(tmp_path, audit=None, **kw):
     p = tokfile(tmp_path)
     src = O.TokenSource(p, audit)
     return p, TestClient(O.OperatorAuth(stub(), source=src, audit=audit, throttle=O.FailureThrottle(max_failures=1000), **kw), raise_server_exceptions=False)
 
 
+# Replace the token file atomically with new content.
 def replace_with(p: Path, content: str, mode=0o600):
     tmp = p.with_name(p.name + ".new"); tmp.write_text(content + "\n"); tmp.chmod(mode); os.replace(tmp, p)
 
@@ -172,6 +176,7 @@ def test_concurrent_writers_never_interleave_records(tmp_path):
     log = tmp_path / "audit.log"
     audits = [O.AuditLog(log) for _ in range(4)]
     barrier = threading.Barrier(8)
+    # One thread writing 100 audit records.
     def work(i):
         barrier.wait()
         for _ in range(100): audits[i % 4].write("wrong", f"10.0.0.{i}", "GET", 403)
@@ -240,6 +245,7 @@ def test_throttle_boundaries_are_exact():
 def test_concurrent_failures_are_all_counted_and_trip_the_throttle_exactly(tmp_path):
     t = O.FailureThrottle(max_failures=50, window_s=1000)
     barrier = threading.Barrier(10)
+    # One thread failing the throttle five times.
     def work():
         barrier.wait()
         for _ in range(5): t.fail("c")

@@ -1,3 +1,4 @@
+# Tests for the gate contract files and the gate state file.
 import json
 
 import pytest

@@ -1,3 +1,4 @@
+# Tests for the candidate trend score: edge cases and agreement with a dense reference and with the frozen score.
 import math
 from decimal import Decimal, localcontext
 
@@ -8,6 +9,7 @@ from hipparchus.bayes_baseline import trend_score as frozen_trend
 from hipparchus.bayes_trend_candidate import trend_score
 
 
+# A place of three pairs among exposures a, b and c, with the given time of each exposure.
 def place(times):
     return PreparedPlace(["a", "b", "a"], ["b", "c", "c"], [0.5, 1, 1.5],
                          [1, 1, 1], [1, 1, 1], 2, mjd=times)

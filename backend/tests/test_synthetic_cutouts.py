@@ -15,11 +15,15 @@ from astropy.io import fits
 from hipparchus import candidates_api as ca
 
 BACKEND = Path(__file__).resolve().parents[1]
+# Script that builds the synthetic dataset.
 GEN = BACKEND / "scripts" / "synthetic_cutouts.py"
+# Committed digests of the synthetic files.
 DIGESTS = BACKEND / "tests" / "fixtures" / "synthetic_offline.digests.json"
+# Two candidate ids used in the synthetic scenarios.
 C1, C2 = "hc-6f2e8ca680bf", "hc-8df9b490a668"
 
 
+# Build the synthetic dataset into the given folder in a fresh interpreter.
 def _generate(out: Path):
     site = Path(__import__("astropy").__file__).resolve().parents[1]
     return subprocess.run([sys.executable, "-S", str(GEN), "--out", str(out)], capture_output=True, text=True, cwd=str(BACKEND), timeout=240,
@@ -35,11 +39,13 @@ def FX(tmp_path_factory):
     return out
 
 
+# The manifest written with the synthetic dataset.
 @pytest.fixture(scope="module")
 def MANIFEST(FX):
     return json.loads((FX / "DEMO_MANIFEST.json").read_text())
 
 
+# Run a code string in a fresh interpreter with the backend on the path and return the finished process.
 def _sub(code, env_extra, *args, timeout=240):
     site = Path(__import__("fastapi").__file__).resolve().parents[1]
     env = {"PATH": os.environ["PATH"], "HOME": "/tmp", "PYTHONPATH": f"{BACKEND}:{BACKEND / 'tests'}:{site}", "PYTHONDONTWRITEBYTECODE": "1", **env_extra}
@@ -103,6 +109,7 @@ def test_the_application_refuses_to_start_when_synthetic_and_real_could_be_mixed
     assert r.returncode != 0 and message in r.stderr, r.stderr[-600:]
 
 
+# Script run in a child interpreter: serves the synthetic dataset and records the labelled responses.
 SCENARIO = r'''
 import json, os, sys
 sys.path[:0] = [sys.argv[1], sys.argv[1] + "/tests"]

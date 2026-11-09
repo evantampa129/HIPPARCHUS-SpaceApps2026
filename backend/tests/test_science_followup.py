@@ -7,9 +7,11 @@ from types import SimpleNamespace
 
 from hipparchus import motion
 
+# Folder with the scripts under test.
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 
+# Import a script from the scripts folder by name.
 def load(name):
     spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)

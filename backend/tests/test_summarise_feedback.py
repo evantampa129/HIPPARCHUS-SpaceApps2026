@@ -4,10 +4,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Synthetic feedback table used as input.
 FIX = ROOT / "backend" / "tests" / "fixtures" / "feedback_synthetic.csv"
+# The script under test.
 SCRIPT = ROOT / "backend" / "scripts" / "summarise_feedback.py"
 
 
+# Run the summary script on the fixture and return the finished process and the output path.
 def _run(tmp_path, *extra):
     out = tmp_path / "f.md"
     r = subprocess.run([sys.executable, str(SCRIPT), str(FIX), "--out", str(out), *extra], capture_output=True, text=True)

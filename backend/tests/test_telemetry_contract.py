@@ -6,9 +6,11 @@ from contract_helpers import check_fixture, first_fixture, fixture_params
 from m3_contracts import adapter, common, telemetry
 from m3_contracts.constants import COUNTER_NAMES, RESOURCE_LIMIT_MAX
 
+# Reference records taken from the contract fixtures.
 JOB = first_fixture("telemetry.job", "job_row_ok")
 CONTENT = first_fixture("telemetry.ledger", "ledger_grid3_ok")["hypotheses"][0]
 OPER = first_fixture("telemetry.pair", "pair_ok")["operational"]
+# Every resource-limit field plus the two extra limits.
 LIMITS = list(RESOURCE_LIMIT_MAX) + ["blas_threads", "concurrent_jobs"]
 
 
@@ -39,6 +41,7 @@ def test_resource_limits_block_itself_is_mandatory_and_capped():
     assert RESOURCE_LIMIT_MAX["memory_hard_limit_mib"] == 1024 and RESOURCE_LIMIT_MAX["max_tasks"] == 8
 
 
+# Build a job row and one ledger row per scheduled q for a family and arm.
 def _ledger(family, arm, drop=None):
     job = json.loads(json.dumps(JOB))
     qs = adapter.expected_q_schedule(family, arm)

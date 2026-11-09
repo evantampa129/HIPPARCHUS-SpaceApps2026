@@ -9,6 +9,7 @@ from hipparchus.api import TARGETS, app
 client = TestClient(app)
 
 
+# True when every cutout file of the preset is present on this machine.
 def _stored(t) -> bool:
     names = cutouts.preset_cutout_files([t])
     return bool(names) and all((cutouts.CACHE_DIR / n).is_file() for n in names)

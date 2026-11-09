@@ -11,6 +11,7 @@ TEXT = {".md", ".tex", ".html", ".tsx", ".ts", ".py", ".json", ".mjs", ".txt", "
 SELF = {"backend/tests/test_no_old_comparison_star_wording.py"}
 
 
+# Names of all files tracked by git.
 def _tracked() -> list[str]:
     return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
 

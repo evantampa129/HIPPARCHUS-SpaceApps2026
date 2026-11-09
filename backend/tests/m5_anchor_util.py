@@ -15,6 +15,7 @@ BACKEND = HERE.parent
 CHILD_ENV = {**os.environ, "PYTHONPATH": os.pathsep.join([str(HERE), str(BACKEND)]), "HIPPARCHUS_OFFLINE": "1"}
 
 
+# Write an operator key file readable only by its owner.
 def key_file(tmp_path, data=b"k" * 40, name="op.key"):
     p = tmp_path / name
     p.write_bytes(data)
@@ -30,19 +31,23 @@ def set_mode(tmp_path, monkeypatch, mode):
         monkeypatch.delenv(jc.KEY_FILE_ENV, raising=False)
 
 
+# Open a job store inside the test folder.
 def new_store(tmp_path, name="jobs.db"):
     return jobs.JobStore(tmp_path / name, input_root=tmp_path)
 
 
+# Submit one selftest job and return it.
 def new_job(store, value="a", **params):
     job, _ = store.submit("selftest", {"value": value, **params}, max_attempts=3)
     return job
 
 
+# Open the checkpoint of a job for one attempt.
 def cp_of(store, job, attempt=1):
     return store.checkpoint(job.job_id, attempt)
 
 
+# Append n numbered items to a checkpoint and return it.
 def fill(store, job, n, attempt=1, start=0):
     cp = cp_of(store, job, attempt)
     for i in range(start, start + n):
@@ -50,21 +55,25 @@ def fill(store, job, n, attempt=1, start=0):
     return cp
 
 
+# Copy the bytes of a checkpoint file and its anchor file.
 def snap(cp):
     return cp.path.read_bytes(), cp.anchor_path.read_bytes()
 
 
+# Put saved checkpoint and anchor bytes back, to replay an older state.
 def restore(cp, pair):
     cp.path.write_bytes(pair[0])
     cp.anchor_path.write_bytes(pair[1])
 
 
+# Read every anchor row in the database, keyed by job id.
 def db_rows(store):
     with sqlite3.connect(store.path) as c:
         c.row_factory = sqlite3.Row
         return {r["job_id"]: dict(r) for r in c.execute("SELECT * FROM checkpoint_anchors")}
 
 
+# Run one SQL statement directly on the job database and commit it.
 def db_exec(store, sql, args=()):
     c = sqlite3.connect(store.path)
     try:

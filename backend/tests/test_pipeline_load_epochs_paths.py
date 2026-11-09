@@ -3,6 +3,7 @@ import pytest
 from hipparchus import cutouts, pipeline
 
 
+# Archive answer with `n` observations on one detector and one on another.
 def _manifest(n):
     obs = [{"detector": "D1", "access_url": f"u{i}", "obs_id": f"o{i}"} for i in range(n)]
     obs.append({"detector": "D2", "access_url": "other", "obs_id": "x"})

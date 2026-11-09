@@ -19,6 +19,7 @@ from hipparchus.checkpoint import (
 from m5_snapshot_util import publish
 
 
+# Build a job service with the given allow-list and settings.
 def make(tmp_path, allow=("selftest",), **kw):
     s = JobsSettings(db_path=tmp_path / "jobs.db", input_root=tmp_path / "inputs", allow=frozenset(allow),
                      modules=("hipparchus.jobs_registry",), **kw)
@@ -34,6 +35,7 @@ def test_h1_loop_runs_without_a_window(tmp_path):
     svc, _ = make(tmp_path, run_in_process=True)
     seen = {}
 
+    # Stand-in runner that records how it was started.
     class FakeRunner:
         stale_after_s = 30.0
 
@@ -48,6 +50,7 @@ def test_h1_loop_runs_without_a_window(tmp_path):
 
 # ---------- H2: orphans, recovery, cancellation ----------
 
+# Put a job in the queue without the checks a normal submission does.
 def _queue_raw(svc, name, params):
     job, created = svc.store.submit(name, params, [], 1, None)
     assert created
@@ -102,7 +105,7 @@ def test_h2_an_accepted_cancel_of_a_lost_running_job_is_honoured_not_requeued(tm
         c.execute("UPDATE jobs SET max_attempts=3 WHERE job_id=?", (jid,))
     assert svc.store.cancel(jid) is True                          # accepted while RUNNING
     state = svc.store.finish_attempt(jid, job.attempts, "lost", None, "runner lost")
-    assert state == jobs.CANCELLED                                # M3: used to be QUEUED and run again
+    assert state == jobs.CANCELLED                                # used to be QUEUED and run again
     assert svc.store.get(jid).state == jobs.CANCELLED
 
 
@@ -248,6 +251,7 @@ def test_submit_rechecks_shared_policy_in_its_write_transaction(tmp_path, monkey
     svc.startup_recovery()
     input_entries = manifest.input_entries
 
+    # Revoke the allow-list while the input is being prepared.
     def revoke_during_preparation(*args, **kwargs):
         svc.store.set_execution_allowlist((), replace=True)
         return input_entries(*args, **kwargs)
@@ -266,6 +270,7 @@ def test_restart_republishes_exact_manifest_without_reexecuting_job(tmp_path, mo
     write_manifest = manifest.write_manifest
     original = {}
 
+    # Manifest write that fails once after the file is written.
     def fail_once(path, record):
         original.update(record)
         if file_written:
@@ -299,11 +304,13 @@ def test_shutdown_during_input_verification_prevents_spawn(tmp_path, monkeypatch
     verify_inputs = manifest.verify_inputs
     set_worker = svc.store.set_worker
 
+    # Pause input preparation so the test can shut down in the middle of it.
     def pause_preparation(*args):
         entered.set()
         assert release.wait(5)
         return verify_inputs(*args)
 
+    # Record the spawned worker's process id.
     def record_worker(job_id, pid):
         spawned.append(pid)
         set_worker(job_id, pid)
@@ -358,6 +365,7 @@ def test_h3_a_read_does_not_wait_behind_a_writer(tmp_path):
     held = threading.Event()
     release = threading.Event()
 
+    # Hold the write lock of the database until released.
     def writer():
         with svc.store._tx():          # BEGIN IMMEDIATE: holds the write lock
             held.set()
@@ -403,6 +411,7 @@ def test_h3_read_connection_cannot_write(tmp_path):
 
 # ---------- H4: COMPLETED_AND_VALIDATED is no longer cheap ----------
 
+# Run checkpoint with a script file and the given stages.
 def _cp(tmp_path, stages=("a",), **kw):
     code = tmp_path / "script.py"
     code.write_text("x = 1\n")

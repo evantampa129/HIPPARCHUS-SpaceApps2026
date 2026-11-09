@@ -12,7 +12,9 @@ from pathlib import Path
 
 import pytest
 
+# Backend folder, put on the path of each child interpreter.
 BACKEND = Path(__file__).resolve().parents[1]
+# Script run in a child interpreter: lists every route of the app and calls each one under the network guard.
 ENUM = r'''
 import json, os, re, sys, tempfile
 from pathlib import Path
@@ -54,6 +56,7 @@ for p in ("/api/explore/hips", "/api/explore/resolve"):
 print("RESULT" + json.dumps({"mode": "offline" if offline else ("public+live" if live else "public (stored-only default)"), "bodies": bodies, "routes": rows, "total_attempts": len(G.ATTEMPTS),
                              "hosts": sorted({a.split(":", 1)[1] for a in G.ATTEMPTS})}))
 '''
+# Script run in a child interpreter: sends many spellings of the slow routes' URLs through the guard.
 VARIANTS = r'''
 import asyncio, json, os, sys, tempfile
 from pathlib import Path
@@ -91,9 +94,11 @@ for v in VARIANTS:
     rows.append({"path": v, "status": st, "handled_by": who, "snippet": text[:90]})
 print("RESULT" + json.dumps(rows))
 '''
+# The four routes that may reach IRSA or CDS when the operator opt-in is set.
 LIVE_ROUTES = {"/analyze", "/observations", "/explore/hips", "/explore/resolve"}
 
 
+# Run a script in a fresh interpreter (the mode is read at import) and return its JSON result.
 def run(script: str, *args: str, timeout=240) -> dict:
     site = next((Path(sys.prefix) / "lib").glob("python3.*/site-packages"))
     env = {"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/tmp"), "PYTHONPATH": f"{BACKEND}:{site}", "PYTHONDONTWRITEBYTECODE": "1"}
@@ -103,6 +108,7 @@ def run(script: str, *args: str, timeout=240) -> dict:
     return json.loads(line[6:])
 
 
+# One route enumeration shared by the stored-only tests.
 @pytest.fixture(scope="module")
 def stored_only():
     return run(ENUM)
@@ -149,6 +155,7 @@ import asyncio
 from hipparchus.guard import PublicGuard, Settings
 
 
+# Build a public guard around a dummy app that trusts the given number of proxy hops.
 def _guard(hops: int):
     async def app(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
@@ -157,6 +164,7 @@ def _guard(hops: int):
     return PublicGuard(app, s)
 
 
+# Send one request through the guard with the given X-Forwarded-For value and return the status code.
 async def _hit(g, xff: str | None, peer="198.51.100.7"):
     headers = [(b"x-forwarded-for", xff.encode())] if xff else []
     scope = {"type": "http", "method": "GET", "path": "/api/analyze", "query_string": b"ra=10&dec=10&detector=SPHEREx-D1&limit=2", "headers": headers, "client": (peer, 1)}

@@ -17,6 +17,7 @@ import make_ai_assets_registry as reg  # noqa: E402
 RAW_AI = re.compile(r"(lockup|aethenova_name|aethenova-logo_ai|hipparchus-logo_ai|aithenova|_wordmark_(light|dark)\.webp|hipparchus-mark_ai)")
 
 
+# Read a repository file as text.
 def read(p):
     return (ROOT / p).read_text()
 
@@ -90,7 +91,7 @@ def test_docs_state_the_rule():
         assert "watermark" in t.lower() and "typeset" in t.lower(), f
 
 
-# --- the rendered deck (pptx and pdf) and the film end card, checked as pictures (owner, 2026-12-14) ---
+# --- the rendered deck (pptx and pdf) and the film end card, checked as pictures ---
 import shutil
 import pytest
 import subprocess
@@ -100,6 +101,7 @@ _NEED = pytest.mark.skipif(not all(shutil.which(t) for t in ("pdftoppm", "tesser
                            reason="needs pdftoppm, tesseract, ffmpeg (environment tools, present on the build machine)")
 
 
+# Run tesseract on a picture and return its text in lower case without spaces.
 def _ocr(png: Path) -> str:
     return subprocess.run(["tesseract", str(png), "-", "--psm", "11"], capture_output=True, text=True).stdout.lower().replace(" ", "")
 
@@ -141,7 +143,7 @@ def test_film_end_card_frame_shows_the_watermark_and_the_film_is_short():
         assert re.search(r"a[il1|]-?generated", _ocr(out)), "the end card has no visible AI-generated watermark"
 
 
-# --- scope of the mark (owner, 2026-12-14): only AI-made images carry "AI-generated"; science images, charts, screenshots, Manim frames and pages never do ---
+# --- scope of the mark: only AI-made images carry "AI-generated"; science images, charts, screenshots, Manim frames and pages never do ---
 # The footer credits line "Logos are AI-generated." is text, not a mark: it is allowed inside screenshots of the app.
 _MARK = re.compile(r"(?<!logosare)a[il1|]-?generated")
 def test_every_app_and_judge_mode_watermark_sits_on_the_ai_symbol():

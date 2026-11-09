@@ -11,6 +11,7 @@ from hipparchus.compare import photometry
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# A pure-noise host image with its variance map and an empty mask.
 def host(seed=0, shape=(58, 58), sigma=1.0):
     rng = np.random.default_rng(seed)
     img = rng.normal(0.0, sigma, shape)
@@ -246,6 +247,7 @@ def test_design_effect_and_effective_interval():
     assert np.isnan(I.design_effect(np.ones(20), np.arange(20)))                             # no variation: undefined
 
 
+# Fake injection results over three brightness levels, with a made-up detected flag.
 def _fake_rows(n=60, seed=0):
     rng = np.random.default_rng(seed)
     rows = []

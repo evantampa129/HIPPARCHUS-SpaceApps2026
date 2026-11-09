@@ -17,12 +17,14 @@ from hipparchus.guard import prune_cache, prune_manifests
 BACKEND = Path(__file__).resolve().parents[1]
 
 
+# Write a dummy file of n bytes, optionally with an older modification time.
 def fits(path: Path, n: int, *, age: float = 0.0):
     path.write_bytes(b"x" * n)
     if age:
         t = time.time() - age; os.utime(path, (t, t))
 
 
+# Run fn(i) in n threads released together and fail if any raised.
 def run_threads(n, fn):
     barrier = threading.Barrier(n); errors = []
     def work(i):
@@ -162,10 +164,12 @@ def test_readers_never_observe_a_partial_file_while_it_is_atomically_replaced(tm
     a, b = b"A" * 400_000, b"B" * 900_000
     cache_io.atomic_write(dest, a)
     stop = threading.Event(); bad = []
+    # Keep rewriting one file with one of two whole contents.
     def writer(i):
         for n in range(150):
             cache_io.atomic_write(dest, a if n % 2 else b)
         stop.set()
+    # Keep reading the file and record any content that is neither whole version.
     def reader(i):
         while not stop.is_set():
             data = dest.read_bytes()
@@ -180,6 +184,7 @@ def test_readers_never_observe_a_partial_file_while_it_is_atomically_replaced(tm
 def test_concurrent_fetches_of_one_cutout_publish_one_consistent_entry(tmp_path, monkeypatch):
     import httpx
     payload = b"SIMPLE" + b"1" * 20000; hits = []
+    # Fake streaming response that counts how often the body is read.
     class Resp:
         request = type("R", (), {"url": "https://irsa.example.invalid/x"})()
         def raise_for_status(self): pass
@@ -201,6 +206,7 @@ def test_concurrent_pruners_never_delete_protected_cutouts_and_never_crash(tmp_p
     for i in range(4): fits(c / f"p{i}.fits", 300_000, age=10_000 + i)         # the OLDEST files are the protected ones: LRU alone would take them first
     for i in range(30): fits(c / f"u{i}.fits", 100_000, age=100 + i); (c / f"u{i}.json").write_text("{}")
     removed = []
+    # Prune the cache again and again while other threads add files.
     def work(i):
         for n in range(20):
             removed.append(prune_cache(c, 1_500_000, frozenset(protected)))
@@ -216,6 +222,7 @@ def test_pruners_survive_files_disappearing_under_them(tmp_path, monkeypatch):
     c = tmp_path / "cache"; c.mkdir(); m = tmp_path / "man"; m.mkdir()
     for i in range(5): fits(c / f"c{i}.fits", 400_000); (m / f"obs_{i}.json").write_text("{}")
     real = Path.glob
+    # Path.glob stand-in that also lists a file that does not exist.
     def ghosts(self, pat):
         yield from real(self, pat); yield self / ("ghost.fits" if pat == "*.fits" else "obs_ghost.json")      # listed by glob, gone before stat (another worker)
     monkeypatch.setattr(Path, "glob", ghosts)
@@ -227,6 +234,7 @@ def test_manifest_pruning_in_parallel_with_deleters_never_raises_and_keeps_prote
     m = tmp_path / "man"; m.mkdir()
     prot = {"obs_76.9560_+30.4010.json"}; (m / next(iter(prot))).write_text("{}")
     for i in range(60): (m / f"obs_{i}.0000_+1.0000.json").write_text("{}")
+    # Prune manifests while another thread deletes some of them.
     def work(i):
         for _ in range(10):
             prune_manifests(m, 5, prot)

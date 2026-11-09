@@ -8,9 +8,13 @@ import pytest
 from hipparchus import resolve_cache as rc
 from hipparchus.sesame import DEFAULT_ENDPOINTS, SesameClient
 
+# Folder with saved Sesame replies.
 FX = Path(__file__).parent / "fixtures"
+# Saved reply for a known object (GD 71).
 GD71 = (FX / "sesame_gd71.xml").read_bytes()
+# Saved reply for an object the service does not know.
 UNKNOWN = (FX / "sesame_unknown.xml").read_bytes()
+# Two fake Sesame endpoints.
 A, B = "https://a.test/sesame", "https://b.test/sesame"
 
 
@@ -47,6 +51,7 @@ def make(handlers, **kw):
     return SesameClient(**opts), seen, clock
 
 
+# A successful reply carrying the given body.
 def ok(body=GD71):
     return httpx.Response(200, content=body)
 

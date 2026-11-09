@@ -6,12 +6,14 @@ from hipparchus import archive, neossat
 CSV = "observationID,time_bounds_lower,time_exposure\nNEOS_SCI_2023001000000,60000.5,100.0\n"
 
 
+# Turn the archive switch on and clear the NEOSSat cache.
 @pytest.fixture(autouse=True)
 def _live(monkeypatch):
     monkeypatch.setattr(archive, "OFFLINE", False)
     neossat._CACHE.clear()
 
 
+# Minimal stand-in for an HTTP response.
 class _R:
     def __init__(self, text, status=200):
         self.text, self.status_code = text, status
@@ -79,6 +81,7 @@ def test_an_observation_gets_a_preview_address_when_cadc_lists_one_and_none_when
 
 def test_a_failed_preview_query_never_breaks_the_list(monkeypatch):
     answers = iter([_R(CSV)])
+    # Stand-in POST that serves the prepared answers one by one.
     def post(*a, **k):
         try:
             return next(answers)

@@ -19,6 +19,7 @@ RA, DEC, DET = 76.9560, 30.4010, "SPHEREx-D1"
 KNOWN_DRIFT = {"max_abs_z"}
 
 
+# Compare a live result with the stored one field by field, with a small numeric tolerance.
 def _close(x, y, path=""):
     if isinstance(x, dict):
         # The frozen file keeps the published fields; a live result also carries in-memory arrays and extra counters. Every stored field must match.

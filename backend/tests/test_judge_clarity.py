@@ -9,7 +9,7 @@ def test_five_nav_items_and_three_big_buttons_in_order():
     nav = re.search(r"<nav[^>]*>(.*?)</nav>", PAGE, re.S).group(1)
     assert re.findall(r"<a [^>]*>([^<]+)</a>", nav) == ["Cases", "Film", "Report", "Slides", "Reproduce"]
     btn = re.search(r"class='bigbuttons'.*?</div>", PAGE, re.S).group(0)
-    assert re.findall(r"<b>([^<]+)</b>", btn) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]  # RULE CHANGE (owner 2026-12-14, video + report): the Start-here block holds the film and three buttons; cases and Reproduce stay in the nav
+    assert re.findall(r"<b>([^<]+)</b>", btn) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]  # RULE CHANGE (owner): the Start-here block holds the film and three buttons; cases and Reproduce stay in the nav
     assert PAGE.index("class='bigbuttons'") < PAGE.index("id='cases'")
     assert "Checklist" not in nav
 

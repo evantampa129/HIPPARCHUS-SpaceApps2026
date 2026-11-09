@@ -17,12 +17,14 @@ from hipparchus.quality import Epoch
 STORED = ROOT / "submission" / "evidence" / "proper_motion.json"
 
 
+# Synthetic epoch with a blank image and small constant variance.
 def _epoch(i, mjd, wcs, n=29):
     var = np.full((n, n), 0.0004)
     return Epoch(obs_id=f"syn_{i}", detector=1, mjd=mjd, date_obs="", image=np.zeros((n, n)), variance=var, bad=np.zeros((n, n), bool),
                  wcs=wcs, x=14.0, y=14.0, wavelength_um=1.0, bandwidth_um=0.01, psf_fwhm_arcsec=9.0)
 
 
+# Sky-projected coordinate system with the target at the stamp centre.
 def _wcs(ra=150.0, dec=-20.0, n=29):
     w = WCS(naxis=2)
     w.wcs.crpix = [14.0 + 1, 14.0 + 1]
@@ -32,6 +34,7 @@ def _wcs(ra=150.0, dec=-20.0, n=29):
     return w
 
 
+# Synthetic epochs and fit rows for a source moving with proper motion `mu`.
 def _synthetic(mu, seed):
     w = _wcs()
     epochs = [_epoch(i, 60800.0 + 25.0 * i, w) for i in range(14)]

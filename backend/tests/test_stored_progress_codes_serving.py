@@ -8,11 +8,13 @@ from hipparchus import api, api_explore, archive, errors, pipeline, progress, se
 from hipparchus.guard import PublicGuard, Settings
 
 client = TestClient(api.app)
+# A fixed 16-character analysis id used in the requests.
 PID = "0123456789abcdef"
+# The RW Aur preset as (RA, Dec, detector).
 RW = (76.956, 30.401, "SPHEREx-D1")
 
 
-# ------------------------------------------------------------------ H3: progress of a stored result
+# ------------------------------------------------------------------ progress of a stored result
 
 def test_a_live_request_has_stored_false_and_no_message_and_keeps_every_old_field(monkeypatch):
     monkeypatch.setattr(progress, "_ENTRIES", {})
@@ -67,7 +69,7 @@ def test_the_endpoint_hints_stored_for_a_preset_whose_cutouts_are_all_present(mo
     assert client.get(f"/progress/{PID}").json()["stored"] is False
 
 
-# ------------------------------------------------------------------ H4: stable codes next to the unchanged sentences
+# ------------------------------------------------------------------ stable codes next to the unchanged sentences
 
 def test_the_error_codes_are_declared_and_the_dedicated_exception_keeps_the_old_body_shape():
     app = FastAPI()
@@ -86,7 +88,7 @@ def test_name_lookup_disabled_on_a_stored_only_server_is_503_with_its_code_and_t
     monkeypatch.setattr(archive, "OFFLINE", True)
     monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("no connection may be made"))
     api_explore._RESOLVE_CACHE.clear()
-    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): a name in the stored table is answered even here
+    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE: a name in the stored table is answered even here
     assert r.status_code == 503 and r.json()["code"] == "name_lookup_disabled"
     assert r.json()["detail"].startswith("Name resolution needs an outgoing request to CDS Sesame, which is disabled") and "Enter the coordinates instead." in r.json()["detail"]
 
@@ -107,7 +109,7 @@ def test_not_found_bad_name_and_service_down_have_codes(monkeypatch):
     def boom(*a, **k):
         raise httpx.ConnectTimeout("slow")
     monkeypatch.setattr(api_explore, "_fetch", boom)
-    # RULE CHANGE (owner 2026-12-16): "RW Aur" is now in the local name table and still resolves when the network is down, so the outage case uses a name that is not in the table.
+    # RULE CHANGE: "RW Aur" is now in the local name table and still resolves when the network is down, so the outage case uses a name that is not in the table.
     r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})
     assert (r.status_code, r.json()["code"]) == (504, "name_service_down")
 
@@ -133,6 +135,7 @@ def test_archive_down_when_online_and_nothing_is_cached(monkeypatch):
     assert r.status_code == 503 and r.json()["code"] == "archive_down" and r.json()["detail"].startswith("The IRSA archive could not be reached")
 
 
+# Build a guard around a dummy app with analyze and observations routes, with a given hourly limit.
 def _guarded(stored_only, per_hour=2):
     inner = FastAPI()
 
@@ -195,14 +198,15 @@ def test_the_forms_of_one_name_share_one_lookup_and_one_cache_entry(monkeypatch)
     for typed in ("alpha Aql", "α Aql", "alf Aql", "ALF   AQL"):
         r = client.get("/explore/resolve", params={"name": typed})
         assert r.status_code == 200, typed
-    assert len(urls) == 1 and urls[0].endswith("alf%20Aql")   # RULE CHANGE (owner 2026-12-16): alpha Lyr is Vega, now in the stored table and answered without a request
+    assert len(urls) == 1 and urls[0].endswith("alf%20Aql")   # RULE CHANGE: alpha Lyr is Vega, now in the stored table and answered without a request
     assert client.get("/explore/resolve", params={"name": "hd172168"}).json()["query"] == "HD 172168"
     assert urls[-1].endswith("HD%20172168")
     assert client.get("/explore/resolve", params={"name": "Gaia DR3 4472832130942575872"}).status_code == 200
 
 
-# ------------------------------------------------------------------ M10: gzip and cache headers
+# ------------------------------------------------------------------ gzip and cache headers
 
+# A small web folder (page, hashed asset, tiny stylesheet, image) served behind the gzip middleware with two API routes.
 @pytest.fixture
 def web(tmp_path):
     (tmp_path / "assets").mkdir()

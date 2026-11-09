@@ -15,6 +15,7 @@ from scipy.special import erf
 N = 41
 
 
+# Pixel-integrated circular Gaussian on a constant sky, without noise.
 def _star(x, y, flux, sigma, n=N, sky=5.0):
     """Pixel-integrated circular Gaussian plus a constant sky, noise free."""
     g = np.arange(n)

@@ -277,6 +277,7 @@ def test_budget_refusal_enumerates_nothing():
     assert res.status == "BUDGET_EXCEEDED" and res.tracklets == []
 
 
+# Sky positions of a linear mover at the given rate (arcsec per hour) at each time in hours.
 def _line(t_h, rate=(2.0, 0.0), ra0=150.0, dec0=20.0):
     cosd = math.cos(math.radians(dec0))
     t_h = np.asarray(t_h, float)
@@ -298,7 +299,7 @@ def test_grow_is_not_shadowed_by_an_earlier_spurious_point():
 
 
 def test_grow_is_not_diverted_by_a_spurious_point_inside_a_gap():
-    # Review counterexample (H4): an exact linear mover at 5"/h with nodes at
+    # Counterexample: an exact linear mover at 5"/h with nodes at
     # 0, 0.04, 6, 12 and 24 h plus ONE spurious point 30" off the track at 3 h.
     # The intra-visit seed (0 -> 0.04 h) has a gate of ~200" at 3 h, so the
     # earliest-epoch rule took the spurious point and lost the track (4 nodes).
@@ -384,6 +385,7 @@ def test_acceleration_prior_chi2_is_calibrated():
 # Invariants of the full run
 # ---------------------------------------------------------------------------
 
+# A synthetic field with static stars, spurious points and three movers at 2, 8 and 25 arcsec per hour.
 def _field_with_movers(seed=0, **kw):
     rng = np.random.default_rng(seed)
     movers = [dict(rate_arcsec_h=r, pa_deg=float(rng.uniform(0, 360)), ra=200 + rng.uniform(-.1, .1),
@@ -522,6 +524,7 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "submission" / "evidence"
 RECOMMENDED = dict(dt_max_hours=48.0)
 
 
+# Detections for a named case from the stored motion evidence; skip the test when that file is absent.
 def _evidence_detections(case):
     if case == "Kleopatra":
         f = EVIDENCE / "motion_check.json"
@@ -570,7 +573,7 @@ def test_real_kleopatra_needs_the_floor_and_the_curvature_prior():
     # In the observed frame the 0.4" allowance is what absorbs the spacecraft
     # parallax (~0.5" rms non-quadratic): without it, or without the prior, the
     # track does not link as one set. This is a statement about the observed
-    # frame, not evidence that 0.4" is the astrometric error (review H1/H2).
+    # frame, not evidence that 0.4" is the astrometric error.
     det, _ = _evidence_detections("Kleopatra")
     for change in (dict(systematic_arcsec=0.0), dict(systematic_arcsec=0.15),
                    dict(accel_sigma_arcsec_h2=0.0)):
@@ -587,7 +590,7 @@ MAIN_BELT_GRID = dict(d_min_au=1.5, d_max_au=5.0)
     ("Kleopatra", 20.0, 18, MAIN_BELT_GRID), ("Tamriko", 20.0, 17, MAIN_BELT_GRID),
     ("Eros", 120.0, 10, dict(d_min_au=0.2, d_max_au=5.0))])
 def test_real_targets_link_with_the_parallax_removed_and_a_small_allowance(case, v_max, n_nodes, grid):
-    # Review H1/H5: with the spacecraft parallax removed for a hypothesised
+    # With the spacecraft parallax removed for a hypothesised
     # distance (header vectors), all three known asteroids link as one full
     # tracklet with a 0.15" allowance (the mover-vs-Horizons residual rms is
     # 0.17-0.18" for Kleopatra and Eros).
@@ -614,7 +617,7 @@ def test_real_kleopatra_free_inverse_distance_matches_horizons():
 
 @pytest.mark.parametrize("floor", [0.3, 0.35, 0.4])
 def test_real_grow_returns_the_full_set_whenever_it_passes_the_fit(floor):
-    # Review H4: at 0.35" the full Kleopatra set passed the final fit (p 0.094)
+    # At 0.35" the full Kleopatra set passed the final fit (p 0.094)
     # but forward-only grow returned 17 nodes. We count such cases: there must
     # be none.
     det, _ = _evidence_detections("Kleopatra")
@@ -627,12 +630,14 @@ def test_real_grow_returns_the_full_set_whenever_it_passes_the_fit(floor):
         assert [tr.n for tr in res.tracklets] == [k.size]
 
 
+# Visit numbers for the kept detections only, found from the time gaps between them.
 def _visits_for(t, k, p):
     v = np.zeros(t.size, int)
     v[k] = LK.visit_ids(t[k], p.visit_gap_hours)
     return v
 
 
+# The exposures of the Kleopatra run, one entry per observation id, from the stored motion evidence.
 def _kleopatra_cadence():
     f = EVIDENCE / "motion_check.json"
     if not f.exists():
@@ -644,7 +649,7 @@ def _kleopatra_cadence():
 
 
 def test_control_fields_give_no_false_tracklets_with_five_nodes():
-    # Review H3: on SYNTHETIC control fields (no mover; benchmark clutter,
+    # On SYNTHETIC control fields (no mover; benchmark clutter,
     # real Kleopatra cadence) the old 4-node minimum accepted ~0.22 pure-clutter
     # 4-chains per field. With 5 nodes (and the re-attachment pass, which can
     # turn a 4-node seed into a 5-node set) we expect ~1e-4 per field.

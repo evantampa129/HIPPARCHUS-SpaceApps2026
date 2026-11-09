@@ -10,6 +10,7 @@ FX = Path(__file__).parent / "fixtures"
 RW_AUR = (76.956, 30.401)
 
 
+# Load the stored RW Aur pair of cutouts.
 def _pair():
     a = quality.load(str(FX / "rwaur_d1_2025.fits"), "2025W36_1A_0233_3", *RW_AUR)
     b = quality.load(str(FX / "rwaur_d1_2026.fits"), "2026W37_1A_0234_3", *RW_AUR)
@@ -74,6 +75,7 @@ def test_control_star_stays_constant_on_the_real_pair():
 from reproject import reproject_interp
 
 
+# Run the three reprojections (image, variance, bad mask) the way the code under test does.
 def _three_calls(b, a):
     i, f = reproject_interp((b.image, b.wcs), a.wcs, shape_out=a.image.shape)
     v, _ = reproject_interp((b.variance, b.wcs), a.wcs, shape_out=a.image.shape)
@@ -81,6 +83,7 @@ def _three_calls(b, a):
     return i, f, v, m
 
 
+# Assert two sets of arrays have the same shapes, types and values, treating NaN as equal.
 def _assert_identical(got, want):
     for g, w in zip(got, want):
         assert g.shape == w.shape and g.dtype == w.dtype

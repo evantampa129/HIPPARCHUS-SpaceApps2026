@@ -40,6 +40,7 @@ def control_module():
     return mod
 
 
+# Run n fork rounds against the module and count how many children found the lock still held.
 def rounds(mod, ws, n):
     locked = 0
     for _ in range(n):
@@ -67,6 +68,7 @@ def rounds(mod, ws, n):
     return locked
 
 
+# Pin to one CPU, load it with busy processes, and compare the fixed module with the control.
 def main():
     cpu = min(os.sched_getaffinity(0))
     os.sched_setaffinity(0, {cpu})

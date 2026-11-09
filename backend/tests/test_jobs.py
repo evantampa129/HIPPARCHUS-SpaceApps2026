@@ -30,26 +30,31 @@ BACKEND = HERE.parent
 
 # ---------- job callables (registered by name; the only way to run code) ----------
 
+# Job that returns its parameter and the attempt number.
 @jobs.register("test.ok", resumable=True)
 def _ok(ctx):
     return {"echo": ctx.params.get("v"), "attempt": ctx.attempt}
 
 
+# Job that ends the process with the given exit code.
 @jobs.register("test.exit")
 def _exit(ctx):
     sys.exit(ctx.params["code"])
 
 
+# Job that kills the process at once.
 @jobs.register("test.hard_crash", resumable=True)
 def _hard_crash(ctx):
     os._exit(ctx.params.get("code", 3))        # no cleanup, no exception: a segfault-like death
 
 
+# Job that fails with a message holding a home path and a token, to test redaction.
 @jobs.register("test.raise")
 def _raise(ctx):
     raise RuntimeError(f"boom from {Path.home()}/x token=abc123secret")
 
 
+# Job that sleeps for the given number of seconds.
 @jobs.register("test.sleep")
 def _sleep(ctx):
     time.sleep(ctx.params["s"])
@@ -84,21 +89,25 @@ def _items(ctx):
     return {"sum": sum(r["item"] for r in ctx.checkpoint.rows())}
 
 
+# Job that allocates the given number of bytes, to test the memory limit.
 @jobs.register("test.alloc")
 def _alloc(ctx):
     return len(bytearray(ctx.params["bytes"]))
 
 
+# Job that returns nothing.
 @jobs.register("test.nothing")
 def _nothing(ctx):
     return None
 
 
+# A job store in a temporary folder.
 @pytest.fixture
 def store(tmp_path):
     return JobStore(tmp_path / "jobs.db", input_root=tmp_path)
 
 
+# A job runner on the test jobs with a fast polling interval.
 def _runner(store, **kw):
     kw.setdefault("modules", ["test_jobs"])
     kw.setdefault("poll_s", 0.05)
@@ -319,6 +328,7 @@ def test_spawned_child_rechecks_database_policy_before_calling_job(store, tmp_pa
         monkeypatch.syspath_prepend(str(tmp_path))
         modules.append(module.stem)
     else:
+        # Empty the execution allow-list right after the job was claimed, so only the check made at run time can stop it.
         def revoke_after_claim(*args):
             store.set_execution_allowlist((), replace=True)
             return []
@@ -366,12 +376,14 @@ def test_checkpoint_rejects_corrupt_complete_row_but_keeps_bytes(tmp_path):
 
 # ---------- kill and resume ----------
 
+# Start the jobs command line as a child process.
 def _cli(*args, **kw):
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(HERE), str(BACKEND)])}
     return subprocess.Popen([sys.executable, "-m", "hipparchus.jobs", *map(str, args)], cwd=BACKEND, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kw)
 
 
+# True while the process exists and is not a zombie.
 def _alive(pid):
     try:
         os.kill(pid, 0)

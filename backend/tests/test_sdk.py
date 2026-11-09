@@ -13,16 +13,19 @@ from hipparchus import candidates_api as ca
 from hipparchus import manifest as mf
 from hipparchus_sdk import types as T
 
+# Two candidate ids in the server's format.
 CID = "hc-0123456789ab"
 CID2 = "hc-ba9876543210"
 
 
+# One measurement record of a candidate with the given significance.
 def _meas(sig):
     return {"pair_kind": "comparison", "obs_a": "A_1", "obs_b": "B_1", "mjd_a": 1.0, "mjd_b": 2.0, "lambda_a_um": 1.1,
             "lambda_b_um": 1.2, "flux_a": 0.1, "flux_b": 2.0, "err_a": 0.1, "err_b": 0.2, "delta_flux": 1.9,
             "delta_flux_err": 0.2, "significance": sig, "group": "visit0", "source_kind": "detected", "reason": "flag"}
 
 
+# One candidate record with two measurements, optionally with a reliability block.
 def _rec(cid, rel=None):
     r = {"candidate_id": cid, "state": "NEW", "field": "f", "ra": 10.0, "dec": 20.0,
          "statistic": {"name": "nominal significance, uncalibrated", "max_abs": 9.5}, "n_tests_in_run": 5,
@@ -32,6 +35,7 @@ def _rec(cid, rel=None):
     return r
 
 
+# Write a small set of evidence files (two candidates, notes and a manifest) into a temporary folder.
 @pytest.fixture
 def evidence(tmp_path):
     rel = {"category": "REQUIRES_REVIEW", "reasons": ["why"], "p_value_record": {"status": "NUMERICAL_ONLY"}}
@@ -42,6 +46,7 @@ def evidence(tmp_path):
     return tmp_path
 
 
+# An SDK client that talks to the candidates router through a test client.
 @pytest.fixture
 def remote(evidence, monkeypatch):
     monkeypatch.setattr(ca, "EVIDENCE_DIR", evidence)
@@ -50,6 +55,7 @@ def remote(evidence, monkeypatch):
     return sdk.RemoteClient(http=TestClient(app))
 
 
+# An SDK client that reads the same evidence files directly from disk.
 @pytest.fixture
 def offline(evidence):
     return sdk.OfflineClient(evidence)

@@ -11,6 +11,7 @@ from hipparchus import validation as V
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# A normalised oversampled Gaussian stamp, used as a stand-in for the ePSF.
 def _gauss_epsf(fwhm_px=1.5, ovs=5, n=33):
     s = fwhm_px / 2.3548 * ovs
     y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2

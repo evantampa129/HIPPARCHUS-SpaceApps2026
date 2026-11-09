@@ -14,6 +14,7 @@ TOKEN = "t0ken-" + "A1b2C3d4" * 5
 HDR = {"Authorization": f"Bearer {TOKEN}"}
 
 
+# Small app with the job routes and a few others, used behind the operator auth.
 def stub():
     app = FastAPI()
     for p in ("/api/jobs", "/api/jobs/{x}", "/api/jobs/{x}/cancel", "/api/evidence", "/api/health", "/api/jobsx", "/api/job"):
@@ -21,10 +22,12 @@ def stub():
     return app
 
 
+# Test client for the stub app wrapped in the operator auth.
 def client(throttle=None, **kw):
     return TestClient(O.OperatorAuth(stub(), TOKEN, throttle=throttle, **kw), raise_server_exceptions=False)
 
 
+# Write a token file with the given content and permissions.
 def tokenfile(tmp_path, content=TOKEN + "\n", mode=0o600, name="tok"):
     p = tmp_path / name; p.write_text(content); p.chmod(mode); return p
 
@@ -175,6 +178,7 @@ def test_the_token_and_the_header_never_reach_the_logs(caplog):
 def test_websocket_to_a_job_route_is_closed_and_lifespan_passes_through():
     import asyncio
     sent = []
+    # Inner app that records the scope types it receives.
     async def inner(scope, receive, send): sent.append(scope["type"])
     a = O.OperatorAuth(inner, TOKEN)
     async def go():

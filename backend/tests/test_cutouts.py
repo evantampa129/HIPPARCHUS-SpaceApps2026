@@ -30,6 +30,7 @@ def test_offline_cutout_rejects_corrupt_cache_without_network(tmp_path, monkeypa
     key = cutouts._key(url, 1.0, 2.0, cutouts.DEFAULT_SIZE_DEG)
     (tmp_path / f"{key}.fits").write_bytes(b"SIMPLE")
     (tmp_path / f"{key}.json").write_text("{")
+    # Stand-in for the HTTP stream that fails the test if offline mode reaches it.
     def unexpected_network(*args, **kwargs):
         pytest.fail("offline mode attempted a network request")
     monkeypatch.setattr(cutouts.httpx, "stream", unexpected_network)

@@ -8,16 +8,22 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# The final slide deck.
 DECK = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"
+# The PDF export of the final slide deck.
 PDF = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
+# The bare word that makes an unqualified claim.
 BARE = re.compile(r"\bchanged\b", re.I)
+# Words that qualify a claim, so the line is acceptable.
 SAFE = re.compile(r"likely|not confirmed|unconfirmed|not call it|cannot call|do not call|has not changed|not changed", re.I)
 
 
+# Lines that mention RW Aur and say changed without a qualifier.
 def _violations(lines):
     return [ln for ln in lines if re.search(r"RW\s*Aur", ln) and BARE.search(ln) and not SAFE.search(ln)]
 
 
+# All paragraph texts of all text shapes in the slide deck.
 def _pptx_paragraphs():
     from pptx import Presentation
     out = []

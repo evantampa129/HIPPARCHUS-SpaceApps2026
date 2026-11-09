@@ -14,7 +14,7 @@ def test_selftest_passes():
 
 
 def test_no_target_list_or_round2_evidence_exists_yet():
-    # design only: nothing has been drawn or downloaded (the owner decides when to run it)
+    # design only: nothing has been drawn or downloaded (the project owner decides when to run it)
     assert not (ROOT / "submission" / "blind_test_round2" / "targets.json").exists()
     assert not (ROOT / "submission" / "evidence" / "blind_test_round2.json").exists()
 

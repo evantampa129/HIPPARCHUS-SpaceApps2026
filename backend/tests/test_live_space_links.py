@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SPACE_PAGE = "https://huggingface.co/spaces/evantampa129/hipparchus"
-SPACE = "https://evantampa129-hipparchus.hf.space"  # RULE CHANGE (owner 2026-12-14): direct app URL; the Space page is linked once, as "Space page"
+SPACE = "https://evantampa129-hipparchus.hf.space"  # RULE CHANGE (owner): direct app URL; the Space page is linked once, as "Space page"
 
 
 def test_readme_and_judge_mode_link_the_space():
@@ -61,7 +61,7 @@ def test_every_required_place_uses_exactly_the_direct_app_url():
     slide1 = " ".join(sh.text_frame.text for sh in Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")).slides[0].shapes if sh.has_text_frame)
     assert "evantampa129-hipparchus.hf.space" in slide1
     page = (ROOT / "docs" / "index.html").read_text()
-    # RULE CHANGE (owner 2026-12-14, video + report): the Start-here block lists the report and the slides first and "Open the live app" third; the direct URL is one of its buttons.
+    # RULE CHANGE (owner): the Start-here block lists the report and the slides first and "Open the live app" third; the direct URL is one of its buttons.
     buttons = re.findall(r"class='bigbtn' href='([^']+)'", page)
     assert SPACE in buttons and len(buttons) == 3
     for f in ("deploy/space_README.md", "deploy/space_README_live.md"):

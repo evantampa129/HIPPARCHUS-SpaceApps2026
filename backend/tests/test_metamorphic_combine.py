@@ -26,6 +26,7 @@ from hipparchus import spectrum_coadd as sc
 SHAPE = (9, 11)
 
 
+# Random image layers with noise, some NaN pixels and some flagged pixels.
 def _layers(seed, n=4, nan_frac=0.05, bad_frac=0.1, shape=SHAPE):
     rng = np.random.default_rng(seed)
     out = []
@@ -38,6 +39,7 @@ def _layers(seed, n=4, nan_frac=0.05, bad_frac=0.1, shape=SHAPE):
     return out
 
 
+# Check that two combine results agree in result, variance and pixel counts.
 def _same(c1, c2, rtol=1e-12):
     np.testing.assert_allclose(c1.result, c2.result, rtol=rtol, atol=1e-12, equal_nan=True)
     np.testing.assert_allclose(c1.variance, c2.variance, rtol=rtol, atol=1e-12, equal_nan=True)
@@ -214,11 +216,13 @@ def test_robust_sigma_is_equivariant_and_blind_to_outliers():
 
 # ---------------------------------------------------------------- spectrum co-add
 
+# Build one spectrum point with matching flux and flux in mJy.
 def pt(obs, lam, f, e, mjd=60000.0, det="SPHEREx-D1", bw=0.02, n_pix=13, sr=1e-11):
     return {"obs_id": obs, "detector": det, "mjd": mjd, "wavelength_um": lam, "bandwidth_um": bw, "usable": True, "measured": True, "reasons": [],
             "flux": f, "flux_err": e, "n_pix": n_pix, "flux_mjy": f * sr * 1e9, "flux_err_mjy": e * sr * 1e9}
 
 
+# Random points whose wavelengths sit well inside their bins.
 def _points(seed, n=60, bin_um=0.05, dets=("SPHEREx-D1", "SPHEREx-D2")):
     """Points whose wavelengths sit well inside their bins (fraction 0.1-0.9 of the bin), so no point is near an edge."""
     rng = np.random.default_rng(seed)
@@ -230,10 +234,12 @@ def _points(seed, n=60, bin_um=0.05, dets=("SPHEREx-D1", "SPHEREx-D2")):
     return out
 
 
+# Index the result's bins by detector and lower wavelength edge.
 def _bins(res):
     return {(b["detector"], round(b["lambda_lo_um"], 9)): b for b in res["bins"]}
 
 
+# Check that two results have the same bins and numerically close values in every listed field.
 def _bins_close(r1, r2, keys=("flux", "flux_err", "chi2_red", "flux_mjy", "flux_err_mjy", "chi2_red_mjy", "lambda_um"), rtol=1e-10):
     b1, b2 = _bins(r1), _bins(r2)
     assert b1.keys() == b2.keys()

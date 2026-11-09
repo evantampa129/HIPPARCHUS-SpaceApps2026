@@ -6,6 +6,7 @@ from hipparchus.compare import compare, native_photometry
 from hipparchus.quality import Epoch
 
 
+# Sky-projected coordinate system with the given rotation and reference pixel.
 def _wcs(rot_deg, crpix):
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
@@ -16,6 +17,7 @@ def _wcs(rot_deg, crpix):
     return w
 
 
+# Noise-free epoch with one Gaussian star at a fixed sky position.
 def _epoch(name, rot_deg, crpix, flux=2000.0, fwhm=1.6, n=41):
     # We place one Gaussian star at the same sky position in each visit, with no noise,
     # so any difference between the two methods comes from the measurement itself.

@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 
 import make_target_verdicts as mtv
 
+# Stored verdicts file that the script must reproduce.
 STORED = ROOT / "submission" / "evidence" / "target_verdicts.json"
 
 

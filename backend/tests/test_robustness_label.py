@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from hipparchus.api import app
 
+# Folder with the stored evidence files.
 EV = Path(__file__).resolve().parents[2] / "submission" / "evidence"
 
 

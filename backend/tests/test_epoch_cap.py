@@ -2,11 +2,13 @@
 from hipparchus import pipeline
 
 
+# A fake archive listing with n exposures of one detector.
 def _obs(n):
     return {"archive_status": "cached", "sources": [], "observations": [
         {"obs_id": f"E{i}", "detector": "SPHEREx-D1", "access_url": f"u{i}"} for i in range(n)]}
 
 
+# Run the analysis on a fake listing where every cutout fails, so only the epoch-cap bookkeeping shows.
 def _run(n, limit):
     def fail(*a, **k):
         raise RuntimeError("no cutout in this test")          # every epoch fails to load: only the bookkeeping is under test
@@ -27,6 +29,7 @@ def test_an_uncapped_analysis_has_no_cap_key():
 from hipparchus import epoch_select  # noqa: E402
 
 
+# A fake listing of n dated exposures, optionally labelled with the release each one came from.
 def _listing(n, releases=None):
     releases = releases or ["spherex_qr_dr1"] * n
     return [{"obs_id": f"E{i}", "detector": "SPHEREx-D1", "access_url": f"u{i}", "release": releases[i],
@@ -66,6 +69,7 @@ def test_a_capped_analysis_names_the_dates_it_spans():
     assert cap["first_date"] == "2025-01-01" and cap["last_date"] == "2025-02-28"
 
 
+# Same as _run, but over the dated listing and with extra analysis options passed through.
 def _run_dated(n, limit, **kw):
     def fail(*a, **k):
         raise RuntimeError("no cutout in this test")

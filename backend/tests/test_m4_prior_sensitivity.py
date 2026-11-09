@@ -17,19 +17,23 @@ from scipy import integrate, optimize
 C0 = 2.0 + 0.05 ** 2
 
 
+# Log density of a zero-mean normal value d with variance c.
 def lg(d, c):
     return -0.5 * math.log(2 * math.pi * c) - 0.5 * d * d / c
 
 
+# Reference log Bayes factor of an event of scale s for the value d.
 def ref_event(d, s):
     return lg(d, C0 + s * s) - lg(d, C0)
 
 
+# Reference log Bayes factor for an extra-variance term, by numerical integration.
 def ref_extra_variance(d, c_eff):
     f = lambda t: 2 / math.sqrt(2 * math.pi) * math.exp(-t * t / 2) * math.exp(lg(d, C0 + 2 * (c_eff * t) ** 2) - lg(d, C0))
     return math.log(integrate.quad(f, 0, 40, epsabs=0, epsrel=1e-12, limit=400)[0])
 
 
+# A place with a single pair whose difference is d.
 def one_pair(d, F=0.0):
     return bb.PreparedPlace(["x"], ["y"], [d], [1.0], [1.0], F)
 

@@ -27,11 +27,13 @@ SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
 # ---------- TypeScript reader ----------
 
+# Remove block and line comments from TypeScript text.
 def _strip_comments(t: str) -> str:
     t = re.sub(r"/\*.*?\*/", "", t, flags=re.DOTALL)
     return re.sub(r"(?<!:)//[^\n]*", "", t)
 
 
+# Return the index of the brace that closes the one at position i.
 def _match_brace(t: str, i: int) -> int:
     depth = 0
     for j in range(i, len(t)):
@@ -41,6 +43,7 @@ def _match_brace(t: str, i: int) -> int:
     raise ValueError("unbalanced braces")
 
 
+# Split text at the separators that are not inside brackets.
 def _split_top(s: str, seps: str) -> list[str]:
     out, cur, depth = [], "", 0
     for ch in s:
@@ -77,6 +80,7 @@ def parse_ts(text: str) -> tuple[dict[str, dict], dict[str, list[str]]]:
     return ifaces, aliases
 
 
+# All fields of a TypeScript interface, including those it inherits.
 def ts_fields(name: str, ifaces: dict) -> dict[str, tuple[bool, str]]:
     it = ifaces[name]
     base = ts_fields(it["extends"], ifaces) if it["extends"] else {}
@@ -111,6 +115,7 @@ def ts_type(text: str, aliases: dict) -> dict:
 
 # ---------- OpenAPI reader ----------
 
+# Build the OpenAPI document of the routers under test.
 def build_openapi(tmp_path) -> dict:
     app = FastAPI()
     app.include_router(ca.router)
@@ -120,11 +125,13 @@ def build_openapi(tmp_path) -> dict:
     return app.openapi()
 
 
+# Look up a model schema by name, preferring the output form.
 def model(spec: dict, name: str) -> dict:
     schemas = spec["components"]["schemas"]
     return schemas.get(name + "-Output") or schemas[name]      # FastAPI splits input/output schemas when they differ
 
 
+# Follow $ref links until a real schema is reached.
 def _deref(spec: dict, s: dict) -> dict:
     while "$ref" in s:
         s = spec["components"]["schemas"][s["$ref"].rsplit("/", 1)[1]]
@@ -163,6 +170,7 @@ PAIRS = {
 }
 
 
+# List the differences between a TypeScript interface and the matching Python model.
 def compare(file: str, ts_name: str, py_name: str, spec: dict) -> list[str]:
     ifaces, aliases = parse_ts((SRC / file).read_text())
     props = model(spec, py_name)
@@ -189,6 +197,7 @@ def compare(file: str, ts_name: str, py_name: str, spec: dict) -> list[str]:
 
 # ---------- tests ----------
 
+# OpenAPI document shared by the tests of this file.
 @pytest.fixture(scope="module")
 def spec(tmp_path_factory):
     return build_openapi(tmp_path_factory.mktemp("oa"))
@@ -328,11 +337,11 @@ UNMODELLED = [
     "GET /explore/compat/{aid}/{ref}", "GET /explore/pixels/{aid}/epoch/{obs_id}", "GET /explore/frame_geometry/{aid}", "GET /explore/pixels/{aid}/pair/{pid}",
     "GET /reproduce", "GET /reproduce/{case}.zip", "GET /report/{case}.html",
     "GET /target-evidence/{target_id}/analysis",    # stored target evidence (free-form like /analyze); /status and /flag-glossary are modelled
-    "GET /explore/pixels/{aid}/epoch/{obs_id}/gaia", "GET /explore/pixels/{aid}/epoch/{obs_id}/catwise",   # RULE CHANGE (owner, challenge round, C2): Gaia DR3 positions at the frame's date, a plain dict
-    "GET /optical_check/{target_id}", "GET /external_check/{target_id}",  # RULE CHANGE (owner, batch A item 4): the independent ASAS-SN check of RW Aurigae, a plain dict read from the stored evidence file; its shape is declared by hand in frontend/src/externalCheck.ts
-    "POST /cancel/{pid}",  # RULE CHANGE (owner, round B2): the visitor stops their own running live job by its progress id; a small status dict
-    "GET /motion_summary/{target_id}",  # RULE CHANGE (owner, challenge round): the motion-first summary of a mover, a plain dict read from the stored evidence file
-    "GET /combine/{aid}/detector_coadd.png", "GET /combine/{aid}/detector_coadds",  # RULE CHANGE (owner, challenge round C5): the median image per detector and its list
+    "GET /explore/pixels/{aid}/epoch/{obs_id}/gaia", "GET /explore/pixels/{aid}/epoch/{obs_id}/catwise",   # RULE CHANGE: Gaia DR3 positions at the frame's date, a plain dict
+    "GET /optical_check/{target_id}", "GET /external_check/{target_id}",  # RULE CHANGE: the independent ASAS-SN check of RW Aurigae, a plain dict read from the stored evidence file; its shape is declared by hand in frontend/src/externalCheck.ts
+    "POST /cancel/{pid}",  # RULE CHANGE: the visitor stops their own running live job by its progress id; a small status dict
+    "GET /motion_summary/{target_id}",  # RULE CHANGE: the motion-first summary of a mover, a plain dict read from the stored evidence file
+    "GET /combine/{aid}/detector_coadd.png", "GET /combine/{aid}/detector_coadds",  # RULE CHANGE: the median image per detector and its list
     "GET /combine/{aid}/image.png",     # a PNG image, like the epoch and pair images above; the JSON routes of /combine are modelled
 ]
 

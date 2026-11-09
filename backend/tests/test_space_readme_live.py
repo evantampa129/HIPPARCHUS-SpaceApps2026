@@ -2,6 +2,7 @@
 import re
 from pathlib import Path
 
+# Text of the live Space README.
 TEXT = (Path(__file__).resolve().parents[2] / "deploy" / "space_README_live.md").read_text()
 
 
