@@ -19,13 +19,18 @@ try {
   await page.getByTestId("result-view").waitFor({ timeout: 120000 });
   await page.getByTestId("stage").waitFor();
   await page.waitForTimeout(800);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
   await page.screenshot({ path: out + "02_rw_aur_result.png" });
   await page.close();
 
   page = await suite.newPage(V, { mode: "explore" });
   await page.goto(`${base}/?autorun=0`);
   await page.getByTestId("case-barnard").getByRole("button").click();
-  await page.waitForTimeout(6000);
+  await page.getByTestId("result-view").waitFor({ timeout: 120000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
   await page.screenshot({ path: out + "03_barnard_refusal.png" });
   await page.close();
 
@@ -36,11 +41,14 @@ try {
   await page.getByTestId("trust-map").screenshot({ path: out + "04_trust_map.png" });
   await page.close();
 
+  // The old "How it works?" button is gone (the home now shows three first-visit tips), so 05_how_it_works.png is no longer regenerated; the file is kept as it was.
   page = await suite.newPage({ width: 1100, height: 800 }, { mode: "explore" });
   await page.goto(`${base}/?autorun=0`);
-  await page.getByTestId("how-it-works").click();
-  await page.getByTestId("first-run").waitFor();
-  await page.screenshot({ path: out + "05_how_it_works.png" });
+  if (await page.getByTestId("how-it-works").count()) {
+    await page.getByTestId("how-it-works").click();
+    await page.getByTestId("first-run").waitFor();
+    await page.screenshot({ path: out + "05_how_it_works.png" });
+  } else console.log("05_how_it_works.png skipped: the button no longer exists");
   await page.close();
 } finally { await suite.stop(); }
 console.log("tester shots ok");

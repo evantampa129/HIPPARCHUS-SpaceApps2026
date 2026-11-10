@@ -108,14 +108,15 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
       assert.equal(await page.locator("button.primary, a.primary").count(), 1, "exactly one primary button on the home");
       const asked = []; page.on("request", (r) => asked.push(r.url()));
       const link = page.getByTestId("hero-video");
-      assert.match(await link.innerText(), /Watch the 30-second video/);
+      assert.match(await link.innerText(), /Watch the 29-second film/);
       await link.click();
       const dlg = page.getByTestId("video-modal");
       await dlg.waitFor();
       const v = page.getByTestId("video-player");
       assert.equal(await v.getAttribute("preload"), "none");
       assert.equal(await v.evaluate((n) => n.autoplay || !n.paused), false);
-      assert.equal(await v.locator("track[kind=captions]").count(), 1);
+      // RULE CHANGE (owner 2026-12-15): the English captions are burned into the film, so the player has no second caption track (phones showed them twice).
+      assert.equal(await v.locator("track").count(), 0);
       assert.match(await v.locator("source").getAttribute("src"), /media\/hipparchus_aethenova_29s\.mp4$/);
       assert.ok(!asked.some((u) => /\.mp4/.test(u)), "the film is not requested until play");
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")), "video-close", "focus moves into the window");

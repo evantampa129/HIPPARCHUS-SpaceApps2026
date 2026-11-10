@@ -27,7 +27,9 @@ def test_judge_mode_start_here_is_first_with_video_and_three_buttons():
     assert head.index("<h1>HIPPARCHUS</h1>") < i
     block = head[i: head.index("</section>", i)]
     assert re.search(r"<video controls preload='metadata' playsinline poster='img/film_poster\.(png|webp)'", block)
-    assert "media/hipparchus_aethenova_29s.mp4" in block and "kind='captions'" in block and "AI-generated" in block
+    assert "media/hipparchus_aethenova_29s.mp4" in block and "AI-generated" in block
+    # RULE CHANGE (owner 2026-12-15): the English captions are burned into the film, so the page has no second caption track
+    assert "<track" not in block and "burned into the picture" in block and "29-second film" in block
     assert re.findall(r"<b>([^<]+)</b>", block) == ["Read the report (PDF)", "Slides (PDF)", "Open the live app"]
     # RULE CHANGE (owner 2026-12-15, item 12): the buttons open the PDFs themselves, served from this site as report.pdf and slides.pdf (copies of the committed files)
     assert "href='report.pdf'" in block and "href='slides.pdf'" in block and "https://evantampa129-hipparchus.hf.space" in block

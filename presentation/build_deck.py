@@ -212,7 +212,7 @@ who = [("SPHEREx researchers", f"Avoid false variability: {pix['naive_detections
         "detections fall on pairs the rule refuses."),
        ("Anyone checking their own pairs", f"Download all {n_refused_all:,} refused pairs of the three stars with reason codes (CSV, VOTable), "
         "or call check_pair(a, b)."),
-       ("Students and teachers", "A 25-minute classroom worksheet and a tester kit, on real data, in Judge Mode or live."),
+       ("Students and teachers", "A 15-minute classroom activity and a tester kit, on real data, in Judge Mode or live."),
        ("Astronomers", "A one-page expert pack states the method, the limits and three open questions.")]
 for i, (h, body) in enumerate(who):
     x, y = 0.6 + (i % 2) * 3.55, 1.6 + (i // 2) * 2.2
@@ -278,7 +278,9 @@ vy = 5.2
 for tid in ("rw_aur", "wise0855", "barnard"):
     v = verdict.get(tid)
     if v:
-        text(s, f'{v["name"]}: {v["verdict"]}', 8.5, vy, 4.3, 0.3, 11, bold=True, color=vcol.get(v["verdict"], TXT))
+        # The evidence file says "changed" for RW Aur; the app, the report and the table on this slide say "likely changed, not confirmed" (control star moved 14%).
+        label, colour = ("likely changed, not confirmed", WARN) if tid == "rw_aur" else (v["verdict"], vcol.get(v["verdict"], TXT))
+        text(s, f'{v["name"]}: {label}', 8.5, vy, 4.3, 0.3, 11, bold=True, color=colour)
         vy += 0.32
 
 # 7. PRESENTATION and try it
@@ -288,7 +290,7 @@ pic(s, BRAND / "hipparchus_wordmark_light.png", 2.45, 1.75, w=1.7)
 pic(s, BRAND / "aethenova_wordmark_light.png", 0.6, 3.35, w=3.3)
 text(s, "The symbol is AI-generated (watermarked). The wordmarks are typeset text.", 0.6, 3.95, 3.5, 0.5, 10, color=MUTED)
 text(s, [("THE UNIVERSE IS NEVER STILL.", ACC, 15, True),
-         ("Film with English subtitles: 29.4 s.", TXT, 13),
+         ("The 29-second film, with English subtitles.", TXT, 13),
          ("Judge Mode opens the stored evidence in a browser, no archive access needed. The app shows the same numbers.", TXT, 13),
          ("Rebuild any number: REPRODUCE.md names the evidence file, the command and what it needs.", TXT, 13),
          ("HIPPARCHUS has not found Planet X; not seeing one does not rule it out.", TXT, 13),
