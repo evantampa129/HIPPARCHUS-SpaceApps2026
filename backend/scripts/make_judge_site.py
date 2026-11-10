@@ -694,7 +694,7 @@ def main():
     # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
     (OUT / "img").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "img").glob("*.png"):
-        if old.name not in STATIC_IMAGES and old.name != "film_poster.png":
+        if old.name not in STATIC_IMAGES and old.name != "film_poster.png" and not old.name.startswith("style_"):
             old.unlink()
     missing = [n for n in STATIC_IMAGES if not (OUT / "img" / n).exists()]
     assert not missing, f"committed images missing from docs/img: {missing}"
@@ -824,7 +824,7 @@ h3{{margin:18px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05
 .imgs{{display:flex;gap:8px;flex-wrap:wrap}} figure{{margin:0;flex:1 1 140px;max-width:220px}} figure img{{width:100%;image-rendering:pixelated;border:1px solid var(--line)}}
 figcaption{{font-size:13px;color:var(--muted);text-align:center}}
 .scroll{{overflow-x:auto;max-height:320px;overflow-y:auto}}
-table{{border-collapse:collapse;font-size:14px;margin:6px 0}} th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}
+table{{border-collapse:collapse;font-size:14px;margin:6px 0;display:block;max-width:100%;overflow-x:auto}} a,code{{overflow-wrap:anywhere}} th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}
 .heat td.ok{{background:var(--ok)}} .heat td.no{{background:var(--no)}} .heat td.na{{background:var(--na)}}
 .lab{{text-transform:uppercase;font-size:12px;padding:1px 6px;border-radius:8px;background:var(--na)}} .lab.robust{{background:var(--ok)}} .lab.sensitive{{background:var(--warn)}}
 footer{{color:var(--muted);font-size:13px;margin:24px 0}}
