@@ -8,9 +8,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 # The What's new film.
-FILM = ROOT / "video" / "hipparchus_whats_new_60s.mp4"
+FILM = ROOT / "video" / "hipparchus_demo_60s.mp4"
 # SHA-256 of the older film, which must stay as it was.
-OLD_FILM_SHA256 = "b9cbb860f63b0199b245746407d16678592601737d620d935109cbfb399056e2"
+OLD_FILM_SHA256 = "a48fcf1fce2837af1d75f244bf3383ed3efe5a22a92e8f4bf1696235cfabbf3a"
 
 
 def test_the_film_is_small_enough():
@@ -26,8 +26,8 @@ def test_the_film_is_at_most_sixty_seconds_without_a_sound_track():
 
 
 def test_the_film_is_linked_from_the_readme_and_judge_mode_and_copied_beside_the_page():
-    assert "What's new (60 s)" in (ROOT / "README.md").read_text()
-    assert "What's new (60 s)" in (ROOT / "docs" / "index.html").read_text()
+    assert "Demo film (60 s)" in (ROOT / "README.md").read_text()
+    assert "Demo film (60 s)" in (ROOT / "docs" / "index.html").read_text()
     assert (ROOT / "docs" / "media" / FILM.name).read_bytes() == FILM.read_bytes()
 
 

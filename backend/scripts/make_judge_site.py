@@ -620,7 +620,7 @@ def m2(x: float) -> str:
 
 @_lazy
 def wrong_section() -> str:
-    """"How we can be wrong" (owner 2026-12-15): the same rows as the app page (frontend/src/howWrong.json, numbers from the claims registry), as stacked cards."""
+    """"How we can be wrong": the same rows as the app page (frontend/src/howWrong.json, numbers from the claims registry), as stacked cards."""
     d = json.loads((ROOT / "frontend" / "src" / "howWrong.json").read_text())
     labels = (("why", "Why it happens"), ("type", "Type"), ("now", "What we do now"), ("next", "What is next"))
     rows = "".join(
@@ -678,7 +678,7 @@ def verdicts_section() -> str:
 
 @_lazy
 def objectives_section() -> str:
-    """The Challenge objectives table, read from the README table so there is one source (M15, owner 2026-12-17)."""
+    """The Challenge objectives table, read from the README table so there is one source."""
     text = (ROOT / "README.md").read_text()
     block = text.split("## Challenge objectives", 1)[1].split("\n## ", 1)[0]
     lines = [ln for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
@@ -940,7 +940,7 @@ def _light_images(page: str) -> str:
 
 @_lazy
 def glance_section() -> str:
-    """"Validation at a glance" (owner 2026-12-15, item 20): five lines under "Start here", each saying what was tested and the result. Every number is a claims-registry
+    """"Validation at a glance": five lines under "Start here", each saying what was tested and the result. Every number is a claims-registry
     display or comes from the benchmark results file the benchmark paragraph below already reads."""
     from hipparchus import claims
     c = {x["id"]: x["display"] for x in claims.build()["claims"]}
@@ -1048,7 +1048,7 @@ def main():
             # WebVTT differs from SRT only in the header and the decimal mark of the timestamps.
             vtt = re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", cap_srt.read_text())
             (OUT / "media" / "hipparchus_aethenova_29s.en.vtt").write_text("WEBVTT\n\n" + vtt)
-    whats_new = ROOT / "video" / "hipparchus_whats_new_60s.mp4"  # a short film of what the app can do now; it plays from the same media folder
+    whats_new = ROOT / "video" / "hipparchus_demo_60s.mp4"  # a short film of what the app can do now; it plays from the same media folder
     shutil.copy(whats_new, OUT / "media" / whats_new.name)
     srt = cap_srt
     other = " · ".join(f"<a href='media/{v.name}'>{'80-second scientific cut' if 'extended' in v.name else '18-second vertical cut'}</a>"
@@ -1202,7 +1202,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 <video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
 <div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
-<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark. <a href='media/hipparchus_whats_new_60s.mp4'>What's new (60 s)</a>: screenshots of the current app with English captions burned in.</p>
+<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark. <a href='media/hipparchus_demo_60s.mp4'>Demo film (60 s)</a>: screenshots of the current app with English captions burned in.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
