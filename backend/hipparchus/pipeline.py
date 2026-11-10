@@ -1,4 +1,8 @@
-"""From a sky position to a list of valid, refused and null-test epoch pairs."""
+"""From a sky position to a list of valid, refused and null-test epoch pairs.
+Stage: Observe, Verify.
+Inputs: sky position (RA, Dec), detector, optional limit and cutout size.
+Outputs: epoch tables, valid/refused/null-test pair lists.
+"""
 
 from __future__ import annotations
 
@@ -11,19 +15,27 @@ from hipparchus.compare import compare, compatibility
 
 
 def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
-                size: float = cutouts.DEFAULT_SIZE_DEG, wavelength_source: str | None = None) -> dict:
+                size: float = cutouts.DEFAULT_SIZE_DEG, wavelength_source: str | None = None, *,
+                query_archive=None, fetch_cutout=None) -> dict:
     """Download and check every exposure of one detector that covers (ra, dec).
 
     wavelength_source: one of quality.WAVELENGTH_SOURCES; None = quality's default.
     """
-    manifest = archive.query(ra, dec)
+    manifest = (query_archive or archive.query)(ra, dec)
+    real_fetch = fetch_cutout is None
+    fetch_cutout = fetch_cutout or cutouts.fetch
     obs = [o for o in manifest["observations"] if o["detector"] == detector]
     if limit:
         obs = obs[:limit]
+    # We stored cutouts only at the default size. An offline server with no verified cutout of another size answers "unavailable" before any file
+    # is looked up one by one, so a field of view is never answered with an empty result or with the default size's data.
+    if (size != cutouts.DEFAULT_SIZE_DEG and real_fetch and cutouts.OFFLINE and obs
+            and not any(cutouts.is_cached(o["access_url"], ra, dec, size) for o in obs)):
+        raise cutouts.FovUnavailable(size)
 
     def one(o):
         try:
-            c = cutouts.fetch(o["access_url"], ra, dec, size)
+            c = fetch_cutout(o["access_url"], ra, dec, size)
             ep = quality.load(c["path"], o["obs_id"], ra, dec, wavelength_source)
             return ep, {"obs": o, "cutout": {k: c[k] for k in ("url", "sha256", "cached")}}
         except Exception as e:  # one broken file must not stop the whole target
@@ -39,9 +51,10 @@ def load_epochs(ra: float, dec: float, detector: str, limit: int | None = None,
 
 
 def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
-            wavelength_source: str | None = None) -> dict:
+            wavelength_source: str | None = None, *, size: float = cutouts.DEFAULT_SIZE_DEG, query_archive=None, fetch_cutout=None) -> dict:
     wavelength_source = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
-    loaded = load_epochs(ra, dec, detector, limit, wavelength_source=wavelength_source)
+    loaded = load_epochs(ra, dec, detector, limit, size=size, wavelength_source=wavelength_source,
+                         query_archive=query_archive, fetch_cutout=fetch_cutout)
     epochs = sorted(loaded["epochs"], key=lambda e: e.mjd)
 
     refusals: Counter = Counter()
@@ -63,9 +76,12 @@ def analyze(ra: float, dec: float, detector: str, limit: int | None = None,
     return {
         "ra": ra, "dec": dec, "detector": detector,
         "archive_status": loaded["manifest"]["archive_status"],
+        "archive_errors": loaded["manifest"].get("errors", []),
         # The archive queries behind this result, with the checksum of each raw answer.
         "archive_queries": loaded["manifest"].get("sources", []),
         "wavelength_source": wavelength_source,
+        # Only a non-default field is named: the result of a default request keeps exactly the keys it always had.
+        **({"fov_arcmin": round(size * 60.0, 1)} if size != cutouts.DEFAULT_SIZE_DEG else {}),
         "n_epochs": len(epochs),
         "n_usable": sum(e.usable for e in epochs),
         "epochs": [

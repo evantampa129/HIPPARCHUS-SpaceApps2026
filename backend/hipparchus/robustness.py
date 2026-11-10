@@ -13,6 +13,10 @@ Four checks, all run on the real comparisons from pipeline.analyze():
 Nothing here changes the production measurement; we report it alongside.
 The labels robust / sensitive / inconclusive follow the explicit rule in
 classify(). They are not probabilities.
+
+Pipeline stage: CHALLENGE (sensitivity of the conclusion to our analysis choices).
+Inputs : the comparisons produced by pipeline.analyze() (epochs, apertures, masks, calibrations).
+Outputs: stability verdicts, an ensemble field-change estimate, and a systematic error floor added to the formal error.
 """
 
 from __future__ import annotations
@@ -64,6 +68,7 @@ def field_stars(A: dict, tx: float, ty: float) -> list[tuple[float, float]]:
     ny, nx = img.shape
     filled = np.where(np.isfinite(img), img, -np.inf)
     peaks = (filled == maximum_filter(filled, size=3, mode="constant", cval=-np.inf)) & np.isfinite(img)
+    # We take local maxima as star candidates and keep only those whose aperture fits inside the cutout.
     edge = APERTURE_PX + 1  # the aperture itself must fit inside the cutout
     yy, xx = np.nonzero(peaks)
     pts = [(float(x), float(y)) for x, y in zip(xx, yy)
@@ -96,12 +101,14 @@ def ensemble(A: dict, tx: float, ty: float, r_ap=APERTURE_PX, r_in=SKY_INNER, r_
     if n == 0:
         return {"n": 0, "median": None, "scatter": None}
     med = float(np.median(ratios))
+    # We report a scatter only from three stars upward; with fewer a MAD is not meaningful.
     mad = float(1.4826 * np.median(np.abs(np.array(ratios) - med))) if n >= 3 else None
     return {"n": n, "median": med, "scatter": mad, "ratios": [float(v) for v in ratios]}
 
 
 def trials(n_tests: int, sigma: float = DETECTION_SIGMA) -> dict:
     """Chance of at least one false |z| >= sigma among n independent Gaussian tests."""
+    # We treat the tests as independent two-sided Gaussian tests; correlated tests would make this an upper bound.
     p1 = 2 * norm.sf(sigma)
     fwer = 1 - (1 - p1) ** n_tests
     return {"n_tests": n_tests, "p_single": p1, "p_any_false_alarm": fwer,
@@ -118,6 +125,7 @@ def systematic_floor(pairs: list[dict]) -> float | None:
     meds = [p["ensemble"]["median"] for p in pairs if p["ensemble"]["median"] is not None]
     if len(meds) < 3:
         return None
+    # We use the robust scatter of the medians around 1 so that one discrepant pair cannot inflate the floor.
     m = np.array(meds)
     return float(1.4826 * np.median(np.abs(m - 1.0)))
 

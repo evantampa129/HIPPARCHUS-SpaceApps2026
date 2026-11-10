@@ -1,12 +1,19 @@
-"""The HTTP API behind our web page."""
+"""The HTTP API behind our web page.
+
+Pipeline stage: OBSERVE to EXPLAIN (HTTP front door of the whole pipeline).
+Inputs : HTTP requests (position, epochs, options) and the stored evidence files.
+Outputs: JSON responses: analyses, photometry, comparisons, provenance and health.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import platform
 import threading
-from datetime import datetime, timezone
+import time
+from concurrent.futures import Future
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import astropy
 import numpy as np
@@ -15,7 +22,16 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from hipparchus import __version__, archive, compare, cutouts, quality, render
+from hipparchus import (
+    __version__,
+    archive,
+    compare,
+    cutouts,
+    quality,
+    render,
+    target_evidence,
+)
+from hipparchus import fov as fovmod
 from hipparchus.pipeline import analyze
 
 app = FastAPI(title="HIPPARCHUS", version=__version__)
@@ -41,6 +57,10 @@ TARGETS = [
 # One process, a handful of targets: a dict is enough, no database needed.
 _RESULTS: dict[str, dict] = {}
 _LOCK = threading.Lock()
+_IN_FLIGHT: dict[tuple, Future] = {}
+_COMPLETE_TTL = 15 * 60
+_INCOMPLETE_TTL = 15
+_LOCAL_RESULT_LIMIT = 32
 
 
 def _public(obj):
@@ -50,19 +70,29 @@ def _public(obj):
         return {k: _public(v) for k, v in obj.items() if not k.startswith("_")}
     if isinstance(obj, list):
         return [_public(v) for v in obj]
-    if isinstance(obj, (np.floating, np.integer)):
+    if isinstance(obj, np.floating):
+        obj = float(obj)
+    if isinstance(obj, (np.integer, np.bool_)):
         return obj.item()
     if isinstance(obj, float) and not np.isfinite(obj):
         return None
     return obj
 
 
-def _config() -> dict:
+def _fov(raw: str | None) -> fovmod.Fov:
+    """The field of view of a request; an unusable value is a 422 that says what is wrong (the public guard checks the same text first)."""
+    try:
+        return fovmod.parse_fov(raw)
+    except fovmod.FovError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+def _config(size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
     # We record everything that changes the result next to it, so anyone can
     # rerun exactly the same analysis.
     return {
         "collections": list(archive.COLLECTIONS),
-        "cutout_size_deg": cutouts.DEFAULT_SIZE_DEG,
+        "cutout_size_deg": size,
         "aperture_radius_px": quality.APERTURE_PX,
         "sky_annulus_px": [compare.SKY_INNER, compare.SKY_OUTER],
         "bad_flag_planes": sorted(quality.BAD_PLANES),
@@ -85,7 +115,8 @@ def health() -> dict:
 
 @app.get("/targets")
 def targets() -> list[dict]:
-    return TARGETS
+    # The stored-evidence presets (Epsilon Indi B, R Draconis) are added only when the operator configured and verified the evidence directory; otherwise this is TARGETS.
+    return TARGETS + target_evidence.presets()
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"
@@ -111,48 +142,94 @@ def robustness(target_id: str) -> dict:
 
 
 @app.get("/observations")
-def observations(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90)) -> dict:
-    """Every SPHEREx exposure covering the position, grouped later by the UI."""
-    m = archive.query(ra, dec)
+def observations(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
+                 fov_arcmin: str | None = Query(None, max_length=64)) -> dict:
+    """Every SPHEREx exposure covering the position, grouped later by the UI.
+
+    The listing is a position search (a circle of 3.6 arcsec), so it does not depend on the field of view and is the same listing for every value. A non-default
+    field adds a `fov` block that says whether the cutouts of that size can be served here; the default field adds nothing."""
+    choice = _fov(fov_arcmin)
+    m = target_evidence.stored_listing(ra, dec) or archive.query(ra, dec)     # a stored target's verified listing, else exactly what it always was
     counts: dict[str, int] = {}
     for o in m["observations"]:
         counts[o["detector"]] = counts.get(o["detector"], 0) + 1
-    return {**m, "per_detector": counts}
+    out = {**m, "per_detector": counts}
+    if not choice.is_default:
+        live = not (archive.OFFLINE or cutouts.OFFLINE)
+        out["fov"] = {"fov_arcmin": choice.arcmin, "cutout_size_deg": choice.size_deg, "cutouts_available": live,
+                      "message": ("Cutouts of this size are downloaded from the archive when you analyse." if live else
+                                  fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY))}
+    return out
 
 
 @app.get("/analyze")
 def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  detector: str = Query(..., pattern=r"^SPHEREx-D[1-6]$"),
                  limit: int | None = Query(None, ge=2, le=200),
-                 wavelength_source: str | None = Query(None, pattern=r"^(wcs|wcs_nosip|cwave)$")) -> dict:
-    """Download, check and compare every epoch of one detector. Slow the first time."""
+                 wavelength_source: str | None = Query(None, pattern=r"^(wcs|wcs_nosip|cwave)$"),
+                 fov_arcmin: str | None = Query(None, max_length=64)) -> dict:
+    """Download, check and compare every epoch of one detector. Slow the first time.
+
+    fov_arcmin (optional, hipparchus.fov): the side of the cutout in arcminutes; absent = the default 3 arcmin. The field is part of the key of the result, of the
+    in-flight request and of every cutout, so an answer for one field is never served for another. A non-default field needs a live archive request: a stored-only or
+    offline server answers 503 (nothing downloaded) unless it holds verified cutouts of that size."""
+    choice = _fov(fov_arcmin)
     src = wavelength_source or quality.DEFAULT_WAVELENGTH_SOURCE
-    # We keep the old key for the default source, so existing analysis ids stay valid.
-    tag = "" if src == "wcs" else f"|{src}"
-    key = hashlib.sha256(f"{ra:.6f}|{dec:.6f}|{detector}|{limit}{tag}".encode()).hexdigest()[:16]
+    key = (ra, dec, detector, limit, src) if choice.is_default else (ra, dec, detector, limit, src, choice.arcmin)
     with _LOCK:
-        if key in _RESULTS:
-            return _RESULTS[key]["public"]
-    r = analyze(ra, dec, detector, limit, wavelength_source=src)
-    if r["archive_status"] == "unavailable":
-        raise HTTPException(503, "The IRSA archive could not be reached and no cached listing exists for this position.")
-    r["analysis_id"] = key
-    r["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    r["config"] = _config()
-    # We number the pairs so the UI can ask for their images.
-    for i, c in enumerate(r["comparisons"] + r["null_tests"]):
-        c["pair_id"] = i
-    pub = _public(r)
-    with _LOCK:
-        _RESULTS[key] = {"full": r, "public": pub}
-    return pub
+        cached = next((item for item in reversed(_RESULTS.values()) if item.get("request") == key), None)
+        if cached is not None and cached["expires_at"] > time.monotonic():
+            return cached["public"]
+        pending = _IN_FLIGHT.get(key)
+        leader = pending is None
+        if leader:
+            pending = _IN_FLIGHT[key] = Future()
+    if not leader:
+        return pending.result()
+    try:
+        try:
+            r = analyze(ra, dec, detector, limit, wavelength_source=src, **({} if choice.is_default else {"size": choice.size_deg}))
+        except cutouts.FovUnavailable:
+            raise HTTPException(503, fovmod.stored_only_message(choice, archive.PUBLIC_STORED_ONLY)) from None
+        if r["archive_status"] == "unavailable":
+            if archive.OFFLINE:
+                raise HTTPException(503, archive.OFFLINE_MESSAGE)
+            raise HTTPException(503, "The IRSA archive could not be reached and no cached listing exists for this position.")
+        # A pair ID identifies an index within this particular result. Refreshing
+        # the same request must not change what an already-open pair URL returns.
+        aid = uuid4().hex[:16]
+        r["analysis_id"] = aid
+        r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+        r["config"] = _config(choice.size_deg)
+        # We number the pairs so the UI can ask for their images.
+        for i, c in enumerate(r["comparisons"] + r["null_tests"]):
+            c["pair_id"] = i
+        pub = _public(r)
+        complete = r["archive_status"] == "live" and not r["failed_downloads"]
+        ttl = _COMPLETE_TTL if complete else _INCOMPLETE_TTL
+        with _LOCK:
+            _RESULTS[aid] = {"request": key, "full": r, "public": pub, "expires_at": time.monotonic() + ttl}
+            if len(_RESULTS) > _LOCAL_RESULT_LIMIT:
+                _RESULTS.pop(next(iter(_RESULTS)))
+        pending.set_result(pub)
+        return pub
+    except BaseException as error:
+        pending.set_exception(error)
+        raise
+    finally:
+        with _LOCK:
+            del _IN_FLIGHT[key]
 
 
 def _get(aid: str) -> dict:
     with _LOCK:
-        if aid not in _RESULTS:
-            raise HTTPException(404, "Unknown analysis; run /analyze first.")
-        return _RESULTS[aid]["full"]
+        if aid in _RESULTS:
+            return _RESULTS[aid]["full"]
+    # The analysis of a verified stored target (target_evidence) is rebuilt on demand, so its URLs survive eviction and a restart.
+    stored = target_evidence.lookup(aid)
+    if stored is None:
+        raise HTTPException(404, "Unknown analysis; run /analyze first.")
+    return stored
 
 
 @app.get("/analysis/{aid}/epoch/{obs_id}.png")
@@ -193,14 +270,32 @@ def pair_image(aid: str, pid: int, kind: str) -> Response:
 def evidence(aid: str) -> Response:
     """The full result as a downloadable file: identifiers, checksums, settings and outputs."""
     r = _get(aid)
-    body = json.dumps(_public(r), indent=1)
+    body = json.dumps(_public(r), indent=1, allow_nan=False)
     return Response(body, media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.json"'})
 
 # We keep the explorer endpoints (sky, spectrum, native pixels) in their own router.
-from hipparchus.api_explore import router as explore_router  # noqa: E402
+from hipparchus.api_explore import router as explore_router
+
 app.include_router(explore_router)
 
 # Reproduction bundles and mini reports, served from the published evidence.
-from hipparchus import api_repro  # noqa: E402
+from hipparchus import api_repro
+
 app.include_router(api_repro.router)
+
+# Position parsing / proper motion / official-target coverage: pure computation on stored evidence (works in stored-only mode).
+from hipparchus import api_position
+
+app.include_router(api_position.router)
+
+# Stored cutouts of Epsilon Indi B and R Draconis from an operator-supplied directory (inactive unless HIPPARCHUS_TARGET_EVIDENCE_DIR is set).
+from hipparchus import api_target_evidence
+
+app.include_router(api_target_evidence.router)
+
+# Exploratory image combination, per-detector co-add spectra and the predicted-motion overlay (read-only; derived from an already
+# analysed result; every response carries is_measurement=False). Routes: /combine/{aid}, /combine/{aid}/image.png, /motion, /spectrum.
+from hipparchus import api_combine
+
+app.include_router(api_combine.router)
