@@ -1,4 +1,4 @@
-"""M13: the largest RW Aur change, first with formal errors only, then with the 12.5% calibration floor."""
+"""M13: the largest RW Aur change, first with statistical errors only, then with the conservative calibration floor (95% upper limit, 10.0%)."""
 
 import math
 
@@ -11,44 +11,45 @@ from hviz import data as D
 from hviz.plot import Panel
 from hviz.style import GOLD, MUTED, OBSERVED, TEXT, UNCERTAINTY, HScene, T
 
-EVIDENCE = ["rw_aur_spherex-d1.json", "robustness.json"]
+EVIDENCE = ["rw_aur_spherex-d1.json", "calibration_floor.json"]
 
 
 def sigma_parts(n, floor):
-    """Uncertainty of b - a when a fractional calibration error `floor` moves epoch b by floor * a.
+    """Uncertainty of b - a when a fractional calibration floor `floor` is added to the ratio b / a in quadrature.
 
-    Same formula as backend/scripts/reproduce_robustness.py (sig_with_systematics).
+    S_f = (R - 1) / sqrt(sigma_R^2 + (f R)^2) written in flux units: the floor term is floor * b (backend/hipparchus/calibration_floor.py).
     """
-    bar_b = math.hypot(n["err_b"], floor * n["fa"])
+    bar_b = math.hypot(n["err_b"], floor * n["fb"])
     sig = math.hypot(n["err_a"], bar_b)
     return bar_b, sig, n["delta"] / sig
 
 
 def numbers():
     ev = D.target("rw_aur")
-    rob = D.robustness()["targets"]["rw_aur"]
+    cf = D.load("calibration_floor.json")
     top = max(ev["comparisons"], key=lambda c: c["flux_ratio"])
-    rp = next(p for p in rob["pairs"] if (p["a"], p["b"]) == (top["a"], top["b"]))
     ep = {e["obs_id"]: e for e in ev["epochs"]}
     fa, fb = top["flux_a"], top["flux_b"]
-    floor = rob["systematic_floor"]
+    floor = cf["upper_95"]   # the conservative floor decides; the central one is shown beside it
     n = {"a": top["a"], "b": top["b"], "date_a": ep[top["a"]]["date_obs"][:10], "date_b": ep[top["b"]]["date_obs"][:10],
          "fa": fa["flux"], "fb": fb["flux"], "err_a": fa["flux_err"], "err_b": fb["flux_err"],
          "delta": top["delta_flux"], "delta_err": top["delta_flux_err"], "ratio": top["flux_ratio"],
-         "sig": top["significance"], "floor": floor, "sig_sys": rp["sig_with_systematics"],
+         "sig": top["significance"], "floor": floor, "floor_central": cf["floor"], "n_ratios": cf["n_ratios"],
          "threshold": ev["config"]["detection_sigma"]}
     bar_b, s_tot, sig_sys = sigma_parts(n, floor)
-    n.update({"bar_b_sys": bar_b, "sigma_sys": s_tot, "sig_sys_recomputed": sig_sys})
+    n.update({"bar_b_sys": bar_b, "sigma_sys": s_tot, "sig_sys": sig_sys})
+    _, _, sig_central = sigma_parts(n, n["floor_central"])
+    n["sig_central"] = sig_central
     n["lines"] = [
         f'ratio b / a = ×{n["ratio"]:.2f}',
         f'Δ = b − a = {n["delta"]:.2f} MJy/sr',
-        f'formal σ = √({n["err_a"]:.2f}² + {n["err_b"]:.2f}²) = {n["delta_err"]:.2f}',
-        f'+ calibration floor {100 * floor:.1f}% (field-star scatter)',
-        f'σ_cal = {floor:.3f} × a = {floor * n["fa"]:.2f}, carried by epoch b',
+        f'statistical σ = √({n["err_a"]:.2f}² + {n["err_b"]:.2f}²) = {n["delta_err"]:.2f}',
+        f'+ conservative calibration floor {100 * floor:.1f}% (95% upper limit, N={n["n_ratios"]} control ratios)',
+        f'σ_cal = {floor:.3f} × b = {floor * n["fb"]:.2f}, carried by epoch b',
         f'σ = √({n["delta_err"]:.2f}² + {floor * n["fa"]:.2f}²) = {s_tot:.2f}',
     ]
-    n["final"] = [f'{n["sig"]:.0f}σ formal → {n["sig_sys"]:.1f}σ with the floor:',
-                  f'still above the {n["threshold"]:g}σ detection threshold']
+    n["final"] = [f'{n["sig"]:.0f}σ statistical → {n["sig_sys"]:.1f}σ with the conservative floor',
+                  f'(central {100 * n["floor_central"]:.1f}%: {n["sig_central"]:.1f}σ): still above {n["threshold"]:g}σ']
     return n
 
 
@@ -56,7 +57,7 @@ class M13Uncertainty(HScene):
     SCENE_ID = "M13"
     TITLE = "RW Aur: how much of 175σ survives calibration?"
     LABELS = ("DATA-DRIVEN",)
-    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · robustness.json · HIPPARCHUS"
+    SOURCE = "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · calibration_floor.json · HIPPARCHUS"
 
     def construct(self):
         n = numbers()
@@ -116,7 +117,7 @@ class M13Uncertainty(HScene):
         self.play(f.animate.set_value(n["floor"]), run_time=2.4, rate_func=linear)
         fin = VGroup(*[T(t, 18, GOLD, weight=BOLD) for t in n["final"]]).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
         fin.next_to(bot, DOWN, buff=0.4).align_to(col, LEFT)
-        note = VGroup(T("Formal 1σ bars are thinner than the dots.", 13, MUTED),
+        note = VGroup(T("Statistical 1σ bars are thinner than the dots.", 13, MUTED),
                       T("The orange bar on b grows with the floor.", 13, MUTED)).arrange(DOWN, aligned_edge=LEFT, buff=0.05)
         note.next_to(fin, DOWN, buff=0.25).align_to(fin, LEFT)
         self.play(FadeIn(fin), FadeIn(note), run_time=0.6)

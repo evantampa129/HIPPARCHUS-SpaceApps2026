@@ -26,7 +26,7 @@ The working app does this on demand: archive search, quality checks, timeline an
 
 7
 00:00:37.533 --> 00:00:44.366
-Formal errors give 175σ. With the 12.5% calibration floor it is 12.4σ, still above our 5σ rule.
+Statistical errors give 175σ. With the conservative 10% floor it is 6.1σ, still above our 5σ rule.
 
 8
 00:00:45.100 --> 00:00:51.533

@@ -9,7 +9,7 @@ export const CUES_EXTENDED: Cue[] = [
   { startMs: 18133, endMs: 23366, text: "Aperture photometry sums the star's real pixels and subtracts the local sky." },
   { startMs: 24100, endMs: 29133, text: "Barnard's Star moves +10.28 ± 0.25 arcseconds a year north in 46 centroids; Gaia DR3 gives +10.36. Experimental, not blind." },
   { startMs: 29866, endMs: 36800, text: "The working app does this on demand: archive search, quality checks, timeline and comparison." },
-  { startMs: 37533, endMs: 44366, text: "Formal errors give 175σ. With the 12.5% calibration floor it is 12.4σ, still above our 5σ rule." },
+  { startMs: 37533, endMs: 44366, text: "Statistical errors give 175σ. With the conservative 10% floor it is 6.1σ, still above our 5σ rule." },
   { startMs: 45100, endMs: 51533, text: "Epsilon Indi B: a proper-motion model scores higher than static or independent ones. Experimental, not a blind test." },
   { startMs: 52266, endMs: 58300, text: "Barnard's Star is flagged in all 58 exposures, so HIPPARCHUS refuses to compare it." },
   { startMs: 59033, endMs: 64666, text: "Simulated test: synthetic sources injected into 57 real cutouts show how faint the aperture can still recover." },

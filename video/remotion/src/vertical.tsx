@@ -4,7 +4,7 @@
  * every picture is a Manim scene or the real screen recording also used in the 29.4 s film.
  *   0.0– 4.0 s  M11: two real SPHEREx images of RW Aur and their difference; IS THIS CHANGE REAL?
  *   4.0–10.0 s  real screen recording: quality checks + timeline, then the comparison
- *  10.0–14.5 s  M13: 175 sigma formal, 12.4 sigma with the 12.5% calibration floor
+ *  10.0–14.5 s  M13: 175 sigma statistical, 6.1 sigma with the conservative 10% calibration floor
  *  14.5–18.0 s  identity
  * Render: ./scripts/build_cut.sh vertical   (captions: src/captions_vertical.ts)
  * Ambient cut times (s): 4 10 14.5
@@ -79,7 +79,7 @@ export const Vertical: React.FC = () => (
       <SceneFade><Panel src="manim/m20_proper_motion.mp4" startFrom={60} title="DOES IT MOVE LIKE GAIA SAYS?" sub="Barnard’s Star, 46 centroids · EXPERIMENTAL" titleColor={C.warm} /></SceneFade>
     </Sequence>
     <Sequence from={300} durationInFrames={135 + OV}>
-      <SceneFade><Panel src="manim/m13_uncertainty.mp4" startFrom={102} title="BIGGER THAN THE ERRORS?" sub="175σ formal → 12.4σ with a 12.5% calibration floor" /></SceneFade>
+      <SceneFade><Panel src="manim/m13_uncertainty.mp4" startFrom={102} title="BIGGER THAN THE ERRORS?" sub="175σ statistical → 6.1σ with a 10% conservative floor" /></SceneFade>
     </Sequence>
     <Sequence from={435} durationInFrames={105}>
       <SceneFade outF={1}><Identity /></SceneFade>

@@ -10,8 +10,8 @@ HIPPARCHUS checks every SPHEREx exposure and compares like with like.
 
 3
 00:00:10.200 --> 00:00:12.900
-Formally 175σ. Now add a 12.5% calibration error…
+Statistically 175σ. Now add a 10% calibration floor…
 
 4
 00:00:13.000 --> 00:00:14.400
-…still 12.4σ. The change holds up.
+…still 6.1σ. The change holds up.

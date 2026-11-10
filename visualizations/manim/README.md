@@ -18,7 +18,7 @@ CONCEPTUAL, HISTORICAL ILLUSTRATION, EXPERIMENTAL) and a source line.
 | M10 | RW Aur wavelength and flux per exposure (never a coadd) | DATA-DRIVEN |
 | M11 | RW Aur largest-ratio pair: two real exposures, their difference, "is this change real?" | DATA-DRIVEN |
 | M12 | a cutout's pixel grid carried onto RA/Dec by its own TAN-SIP WCS, RW Aur marked | DATA-DRIVEN |
-| M13 | 175σ formal → 12.4σ once the 12.5% calibration floor is added | DATA-DRIVEN |
+| M13 | 175σ statistical → 6.1σ with the conservative calibration floor (10.0%; central 2.3%: 25.7σ) | DATA-DRIVEN |
 | M14 | Barnard's Star: 58 exposures, each flagged on the star, comparison refused | DATA-DRIVEN |
 | M15 | identity card: name, line, team, the four steps | CONCEPTUAL |
 | M20 | proper motion of Barnard's Star: 46 per-epoch centroids, weighted line, Gaia DR3 line (`proper_motion.json`) | EXPERIMENTAL |
