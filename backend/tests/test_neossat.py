@@ -90,3 +90,11 @@ def test_a_failed_preview_query_never_breaks_the_list(monkeypatch):
     monkeypatch.setattr(neossat.httpx, "post", post)
     out = neossat.lookup(12.0, 12.0)
     assert out["status"] == "ok" and out["observations"][0]["preview_url"] is None
+
+
+def test_the_answer_carries_the_official_cadc_acknowledgement_word_for_word(monkeypatch):
+    monkeypatch.setattr(neossat.httpx, "post", lambda *a, **k: _R(CSV))
+    out = neossat.lookup(269.45, 4.77)
+    assert out["acknowledgement"] == ("Based on data from the NEOSSat satellite, a joint mission of the Canadian Space Agency (CSA) and Defence Research and Development Canada (DRDC), "
+                                      "with contributions from Microsat Systems Canada Inc. (MSCI), the University of Calgary, Bishop's University, and the National Research Council of Canada (NRC).")
+    assert out["credit"] and out["note"].startswith("Metadata only")

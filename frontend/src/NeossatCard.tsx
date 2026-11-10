@@ -11,7 +11,8 @@ function Preview({ o }: { o: NeossatObs }) {
   if (!src || failed) return <span data-testid="neossat-preview-unavailable">preview unavailable</span>;
   return (
     <figure className="neossat-fig">
-      <img src={src} alt={`Raw CADC preview (unprocessed) of NEOSSat observation ${o.observation_id}`} width={96} height={96} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: "cover" }} onError={() => setFailed(true)} data-testid="neossat-preview" />
+      <a href={src} target="_blank" rel="noreferrer" aria-label={`Open the full-size CADC preview of NEOSSat observation ${o.observation_id} at CADC`} data-testid="neossat-preview-full">
+      <img src={src} alt={`Raw CADC preview (unprocessed) of NEOSSat observation ${o.observation_id}`} width={96} height={96} loading="lazy" referrerPolicy="no-referrer" style={{ objectFit: "cover" }} onError={() => setFailed(true)} data-testid="neossat-preview" /></a>
       <figcaption className="hint" data-testid="neossat-preview-label">raw CADC preview (unprocessed)</figcaption>
     </figure>);
 }
@@ -43,6 +44,7 @@ export default function NeossatCard({ ra, dec }: { ra: number; dec: number }) {
                 <td data-label="CADC page"><a href={o.url} target="_blank" rel="noreferrer">{o.observation_id}</a></td></tr>))}</tbody></table></div>
           {more && <p className="hint" data-testid="neossat-more">{more}</p>}</>); })()}
         <p className="hint">{a.note} {a.credit}</p>
+        {a.acknowledgement && <p className="hint" data-testid="neossat-acknowledgement">{a.acknowledgement}</p>}
       </>}
     </section>
   );

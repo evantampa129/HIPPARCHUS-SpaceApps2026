@@ -10,7 +10,7 @@ export function shownObservations(a: NeossatAnswer): { shown: NeossatObs[]; more
   return { shown, more: rest > 0 ? `${rest} more ${rest === 1 ? "is" : "are"} listed at CADC; the ${NEOSSAT_SHOWN} newest are shown.` : null };
 }
 // The whole answer of the server for one position.
-export interface NeossatAnswer { status: "ok" | "unavailable"; reason: string | null; archive: string; credit: string; note: string; radius_deg: number; observations: NeossatObs[] }
+export interface NeossatAnswer { status: "ok" | "unavailable"; reason: string | null; archive: string; credit: string; acknowledgement?: string; note: string; radius_deg: number; observations: NeossatObs[] }
 
 // Server path of the search at a position.
 export const neossatPath = (ra: number, dec: number) => `/explore/neossat?ra=${encodeURIComponent(ra.toFixed(6))}&dec=${encodeURIComponent(dec.toFixed(6))}`;

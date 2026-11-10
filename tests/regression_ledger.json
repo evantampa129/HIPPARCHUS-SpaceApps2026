@@ -629,6 +629,16 @@
      "name": "test_the_stored_evidence_cards_and_their_checks_are_clean_after_typo"
     }
    ]
+  },
+  {
+   "id": "item2-neossat-acknowledgement",
+   "description": "NEOSSat answer carries the official CADC acknowledgement and the preview links to the full-size CADC preview",
+   "tests": [
+    {
+     "file": "backend/tests/test_neossat.py",
+     "name": "official_cadc_acknowledgement"
+    }
+   ]
   }
  ]
 }

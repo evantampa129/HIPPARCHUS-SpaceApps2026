@@ -27,6 +27,9 @@ TIMEOUT_S = 45.0
 MJD_UNIX_EPOCH = 40587.0
 CREDIT = ("NEOSSat is operated by the Canadian Space Agency; its data are distributed by the Canadian Astronomy Data Centre (CADC) of the "
           "National Research Council Canada, which is funded by the Canadian Space Agency.")
+# The acknowledgement text published by CADC for papers and products based on NEOSSat data (page "Near-Earth Object Surveillance Satellite (NEOSSat)", section Acknowledgements), word for word.
+ACKNOWLEDGEMENT = ("Based on data from the NEOSSat satellite, a joint mission of the Canadian Space Agency (CSA) and Defence Research and Development Canada (DRDC), "
+                   "with contributions from Microsat Systems Canada Inc. (MSCI), the University of Calgary, Bishop's University, and the National Research Council of Canada (NRC).")
 _CACHE: dict[tuple, tuple[float, dict]] = {}
 _LOCK = threading.Lock()
 
@@ -87,7 +90,7 @@ def parse(text: str) -> list[dict]:
 
 # Look up NEOSSat observation metadata near a position, with a short-lived cache and an offline answer.
 def lookup(ra: float, dec: float) -> dict:
-    base = {"archive": "CADC (NEOSSat collection)", "credit": CREDIT, "radius_deg": RADIUS_DEG, "note": "Metadata only; HIPPARCHUS downloads no NEOSSat image."}
+    base = {"archive": "CADC (NEOSSat collection)", "credit": CREDIT, "acknowledgement": ACKNOWLEDGEMENT, "radius_deg": RADIUS_DEG, "note": "Metadata only; HIPPARCHUS downloads no NEOSSat image."}
     if archive.OFFLINE:
         return {**base, "status": "unavailable", "reason": "This server does not make outgoing requests, so the CADC archive cannot be queried here.", "observations": []}
     key = (round(ra, 3), round(dec, 3))
