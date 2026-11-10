@@ -923,7 +923,7 @@ so nothing here waits for a live archive download.</p>
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear.
 AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
 </main></body></html>
 """
     (OUT / "index.html").write_text(page)

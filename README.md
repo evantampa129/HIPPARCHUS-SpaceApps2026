@@ -526,6 +526,8 @@ fails if a link breaks). The FITS cutouts stay in a local cache, since anyone ca
 three small test fixtures are in the repo. SIMBAD and Gaia DR3 are used only to check target positions, and JPL
 Horizons only for the asteroid check. Anything synthetic is labelled SIMULATED and never enters a result.
 
+**Acknowledgement (requested by SPHEREx).** This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The canonical SPHEREx papers are Bock et al. (2026), Akeson et al. (2026), Crill et al. (2025) and Korngut et al. (2026); see the bibliography.
+
 **References.** Full bibliography with DOIs in [`report/HIPPARCHUS_AETHENOVA_REFERENCES.bib`](report/HIPPARCHUS_AETHENOVA_REFERENCES.bib)
 and at the end of the [report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf).
 
