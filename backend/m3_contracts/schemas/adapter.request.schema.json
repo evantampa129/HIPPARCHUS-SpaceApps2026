@@ -1,0 +1,370 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Offline adapter job request",
+ "x-contract": "adapter.request",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4",
+   "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+   "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab",
+   "pre-pilot/METHODOLOGY.md": "32b549312ca9f7c18d64237f3373c320b49e2144eb28781555aa1017be942964",
+   "harness.py": "0e72cd8dd5cacfe42694358ad258ccb8c7a11ad05f199d927c968e3fb4a6f0c8"
+  },
+  "rule_ids": [
+   "AC-01",
+   "AC-02",
+   "AC-03",
+   "AC-04",
+   "AC-05",
+   "AC-06",
+   "AC-07",
+   "AC-08",
+   "AC-09",
+   "AC-10",
+   "AC-11",
+   "AC-12",
+   "AC-13",
+   "AC-14",
+   "AC-15",
+   "AC-16",
+   "AC-17",
+   "AC-19",
+   "AC-20",
+   "AC-21",
+   "AC-22"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "record_kind": {
+   "const": "adapter_job_request"
+  },
+  "schema_version": {
+   "const": "m3.adapter.request/1"
+  },
+  "run_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "job_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "attempt_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "block_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scenario_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "partition": {
+   "const": "synthetic-eval"
+  },
+  "namespace": {
+   "enum": [
+    "fixture",
+    "dev",
+    "evaluation"
+   ]
+  },
+  "arm": {
+   "enum": [
+    "observed",
+    "grid_1",
+    "grid_3",
+    "grid_full"
+   ]
+  },
+  "family": {
+   "enum": [
+    "none",
+    "main",
+    "wide",
+    "near"
+   ]
+  },
+  "generator_manifest": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "synthetic_generator_manifest"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "explicit_zero_input": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "kind",
+    "sha256",
+    "approval_id"
+   ],
+   "additionalProperties": false
+  },
+  "plan_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "schedule_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "detections_blob": {
+   "type": "object",
+   "properties": {
+    "relative_path": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "n_detections": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount": {
+     "const": "read-only"
+    }
+   },
+   "required": [
+    "relative_path",
+    "sha256",
+    "bytes",
+    "n_detections",
+    "mount"
+   ],
+   "additionalProperties": false
+  },
+  "units": {
+   "type": "object",
+   "properties": {
+    "time": {
+     "const": "MJD_UTC"
+    },
+    "angle": {
+     "const": "deg"
+    },
+    "observer": {
+     "const": "km"
+    },
+    "sigma": {
+     "const": "arcsec"
+    },
+    "q": {
+     "const": "au^-1"
+    }
+   },
+   "required": [
+    "time",
+    "angle",
+    "observer",
+    "sigma",
+    "q"
+   ],
+   "additionalProperties": false
+  },
+  "link_params": {
+   "type": "object",
+   "properties": {
+    "v_min_arcsec_h": {
+     "type": "number"
+    },
+    "v_max_arcsec_h": {
+     "type": "number"
+    },
+    "dt_max_hours": {
+     "type": "number"
+    },
+    "stationary_dt_hours": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "min_distinct_epochs": {
+     "type": "integer"
+    },
+    "min_visits": {
+     "type": "integer"
+    },
+    "systematic_arcsec": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "accel_sigma_arcsec_h2": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "v_min_arcsec_h",
+    "v_max_arcsec_h",
+    "dt_max_hours",
+    "stationary_dt_hours",
+    "min_distinct_epochs",
+    "min_visits",
+    "systematic_arcsec",
+    "accel_sigma_arcsec_h2"
+   ],
+   "additionalProperties": false
+  },
+  "resolved_params_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "q_inverse_au_exact": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[0-9]+(\\.[0-9]+)?(/[0-9]+)?$"
+   },
+   "maxItems": 49
+  },
+  "resource_limits": {
+   "type": "object",
+   "properties": {
+    "job_wall_seconds": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "global_wall_seconds": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "memory_hard_limit_mib": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "rlimit_as_mib": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_tasks": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_input_bytes": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_output_bytes_per_job": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_output_bytes_per_run": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_detections_per_field": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "max_reported_tracklets_per_job": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "blas_threads": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "concurrent_jobs": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "job_wall_seconds",
+    "global_wall_seconds",
+    "memory_hard_limit_mib",
+    "rlimit_as_mib",
+    "max_tasks",
+    "max_input_bytes",
+    "max_output_bytes_per_job",
+    "max_output_bytes_per_run",
+    "max_detections_per_field",
+    "max_reported_tracklets_per_job",
+    "blas_threads",
+    "concurrent_jobs"
+   ],
+   "additionalProperties": false
+  },
+  "offline": {
+   "type": "object",
+   "properties": {
+    "boundary_enforced": {
+     "const": true
+    },
+    "boundary_fixture_verified_required": {
+     "const": true
+    },
+    "time_tables_update": {
+     "const": false
+    },
+    "remote_ephemerides": {
+     "const": false
+    },
+    "plugins_allowed": {
+     "const": false
+    },
+    "network_allowed": {
+     "const": false
+    }
+   },
+   "required": [
+    "boundary_enforced",
+    "boundary_fixture_verified_required",
+    "time_tables_update",
+    "remote_ephemerides",
+    "plugins_allowed",
+    "network_allowed"
+   ],
+   "additionalProperties": false
+  },
+  "fixture": {
+   "type": "boolean"
+  }
+ },
+ "required": [
+  "record_kind",
+  "schema_version",
+  "run_id",
+  "job_id",
+  "attempt_id",
+  "block_id",
+  "scenario_id",
+  "partition",
+  "namespace",
+  "arm",
+  "family",
+  "generator_manifest",
+  "plan_sha256",
+  "schedule_sha256",
+  "detections_blob",
+  "units",
+  "link_params",
+  "resolved_params_sha256",
+  "q_inverse_au_exact",
+  "resource_limits",
+  "offline",
+  "fixture"
+ ],
+ "additionalProperties": false
+}

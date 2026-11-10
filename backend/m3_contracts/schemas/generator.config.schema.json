@@ -1,0 +1,1268 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Synthetic generator configuration",
+ "x-contract": "generator.config",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+  },
+  "rule_ids": [
+   "GC-01",
+   "GC-02",
+   "GC-03",
+   "GC-04",
+   "GC-05",
+   "GC-06",
+   "GC-07",
+   "GC-08",
+   "GC-09",
+   "GC-10",
+   "GC-11",
+   "GC-12",
+   "GC-13",
+   "GC-14",
+   "GC-15",
+   "GC-16",
+   "GC-17",
+   "GC-18",
+   "GC-19",
+   "GC-20",
+   "GC-21",
+   "GC-22",
+   "GC-23",
+   "GC-24",
+   "GC-25",
+   "GC-26",
+   "GC-27",
+   "GC-28",
+   "GC-29",
+   "GC-30",
+   "GC-31",
+   "GC-32",
+   "GC-33",
+   "GC-34",
+   "GC-35",
+   "GC-37",
+   "GC-38",
+   "GC-39",
+   "GC-40"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "m3.generator.config/1"
+  },
+  "namespace": {
+   "enum": [
+    "fixture",
+    "dev",
+    "evaluation"
+   ]
+  },
+  "generator": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "code_is_independent_of_engine": {
+     "const": true
+    }
+   },
+   "required": [
+    "version",
+    "sha256",
+    "code_is_independent_of_engine"
+   ],
+   "additionalProperties": false
+  },
+  "seed": {
+   "type": "object",
+   "properties": {
+    "commitment_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "stage": {
+     "enum": [
+      "sealed",
+      "revealed"
+     ]
+    },
+    "revealed_root_seed": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "commitment_sha256",
+    "stage"
+   ],
+   "additionalProperties": false
+  },
+  "stream_derivation": {
+   "type": "object",
+   "properties": {
+    "hash": {
+     "const": "SHA-256"
+    },
+    "encoding": {
+     "const": "canonical-json"
+    },
+    "key_tuple": {
+     "const": [
+      "root_seed",
+      "block_id",
+      "component",
+      "item_id"
+     ]
+    },
+    "prng": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "library": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "library",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "orbit",
+       "visits",
+       "clutter",
+       "centroid",
+       "detection",
+       "dropout"
+      ]
+     },
+     "minItems": 6,
+     "maxItems": 6,
+     "uniqueItems": true
+    },
+    "draw_order": {
+     "type": "string",
+     "minLength": 1
+    },
+    "item_id_stable_pairing": {
+     "const": true
+    }
+   },
+   "required": [
+    "hash",
+    "encoding",
+    "key_tuple",
+    "prng",
+    "components",
+    "draw_order",
+    "item_id_stable_pairing"
+   ],
+   "additionalProperties": false
+  },
+  "constants": {
+   "type": "object",
+   "properties": {
+    "gm_sun": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "unit"
+     ],
+     "additionalProperties": false
+    },
+    "au": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "unit"
+     ],
+     "additionalProperties": false
+    },
+    "c": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "unit"
+     ],
+     "additionalProperties": false
+    },
+    "ecliptic_rotation": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "unit"
+     ],
+     "additionalProperties": false
+    },
+    "initial_epoch": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "unit"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "gm_sun",
+    "au",
+    "c",
+    "ecliptic_rotation",
+    "initial_epoch"
+   ],
+   "additionalProperties": false
+  },
+  "frames_and_time": {
+   "type": "object",
+   "properties": {
+    "observer_frame": {
+     "const": "ICRS-aligned"
+    },
+    "angle_unit": {
+     "const": "deg"
+    },
+    "observer_vector_unit": {
+     "const": "km"
+    },
+    "sigma_unit": {
+     "const": "arcsec"
+    },
+    "output_time": {
+     "const": "MJD_UTC"
+    },
+    "internal_time_scale": {
+     "const": "TT"
+    },
+    "utc_tt_table": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_./-]+$"
+      },
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "reference": {
+       "type": "string",
+       "minLength": 1
+      },
+      "network_updates": {
+       "const": false
+      }
+     },
+     "required": [
+      "path",
+      "sha256",
+      "reference",
+      "network_updates"
+     ],
+     "additionalProperties": false
+    },
+    "parallax_checks": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3
+    },
+    "grid_q_strictly_positive": {
+     "const": true
+    },
+    "q_zero_policy": {
+     "const": "analytic_limit_only"
+    }
+   },
+   "required": [
+    "observer_frame",
+    "angle_unit",
+    "observer_vector_unit",
+    "sigma_unit",
+    "output_time",
+    "internal_time_scale",
+    "utc_tt_table",
+    "parallax_checks",
+    "grid_q_strictly_positive",
+    "q_zero_policy"
+   ],
+   "additionalProperties": false
+  },
+  "orbit_model": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "minLength": 1
+    },
+    "solver": {
+     "const": "separate_kepler_solver"
+    },
+    "kepler_equation": {
+     "const": "M=E-e*sin(E)"
+    },
+    "convergence_tolerance_rad": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "max_iterations": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "analytic_tests": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3
+    },
+    "earth_model": {
+     "const": "declared_circular_synthetic_reference_body"
+    },
+    "light_time": {
+     "type": "object",
+     "properties": {
+      "method": {
+       "const": "emission_time_fixed_point"
+      },
+      "max_iterations": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "tolerance_s": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "on_nonconvergence": {
+       "const": "fail"
+      }
+     },
+     "required": [
+      "method",
+      "max_iterations",
+      "tolerance_s",
+      "on_nonconvergence"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "kind",
+    "solver",
+    "kepler_equation",
+    "convergence_tolerance_rad",
+    "max_iterations",
+    "analytic_tests",
+    "earth_model",
+    "light_time"
+   ],
+   "additionalProperties": false
+  },
+  "observer_model": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "earth_plus_ideal_geocentric_leo"
+    },
+    "leo": {
+     "type": "object",
+     "properties": {
+      "radius_km": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "period_min": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "inclination_deg": {
+       "type": "number"
+      },
+      "phase_sampling": {
+       "const": "independent_uniform_per_block"
+      },
+      "orientation_sampling": {
+       "const": "independent_uniform_per_block"
+      }
+     },
+     "required": [
+      "radius_km",
+      "period_min",
+      "inclination_deg",
+      "phase_sampling",
+      "orientation_sampling"
+     ],
+     "additionalProperties": false
+    },
+    "uses_archival_pointing": {
+     "const": false
+    },
+    "uses_archival_observer_vectors": {
+     "const": false
+    }
+   },
+   "required": [
+    "kind",
+    "leo",
+    "uses_archival_pointing",
+    "uses_archival_observer_vectors"
+   ],
+   "additionalProperties": false
+  },
+  "families": {
+   "type": "object",
+   "properties": {
+    "hungaria": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "inner_belt": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "mid_belt": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "outer_belt": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "hilda": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "trojan": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    },
+    "near_earth_proxy": {
+     "type": "object",
+     "properties": {
+      "a_au": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "e": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "inclination_deg": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "a_au",
+      "e",
+      "inclination_deg"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "hungaria",
+    "inner_belt",
+    "mid_belt",
+    "outer_belt",
+    "hilda",
+    "trojan",
+    "near_earth_proxy"
+   ],
+   "additionalProperties": false
+  },
+  "geometry_selection": {
+   "type": "object",
+   "properties": {
+    "max_geometry_draws": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 32
+    },
+    "draw_order": {
+     "const": "predeclared"
+    },
+    "log_failures": {
+     "const": true
+    },
+    "elongation_bands_deg": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "minItems": 1
+    },
+    "fov_eligibility_rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "eligibility_depends_on": {
+     "const": [
+      "latent_geometry"
+     ]
+    },
+    "uses_linker_performance": {
+     "const": false
+    },
+    "uses_known_object_tracks": {
+     "const": false
+    },
+    "uses_fitted_rate": {
+     "const": false
+    },
+    "uses_search_result": {
+     "const": false
+    }
+   },
+   "required": [
+    "max_geometry_draws",
+    "draw_order",
+    "log_failures",
+    "elongation_bands_deg",
+    "fov_eligibility_rule",
+    "eligibility_depends_on",
+    "uses_linker_performance",
+    "uses_known_object_tracks",
+    "uses_fitted_rate",
+    "uses_search_result"
+   ],
+   "additionalProperties": false
+  },
+  "cadence": {
+   "type": "object",
+   "properties": {
+    "dt_max_hours": {
+     "type": "number",
+     "minimum": 48,
+     "maximum": 48
+    },
+    "schedules": {
+     "type": "object",
+     "properties": {
+      "synthetic_short": {
+       "type": "object",
+       "properties": {
+        "centers_h": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2
+        },
+        "visit_offsets_h": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 1
+        },
+        "declared_nominal_max_gap_h": {
+         "type": "number"
+        },
+        "declared_gap_after_visit_removal_h": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "centers_h",
+        "visit_offsets_h",
+        "declared_nominal_max_gap_h",
+        "declared_gap_after_visit_removal_h"
+       ],
+       "additionalProperties": false
+      },
+      "synthetic_extended": {
+       "type": "object",
+       "properties": {
+        "centers_h": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2
+        },
+        "visit_offsets_h": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 1
+        },
+        "declared_nominal_max_gap_h": {
+         "type": "number"
+        },
+        "declared_gap_after_visit_removal_h": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "centers_h",
+        "visit_offsets_h",
+        "declared_nominal_max_gap_h",
+        "declared_gap_after_visit_removal_h"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "synthetic_short",
+      "synthetic_extended"
+     ],
+     "additionalProperties": false
+    },
+    "random_epoch_drop": {
+     "type": "object",
+     "properties": {
+      "fraction": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "epochs_total": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "epochs_dropped": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mask_shared_between_movers_and_clutter": {
+       "const": true
+      },
+      "resample_on_outcome": {
+       "const": false
+      }
+     },
+     "required": [
+      "fraction",
+      "epochs_total",
+      "epochs_dropped",
+      "mask_shared_between_movers_and_clutter",
+      "resample_on_outcome"
+     ],
+     "additionalProperties": false
+    },
+    "visit_gap_variant": {
+     "type": "object",
+     "properties": {
+      "remove_visit_index": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "remove_visit_index"
+     ],
+     "additionalProperties": false
+    },
+    "ids_fixed": {
+     "const": true
+    }
+   },
+   "required": [
+    "dt_max_hours",
+    "schedules",
+    "random_epoch_drop",
+    "visit_gap_variant",
+    "ids_fixed"
+   ],
+   "additionalProperties": false
+  },
+  "background": {
+   "type": "object",
+   "properties": {
+    "fov_deg2": {
+     "type": "number",
+     "minimum": 0.25,
+     "maximum": 0.25
+    },
+    "per_exposure": {
+     "type": "object",
+     "properties": {
+      "nominal": {
+       "const": 5
+      },
+      "crowded": {
+       "const": 10
+      }
+     },
+     "required": [
+      "nominal",
+      "crowded"
+     ],
+     "additionalProperties": false
+    },
+    "design": {
+     "const": "conditional_density_fixed_count"
+    },
+    "includes_static_sources": {
+     "const": true
+    },
+    "static_positions_repeat_with_visibility_mask": {
+     "const": true
+    },
+    "correlated_stratum": {
+     "type": "object",
+     "properties": {
+      "equal_total_counts": {
+       "const": true
+      },
+      "repeated_pseudo_centroid_fraction": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 1
+      },
+      "spatial_clustering": {
+       "type": "string",
+       "minLength": 1
+      },
+      "shared_visit_offset": {
+       "const": true
+      }
+     },
+     "required": [
+      "equal_total_counts",
+      "repeated_pseudo_centroid_fraction",
+      "spatial_clustering",
+      "shared_visit_offset"
+     ],
+     "additionalProperties": false
+    },
+    "capacity": {
+     "type": "object",
+     "properties": {
+      "max_movers": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "predeclared_same_epoch_duplicates": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "input_cap_detections": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 180
+      },
+      "on_overflow": {
+       "const": "fail_as_design_input_cap_event"
+      },
+      "truncate_rows": {
+       "const": false
+      },
+      "resample_for_capacity": {
+       "const": false
+      }
+     },
+     "required": [
+      "max_movers",
+      "predeclared_same_epoch_duplicates",
+      "input_cap_detections",
+      "on_overflow",
+      "truncate_rows",
+      "resample_for_capacity"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "fov_deg2",
+    "per_exposure",
+    "design",
+    "includes_static_sources",
+    "static_positions_repeat_with_visibility_mask",
+    "correlated_stratum",
+    "capacity"
+   ],
+   "additionalProperties": false
+  },
+  "brightness": {
+   "type": "object",
+   "properties": {
+    "anchors": {
+     "type": "object",
+     "properties": {
+      "bright": {
+       "type": "object",
+       "properties": {
+        "latent_snr": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "sigma_reported_arcsec": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "sigma_truth_arcsec": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "detection_probability": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "maximum": 1
+        }
+       },
+       "required": [
+        "latent_snr",
+        "sigma_reported_arcsec",
+        "sigma_truth_arcsec",
+        "detection_probability"
+       ],
+       "additionalProperties": false
+      },
+      "faint": {
+       "type": "object",
+       "properties": {
+        "latent_snr": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "sigma_reported_arcsec": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "sigma_truth_arcsec": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "detection_probability": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "maximum": 1
+        }
+       },
+       "required": [
+        "latent_snr",
+        "sigma_reported_arcsec",
+        "sigma_truth_arcsec",
+        "detection_probability"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "bright",
+      "faint"
+     ],
+     "additionalProperties": false
+    },
+    "shared_uniforms_per_pair": {
+     "const": true
+    },
+    "detection_stream_independent_of_centroid_stream": {
+     "const": true
+    },
+    "error_construction": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "gaussian",
+        "student_t",
+        "cauchy"
+       ]
+      },
+      "dof": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "kind",
+      "dof"
+     ],
+     "additionalProperties": false
+    },
+    "systematic_components_logged_separately": {
+     "const": true
+    },
+    "faint_anchor_is_stress_hypothesis": {
+     "const": true
+    }
+   },
+   "required": [
+    "anchors",
+    "shared_uniforms_per_pair",
+    "detection_stream_independent_of_centroid_stream",
+    "error_construction",
+    "systematic_components_logged_separately",
+    "faint_anchor_is_stress_hypothesis"
+   ],
+   "additionalProperties": false
+  },
+  "block_model": {
+   "type": "object",
+   "properties": {
+    "one_deterministic_job_per_block": {
+     "const": true
+    },
+    "latent_shared_across_variants": {
+     "const": true
+    },
+    "variants_are_predeclared_transforms": {
+     "const": true
+    }
+   },
+   "required": [
+    "one_deterministic_job_per_block",
+    "latent_shared_across_variants",
+    "variants_are_predeclared_transforms"
+   ],
+   "additionalProperties": false
+  },
+  "independence": {
+   "type": "object",
+   "properties": {
+    "forbidden_primitives": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1
+    },
+    "import_audit_required": {
+     "const": true
+    },
+    "hash_audit_required": {
+     "const": true
+    },
+    "generator_inputs_separate_from_adapter": {
+     "const": true
+    },
+    "truth_in_adapter_mount": {
+     "const": false
+    },
+    "uses_known_object_tracks_for_selection": {
+     "const": false
+    }
+   },
+   "required": [
+    "forbidden_primitives",
+    "import_audit_required",
+    "hash_audit_required",
+    "generator_inputs_separate_from_adapter",
+    "truth_in_adapter_mount",
+    "uses_known_object_tracks_for_selection"
+   ],
+   "additionalProperties": false
+  },
+  "reviewer_lock": {
+   "type": "object",
+   "properties": {
+    "locked": {
+     "type": "boolean"
+    },
+    "unlocked_parameters": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "locked",
+    "unlocked_parameters"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "namespace",
+  "generator",
+  "seed",
+  "stream_derivation",
+  "constants",
+  "frames_and_time",
+  "orbit_model",
+  "observer_model",
+  "families",
+  "geometry_selection",
+  "cadence",
+  "background",
+  "brightness",
+  "block_model",
+  "independence",
+  "reviewer_lock"
+ ],
+ "additionalProperties": false
+}

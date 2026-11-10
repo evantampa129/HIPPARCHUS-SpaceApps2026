@@ -1,0 +1,173 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Generator detections table",
+ "x-contract": "generator.detections",
+ "x-source": {
+  "spec_files": {
+   "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+   "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+  },
+  "rule_ids": [
+   "GC-01",
+   "GC-02",
+   "GC-03",
+   "GC-04",
+   "GC-05",
+   "GC-06",
+   "GC-07",
+   "GC-08",
+   "GC-09",
+   "GC-10",
+   "GC-11",
+   "GC-12",
+   "GC-13",
+   "GC-14",
+   "GC-15",
+   "GC-16",
+   "GC-17",
+   "GC-18",
+   "GC-19",
+   "GC-20",
+   "GC-21",
+   "GC-22",
+   "GC-23",
+   "GC-24",
+   "GC-25",
+   "GC-26",
+   "GC-27",
+   "GC-28",
+   "GC-29",
+   "GC-30",
+   "GC-31",
+   "GC-32",
+   "GC-33",
+   "GC-34",
+   "GC-35",
+   "GC-37",
+   "GC-38",
+   "GC-39",
+   "GC-40"
+  ]
+ },
+ "x-status": "contract fixture-stage; no implementation exists; gates not passed",
+ "type": "object",
+ "properties": {
+  "table_kind": {
+   "const": "detections"
+  },
+  "schema_version": {
+   "const": "m3.generator.detections/1"
+  },
+  "block_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scenario_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "namespace": {
+   "enum": [
+    "fixture",
+    "dev",
+    "evaluation"
+   ]
+  },
+  "generator_manifest_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "units": {
+   "type": "object",
+   "properties": {
+    "time": {
+     "const": "MJD_UTC"
+    },
+    "angle": {
+     "const": "deg"
+    },
+    "observer": {
+     "const": "km"
+    },
+    "sigma": {
+     "const": "arcsec"
+    }
+   },
+   "required": [
+    "time",
+    "angle",
+    "observer",
+    "sigma"
+   ],
+   "additionalProperties": false
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "det_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16,64}$"
+     },
+     "exposure_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "detector": {
+      "type": "string",
+      "minLength": 1
+     },
+     "mjd_utc": {
+      "type": "number"
+     },
+     "ra_deg": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+     },
+     "dec_deg": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "sigma_arcsec": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "observer_xyz_km": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     }
+    },
+    "required": [
+     "det_id",
+     "exposure_id",
+     "detector",
+     "mjd_utc",
+     "ra_deg",
+     "dec_deg",
+     "sigma_arcsec",
+     "observer_xyz_km"
+    ],
+    "additionalProperties": false
+   },
+   "maxItems": 180
+  }
+ },
+ "required": [
+  "table_kind",
+  "schema_version",
+  "block_id",
+  "scenario_id",
+  "namespace",
+  "generator_manifest_id",
+  "units",
+  "rows"
+ ],
+ "additionalProperties": false
+}
