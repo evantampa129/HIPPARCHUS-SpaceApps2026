@@ -1,0 +1,94 @@
+{
+ "what": "Plain differencing of the stored per-epoch fluxes with no pair rule, against the hipparchus pair rule.",
+ "method": "For each star with clean epochs we take the measured flux of every usable epoch (validation.json), difference every pair with no wavelength rule and count |difference| >= 5 sigma. The same pairs are then sorted by pair_check.check_pair, which reproduces the published pair counts exactly.",
+ "reading": "A change found in a pair taken within the same visit, minutes apart, at two different wavelengths is the star's spectrum, not variability in time.",
+ "sigma": 5.0,
+ "targets": {
+  "rw_aur": {
+   "evidence_file": "submission/evidence/rw_aur_spherex-d1.json",
+   "epochs": 56,
+   "usable_epochs": 18,
+   "rule": {
+    "pairs": 1540,
+    "comparisons": 8,
+    "null_tests": 0,
+    "refused": 1532,
+    "refused_by_reason": {
+     "wavelength_mismatch": 1480,
+     "flagged_pixels": 1387
+    }
+   },
+   "naive_on_clean_epochs": {
+    "clean_pairs": 153,
+    "naive_changes": 143,
+    "comparison_pairs": 8,
+    "null_test_pairs": 0,
+    "refused_pairs": 145,
+    "naive_changes_in_comparison_pairs": 8,
+    "naive_changes_in_null_test_pairs": 0,
+    "naive_changes_in_refused_pairs": 135,
+    "same_visit_pairs": 14,
+    "naive_changes_within_same_visit": 13,
+    "largest_same_visit_refused_sigma": 52.4,
+    "sigma": 5.0
+   }
+  },
+  "barnard": {
+   "evidence_file": "submission/evidence/barnard_spherex-d6.json",
+   "epochs": 58,
+   "usable_epochs": 0,
+   "rule": {
+    "pairs": 1653,
+    "comparisons": 0,
+    "null_tests": 0,
+    "refused": 1653,
+    "refused_by_reason": {
+     "flagged_pixels": 1653,
+     "wavelength_mismatch": 1579,
+     "bad_variance": 57,
+     "nan_pixels": 57
+    }
+   },
+   "naive_on_clean_epochs": null,
+   "note": "No clean epochs, so plain differencing would compare flagged (saturated) pixels in every pair."
+  },
+  "wise0855": {
+   "evidence_file": "submission/evidence/wise0855_spherex-d6.json",
+   "epochs": 45,
+   "usable_epochs": 37,
+   "rule": {
+    "pairs": 990,
+    "comparisons": 27,
+    "null_tests": 0,
+    "refused": 963,
+    "refused_by_reason": {
+     "wavelength_mismatch": 952,
+     "flagged_pixels": 324
+    }
+   },
+   "naive_on_clean_epochs": {
+    "clean_pairs": 666,
+    "naive_changes": 0,
+    "comparison_pairs": 27,
+    "null_test_pairs": 0,
+    "refused_pairs": 639,
+    "naive_changes_in_comparison_pairs": 0,
+    "naive_changes_in_null_test_pairs": 0,
+    "naive_changes_in_refused_pairs": 0,
+    "same_visit_pairs": 53,
+    "naive_changes_within_same_visit": 0,
+    "largest_same_visit_refused_sigma": 3.0,
+    "sigma": 5.0
+   }
+  }
+ },
+ "totals": {
+  "pairs": 4183,
+  "admitted_by_rule": 35,
+  "refused_by_rule": 4148
+ },
+ "files": [
+  "submission/evidence/refused_pairs.csv",
+  "submission/evidence/refused_pairs.vot"
+ ]
+}
