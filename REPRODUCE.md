@@ -95,7 +95,7 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 Deploy to the staging Space before the public one, and re-run the live QA after each deploy:
 
 1. `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push evantampa129/hipparchus-staging`
-2. `python backend/scripts/live_qa.py --url https://evantampa129-hipparchus-staging.hf.space` (the live QA script is still to be written; until then repeat the test cases of `report/hipparchus_live_qa_report.tex` by hand)
+2. Run the live QA against the staging URL (https://evantampa129-hipparchus-staging.hf.space). The automated live QA script is not written yet; until it exists, repeat the test cases of `report/hipparchus_live_qa_report.tex` by hand.
 3. Only when staging passes: `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push` (the public Space is the default target), then run the live QA again against the public URL.
 
 `HIPPARCHUS_DRY_RUN=1` prints the target without pushing.
