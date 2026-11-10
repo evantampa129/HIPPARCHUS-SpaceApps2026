@@ -77,7 +77,7 @@ def test_the_live_image_copies_what_the_routes_read_and_names_the_target_directo
 
 def test_the_target_directory_is_always_staged_and_cutouts_only_when_the_operator_names_them(tmp_path):
     plain = _stage(tmp_path)
-    assert (plain / "data" / "targets").is_dir() and not any((plain / "data" / "targets").iterdir())
+    assert (plain / "data" / "targets").is_dir() and [f.name for f in (plain / "data" / "targets").iterdir()] == [".keep"]
     src = tmp_path / "src"
     (src / "cutouts").mkdir(parents=True)
     (src / "retrieval_ledger.json").write_text("{}")
