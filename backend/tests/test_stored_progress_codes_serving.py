@@ -223,9 +223,44 @@ def web(tmp_path):
     return TestClient(app)
 
 
+def _inner_app(app):
+    """Follow the wrapper chain (PublicGuard, OperatorAuth ...: each keeps the app it wraps in .app) down to the FastAPI app."""
+    seen = 0
+    while not hasattr(app, "user_middleware"):
+        assert hasattr(app, "app") and seen < 10, f"cannot find the inner app under {type(app).__name__}"
+        app, seen = app.app, seen + 1
+    return app
+
+
 def test_the_served_app_has_the_gzip_middleware_with_a_one_kilobyte_minimum():
-    mw = [m for m in serve.app.user_middleware if m.cls is serve.SelectiveGZip]
+    mw = [m for m in _inner_app(serve.app).user_middleware if m.cls is serve.SelectiveGZip]
     assert mw and mw[0].kwargs["minimum_size"] == 1024 == serve.GZIP_MIN_BYTES
+
+
+def test_the_served_app_gzips_an_answer_over_one_kilobyte_in_this_mode():
+    """Behaviour, not structure: the app exactly as served here (public mode when HIPPARCHUS_PUBLIC is set, plain otherwise)."""
+    c = TestClient(serve.app)
+    r = c.get("/api/evidence", headers={"accept-encoding": "gzip"})
+    assert r.status_code == 200
+    raw_len = len(r.content)
+    assert r.headers.get("content-encoding") == "gzip", f"{raw_len} bytes came back uncompressed"
+    assert len(r.json()) > 0                                    # the client decoded it
+    assert "content-encoding" not in c.get("/api/evidence", headers={"accept-encoding": "identity"}).headers
+
+
+@pytest.mark.parametrize("public", ["1", "0"])
+def test_gzip_works_in_public_and_in_non_public_mode(public, monkeypatch):
+    """Reload the server module under each mode; the module is put back afterwards."""
+    import importlib
+    monkeypatch.setenv("HIPPARCHUS_PUBLIC", public)
+    try:
+        mod = importlib.reload(serve)
+        assert (type(mod.app).__name__ == "PublicGuard") == (public == "1")
+        r = TestClient(mod.app).get("/api/evidence", headers={"accept-encoding": "gzip"})
+        assert r.status_code == 200 and r.headers.get("content-encoding") == "gzip"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(serve)
 
 
 def test_big_text_answers_are_gzipped_small_ones_and_images_are_not(web):
