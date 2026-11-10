@@ -1,6 +1,6 @@
 # Zero-point calibration: pre-registration
 
-**Status: DRAFT, waiting for the owner's "approved". Nothing has been downloaded and no data has been looked at for this test.** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
+**Status: reviewed (self-review of the owner's day run). NOT RUN: open points O1 and O2 below need the owner's decision first. Nothing has been downloaded and no data has been looked at for this test.** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
 
 ## Question
 
@@ -31,7 +31,7 @@ In both cases the stored cutouts held no usable star at the wavelengths the refe
 
 ## What is measured
 
-For every reference star and exposure with S/N ≥ 10: ratio = measured aperture flux / expected flux, where the expected flux is the reference spectrum or interpolation averaged over the exposure's channel at the star. The ratio folds in the aperture loss, so it is an empirical scale for **our** aperture, not a bare zero point. Per detector and band: median ratio, 1.4826 × MAD scatter, N, the median ratio in the two halves of the wavelength range, and the median ratio in each field.
+For every reference star and exposure with S/N ≥ 10 (S/N = aperture flux / aperture flux error from `photometry_v2`): ratio = measured aperture flux / expected flux, where the expected flux is the reference spectrum or interpolation averaged over the exposure's channel at the star. The ratio folds in the aperture loss, so it is an empirical scale for **our** aperture, not a bare zero point. Per detector and band: median ratio, 1.4826 × MAD scatter, N, the median ratio in the two halves of the wavelength range, and the median ratio in each field.
 
 ## Acceptance criteria (fixed now)
 
@@ -39,9 +39,9 @@ A detector's scale is **RELIABLE** only if all of the following hold. The first 
 
 - A1: N ≥ 20 star-exposure ratios.
 - A2: scatter (1.4826 × MAD of the ratio) ≤ 15%.
-- A3: the median ratios of the two halves of the wavelength range agree within the scatter.
-- A4: the median ratios of the three fields agree with each other within 15%.
-- A5: the ratio does not trend with star brightness: the slope of the ratio against the reference magnitude, with its 95% interval, includes zero.
+- A3: the median ratios of the two halves of the wavelength range (split at the median wavelength, short half ≤ median, long half above it) differ by at most 2 × sem × √2, where sem = 1.25 × scatter / √N (the formula of `zero_point_2mass.py`).
+- A4: (largest field median − smallest field median) / the overall median ≤ 0.15.
+- A5: the ratio does not trend with star brightness: the ordinary least-squares slope of the ratio against the reference magnitude (Gaia G for the Gaia band, 2MASS H for the 2MASS band), with its 95% interval of ± 1.96 standard errors, includes zero.
 
 ## What counts as failure
 
@@ -49,13 +49,20 @@ Any criterion not met for a detector means "NOT RELIABLE" for that detector, and
 
 ## If it succeeds
 
-The scale may be used for one thing only: to state an **EXPERIMENTAL** limiting magnitude for the flux-error limits already published, labelled as resting on this test, with the scatter as its uncertainty. It changes no verdict, no threshold and no frozen file. It is not a calibration of the SPHEREx instrument.
+This run reports the scale and RELIABLE or NOT RELIABLE per detector, and nothing else. **No limiting magnitude is computed in this run**: a formula for it is not fixed here, and a formula chosen after the numbers would be a free choice. A limiting magnitude needs its own pre-registered formula. The result changes no verdict, no threshold and no frozen file, and is not a calibration of the SPHEREx instrument.
 
 ## What this test cannot show
 
 - The scale is for a 2-pixel aperture on point sources, in two bands. It says nothing about extended sources, other apertures or the wavelengths between the bands.
 - Reference catalogues have their own errors (Gaia XP synthetic photometry at red wavelengths, 2MASS interpolation between bands); they are part of the scatter and are not separated out.
 - A star that varies between the catalogue epoch and the SPHEREx epoch adds scatter; the rule removes only stars flagged variable.
+
+## Open points found in the self-review (not decided here)
+
+- **O1, the wavelength at the star is not in the listing.** The SIA listing gives only the wavelength range of the whole detector; the wavelength at a star's pixel is read from the cutout (the app does the same). Data rule steps 1 and 4 ("listing only first", "exposures whose wavelength at the star lies inside the band") therefore cannot be applied without downloading cutouts, and the budget must count the exposures that turn out to lie outside the band.
+- **O2, the fields cannot supply 40 stars with 0.05 degree cutouts.** A 0.05 degree cutout holds a few catalogue stars, and the isolation rule (no Gaia G < 20.5 neighbour within 20 arcseconds) removes most of them. The geometry of a "sky region", the grid of candidate centres and the cutout size are not defined, so the choice of fields is not yet fixed by rule.
+
+The run script that applies the rule is also not yet written; it will be a new script, committed before the run with its SHA-256 recorded in the run log before the first measurement.
 
 ## Disclosure
 

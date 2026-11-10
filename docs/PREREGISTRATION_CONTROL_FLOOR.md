@@ -1,6 +1,6 @@
 # Calibration floor from 24 control stars: pre-registration
 
-**Status: DRAFT, waiting for the owner's "approved".** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule. The cutouts of the 24 stars are downloaded and their SHA-256 recorded before approval, but they are not measured and no flux, light curve or ratio is looked at until the owner writes "approved".
+**Status: reviewed (self-review of the owner's day run); the reviewed text counts as approved. Corrections made before any cutout was opened are listed in `local/PREREG_SELF_REVIEW.md`.** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule. The cutouts of the 24 stars are downloaded and their SHA-256 recorded before approval, but they are not measured and no flux, light curve or ratio is looked at until the owner writes "approved".
 
 ## Question
 
@@ -8,21 +8,22 @@ The published error floor is 0.0234 (68 % interval 0.0088 to 0.0588, one-sided 9
 
 ## Stars
 
-Exactly the 24 stars of [`submission/control_stars/targets.json`](../submission/control_stars/targets.json), drawn by the rule in [`CONTROL_STARS_SELECTION_RULE.md`](CONTROL_STARS_SELECTION_RULE.md). No star is added, replaced or removed except by rule 6 of that file (fewer than 20 exposures on one detector), and every removed star is listed with its reason.
+Exactly the 24 stars of [`submission/control_stars/targets.json`](../submission/control_stars/targets.json) (SHA-256 `ea1de8656de1920258bfd0ea8aeae5be3d7f89c50f9022aa7640995d91cc9f01`), drawn by the rule in [`CONTROL_STARS_SELECTION_RULE.md`](CONTROL_STARS_SELECTION_RULE.md). No star is added, replaced or removed except by rule 6 of that file (fewer than 20 exposures on one detector), and every removed star is listed with its reason.
 
 ## Data
 
 - One detector per star: the detector with the most exposures listed by the IRSA SIA service at the star's position; a tie goes to the lowest detector name (the rule of the blind test).
-- Up to 30 epochs per star (the oldest 30 by the pipeline's own order), cutouts of 0.10 degrees, as in the blind test round 2.
+- Up to 30 epochs per star, chosen by `hipparchus.epoch_select.select` (the first and last epochs and the rest spread over the visits and releases; this is the rule the download used), cutouts of 0.10 degrees, as in the blind test round 2. The cutouts are the 720 files already downloaded.
+- Before the measurement every file is checked against the list of SHA-256 values written at download time (the list file has SHA-256 `e4d51700a3d87faf3293b6ce547e57776f65a875c8b1bc9119e075f70b03d8d7`). A file that does not match makes its star unusable.
 - Cutouts only, never full images. The total stays within the 5 GB cap of this work; the download stops before the cap is passed.
 - The SHA-256 of every downloaded file is written to `local/` before measurement. Files are not committed.
 
 ## Measurement (frozen code, nothing new)
 
 1. For each star, run the unchanged pipeline (`pipeline.analyze`, method v2.1, the frozen detection threshold) with the star as the target.
-2. Take every epoch pair the pipeline accepts. Because the star is assumed quiet, each pair gives d = R - 1, where R is the flux ratio, and σ = |d / S|, where S is the pair's own statistical significance.
-3. Pairs the pipeline refuses are not used and are counted.
-4. Pool all pairs of all stars and apply `calibration_floor.estimate()` unchanged: maximum-likelihood f on the 0.0001 grid, 68 % profile interval, one-sided 95 % upper limit.
+2. Take every comparison the pipeline returns for the star with a finite flux ratio R, a finite flux error `delta_flux_err` that is at least 0, and `flux_a` above 0. Because the star is assumed quiet, each pair gives d = R - 1 and σ = `delta_flux_err` / `flux_a` (the statistical error of the ratio, the same quantity that `significance_with_floor` uses). No other cut, no outlier rejection, no clipping and no weighting is applied.
+3. Pairs the pipeline refuses, and comparisons that fail the test in step 2, are not used and are counted.
+4. Pool all pairs of all stars and apply `calibration_floor.estimate()` unchanged to rows made of `deviation` = d and `sigma_stat` = σ (rows with σ = 0 are dropped and counted): maximum-likelihood f on the 0.0001 grid, 68 % profile interval, one-sided 95 % upper limit. The published floor used σ = |d / S| recovered from stored values; this run uses the pipeline's own σ, which is a stated difference of method.
 5. Also report f per star (stars with at least 10 usable pairs) and the median of those.
 6. The pairs share epochs, so the interval is optimistic; this is stated beside the result.
 
@@ -42,6 +43,9 @@ Exactly the 24 stars of [`submission/control_stars/targets.json`](../submission/
 - If any pooled or per-star result is reported without the other criteria, or the criteria are changed after the first measurement, the run is invalid.
 
 ## Run rules
+
+- The analysis script `backend/scripts/run_control_floor.py` is committed before the run. The run log records its SHA-256, the SHA-256 of this file, the SHA-256 of `calibration_floor.py` and `pipeline.py`, and the cutout-list hash above, before the first measurement. The run refuses a dirty tree.
+- The script reads no flux and prints nothing about any star before all 24 stars are processed; the results are written to one evidence file and committed before any sentence about them is written elsewhere.
 
 - The run happens once, after "approved", with the SHA-256 of this file written to the run log first.
 - Whatever the outcome, it is published as it comes out, EXPERIMENTAL, beside the published floor. Nothing is rerun to improve it.

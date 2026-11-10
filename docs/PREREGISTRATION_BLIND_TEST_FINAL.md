@@ -1,6 +1,6 @@
 # Blind test, the run-once version: pre-registration
 
-**Status: DRAFT, waiting for the owner's "approved". Nothing has been drawn, downloaded or looked at for this test.** The rules below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
+**Status: reviewed (self-review of the owner's day run). NOT RUN: open points O1 to O3 below need the owner's decision first. Nothing has been drawn, downloaded or looked at for this test.** The rules below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
 
 ## How this file relates to round 2
 
@@ -38,6 +38,14 @@ The test **passes** only if S1 and S2 are both conclusive and both met. Every ot
 3. **No change after the result.** No threshold, floor, setting, quota or criterion changes after any result is seen. A bug found after the run is published as a Deviation with the result both ways; the test is not re-run to replace it.
 4. **A pass changes nothing in the method.** A pass would be reported as consistency of the central-floor verdict with Gaia DR4 labels on this sample. It does not turn the verdict from EXPERIMENTAL into a calibrated result and does not change any frozen file.
 5. **Budget** is the round-2 budget (at most 48 targets, 30 exposures each, 6 GB, 8 hours). It counts against the owner's overall cap for the night it is run.
+
+6. **Labels do not enter a verdict, and the code is pinned.** The class (variable or control) is stored in the target list, but the verdict of a target is computed by code that does not read the class. The per-target verdicts are written and committed first; the comparison with the class (S1 to S3) is made only by the `report` command from the committed verdict file. The run log records the SHA-256 of `run_blind_test_round2.py`, of `run_blind_test.py`, of `run_benchmark.py`, of this file and of round 2 before the first measurement.
+
+## Open points found in the self-review (not decided here)
+
+- **O1, the download cap.** Round 2 allows 6 GB, and 48 targets × 30 exposures × about 4 MB is about 5.8 GB. The owner's overall cap leaves about 2.1 GB, enough for roughly 17 targets, which is about 8 per class and, at the round-1 valid-pair rate of 30%, about 2 or 3 valid targets per class: the test would be inconclusive by design. Either a larger cap or a smaller number of exposures per target is needed, and that is a scientific choice.
+- **O2, the private holdout check** is run by the owner on the machine that holds the private list, before the run.
+- **O3, the existing script** stores `class` beside each result while measuring; the text above requires the verdict to be independent of it (it is, by reading of the code), but the file layout does not yet keep the class out of the verdict file.
 
 ## Order of the owner's steps
 
