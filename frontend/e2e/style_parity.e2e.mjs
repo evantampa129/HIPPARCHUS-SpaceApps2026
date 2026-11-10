@@ -132,6 +132,32 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     });
   }
 
+  // The theme must be right at the FIRST paint: with the app's scripts blocked, only index.html's inline script has run, and the page already has the chosen theme
+  // and its colours (no dark page that fades to light once React starts).
+  for (const [label, stored, scheme, want] of [["saved light", "light", "dark", "light"], ["saved dark", "dark", "light", "dark"], ["no choice, system light", null, "light", "light"], ["no choice, system dark", null, "dark", "dark"]]) {
+    test(`first paint already has the chosen theme: ${label}`, async () => {
+      const ctx = await suite.browser.newContext({ viewport: SIZES["1300"], colorScheme: scheme, serviceWorkers: "block" });
+      if (stored) await ctx.addInitScript((s) => localStorage.setItem("hipparchus.theme", s), stored);
+      await ctx.route("**/*", (route) => {
+        const r = route.request(), u = r.url();
+        if (!u.startsWith(base)) return route.abort();
+        if (r.resourceType() === "script" && !u.endsWith("/")) return route.abort();   // the app bundle never runs
+        return route.continue();
+      });
+      const page = await ctx.newPage();
+      await page.goto(`${base}/`, { waitUntil: "load" });
+      const got = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, mounted: !!document.querySelector("#root > *"),
+        transitions: document.getAnimations().length }));
+      await ctx.close();
+      assert.equal(got.mounted, false, "the app ran; this check needs the page before React");
+      assert.equal(got.theme, want);
+      assert.equal(got.transitions, 0, "something is still fading at first paint");
+      const rgb = got.bg.match(/\d+/g).map(Number);
+      const light = rgb[0] > 128;
+      assert.equal(light, want === "light", `body background ${got.bg} does not match the ${want} theme`);
+    });
+  }
+
   test("both pages load the same bundled serif and nothing from outside", async () => {
     const { page: a, ctx: c1 } = await open("app", "1300", "dark");
     const { page: j, ctx: c2 } = await open("judge", "1300", "dark");

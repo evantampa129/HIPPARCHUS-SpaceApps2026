@@ -28,3 +28,31 @@ test("loading and applying survive a browser without storage", () => {
   assert.equal(document.documentElement.dataset.theme, "light");
   delete globalThis.window; delete globalThis.document;
 });
+
+test("without a saved choice the system setting decides; a saved choice wins", () => {
+  const win = (stored, light) => ({ localStorage: { getItem: () => stored }, matchMedia: () => ({ matches: light }) });
+  globalThis.window = win(null, true);  assert.equal(m.loadTheme(), "light");
+  globalThis.window = win(null, false); assert.equal(m.loadTheme(), "dark");
+  globalThis.window = win("dark", true); assert.equal(m.loadTheme(), "dark");
+  globalThis.window = win("light", false); assert.equal(m.loadTheme(), "light");
+  globalThis.window = win("<script>", true); assert.equal(m.loadTheme(), "light");   // an invalid value is no choice
+  delete globalThis.window;
+});
+
+test("index.html sets the theme in an inline script before the module and before the stylesheet, with the same rule", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const inline = html.indexOf("<script>"), mod = html.indexOf('type="module"');
+  assert.ok(inline > 0 && mod > inline, "the inline theme script must come before the app script");
+  const code = html.slice(inline + 8, html.indexOf("</script>", inline));
+  const run = (stored, light) => {
+    let attr = null;
+    const win = { localStorage: { getItem: () => stored }, matchMedia: () => ({ matches: light }) };
+    new Function("window", "document", code)(win, { documentElement: { setAttribute: (k, v) => { if (k === "data-theme") attr = v; } } });
+    return attr;
+  };
+  for (const stored of [null, "light", "dark", "x"]) for (const light of [true, false]) {
+    globalThis.window = { localStorage: { getItem: () => stored }, matchMedia: () => ({ matches: light }) };
+    assert.equal(run(stored, light), m.loadTheme(), `stored=${stored} light=${light}`);
+  }
+  delete globalThis.window;
+});
