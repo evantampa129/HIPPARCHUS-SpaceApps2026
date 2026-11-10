@@ -1,43 +1,38 @@
-# Classroom worksheet: can two photographs of a star be compared?
+# Classroom activity: has this star really changed? (15 minutes)
 
-For students aged about 14 and over, about 25 minutes, one browser per pair (a phone is fine). No account and nothing to install. The teacher fills in **[FORM LINK]** (optional feedback form) and **[YOUR NAME]** before handing it out.
+For students aged about 14 and over, 15 minutes, one browser per pair (a phone is fine). No account and nothing to install. This is the same activity as the one-page PDF ([classroom.pdf](classroom.pdf), the "For teachers" link in the app), with screenshots. The teacher fills in **[FORM LINK]** (optional feedback form) and **[YOUR NAME]** before handing it out.
 
 Open the app: <https://evantampa129-hipparchus.hf.space>. If it is busy or asleep, use Judge Mode, a static page with the same stored results: <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>.
 
-## Background (read aloud, 1 minute)
+## Before you start (2 minutes, read aloud)
 
-SPHEREx is a NASA infrared telescope that photographs the same star many times, each time through a filter that lets through a slightly different colour. HIPPARCHUS compares those photographs over time. It refuses to compare two of them when the comparison would be unfair (different colour, or damaged pixels), and says why. It reports a change only when the checks pass.
+SPHEREx is a NASA infrared telescope that photographs the same star many times. HIPPARCHUS compares those photos over time. It refuses to compare two photos when the comparison would be unfair (a different colour, or damaged pixels), and it says why. This is a student project, not NASA.
 
-## Tasks (the same seven as the tester kit)
+## Do it (10 minutes)
 
-1. **First look.** Open the app. The Home page shows three cases. What do you think the app does? Write one sentence before you read further.
+1. **Guess first.** Open the app. Under *Be the astronomer*, look at the two photos and pick an answer. Then read what the app says.
 
    ![The Home page](img/tester/01_home.png)
 
-2. **A result.** On **A young star that likely brightened** (RW Aurigae) press **Open the case →**. Write the big number and the sentence under it. Then drag the white line over the picture and try **Opacity** and **Difference**. What do you see change?
+2. **RW Aurigae.** Open the first card. Write the big number and the sentence under it. Drag the white line over the picture and try **Opacity** and **Difference**. Why does the app say "Likely changed" and not "Changed"?
 
    ![RW Aurigae](img/tester/02_rw_aur_result.png)
 
-3. **A refusal.** Press **← All cases**, then open **Why we say no** (Barnard's Star). What does the app say, and why? Is a refusal a failure or a result? Give your reason.
+3. **WISE 0855.** Open the second card. Is "no clear change" the same as "nothing happened"?
+4. **Barnard's Star.** Open the third card. What does the app say, and why? Is a refusal a failure or a result? Give your reason.
 
    ![Barnard's Star](img/tester/03_barnard_refusal.png)
 
-4. **The trust map.** Open RW Aurigae and press **Science view**. Find the **Trust map**. What do the green squares and the light purple squares mean? How many squares are green out of how many?
+5. **Save one.** Press **Save this result** and keep the one-page PDF.
 
-   ![Trust map](img/tester/04_trust_map.png)
+Extra, if there is time left: press **Show details** on RW Aurigae, then **Science view**, and find the **Trust map**. The green squares are the pairs that passed every check; the light purple squares were refused.
 
-5. **How it works.** Go back to the Home page, press **How it works?** and read the tour. Write down one word you still do not understand.
+![Trust map](img/tester/04_trust_map.png)
 
-   ![How it works](img/tester/05_how_it_works.png)
-
-6. **Phone or computer.** Which did you use? Was anything cut off or too small?
-7. **Judge Mode (optional).** Is it easier or harder to follow than the app?
-
-## Discussion (10 minutes)
+## Talk about it (3 minutes)
 
 - Why is it better for a tool to say "I will not compare these" than to give a number every time?
-- The app says RW Aurigae looks brighter but calls it "Likely changed", not confirmed, because a comparison star also moved; it is an experimental measurement, not a discovery. What would you need before calling it a discovery?
-- A cautious allowance for calibration makes fewer pairs pass. Is that a weakness or a strength of the method?
+- The app says RW Aurigae looks brighter but calls it "Likely changed", not confirmed, because a comparison star also moved; it is an experimental measurement, not a discovery. What would you need before calling it confirmed?
 
 ## Teacher notes
 
