@@ -1,0 +1,1354 @@
+{
+ "fixture_version": 1,
+ "contract": "generator.bundle",
+ "kind": "invalid",
+ "rule_ids": [
+  "GC-21"
+ ],
+ "spec_sha256": {
+  "pre-pilot/SYNTHETIC_GENERATOR.md": "2aee38db322c27afd441f2b9d2fc4e367a4ffaba3f5c6463091994cb78bf89ed",
+  "PROTOCOL.md": "8749e78e58c610bf2282b973a876a00e05c7dab08d3898dffae35e12fb4a084c"
+ },
+ "document": {
+  "config": {
+   "contract_version": "m3.generator.config/1",
+   "namespace": "fixture",
+   "generator": {
+    "version": "0.0.0-contract-fixture",
+    "sha256": "898b2255ef4e0e30d21ae7c5287d18231b3b59f852ea23ce91eed32d68cb2b43",
+    "code_is_independent_of_engine": true
+   },
+   "seed": {
+    "commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+    "stage": "revealed",
+    "revealed_root_seed": 4242
+   },
+   "stream_derivation": {
+    "hash": "SHA-256",
+    "encoding": "canonical-json",
+    "key_tuple": [
+     "root_seed",
+     "block_id",
+     "component",
+     "item_id"
+    ],
+    "prng": {
+     "name": "placeholder-prng",
+     "library": "placeholder-lib",
+     "version": "pinned-in-lockfile"
+    },
+    "components": [
+     "orbit",
+     "visits",
+     "clutter",
+     "centroid",
+     "detection",
+     "dropout"
+    ],
+    "draw_order": "declared-in-manifest",
+    "item_id_stable_pairing": true
+   },
+   "constants": {
+    "gm_sun": {
+     "value": 132712440041.94,
+     "unit": "km^3/s^2"
+    },
+    "au": {
+     "value": 149597870.7,
+     "unit": "km"
+    },
+    "c": {
+     "value": 299792.458,
+     "unit": "km/s"
+    },
+    "ecliptic_rotation": {
+     "value": 23.4392911,
+     "unit": "deg"
+    },
+    "initial_epoch": {
+     "value": 60000.0,
+     "unit": "MJD_TT"
+    }
+   },
+   "frames_and_time": {
+    "observer_frame": "ICRS-aligned",
+    "angle_unit": "deg",
+    "observer_vector_unit": "km",
+    "sigma_unit": "arcsec",
+    "output_time": "MJD_UTC",
+    "internal_time_scale": "TT",
+    "utc_tt_table": {
+     "path": "tables/utc_tt_local.csv",
+     "sha256": "ddb9325a828005d92624cf2fb2d63098fad1ceaa14b904aaa32f15d4f2c4bb95",
+     "reference": "declared-local-reference",
+     "network_updates": false
+    },
+    "parallax_checks": [
+     "q_to_zero_recovers_as_observed_direction",
+     "double_distance_halves_parallax_small_angle",
+     "direction_gives_signed_tangential_shift"
+    ],
+    "grid_q_strictly_positive": true,
+    "q_zero_policy": "analytic_limit_only"
+   },
+   "orbit_model": {
+    "kind": "heliocentric_inertial_elliptic_kepler",
+    "solver": "separate_kepler_solver",
+    "kepler_equation": "M=E-e*sin(E)",
+    "convergence_tolerance_rad": 1e-12,
+    "max_iterations": 50,
+    "analytic_tests": [
+     "circular_case",
+     "orbital_plane_inversion",
+     "symmetries"
+    ],
+    "earth_model": "declared_circular_synthetic_reference_body",
+    "light_time": {
+     "method": "emission_time_fixed_point",
+     "max_iterations": 10,
+     "tolerance_s": 1e-09,
+     "on_nonconvergence": "fail"
+    }
+   },
+   "observer_model": {
+    "kind": "earth_plus_ideal_geocentric_leo",
+    "leo": {
+     "radius_km": 7000.0,
+     "period_min": 95.0,
+     "inclination_deg": 97.6,
+     "phase_sampling": "independent_uniform_per_block",
+     "orientation_sampling": "independent_uniform_per_block"
+    },
+    "uses_archival_pointing": false,
+    "uses_archival_observer_vectors": false
+   },
+   "families": {
+    "hungaria": {
+     "a_au": [
+      1.9,
+      2.0
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "inner_belt": {
+     "a_au": [
+      2.2,
+      2.5
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "mid_belt": {
+     "a_au": [
+      2.5,
+      2.9
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "outer_belt": {
+     "a_au": [
+      2.9,
+      3.3
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "hilda": {
+     "a_au": [
+      3.85,
+      3.95
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "trojan": {
+     "a_au": [
+      5.1,
+      5.3
+     ],
+     "e": [
+      0.03,
+      0.12
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    },
+    "near_earth_proxy": {
+     "a_au": [
+      1.1,
+      1.5
+     ],
+     "e": [
+      0.12,
+      0.3
+     ],
+     "inclination_deg": [
+      0.5,
+      20.0
+     ]
+    }
+   },
+   "geometry_selection": {
+    "max_geometry_draws": 32,
+    "draw_order": "predeclared",
+    "log_failures": true,
+    "elongation_bands_deg": [
+     [
+      85.0,
+      95.0
+     ],
+     [
+      60.0,
+      85.0
+     ]
+    ],
+    "fov_eligibility_rule": "placeholder: reviewer locks the exact FOV rule",
+    "eligibility_depends_on": [
+     "latent_geometry"
+    ],
+    "uses_linker_performance": false,
+    "uses_known_object_tracks": false,
+    "uses_fitted_rate": false,
+    "uses_search_result": false
+   },
+   "cadence": {
+    "dt_max_hours": 48.0,
+    "schedules": {
+     "synthetic_short": {
+      "centers_h": [
+       0.0,
+       8.0,
+       32.0,
+       57.0,
+       64.0
+      ],
+      "visit_offsets_h": [
+       0.0,
+       0.25,
+       0.5
+      ],
+      "declared_nominal_max_gap_h": 24.5,
+      "declared_gap_after_visit_removal_h": 48.5
+     },
+     "synthetic_extended": {
+      "centers_h": [
+       0.0,
+       10.0,
+       35.0,
+       59.0,
+       106.75
+      ],
+      "visit_offsets_h": [
+       0.0,
+       0.25,
+       0.5
+      ],
+      "declared_nominal_max_gap_h": 47.25,
+      "declared_gap_after_visit_removal_h": 48.5
+     }
+    },
+    "random_epoch_drop": {
+     "fraction": 0.15,
+     "epochs_total": 15,
+     "epochs_dropped": 2,
+     "mask_shared_between_movers_and_clutter": true,
+     "resample_on_outcome": false
+    },
+    "visit_gap_variant": {
+     "remove_visit_index": 2
+    },
+    "ids_fixed": true
+   },
+   "background": {
+    "fov_deg2": 0.25,
+    "per_exposure": {
+     "nominal": 5,
+     "crowded": 10
+    },
+    "design": "conditional_density_fixed_count",
+    "includes_static_sources": true,
+    "static_positions_repeat_with_visibility_mask": true,
+    "correlated_stratum": {
+     "equal_total_counts": true,
+     "repeated_pseudo_centroid_fraction": 0.2,
+     "spatial_clustering": "placeholder: reviewer locks",
+     "shared_visit_offset": true
+    },
+    "capacity": {
+     "max_movers": 2,
+     "predeclared_same_epoch_duplicates": 0,
+     "input_cap_detections": 180,
+     "on_overflow": "fail_as_design_input_cap_event",
+     "truncate_rows": false,
+     "resample_for_capacity": false
+    }
+   },
+   "brightness": {
+    "anchors": {
+     "bright": {
+      "latent_snr": 60.0,
+      "sigma_reported_arcsec": 0.12,
+      "sigma_truth_arcsec": 0.17,
+      "detection_probability": 0.95
+     },
+     "faint": {
+      "latent_snr": 8.0,
+      "sigma_reported_arcsec": 0.26,
+      "sigma_truth_arcsec": 0.55,
+      "detection_probability": 0.65
+     }
+    },
+    "shared_uniforms_per_pair": true,
+    "detection_stream_independent_of_centroid_stream": true,
+    "error_construction": {
+     "kind": "gaussian",
+     "dof": null
+    },
+    "systematic_components_logged_separately": true,
+    "faint_anchor_is_stress_hypothesis": true
+   },
+   "block_model": {
+    "one_deterministic_job_per_block": true,
+    "latent_shared_across_variants": true,
+    "variants_are_predeclared_transforms": true
+   },
+   "independence": {
+    "forbidden_primitives": [
+     "two_body_track",
+     "synthetic_field",
+     "geocentric_to_observer",
+     "observer_to_geocentric",
+     "score_against_truth",
+     "brute_force_tracklets"
+    ],
+    "import_audit_required": true,
+    "hash_audit_required": true,
+    "generator_inputs_separate_from_adapter": true,
+    "truth_in_adapter_mount": false,
+    "uses_known_object_tracks_for_selection": false
+   },
+   "reviewer_lock": {
+    "locked": false,
+    "unlocked_parameters": [
+     "inclination_deg_range",
+     "elongation_bands_deg",
+     "fov_eligibility_rule",
+     "correlated_stratum",
+     "prng"
+    ]
+   }
+  },
+  "detections": {
+   "table_kind": "detections",
+   "schema_version": "m3.generator.detections/1",
+   "block_id": "inj-0",
+   "scenario_id": "injection/inj-0",
+   "namespace": "fixture",
+   "generator_manifest_id": "fixture-manifest-0",
+   "units": {
+    "time": "MJD_UTC",
+    "angle": "deg",
+    "observer": "km",
+    "sigma": "arcsec"
+   },
+   "rows": [
+    {
+     "det_id": "803fa207f72d59d036799643c4c60302",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.0,
+     "dec_deg": -5.0,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "d8169a53752bf83b3ddc7dd16fd149be",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.01,
+     "dec_deg": -4.99,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "c0d816708e3d515a2c8e3ab14ba8505b",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.02,
+     "dec_deg": -4.98,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "05843a8a49f5acff25c041ef528eb8c3",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.03,
+     "dec_deg": -4.97,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "084d7b243d3eb731b0a85cd1ecf355ae",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.04,
+     "dec_deg": -4.96,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "4724d707abbc55eb7d8b15a12b1a532e",
+     "exposure_id": "x0",
+     "detector": "D0",
+     "mjd_utc": 60000.0,
+     "ra_deg": 10.05,
+     "dec_deg": -5.0,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      7000.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "a9002e2617ca59de5a1a6b97e2d4a02d",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.0,
+     "dec_deg": -5.0,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "af313771e7fa26f81e15dca209a20bc6",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.01,
+     "dec_deg": -4.99,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "2e58a5786e9c6f06c1649bc03aad1f1a",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.02,
+     "dec_deg": -4.98,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "19fc6d9a75220165243fe62416878891",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.03,
+     "dec_deg": -4.97,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "04cccadddca084404bd60cae29ead0e0",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.04,
+     "dec_deg": -4.96,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "03cf4950edc797c6b17dedf296b592fe",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.050500000000001,
+     "dec_deg": -4.9998,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "e9308be8f187d1f41e7a34272f656b5d",
+     "exposure_id": "x1",
+     "detector": "D0",
+     "mjd_utc": 60000.010416666664,
+     "ra_deg": 10.050510000000001,
+     "dec_deg": -4.9998,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6996.5,
+      100.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "bb01380cd249ee39987c7ebb0a14e8db",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.0,
+     "dec_deg": -5.0,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "874128383194bbf11bdad426f29bedba",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.01,
+     "dec_deg": -4.99,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "d3a0a0b20f92c93a8a275d677d4c15a7",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.02,
+     "dec_deg": -4.98,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "8ccffc3f84acdc8bd2a80566b9f0c806",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.03,
+     "dec_deg": -4.97,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "3a84bc1ed7de5a8606ccaeca531230d1",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.04,
+     "dec_deg": -4.96,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "3c19d58a36b1e9ec97ceb0e8f903d0c2",
+     "exposure_id": "x2",
+     "detector": "D0",
+     "mjd_utc": 60000.020833333336,
+     "ra_deg": 10.051,
+     "dec_deg": -4.9996,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6993.0,
+      200.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "293bc39f0184b52ce336dfbad2e7ab72",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.0,
+     "dec_deg": -5.0,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "0acdb7f6455e6646232d5eb0ca8e7208",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.01,
+     "dec_deg": -4.99,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "e9d2ca2b069870d41c106fe7594a01a5",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.02,
+     "dec_deg": -4.98,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "12b8d01e250a5505e667908cb05bfc6c",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.03,
+     "dec_deg": -4.97,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "231e6e999233a1aecd88b9040e99ac54",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.04,
+     "dec_deg": -4.96,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    },
+    {
+     "det_id": "d2ebc415e90f98d29aaf6df395b8d1e5",
+     "exposure_id": "x3",
+     "detector": "D0",
+     "mjd_utc": 60000.333333333336,
+     "ra_deg": 10.0515,
+     "dec_deg": -4.9994,
+     "sigma_arcsec": 0.12,
+     "observer_xyz_km": [
+      6989.5,
+      300.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "truth": {
+   "table_kind": "truth",
+   "schema_version": "m3.generator.truth/1",
+   "block_id": "inj-0",
+   "scenario_id": "injection/inj-0",
+   "namespace": "fixture",
+   "scenario_kind": "injection",
+   "density": "nominal",
+   "adapter_mount_allowed": false,
+   "primary_mover_declared_before_generation": true,
+   "primary_mover_id": "m0",
+   "seed_namespace": {
+    "root_seed_commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+    "derivation": "sha256 of canonical [root_seed, block_id, component, item_id]"
+   },
+   "objects": [
+    {
+     "object_id": "s00",
+     "kind": "static",
+     "primary": false,
+     "detected": true,
+     "family": null,
+     "latent_snr": null
+    },
+    {
+     "object_id": "s01",
+     "kind": "static",
+     "primary": false,
+     "detected": true,
+     "family": null,
+     "latent_snr": null
+    },
+    {
+     "object_id": "s02",
+     "kind": "static",
+     "primary": false,
+     "detected": true,
+     "family": null,
+     "latent_snr": null
+    },
+    {
+     "object_id": "s03",
+     "kind": "static",
+     "primary": false,
+     "detected": true,
+     "family": null,
+     "latent_snr": null
+    },
+    {
+     "object_id": "s04",
+     "kind": "static",
+     "primary": false,
+     "detected": true,
+     "family": null,
+     "latent_snr": null
+    },
+    {
+     "object_id": "m0",
+     "kind": "mover",
+     "primary": true,
+     "detected": true,
+     "family": "inner_belt",
+     "latent_snr": 60.0
+    },
+    {
+     "object_id": "m1",
+     "kind": "mover",
+     "primary": false,
+     "detected": false,
+     "family": "hilda",
+     "latent_snr": 8.0
+    }
+   ],
+   "exposures": [
+    {
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "mjd_utc": 60000.0,
+     "retained": true,
+     "n_background": 5
+    },
+    {
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "mjd_utc": 60000.010416666664,
+     "retained": true,
+     "n_background": 5
+    },
+    {
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "mjd_utc": 60000.020833333336,
+     "retained": true,
+     "n_background": 5
+    },
+    {
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "mjd_utc": 60000.333333333336,
+     "retained": true,
+     "n_background": 5
+    }
+   ],
+   "detection_map": [
+    {
+     "det_id": "803fa207f72d59d036799643c4c60302",
+     "object_id": "s00",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.0,
+     "true_dec_deg": -5.0,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "d8169a53752bf83b3ddc7dd16fd149be",
+     "object_id": "s01",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.01,
+     "true_dec_deg": -4.99,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "c0d816708e3d515a2c8e3ab14ba8505b",
+     "object_id": "s02",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.02,
+     "true_dec_deg": -4.98,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "05843a8a49f5acff25c041ef528eb8c3",
+     "object_id": "s03",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.03,
+     "true_dec_deg": -4.97,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "084d7b243d3eb731b0a85cd1ecf355ae",
+     "object_id": "s04",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.04,
+     "true_dec_deg": -4.96,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "4724d707abbc55eb7d8b15a12b1a532e",
+     "object_id": "m0",
+     "exposure_id": "x0",
+     "epoch_id": "e0",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.0,
+     "true_ra_deg": 10.05,
+     "true_dec_deg": -5.0,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "a9002e2617ca59de5a1a6b97e2d4a02d",
+     "object_id": "s00",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.0,
+     "true_dec_deg": -5.0,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "af313771e7fa26f81e15dca209a20bc6",
+     "object_id": "s01",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.01,
+     "true_dec_deg": -4.99,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "2e58a5786e9c6f06c1649bc03aad1f1a",
+     "object_id": "s02",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.02,
+     "true_dec_deg": -4.98,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "19fc6d9a75220165243fe62416878891",
+     "object_id": "s03",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.03,
+     "true_dec_deg": -4.97,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "04cccadddca084404bd60cae29ead0e0",
+     "object_id": "s04",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.04,
+     "true_dec_deg": -4.96,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "03cf4950edc797c6b17dedf296b592fe",
+     "object_id": "m0",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.050500000000001,
+     "true_dec_deg": -4.9998,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "e9308be8f187d1f41e7a34272f656b5d",
+     "object_id": "m0",
+     "exposure_id": "x1",
+     "epoch_id": "e1",
+     "visit_id": "v0",
+     "duplicate_of": "03cf4950edc797c6b17dedf296b592fe",
+     "true_mjd_utc": 60000.010416666664,
+     "true_ra_deg": 10.050510000000001,
+     "true_dec_deg": -4.9998,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "bb01380cd249ee39987c7ebb0a14e8db",
+     "object_id": "s00",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.0,
+     "true_dec_deg": -5.0,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "874128383194bbf11bdad426f29bedba",
+     "object_id": "s01",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.01,
+     "true_dec_deg": -4.99,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "d3a0a0b20f92c93a8a275d677d4c15a7",
+     "object_id": "s02",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.02,
+     "true_dec_deg": -4.98,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "8ccffc3f84acdc8bd2a80566b9f0c806",
+     "object_id": "s03",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.03,
+     "true_dec_deg": -4.97,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "3a84bc1ed7de5a8606ccaeca531230d1",
+     "object_id": "s04",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.04,
+     "true_dec_deg": -4.96,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "3c19d58a36b1e9ec97ceb0e8f903d0c2",
+     "object_id": "m0",
+     "exposure_id": "x2",
+     "epoch_id": "e2",
+     "visit_id": "v0",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.020833333336,
+     "true_ra_deg": 10.051,
+     "true_dec_deg": -4.9996,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "293bc39f0184b52ce336dfbad2e7ab72",
+     "object_id": "s00",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.0,
+     "true_dec_deg": -5.0,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "0acdb7f6455e6646232d5eb0ca8e7208",
+     "object_id": "s01",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.01,
+     "true_dec_deg": -4.99,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "e9d2ca2b069870d41c106fe7594a01a5",
+     "object_id": "s02",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.02,
+     "true_dec_deg": -4.98,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "12b8d01e250a5505e667908cb05bfc6c",
+     "object_id": "s03",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.03,
+     "true_dec_deg": -4.97,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "231e6e999233a1aecd88b9040e99ac54",
+     "object_id": "s04",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.04,
+     "true_dec_deg": -4.96,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    },
+    {
+     "det_id": "d2ebc415e90f98d29aaf6df395b8d1e5",
+     "object_id": "m0",
+     "exposure_id": "x3",
+     "epoch_id": "e3",
+     "visit_id": "v1",
+     "duplicate_of": null,
+     "true_mjd_utc": 60000.333333333336,
+     "true_ra_deg": 10.0515,
+     "true_dec_deg": -4.9994,
+     "true_sigma_arcsec": 0.17,
+     "reported_sigma_arcsec": 0.12
+    }
+   ],
+   "masks": {
+    "fov": [
+     {
+      "object_id": "m0",
+      "exposure_id": "x0",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x1",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x2",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x3",
+      "value": true
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x0",
+      "value": true
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x1",
+      "value": true
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x2",
+      "value": true
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x3",
+      "value": true
+     }
+    ],
+    "detection": [
+     {
+      "object_id": "m0",
+      "exposure_id": "x0",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x1",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x2",
+      "value": true
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x3",
+      "value": true
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x0",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x1",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x2",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x3",
+      "value": false
+     }
+    ],
+    "dropout": [
+     {
+      "object_id": "m0",
+      "exposure_id": "x0",
+      "value": false
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x1",
+      "value": false
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x2",
+      "value": false
+     },
+     {
+      "object_id": "m0",
+      "exposure_id": "x3",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x0",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x1",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x2",
+      "value": false
+     },
+     {
+      "object_id": "m1",
+      "exposure_id": "x3",
+      "value": false
+     }
+    ]
+   }
+  },
+  "provenance": {
+   "table_kind": "provenance",
+   "schema_version": "m3.generator.provenance/1",
+   "generator": {
+    "version": "0.0.0-contract-fixture",
+    "sha256": "898b2255ef4e0e30d21ae7c5287d18231b3b59f852ea23ce91eed32d68cb2b43"
+   },
+   "signed_off_constants_sha256": "8a8172cb1cdb890b30ce1a093168dfdeac3cf9989327a123e106ceeb596fe131",
+   "seed_commitment_sha256": "867d6947d674e1bc5e5801c3785396daf91d202afb156f30c6da16427f60282e",
+   "seed_commitment_made_before_reveal": true,
+   "declarations": {
+    "frame": "ICRS-aligned",
+    "time": "MJD_UTC from TT via pinned local table",
+    "units": "deg, km, arcsec"
+   },
+   "error_construction": {
+    "kind": "gaussian",
+    "dof": null
+   },
+   "geometry_draws": {
+    "count": 2,
+    "attempts": [
+     {
+      "draw_index": 0,
+      "accepted": false,
+      "failure_reason": "outside FOV rule"
+     },
+     {
+      "draw_index": 1,
+      "accepted": true,
+      "failure_reason": null
+     }
+    ]
+   },
+   "correlation_files": [],
+   "outputs": {
+    "detections_sha256": "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
+    "truth_sha256": "313f35922ddb723d05353762dc290338a065b77611ec123fcc10c6af3a365eb4",
+    "hash_algorithm": "SHA-256",
+    "canonicalization": "json sort_keys compact utf-8 no-nan"
+   },
+   "block_status": "OK",
+   "failure_reason": null,
+   "reproduction": {
+    "rerun_hashes_identical": null,
+    "blocks_distinct_streams": true
+   }
+  }
+ },
+ "expect_error_substring": "detections_sha256"
+}

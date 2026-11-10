@@ -1,0 +1,222 @@
+{
+ "fixture_version": 1,
+ "contract": "telemetry.ledger",
+ "kind": "invalid",
+ "rule_ids": [
+  "TC-09"
+ ],
+ "spec_sha256": {
+  "pre-pilot/TELEMETRY.md": "37929cb778d32c4b5b4f34bd32a6475bcfbe84748c15bb6f8be71f8641c301d2",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876"
+ },
+ "document": {
+  "job": {
+   "record_kind": "job_ledger_row",
+   "schema_version": "m3.telemetry.job/1",
+   "run_id": "FIXTURE-RUN-0",
+   "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+   "job_id": "job-grid_3-main",
+   "attempt_id": "attempt-0",
+   "block_id": "inj-0",
+   "scenario_id": "injection/inj-0",
+   "profile": "frozen-engine-profile-v1",
+   "effective_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+   "arm": "grid_3",
+   "family": "main",
+   "q_inverse_au_exact": [
+    "1/5",
+    "29/75",
+    "2/3"
+   ],
+   "status": "OK",
+   "reason": null,
+   "phase": null,
+   "attempted_hypotheses": 3,
+   "completed_hypotheses": 3,
+   "pooled_memberships_sha256": "1e7eda566c762add60e1a5794cdeff8a293d4cf4f64bbfaad9cda1b7845f2118",
+   "output_sha256": "762069bc07a6e1b5df123a5ae7bd91c10daa04694fbaa17fba0cd6a8dcce8f22",
+   "resource_limits": {
+    "job_wall_seconds": 12,
+    "global_wall_seconds": 600,
+    "memory_hard_limit_mib": 1024,
+    "rlimit_as_mib": 1024,
+    "max_tasks": 8,
+    "max_input_bytes": 262144,
+    "max_output_bytes_per_job": 16777216,
+    "max_output_bytes_per_run": 134217728,
+    "max_detections_per_field": 180,
+    "max_reported_tracklets_per_job": 1000,
+    "blas_threads": 1,
+    "concurrent_jobs": 1
+   }
+  },
+  "hypotheses": [
+   {
+    "record_kind": "hypothesis_content",
+    "schema_version": "m3.telemetry.hypothesis_content/1",
+    "run_id": "FIXTURE-RUN-0",
+    "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+    "key": {
+     "job_id": "job-grid_3-main",
+     "attempt_id": "attempt-0",
+     "index": 0
+    },
+    "block_id": "inj-0",
+    "scenario_id": "injection/inj-0",
+    "arm": "grid_3",
+    "family": "main",
+    "q_inverse_au_exact": "1/5",
+    "q_float_hex": "0x1.999999999999ap-3",
+    "geometry": "geometry-descriptor-0",
+    "effective_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+    "input_sha256": "fa2c8cc4f28176bbeed4b736df569a34c79cd3723e9ec42f9674b4d46ac6b8b8",
+    "status": "OK",
+    "counters": {
+     "n_input": 25,
+     "n_active": 20,
+     "duplicates_stationary": 1,
+     "edges": null,
+     "expansions": 10,
+     "fit_calls": 7,
+     "accepted_fits": 0,
+     "reattachment": 0,
+     "n_accepted_sets": 0
+    },
+    "counter_null_reasons": {
+     "edges": "not exposed by the final LinkResult of a grid job"
+    },
+    "counters_provenance": {
+     "source": "observer_hook",
+     "stage": "pooled"
+    },
+    "outcome_available": true,
+    "output_sha256": "be9a6b5a6ee98298de951129497ec7f820b167561d8f22c3adb3bde68204ae8d",
+    "resource_limits": {
+     "job_wall_seconds": 12,
+     "global_wall_seconds": 600,
+     "memory_hard_limit_mib": 1024,
+     "rlimit_as_mib": 1024,
+     "max_tasks": 8,
+     "max_input_bytes": 262144,
+     "max_output_bytes_per_job": 16777216,
+     "max_output_bytes_per_run": 134217728,
+     "max_detections_per_field": 180,
+     "max_reported_tracklets_per_job": 1000,
+     "blas_threads": 1,
+     "concurrent_jobs": 1
+    }
+   },
+   {
+    "record_kind": "hypothesis_content",
+    "schema_version": "m3.telemetry.hypothesis_content/1",
+    "run_id": "FIXTURE-RUN-0",
+    "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+    "key": {
+     "job_id": "job-grid_3-main",
+     "attempt_id": "attempt-0",
+     "index": 1
+    },
+    "block_id": "inj-0",
+    "scenario_id": "injection/inj-0",
+    "arm": "grid_3",
+    "family": "main",
+    "q_inverse_au_exact": "29/75",
+    "q_float_hex": "0x1.8bf258bf258bfp-2",
+    "geometry": "geometry-descriptor-0",
+    "effective_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+    "input_sha256": "fa2c8cc4f28176bbeed4b736df569a34c79cd3723e9ec42f9674b4d46ac6b8b8",
+    "status": "OK",
+    "counters": {
+     "n_input": 25,
+     "n_active": 20,
+     "duplicates_stationary": 1,
+     "edges": null,
+     "expansions": 10,
+     "fit_calls": 7,
+     "accepted_fits": 0,
+     "reattachment": 0,
+     "n_accepted_sets": 0
+    },
+    "counter_null_reasons": {
+     "edges": "not exposed by the final LinkResult of a grid job"
+    },
+    "counters_provenance": {
+     "source": "observer_hook",
+     "stage": "pooled"
+    },
+    "outcome_available": true,
+    "output_sha256": "da1c0047575598b38f6980884077aee0ebec083371de18a6f3e4052b603a725e",
+    "resource_limits": {
+     "job_wall_seconds": 12,
+     "global_wall_seconds": 600,
+     "memory_hard_limit_mib": 1024,
+     "rlimit_as_mib": 1024,
+     "max_tasks": 8,
+     "max_input_bytes": 262144,
+     "max_output_bytes_per_job": 16777216,
+     "max_output_bytes_per_run": 134217728,
+     "max_detections_per_field": 180,
+     "max_reported_tracklets_per_job": 1000,
+     "blas_threads": 1,
+     "concurrent_jobs": 1
+    }
+   },
+   {
+    "record_kind": "hypothesis_content",
+    "schema_version": "m3.telemetry.hypothesis_content/1",
+    "run_id": "FIXTURE-RUN-0",
+    "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+    "key": {
+     "job_id": "job-grid_3-main",
+     "attempt_id": "attempt-0",
+     "index": 1
+    },
+    "block_id": "inj-0",
+    "scenario_id": "injection/inj-0",
+    "arm": "grid_3",
+    "family": "main",
+    "q_inverse_au_exact": "29/75",
+    "q_float_hex": "0x1.8bf258bf258bfp-2",
+    "geometry": "geometry-descriptor-0",
+    "effective_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+    "input_sha256": "fa2c8cc4f28176bbeed4b736df569a34c79cd3723e9ec42f9674b4d46ac6b8b8",
+    "status": "OK",
+    "counters": {
+     "n_input": 25,
+     "n_active": 20,
+     "duplicates_stationary": 1,
+     "edges": null,
+     "expansions": 10,
+     "fit_calls": 7,
+     "accepted_fits": 0,
+     "reattachment": 0,
+     "n_accepted_sets": 0
+    },
+    "counter_null_reasons": {
+     "edges": "not exposed by the final LinkResult of a grid job"
+    },
+    "counters_provenance": {
+     "source": "observer_hook",
+     "stage": "pooled"
+    },
+    "outcome_available": true,
+    "output_sha256": "da1c0047575598b38f6980884077aee0ebec083371de18a6f3e4052b603a725e",
+    "resource_limits": {
+     "job_wall_seconds": 12,
+     "global_wall_seconds": 600,
+     "memory_hard_limit_mib": 1024,
+     "rlimit_as_mib": 1024,
+     "max_tasks": 8,
+     "max_input_bytes": 262144,
+     "max_output_bytes_per_job": 16777216,
+     "max_output_bytes_per_run": 134217728,
+     "max_detections_per_field": 180,
+     "max_reported_tracklets_per_job": 1000,
+     "blas_threads": 1,
+     "concurrent_jobs": 1
+    }
+   }
+  ]
+ },
+ "expect_error_substring": "exactly 0..2"
+}

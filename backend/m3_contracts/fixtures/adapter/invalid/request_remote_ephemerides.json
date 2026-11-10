@@ -1,0 +1,89 @@
+{
+ "fixture_version": 1,
+ "contract": "adapter.request",
+ "kind": "invalid",
+ "rule_ids": [
+  "AC-03"
+ ],
+ "spec_sha256": {
+  "pre-pilot/OFFLINE_ADAPTER.md": "74f63e00971a20dc1526bb68cadc2488737cc7c41ee12233bd860b61eff3c5f4",
+  "pre-pilot/LIMITS_AND_GATES.md": "3d3bb8036390ab891840c4a687e924384f9920fb3f6f59f2728a022c65b75876",
+  "plan.json": "44d937968a4f7bbbb0a830bcf3064c68d380cc844886e0e805fef896704037ab",
+  "pre-pilot/METHODOLOGY.md": "32b549312ca9f7c18d64237f3373c320b49e2144eb28781555aa1017be942964",
+  "harness.py": "0e72cd8dd5cacfe42694358ad258ccb8c7a11ad05f199d927c968e3fb4a6f0c8"
+ },
+ "document": {
+  "record_kind": "adapter_job_request",
+  "schema_version": "m3.adapter.request/1",
+  "run_id": "FIXTURE-RUN-0",
+  "job_id": "job-grid_3-main",
+  "attempt_id": "attempt-0",
+  "block_id": "inj-0",
+  "scenario_id": "injection/inj-0",
+  "partition": "synthetic-eval",
+  "namespace": "fixture",
+  "arm": "grid_3",
+  "family": "main",
+  "generator_manifest": {
+   "kind": "synthetic_generator_manifest",
+   "sha256": "72fe0d961c89cdc8cf6a0c8663484fa8d2259521a0ecbdf00ad49be1a3a07b78",
+   "approval_id": "FIXTURE-NO-APPROVAL"
+  },
+  "plan_sha256": "64879f7d6b960a01909762d911a32d4582c20010c5641ee90278b644a9e3b525",
+  "schedule_sha256": "5f72005e81c4ecbd5aa3588e80e3daf0df068ce0cf5638944508a0165fea609a",
+  "detections_blob": {
+   "relative_path": "mount/detections.json",
+   "sha256": "fa2c8cc4f28176bbeed4b736df569a34c79cd3723e9ec42f9674b4d46ac6b8b8",
+   "bytes": 4096,
+   "n_detections": 25,
+   "mount": "read-only"
+  },
+  "units": {
+   "time": "MJD_UTC",
+   "angle": "deg",
+   "observer": "km",
+   "sigma": "arcsec",
+   "q": "au^-1"
+  },
+  "link_params": {
+   "v_min_arcsec_h": 1.0,
+   "v_max_arcsec_h": 150.0,
+   "dt_max_hours": 48.0,
+   "stationary_dt_hours": null,
+   "min_distinct_epochs": 5,
+   "min_visits": 3,
+   "systematic_arcsec": 0.15,
+   "accel_sigma_arcsec_h2": 0.03
+  },
+  "resolved_params_sha256": "a20b52fae57cc7a99c9651f1b573950fd211823e3ace3bb9c273c06430f24cd3",
+  "q_inverse_au_exact": [
+   "1/5",
+   "29/75",
+   "2/3"
+  ],
+  "resource_limits": {
+   "job_wall_seconds": 12,
+   "global_wall_seconds": 600,
+   "memory_hard_limit_mib": 1024,
+   "rlimit_as_mib": 1024,
+   "max_tasks": 8,
+   "max_input_bytes": 262144,
+   "max_output_bytes_per_job": 16777216,
+   "max_output_bytes_per_run": 134217728,
+   "max_detections_per_field": 180,
+   "max_reported_tracklets_per_job": 1000,
+   "blas_threads": 1,
+   "concurrent_jobs": 1
+  },
+  "offline": {
+   "boundary_enforced": true,
+   "boundary_fixture_verified_required": true,
+   "time_tables_update": false,
+   "remote_ephemerides": true,
+   "plugins_allowed": false,
+   "network_allowed": false
+  },
+  "fixture": true
+ },
+ "expect_error_substring": "must equal"
+}
