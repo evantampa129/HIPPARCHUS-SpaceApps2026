@@ -55,7 +55,7 @@ test("the sentences for a difference within the allowance say so", async () => {
   const pl = await readFile(new URL("../src/plain.ts", import.meta.url), "utf8");
   assert.match(rv, /within the calibration allowance/);
   assert.match(pl, /the difference is within the calibration allowance, so we see no clear change/);
-  assert.match(pl, /RULE CHANGE \(owner 2026-12-16\)/);
+  assert.match(pl, /RULE CHANGE \(owner\)/);
 });
 
 // RULE CHANGE (owner): ONE rule for every target. Changed needs a pair that passes 5 sigma with the conservative floor and whose comparison star agrees; Likely changed needs the central floor only.

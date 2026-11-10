@@ -27,7 +27,7 @@ export function withinAllowance(r: Pick<Analysis, "comparisons">): boolean {
 /** The one sentence at the top of an Explore result. */
 export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pick<Analysis, "comparisons">): string {
   if (kind === "refused") return `We cannot compare the photos of ${name} fairly, so we say nothing about the star.`;
-  // RULE CHANGE (owner 2026-12-16): a difference that only reaches the rule on photon noise is within the calibration allowance.
+  // RULE CHANGE (owner): a difference that only reaches the rule on photon noise is within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${name}: the photos differ clearly on their own noise, but the difference is within the calibration allowance, so we see no clear change.`;
   if (kind === "notsig" || !p || p.flux_ratio == null) return `${name}: the photos show no clear change.`;
   const up = p.flux_ratio >= 1;
