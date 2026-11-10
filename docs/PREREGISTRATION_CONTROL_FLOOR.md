@@ -20,7 +20,7 @@ Exactly the 24 stars of [`submission/control_stars/targets.json`](../submission/
 ## Measurement (frozen code, nothing new)
 
 1. For each star, run the unchanged pipeline (`pipeline.analyze`, method v2.1, the frozen detection threshold) with the star as the target.
-2. Take every epoch pair the pipeline accepts. Because the star is assumed quiet, each pair gives d = R - 1, where R is the flux ratio, and sigma = |d / S|, where S is the pair's own statistical significance.
+2. Take every epoch pair the pipeline accepts. Because the star is assumed quiet, each pair gives d = R - 1, where R is the flux ratio, and σ = |d / S|, where S is the pair's own statistical significance.
 3. Pairs the pipeline refuses are not used and are counted.
 4. Pool all pairs of all stars and apply `calibration_floor.estimate()` unchanged: maximum-likelihood f on the 0.0001 grid, 68 % profile interval, one-sided 95 % upper limit.
 5. Also report f per star (stars with at least 10 usable pairs) and the median of those.
