@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Deploy-parity check: builds the Space image from what an upload would contain, not from the staging directory itself.
+#   deploy/parity_check.sh [stored|live]      (needs docker; the live build downloads the pinned cutouts, about 630 MB)
+# git and Hugging Face upload FILES only: an empty directory in the staged tree exists locally but is missing in the Space build ("COPY ...: not found").
+# So the staged tree is reduced to its files, copied into a fresh directory, and THAT directory is built and started.
+set -euo pipefail
+MODE="${1:-live}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+WORK="$(mktemp -d)"
+TAG="hipparchus-parity-$$"
+trap 'docker rm -f "$TAG" >/dev/null 2>&1 || true; docker rmi -f "$TAG" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
+HIPPARCHUS_SPACE_MODE="$MODE" "$ROOT/deploy/deploy_space.sh" --stage "$WORK/staged" >/dev/null
+mkdir "$WORK/upload"
+( cd "$WORK/staged" && find . -type f -print0 | cpio --null -pdm "$WORK/upload" 2>/dev/null )
+if [ "$(find "$WORK/upload" -type f | wc -l)" -ne "$(find "$WORK/staged" -type f | wc -l)" ]; then echo "file copy differs from the staged tree" >&2; exit 1; fi
+echo "building from $(find "$WORK/upload" -type f | wc -l) files, no empty directories"
+docker build -q -t "$TAG" "$WORK/upload" >/dev/null
+docker run -d --name "$TAG" -p 127.0.0.1:0:7860 "$TAG" >/dev/null
+PORT="$(docker port "$TAG" 7860/tcp | head -1 | sed 's/.*://')"
+for i in $(seq 1 60); do
+  if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then echo "parity ok ($MODE): image built from files only and /api/health answers"; exit 0; fi
+  sleep 2
+done
+docker logs "$TAG" 2>&1 | tail -20 >&2
+echo "the image built but /api/health never answered" >&2; exit 1
