@@ -35,7 +35,7 @@ Passing tests is engineering verification, not independent scientific acceptance
 | More cutouts for Epsilon Indi B and R Draconis (D-12), live FOV analysis (D-11) | blocked | A new, bounded data authorisation |
 | Fully offline report reproduction | open | The report scripts still need archive listings (D-35) |
 | Public evidence package and redistribution terms | open | An owner decision on redistribution (D-07) |
-| Cross-site embedding of the app | open | A change to the frame-ancestors policy (D-10) |
+| Cross-site embedding of the app | done for huggingface.co and *.hf.space | frame-ancestors policy (D-10); other sites stay refused |
 
 ## Engineering
 

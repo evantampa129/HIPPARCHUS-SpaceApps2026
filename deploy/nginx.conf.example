@@ -63,7 +63,7 @@ http {
     add_header Strict-Transport-Security "max-age=31536000" always;      # add includeSubDomains / preload only when you mean it
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
-    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Content-Security-Policy "frame-ancestors 'self' https://huggingface.co https://*.hf.space" always;   # lets the Hugging Face Space page embed the app; replaces X-Frame-Options
     # The page loads the sky viewer script from a CDN by design (Aladin Lite); tighten or self-host before relying on a stricter policy.
 
     limit_conn perip 20;

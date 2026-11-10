@@ -104,6 +104,7 @@ def test_read_only_and_cors_and_query_length():
     bad = c.get("/api/health", headers={"origin": "https://evil.example"})
     assert "access-control-allow-origin" not in bad.headers
     assert bad.headers["x-content-type-options"] == "nosniff"
+    assert bad.headers["referrer-policy"] == "no-referrer"
     ok = c.get("/api/health", headers={"origin": "https://ok.example"})
     assert ok.headers.get("access-control-allow-origin")
 
@@ -189,3 +190,27 @@ def test_progress_id_is_an_allowed_analyze_parameter_and_must_be_hex():
         err, _ = guard.validate_query("analyze", f"{base}&progress_id={bad}", 30)
         assert err and "progress_id" in err, bad
     assert guard.validate_query("search", f"ra=1&dec=2&progress_id=0123456789abcdef", 30)[0] == "Unknown parameter 'progress_id'."
+
+
+def test_embedding_allowed_only_for_self_and_huggingface():
+    inner, _ = _stub()
+    c = TestClient(_guard(inner))
+    for path in ("/api/health", "/api/nope"):
+        r = c.get(path)
+        assert r.headers["content-security-policy"] == "frame-ancestors 'self' https://huggingface.co https://*.hf.space"
+        assert "x-frame-options" not in r.headers          # it would block the Hugging Face page
+        assert r.headers["x-content-type-options"] == "nosniff" and r.headers["referrer-policy"] == "no-referrer"
+    r = c.post("/api/analyze")                              # a refused request carries the policy too
+    assert r.status_code == 405 and "frame-ancestors" in r.headers["content-security-policy"]
+    policy = c.get("/api/health").headers["content-security-policy"]
+    ancestors = policy.removeprefix("frame-ancestors ").split()
+    assert ancestors == ["'self'", "https://huggingface.co", "https://*.hf.space"]
+    assert not any(a in ("*", "https:", "http:", "data:") for a in ancestors)
+
+
+def test_nginx_example_uses_the_same_frame_ancestors():
+    from pathlib import Path
+    from hipparchus.guard import FRAME_ANCESTORS_POLICY
+    conf = (Path(__file__).resolve().parents[2] / "deploy" / "nginx.conf.example").read_text()
+    assert f'add_header Content-Security-Policy "{FRAME_ANCESTORS_POLICY}" always;' in conf
+    assert "X-Frame-Options" not in conf.replace("replaces X-Frame-Options", "")
