@@ -179,6 +179,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await p2.getByLabel("Star name").fill("some unstored star");
     await p2.getByTestId("star-search-go").click();
     await p2.getByTestId("busy").waitFor();
+    // RULE CHANGE: owner-approved — wait for the text instead of reading it once (timing race)
+    await p2.getByTestId("busy").filter({ hasText: /Downloading photos from NASA, about 5 minutes/ }).waitFor({ timeout: 15000 });
     assert.match(await p2.getByTestId("busy").innerText(), /Downloading photos from NASA, about 5 minutes/);
     assert.equal(await p2.getByTestId("busy-example").count(), 1);
     await p2.getByTestId("busy-example").click();
