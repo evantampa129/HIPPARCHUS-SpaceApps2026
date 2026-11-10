@@ -1,22 +1,8 @@
 /* Dark, high-contrast theme: astronomers look at images on dark backgrounds,
    and a dark page keeps the eye on the sky cutouts. */
-:root {
-  --bg: #0d1220; --card: #151c2e; --line: #2a3550; --text: #e6e9f0; --muted: #9aa3b5;
-  --accent: #7cc4ff; --ok: #4fd18b; --bad: #ff6b6b; --warn: #ffc857;
-  --field: #0e1426; --btn: #1d2742; --btn-hi: #1f5f8b; --btn-hi-line: #2b7bb3; --btn-hi-text: #e6e9f0; --row: #1a2340; --grid: #1d2742;
-  --notice-bg: #2a2410; --tm-null: #5aa0ff; --tm-refused: #3a2f3d; --heat-ok: #1f5c3a; --heat-no: #6b2430; --heat-na: #3a3f4b; --heat-na-text: #aaaabb; --bw: #8b96b3;
-  color-scheme: dark;
-}
-/* Light theme: the palette of the Judge Mode light scheme, with the accent colours darkened so text keeps WCAG AA on white. Chosen with the toggle in the header. */
-:root[data-theme="light"] {
-  --bg: #f6f7fb; --card: #ffffff; --line: #d5dae5; --text: #141824; --muted: #5a6375;
-  --accent: #0b5cad; --ok: #1a6b3f; --bad: #b3261e; --warn: #7a5d10;
-  --field: #ffffff; --btn: #e9edf5; --btn-hi: #0b5cad; --btn-hi-line: #084a8c; --btn-hi-text: #ffffff; --row: #e8edf7; --grid: #e3e7f0;
-  --notice-bg: #fbf3d8; --tm-null: #2a6fd0; --tm-refused: #c9bfd0; --heat-ok: #bfe5cc; --heat-no: #f2c4cb; --heat-na: #e3e5ea; --heat-na-text: #3a3f4b; --bw: #5a6375;
-  color-scheme: light;
-}
+@import "./tokens.css";
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-base)/1.45 var(--font-sans); }
 a { color: var(--accent); }
 .page { max-width: 1200px; margin: 0 auto; padding: 16px; }
 header { margin-bottom: 12px; }
@@ -49,7 +35,7 @@ button.primary { background: var(--btn-hi); border-color: var(--btn-hi-line); co
 .dets { display: flex; gap: 8px; flex-wrap: wrap; }
 .det { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
 .src { padding-left: 18px; }
-.mono { font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; }
+.mono { font-family: var(--font-mono); font-size: 0.82rem; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 10px; }
 .stats div { background: var(--field); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; }
 .stats b { font-size: 1.6rem; }
@@ -117,7 +103,7 @@ label.check input { width: auto; }
 /* All-Sky Explorer */
 .sky-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
 .sky-view { position: relative; min-width: 0; }
-.aladin { width: 100%; height: 520px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.aladin { width: 100%; height: 520px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--black); }
 .sky-overlay { position: absolute; inset: 0 0 auto 0; margin: 10px; padding: 10px; background: rgba(11, 16, 32, 0.92); border-radius: 8px; }
 .sky-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .sky-nav button { min-width: 40px; }
@@ -136,10 +122,10 @@ label.check input { width: auto; }
 .legend ul { padding-left: 18px; margin: 4px 0; }
 .legend li { margin-bottom: 4px; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 2px; }
-.sw.sx { background: linear-gradient(90deg, #333, #ddd); }
-.sw.ctx { background: repeating-linear-gradient(45deg, #555 0 3px, #222 3px 6px); }
-.sw.tgt { border: 2px solid #7fd4ff; border-radius: 50%; }
-.sw.cut { border: 2px solid #ffc857; margin-left: 8px; }
+.sw.sx { background: linear-gradient(90deg, var(--sw-dark), var(--sw-light)); }
+.sw.ctx { background: repeating-linear-gradient(45deg, var(--sw-ctx-a) 0 3px, var(--sw-ctx-b) 3px 6px); }
+.sw.tgt { border: 2px solid var(--sw-target); border-radius: 50%; }
+.sw.cut { border: 2px solid var(--sw-cut); margin-left: 8px; }
 .credit { margin-top: 6px; }
 
 /* Pixel viewer */
@@ -284,7 +270,7 @@ label.range input { width: 320px; max-width: 100%; padding: 0; }
 .fov input:not([type="range"]) { width: 90px; }
 .fov-tag { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; font-weight: normal; }
 .share { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.share input { width: min(520px, 100%); font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; }
+.share input { width: min(520px, 100%); font-family: var(--font-mono); font-size: 0.78rem; }
 .linknote { margin: 6px 0; }
 .page.embed { padding: 8px; }
 .page.embed .embed-title { font-size: 0.95rem; margin: 0 0 4px; }
@@ -348,21 +334,21 @@ label.show-flagged { margin: 8px 0; }
 
 /* Measured motion track (MotionTrack.tsx): sky-plane SVG, north up, east left. */
 .mt { display: block; width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
-.mt .pt { fill: var(--accent, #7cc4ff); fill-opacity: 0.55; } .mt .pt.cur { fill-opacity: 1; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.mt .fit { stroke: #e0a030; stroke-dasharray: 0.6 0.4; } .mt .arrow { fill: #e0a030; }
+.mt .pt { fill: var(--accent); fill-opacity: 0.55; } .mt .pt.cur { fill-opacity: 1; stroke: var(--white); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mt .fit { stroke: var(--mover); stroke-dasharray: 0.6 0.4; } .mt .arrow { fill: var(--mover); }
 .mt-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 6px; }
 
 /* Trust map (TrustMap.tsx) and first-run hint (FirstRun.tsx). Colour is never the only cue: the legend names every kind and each square has a text title. */
 .tm { display: block; width: 100%; max-width: 460px; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
 .tm-comparison { fill: var(--ok); background: var(--ok); } .tm-null_test { fill: var(--tm-null); background: var(--tm-null); }
 .tm-refused { fill: var(--tm-refused); background: var(--tm-refused); } .tm-not_measured { fill: var(--warn); background: var(--warn); }
-.tm rect:hover, .tm rect:focus { stroke: #fff; stroke-width: 0.15; }
+.tm rect:hover, .tm rect:focus { stroke: var(--white); stroke-width: 0.15; }
 .tm-legend { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
 .tm-sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.5em; border: 1px solid var(--line); vertical-align: -0.1em; }
 .firstrun .steps { margin: 6px 0 10px; padding-left: 1.3em; }
 @media (max-width: 480px) { .tm { max-width: 100%; } }
 
-.notice { border: 1px solid var(--warn, #c99a1c); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+.notice { border: 1px solid var(--warn); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
 
 /* Progress of a running analysis. */
 .busy .bar { width: 100%; height: 8px; margin-top: 4px; accent-color: var(--accent); }
