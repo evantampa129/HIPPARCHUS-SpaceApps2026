@@ -56,7 +56,7 @@ def test_no_font_outside_the_tokens():
     allowed = set(t.values())
     bad = []
     for f in _used_files():
-        text = f.read_text()
+        text = re.sub(r"@font-face\{[^}]*\}", "", f.read_text())
         for m in re.finditer(r"font-family:\s*([^;}\n]+)", text):
             v = m.group(1).strip()
             if not v.startswith("var(--font-") and v not in allowed:

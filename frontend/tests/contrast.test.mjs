@@ -6,7 +6,7 @@ import { test } from "node:test";
 const css = (await readFile(new URL("../src/tokens.css", import.meta.url), "utf8")) + "\n" + (await readFile(new URL("../src/styles.css", import.meta.url), "utf8"));
 const block = (start) => css.slice(start, css.indexOf("}", start));
 const read = (b) => Object.fromEntries([...b.matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
-const dark = read(block(0));                                        // the first :root block is the dark theme
+const dark = read(block(css.indexOf(":root {")));                                        // the first :root block is the dark theme
 const light = { ...dark, ...read(block(css.indexOf(':root[data-theme="light"]'))) };
 const tok = dark;
 const lum = (hex) => {
