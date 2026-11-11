@@ -27,6 +27,7 @@ It is plain ASGI (not BaseHTTPMiddleware) so a timed-out request can answer
 from __future__ import annotations
 
 import asyncio
+import hmac
 import ipaddress
 import json
 import math
@@ -363,13 +364,19 @@ class PublicGuard:
         self.protected_cutouts = protected_cutouts        # a set of cutout file names, or a callable returning one (evaluated when pruning)
         self.active = {"analyze": 0, "search": 0}
         self.active_by_client: dict[str, int] = {}
+        self._salt = os.urandom(16)
         self.caps = {"analyze": self.s.max_analyses, "search": self.s.max_searches}
         self.timeouts = {"analyze": self.s.analyze_timeout_s, "search": self.s.search_timeout_s}
 
     # -- helpers ----------------------------------------------------------
     def client_ip(self, scope) -> str:
-        """The key of the client for every limit: the address from forwarded_address(), aggregated by rate_key()."""
+        """The address of the client: from forwarded_address(), aggregated by rate_key(). It is used only to make client_key(); it is never stored."""
         return rate_key(forwarded_address(scope.get("headers", []), scope.get("client"), self.s.trusted_proxy_hops))
+
+    def client_key(self, scope) -> str:
+        """What the limits count by: a salted hash of the client address. The salt is random, made when the process starts and kept only in memory, so the
+        stored key cannot be turned back into an address (not even by trying all IPv4 addresses without the salt), and it changes at every restart."""
+        return hmac.new(self._salt, self.client_ip(scope).encode(), "sha256").hexdigest()[:24]
 
     @staticmethod
     async def _send_json(send, status: int, detail: str, extra: list | None = None):
@@ -480,7 +487,7 @@ class PublicGuard:
 
         path = scope["path"]
         kind = SLOW_ROUTES.get(path.rstrip("/"))
-        client = self.client_ip(scope)
+        client = self.client_key(scope)
         if kind is None:
             wait = self.limiter.check(client, "other")
             if wait:

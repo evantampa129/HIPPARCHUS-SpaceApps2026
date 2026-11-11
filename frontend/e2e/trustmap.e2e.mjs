@@ -93,6 +93,36 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("a refused request shows a Capacity line: which limit, when it resets, and that the stored targets still work", async () => {
+    const cases = [
+      [429, "700", "You have reached the limit of live analyses for your address; results already on screen are kept. Try again in 700 s.", "visitor-rate", /Your own limit of requests per hour.*11 min 40 s/],
+      [503, "12600", "The daily live analyses budget of this public server is used up. Live access resumes at 00:00 UTC; stored targets remain available.", "daily-budget", /shared daily budget.*00:00 UTC.*3 h 30 min/],
+      [503, "60", "The server is busy with other analyses; please try again in a minute.", "busy", /as many live analyses as it can.*1 min 00 s/],
+    ];
+    for (const [status, retry, detail, kind, text] of cases) {
+      const page = await analyse({ width: 1300, height: 1000 });
+      await page.route("**/api/analyze?*", (route) => route.fulfill({ status, headers: { "retry-after": retry }, contentType: "application/json", body: JSON.stringify({ detail }) }));
+      await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+      const cap = page.getByTestId("capacity");
+      await cap.waitFor({ timeout: 15000 });
+      assert.equal(await cap.getAttribute("data-kind"), kind);
+      const t = await cap.innerText();
+      assert.match(t, /^Capacity:/);
+      assert.match(t, text);
+      assert.match(t, /RW Aurigae, Barnard's Star, WISE 0855/);
+      await page.close();
+    }
+  });
+
+  test("the footer carries the privacy note of the Space README", async () => {
+    const page = await analyse({ width: 390, height: 900 });
+    const note = (await page.getByTestId("privacy-note").innerText()).replace(/\s+/g, " ");
+    assert.match(note, /salted hash of your address/);
+    assert.match(note, /no cookies/);
+    assert.match(note, /Hugging Face/);
+    await page.close();
+  });
+
   test("the stability table is labelled with the stored run it was computed on", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();

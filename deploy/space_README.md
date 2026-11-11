@@ -47,6 +47,10 @@ For direct serving set `HIPPARCHUS_TRUSTED_PROXY_HOPS=0`. With a reverse
 proxy, configure the setting for the actual trusted proxy chain and use an
 ingress that replaces or appends the client address itself.
 
+## Privacy
+
+Privacy: to apply its rate limits this server keeps, in memory only, a salted hash of your address and the times of your recent requests, for at most one hour; the salt and the hashes are gone when the server restarts, and your address itself is not stored. The app sets no cookies, has no accounts or analytics and shares nothing with anyone. Your browser keeps your theme choice and whether you closed the tour. Positions you search and the public NASA cutouts downloaded for them are cached on the server with no link to you. The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does; Hugging Face, which hosts the Space, keeps its own server logs under its own policy.
+
 ## Acknowledgement
 
 This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. HIPPARCHUS is an independent project and not an official NASA, IPAC or Caltech product.

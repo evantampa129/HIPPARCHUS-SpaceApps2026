@@ -383,3 +383,6 @@ label.show-flagged { margin: 8px 0; }
 header { position: relative; }
 .theme-toggle { float: right; margin: 0 0 6px 8px; font-size: 0.85rem; padding: 6px 10px; }
 body, .card, input, select, button, .btn { transition: background-color .2s, color .2s, border-color .2s; }
+
+.capacity { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; background: var(--field); color: var(--text); }
+footer .privacy { margin: 10px 0 0; max-width: 90ch; }
