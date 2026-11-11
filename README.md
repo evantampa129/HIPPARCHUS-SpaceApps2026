@@ -21,6 +21,14 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 ![Comparison view of the app on RW Aur](presentation/screens/04_comparison.png)
 
+<p>
+<img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">
+<img src="docs/img/ui_trust_map.png" width="32%" alt="Trust map of RW Aur: 1,540 epoch pairs, 8 comparisons and 1,532 refused, coloured by kind">
+<img src="docs/img/ui_motion_track.png" width="32%" alt="Measured motion track of WISE 0855 with the fitted vector and a play control">
+</p>
+
+*The first-run hint, the trust map (every pair of RW Aur exposures: green = valid comparison, dark = refused with a reason on hover) and the EXPERIMENTAL motion track of WISE 0855.*
+
 ## The problem
 
 SPHEREx maps the whole sky every six months in 102 infrared colours, so it is a natural place to look for stars that
