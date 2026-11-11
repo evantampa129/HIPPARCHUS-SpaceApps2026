@@ -1,0 +1,1855 @@
+{
+ "experiment": "M3 linking engine benchmark",
+ "status": "EXPERIMENTAL",
+ "claim": "none about real objects: no real moving-object result exists (development field has 2 INCONCLUSIVE candidates); linking numbers are SYNTHETIC except real_regression, which re-links measured positions of three KNOWN asteroids",
+ "module": "backend/hipparchus/linking.py",
+ "geometry_real": {
+  "label": "REAL headers and evidence of demonstration targets (Kleopatra, Tamriko, Eros); no holdout data",
+  "horizons_vector_rows_cached": 22,
+  "kleopatra_headers": {
+   "n_exposures": 38,
+   "per_exposure": [
+    {
+     "obs_id": "2025W25_1B_0290_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.8873001612433156,
+     "sc_move_during_exposure_km": 865.0616558912384,
+     "parallax_horizons_arcsec": 1.5621653155277542,
+     "parallax_bound_arcsec": 3.32446419143933,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0008877363386521649,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0008877237090021801,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4044951837613247,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.23107183490601366
+    },
+    {
+     "obs_id": "2025W25_1B_0290_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.8873001612433156,
+     "sc_move_during_exposure_km": 865.0616558912384,
+     "parallax_horizons_arcsec": 1.5621640208184517,
+     "parallax_bound_arcsec": 3.3244641912974733,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0008841363830659418,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0008841238057162083,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3154941036507184,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.2483724215636053
+    },
+    {
+     "obs_id": "2025W25_1B_0290_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0350810965759,
+     "parallax_horizons_arcsec": 1.512561073282965,
+     "parallax_bound_arcsec": 3.324508376902712,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.001147119151803771,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.001147102683448408,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5559589940067027,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.49755361850137
+    },
+    {
+     "obs_id": "2025W25_1B_0290_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0350810965759,
+     "parallax_horizons_arcsec": 1.512561073282965,
+     "parallax_bound_arcsec": 3.324508376902712,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.001147119151803771,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.001147102683448408,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4495298788463706,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.12908668443231966
+    },
+    {
+     "obs_id": "2025W25_1B_0290_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 2.9132622384884437,
+     "sc_move_during_exposure_km": 864.9851081874828,
+     "parallax_horizons_arcsec": 1.5706149756022176,
+     "parallax_bound_arcsec": 3.324483084986583,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0013965208156350903,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0013965009650675412,
+     "measured_vs_horizons_geo_raw_arcsec": 1.6254824917609507,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.349392984005161
+    },
+    {
+     "obs_id": "2025W25_1B_0290_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 2.9132622384884437,
+     "sc_move_during_exposure_km": 864.9851081874828,
+     "parallax_horizons_arcsec": 1.5706149756022176,
+     "parallax_bound_arcsec": 3.324483084986583,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0013965208156350903,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0013965009650675412,
+     "measured_vs_horizons_geo_raw_arcsec": 1.353229930391591,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.28321177779456413
+    },
+    {
+     "obs_id": "2025W25_1B_0290_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 864.9148516486022,
+     "parallax_horizons_arcsec": 1.7215351324647563,
+     "parallax_bound_arcsec": 3.3243921195964217,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.001609423905607154,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0016094017211799741,
+     "measured_vs_horizons_geo_raw_arcsec": 2.066657240452836,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.40850357396566966
+    },
+    {
+     "obs_id": "2025W25_1B_0290_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 864.9148516486022,
+     "parallax_horizons_arcsec": 1.7215351324647563,
+     "parallax_bound_arcsec": 3.3243921195964217,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.001609423905607154,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0016094017211799741,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0393_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.8046805119344658,
+     "sc_move_during_exposure_km": 865.0960216150004,
+     "parallax_horizons_arcsec": 1.610586603979337,
+     "parallax_bound_arcsec": 3.3172995093115367,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0008581168486488625,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0008581047471852351,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0393_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.8046805119344658,
+     "sc_move_during_exposure_km": 865.0960216150004,
+     "parallax_horizons_arcsec": 1.610586603979337,
+     "parallax_bound_arcsec": 3.3172995093115367,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0008581168486488625,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0008581047471852351,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0393_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0865640052493,
+     "parallax_horizons_arcsec": 1.5014529226502167,
+     "parallax_bound_arcsec": 3.3173746002328266,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0006119881383784548,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0006119793231943723,
+     "measured_vs_horizons_geo_raw_arcsec": 1.2579353715901695,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.3944701428082351
+    },
+    {
+     "obs_id": "2025W25_1B_0393_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0865640052493,
+     "parallax_horizons_arcsec": 1.5014529226502167,
+     "parallax_bound_arcsec": 3.3173746002328266,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0006119881383784548,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0006119793231943723,
+     "measured_vs_horizons_geo_raw_arcsec": 1.402172023082764,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.24317037131665514
+    },
+    {
+     "obs_id": "2025W25_1B_0393_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.051471904388,
+     "parallax_horizons_arcsec": 1.4979985566801821,
+     "parallax_bound_arcsec": 3.3173805415761577,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0003632697755238999,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.00036326455338438787,
+     "measured_vs_horizons_geo_raw_arcsec": 1.488944672426511,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.19316026496392918
+    },
+    {
+     "obs_id": "2025W25_1B_0393_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.051471904388,
+     "parallax_horizons_arcsec": 1.497998771496237,
+     "parallax_bound_arcsec": 3.317380541425985,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0003665477380923278,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0003665424796242221,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0431_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0987795369806,
+     "parallax_horizons_arcsec": 1.5823017161699822,
+     "parallax_bound_arcsec": 3.315287637415396,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0006297235948832995,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0006297146877063883,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5765330668334083,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.23446347766968478
+    },
+    {
+     "obs_id": "2025W25_1B_0431_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0987795369806,
+     "parallax_horizons_arcsec": 1.5823000073833626,
+     "parallax_bound_arcsec": 3.3152876372763425,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0006331725432816226,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0006331635893524648,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0431_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0873327728558,
+     "parallax_horizons_arcsec": 1.4865351037243222,
+     "parallax_bound_arcsec": 3.315348376685751,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00038615731116554427,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0003861517276627671,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_1B_0431_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.0873327728558,
+     "parallax_horizons_arcsec": 1.4865351037243222,
+     "parallax_bound_arcsec": 3.315348376685751,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00038615731116554427,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0003861517276627671,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3868542442446488,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.09964290086275526
+    },
+    {
+     "obs_id": "2025W25_1B_0431_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.050140003869,
+     "parallax_horizons_arcsec": 1.4990556704852598,
+     "parallax_bound_arcsec": 3.315340791004373,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00013971487866765124,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.00013971283994886288,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4559916232605963,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.11052699583287462
+    },
+    {
+     "obs_id": "2025W25_1B_0431_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.050140003869,
+     "parallax_horizons_arcsec": 1.4990556704852598,
+     "parallax_bound_arcsec": 3.315340791004373,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00013971487866765124,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.00013971283994886288,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4516936795479871,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.11376670786182105
+    },
+    {
+     "obs_id": "2025W25_1B_0431_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 0.2575495365342508,
+     "sc_move_during_exposure_km": 864.9893582157621,
+     "parallax_horizons_arcsec": 1.6164688303592158,
+     "parallax_bound_arcsec": 3.3152670925437424,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0001512462930450992,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0001512441191684511,
+     "measured_vs_horizons_geo_raw_arcsec": 1.419231845211752,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.30586175216979133
+    },
+    {
+     "obs_id": "2025W25_1B_0431_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 0.2575495365342508,
+     "sc_move_during_exposure_km": 864.9893582157621,
+     "parallax_horizons_arcsec": 1.6164688303592158,
+     "parallax_bound_arcsec": 3.3152670925437424,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0001512462930450992,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0001512441191684511,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3922227483919116,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.22494745775797076
+    },
+    {
+     "obs_id": "2025W25_1B_0570_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 872.6804773466569,
+     "parallax_horizons_arcsec": 1.5541926980320717,
+     "parallax_bound_arcsec": 3.3072660357898864,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0014850270041443698,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0014850059917910596,
+     "measured_vs_horizons_geo_raw_arcsec": 1.593988241292888,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.3068062851494233
+    },
+    {
+     "obs_id": "2025W25_1B_0570_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 872.6804773466569,
+     "parallax_horizons_arcsec": 1.5541926980320717,
+     "parallax_bound_arcsec": 3.3072660357898864,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0014850270041443698,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0014850059917910596,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5726052748468031,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.20561798819230587
+    },
+    {
+     "obs_id": "2025W25_2A_0095_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 4.43288767267957,
+     "sc_move_during_exposure_km": 872.7699378327713,
+     "parallax_horizons_arcsec": 1.528484385271862,
+     "parallax_bound_arcsec": 3.2888900858824757,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.002024116561585276,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.002024087976100317,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5181479692966848,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.22325990981919186
+    },
+    {
+     "obs_id": "2025W25_2A_0095_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 4.43288767267957,
+     "sc_move_during_exposure_km": 872.7699378327713,
+     "parallax_horizons_arcsec": 1.528484385271862,
+     "parallax_bound_arcsec": 3.2888900858824757,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.002024116561585276,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.002024087976100317,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4782879655890278,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.053154829124925154
+    },
+    {
+     "obs_id": "2025W25_2A_0113_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.0875062637735282,
+     "sc_move_during_exposure_km": 865.1959529720651,
+     "parallax_horizons_arcsec": 1.5050162616592937,
+     "parallax_bound_arcsec": 3.287894908833197,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0005305931493049339,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0005305856048598211,
+     "measured_vs_horizons_geo_raw_arcsec": 1.2476350779283072,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.2585535198123698
+    },
+    {
+     "obs_id": "2025W25_2A_0113_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 1.0875062637735282,
+     "sc_move_during_exposure_km": 865.1959529720651,
+     "parallax_horizons_arcsec": 1.5050162616592937,
+     "parallax_bound_arcsec": 3.287894908833197,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0005305931493049339,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0005305856048598211,
+     "measured_vs_horizons_geo_raw_arcsec": 1.6062395678425712,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.1705758455735189
+    },
+    {
+     "obs_id": "2025W25_2A_0113_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 3.070076446478996,
+     "sc_move_during_exposure_km": 865.1880765723052,
+     "parallax_horizons_arcsec": 1.3895456912045996,
+     "parallax_bound_arcsec": 3.287958204355738,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0014413865334757814,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0014413657111245646,
+     "measured_vs_horizons_geo_raw_arcsec": null,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": null
+    },
+    {
+     "obs_id": "2025W25_2A_0113_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": 3.070076446478996,
+     "sc_move_during_exposure_km": 865.1880765723052,
+     "parallax_horizons_arcsec": 1.3895456912050903,
+     "parallax_bound_arcsec": 3.287958204211543,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0014413865987352114,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0014413657792621717,
+     "measured_vs_horizons_geo_raw_arcsec": 1.148765954273655,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.27225980829335217
+    },
+    {
+     "obs_id": "2025W25_2A_0253_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.1881792927445,
+     "parallax_horizons_arcsec": 1.344799597691589,
+     "parallax_bound_arcsec": 3.277938981603655,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0007811605160505294,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0007811491772525105,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3052478871359443,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.126538200866644
+    },
+    {
+     "obs_id": "2025W25_2A_0253_1",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.1881792927445,
+     "parallax_horizons_arcsec": 1.3447988716358228,
+     "parallax_bound_arcsec": 3.277938981458907,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0007845848914548274,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0007845734844965711,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3444024038858309,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.06257582505766568
+    },
+    {
+     "obs_id": "2025W25_2A_0253_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.1480176680906,
+     "parallax_horizons_arcsec": 1.3651565078470784,
+     "parallax_bound_arcsec": 3.2779337569434053,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0005457056309492156,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0005456976990849437,
+     "measured_vs_horizons_geo_raw_arcsec": 1.3447136876223995,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.18457424810372655
+    },
+    {
+     "obs_id": "2025W25_2A_0253_2",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.1480176680906,
+     "parallax_horizons_arcsec": 1.3651565078470784,
+     "parallax_bound_arcsec": 3.2779337569434053,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.0005457056309492156,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0005456976990849437,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5084235980534797,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.1620539961039993
+    },
+    {
+     "obs_id": "2025W25_2A_0253_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.083493027481,
+     "parallax_horizons_arcsec": 1.5007132593590602,
+     "parallax_bound_arcsec": 3.2778713435703746,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00030848341396187364,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.00030847904998506205,
+     "measured_vs_horizons_geo_raw_arcsec": 1.4781640338362416,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.10060632288714935
+    },
+    {
+     "obs_id": "2025W25_2A_0253_3",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 865.083493027481,
+     "parallax_horizons_arcsec": 1.5007132593590602,
+     "parallax_bound_arcsec": 3.2778713435703746,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00030848341396187364,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.00030847904998506205,
+     "measured_vs_horizons_geo_raw_arcsec": 1.5055634455628484,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.006745952747535785
+    },
+    {
+     "obs_id": "2025W25_2A_0253_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 864.9983991231181,
+     "parallax_horizons_arcsec": 1.7159250197366172,
+     "parallax_bound_arcsec": 3.277757766392107,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00013219829877721067,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0001321963931292022,
+     "measured_vs_horizons_geo_raw_arcsec": 1.6845726734522444,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.11764172133387327
+    },
+    {
+     "obs_id": "2025W25_2A_0253_4",
+     "sha256_matches_evidence": true,
+     "header_minus_evidence_xyz_km": 0.0,
+     "header_minus_horizons_xyz_km": null,
+     "sc_move_during_exposure_km": 864.9983991231181,
+     "parallax_horizons_arcsec": 1.7159250197366172,
+     "parallax_bound_arcsec": 3.277757766392107,
+     "our_sc_pred_minus_horizons_sc_arcsec": 0.00013219829877721067,
+     "our_geo_from_sc_minus_horizons_geo_arcsec": 0.0001321963931292022,
+     "measured_vs_horizons_geo_raw_arcsec": 1.614095230321874,
+     "measured_reduced_to_geo_vs_horizons_geo_arcsec": 0.16882911147689095
+    }
+   ],
+   "summary": {
+    "header_minus_evidence_xyz_km": {
+     "median": 0.0,
+     "max": 0.0,
+     "n": 38
+    },
+    "header_minus_horizons_xyz_km": {
+     "median": 1.8873001612433156,
+     "max": 4.43288767267957,
+     "n": 14
+    },
+    "sc_move_during_exposure_km": {
+     "median": 865.0865640052493,
+     "max": 872.7699378327713,
+     "n": 38
+    },
+    "parallax_horizons_arcsec": {
+     "median": 1.512561073282965,
+     "max": 1.7215351324647563,
+     "n": 38
+    },
+    "parallax_bound_arcsec": {
+     "median": 3.315287637345869,
+     "max": 3.324508376902712,
+     "n": 38
+    },
+    "our_sc_pred_minus_horizons_sc_arcsec": {
+     "median": 0.0006314480690824611,
+     "max": 0.002024116561585276,
+     "n": 38
+    },
+    "our_geo_from_sc_minus_horizons_geo_arcsec": {
+     "median": 0.0006314391385294266,
+     "max": 0.002024087976100317,
+     "n": 38
+    },
+    "measured_vs_horizons_geo_raw_arcsec": {
+     "median": 1.4559916232605963,
+     "max": 2.066657240452836,
+     "n": 31
+    },
+    "measured_reduced_to_geo_vs_horizons_geo_arcsec": {
+     "median": 0.20561798819230587,
+     "max": 0.49755361850137,
+     "n": 31
+    }
+   },
+   "all_sha256_match": true,
+   "header_cards_found": [
+    "XYZ_SC_SYSTEM='GEOCENTER'",
+    "VXYZ_SC_SYSTEM='GEOCENTER'",
+    "X_SC/Y_SC/Z_SC (+_START/_END) [km]",
+    "VX_SC/VY_SC/VZ_SC (+_START/_END) [km/s]",
+    "TIMESYS='UTC'",
+    "RADESYS='ICRS'",
+    "MJD-BEG/MJD-AVG/MJD-END",
+    "XPOSURE [s]"
+   ],
+   "header_cards_absent": [
+    "no barycentric or heliocentric observer position",
+    "no Earth position (must come from an ephemeris)"
+   ]
+  },
+  "followup_distance_fit": {
+   "method": "single geocentric distance D fitted to Horizons (geocentric - SPHEREx) offsets, spacecraft position from cached Horizons vectors",
+   "cases": [
+    {
+     "object": "(2052) Tamriko",
+     "n_used": 8,
+     "fitted_geocentric_distance_au": 2.665051686742531,
+     "offset_size_arcsec": {
+      "median": 1.7073059032713216,
+      "max": 1.784380532071698
+     },
+     "model_residual_arcsec": {
+      "median": 0.008157241902498013,
+      "max": 0.011681783148277497
+     }
+    },
+    {
+     "object": "(433) Eros",
+     "n_used": 0,
+     "note": "too few exposures with cached vectors"
+    }
+   ]
+  },
+  "barycentric_check": {
+   "method": "astropy get_body_barycentric (builtin, ERFA epv00) + header xyz vs our own low-precision heliocentric Earth formula; difference includes the Sun's barycentric offset (< 0.01 au)",
+   "difference_au": [
+    0.006994637291352701,
+    0.006864277249754412
+   ]
+  },
+  "time_scales": {
+   "tt_minus_utc_s_at_60843": 69.18399974238127
+  }
+ },
+ "real_regression": {
+  "label": "REAL: the project's own measured SPHEREx positions of three KNOWN asteroids (submission/evidence/); a regression test of the engine, not a discovery",
+  "params": {
+   "recommended": "all defaults (systematic 0.4\", accel prior 0.03\"/h^2, >= 4 nodes, >= 3 visits, no stationary rule), v_max 20 (Eros 120) arcsec/h, dt_max 48 h (bridges the 29.3 h and 42.3 h gaps)"
+  },
+  "rows": [
+   {
+    "object": "Kleopatra",
+    "variant": "recommended",
+    "changed": {},
+    "n_detections_input": 31,
+    "n_nodes": 18,
+    "n_duplicates_combined": 13,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 18,
+      "n_detections": 31,
+      "n_visits": 7,
+      "chi2_per_dof": 1.0450430515526268,
+      "fit_p_value": 0.39716788348550613,
+      "max_norm_resid": 2.351158552128848,
+      "rate_arcsec_h": 4.782029998175231,
+      "accel_arcsec_h2": [
+       0.027868788701882807,
+       -0.011654531857584915
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Kleopatra",
+    "variant": "no_floor",
+    "changed": {
+     "systematic_arcsec": 0.0
+    },
+    "n_detections_input": 31,
+    "n_nodes": 18,
+    "n_duplicates_combined": 13,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 8,
+      "n_detections": 13,
+      "n_visits": 7,
+      "chi2_per_dof": 1.9701123866588757,
+      "fit_p_value": 0.0227490664536646,
+      "max_norm_resid": 2.889535456923129,
+      "rate_arcsec_h": 4.773163708459715,
+      "accel_arcsec_h2": [
+       0.027900837836005832,
+       -0.011238709800009739
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Kleopatra",
+    "variant": "linear",
+    "changed": {
+     "accel_sigma_arcsec_h2": 0.0
+    },
+    "n_detections_input": 31,
+    "n_nodes": 18,
+    "n_duplicates_combined": 13,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 10,
+      "n_detections": 16,
+      "n_visits": 3,
+      "chi2_per_dof": 1.4411842693557586,
+      "fit_p_value": 0.11216774044217111,
+      "max_norm_resid": 2.6072518458493334,
+      "rate_arcsec_h": 4.829240508305269,
+      "accel_arcsec_h2": [
+       0.0,
+       0.0
+      ],
+      "n_trimmed": 0
+     },
+     {
+      "n_nodes": 7,
+      "n_detections": 13,
+      "n_visits": 3,
+      "chi2_per_dof": 0.831388142936292,
+      "fit_p_value": 0.598206763039382,
+      "max_norm_resid": 1.6104019541565286,
+      "rate_arcsec_h": 4.969926915863947,
+      "accel_arcsec_h2": [
+       0.0,
+       0.0
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Kleopatra",
+    "variant": "no_visit_rule",
+    "changed": {
+     "min_visits": 1
+    },
+    "n_detections_input": 31,
+    "n_nodes": 18,
+    "n_duplicates_combined": 13,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 18,
+      "n_detections": 31,
+      "n_visits": 7,
+      "chi2_per_dof": 1.0450430515526268,
+      "fit_p_value": 0.39716788348550613,
+      "max_norm_resid": 2.351158552128848,
+      "rate_arcsec_h": 4.782029998175231,
+      "accel_arcsec_h2": [
+       0.027868788701882807,
+       -0.011654531857584915
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Tamriko",
+    "variant": "recommended",
+    "changed": {},
+    "n_detections_input": 23,
+    "n_nodes": 17,
+    "n_duplicates_combined": 6,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 17,
+      "n_detections": 23,
+      "n_visits": 6,
+      "chi2_per_dof": 1.2617633739318674,
+      "fit_p_value": 0.15356300960535177,
+      "max_norm_resid": 3.1106308407224508,
+      "rate_arcsec_h": 6.170185544321647,
+      "accel_arcsec_h2": [
+       0.029062141532091967,
+       -0.01291475649940832
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Tamriko",
+    "variant": "no_floor",
+    "changed": {
+     "systematic_arcsec": 0.0
+    },
+    "n_detections_input": 23,
+    "n_nodes": 17,
+    "n_duplicates_combined": 6,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 12,
+      "n_detections": 16,
+      "n_visits": 6,
+      "chi2_per_dof": 1.702754289812925,
+      "fit_p_value": 0.025754460292599507,
+      "max_norm_resid": 3.0127915693757727,
+      "rate_arcsec_h": 6.332283015657367,
+      "accel_arcsec_h2": [
+       0.029534271307067872,
+       -0.011481416583564386
+      ],
+      "n_trimmed": 0
+     },
+     {
+      "n_nodes": 4,
+      "n_detections": 6,
+      "n_visits": 3,
+      "chi2_per_dof": 2.48995541314138,
+      "fit_p_value": 0.04110994687144757,
+      "max_norm_resid": 1.36361942676267,
+      "rate_arcsec_h": 5.568538264709687,
+      "accel_arcsec_h2": [
+       -0.001440573892707686,
+       -0.07372164374022239
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Tamriko",
+    "variant": "linear",
+    "changed": {
+     "accel_sigma_arcsec_h2": 0.0
+    },
+    "n_detections_input": 23,
+    "n_nodes": 17,
+    "n_duplicates_combined": 6,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 10,
+      "n_detections": 13,
+      "n_visits": 3,
+      "chi2_per_dof": 1.996403931801134,
+      "fit_p_value": 0.010173614092660066,
+      "max_norm_resid": 3.14099397063032,
+      "rate_arcsec_h": 5.6937571136706415,
+      "accel_arcsec_h2": [
+       0.0,
+       0.0
+      ],
+      "n_trimmed": 0
+     },
+     {
+      "n_nodes": 7,
+      "n_detections": 10,
+      "n_visits": 3,
+      "chi2_per_dof": 0.40090831762766255,
+      "fit_p_value": 0.9469362941036457,
+      "max_norm_resid": 1.4721863399077229,
+      "rate_arcsec_h": 7.107795476606608,
+      "accel_arcsec_h2": [
+       0.0,
+       0.0
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Tamriko",
+    "variant": "no_visit_rule",
+    "changed": {
+     "min_visits": 1
+    },
+    "n_detections_input": 23,
+    "n_nodes": 17,
+    "n_duplicates_combined": 6,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 17,
+      "n_detections": 23,
+      "n_visits": 6,
+      "chi2_per_dof": 1.2617633739318674,
+      "fit_p_value": 0.15356300960535177,
+      "max_norm_resid": 3.1106308407224508,
+      "rate_arcsec_h": 6.170185544321647,
+      "accel_arcsec_h2": [
+       0.029062141532091967,
+       -0.01291475649940832
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   },
+   {
+    "object": "Eros",
+    "variant": "recommended",
+    "changed": {},
+    "n_detections_input": 19,
+    "n_nodes": 10,
+    "n_duplicates_combined": 9,
+    "status": "OK",
+    "tracklets": []
+   },
+   {
+    "object": "Eros",
+    "variant": "no_floor",
+    "changed": {
+     "systematic_arcsec": 0.0
+    },
+    "n_detections_input": 19,
+    "n_nodes": 10,
+    "n_duplicates_combined": 9,
+    "status": "OK",
+    "tracklets": []
+   },
+   {
+    "object": "Eros",
+    "variant": "linear",
+    "changed": {
+     "accel_sigma_arcsec_h2": 0.0
+    },
+    "n_detections_input": 19,
+    "n_nodes": 10,
+    "n_duplicates_combined": 9,
+    "status": "OK",
+    "tracklets": []
+   },
+   {
+    "object": "Eros",
+    "variant": "no_visit_rule",
+    "changed": {
+     "min_visits": 1
+    },
+    "n_detections_input": 19,
+    "n_nodes": 10,
+    "n_duplicates_combined": 9,
+    "status": "OK",
+    "tracklets": [
+     {
+      "n_nodes": 4,
+      "n_detections": 7,
+      "n_visits": 1,
+      "chi2_per_dof": 0.005840481439565993,
+      "fit_p_value": 0.9999323065024348,
+      "max_norm_resid": 0.1198325783278888,
+      "rate_arcsec_h": 64.67593330438847,
+      "accel_arcsec_h2": [
+       -1.0786281687149532e-07,
+       3.2284831621237915e-07
+      ],
+      "n_trimmed": 0
+     },
+     {
+      "n_nodes": 4,
+      "n_detections": 8,
+      "n_visits": 1,
+      "chi2_per_dof": 0.3465347108730283,
+      "fit_p_value": 0.8466005389673855,
+      "max_norm_resid": 0.7706963770939267,
+      "rate_arcsec_h": 62.33058307696161,
+      "accel_arcsec_h2": [
+       -1.7979718162140188e-06,
+       2.6122997643598238e-06
+      ],
+      "n_trimmed": 0
+     }
+    ]
+   }
+  ]
+ },
+ "dp_vs_brute_force": {
+  "label": "SYNTHETIC: generated detections, Gaussian errors, linear motion; says nothing about real SPHEREx data",
+  "mode": "exhaustive only (grow has no brute-force equivalent; see the tests)",
+  "cases": 48,
+  "exact_agreement": 48,
+  "constrained_paths_per_case": {
+   "min": 0,
+   "max": 22
+  }
+ },
+ "index_comparison": {
+  "label": "SYNTHETIC: generated detections, Gaussian errors, linear motion; says nothing about real SPHEREx data",
+  "params": {
+   "v_max_arcsec_h": 50,
+   "dt_max_hours": 30,
+   "stationary_dt_hours": 6
+  },
+  "workload": "duplicate merge + stationary test on all detections, then edge search on the remaining active detections (exactly what link_detections does)",
+  "note": "identical_to_kdtree compares duplicate representatives, stationary flags and edge arrays; tracemalloc counts numpy/Python allocations, not the C++ tree of cKDTree",
+  "rows": [
+   {
+    "n_detections": 431,
+    "half_width_deg": 0.125,
+    "methods": {
+     "kdtree": {
+      "dup_stationary_s": 0.0023426859988830984,
+      "edges_s": 0.0004758520008181222,
+      "peak_traced_mb": 0.2733135223388672,
+      "n_edges": 231,
+      "n_stationary": 399,
+      "identical_to_kdtree": true
+     },
+     "healpix": {
+      "dup_stationary_s": 0.24886632099878625,
+      "edges_s": 0.011373098001058679,
+      "peak_traced_mb": 0.29581451416015625,
+      "n_edges": 231,
+      "n_stationary": 399,
+      "identical_to_kdtree": true
+     },
+     "allpairs": {
+      "dup_stationary_s": 0.02564440600326634,
+      "edges_s": 0.0006946399989828933,
+      "peak_traced_mb": 11.381263732910156,
+      "n_edges": 231,
+      "n_stationary": 399,
+      "identical_to_kdtree": true
+     }
+    }
+   },
+   {
+    "n_detections": 1802,
+    "half_width_deg": 0.25,
+    "methods": {
+     "kdtree": {
+      "dup_stationary_s": 0.008313205999002093,
+      "edges_s": 0.004156825998506974,
+      "peak_traced_mb": 1.7462778091430664,
+      "n_edges": 3653,
+      "n_stationary": 1637,
+      "identical_to_kdtree": true
+     },
+     "healpix": {
+      "dup_stationary_s": 0.8464306030000444,
+      "edges_s": 0.046510923999449005,
+      "peak_traced_mb": 1.748337745666504,
+      "n_edges": 3653,
+      "n_stationary": 1637,
+      "identical_to_kdtree": true
+     },
+     "allpairs": {
+      "dup_stationary_s": 0.47915754100176855,
+      "edges_s": 0.006457715997385094,
+      "peak_traced_mb": 198.27839851379395,
+      "n_edges": 3653,
+      "n_stationary": 1637,
+      "identical_to_kdtree": true
+     }
+    }
+   },
+   {
+    "n_detections": 7246,
+    "half_width_deg": 0.5,
+    "methods": {
+     "kdtree": {
+      "dup_stationary_s": 0.03363796199846547,
+      "edges_s": 0.03457939099826035,
+      "peak_traced_mb": 14.328012466430664,
+      "n_edges": 25106,
+      "n_stationary": 6507,
+      "identical_to_kdtree": true
+     },
+     "healpix": {
+      "dup_stationary_s": 3.7084867420016963,
+      "edges_s": 0.28618363499845145,
+      "peak_traced_mb": 31.648895263671875,
+      "n_edges": 25106,
+      "n_stationary": 6507,
+      "identical_to_kdtree": true
+     },
+     "allpairs": {
+      "dup_stationary_s": 6.138857341000403,
+      "edges_s": 0.0636610350011324,
+      "peak_traced_mb": 279.68922424316406,
+      "n_edges": 25106,
+      "n_stationary": 6507,
+      "identical_to_kdtree": true
+     }
+    }
+   },
+   {
+    "n_detections": 28700,
+    "half_width_deg": 1.0,
+    "methods": {
+     "kdtree": {
+      "dup_stationary_s": 0.14242555700184312,
+      "edges_s": 0.1852784340007929,
+      "peak_traced_mb": 62.66812038421631,
+      "n_edges": 103061,
+      "n_stationary": 25946,
+      "identical_to_kdtree": true
+     },
+     "healpix": {
+      "dup_stationary_s": 14.261952037999436,
+      "edges_s": 1.8757971359991643,
+      "peak_traced_mb": 239.33348274230957,
+      "n_edges": 103061,
+      "n_stationary": 25946,
+      "identical_to_kdtree": true
+     },
+     "allpairs": {
+      "skipped": "O(N^2) reference limited to N <= 10000"
+     }
+    }
+   }
+  ]
+ },
+ "scaling": {
+  "label": "SYNTHETIC: generated detections, Gaussian errors, linear motion; says nothing about real SPHEREx data (linear movers, 6 visits x 2 exposures over 72 h)",
+  "params": {
+   "v_max_arcsec_h": 50,
+   "dt_max_hours": 30,
+   "stationary_dt_hours": 6,
+   "v_min_arcsec_h": 2.0,
+   "mode": "grow",
+   "other": "defaults"
+  },
+  "density_per_deg2": {
+   "static": 600,
+   "spurious_per_exposure": 40,
+   "movers": 20
+  },
+  "rows": [
+   {
+    "n_detections": 449,
+    "half_width_deg": 0.125,
+    "total_s": 0.054064242001913954,
+    "status": "OK",
+    "n_input": 449,
+    "n_duplicates_merged": 0,
+    "n_stationary": 396,
+    "n_active": 53,
+    "n_edges": 585,
+    "n_triples": 0,
+    "n_paths_counted": 29.0,
+    "n_expansions": 679,
+    "n_paths_fitted": 29,
+    "n_paths_accepted": 29,
+    "stationary_rate_limit_arcsec_h": 1.4722933021312334,
+    "timings_s": {
+     "prepare": 0.004026065002108226,
+     "edges": 0.0007176309991336893,
+     "search": 0.03935804399952758,
+     "fit": 0.00825486100075068,
+     "select": 0.0013549210016208235
+    },
+    "notes": [
+     "stationary rejection on: movers slower than 1.47 arcsec/h (this cadence) are out of scope"
+    ],
+    "n_tracklets": 1,
+    "score": {
+     "n_findable": 1,
+     "n_complete": 1,
+     "n_all_in_one": 1,
+     "n_any_pure": 1,
+     "n_reported": 1,
+     "n_false": 0,
+     "n_contaminated": 0,
+     "n_junk": 0
+    },
+    "n_fragmented": 0
+   },
+   {
+    "n_detections": 1810,
+    "half_width_deg": 0.25,
+    "total_s": 0.40335588100060704,
+    "status": "OK",
+    "n_input": 1810,
+    "n_duplicates_merged": 1,
+    "n_stationary": 1622,
+    "n_active": 187,
+    "n_edges": 4448,
+    "n_triples": 0,
+    "n_paths_counted": 178.0,
+    "n_expansions": 4844,
+    "n_paths_fitted": 178,
+    "n_paths_accepted": 157,
+    "stationary_rate_limit_arcsec_h": 1.4739790177097314,
+    "timings_s": {
+     "prepare": 0.011138477002532454,
+     "edges": 0.004602741999406135,
+     "search": 0.2998304710017692,
+     "fit": 0.0827147359996161,
+     "select": 0.004014756003016373
+    },
+    "notes": [
+     "stationary rejection on: movers slower than 1.47 arcsec/h (this cadence) are out of scope"
+    ],
+    "n_tracklets": 5,
+    "score": {
+     "n_findable": 5,
+     "n_complete": 5,
+     "n_all_in_one": 5,
+     "n_any_pure": 5,
+     "n_reported": 5,
+     "n_false": 0,
+     "n_contaminated": 0,
+     "n_junk": 0
+    },
+    "n_fragmented": 0
+   },
+   {
+    "n_detections": 7185,
+    "half_width_deg": 0.5,
+    "total_s": 1.8302617090012063,
+    "status": "OK",
+    "n_input": 7185,
+    "n_duplicates_merged": 1,
+    "n_stationary": 6484,
+    "n_active": 700,
+    "n_edges": 24567,
+    "n_triples": 0,
+    "n_paths_counted": 1024.0,
+    "n_expansions": 27284,
+    "n_paths_fitted": 1024,
+    "n_paths_accepted": 833,
+    "stationary_rate_limit_arcsec_h": 1.4764175544615792,
+    "timings_s": {
+     "prepare": 0.035892253999918466,
+     "edges": 0.033316723001917126,
+     "search": 1.4315724070002034,
+     "fit": 0.303132586999709,
+     "select": 0.021697039999708068
+    },
+    "notes": [
+     "stationary rejection on: movers slower than 1.48 arcsec/h (this cadence) are out of scope"
+    ],
+    "n_tracklets": 20,
+    "score": {
+     "n_findable": 20,
+     "n_complete": 18,
+     "n_all_in_one": 18,
+     "n_any_pure": 20,
+     "n_reported": 20,
+     "n_false": 0,
+     "n_contaminated": 0,
+     "n_junk": 0
+    },
+    "n_fragmented": 0
+   }
+  ]
+ },
+ "injection_recovery": {
+  "label": "SYNTHETIC movers on two-body (circular heliocentric) orbits with light time, observed from the REAL SPHEREx positions of the 19 Kleopatra exposures (header vectors, real cadence 0-75 h); synthetic stars and spurious detections",
+  "field": "0.5 x 0.5 deg around the mover, 150 stars, Poisson(10) spurious per exposure, one mover per run, detection probability 0.9, stated sigma U(0.2, 0.8) arcsec",
+  "params": {
+   "v_max_arcsec_h": 150,
+   "dt_max_hours": 48,
+   "v_min_arcsec_h": 1.0,
+   "stationary_dt_hours": 6,
+   "other": "defaults (grow, 0.4\" floor, 0.03\"/h^2 prior, >= 4 nodes in >= 3 visits, conflicts resolved)"
+  },
+  "noise_note": "the synthetic noise has no systematic part, but the model error of the real SPHEREx-orbit parallax (non-linear part ~0.5\" for main-belt distances) is in the positions; the 0.4\" floor covers it",
+  "definitions": {
+   "full_track_completeness": "one reported tracklet = exactly all detections of the mover",
+   "all_in_one_fraction": "one reported tracklet contains all its detections (extras allowed)",
+   "any_pure_fragment_fraction": "some reported tracklet of >= 4 is pure (Phase-1 metric, weak)",
+   "fragmentation_rate": "movers split over > 1 reported tracklet of >= 4 of its detections",
+   "control": "runs without a mover: every reported tracklet is false"
+  },
+  "grid": [
+   {
+    "class": "main_belt",
+    "variant": "gauss_uniform",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 14,
+    "n_all_in_one": 14,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 9,
+    "n_contaminated": 0,
+    "n_junk": 9,
+    "full_track_completeness": 0.7,
+    "all_in_one_fraction": 0.7,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.7222222222222222,
+    "false_tracklets_per_run": 0.45,
+    "median_runtime_s": 0.4012818055016396
+   },
+   {
+    "class": "main_belt",
+    "variant": "student_t3",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 8,
+    "n_all_in_one": 8,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 11,
+    "n_contaminated": 1,
+    "n_junk": 10,
+    "full_track_completeness": 0.4,
+    "all_in_one_fraction": 0.4,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.9444444444444444,
+    "best_fraction_min": 0.5294117647058824,
+    "false_tracklets_per_run": 0.55,
+    "median_runtime_s": 0.46828516050118196
+   },
+   {
+    "class": "main_belt",
+    "variant": "mix_5pct_5sigma",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 15,
+    "n_all_in_one": 15,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 9,
+    "n_contaminated": 0,
+    "n_junk": 9,
+    "full_track_completeness": 0.75,
+    "all_in_one_fraction": 0.75,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.9375,
+    "false_tracklets_per_run": 0.45,
+    "median_runtime_s": 0.4400206385016645
+   },
+   {
+    "class": "main_belt",
+    "variant": "clump_fixed",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 15,
+    "n_all_in_one": 15,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 21,
+    "n_contaminated": 0,
+    "n_junk": 21,
+    "full_track_completeness": 0.75,
+    "all_in_one_fraction": 0.75,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.9375,
+    "false_tracklets_per_run": 1.05,
+    "median_runtime_s": 0.2173058000007586
+   },
+   {
+    "class": "main_belt",
+    "variant": "clump_moving",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 17,
+    "n_all_in_one": 17,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 0,
+    "n_contaminated": 0,
+    "n_junk": 0,
+    "full_track_completeness": 0.85,
+    "all_in_one_fraction": 0.85,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.8823529411764706,
+    "false_tracklets_per_run": 0.0,
+    "median_runtime_s": 0.310308307498417
+   },
+   {
+    "class": "main_belt",
+    "variant": "true_1.5x_stated",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 6,
+    "n_all_in_one": 6,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 8,
+    "n_contaminated": 0,
+    "n_junk": 8,
+    "full_track_completeness": 0.3,
+    "all_in_one_fraction": 0.3,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.9087301587301587,
+    "best_fraction_min": 0.5555555555555556,
+    "false_tracklets_per_run": 0.4,
+    "median_runtime_s": 0.36099481300152547
+   },
+   {
+    "class": "trojan",
+    "variant": "gauss_uniform",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 19,
+    "n_all_in_one": 19,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 9,
+    "n_contaminated": 0,
+    "n_junk": 9,
+    "full_track_completeness": 0.95,
+    "all_in_one_fraction": 0.95,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.9411764705882353,
+    "false_tracklets_per_run": 0.45,
+    "median_runtime_s": 0.3923602824979753
+   },
+   {
+    "class": "trojan",
+    "variant": "student_t3",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 11,
+    "n_all_in_one": 11,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 10,
+    "n_contaminated": 0,
+    "n_junk": 10,
+    "full_track_completeness": 0.55,
+    "all_in_one_fraction": 0.55,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.8666666666666667,
+    "false_tracklets_per_run": 0.5,
+    "median_runtime_s": 0.4414268609980354
+   },
+   {
+    "class": "trojan",
+    "variant": "mix_5pct_5sigma",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 16,
+    "n_all_in_one": 16,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 9,
+    "n_contaminated": 0,
+    "n_junk": 9,
+    "full_track_completeness": 0.8,
+    "all_in_one_fraction": 0.8,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.9375,
+    "false_tracklets_per_run": 0.45,
+    "median_runtime_s": 0.43960837150007137
+   },
+   {
+    "class": "trojan",
+    "variant": "clump_fixed",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 19,
+    "n_all_in_one": 19,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 21,
+    "n_contaminated": 0,
+    "n_junk": 21,
+    "full_track_completeness": 0.95,
+    "all_in_one_fraction": 0.95,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.8666666666666667,
+    "false_tracklets_per_run": 1.05,
+    "median_runtime_s": 0.2304608200010989
+   },
+   {
+    "class": "trojan",
+    "variant": "clump_moving",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 19,
+    "n_all_in_one": 19,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 0,
+    "n_contaminated": 0,
+    "n_junk": 0,
+    "full_track_completeness": 0.95,
+    "all_in_one_fraction": 0.95,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.8823529411764706,
+    "false_tracklets_per_run": 0.0,
+    "median_runtime_s": 0.34202074600034393
+   },
+   {
+    "class": "trojan",
+    "variant": "true_1.5x_stated",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 16,
+    "n_all_in_one": 16,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 8,
+    "n_contaminated": 0,
+    "n_junk": 8,
+    "full_track_completeness": 0.8,
+    "all_in_one_fraction": 0.8,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 1.0,
+    "best_fraction_min": 0.8888888888888888,
+    "false_tracklets_per_run": 0.4,
+    "median_runtime_s": 0.36295429849997163
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "gauss_uniform",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 10,
+    "n_contaminated": 0,
+    "n_junk": 10,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.4852941176470588,
+    "best_fraction_min": 0.3333333333333333,
+    "false_tracklets_per_run": 0.5,
+    "median_runtime_s": 0.22361954000007245
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "student_t3",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 20,
+    "n_fragmented": 1,
+    "n_lost": 0,
+    "n_false": 15,
+    "n_contaminated": 1,
+    "n_junk": 14,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.05,
+    "best_fraction_median": 0.5,
+    "best_fraction_min": 0.25,
+    "false_tracklets_per_run": 0.75,
+    "median_runtime_s": 0.2631477659997472
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "mix_5pct_5sigma",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 14,
+    "n_contaminated": 1,
+    "n_junk": 13,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.5,
+    "best_fraction_min": 0.3333333333333333,
+    "false_tracklets_per_run": 0.7,
+    "median_runtime_s": 0.2767219275010575
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "clump_fixed",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 22,
+    "n_contaminated": 0,
+    "n_junk": 22,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.47058823529411764,
+    "best_fraction_min": 0.2777777777777778,
+    "false_tracklets_per_run": 1.1,
+    "median_runtime_s": 0.1290933864984254
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "clump_moving",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 20,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 0,
+    "n_contaminated": 0,
+    "n_junk": 0,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 1.0,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.47058823529411764,
+    "best_fraction_min": 0.3333333333333333,
+    "false_tracklets_per_run": 0.0,
+    "median_runtime_s": 0.214952608999738
+   },
+   {
+    "class": "neo_1.1-1.5au",
+    "variant": "true_1.5x_stated",
+    "n_runs": 20,
+    "n_findable": 20,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 19,
+    "n_fragmented": 0,
+    "n_lost": 1,
+    "n_false": 13,
+    "n_contaminated": 1,
+    "n_junk": 12,
+    "full_track_completeness": 0.0,
+    "all_in_one_fraction": 0.0,
+    "any_pure_fragment_fraction": 0.95,
+    "fragmentation_rate": 0.0,
+    "best_fraction_median": 0.45751633986928103,
+    "best_fraction_min": 0.16666666666666666,
+    "false_tracklets_per_run": 0.65,
+    "median_runtime_s": 0.2711295705012162
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "gauss_uniform",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 1,
+    "n_contaminated": 0,
+    "n_junk": 1,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.05,
+    "median_runtime_s": 0.16138709550068597
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "student_t3",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 4,
+    "n_contaminated": 0,
+    "n_junk": 4,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.2,
+    "median_runtime_s": 0.1649147919997631
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "mix_5pct_5sigma",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 7,
+    "n_contaminated": 0,
+    "n_junk": 7,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.35,
+    "median_runtime_s": 0.22332199899938132
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "clump_fixed",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 17,
+    "n_contaminated": 0,
+    "n_junk": 17,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.85,
+    "median_runtime_s": 0.13105779599936795
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "clump_moving",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 0,
+    "n_contaminated": 0,
+    "n_junk": 0,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.0,
+    "median_runtime_s": 0.14480030949926004
+   },
+   {
+    "class": "control_no_mover",
+    "variant": "true_1.5x_stated",
+    "n_runs": 20,
+    "n_findable": 0,
+    "n_complete": 0,
+    "n_all_in_one": 0,
+    "n_any_pure": 0,
+    "n_fragmented": 0,
+    "n_lost": 0,
+    "n_false": 2,
+    "n_contaminated": 0,
+    "n_junk": 2,
+    "full_track_completeness": null,
+    "all_in_one_fraction": null,
+    "any_pure_fragment_fraction": null,
+    "fragmentation_rate": null,
+    "best_fraction_median": null,
+    "best_fraction_min": null,
+    "false_tracklets_per_run": 0.1,
+    "median_runtime_s": 0.14516034049847804
+   }
+  ]
+ },
+ "parallax_experiment": {
+  "label": "SYNTHETIC: generated detections, Gaussian errors, linear motion; says nothing about real SPHEREx data; observer on a synthetic circular 7000 km, 95 min orbit (stand-in for SPHEREx)",
+  "mover": "30 arcsec/h geocentric LINEAR motion, sigma 0.3 arcsec, 12 exposures over 72 h; linear model, no floor, exhaustive mode, so only the observer geometry is tested",
+  "rows": [
+   {
+    "distance_au": 0.1,
+    "n_detections": 12,
+    "parallax_bound_arcsec": 96.51565825517747,
+    "as_observed": {
+     "chi2_per_dof_all_points": 26686.288455434456,
+     "max_norm_resid": 373.2814876718546,
+     "longest_tracklet": 0
+    },
+    "geocentric_true_D": {
+     "chi2_per_dof_all_points": 0.8019247393783224,
+     "max_norm_resid": 1.6754814257477935,
+     "longest_tracklet": 12
+    },
+    "geocentric_2x_D": {
+     "chi2_per_dof_all_points": 6648.6286761438005,
+     "max_norm_resid": 186.01579464531068,
+     "longest_tracklet": 0
+    }
+   },
+   {
+    "distance_au": 0.5,
+    "n_detections": 12,
+    "parallax_bound_arcsec": 19.303130974807665,
+    "as_observed": {
+     "chi2_per_dof_all_points": 1053.315899791836,
+     "max_norm_resid": 73.66088527584166,
+     "longest_tracklet": 0
+    },
+    "geocentric_true_D": {
+     "chi2_per_dof_all_points": 0.8020094805725589,
+     "max_norm_resid": 1.67549887142309,
+     "longest_tracklet": 12
+    },
+    "geocentric_2x_D": {
+     "chi2_per_dof_all_points": 259.21979959447293,
+     "max_norm_resid": 36.20577314141672,
+     "longest_tracklet": 0
+    }
+   },
+   {
+    "distance_au": 2.0,
+    "n_detections": 12,
+    "parallax_bound_arcsec": 4.82578273709813,
+    "as_observed": {
+     "chi2_per_dof_all_points": 63.053053455211206,
+     "max_norm_resid": 17.478724774794156,
+     "longest_tracklet": 4
+    },
+    "geocentric_true_D": {
+     "chi2_per_dof_all_points": 0.8020254059161307,
+     "max_norm_resid": 1.6755021779609562,
+     "longest_tracklet": 12
+    },
+    "geocentric_2x_D": {
+     "chi2_per_dof_all_points": 15.187092423215494,
+     "max_norm_resid": 8.964407673784995,
+     "longest_tracklet": 7
+    }
+   },
+   {
+    "distance_au": 40.0,
+    "n_detections": 12,
+    "parallax_bound_arcsec": 0.2412891368329489,
+    "as_observed": {
+     "chi2_per_dof_all_points": 0.7338982688818938,
+     "max_norm_resid": 1.7759354573717698,
+     "longest_tracklet": 12
+    },
+    "geocentric_true_D": {
+     "chi2_per_dof_all_points": 0.8020304512188468,
+     "max_norm_resid": 1.6755032273252546,
+     "longest_tracklet": 12
+    },
+    "geocentric_2x_D": {
+     "chi2_per_dof_all_points": 0.7261128464791288,
+     "max_norm_resid": 1.6796884025959988,
+     "longest_tracklet": 12
+    }
+   }
+  ]
+ },
+ "run": {
+  "quick": false,
+  "runtime_s": 309.1893109979974,
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "network": "none"
+ }
+}

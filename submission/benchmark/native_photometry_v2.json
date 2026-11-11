@@ -1,0 +1,234 @@
+{
+ "schema_version": 1,
+ "run1_sigma_free": {
+  "p330e": {
+   "v2_median_ratio_minus_1_pct": -0.07,
+   "v2_z_robust_sd": 1.747,
+   "centroid_fallback_pairs": 126,
+   "pairs": 126,
+   "pass": false
+  },
+  "p177d": {
+   "v2_median_ratio_minus_1_pct": -0.291,
+   "v2_z_robust_sd": 1.944,
+   "centroid_fallback_pairs": 72,
+   "pairs": 72,
+   "pass": false
+  },
+  "g191b2b": {
+   "v2_median_ratio_minus_1_pct": -0.016,
+   "v2_z_robust_sd": 3.004,
+   "centroid_fallback_pairs": 53,
+   "pairs": 53,
+   "pass": false
+  },
+  "gd71": {
+   "v2_median_ratio_minus_1_pct": -0.586,
+   "v2_z_robust_sd": 1.059,
+   "centroid_fallback_pairs": 48,
+   "pairs": 48,
+   "pass": false
+  },
+  "gd153": {
+   "v2_median_ratio_minus_1_pct": 0.89,
+   "v2_z_robust_sd": 1.547,
+   "centroid_fallback_pairs": 60,
+   "pairs": 60,
+   "pass": false
+  }
+ },
+ "label": "EXPERIMENTAL; descriptive only",
+ "acceptance": "all five stable stars: |median(ratio-1)| < 0.3% and robust z SD <= production's",
+ "per_star": {
+  "p330e": {
+   "pairs": 126,
+   "candidate_pairs": 133,
+   "v2_refused_pairs": 7,
+   "production": {
+    "median_ratio_minus_1_pct": -0.8583198835980022,
+    "z_robust_sd": 0.30553624051714917,
+    "ratio_robust_sd_pct": 1.6215605759223186,
+    "median_pair_error_pct": 5.388790293989743,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v1": {
+    "median_ratio_minus_1_pct": 0.08991786216583364,
+    "z_robust_sd": 0.2897198378049938,
+    "ratio_robust_sd_pct": 1.9025543474445608,
+    "median_pair_error_pct": 5.888318609247591,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v2": {
+    "median_ratio_minus_1_pct": -0.05333696579792324,
+    "z_robust_sd": 1.7618821108017648,
+    "ratio_robust_sd_pct": 1.634308867445229,
+    "median_pair_error_pct": 0.9056889092731178,
+    "flagged_abs_z_ge_5": 9
+   },
+   "v2_centroid_fallback_pairs": 0,
+   "v2_neighbour_flagged_pairs": 0,
+   "v2_excluding_fallback_and_flagged": {
+    "median_ratio_minus_1_pct": -0.05333696579792324,
+    "z_robust_sd": 1.7618821108017648,
+    "ratio_robust_sd_pct": 1.634308867445229,
+    "median_pair_error_pct": 0.9056889092731178,
+    "flagged_abs_z_ge_5": 9
+   },
+   "pass": false
+  },
+  "p177d": {
+   "pairs": 72,
+   "candidate_pairs": 78,
+   "v2_refused_pairs": 6,
+   "production": {
+    "median_ratio_minus_1_pct": -0.9186553590873225,
+    "z_robust_sd": 1.8176624114520092,
+    "ratio_robust_sd_pct": 2.328573294437683,
+    "median_pair_error_pct": 1.2836309604710812,
+    "flagged_abs_z_ge_5": 2
+   },
+   "native_v1": {
+    "median_ratio_minus_1_pct": -0.22924011839897673,
+    "z_robust_sd": 1.7307764885121886,
+    "ratio_robust_sd_pct": 2.2397782758572777,
+    "median_pair_error_pct": 1.3017930215157594,
+    "flagged_abs_z_ge_5": 2
+   },
+   "native_v2": {
+    "median_ratio_minus_1_pct": -0.2665597650876428,
+    "z_robust_sd": 1.9749756123349278,
+    "ratio_robust_sd_pct": 2.24536162930509,
+    "median_pair_error_pct": 1.1186068578694117,
+    "flagged_abs_z_ge_5": 4
+   },
+   "v2_centroid_fallback_pairs": 0,
+   "v2_neighbour_flagged_pairs": 0,
+   "v2_excluding_fallback_and_flagged": {
+    "median_ratio_minus_1_pct": -0.2665597650876428,
+    "z_robust_sd": 1.9749756123349278,
+    "ratio_robust_sd_pct": 2.24536162930509,
+    "median_pair_error_pct": 1.1186068578694117,
+    "flagged_abs_z_ge_5": 4
+   },
+   "pass": false
+  },
+  "g191b2b": {
+   "pairs": 53,
+   "candidate_pairs": 56,
+   "v2_refused_pairs": 3,
+   "production": {
+    "median_ratio_minus_1_pct": -1.498746627611769,
+    "z_robust_sd": 2.3598429733199566,
+    "ratio_robust_sd_pct": 3.689156249695433,
+    "median_pair_error_pct": 1.2898513217914471,
+    "flagged_abs_z_ge_5": 3
+   },
+   "native_v1": {
+    "median_ratio_minus_1_pct": -0.5961395761893029,
+    "z_robust_sd": 1.575479834251893,
+    "ratio_robust_sd_pct": 2.7264376006106246,
+    "median_pair_error_pct": 1.4288004444799975,
+    "flagged_abs_z_ge_5": 1
+   },
+   "native_v2": {
+    "median_ratio_minus_1_pct": -0.046202196493616565,
+    "z_robust_sd": 3.169796853686223,
+    "ratio_robust_sd_pct": 3.0453627462788053,
+    "median_pair_error_pct": 0.9505348526732174,
+    "flagged_abs_z_ge_5": 3
+   },
+   "v2_centroid_fallback_pairs": 0,
+   "v2_neighbour_flagged_pairs": 0,
+   "v2_excluding_fallback_and_flagged": {
+    "median_ratio_minus_1_pct": -0.046202196493616565,
+    "z_robust_sd": 3.169796853686223,
+    "ratio_robust_sd_pct": 3.0453627462788053,
+    "median_pair_error_pct": 0.9505348526732174,
+    "flagged_abs_z_ge_5": 3
+   },
+   "pass": false
+  },
+  "gd71": {
+   "pairs": 48,
+   "candidate_pairs": 50,
+   "v2_refused_pairs": 2,
+   "production": {
+    "median_ratio_minus_1_pct": -1.4627304172279865,
+    "z_robust_sd": 0.786369607858221,
+    "ratio_robust_sd_pct": 2.3245633709416667,
+    "median_pair_error_pct": 2.86631378722065,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v1": {
+    "median_ratio_minus_1_pct": -0.6415329300412553,
+    "z_robust_sd": 0.949281333992019,
+    "ratio_robust_sd_pct": 2.593926755404087,
+    "median_pair_error_pct": 3.0334303984102653,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v2": {
+    "median_ratio_minus_1_pct": -0.5515321452658428,
+    "z_robust_sd": 1.1576269107219925,
+    "ratio_robust_sd_pct": 2.6434681624272294,
+    "median_pair_error_pct": 2.2082895833543974,
+    "flagged_abs_z_ge_5": 0
+   },
+   "v2_centroid_fallback_pairs": 0,
+   "v2_neighbour_flagged_pairs": 27,
+   "v2_excluding_fallback_and_flagged": {
+    "median_ratio_minus_1_pct": -0.693664842595898,
+    "z_robust_sd": 1.1546118143166086,
+    "ratio_robust_sd_pct": 3.220669660960583,
+    "median_pair_error_pct": 2.171086351922871,
+    "flagged_abs_z_ge_5": 0
+   },
+   "pass": false
+  },
+  "gd153": {
+   "pairs": 60,
+   "candidate_pairs": 64,
+   "v2_refused_pairs": 4,
+   "production": {
+    "median_ratio_minus_1_pct": -0.267972084933199,
+    "z_robust_sd": 1.5411364306807493,
+    "ratio_robust_sd_pct": 3.9089254955750086,
+    "median_pair_error_pct": 2.1605657197769674,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v1": {
+    "median_ratio_minus_1_pct": 0.4360848223721958,
+    "z_robust_sd": 1.6934305435692132,
+    "ratio_robust_sd_pct": 3.8441757574051003,
+    "median_pair_error_pct": 2.1788868032463626,
+    "flagged_abs_z_ge_5": 0
+   },
+   "native_v2": {
+    "median_ratio_minus_1_pct": 0.8341088996604684,
+    "z_robust_sd": 1.581592851326146,
+    "ratio_robust_sd_pct": 3.7749606378054037,
+    "median_pair_error_pct": 2.147003430063093,
+    "flagged_abs_z_ge_5": 0
+   },
+   "v2_centroid_fallback_pairs": 0,
+   "v2_neighbour_flagged_pairs": 0,
+   "v2_excluding_fallback_and_flagged": {
+    "median_ratio_minus_1_pct": 0.8341088996604684,
+    "z_robust_sd": 1.581592851326146,
+    "ratio_robust_sd_pct": 3.7749606378054037,
+    "median_pair_error_pct": 2.147003430063093,
+    "flagged_abs_z_ge_5": 0
+   },
+   "pass": false
+  }
+ },
+ "all_pass": false,
+ "caveat": "The stable stars include held-out data, so this comparison is descriptive and does not select a method. The published benchmark and detection rule keep using compare().",
+ "why_it_fails": "The flux ratios of v2 scatter as little as v1's (and as production's on P330E); the z spread is larger because v2's formal errors are 1.2 to 3.2 times smaller than the observed pair scatter. The error is essentially the VARIANCE plane and misses a 1-2% per-exposure term. Centroiding moves the target by 0.03-0.05 px, the size of the Gaussian-versus-ePSF model bias, and gives no measurable benefit.",
+ "criterion_note": "Production's z SD of 0.31 on P330E comes from an over-estimated error (unclipped annulus variance with field stars), so 'z SD <= production' favours inflated errors. Noted, not changed.",
+ "limitations": [
+  "Formal errors are too small by 1.2-3.2x; v2 must not be used for detection without a calibrated error term.",
+  "Neighbours blended into the target cluster are not separated.",
+  "Sky pixels are assumed independent; annulus scatter includes real sky structure.",
+  "Aperture overlap is supersampled 20x20 per pixel (area within 0.2% of pi r^2)."
+ ]
+}
