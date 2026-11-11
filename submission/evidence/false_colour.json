@@ -1,0 +1,102 @@
+{
+ "caveat": "RW Aur is a variable star: each channel averages epochs from different dates, so colour differences mix wavelength and brightness change.",
+ "channel_assignment": "shortest range blue, middle green, longest red; an epoch is in the range with lo <= wavelength < hi",
+ "channels": {
+  "blue": {
+   "n_epochs": 9,
+   "obs_ids": [
+    "2025W36_1A_0233_2",
+    "2025W36_1A_0233_3",
+    "2025W36_1A_0446_1",
+    "2025W36_1A_0446_3",
+    "2025W36_1A_0446_4",
+    "2026W10_2B_0591_4",
+    "2026W11_1A_0285_1",
+    "2026W37_1A_0234_2",
+    "2026W37_1A_0234_3"
+   ],
+   "wavelength_um": [
+    0.7454,
+    0.7632,
+    0.7808,
+    0.8189,
+    0.8383,
+    0.7566,
+    0.7742,
+    0.7522,
+    0.77
+   ]
+  },
+  "green": {
+   "n_epochs": 6,
+   "obs_ids": [
+    "2025W36_1A_0606_2",
+    "2025W36_1A_0663_2",
+    "2025W36_1A_0677_1",
+    "2025W36_1A_0677_2",
+    "2026W10_1A_0445_2",
+    "2026W10_1A_0445_3"
+   ],
+   "wavelength_um": [
+    0.8785,
+    0.9957,
+    0.9429,
+    0.9651,
+    0.878,
+    0.8989
+   ]
+  },
+  "red": {
+   "n_epochs": 2,
+   "obs_ids": [
+    "2025W36_1A_0095_1",
+    "2025W36_1A_0095_2"
+   ],
+   "wavelength_um": [
+    1.0685,
+    1.0942
+   ]
+  }
+ },
+ "image_shape": [
+  29,
+  29,
+  3
+ ],
+ "label": "display only; not a measurement",
+ "n_epochs_loaded": 56,
+ "n_usable": 18,
+ "ranges_um": [
+  {
+   "channel": "blue",
+   "hi": 0.87,
+   "lo": 0.74
+  },
+  {
+   "channel": "green",
+   "hi": 1.0,
+   "lo": 0.87
+  },
+  {
+   "channel": "red",
+   "hi": 1.13,
+   "lo": 1.0
+  }
+ ],
+ "rgb_sha256": "d95b69863dbc7e967f043bcc5f0efe86d5a7d478163bc506a618ff2b8acb9753",
+ "stretch": {
+  "black_below_sigma": 2.0,
+  "kind": "asinh",
+  "noise": "1.4826 x median absolute deviation of each channel",
+  "scale": "99.5th percentile above the sky, shared by the three channels",
+  "sky": "per-channel median",
+  "softening_in_noise_units": 2.0
+ },
+ "target": {
+  "dec": 30.401,
+  "detector": "SPHEREx-D1",
+  "id": "rw_aur",
+  "name": "RW Aurigae",
+  "ra": 76.956
+ }
+}
