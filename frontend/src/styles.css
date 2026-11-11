@@ -323,3 +323,9 @@ label.show-flagged { margin: 8px 0; }
 .pv-ov-key svg { flex: none; }
 .pv-ov-status { margin: 6px 0 0; min-height: 1.3em; }
 .pv-ov, .pv-ov .hint, .pv-ov-dl, .pv-ov-key, .pv-ov-status, .pv-ov option { overflow-wrap: anywhere; }
+
+/* Measured motion track (MotionTrack.tsx): sky-plane SVG, north up, east left. */
+.mt { display: block; width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.mt .pt { fill: var(--accent, #7cc4ff); fill-opacity: 0.55; } .mt .pt.cur { fill-opacity: 1; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mt .fit { stroke: #e0a030; stroke-dasharray: 0.6 0.4; } .mt .arrow { fill: #e0a030; }
+.mt-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 6px; }
