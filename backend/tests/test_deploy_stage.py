@@ -107,7 +107,15 @@ def test_the_deploy_parity_check_builds_from_files_only_and_runs_in_ci():
     script = (ROOT / "deploy" / "parity_check.sh").read_text()
     assert "find . -type f" in script and "/api/health" in script and "docker build" in script
     ci = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
-    assert "deploy/parity_check.sh" in ci and "stored, live" in ci
+    assert "deploy/parity_check.sh stored" in ci and "deploy/parity_check.sh live" in ci
+    assert "workflow_dispatch" in ci
+    # the stored build runs on every push (no condition); the live build, which downloads about 630 MB, only when a deploy-related file changed
+    stored = ci.split("deploy-parity-stored:")[1].split("deploy-parity-live:")[0]
+    live = ci.split("deploy-parity-live:")[1]
+    assert "if:" not in stored
+    assert "steps.need.outputs.run == 'true'" in live
+    for path in ("deploy/", "Dockerfile", r"backend/scripts/fetch_cutouts\.py", ):
+        assert path in live, path
 
 
 def _copy_sources(dockerfile: str) -> list[str]:
