@@ -639,6 +639,20 @@
      "name": "official_cadc_acknowledgement"
     }
    ]
+  },
+  {
+   "id": "control-floor-result",
+   "description": "Control-star floor result stored under pinned inputs and README states its numbers",
+   "tests": [
+    {
+     "file": "backend/tests/test_control_floor.py",
+     "name": "run_was_made_under_the_pinned"
+    },
+    {
+     "file": "backend/tests/test_control_floor.py",
+     "name": "readme_states_the_stored_numbers"
+    }
+   ]
   }
  ]
 }

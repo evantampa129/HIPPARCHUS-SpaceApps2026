@@ -381,12 +381,6 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *Why:* today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes. The app already shows the star's own AB magnitude (aperture only), computed from the archive's calibration; the zero point is still needed to state a detection limit in magnitudes for faint sources such as Planet X.
   *What it gives:* limits that every astronomer can read and compare, and a real statement for Planet X: "if it were this bright, SPHEREx would have seen it here".
 
-- **A calibration floor measured on many more control stars.**
-  *What:* measure, from wider cutouts and more fields, how much a stable star seems to change between two exposures because of the instrument alone.
-  *Why:* the current floor rests on six control ratios, which is why RW Aurigae stays "likely changed, not confirmed".
-  *What it gives:* where the data allow it, "likely changed" can become "changed" with confidence, and false alarms on stable stars become rarer.
-  *Plan:* 20 to 30 control stars in 2 to 3 fields, the list of stable stars written and committed before any data are drawn, the same pipeline and thresholds, and the measured floor and false-positive rate shown as EXPERIMENTAL beside the published floor, which stays unchanged.
-
 - **Longer image series in live runs.**
   *What:* let a live analysis use every epoch the archive offers for a position, not only a capped number.
   *Why:* the free server limits live runs today, so new targets get fewer epochs than the stored examples.
@@ -685,6 +679,15 @@ After the blind test we tested the floor and a new experimental method on data t
 - **More epochs need a multiplicity correction.** The rule "any pair at 5σ" flags more stable stars when a star has more pairs. On the deep-field stars, random subsets of 3 to 12 epochs (3 to 66 pairs) give a central-floor false-change rate of 5.3 to 15.6 per cent. A Benjamini-Hochberg step at q = 0.05 over each star's pairs flags 28.1 per cent of the same stars with 66 pairs, so at that level it is more liberal than the 5σ rule and is not a correction; the same step at the 5σ tail probability flags 9.4 per cent. Round 2 reports both as secondary verdicts; no threshold changed. The three cases are not affected: RW Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE 0855 27 ([`multiplicity_by_pairs.json`](submission/evidence/multiplicity_by_pairs.json)).
 
 A second pre-registered blind test will be fixed before any draw and stays all-sky.
+
+## A floor measured on 24 control stars (pre-registered, not blind, EXPERIMENTAL)
+
+The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](docs/CONTROL_STARS_SELECTION_RULE.md)) and the method and criteria ([`docs/PREREGISTRATION_CONTROL_FLOOR.md`](docs/PREREGISTRATION_CONTROL_FLOOR.md)) were committed before any cutout was downloaded. The 24 quiet Gaia stars are spread over the sky; their 720 cutouts (2.9 GB) went through the unchanged pipeline, with no outlier rejection ([`control_floor.json`](submission/evidence/control_floor.json)).
+
+- **The floor is measurable.** 15 of the 24 stars gave at least 10 valid pairs, 247 pairs in all. The pooled floor is 3.1% (68% interval 3.0% to 3.3%, one-sided 95% upper limit 3.4%).
+- **The published 2.3% floor is below that interval.** By the pre-registered rule it is "too low" on this sample. It stays the published floor and no verdict, threshold or number in the app changes; the new value is shown here beside it.
+- **The stars differ.** The per-star floors of the stars with a floor above 0.1% span a factor of 4.3 (the rule says a factor above 3 means one number for the whole sky is not supported).
+- **Limits.** The pairs share epochs, so the interval is optimistic. This run uses the pipeline's own error of the ratio, while the published floor recovered it from stored significances. 9 of the 24 stars gave fewer than 10 pairs and are not in the per-star comparison.
 
 ## How we know it works
 
