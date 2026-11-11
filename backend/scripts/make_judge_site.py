@@ -17,9 +17,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fastapi.testclient import TestClient  # noqa: E402
-
-from hipparchus import api, archive  # noqa: E402
+from fastapi.testclient import TestClient
+from hipparchus import api, archive
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
@@ -306,14 +305,14 @@ def repro_section() -> str:
 def bench_paragraph(b: dict, st: dict | None) -> str:
     """Held-out benchmark in a few lines, straight from results.json and stats.json."""
     m = b["metrics"]["held_out"]
-    pct = lambda x: f"{100 * x:.0f}%"  # noqa: E731
-    fr = lambda d: f"{d['k']}/{d['n']}" + (f" (95% {pct(d['lo'])}–{pct(d['hi'])})" if d.get("rate") is not None else "")  # noqa: E731
+    pct = lambda x: f"{100 * x:.0f}%"
+    fr = lambda d: f"{d['k']}/{d['n']}" + (f" (95% {pct(d['lo'])}–{pct(d['hi'])})" if d.get("rate") is not None else "")
     pf = m["false_positive_rate_pairs_stable"]
     bias = m["photometric_bias_stable_pairs"]
     sat = m["saturated_refusal_rate"]
     cb = (st or {}).get("splits", {}).get("held_out", {}).get("pair_fpr", {}).get("ci95_cluster_bootstrap") or {}
     sec = (st or {}).get("splits", {}).get("held_out", {}).get("secondary_with_floor", {})
-    out = [f"<b>Held-out benchmark</b> (real SPHEREx DR1, split and detection rule |σ| ≥ 5 fixed before the run):",
+    out = ["<b>Held-out benchmark</b> (real SPHEREx DR1, split and detection rule |σ| ≥ 5 fixed before the run):",
            f"known variables detected {fr(m['completeness'])}; stable stars flagged {fr(m['false_positive_rate_objects_stable'])};",
            f"stable pairs flagged {pf['k']}/{pf['n']} = {100 * pf['rate']:.1f}%"
            + (f" (object-level bootstrap 95% {100 * cb['lo']:.1f}–{100 * cb['hi']:.1f}%)" if cb.get("hi") is not None else "") + ";",
@@ -355,7 +354,7 @@ def epsf_section() -> str:
     shutil.copy(ROOT / "report" / "figures" / "epsf_residuals.png", OUT / "img" / "epsf_residuals.png")
     return f"""
 <section class='case'>
- <h2>Second, independent measurement <small>(EXPERIMENTAL, not used for the results above)</small></h2>
+ <h2>Second measurement on the same pixels <small>(EXPERIMENTAL, not used for the results above)</small></h2>
  <p>The SPHEREx effective PSF stored in each cutout is fitted to the star's own pixels, with no reprojection.</p>
  <ul>
   <li><b>RW Aur</b>: {rw["agreement_counts"]["compatible"]}/{rw["n_pairs"]} pairs agree with the aperture ratios
@@ -516,8 +515,9 @@ def main():
     film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
                 if f.exists())
     (OUT / "media").mkdir(exist_ok=True)
-    # We take the poster from the film itself (the RW Aur evidence scene), so it always matches the film.
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "17", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
+    # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
+    # published 12.4σ with the 12.5% floor (earlier frames of M13 show the floor still growing).
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
                     str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
