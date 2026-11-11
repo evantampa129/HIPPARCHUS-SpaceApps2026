@@ -5,6 +5,7 @@
  * robustness, refusal, the compatibility graph, the Kleopatra check and the simulated Planet X idea.
  * Render: ./scripts/build_cut.sh extended   (captions: src/captions_extended.ts)
  * v1.0: shots m12, m04, m05, m09 were replaced at equal length by M19, M18, M16, M17 (all EXPERIMENTAL or SIMULATED, labelled in the clips).
+ * Later: the M18 shot was replaced at equal length (183 frames) by M20, the proper motion of Barnard's Star against Gaia DR3 (EXPERIMENTAL).
  * Timeline generated from the clip lengths; each scene overlaps the next by 10 frames.
  * Ambient cut times (s): 5.8 11.8 17.6 23.6 29.3 37.0 44.6 51.7 58.5 64.9 71.3 77.4
  */
@@ -37,8 +38,8 @@ export const Extended: React.FC = () => (
     <Sequence name="m03" from={528} durationInFrames={189}>
       <SceneFade ><SceneManim src="manim/m03_aperture.mp4" headline="MEASURING THE STAR" /></SceneFade>
     </Sequence>
-    <Sequence name="m18" from={707} durationInFrames={183}>
-      <SceneFade ><Held clipFrames={162}><SceneManim src="manim/m18_forced_photometry.mp4" headline="DO THE GAIA POSITIONS CARRY FLUX?" note="experimental" /></Held></SceneFade>
+    <Sequence name="m20" from={707} durationInFrames={183}>
+      <SceneFade ><Held clipFrames={162}><SceneManim src="manim/m20_proper_motion.mp4" headline="DOES IT MOVE THE WAY GAIA SAYS?" note="experimental" /></Held></SceneFade>
     </Sequence>
     <Sequence name="app" from={880} durationInFrames={240}>
       <SceneFade ><SceneAction /></SceneFade>

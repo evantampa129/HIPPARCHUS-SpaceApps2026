@@ -7,7 +7,7 @@ export const CUES_EXTENDED: Cue[] = [
   { startMs: 6300, endMs: 11633, text: "Each visit sees the star at a slightly different wavelength. Close pairs are compared; the rest are refused." },
   { startMs: 12366, endMs: 17400, text: "Before comparing epochs we check their registration: residual offsets of 0.07 to 0.22 pixel in seven pairs. Experimental." },
   { startMs: 18133, endMs: 23366, text: "Aperture photometry sums the star's real pixels and subtracts the local sky." },
-  { startMs: 24100, endMs: 29133, text: "Forced aperture photometry at Gaia positions in the Epsilon Indi B field, image by image, on six usable images. Experimental." },
+  { startMs: 24100, endMs: 29133, text: "Barnard's Star moves +10.28 ± 0.25 arcseconds a year north in 46 centroids; Gaia DR3 gives +10.36. Experimental, not blind." },
   { startMs: 29866, endMs: 36800, text: "The working app does this on demand: archive search, quality checks, timeline and comparison." },
   { startMs: 37533, endMs: 44366, text: "Formal errors give 175σ. With the 12.5% calibration floor it is 12.4σ, still above our 5σ rule." },
   { startMs: 45100, endMs: 51533, text: "Epsilon Indi B: a proper-motion model scores higher than static or independent ones. Experimental, not a blind test." },

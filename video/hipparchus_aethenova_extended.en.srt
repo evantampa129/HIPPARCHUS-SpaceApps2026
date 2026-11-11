@@ -16,7 +16,7 @@ Aperture photometry sums the star's real pixels and subtracts the local sky.
 
 5
 00:00:24,100 --> 00:00:29,133
-Forced aperture photometry at Gaia positions in the Epsilon Indi B field, image by image, on six usable images. Experimental.
+Barnard's Star moves +10.28 ± 0.25 arcseconds a year north in 46 centroids; Gaia DR3 gives +10.36. Experimental, not blind.
 
 6
 00:00:29,866 --> 00:00:36,800

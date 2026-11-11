@@ -1,7 +1,7 @@
 HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
 Three cuts, all 30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt:
   hipparchus_aethenova_29s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
-  hipparchus_aethenova_extended.mp4  80.8 s, 1920x1080  scientific cut (adds aperture, registration diagnostic, forced photometry, Epsilon Indi B Bayes, injection recovery, shift-and-stack)
+  hipparchus_aethenova_extended.mp4  80.8 s, 1920x1080  scientific cut (adds aperture, registration diagnostic, proper motion, Epsilon Indi B Bayes, injection recovery, shift-and-stack)
   hipparchus_aethenova_vertical.mp4  18.0 s, 1080x1920  vertical cut (question, real app, one verified result, identity)
 Editable source: remotion/ (src/hipparchus.tsx; src/extended.tsx, src/vertical.tsx); build: remotion/scripts/build.sh [official|extended|vertical]
 Independent student project; not an official NASA product and not endorsed by NASA. No NASA logos or insignia are used.
@@ -23,14 +23,17 @@ App screen recording (all three cuts)
   Project's own work (see ../LICENSE).
 
 Manim scenes (most of every cut)
-  remotion/public/manim/m01–m07, m09–m19 *.mp4, copied from visualizations/manim/renders/. Rendered by the project's
+  remotion/public/manim/m01–m07, m09–m20 *.mp4, copied from visualizations/manim/renders/. Rendered by the project's
   Manim scene library; every number on screen is read from submission/evidence/*.json and checked by
   visualizations/manim/tests/. Each clip carries its own label (DATA-DRIVEN, EXPERIMENTAL, CONCEPTUAL, SIMULATED) and
   source line. M07 (shift-and-stack for a distant planet) is SIMULATED; M15 is CONCEPTUAL. Project's own work.
   v1.0 clips: M16 (Epsilon Indi B Bayes factors, EXPERIMENTAL), M17 (injection-recovery on 57 real cutouts, SIMULATED),
   M18 (forced photometry at Gaia DR3 positions, EXPERIMENTAL), M19 (registration diagnostic, EXPERIMENTAL). Manim scenes by the
-  project; data credit unchanged (SPHEREx DR1/QR3, NASA/IPAC IRSA). Used in the official cut (M18), the extended cut (M16-M19) and
-  the vertical cut (M19), each replacing a shot of equal length; the cut durations are unchanged.
+  project; data credit unchanged (SPHEREx DR1/QR3, NASA/IPAC IRSA). Used in the extended cut (M16, M17, M19), each replacing a shot
+  of equal length.
+  M20 (proper motion of Barnard's Star from 46 per-epoch centroids against Gaia DR3, EXPERIMENTAL) replaces the M18 shot of the
+  official cut and of the extended cut and the M19 panel of the vertical cut, at equal length; the cut durations are unchanged.
+  Gaia DR3 is cited in submission/evidence/proper_motion.json.
 
 Celestial-sphere opening (0-4 s of the official cut): drawn in code (SceneAncient), an illustration labelled as such; no data, no image files.
 

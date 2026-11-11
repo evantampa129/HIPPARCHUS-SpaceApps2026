@@ -29,6 +29,7 @@ MUST_SHOW = {
     "M17InjectionRecovery": ["SIMULATED", "S/N 1", "S/N 20", "14%", "100%"],
     "M18ForcedPhotometry": ["EXPERIMENTAL", "45/52", "15/55", "33/44", "R Draconis"],
     "M19RegistrationDiagnostic": ["EXPERIMENTAL", "0.08", "0.22", "9 stars", "46 stars"],
+    "M20ProperMotion": ["EXPERIMENTAL", "+10.28 ± 0.25", "Gaia DR3: +10.36", "-0.3σ", "46 of 58"],
     "M15Identity": ["HIPPARCHUS", "THE UNIVERSE IS NEVER STILL.", "AETHENOVA", "OBSERVE", "VERIFY", "CHALLENGE",
                     "EXPLAIN"],
 }

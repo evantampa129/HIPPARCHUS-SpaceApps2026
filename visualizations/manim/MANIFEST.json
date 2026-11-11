@@ -1,5 +1,5 @@
 {
- "what": "HIPPARCHUS Manim scenes M01-M19",
+ "what": "HIPPARCHUS Manim scenes M01-M20",
  "label_types": [
   "DATA-DRIVEN",
   "SIMULATED",
@@ -830,6 +830,47 @@
      "path": "docs/media/manim/m19_registration_diagnostic_poster.png",
      "bytes": 171505,
      "sha256": "416372c2f6326153111b0882316b039084ab94ddec4b64990ae9371514c28475"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M20",
+   "module": "scenes/m20_proper_motion.py",
+   "class": "M20ProperMotion",
+   "title": "Proper motion: does the centroid move the way Gaia says?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · Gaia DR3 · proper_motion.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/proper_motion.json",
+     "sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m20_proper_motion.mp4",
+     "bytes": 278990,
+     "sha256": "9e022ca56a50749b1cc24258085afea184a87b99b3135ae6604965f547809b78"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m20_proper_motion.png",
+     "bytes": 439720,
+     "sha256": "2a9d35848be089dbe411012191c39de28c3661a1586afd48ace02e12610a1066"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m20_proper_motion.mp4",
+     "bytes": 95368,
+     "sha256": "6d5f5bbd26018e6bc93f8a776ca329fec6bc67b7db6e7ead43f329c6658feb5f"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m20_proper_motion_poster.png",
+     "bytes": 235864,
+     "sha256": "d56f9b3127eca6548ab2593ea563f2e213fb9a79ededb00737f0cb2eedeca775"
     }
    },
    "duration_s": 5.4,
