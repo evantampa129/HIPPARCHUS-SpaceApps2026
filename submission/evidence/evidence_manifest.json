@@ -186,6 +186,12 @@
    "written_by": "backend/scripts/reproduce_compat.py"
   },
   {
+   "file": "submission/evidence/control_floor.json",
+   "sha256": "6466c48bb5f8d9cad214324681d6f6c442a2601400a11ad8a72d744d77d33835",
+   "bytes": 12328,
+   "written_by": "backend/scripts/run_control_floor.py"
+  },
+  {
    "file": "submission/evidence/deep_field_validation.json",
    "sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
    "bytes": 8865,
