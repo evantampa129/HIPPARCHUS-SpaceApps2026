@@ -19,7 +19,7 @@ docker run -d --name "$TAG" -p 127.0.0.1:0:7860 "$TAG" >/dev/null
 PORT="$(docker port "$TAG" 7860/tcp | head -1 | sed 's/.*://')"
 for i in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
-    HDR="$(curl -fsSI "http://127.0.0.1:$PORT/api/health" | tr -d '\r')"
+    HDR="$(curl -fsS -D - -o /dev/null "http://127.0.0.1:$PORT/api/health" | tr -d '\r')"
     echo "$HDR" | grep -qix "content-security-policy: frame-ancestors 'self' https://huggingface.co https://\*.hf.space" || { echo "frame-ancestors header missing or different:" >&2; echo "$HDR" >&2; exit 1; }
     echo "$HDR" | grep -qi "^x-frame-options:" && { echo "X-Frame-Options must not be sent (it blocks the Hugging Face page)" >&2; exit 1; }
     echo "$HDR" | grep -qix "x-content-type-options: nosniff" && echo "$HDR" | grep -qix "referrer-policy: no-referrer" || { echo "nosniff / referrer-policy header missing" >&2; exit 1; }
