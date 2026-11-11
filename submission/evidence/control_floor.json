@@ -1,0 +1,581 @@
+{
+ "label": "EXPERIMENTAL: calibration floor measured on 24 control stars by docs/PREREGISTRATION_CONTROL_FLOOR.md. It replaces no published number.",
+ "run_log": {
+  "started": "2026-12-22T09:19:36Z",
+  "git_head": "c93735d57ac564ea1b225458e9480118d1cb0f3d",
+  "sha256": {
+   "run_control_floor.py": "e39832b778f691f571b3888404e580ed0d6f18f268ee630b960c0ba18f4b27f8",
+   "PREREGISTRATION_CONTROL_FLOOR.md": "5917046c1a83097cb607223c6e10925ac26380af697c71e9daa69c8953d38d8e",
+   "calibration_floor.py": "51e01c9a333092f138951400355f2f399422857fe4028074f9d38094ccc10201",
+   "pipeline.py": "b8c3cd73b023de58383a62f2384d6a3f3b4b2457b4f724f50fece9a45cb17ad6",
+   "cutout_hash_list": "e4d51700a3d87faf3293b6ce547e57776f65a875c8b1bc9119e075f70b03d8d7",
+   "targets.json": "ea1de8656de1920258bfd0ea8aeae5be3d7f89c50f9022aa7640995d91cc9f01"
+  },
+  "cutout_files_checked": 720,
+  "cutout_files_mismatching": []
+ },
+ "published_floor": 0.0234,
+ "n_stars": 24,
+ "n_stars_with_10_pairs": 15,
+ "n_pooled_pairs": 247,
+ "pooled_estimate": {
+  "floor": 0.0313,
+  "interval_68": [
+   0.0297,
+   0.0331
+  ],
+  "upper_95": 0.0343,
+  "n_ratios": 247
+ },
+ "measurable": true,
+ "verdict_against_published": "THE PUBLISHED FLOOR IS TOO LOW",
+ "per_star_floor_spread_largest_over_smallest": 4.269565217391304,
+ "stars_differ": true,
+ "median_per_star_floor": 0.0288,
+ "caveats": [
+  "The pairs share epochs, so they are not independent and the interval is optimistic.",
+  "Sigma is the pipeline's own error of the ratio, not the value recovered from stored significances."
+ ],
+ "stars": [
+  {
+   "gaia_source_id": 42919609016576,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 17,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 409,
+    "off_edge": 57,
+    "flagged_pixels": 57,
+    "aperture_invalid": 1
+   },
+   "estimate": {
+    "floor": 0.0326,
+    "interval_68": [
+     0.0275,
+     0.0394
+    ],
+    "upper_95": 0.0451,
+    "n_ratios": 17
+   }
+  },
+  {
+   "gaia_source_id": 45324790696192,
+   "detector": "SPHEREx-D4",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 16,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 410,
+    "off_edge": 29,
+    "flagged_pixels": 110,
+    "bad_variance": 29,
+    "nan_pixels": 29
+   },
+   "estimate": {
+    "floor": 0.0115,
+    "interval_68": [
+     0.0,
+     0.0199
+    ],
+    "upper_95": 0.0256,
+    "n_ratios": 16
+   }
+  },
+  {
+   "gaia_source_id": 45664092292480,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 16,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 412,
+    "flagged_pixels": 159
+   },
+   "estimate": {
+    "floor": 0.0196,
+    "interval_68": [
+     0.0149,
+     0.0254
+    ],
+    "upper_95": 0.03,
+    "n_ratios": 16
+   }
+  },
+  {
+   "gaia_source_id": 51750061767040,
+   "detector": "SPHEREx-D4",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 16,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "bad_wavelength": 29,
+    "wavelength_mismatch": 382,
+    "flagged_pixels": 84,
+    "off_edge": 29,
+    "aperture_invalid": 2
+   },
+   "estimate": {
+    "floor": 0.0357,
+    "interval_68": [
+     0.0301,
+     0.0433
+    ],
+    "upper_95": 0.0496,
+    "n_ratios": 16
+   }
+  },
+  {
+   "gaia_source_id": 64325726008320,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 5,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 402,
+    "flagged_pixels": 357,
+    "aperture_invalid": 3
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 5,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 64531884461952,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 399,
+    "flagged_pixels": 435
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 68964290684160,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 15,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 416,
+    "off_edge": 29,
+    "flagged_pixels": 29,
+    "aperture_invalid": 1
+   },
+   "estimate": {
+    "floor": 0.0215,
+    "interval_68": [
+     0.0175,
+     0.0268
+    ],
+    "upper_95": 0.0313,
+    "n_ratios": 15
+   }
+  },
+  {
+   "gaia_source_id": 70476119170048,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 11,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 414,
+    "flagged_pixels": 135,
+    "aperture_invalid": 3
+   },
+   "estimate": {
+    "floor": 0.0278,
+    "interval_68": [
+     0.0226,
+     0.0352
+    ],
+    "upper_95": 0.0418,
+    "n_ratios": 11
+   }
+  },
+  {
+   "gaia_source_id": 72915660589952,
+   "detector": "SPHEREx-D5",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 18,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 409,
+    "flagged_pixels": 110
+   },
+   "estimate": {
+    "floor": 0.0312,
+    "interval_68": [
+     0.0266,
+     0.0374
+    ],
+    "upper_95": 0.0425,
+    "n_ratios": 18
+   }
+  },
+  {
+   "gaia_source_id": 73392401372800,
+   "detector": "SPHEREx-D5",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 14,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 414,
+    "off_edge": 29,
+    "flagged_pixels": 84,
+    "aperture_invalid": 2
+   },
+   "estimate": {
+    "floor": 0.0288,
+    "interval_68": [
+     0.0213,
+     0.0382
+    ],
+    "upper_95": 0.0458,
+    "n_ratios": 14
+   }
+  },
+  {
+   "gaia_source_id": 77863462880768,
+   "detector": "SPHEREx-D5",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 11,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 413,
+    "flagged_pixels": 159,
+    "off_edge": 29,
+    "aperture_invalid": 1
+   },
+   "estimate": {
+    "floor": 0.0491,
+    "interval_68": [
+     0.0381,
+     0.0641
+    ],
+    "upper_95": 0.0771,
+    "n_ratios": 11
+   }
+  },
+  {
+   "gaia_source_id": 85319526102144,
+   "detector": "SPHEREx-D5",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 9,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 419,
+    "flagged_pixels": 182,
+    "aperture_invalid": 3
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 9,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 86105504493056,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 408,
+    "flagged_pixels": 434,
+    "off_edge": 57
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 86693915665280,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 417,
+    "flagged_pixels": 435,
+    "off_edge": 29
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 90095529740416,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 14,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 420,
+    "flagged_pixels": 57
+   },
+   "estimate": {
+    "floor": 0.0417,
+    "interval_68": [
+     0.0347,
+     0.0512
+    ],
+    "upper_95": 0.0594,
+    "n_ratios": 14
+   }
+  },
+  {
+   "gaia_source_id": 91469919274368,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 18,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 413,
+    "flagged_pixels": 57
+   },
+   "estimate": {
+    "floor": 0.025,
+    "interval_68": [
+     0.0207,
+     0.0305
+    ],
+    "upper_95": 0.0349,
+    "n_ratios": 18
+   }
+  },
+  {
+   "gaia_source_id": 92603790642688,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 420,
+    "flagged_pixels": 435
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 97620312437760,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 16,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 414,
+    "flagged_pixels": 29,
+    "off_edge": 29,
+    "aperture_invalid": 2
+   },
+   "estimate": {
+    "floor": 0.0394,
+    "interval_68": [
+     0.0329,
+     0.0481
+    ],
+    "upper_95": 0.0554,
+    "n_ratios": 16
+   }
+  },
+  {
+   "gaia_source_id": 98548025373056,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 20,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 413,
+    "flagged_pixels": 29,
+    "aperture_invalid": 1
+   },
+   "estimate": {
+    "floor": 0.0367,
+    "interval_68": [
+     0.0311,
+     0.044
+    ],
+    "upper_95": 0.0499,
+    "n_ratios": 20
+   }
+  },
+  {
+   "gaia_source_id": 111600430360448,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 4,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 420,
+    "flagged_pixels": 264,
+    "aperture_invalid": 1
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 4,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 115727894578176,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 421,
+    "flagged_pixels": 435
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  },
+  {
+   "gaia_source_id": 121603409830016,
+   "detector": "SPHEREx-D1",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 10,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 416,
+    "flagged_pixels": 110,
+    "aperture_invalid": 4
+   },
+   "estimate": {
+    "floor": 0.0,
+    "interval_68": [
+     0.0,
+     0.0606
+    ],
+    "upper_95": 0.1045,
+    "n_ratios": 10
+   }
+  },
+  {
+   "gaia_source_id": 127272766642944,
+   "detector": "SPHEREx-D5",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 17,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 417,
+    "flagged_pixels": 29
+   },
+   "estimate": {
+    "floor": 0.0192,
+    "interval_68": [
+     0.0,
+     0.0371
+    ],
+    "upper_95": 0.0487,
+    "n_ratios": 17
+   }
+  },
+  {
+   "gaia_source_id": 130399502833792,
+   "detector": "SPHEREx-D2",
+   "n_files": 30,
+   "status": "measured",
+   "n_epochs": 30,
+   "n_pairs_used": 0,
+   "n_comparisons_unusable": 0,
+   "n_sigma_zero": 0,
+   "refused_pairs": {
+    "wavelength_mismatch": 419,
+    "flagged_pixels": 435
+   },
+   "estimate": {
+    "floor": null,
+    "n_ratios": 0,
+    "reason": "fewer than 10 usable pairs"
+   }
+  }
+ ]
+}
