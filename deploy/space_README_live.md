@@ -10,9 +10,9 @@ license: mit
 short_description: SPHEREx epoch-to-epoch change checks, live from IRSA
 ---
 
-![Team AETHENOVA banner. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/presentation/assets/aethenova-banner_ai.png)
+![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)
 
-*The banner and both team logos are AI-generated.*
+*Both team logos are AI-generated.*
 
 **HIPPARCHUS** by Team AETHENOVA (NASA Space Apps Challenge 2026, Planet X and SPHEREx) compares real SPHEREx observations of the same star across time and refuses the comparison when it is not valid: a different detector, a different wavelength, flagged or saturated pixels. It does not find Planet X and does not claim to; on a valid pair it measures a change and reports how stable that change is under other reasonable analysis choices. The published results (RW Aur changed, Barnard's Star refused, WISE 0855 no significant change) come from stored evidence files and are described in the repository README.
 
