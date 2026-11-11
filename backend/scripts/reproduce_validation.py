@@ -16,7 +16,7 @@ import json
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -24,10 +24,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from fastapi.testclient import TestClient  # noqa: E402
-
-from hipparchus import api, graph, validation as V  # noqa: E402
-from hipparchus.compare import photometry  # noqa: E402
+from fastapi.testclient import TestClient
+from hipparchus import api, graph
+from hipparchus import validation as V
+from hipparchus.compare import photometry
 
 OUT = ROOT / "submission" / "evidence"
 
@@ -39,7 +39,7 @@ def pct(xs):
 def main():
     client = TestClient(api.app)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    report = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "code_commit": commit,
+    report = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "code_commit": commit,
               "note": "Injected sources are SIMULATED and appear only in the 'injection' sections.",
               "targets": [], "all_targets": {}}
     all_z, all_inj, lat = [], [], {"epoch_png": [], "pair_png": [], "evidence_json": []}
