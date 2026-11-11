@@ -35,3 +35,21 @@ export function allowanceSentence(i: { significance: number; significanceWithFlo
   if (explore) return `Clear on the photos' own noise, but within the calibration allowance (${i.floorPercent}%${i.floorMagText ? `, ${i.floorMagText} mag` : ""}): not a confirmed change.`;
   return `Statistically clear (${s}σ on photon noise), but within the calibration allowance (${f}σ with the ${i.floorPercent}%${mag} floor): not a confirmed change.`;
 }
+
+/** The S/N below which the flux ratio of a pair is dominated by noise (the same limit as Judge Mode, which shows "n/a (S/N<5)" there). */
+export const RATIO_MIN_SNR = 5;
+
+/** True when either photo of the pair has a known S/N below the limit: its flux ratio is then mostly noise and is shown as such. Unknown S/N says nothing. */
+export function ratioNoiseDominated(snrA: number | null | undefined, snrB: number | null | undefined): boolean {
+  const low = (s: number | null | undefined) => s != null && Number.isFinite(s) && Math.abs(s) < RATIO_MIN_SNR;
+  return low(snrA) || low(snrB);
+}
+
+/** What the big ratio shows instead of "×0.52" for such a pair: the same words as Judge Mode. */
+export const RATIO_NOISE_DOMINATED = "n/a (S/N<5)";
+export const RATIO_NOISE_SENTENCE = "The ratio of the two fluxes is dominated by noise: at least one of the two photos has a signal-to-noise ratio below 5, so the ratio itself is not shown as a measurement.";
+
+/** A Gaia star that the stored evidence (submission/evidence/catalog_match.json, "gaia_in_aperture") puts inside the measuring aperture of a stored star. tests/apertureNeighbour.test.mjs keeps this equal to that file. */
+export const APERTURE_NEIGHBOUR: Record<string, { g: number; sepArcsec: number }> = { wise0855: { g: 16.3, sepArcsec: 6.8 } };
+export const neighbourSentence = (name: string, n: { g: number; sepArcsec: number }): string =>
+  `A Gaia star of magnitude G = ${n.g.toFixed(1)} lies ${n.sepArcsec.toFixed(1)}″ from ${name}, inside the measuring aperture, so part of the measured light may come from that star and not from ${name}.`;

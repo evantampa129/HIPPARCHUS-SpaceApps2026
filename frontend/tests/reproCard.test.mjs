@@ -7,9 +7,9 @@ import ts from "typescript";
 const src = await readFile(new URL("../src/reproCard.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
 const R = await import(`data:text/javascript,${encodeURIComponent(outputText)}`);
-const card = { id: "rw_aur", name: "RW Aurigae", method_version: "ensemble-v2.1", repo_commit: null, commands: ["./reproduce.sh"], inputs: [{ file: "a.fits", sha256: "ab".repeat(32), bytes: 1 }] };
+const card = { id: "rw_aur", name: "RW Aurigae", method_version: "pair-photometry-v1", repo_commit: null, commands: ["./reproduce.sh"], inputs: [{ file: "a.fits", sha256: "ab".repeat(32), bytes: 1 }] };
 test("the copied block has the commands, the version and every hash", () => {
   const t = R.reproText(card);
-  assert.match(t, /\.\/reproduce\.sh/); assert.match(t, /ensemble-v2\.1/); assert.match(t, new RegExp(`${"ab".repeat(32)}  a\\.fits`));
+  assert.match(t, /\.\/reproduce\.sh/); assert.match(t, /pair-photometry-v1/); assert.match(t, new RegExp(`${"ab".repeat(32)}  a\\.fits`));
 });
 test("an unknown commit is said, never invented", () => assert.match(R.reproText(card), /not recorded by this server/));

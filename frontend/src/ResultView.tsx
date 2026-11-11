@@ -15,8 +15,8 @@ import { scopeNote } from "./liveScope";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
-import { SaveInfo, csvFile, printHtml, textFile } from "./saveResult";
-import { allowanceSentence, noiseKind } from "./noiseNote";
+import { SaveInfo, csvFile, photoSource, printHtml, textFile } from "./saveResult";
+import { APERTURE_NEIGHBOUR, RATIO_NOISE_DOMINATED, RATIO_NOISE_SENTENCE, allowanceSentence, neighbourSentence, noiseKind, ratioNoiseDominated } from "./noiseNote";
 import { simpleMagLine } from "./simpleMag";
 import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
@@ -73,9 +73,21 @@ export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat:
     conservative: has("significance_with_floor_conservative") ? c.filter((p) => ge(p.significance_with_floor_conservative)).length : null,
   };
 }
+/** The reason of ONE pair picked from the list, in the same terms as the star's sentence but about "this pair". */
+function singlePairSentence(r: Pick<Analysis, "comparisons">, kind: ChipKind): string {
+  const rule = FLOOR_INFO.rule_sigma, c = (FLOOR_INFO.central * 100).toFixed(1), k = (FLOOR_INFO.conservative * 100).toFixed(0);
+  if (kind === "notsig" && withinAllowance(r)) return `This pair changes by ${rule}σ or more on photon noise alone, but not once the ${c}% calibration allowance is counted, so the difference is within the calibration allowance.`;
+  if (kind === "notsig") return `This pair does not change by ${rule}σ or more.`;
+  if (kind === "likely" && likelyBecause(r) === "cautious") return `This pair changes by ${rule}σ or more on photon noise alone and still does with the ${c}% calibration allowance, but not with the cautious ${k}% allowance, so the change is not confirmed.`;
+  if (kind === "likely") return `This pair changes by ${rule}σ or more on photon noise alone, but ${r.comparisons.some((p) => p.control_check === "outside_floor") ? "a comparison star in the same photos differs by more than the calibration floor" : "no comparison star in these photos could check the calibration"}, so a calibration shift cannot be ruled out and the change is not confirmed.`;
+  const cons = r.comparisons[0]?.significance_with_floor_conservative;
+  return `This pair changes by ${rule}σ or more on photon noise alone${cons != null ? (Math.abs(cons) >= FLOOR_INFO.rule_sigma ? ", and still does with the cautious allowance" : ", but not with the cautious allowance") : ""}.`;
+}
 /** The one sentence of the Explore panel. */
-export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "n_epochs">, kind: ChipKind): string {
+export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "n_epochs">, kind: ChipKind, single = false): string {
   const k = ruleCounts(r);
+  // One pair's own reason is about "this pair"; the star's counts ("3 of 8 comparable pairs") are never turned into "1 of 1".
+  if (single && kind !== "refused") return singlePairSentence(r, kind);
   if (kind === "refused") return r.n_usable === 0 ? "No epoch passed the quality checks, so nothing was compared and nothing is said about the star." : "No pair of exposures can be compared, so nothing is said about the star.";
   // Pairs that reach the rule on photon noise only, with none passing the central floor, are within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but none does once the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance is counted, so the difference is within the calibration allowance.`;
@@ -98,17 +110,19 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
 /** The registry wording of the control-star caveat (claim rw_aur.control_deviation): the comparison star differs by about X% ± Y%, so a calibration shift cannot be ruled out. */
 function likelyLevel(r: Pick<Analysis, "comparisons">): string {
   if (likelyBecause(r) === "cautious") return "Not confirmed, the change does not hold with the cautious calibration allowance";
-  const cp = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star);
-  const how = cp?.control_star ? `a comparison star differs by about ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%` : "a comparison star differs";
+  // A comparison star is named as a reason only when it really differs (outside its floor); 5% ± 10% is no difference.
+  const cp = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star && c.control_check === "outside_floor");
+  const how = cp?.control_star ? `a comparison star differs by about ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%` : "no comparison star could confirm the calibration";
   return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;
 }
 
 // The "How sure are we" line, built from the counts the result already holds.
-export function sureLine(r: Pick<Analysis, "comparisons">): string {
+export function sureLine(r: Pick<Analysis, "comparisons">, single?: { total: number }): string {
   const k = ruleCounts(r);
-  const of = (n: number | null) => (n == null ? "not measured" : `${n} of ${k.n} pairs`);
+  // For one picked pair the count is "5σ or more" / "below 5σ" for that pair; the star's own count stays the star's.
+  const of = (n: number | null) => (n == null ? "not measured" : single ? (n > 0 ? `${FLOOR_INFO.rule_sigma}σ or more in this pair` : `below ${FLOOR_INFO.rule_sigma}σ in this pair`) : `${n} of ${k.n} pairs`);
   const level = k.n === 0 ? "Nothing to judge" : runVerdict(r) === "likely" ? likelyLevel(r) : withinAllowance(r) ? "No clear change, within the calibration allowance" : k.conservative != null && k.conservative > 0 ? "Fairly sure" : k.central != null && k.central > 0 ? "Somewhat sure" : k.stat > 0 ? "Not very sure" : "No change seen";
-  return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.`;
+  return `How sure are we: ${level}. Photon noise only: ${of(k.stat)}. Central floor: ${of(k.central)}. Cautious floor: ${of(k.conservative)}.${single ? ` The star has ${single.total} comparable pairs in all.` : ""}`;
 }
 
 // Props of the result view.
@@ -177,18 +191,17 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const numbers: [string, string][] = [];
     if (p) {
       if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
-      if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)} sigma (threshold 5 sigma)${withinNoise(p, kind) ? (noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: true, ruleSigma: FLOOR_INFO.rule_sigma }) === "allowance" ? ", clear on photon noise but within the calibration allowance, not a confirmed change" : ", within the noise") : ""}`]);
+      if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)}σ (threshold 5σ)${withinNoise(p, kind) ? (noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: true, ruleSigma: FLOOR_INFO.rule_sigma }) === "allowance" ? ", clear on photon noise but within the calibration allowance, not a confirmed change" : ", within the noise") : ""}`]);
       if (p.control_star) numbers.push(["Control star", `ratio ${f2(p.control_star.ratio)}`]);
       const dmText = kind !== "refused" ? deltaMagText(p.flux_ratio) : null;
       if (dmText) numbers.push(["Change in magnitude (later minus earlier)", dmText]);
       numbers.push(["Wavelength of the two photos", `${f2(p.lambda_a_um)} and ${f2(p.lambda_b_um)} µm`]);
     }
     numbers.push(["Photos", `${r.n_usable} usable of ${r.n_epochs}`]);
-    const ob = ea?.provenance?.obs;
     const lc = document.querySelector('[data-testid="light-curve"] svg');
     return { name, title, answer, kindLabel: moving ? "Moving object" : displayOnly ? "Images only" : chipFor(kind!, kind === "likely" && likelyBecause(r) === "cautious").text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
       dateA: ea ? day(ea) : undefined, dateB: eb ? day(eb) : undefined, chartSvg: lc ? lc.outerHTML : undefined, numbers,
-      source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link };
+      source: photoSource(ea, eb), dois: [...new Set([ea, eb].map((e) => e?.provenance?.obs?.doi).filter((d): d is string => !!d))], link };
   };
   const savePdf = () => {
     const html = printHtml(saveInfo());
@@ -282,7 +295,7 @@ export function tooBright(r: Pick<Analysis, "epochs" | "n_usable">): boolean {
   return r.n_usable === 0 && r.epochs.length > 0 && r.epochs.every((e) => e.issues.some((i) => i.code === "flagged_pixels" && /SATURAT|OVERFLOW|BLOOM/i.test(i.message)));
 }
 /** The reason on the result itself, in the owner's words, only when the pipeline's own flags say so. */
-export const TOO_BRIGHT_LINE = "Too bright for SPHEREx: its pixels are overloaded, so nobody can measure a change.";
+export const TOO_BRIGHT_LINE = "Too bright for SPHEREx: its pixels are overloaded, so SPHEREx cannot measure a change here.";
 // One plain sentence on why no pair can be compared.
 export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): string {
   return r.n_usable === 0
@@ -403,19 +416,22 @@ function noiseLine(p: Pair, kind: ChipKind | null, explore: boolean): string | n
 /** The words after the big ratio. A ratio that is within the noise is never worded as "fainter" or "brighter"; it says so. */
 function bigNumUnit(p: Pair, kind: ChipKind | null): string {
   const d = Math.round(p.dt_days);
+  // A ratio of two fluxes with S/N below 5 in either photo is mostly noise: say so (Judge Mode shows "n/a (S/N<5)" for it).
+  if (ratioNoiseDominated(p.snr_a, p.snr_b)) return `between two photos ${d} days apart. ${RATIO_NOISE_SENTENCE}`;
   const nl = noiseLine(p, kind, false);
   return nl ? `between two photos ${d} days apart. ${nl}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
 }
 
 // The side panel with the verdict, the numbers and the next steps for the chosen pair.
 function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
-  const { pkind, pr } = pairView(r, p, kind);
+  const { pkind, pr, single } = pairView(r, p, kind);
   const moving = !!r.stored_example;
   const refused = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1]);
   const possible = (r.n_epochs * (r.n_epochs - 1)) / 2;
   const k = ruleCounts(r);
   const evidence = `${API}/analysis/${r.analysis_id}/evidence.json`, tex = `${API}/analysis/${r.analysis_id}/report.tex.zip`;
-  const num = p?.flux_ratio != null ? `×${f2(p.flux_ratio)}` : null;
+  const num = p?.flux_ratio != null ? (ratioNoiseDominated(p.snr_a, p.snr_b) ? RATIO_NOISE_DOMINATED : `×${f2(p.flux_ratio)}`) : null;
+  const neighbour = starId ? APERTURE_NEIGHBOUR[starId] : undefined;   // a field star the stored evidence puts inside the aperture
   return (
     <aside className="side card" aria-label="This pair" data-testid="side-panel" data-mode={mode}>
       <p className="eyebrow">{moving ? "Moving object" : displayOnly ? "Images only" : "This pair"}</p>
@@ -432,21 +448,22 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
       )}
       {mode === "science" && num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
       {mode === "science" && kind !== "refused" && <MagLines p={p} />}
-      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!))}</p>}
+      {mode === "science" && kind && <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!, single))}</p>}
+      {neighbour && !displayOnly && <p className="hint" data-testid="aperture-neighbour">{neighbourSentence(name, neighbour)}</p>}
       {mode === "science" && displayOnly && <p className="side-sentence">This target has no pair comparison, so no brightness change is reported.</p>}
       {mode === "explore" && !displayOnly && kind && (
         <details className="meaning-d" data-testid="how-do-we-know">
           <summary>How do we know?</summary>
           {num && kind !== "refused" && <p className="big-num" data-testid="side-number">{num} <span className="unit">{bigNumUnit(p!, pkind)}</span></p>}
           {kind !== "refused" && <MagLines p={p} />}
-          <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!))}</p>
+          <p className="side-sentence" data-testid="side-sentence">{floorsInMag(explainSentence({ ...pr, n_epochs: r.n_epochs, n_usable: r.n_usable }, pkind!, single))}</p>
           {starId === "rw_aur" && p && kind !== "refused" && <p className="hint" data-testid="blend-note">SPHEREx does not separate RW Aur A and B; the measurement includes both. The two photos of this pair were taken {Math.round(p.dt_days)} days apart.</p>}
           {p && kind !== "refused" && <div data-testid="side-meaning">{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>}
           <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
         </details>
       )}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={floorsInMag(sureLine(pr))} /></p>}
-      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={floorsInMag(bhText(pr))} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={floorsInMag(sureLine(pr, single ? { total: r.comparisons.length } : undefined))} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={floorsInMag(bhText(r))} /></p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
@@ -493,7 +510,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
 /** The same change in magnitudes (display only): the change, its photon-noise error and the two floors; the absolute magnitudes where the pixel solid angle is known. The plain sentence above stays first. */
 function MagLines({ p }: { p: Pair | null }) {
   const m = magLine(p), a = abLine(p);
-  if (!m) return null;
+  if (!m || ratioNoiseDominated(p?.snr_a, p?.snr_b)) return null;   // a noise-dominated ratio gets no magnitude difference either
   return <>
     <p className="hint" data-testid="mag-line"><Terms text={m} /></p>
     {a && <p className="hint" data-testid="ab-line">{a}</p>}
@@ -530,7 +547,7 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
   const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
     // A pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
-    : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, within the cautious calibration allowance: not confirmed`
+    : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, not significant once the cautious calibration allowance is counted${p.significance_with_floor_conservative != null ? ` (${Math.abs(p.significance_with_floor_conservative).toFixed(1)}σ)` : ""}: not confirmed`
     : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
     : "there is no clear change";
   const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;

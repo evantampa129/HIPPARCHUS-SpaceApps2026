@@ -4,7 +4,7 @@ import { citationText } from "./citation";
 import { photometryCsv, photometryRows, photometryVotable, type ExInput } from "./photometryExport";
 
 /** The method version as the repository names it (the same string the Reproduce card shows). */
-export const METHOD_VERSION = "ensemble-v2.1";
+export const METHOD_VERSION = "pair-photometry-v1";
 
 // Saves text to a file by clicking a temporary download link.
 function save(body: string, mime: string, filename: string) {

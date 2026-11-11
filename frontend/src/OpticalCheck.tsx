@@ -32,7 +32,7 @@ export default function OpticalCheck({ id }: { id: string }) {
           <text x={W / 2} y={H + 32} textAnchor="middle">date (g magnitude, brighter is up)</text>
         </g>
       </svg>
-      <p className="hint" data-testid="optical-dates-note">R Draconis numbers: 4 stored cutouts, none usable because every epoch is saturated or flagged; 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data (see docs/VALIDATION.md).</p>
+      <p className="hint" data-testid="optical-dates-note">R Draconis numbers: 4 stored cutouts, none usable because every epoch is saturated or flagged; 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data (see docs/VALIDATION.md). A live quick look of a new target uses at most 8 epochs, the app's limit.</p>
       <p className="hint" data-testid="optical-context">Context, not a confirmation: SPHEREx gave no measurement of this star, so this optical curve is not checked against one. It comes from a stored evidence file (nothing was fetched for this page).</p>
       <p className="hint">{o.n_clean_dates} dates with clean optical data ({o.n_clean_measurements} measurements). Source: {typo(o.source)}. The raw ASAS-SN table is not in the repository; this card shows the stored daily medians. {typo(o.caveat)}</p>
       <p className="hint" data-testid="optical-vs-infrared-note">{OPTICAL_VS_INFRARED_NOTE}</p>

@@ -23,7 +23,7 @@ export function bhLine(sigmas: number[], mainFlagged: boolean): string {
   const m = sigmas.length;
   if (m === 0) return "Secondary check, pre-registered for round 2: no pair could be compared, so there is nothing to test.";
   const bh = bhFlags(sigmas);
-  const head = `Secondary check, pre-registered for round 2: with a Benjamini–Hochberg test at q = 0.05 over this star's ${m} pairs, ${bh ? "a change is flagged" : "no change is flagged"}.`;
+  const head = `Secondary check, pre-registered for round 2: with a Benjamini–Hochberg test at q = 0.05 over this star's ${m} pair${m === 1 ? "" : "s"}, ${bh ? "a change is flagged" : "no change is flagged"}.`;
   const diff = bh === mainFlagged ? "" : ` This differs from the main verdict (${mainFlagged ? "a change is flagged" : "no change is flagged"}); the main verdict stands.`;
   return head + diff;
 }

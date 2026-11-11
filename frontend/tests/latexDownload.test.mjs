@@ -12,6 +12,7 @@ test("the results page offers the LaTeX source of the analysis next to the JSON 
   assert.match(app, /href=\{`\$\{API\}\/analysis\/\$\{r\.analysis_id\}\/report\.tex\.zip`\}/);
 });
 
-test("the page says the server does not run TeX and how to compile the zip", () => {
-  assert.match(app, /The server does not run TeX: compile it yourself with <code>latexmk -pdf report\.tex<\/code>/);
+test("the page points to Download PDF and calls the zip the source (no 'compile it yourself')", () => {
+  assert.doesNotMatch(app, /does not run TeX|compile it yourself/);
+  assert.match(app, /The source of the report: a zip with report\.tex and its figures\. For the finished document use Download PDF\./);
 });

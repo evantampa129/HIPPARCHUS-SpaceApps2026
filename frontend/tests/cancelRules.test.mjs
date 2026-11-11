@@ -11,3 +11,14 @@ test("only a confirmed stop says the server stopped the run; everything else kee
   for (const s of ["not_confirmed", "shared", "unknown", "already_finished", null, undefined, ""]) assert.equal(m.cancelNoteFor(s), m.CANCEL_HONEST);
   assert.match(m.CANCEL_HONEST, /server may still finish it in the background/);
 });
+
+test("when no live run had started, the note does not claim the server is still finishing one", () => {
+  assert.doesNotMatch(m.CANCEL_NO_RUN, /still finish|may still/);
+  assert.notEqual(m.CANCEL_NO_RUN, m.CANCEL_HONEST);
+});
+test("App: no countdown without a live job, and a new result clears the cancel note", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /setCancelNote\(job \? CANCEL_HONEST : CANCEL_NO_RUN\)/);
+  assert.match(app, /useEffect\(\(\) => \{ if \(res\) \{ setCancelNote\(null\); setCancelUntil\(null\); \} \}, \[res\]\)/);
+  assert.doesNotMatch(app, /\n\s*else setCancelUntil\(Date\.now\(\)/);
+});

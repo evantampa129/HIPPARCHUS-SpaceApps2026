@@ -220,7 +220,7 @@ for i, (h, body) in enumerate(who):
     text(s, [(h, ACC, 14, True), (body, TXT, 11)], x + 0.15, y + 0.08, 3.1, 1.9, 11)
 pic(s, TESTER / "01_home.png", 7.9, 1.6, w=4.6)
 text(s, "The Home page of the new interface: three cases, each with its evidence.", 7.9, 4.85, 4.9, 0.4, 10, color=MUTED)
-text(s, [("Pilot use and review: pilot users ran the checks and astronomers from the University of Athens and the National Observatory of Athens reviewed the tool in person. Not an endorsement; two Greek astronomical societies have not yet replied.", WARN, 12, True),
+text(s, [("Pilot use and review: a few people tried the tool and some astronomers gave informal feedback. Not a formal review and not an endorsement.", WARN, 12, True),
          ("Evidence: docs/VALIDATION.md, docs/CLASSROOM_WORKSHEET.md, docs/EXPERT_PACK.md, the refused-pairs download in the app.", MUTED, 11)],
      0.6, 6.05, 12.1, 0.9, 12)
 

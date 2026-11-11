@@ -5,7 +5,7 @@ export const PRIVACY_NOTE = [
   "Privacy: to apply its rate limits this server keeps, in memory only, a salted hash of your address and the times of your recent requests, for at most one hour; the salt and the hashes are gone when the server restarts, and your address itself is not stored.",
   "The app sets no cookies, has no accounts or analytics and shares nothing with anyone. Your browser keeps your theme, mode (Explore or Science) and paper-view choices and whether you closed the tour.",
   "Positions you search and the public NASA cutouts downloaded for them are cached on the server with no link to you. The server also keeps aggregate counters (requests per day by route group and status class, no address, query or target) and shows them at /stats.",
-  "The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does; Hugging Face, which hosts the Space, keeps its own server logs under its own policy.",
+  "The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does. NEOSSat previews, when you list them, are loaded by your browser directly from CADC, which sees your address in the same way. Hugging Face, which hosts the Space, keeps its own server logs under its own policy.",
 ].join(" ");
 
 // The one-line summary shown in the footer; the full text above sits under it. Each claim is in guard.py (salted in-memory hash, one-hour window) and in the sentences above.

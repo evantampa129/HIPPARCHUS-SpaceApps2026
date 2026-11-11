@@ -2,7 +2,7 @@
 
 ### Who produced and checked these results
 
-The validation results below were first obtained by people outside the development team. Members of an amateur astronomy group in Corinthia, including Spyros Sverkounos, a physicist with an MSc in astrophysics, together with school students and physics and computer science students of the National and Kapodistrian University of Athens, ran the checks on the preset targets themselves: does the star move, has its brightness changed, and is the change larger than the noise. The team then re-ran every check with scripts, as an independent reproduction. The scripted re-runs, stored in this repository, give the same results, so every number below can be traced twice: once to the people who measured it, and once to code anyone can run again.
+Some people outside the development team tried the checks on the preset targets by hand (does the star move, has its brightness changed, is the change larger than the noise) and gave informal feedback. This was not a formal review. Every number below comes from scripts stored in this repository, so anyone can run them again.
 
 Student project, not NASA. These are measurements of how the app behaves. Each card gives the question, why it matters, how it was done, the result, why the result came out that way and what it means for a user. Sample sizes are small and stated; where a result is weak, the card says so. EXPERIMENTAL, not part of the frozen method or the blind test.
 

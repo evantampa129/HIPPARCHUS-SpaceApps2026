@@ -12,9 +12,17 @@ export interface SaveInfo {
 }
 
 // Fixed lines of method, disclaimer and citation used by every format.
-export const METHOD_LINE = "Method v2.1 (frozen). Detection threshold 5 sigma.";
+export const METHOD_LINE = "Method v2.1 (frozen). Detection threshold 5σ.";
 export const DISCLAIMER = "Experimental. Student project by team AETHENOVA. Not NASA.";
 export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}. Method v2.1. ${i.link}`;
+
+/** The source line of a result: the release of EACH photo of the pair shown (one release when both are from it), never the first photo's release for both. */
+export function photoSource(a?: { provenance?: { obs?: { release?: string } } }, b?: { provenance?: { obs?: { release?: string } } }): string {
+  const ra = a?.provenance?.obs?.release, rb = b?.provenance?.obs?.release;
+  if (ra && rb && ra !== rb) return `Earlier photo: SPHEREx ${ra}; later photo: SPHEREx ${rb}. NASA/IPAC IRSA archive.`;
+  const one = ra ?? rb;
+  return one ? `SPHEREx ${one}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.";
+}
 
 // Escape text for HTML.
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

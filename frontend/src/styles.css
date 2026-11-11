@@ -482,6 +482,9 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; }
 .seg button[aria-pressed="true"] { background: var(--btn-hi); color: var(--btn-hi-text); }
+/* The time-gap buttons of the magnitude-against-wavelength plot: many groups wrap onto more lines instead of widening the page (390 px). */
+.seg.dm-baselines { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; border: 0; border-radius: 0; overflow: visible; }
+.seg.dm-baselines button { border: 1px solid var(--line); border-radius: var(--r-pill); max-width: 100%; white-space: normal; }
 .nu { text-transform: none; }   /* the unit µm must not be upper-cased: that gives the Greek capital Mu */
 .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-tiny, 12px); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
 

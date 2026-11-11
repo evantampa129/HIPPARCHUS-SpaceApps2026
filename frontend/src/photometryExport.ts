@@ -4,7 +4,7 @@ import { abMag, apertureMicroJy, sigmaMag } from "./magnitude";
 import { fluxSeries } from "./series";
 
 // Shapes of the epochs, pairs and result this export reads, and of one output row.
-export interface ExIssue { code: string }
+export interface ExIssue { code: string; severity?: string }
 export interface ExEpoch { obs_id: string; mjd: number; date_obs: string; wavelength_um: number; usable: boolean; issues?: ExIssue[]; provenance?: { obs?: { detector?: string } } }
 interface Ph { flux: number; flux_err: number }
 export interface ExPair { a: string; b: string; flux_a: Ph; flux_b: Ph; sr_per_pixel?: number | null }
@@ -18,7 +18,10 @@ export interface PhotRow {
 const PLAIN: Record<string, string> = {
   flagged_pixels: "flagged pixels on the target", wavelength_mismatch: "wavelength differs from the other epochs", off_edge: "target too close to the edge of the cutout",
   nan_pixels: "pixels with no value", bad_variance: "unusable noise estimate", saturated: "saturated",
+  outside_band: "wavelength outside the nominal band of the detector",
 };
+/** What the "used" column means, for the VOTable and for any reader of the CSV: one meaning only. */
+export const USED_DEFINITION = "used in at least one valid pair";
 export const plainFlag = (code: string): string => PLAIN[code] ?? code.replace(/_/g, " ");
 
 // A number, or null when it is missing or not finite.
@@ -34,9 +37,16 @@ export function photometryRows(inp: ExInput): PhotRow[] {
     const uj = f !== null ? apertureMicroJy(f, sr) : null;
     const m = uj !== null ? abMag(uj) : null;
     const sm = f !== null && fe !== null ? sigmaMag(fe, f) : null;
-    const codes = (e.issues ?? []).map((i) => plainFlag(i.code));
+    // "used" means ONE thing: the epoch is in at least one valid pair (it has a flux here). A usable epoch with no partner is "no", and says so.
+    const used = f !== null;
+    const issues = e.issues ?? [];
+    const codes = issues.map((i) => plainFlag(i.code));
+    // A warning-only epoch (for example outside the nominal band) is kept, never hidden: the flag says whether it really entered a pair.
+    const onlyWarnings = issues.every((i) => i.code === "outside_band" || i.severity === "warn");
+    if (used && issues.some((i) => i.code === "outside_band")) codes.push("it still entered a valid pair");
+    if (!used && onlyWarnings) codes.push("in no valid pair (no partner at the same wavelength)");
     return { date_utc: e.date_obs ?? "", mjd: e.mjd, detector: e.provenance?.obs?.detector ?? inp.detector,
-      wavelength_um: e.wavelength_um, flux_mjy_sr: f, flux_err_mjy_sr: fe, m_ab: m, m_ab_err: m !== null ? sm : null, flag: codes.length ? codes.join("; ") : "none", used: e.usable && f !== null ? "yes" : "no" };
+      wavelength_um: e.wavelength_um, flux_mjy_sr: f, flux_err_mjy_sr: fe, m_ab: m, m_ab_err: m !== null ? sm : null, flag: codes.length ? codes.join("; ") : "none", used: used ? "yes" : "no" };
   });
 }
 
@@ -56,7 +66,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /** VOTable 1.4: one TABLE with ten FIELDs and a PARAM block (target, position, method version, citation, provenance). Empty cells are written as empty TD (a null). */
 export function photometryVotable(inp: ExInput, rows: PhotRow[]): string {
   const par = (name: string, value: string, extra = "") => `  <PARAM name="${name}" datatype="char" arraysize="*" value="${xml(value)}"${extra}/>`;
-  const fld = (name: string, type: string, extra = "") => `   <FIELD name="${name}" datatype="${type}"${type === "char" ? ' arraysize="*"' : ""}${extra}/>`;
+  const fld = (name: string, type: string, extra = "", desc = "") => `   <FIELD name="${name}" datatype="${type}"${type === "char" ? ' arraysize="*"' : ""}${extra}${desc ? `><DESCRIPTION>${xml(desc)}</DESCRIPTION></FIELD>` : "/>"}`;
   const td = (r: PhotRow) => `    <TR>${rowValues(r).map((v) => (v === "" ? "<TD/>" : `<TD>${xml(v)}</TD>`)).join("")}</TR>`;
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
@@ -73,7 +83,7 @@ export function photometryVotable(inp: ExInput, rows: PhotRow[]): string {
     `  <TABLE name="photometry">`,
     fld("date_utc", "char", ' ucd="time.epoch"'), fld("mjd", "double", ' unit="d" ucd="time.epoch"'), fld("detector", "char"), fld("wavelength_um", "double", ' unit="um" ucd="em.wl"'),
     fld("flux_mjy_per_sr_aperture_sum", "double", ' unit="MJy/sr" ucd="phot.flux.density"'), fld("flux_error_mjy_per_sr", "double", ' unit="MJy/sr" ucd="stat.error;phot.flux.density"'),
-    fld("m_ab", "double", ' unit="mag" ucd="phot.mag"'), fld("m_ab_error", "double", ' unit="mag" ucd="stat.error;phot.mag"'), fld("flag", "char", ' ucd="meta.code.qual"'), fld("used", "char"),
+    fld("m_ab", "double", ' unit="mag" ucd="phot.mag"'), fld("m_ab_error", "double", ' unit="mag" ucd="stat.error;phot.mag"'), fld("flag", "char", ' ucd="meta.code.qual"'), fld("used", "char", ' ucd="meta.code"', USED_DEFINITION + '; every "no" says why in the flag column'),
     `   <DATA><TABLEDATA>`, ...rows.map(td), `   </TABLEDATA></DATA>`, `  </TABLE>`, ` </RESOURCE>`, `</VOTABLE>`, ``,
   ].join("\n");
 }

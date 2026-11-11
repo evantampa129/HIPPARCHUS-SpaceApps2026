@@ -55,7 +55,7 @@ import { parseTypedPosition } from "./typedPosition";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
-import { cancelNoteFor, CANCEL_HONEST } from "./cancelRules";
+import { cancelNoteFor, CANCEL_HONEST, CANCEL_NO_RUN } from "./cancelRules";
 import { idsToPrefetch, mayPrefetch, startPrefetch, takeWarm, warmFromLink, warmNow, stopWarmUp } from "./prefetch";
 import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
@@ -73,7 +73,7 @@ import { Motion, motionForCentre } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
-import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
+import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, relativeBrightness } from "./feasibility";
 import TargetChecks from "./TargetChecks";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
@@ -714,11 +714,13 @@ export default function App() {
   const liveJob = useRef<string | null>(null);   // the progress id of the live run on screen: the job id the server can cancel
   const cancelWaiting = () => {
     const job = liveJob.current;
-    cancelRequest(); setAutoNote(""); setCancelNote(CANCEL_HONEST); setCancelUntil(null);
+    cancelRequest(); setAutoNote(""); setCancelNote(job ? CANCEL_HONEST : CANCEL_NO_RUN); setCancelUntil(null);
     // The server is asked to stop the run. Only a confirmed stop changes the words (and frees the slot at once); anything else keeps the honest text and says, once, that the run is still finishing.
     if (job) void fetch(`${API}/cancel/${job}`, { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.status === "cancelled") setCancelNote(cancelNoteFor(j.status)); else setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000); }).catch(() => setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000));
-    else setCancelUntil(Date.now() + FINISH_WAIT_SECONDS * 1000);
+    // Without a started live run (a name search, a stored result) nothing can be "still finishing": no countdown, no such sentence.
   };
+  // A new result replaces the note about the run that was cancelled.
+  useEffect(() => { if (res) { setCancelNote(null); setCancelUntil(null); } }, [res]);
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>
@@ -1101,7 +1103,10 @@ function FeasibilityPanel() {
   const [au, setAu] = useState(500);
   const [gap, setGap] = useState(PAIR_GAP_DAYS.min);
   const [flux, setFlux] = useState(20);
-  const v = assess(au, gap, flux);
+  const [phase, setPhase] = useState(0);
+  const [lon, setLon] = useState(0);
+  const v = assess(au, gap, flux, phase, lon);
+  const dd = v.disp;
   return (
     <details className="card feasibility" data-testid="feasibility-panel">
       <summary><b>Feasibility illustration: could a distant planet be caught or refused?</b></summary>
@@ -1113,6 +1118,12 @@ function FeasibilityPanel() {
         <label>Time between the two exposures: {gap} days
           <input type="range" min={1} max={400} step={1} value={gap} onChange={(e) => setGap(Number(e.target.value))} aria-valuetext={`${gap} days`} />
         </label>
+        <label>First exposure, days into Earth's year: {phase}
+          <input type="range" min={0} max={364} step={1} value={phase} onChange={(e) => setPhase(Number(e.target.value))} aria-valuetext={`${phase} days`} />
+        </label>
+        <label>Direction of the body along the ecliptic: {lon} degrees
+          <input type="range" min={0} max={359} step={1} value={lon} onChange={(e) => setLon(Number(e.target.value))} aria-valuetext={`${lon} degrees`} />
+        </label>
         <label>Source strength at 400 AU: {flux} local flux errors
           <input type="range" min={1} max={40} step={1} value={flux} onChange={(e) => setFlux(Number(e.target.value))} aria-valuetext={`${flux} local flux errors`} />
         </label>
@@ -1120,10 +1131,10 @@ function FeasibilityPanel() {
       <div role="status" aria-live="polite" className="feas-out" data-testid="feasibility-result">
         <p><b className={`feas-${v.level === "caught" && v.stays ? "ok" : v.stays ? "warn" : "bad"}`}>{v.summary}</b></p>
         <ul>
-          <li>Reflex motion: {motionArcsecPerDay(au).toFixed(1)} arcsec/day, {motionPixelsPerDay(au).toFixed(2)} px/day (6.15 arcsec pixels). At this distance it {v.motion}.</li>
+          <li>Displacement between the two exposures: {dd.actualArcsec.toFixed(0)} arcsec = {dd.actualPx.toFixed(1)} px (parallax {dd.parallaxArcsec.toFixed(0)} arcsec plus orbital {dd.orbitalArcsec.toFixed(0)} arcsec; 6.15 arcsec pixels). The most it could be for this gap is {dd.maxArcsec.toFixed(0)} arcsec = {dd.maxPx.toFixed(1)} px. At this distance it {v.motion}.</li>
           <li>Brightness: {relativeBrightness(au).toFixed(2)} times its 400 AU brightness (reflected light, inverse fourth power: an assumption). It is {v.flux}.</li>
         </ul>
-        <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {CUTOUT_PIXELS}-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. The body's own orbital motion is neglected (about 5% of the reflex motion at 400 AU, less beyond).</p>
+        <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {CUTOUT_PIXELS}-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax = (Earth's position at the second exposure minus the first, projected across the line of sight) / distance, 1 AU / 1 AU = 206265 arcsec, using Earth's real positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added, so the number is an upper bound for a body at ecliptic latitude 0.</p>
       </div>
     </details>
   );
@@ -1305,7 +1316,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       <span className="hint"> Every identifier, checksum, setting and number behind this page.</span>
       {" "}
       <a className="btn" href={`${API}/analysis/${r.analysis_id}/report.tex.zip`} data-testid="latex-download">Download LaTeX source</a>
-      <span className="hint"> A zip with report.tex and its figures. The server does not run TeX: compile it yourself with <code>latexmk -pdf report.tex</code>.</span>
+      <span className="hint"> The source of the report: a zip with report.tex and its figures. For the finished document use Download PDF.</span>
     </section>
   );
 }
@@ -1706,6 +1717,7 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
   }, [id]);
   if (!d) return null;
   const first = d.claims[0]?.claim;
+  const fl = d.floors != null ? [d.floors.central, d.floors.conservative] : undefined;   // the floors this table was checked with; a % of one of them gets its size in magnitudes
   const cells = d.stability.filter((c) => c.mask === "as_flagged" && c.calibration === "none");
   const cell = (r: number, an: [number, number]) =>
     cells.find((c) => c.r_ap === r && c.annulus[0] === an[0] && c.annulus[1] === an[1]);
@@ -1714,12 +1726,12 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
       <h2>How stable is the conclusion? <span className="tag" data-testid="stability-label">{stabilityLabel(d.run?.n_epochs)}</span></h2>
       {d.run && <p className="hint"><RunTag info={{ id: d.run.file.split("/").pop() ?? d.run.file, source: "stored", date: "", epochs: d.run.n_epochs }} /></p>}
       <p className="hint" data-testid="stability-note">{stabilityNote(d.run?.n_epochs, live)}</p>
-      <p className="hint">{d.source}. Rule: {d.settings.rule}</p>
+      <p className="hint" data-testid="stability-rule">{floorsInMag(`${d.source}. Rule: ${d.settings.rule}`, fl)}</p>
       <ul>
         {d.claims.map((c) => (
-          <li key={c.claim}><b>{c.verdict}</b>: {typo(c.claim)} (holds in {c.n_holding} of {c.n_checks} checks){checkBreakdown(c) && <span className="hint" data-testid="stability-breakdown"> {checkBreakdown(c)}</span>}</li>
+          <li key={c.claim}><b>{c.verdict}</b>: {floorsInMag(typo(c.claim), fl)} (holds in {c.n_holding} of {c.n_checks} checks){checkBreakdown(c) && <span className="hint" data-testid="stability-breakdown"> {checkBreakdown(c)}</span>}</li>
         ))}
-        {d.claims.length === 0 && <li>{d.verdict}</li>}
+        {d.claims.length === 0 && <li>{floorsInMag(d.verdict, fl)}</li>}
       </ul>
       {cells.length > 0 && first && (
         <table className="heat">
@@ -1745,9 +1757,9 @@ function Stability({ id, live }: { id: string; live: { used: number; available: 
           </tbody>
         </table>
       )}
-      {first && <p className="hint">Cells test: “{typo(first)}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
+      {first && <p className="hint">Cells test: “{floorsInMag(typo(first), fl)}”. Value: strongest flux ratio and largest |significance| over the pairs.</p>}
       {d.floors != null && (
-        <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {floorsInMag(`${(100 * d.floors.central).toFixed(1)}% (central) and ${(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit).`, [d.floors.central, d.floors.conservative])} {d.floor_note ?? ""} These labels follow a fixed rule and are not probabilities.</p>
+        <p className="hint" data-testid="stability-floors">Checked with the current control-star calibration floors: {floorsInMag(`${(100 * d.floors.central).toFixed(1)}% (central) and ${(100 * d.floors.conservative).toFixed(1)}% (conservative 95% upper limit).`, [d.floors.central, d.floors.conservative])} {floorsInMag(d.floor_note ?? "", fl)} These labels follow a fixed rule and are not probabilities.</p>
       )}
     </section>
   );

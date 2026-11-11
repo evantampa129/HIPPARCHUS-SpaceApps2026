@@ -24,3 +24,7 @@ test("guard.py hashes the address with a random in-memory salt before the limite
   assert.match(g, /hmac\.new\(self\._salt/);
   assert.match(g, /client = self\.client_key\(scope\)/);
 });
+
+test("the note says NEOSSat previews are loaded by the browser directly from CADC", () => {
+  assert.match(note, /NEOSSat previews, when you list them, are loaded by your browser directly from CADC/);
+});

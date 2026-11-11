@@ -1,12 +1,15 @@
 // HIPPARCHUS: the Planet X feasibility illustration. Geometry and a stored table only; nothing here is measured or calibrated.
 // Assumptions, each cited or taken from a stored file:
-//  - Reflex (parallax) motion near opposition = Earth's mean motion 0.9856 deg/day divided by the distance in AU, i.e. 3548.2 arcsec/day / d
+//  - The displacement between two exposures is computed as in backend/hipparchus/distant_displacement.py (the Earth table in earthEphemeris.ts is generated there from
+//    astropy's built-in ephemeris): parallax from Earth's heliocentric position at each epoch projected on the sky, plus circular Keplerian motion (360 deg / P, P = a^1.5 years).
+//  - The older per-day reflex rate below (near opposition) is kept only for the cadence plan and the figure = Earth's mean motion 0.9856 deg/day divided by the distance in AU, i.e. 3548.2 arcsec/day / d
 //    (Gaussian gravitational constant k = 0.01720209895 rad/day; the body's own orbital motion, about 5% of this at 400 AU and less beyond, is neglected).
 //    The same formula draws report/figures/planet_x_detectability.png.
 //  - SPHEREx pixels are 6.15 arcsec and a stored cutout is about 29 x 29 pixels (technical report, Section 3).
 //  - Recovery against injected flux is the stored SIMULATED injection-recovery on real eps Indi B cutouts
 //    (submission/evidence/injection_recovery_real_cutouts.json), in units of the local flux error. There is no calibrated zero point, so no magnitudes.
 //  - Reflected light falls as the inverse fourth power of the distance (the Sun-body and body-observer legs); this relative scaling is an assumption, not a measurement.
+import { EARTH_XY } from "./earthEphemeris";
 export const ARCSEC_PER_DAY_AT_1AU = 3548.2;
 export const PIXEL_ARCSEC = 6.15;
 export const CUTOUT_PIXELS = 29;
@@ -34,12 +37,38 @@ export function recoveryAt(k: number): number {
   return RECOVERY[RECOVERY.length - 1][1];
 }
 
+export const ARCSEC_PER_RAD = 206264.806;
+export const YEAR_DAYS = 365.25;
+export type Displacement = { parallaxArcsec: number; orbitalArcsec: number; actualArcsec: number; maxArcsec: number; actualPx: number; maxPx: number; projection: number };
+
+/** Earth's heliocentric ecliptic (x, y) in AU at a phase in days into the table's year (linear between rows). */
+function earthAt(phase: number): [number, number] {
+  const p = ((phase % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS;
+  const i = Math.floor(p), f = p - i;
+  const a = EARTH_XY[i % EARTH_XY.length], b = EARTH_XY[(i + 1) % EARTH_XY.length];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+
+/** Displacement of a body at au AU between two exposures gapDays apart: parallax from Earth's two positions plus circular orbital motion.
+ *  startPhase = days into Earth's year at the first exposure; targetLonDeg = the body's ecliptic longitude (latitude 0). */
+export function displacement(au: number, gapDays: number, startPhase = 0, targetLonDeg = 0): Displacement {
+  const e0 = earthAt(startPhase), e1 = earthAt(startPhase + gapDays);
+  const lon = (targetLonDeg * Math.PI) / 180;
+  const dEarth = Math.abs((e1[0] - e0[0]) * -Math.sin(lon) + (e1[1] - e0[1]) * Math.cos(lon));
+  const parallaxArcsec = (dEarth / au) * ARCSEC_PER_RAD;
+  const orbitalArcsec = (360 / Math.pow(au, 1.5)) * (gapDays / YEAR_DAYS) * 3600;
+  const parallaxMax = ((2 * Math.abs(Math.sin((Math.PI * gapDays) / YEAR_DAYS))) / au) * ARCSEC_PER_RAD;
+  const actualArcsec = parallaxArcsec + orbitalArcsec, maxArcsec = parallaxMax + orbitalArcsec;
+  return { parallaxArcsec, orbitalArcsec, actualArcsec, maxArcsec, actualPx: actualArcsec / PIXEL_ARCSEC, maxPx: maxArcsec / PIXEL_ARCSEC, projection: dEarth / 2 };
+}
+
 // What the two sliders produce: wording for the motion and the flux, and a level.
-export type Verdict = { motion: string; stays: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
+export type Verdict = { disp: Displacement; motion: string; stays: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
 
 /** What the two sliders mean. fluxAt400 is the body's flux, in local flux errors, if it were at 400 AU; it is scaled to the chosen distance. */
-export function assess(au: number, gapDays: number, fluxAt400: number): Verdict {
-  const moved = pixelsMoved(au, gapDays);
+export function assess(au: number, gapDays: number, fluxAt400: number, startPhase = 0, targetLonDeg = 0): Verdict {
+  const disp = displacement(au, gapDays, startPhase, targetLonDeg);
+  const moved = disp.actualPx;
   const stays = moved < CUTOUT_PIXELS / 2; // it must stay well inside the cutout to be compared as a static source
   const k = fluxAt400 * relativeBrightness(au);
   const rec = recoveryAt(k);
@@ -49,5 +78,5 @@ export function assess(au: number, gapDays: number, fluxAt400: number): Verdict 
     : `moves ${moved.toFixed(0)} px in ${gapDays} days, so it has left the ${CUTOUT_PIXELS}-pixel cutout and a static pair cannot be compared`;
   const flux = `${k.toFixed(k < 10 ? 1 : 0)} flux errors at this distance: ${Math.round(rec * 100)}% recovered in the simulation`;
   const summary = !stays ? "refused for a static pair: moves too far" : level === "caught" ? "would be caught by a static pair" : level === "borderline" ? "borderline" : "would be missed: too faint";
-  return { motion, stays, flux, level, summary };
+  return { disp, motion, stays, flux, level, summary };
 }

@@ -117,7 +117,7 @@ const STATUS_TEXT: Record<string, string> = {
   NOT_COVERED: "not covered", SEE_LEVELS: "see the levels below",
 };
 const LEVEL_TEXT: Record<string, string> = {
-  SEARCH_SUPPORTED: "Search works", OBSERVATIONS_AVAILABLE: "Observations available", TEMPORAL_VIEW_VERIFIED: "Time series checked", SPECTRAL_VIEW_VERIFIED: "Spectrum checked",
+  SEARCH_SUPPORTED: "Search works", OBSERVATIONS_AVAILABLE: "Stored cutouts on this server", TEMPORAL_VIEW_VERIFIED: "Time series checked", SPECTRAL_VIEW_VERIFIED: "Spectrum checked",
   SCIENTIFIC_MEASUREMENT_VALIDATED: "Brightness measurement validated",
 };
 
