@@ -19,7 +19,7 @@ ROWS = [
     ("AN-03", "high", "The rate limit stopped a visitor after about 2 analyses, counted cached results too, wiped the result on screen and its countdown did not move.",
      "Cached results no longer count, about 10 live analyses per hour are allowed, the result stays on a 429, and the countdown runs.", FIXED),
     ("AN-04", "medium", "The robustness table (stored 56-epoch run, ×2.56) sat under a live result (×1.67) with no word on why they differ.",
-     "Every table of numbers now names the run it was computed on (id, stored or live, date, epochs).", FIXED),
+     "Every table of numbers now names the run it was computed on (id, stored or live, epochs).", FIXED),
     ("AN-05", "medium", "“Stable, so the calibration agrees” was said of a 10% control-star offset, and a near non-detection was called “no change”.",
      "A calibration floor measured from the stored control stars is shown beside the statistical significance; the wording for stability and low S/N was corrected.", FIXED),
     ("AN-06", "medium", "The same-visit null test ran zero times on all three targets but was presented as a working check.",
