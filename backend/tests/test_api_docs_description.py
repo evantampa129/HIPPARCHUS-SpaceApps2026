@@ -16,7 +16,7 @@ def _spec():
 
 def test_the_api_has_a_description_with_method_version_and_link():
     d = _spec()["info"]["description"]
-    assert "ensemble-v2.1" in d and "docs/API.md" in d and "not NASA" in d
+    assert "pair-photometry-v1" in d and "docs/API.md" in d and "not NASA" in d
 
 
 def test_each_documented_route_has_a_description_and_an_example():

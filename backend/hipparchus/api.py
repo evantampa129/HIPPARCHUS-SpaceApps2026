@@ -43,7 +43,7 @@ from hipparchus.errors import CodedHTTPException, install as install_error_codes
 from hipparchus.typography import typo_deep
 from hipparchus.pipeline import analyze
 
-from hipparchus.ensemble_v2 import METHOD_VERSION as _METHOD_VERSION  # noqa: E402  (read-only: the method version named in the API description)
+from hipparchus.method_info import PRIMARY_METHOD_VERSION as _METHOD_VERSION  # noqa: E402  (the primary method version named in the API description)
 
 API_DESCRIPTION = (
     "HIPPARCHUS compares SPHEREx observations of the same sky position taken at different times and reports whether a source changed, with a verdict that follows one fixed display rule. "
@@ -641,7 +641,8 @@ def pair_image(aid: str, pid: int, kind: str) -> Response:
 def evidence(aid: str) -> Response:
     """The full result as a downloadable file: identifiers, checksums, settings and outputs."""
     r = _get(aid)
-    body = json.dumps(_public(r), indent=1, allow_nan=False)
+    # The run date (generated_at) stays in memory for the page but is never written into the download.
+    body = json.dumps({k: v for k, v in _public(r).items() if k != "generated_at"}, indent=1, allow_nan=False)
     return Response(body, media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.json"'})
 
@@ -699,6 +700,7 @@ def report_pdf(aid: str) -> Response:
     from hipparchus import minireport, minireport_tex, pdf_compile
     r = _get(aid)
     pub = json.loads(json.dumps(_public(r), allow_nan=False))
+    pub.pop("generated_at", None)
     if not pub.get("comparisons") and not pub.get("epochs"):
         raise HTTPException(404, "This analysis has no epochs to report.")
     try:

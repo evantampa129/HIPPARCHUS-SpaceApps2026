@@ -30,7 +30,7 @@ def test_route_lists_the_stored_files_with_their_real_hashes():
         pytest.skip("stored files of this preset are not on this machine")
     assert r.status_code == 200, r.text
     j = r.json()
-    assert j["method_version"] == "ensemble-v2.1"
+    assert j["method_version"] == "pair-photometry-v1"
     assert j["inputs"] and j["commands"] == repro_card.COMMANDS
     for i in j["inputs"][:3]:
         assert i["sha256"] == hashlib.sha256((cutouts.CACHE_DIR / i["file"]).read_bytes()).hexdigest()

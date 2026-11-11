@@ -50,7 +50,7 @@ _STATIC_CODE = ["hipparchus/__init__.py", "hipparchus/archive.py", "hipparchus/c
 
 CASES = {
     "rw_aur": {
-        "title": "RW Aurigae: a real brightness change",
+        "title": "RW Aurigae: likely changed, not confirmed",
         "kind": "change", "target_id": "rw_aur",
         "evidence": "rw_aur_spherex-d1.json", "graph": "graph_rw_aur_spherex-d1.json",
         "code": _STATIC_CODE + ["scripts/reproduce_evidence.py", "scripts/reproduce_validation.py",

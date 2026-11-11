@@ -185,7 +185,7 @@ def test_unknown_proper_motion_is_said_to_be_unknown_never_guessed(tmp_path):
     position._stored_catalog.cache_clear()
     # A position near nothing we know: info only.
     far = check_position(10.0, 10.0, presets=api.TARGETS)
-    assert [w["code"] for w in far["warnings"]] == ["MOTION_UNKNOWN"] and "cannot say whether the object moves" in far["warnings"][0]["message"]
+    assert [w["code"] for w in far["warnings"]] == ["MOTION_UNKNOWN"] and "does not say whether the object moves" in far["warnings"][0]["message"]
 
 
 @pytest.mark.parametrize("kwargs,fragment", [

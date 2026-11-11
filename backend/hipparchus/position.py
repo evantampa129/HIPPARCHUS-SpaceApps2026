@@ -231,7 +231,7 @@ def check_position(ra: float, dec: float, epoch=None, pm_ra=None, pm_dec=None, *
     if not associated and not applied:
         warnings.append(_warn(
             "MOTION_UNKNOWN", "info",
-            "This position is not near a target with stored catalogue evidence, so we have no proper motion for it and cannot say whether the object moves. "
+            "This position is not near a target with stored catalogue evidence, so this check has no proper motion for it. It can move a catalogue position only by a proper motion you give, and it does not say whether the object moves. "
             f"It is taken at {REFERENCE_EPOCH:g}; give an epoch and a proper motion if its catalogue position is older.", None))
 
     suggestion = None

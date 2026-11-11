@@ -21,7 +21,7 @@ def test_votable_parses_with_params_and_the_numbers_of_the_csv():
     params = {p.name: p.value for p in vot.resources[0].params}
     for k in ("target", "ra", "dec", "detector", "method_version", "citation", "provenance"):
         assert k in params, k
-    assert params["method_version"] == "ensemble-v2.1"
+    assert params["method_version"] == "pair-photometry-v1"
     table = vot.get_first_table()
     rows = list(csv.DictReader((FIX / "photometry_sample.csv").open()))
     assert len(table.array) == len(rows) == 3

@@ -664,6 +664,14 @@ def reset_for_tests() -> None:
 LEVELS = ("SEARCH_SUPPORTED", "OBSERVATIONS_AVAILABLE", "TEMPORAL_VIEW_VERIFIED", "SPECTRAL_VIEW_VERIFIED", "SCIENTIFIC_MEASUREMENT_VALIDATED")
 
 
+def _plain_reason(reason: str | None) -> str:
+    """The reason an operator directory is not usable, in the words a visitor reads: no file names or settings of the server."""
+    r = reason or ""
+    if not r or LEDGER_NAME in r or "evidence directory" in r.lower() or r.startswith("HIPPARCHUS_"):
+        return "No stored cutouts of this target are available on this server."
+    return r
+
+
 def support_levels(target_id: str) -> dict[str, dict]:
     """{level: {"value": True | False | None, "evidence": sentence}}. None = not established. The levels describe THIS server: without verified evidence nothing is
     claimed for the views. SCIENTIFIC_MEASUREMENT_VALIDATED is false for both targets (no calibration against an independent spectrum or catalogue)."""
@@ -687,13 +695,15 @@ def support_levels(target_id: str) -> dict[str, dict]:
         lv["OBSERVATIONS_AVAILABLE"] = {"value": True, "evidence": (
             f"{n} cutouts verified against the ledger SHA-256 in the operator evidence directory" + (f"; stored listing of {sl['target_evidence']['n_exposures']} exposures." if sl else "; no verified stored listing."))}
     else:
-        lv["OBSERVATIONS_AVAILABLE"] = {"value": False, "evidence": f"Not on this server: {v['reason']}"}
+        lv["OBSERVATIONS_AVAILABLE"] = {"value": False, "evidence": f"{_plain_reason(v['reason'])} " + (
+            "The SPHEREx archive still lists the observations of this target when it is searched live; a live run uses only some of them (the app's limit)." if not archive.OFFLINE
+            else "This server is in stored-only mode, so it cannot ask the archive either.")}
     for lvl in ("TEMPORAL_VIEW_VERIFIED", "SPECTRAL_VIEW_VERIFIED"):
         ok = BROWSER_VERIFIED.get(target_id, {}).get(lvl, False)
         tested = v["ledger_sha256"] == BROWSER_TESTED_LEDGER_SHA256
         what = "time-ordered display" if lvl.startswith("TEMPORAL") else "per-epoch spectral view"
         if not avail:
-            lv[lvl] = {"value": False, "evidence": f"Cannot be shown on this server: {v['reason']}"}
+            lv[lvl] = {"value": False, "evidence": f"Cannot be shown here: {_plain_reason(v['reason'])}"}
         elif ok and not tested:
             lv[lvl] = {"value": False, "evidence": "Not established for this directory: the browser suite exercised a different ledger (the 23 cutouts retrieved for the browser test), and this series was never seen in a browser."}
         elif ok:

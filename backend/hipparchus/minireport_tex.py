@@ -26,7 +26,7 @@ from pathlib import Path
 
 from hipparchus import calibration_floor, minireport
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
-from hipparchus.display_verdict import run_verdict
+from hipparchus.display_verdict import report_word, run_verdict, verdict_sentence
 
 REPORT_DIR = ROOT / "submission" / "bundles" / "reports"
 
@@ -54,7 +54,7 @@ def esc(s) -> str:
 
 def num(x, nd: int = 2) -> str:
     """A number as the report prints it (same rule as the HTML report), with a typeset minus sign."""
-    s = minireport._f(x, nd)
+    s = minireport._f(x, nd).replace("\u2212", "-")
     if x is None or isinstance(x, bool):
         return esc(s)
     if "e" in s:
@@ -139,38 +139,46 @@ PREAMBLE = r"""\documentclass[10pt,a4paper]{article}
 """
 
 
-VERDICT_WORDS = {"changed": "Changed", "likely": "Likely changed, not confirmed", "notsig": "No clear change", "refused": "Refused"}
-
-
 def verdict_of(comps: list[dict]) -> str:
     """The run verdict of the app, from copies of the pairs with the calibration allowance added the way the live route adds it."""
-    floor = calibration_floor.load()
-    pairs = [json.loads(json.dumps(c)) for c in comps]
-    for p in pairs:
-        calibration_floor.annotate(p, floor)
-    return run_verdict(pairs)
+    return run_verdict(minireport.annotated_pairs(comps))
 
 
 def verdict_block(ev: dict) -> str:
-    """The verdict word and its sentence for the top of the report, with the numbers of the strongest valid pair (read from the evidence)."""
+    """The verdict word and its sentence for the top of the report, from the shared display rule (hipparchus.display_verdict, the rule of the app chip),
+    with the numbers of the strongest valid pair (read from the evidence)."""
     comps = ev["comparisons"]
-    kind = verdict_of(comps)
-    sigma = f"{ev['config']['detection_sigma']:g}"
+    pairs = minireport.annotated_pairs(comps)
+    word = report_word(pairs)
+    sentence = esc(verdict_sentence(pairs, ev["config"]["detection_sigma"]))
     if not comps:
-        sentence = "No pair of exposures can be compared, so the tool makes no brightness claim for this target."
-        return f"\\noindent{{\\Large\\bfseries {esc(VERDICT_WORDS[kind])}.}}\\quad {esc(sentence)}\\par\\medskip\\hrule\\bigskip\n\n"
+        return f"\\noindent{{\\Large\\bfseries {esc(word)}.}}\\quad {sentence}\\par\\medskip\\hrule\\bigskip\n\n"
     best = max(comps, key=lambda c: abs(c["significance"]))
     strongest = (f"The strongest valid pair differs by $\\times${num(best['flux_ratio'])} at {num(best['lambda_a_um'])} $\\mu$m "
                  f"over {num(best['dt_days'], 0)} days.")
-    extra = {"changed": f" It passes {sigma}$\\sigma$ with the cautious calibration allowance and its comparison star agrees.",
-             "likely": f" It passes {sigma}$\\sigma$ with the central calibration allowance but not every check, so it is not confirmed.",
-             "notsig": f" No valid pair reaches {sigma}$\\sigma$ once the calibration allowance is included."}.get(kind, "")
-    return f"\\noindent{{\\Large\\bfseries {esc(VERDICT_WORDS[kind])}.}}\\quad {strongest}{extra}\\par\\medskip\\hrule\\bigskip\n\n"
+    return f"\\noindent{{\\Large\\bfseries {esc(word)}.}}\\quad {strongest} {sentence}\\par\\medskip\\hrule\\bigskip\n\n"
 
 
 # Load an evidence file through the HTML report loader.
 def _load(name: str, evidence_dir: Path) -> dict | None:
     return minireport._load(name, evidence_dir)
+
+
+# The name of the stored target a result belongs to (a stored result carries a target_evidence block), else None for a live run.
+def stored_name(ev: dict) -> str | None:
+    te = ev.get("target_evidence")
+    return te.get("name") if isinstance(te, dict) and te.get("name") else None
+
+
+def exposure_provenance(ev: dict) -> str:
+    """How many exposures the archive returned and how many this result uses, and why (a live quick look is capped by the app)."""
+    n = ev["n_epochs"]
+    cap = ev.get("epoch_cap")
+    if stored_name(ev):
+        return f"This stored result uses {n} exposures from the stored archive listing."
+    if cap and cap.get("available") is not None and cap["available"] > cap.get("used", n):
+        return f"The archive returned {cap['available']} exposures; this live quick look uses {cap['used']}, the app's limit."
+    return f"The archive returned {n} exposures and this live analysis uses all of them."
 
 
 # Add the sections of a change-detection case to the paper.
@@ -190,13 +198,15 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     changed = [c for c in comps if c["changed"]]
     dates = sorted(e["date_obs"] for e in ev["epochs"])
     dois = Counter((e["provenance"]["obs"]["release"], e["provenance"]["obs"]["doi"]) for e in ev["epochs"])
-    t = ev.get("target") or {"name": "the position", "ra": ev["ra"], "dec": ev["dec"], "why": "Live analysis of a position chosen by the user."}
+    stored = stored_name(ev)
+    t = ev.get("target") or {"name": stored or "the position", "ra": ev["ra"], "dec": ev["dec"],
+                             "why": f"Stored result of {stored}." if stored else "Live analysis of a position chosen by the user."}
 
     P.p(verdict_block(ev))
     P.section("Data")
     P.p(f"{esc(t['why'])} We ask whether {esc(t['name'])} (RA {num(t['ra'], 4)}$^\\circ$, Dec {num(t['dec'], 4)}$^\\circ$) changed brightness "
         f"between SPHEREx visits, comparing only exposures that saw it at the same wavelength on detector {esc(ev['detector'])}.")
-    P.p(f"The archive search returned {num(ev['n_epochs'])} exposures between {esc(dates[0][:10] if dates else 'n/a')} and "
+    P.p(f"{esc(exposure_provenance(ev))} The exposures were taken between {esc(dates[0][:10] if dates else 'n/a')} and "
         f"{esc(dates[-1][:10] if dates else 'n/a')} (archive answer: {mono(ev['archive_status'])}); {num(len(ev['failed_downloads']))} downloads failed. "
         f"The cutouts are read from the IRSA SPHEREx collections [\\ref{{ref:doi}}].")
     P.table("Exposures by data release.", ["release", "DOI", "exposures"],
@@ -348,13 +358,17 @@ def render_tex_live(ev: dict) -> str:
     _change_ev(ev, P, None, None, "evidence.json")
     sha = hashlib.sha256(json.dumps(ev, indent=1, sort_keys=True).encode()).hexdigest()
     pos = f"RA {ev['ra']:.4f}, Dec {ev['dec']:.4f}, {ev['detector']}"
+    stored = stored_name(ev)
+    if stored:
+        return _wrap(f"HIPPARCHUS: stored result of {stored}", f"This is the stored result of {stored}, built from checked stored files and not recomputed here.", "evidence.json", sha, P.text())
     return _wrap(f"HIPPARCHUS live analysis: {pos}", "Live analysis; not a published result and not recomputed here.", "evidence.json", sha, P.text())
 
 
 def live_source_zip(ev: dict) -> bytes:
-    """A zip with report.tex, its figures, the evidence JSON and a README: compile it with TeX on your own machine (the server has none)."""
+    """A zip with report.tex, its figures, the evidence JSON and a README: compile it with TeX on your own machine, or use Download PDF for the finished document."""
     import io
     import zipfile
+    ev = {k: v for k, v in ev.items() if k != "generated_at"}   # a run date is never written into a download
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("report.tex", render_tex_live(ev))
@@ -362,7 +376,7 @@ def live_source_zip(ev: dict) -> bytes:
             z.writestr(f"figures/{name}.png", data)
         z.writestr("evidence.json", json.dumps(ev, indent=1, allow_nan=False))
         z.writestr("README.txt", "Compile with:  latexmk -pdf report.tex\nNeeds a TeX distribution (article class, lmodern, booktabs, url, hyperref, microtype, mathpazo).\n"
-                   "The numbers are read from evidence.json at the time of the analysis; this is a live result, not a published case.\n")
+                   "The numbers are read from evidence.json at the time of the analysis; " + ("this is the stored result of " + stored_name(ev) + "." if stored_name(ev) else "this is a live result, not a published case.") + "\n")
     return buf.getvalue()
 
 

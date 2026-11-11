@@ -24,10 +24,27 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from hipparchus import calibration_floor
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
+from hipparchus.display_verdict import report_word, verdict_sentence
 
 REPORT_DIR = ROOT / "submission" / "bundles" / "reports"
 BANNER = "Built from the published evidence (cached, not recomputed)."
+
+
+# Copies of the pairs with the calibration allowance added the way the live route adds it (the input of the shared display rule).
+def annotated_pairs(comps: list[dict]) -> list[dict]:
+    floor = calibration_floor.load()
+    pairs = [json.loads(json.dumps(c)) for c in comps]
+    for p in pairs:
+        calibration_floor.annotate(p, floor)
+    return pairs
+
+
+# The verdict word and sentence of a report, from the same display rule as the app chip.
+def verdict_html(ev: dict) -> str:
+    pairs = annotated_pairs(ev["comparisons"])
+    return f'<p class="verdict"><b>{_e(report_word(pairs))}.</b> {_e(verdict_sentence(pairs, ev["config"]["detection_sigma"]))}</p>'
 
 
 # Load an evidence file as JSON, or None when it is missing.
@@ -42,12 +59,13 @@ def _f(x, nd=2) -> str:
         return "n/a"
     if isinstance(x, bool):
         return "yes" if x else "no"
+    # A displayed negative number gets a real minus sign (U+2212); machine formats (CSV, JSON) are never written through here.
     if isinstance(x, int):
-        return str(x)
+        return str(x).replace("-", "\u2212")
     if isinstance(x, float):
         if x != 0 and (abs(x) < 10 ** -nd or abs(x) >= 1e5):
-            return f"{x:.{nd}e}"
-        return f"{x:.{nd}f}"
+            return f"{x:.{nd}e}".replace("-", "\u2212")
+        return f"{x:.{nd}f}".replace("-", "\u2212")
     return html.escape(str(x))
 
 
@@ -100,16 +118,16 @@ def figures_from_evidence(ev: dict, kind: str = "change") -> dict[str, bytes]:
             if pts:
                 ax.scatter(*zip(*pts), s=14, c=colour, label=f"{label} ({len(pts)})")
         ax.set_xlabel("MJD")
-        ax.set_ylabel("wavelength at target (um)")
+        ax.set_ylabel("wavelength at target (µm)")
         ax.legend(fontsize=8)
-        ax.set_title(f"{ev['target']['name'] if ev.get('target') else 'live analysis'}: epochs ({ev['detector']})", fontsize=10)
+        ax.set_title(f"{ev['target']['name'] if ev.get('target') else ((ev.get('target_evidence') or {}).get('name') or 'live analysis')}: epochs ({ev['detector']})", fontsize=10)
         out["epochs"] = _png(fig)
         comps = ev["comparisons"]
         if comps:
             fig, ax = plt.subplots(figsize=(6.4, 3.2))
             x = list(range(len(comps)))
             ax.errorbar(x, [c["delta_flux"] for c in comps], yerr=[c["delta_flux_err"] for c in comps],
-                        fmt="o", ms=4, c="#1f4e79", label="target: flux_b - flux_a")
+                        fmt="o", ms=4, c="#1f4e79", label="target: flux_b − flux_a")
             # We plot a nearby control star beside the target so a shared systematic shows up in both.
             ctrl = [(i, c["control_star"]["flux_b"] - c["control_star"]["flux_a"]) for i, c in enumerate(comps)
                     if c.get("control_star")]
@@ -136,7 +154,7 @@ def figures_from_evidence(ev: dict, kind: str = "change") -> dict[str, bytes]:
             ax.scatter([(r[0] - t0) * 24 for r in rows], [r[2] for r in rows], s=12, marker="s", label="Dec")
             ax.axhline(0, c="k", lw=0.6)
             ax.set_xlabel("hours since first detection")
-            ax.set_ylabel("measured - Horizons@SPHEREx (arcsec)")
+            ax.set_ylabel("measured − Horizons@SPHEREx (arcsec)")
             ax.legend(fontsize=8)
             ax.set_title(f"{ev['object']}: astrometric residuals", fontsize=10)
             out["residuals"] = _png(fig)
@@ -161,7 +179,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     t = ev["target"]
     s = []
 
-    s.append(("Question", f"<p>{_e(t['why'])}</p><p>Did <b>{_e(t['name'])}</b> (RA {_f(t['ra'], 4)}, Dec "
+    s.append(("Question", verdict_html(ev) + f"<p>{_e(t['why'])}</p><p>Did <b>{_e(t['name'])}</b> (RA {_f(t['ra'], 4)}, Dec "
               f"{_f(t['dec'], 4)}) change brightness between SPHEREx visits, comparing only exposures that "
               f"saw it at the same wavelength on detector {_e(ev['detector'])}?</p>"))
 
@@ -185,12 +203,12 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     rows = [[_e(c["a"]), _e(c["b"]), c["dt_days"], c["lambda_a_um"], f"{_f(c['flux_a']['flux'])} ± {_f(c['flux_a']['flux_err'])}",
              f"{_f(c['flux_b']['flux'])} ± {_f(c['flux_b']['flux_err'])}", c["flux_ratio"], c["significance"],
              "<b>change</b>" if c["changed"] else "no"] for c in comps]
-    verdict = (f"{len(changed)} of {len(comps)} valid pairs differ by at least {_f(cfg['detection_sigma'], 1)} sigma."
+    verdict = (f"{len(changed)} of {len(comps)} valid pairs differ by at least {_f(cfg['detection_sigma'], 1)}σ."
                if comps else "No pair passed the checks, so the tool makes no brightness claim for this target.")
     s.append(("Measurement", f"<p><b>{_e(verdict)}</b> Aperture photometry, radius {_f(cfg['aperture_radius_px'], 1)} px, "
               f"sky annulus {_f(cfg['sky_annulus_px'][0], 1)}-{_f(cfg['sky_annulus_px'][1], 1)} px, after reprojecting one "
               f"epoch onto the other.</p>"
-              + (_table(["epoch a", "epoch b", "dt (d)", "lambda (um)", "flux a", "flux b", "ratio b/a", "sigma", "verdict"], rows) if rows else "")))
+              + (_table(["epoch a", "epoch b", "dt (d)", "λ (µm)", "flux a", "flux b", "ratio b/a", "σ", "verdict"], rows) if rows else "")))
 
     u = ["<p>Each pair's error combines both epochs' pipeline variances, propagated through the aperture "
          "and the reprojection.</p>"]
@@ -200,8 +218,8 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
         u.append(f"<p>Null test: no usable same-visit pair (n = {_f(nt.get('n', 0))}), so no noise check is possible here.</p>")
     if nt.get("n"):
         u.append(f"<p>Null test (same-visit pairs, where nothing can have changed): n = {_f(nt['n'])}, mean "
-                 f"{_f(nt['mean'])} sigma, std {_f(nt['std'])}, robust std {_f(nt['robust_std'])}, fraction beyond "
-                 f"5 sigma {_f(nt['frac_abs_over_5'])}.</p>")
+                 f"{_f(nt['mean'])}σ, std {_f(nt['std'])}, robust std {_f(nt['robust_std'])}, fraction beyond "
+                 f"5σ {_f(nt['frac_abs_over_5'])}.</p>")
         inj = vt.get("injection_SIMULATED", [])
         if inj:
             u.append("<p><b>SIMULATED</b> injections into the real cutouts (recovered fraction by injected S/N):</p>"
@@ -218,7 +236,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     cx = []
     if ctrl:
         cx.append("<p>A field star measured the same way in every pair must not change:</p>"
-                  + _table(["epoch a", "epoch b", "control ratio", "control sigma", "target centroid shift (arcsec)"], ctrl))
+                  + _table(["epoch a", "epoch b", "control ratio", "control σ", "target centroid shift (arcsec)"], ctrl))
     if rob and rob.get("verdict"):
         cx.append(f"<p>Robustness over the aperture/annulus/mask/calibration grid: <code>{_e(json.dumps(rob['verdict']))[:600]}</code></p>")
     if not cx:
@@ -256,7 +274,7 @@ def _motion_sections(evidence_dir: Path) -> list[tuple[str, str]]:
               + _table(["archive query", "sha256"], [[_link(q["url"], q["release"]), f"<code>{_e(q['sha256'])}</code>"] for q in ev["archive"]["queries"]])))
     pf = ev["pipeline_flag_finding"]
     s.append(("Filtering and refusals", f"<p>Blind search first: {_f(ev['blind_search']['n_detections'])} detections at "
-              f"{_f(st['nsigma'], 1)} sigma, {_f(ev['blind_search']['n_static'])} removed as static (within "
+              f"{_f(st['nsigma'], 1)}σ, {_f(ev['blind_search']['n_static'])} removed as static (within "
               f"{_f(st['static_radius_arcsec'], 1)} arcsec over at least {_f(st['min_dt_static_hours'], 1)} h); links need "
               f"{_f(st['min_visits'])} visits and rates {_f(st['v_min_arcsec_h'], 1)}-{_f(st['v_max_arcsec_h'], 1)} arcsec/h.</p>"
               f"<p>{_e(pf['what'])}: {_f(pf['n_with_outlier'])} of {_f(pf['n_exposures'])}. {_e(pf['consequence'])}.</p>"))
@@ -267,8 +285,8 @@ def _motion_sections(evidence_dir: Path) -> list[tuple[str, str]]:
               f"Horizons with the same model {_f(fm['horizons_same_model_rate_arcsec_h']['ra_cosdec'], 4)}, "
               f"{_f(fm['horizons_same_model_rate_arcsec_h']['dec'], 4)} arcsec/h.</p>"))
     fl = ev["astrometric_floor_field_stars"]
-    s.append(("Uncertainty", f"<p>Rate difference {_f(fm['rate_difference_arcsec_h']['sigma_ra_cosdec'])} sigma (RA) and "
-              f"{_f(fm['rate_difference_arcsec_h']['sigma_dec'])} sigma (Dec); rate errors "
+    s.append(("Uncertainty", f"<p>Rate difference {_f(fm['rate_difference_arcsec_h']['sigma_ra_cosdec'])}σ (RA) and "
+              f"{_f(fm['rate_difference_arcsec_h']['sigma_dec'])}σ (Dec); rate errors "
               f"{_f(fm['measured_rate_arcsec_h']['err_ra_cosdec'], 4)} arcsec/h. Residuals of the {_f(res['n'])} linked detections: "
               f"rms {_f(res['rms_ra_cosdec'])}\" (RA cos Dec), {_f(res['rms_dec'])}\" (Dec), median total {_f(res['median_total'])}\". "
               f"Field-star floor (S/N >= 20): {_f(fl['floor_arcsec_bright_snr_ge_20'])}\" from {_f(fl['n_stars'])} stars.</p>"))

@@ -5,6 +5,7 @@
 import hashlib, inspect, json, re, sys
 from pathlib import Path
 from hipparchus import calibration_floor as cf, compare, ensemble_v2, quality
+from hipparchus.method_info import PRIMARY_METHOD_VERSION
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/"
 
@@ -41,7 +42,7 @@ def build():
             "Target too close to the cutout edge; missing pixels or a missing noise estimate; a target that moved too far between exposures.",
             f"Exposures less than {compare.SAME_VISIT_DAYS:g} days apart are one visit: kept only as a null test."],
         "refusal_code": line("backend/hipparchus/quality.py", r"^BAD_PLANES"),
-        "frozen": [f"Method v2.1 (backend/hipparchus/ensemble_v2.py, sha256 prefix {sha}).", f"DETECTION_SIGMA = {compare.DETECTION_SIGMA:g} and every threshold.", "The protected holdout and the evidence files.", "Round 1 of the blind test and the round-2 pre-registration."],
+        "frozen": [f"Primary method {PRIMARY_METHOD_VERSION} (compare.py, pipeline.py, quality.py, pair_check.py and the display rule).", f"EXPERIMENTAL method v2.1 (backend/hipparchus/ensemble_v2.py, sha256 prefix {sha}).", f"DETECTION_SIGMA = {compare.DETECTION_SIGMA:g} and every threshold.", "The protected holdout and the evidence files.", "Round 1 of the blind test and the round-2 pre-registration."],
         "frozen_code": line("backend/hipparchus/ensemble_v2.py", r"^\"\"\""),
         "evidence": [["Floor and pair table", "submission/evidence/floor_pair_table.json"], ["Calibration validation", "submission/evidence/method_v2_validation.json"],
                      ["Blind test", "submission/evidence/blind_test.json"], ["Pre-registration, round 2", "docs/BLIND_TEST_ROUND2_PREREGISTRATION.md"], ["Method v2", "docs/METHOD_V2.md"]],

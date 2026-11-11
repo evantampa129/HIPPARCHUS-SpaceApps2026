@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from hipparchus import cutouts, manifest
-from hipparchus.ensemble_v2 import METHOD_VERSION
+from hipparchus.method_info import PRIMARY_METHOD_VERSION as METHOD_VERSION
 
 # Each command is copied from the README ("Reproduce the results"); a test checks that every one of them is written there.
 COMMANDS = ["./reproduce.sh", "cd backend", "python scripts/reproduce_evidence.py"]
