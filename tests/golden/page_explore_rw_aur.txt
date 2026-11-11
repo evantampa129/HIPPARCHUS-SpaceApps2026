@@ -5,7 +5,7 @@ by AETHENOVA
 Tools
 Live quick look (4 of 4 images)
 No clear change
-The photos differ by no more than the calibration allows, so we see no clear change.
+The photos differ by no more than the photon noise allows, so we see no clear change.
 Why?
 None of the 3 comparable pairs changes by 5σ or more.
 How sure are we?
@@ -226,7 +226,7 @@ It also changes on time scales as short as hours, most likely because gas falls 
 [
 1
 ]
-So a real brightness change between two SPHEREx visits would not be surprising, but one comparison cannot confirm it (our reading).
+So a change between two SPHEREx visits would not be surprising: it is likely changed, not confirmed, because one comparison cannot confirm it (our reading).
 Bozhinova et al. 2016, Monthly Notices of the Royal Astronomical Society 463, “The disappearing act: a dusty wind eclipsing RW Aur”
 .
 How to read this result
@@ -304,8 +304,7 @@ The star fell at a different wavelength in each visit. SPHEREx's filters change 
 Download evidence (JSON)
 Every identifier, checksum, setting and number behind this page.
 Download LaTeX source
-A zip with report.tex and its figures. The server does not run TeX: compile it yourself with
-.
+The source of the report: a zip with report.tex and its figures. For the finished document use Download PDF.
 Independent check:
 RW Aurigae
 against ASAS-SN ground-based data

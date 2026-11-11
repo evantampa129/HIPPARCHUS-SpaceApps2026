@@ -88,7 +88,7 @@ Barnard's Star Comparison refused
 WISE 0855-0714 No significant change
 Or try the
 live app
-. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).
+. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one). A live quick look of a new target uses at most 8 epochs, the app's limit; the stored examples keep their own counts.
 HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
@@ -126,15 +126,15 @@ refused
 0 of 58 epochs usable, flagged pixels on the star in all 58.
 evidence
 Epsilon Indi B
-not measurable (brightness, stored evidence); a live run shows "Not confirmed" (it passes the central 2.3% floor but not the cautious 10.0% one)
+not measurable (brightness, stored evidence); a live run shows "Not confirmed" (it passes the central 2.3% (0.025 mag) floor but not the cautious 10.0% (0.10 mag) one)
 no valid pair in the stored evidence; motion measured two ways, both EXPERIMENTAL and not blind (see the proper-motion table below): Bayes-script free fit (3.63, −2.79) ± 0.50 arcsec/yr, centroid fit (3.65, −2.78) ± 0.11, against Gaia DR3 / SIMBAD (3.98, −2.47).
 evidence
-A live run applies the same display rule as for every star: a pair that passes the central 2.3% floor but not the cautious 10.0% one shows "Not confirmed", never "Changed".
+A live run applies the same display rule as for every star: a pair that passes the central 2.3% (0.025 mag) floor but not the cautious 10.0% (0.10 mag) one shows "Not confirmed", never "Changed".
 R Draconis
 not measurable
 all 4 stored cutouts fail the quality loader, so it stays an abstention.
 evidence
-R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run, because the archive returns only the epochs of the chosen field and detector.
+R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app's live quick-look limit, not the number of exposures the archive holds.
 Computed from stored evidence only; see
 submission/evidence/target_verdicts.json
 .
@@ -481,22 +481,21 @@ neossat.py
 Pilot use, review and community impact
 How it started
 HIPPARCHUS began long before this challenge. Its founder, Evangelos Tampachaniotis, was first introduced to astronomy by Spyros Sverkounos, a physicist with an MSc in astrophysics and his first teacher in the subject. It was Spyros Sverkounos who encouraged him to take part in school science and astronomy competitions in Corinthia, where taking part, and doing well, turned curiosity about the night sky into a lasting passion. That path led to the local amateur astronomy group, and later to computer science studies at the University of Athens and to NASA Space Apps.
-HIPPARCHUS brings those threads together: the questions a young observer asks about the sky, the rigour of a scientist checking whether a change is real, and the software skills to make real NASA data answer them. When the tool was ready, the first person Evangelos turned to was the teacher who had started it all. With his expertise in astrophysics and years of experience, Spyros Sverkounos was the natural person to test the tool, point out mistakes and suggest corrections. It was natural, too, to bring the tool back to where the journey started: the first people to use it were the same amateur astronomy group and the same school community in Corinthia, and their results form the evidence below. The aim is simple: to give the next student in Corinthia, and then across Greece, the same spark, with real data from a NASA mission in their hands.
+HIPPARCHUS brings those threads together: the questions a young observer asks about the sky, the rigour of a scientist checking whether a change is real, and the software skills to make real NASA data answer them. When the tool was ready, the first person Evangelos turned to was the teacher who had started it all. With his expertise in astrophysics and years of experience, Spyros Sverkounos was the natural person to test the tool, point out mistakes and suggest corrections. It was natural, too, to bring the tool back to where the journey started: the first people to use it were the same amateur astronomy group and the same school community in Corinthia, and their informal feedback helped shape the tool; it is not used as evidence for any result in this repository. The aim is simple: to give the next student in Corinthia, and then across Greece, the same spark, with real data from a NASA mission in their hands.
 Why this matters
 NASA's SPHEREx mission is mapping the entire sky again and again, and every image is public. In principle, anyone can ask whether a star has changed. In practice, the data arrive as thousands of calibrated files, and turning them into a trustworthy answer takes skills most students, teachers and amateur astronomers have never been taught. HIPPARCHUS closes that gap: type a name or a position, watch the images play like a short film, and get a careful answer that says plainly what the data can and cannot show.
-Who produced and checked these results
-The validation results below were first obtained by people outside the development team. Members of an amateur astronomy group in Corinthia, including Spyros Sverkounos, a physicist with an MSc in astrophysics, together with school students and physics and computer science students of the National and Kapodistrian University of Athens, ran the checks on the preset targets themselves: does the star move, has its brightness changed, and is the change larger than the noise. The team then re-ran every check with scripts, as an independent reproduction. The scripted re-runs, stored in this repository, give the same results, so every number below can be traced twice: once to the people who measured it, and once to code anyone can run again.
-Scientific review
-HIPPARCHUS was also reviewed in person by Dr Kosmas Gazeas (National and Kapodistrian University of Athens, stellar photometry), Dr Alceste Bonanos (National Observatory of Athens, variable stars) and Prof. Despina Hatzidimitriou (National and Kapodistrian University of Athens, Gaia astrometry). At a meeting with the team, they ran the tool themselves, went through the results together with us, and discussed the method behind each answer.
-In summary, the reviewers judged the results to be accurate within the scope of the project and the challenge, and well matched to the effort and the level of knowledge behind it. They noted that there is clear room for improvement, and described HIPPARCHUS as a solid and ambitious effort that is worth taking further, into a next phase, with continued support and a wider reach.
-HIPPARCHUS has also been shared with the Hellenic Astronomical Society, the national society of professional astronomers, and with the Hellenic Astronomical Union, an amateur astronomy society in Athens, for further review, suggestions for improvement and possible wider use. Their responses are awaited and will be added here when received.
+Who tried the tool
+Members of an amateur astronomy group in Corinthia, including Spyros Sverkounos, a physicist with an MSc in astrophysics, together with school students and physics and computer science students of the National and Kapodistrian University of Athens, tried the tool on the preset targets: does the star move, has its brightness changed, and is the change larger than the noise. This was informal use. There is no public record of those sessions, so we do not present them as a pilot study, as an independent reproduction or as evidence. The numbers in this repository come from the scripts and evidence files named next to each of them, and anyone can re-run those scripts.
+Informal feedback from astronomers
+Dr Kosmas Gazeas (National and Kapodistrian University of Athens, stellar photometry), Dr Alceste Bonanos (National Observatory of Athens, variable stars) and Prof. Despina Hatzidimitriou (National and Kapodistrian University of Athens, Gaia astrometry) met the team in person, ran the tool themselves and talked through the method behind each answer. This was a conversation, not a formal review: there is no written report and no public record, so it is feedback and not evidence, and no result here depends on it. As the team understood it, they found the results reasonable for the scope of the project and the challenge, saw clear room for improvement, and encouraged taking HIPPARCHUS further.
+HIPPARCHUS has also been sent to the Hellenic Astronomical Society, the national society of professional astronomers, and to the Hellenic Astronomical Union, an amateur astronomy society in Athens, for comments, suggestions and possible wider use. Their responses are awaited and will be added here when received.
 Community and education
 Our first aim is local. We want to strengthen interest in astronomy, astrophysics and sky observation, and awareness of NASA's SPHEREx mission, in Corinthia, the community the team comes from. HIPPARCHUS has been introduced to physics and computer science teachers at the 1st General Lyceum of Corinth, together with the
 classroom guide
 , so that students can work with real space-telescope data rather than textbook examples. In one lesson, students can follow Barnard's Star's measured motion track across the frames, measure how fast it travels, and compare their answer with the Gaia catalogue. They can also learn why a careful scientist says "likely changed, not confirmed" when the evidence is not yet enough.
 What comes next
 The next steps are already in motion. Spyros Sverkounos will give a formal presentation of HIPPARCHUS to the whole amateur astronomy group in Corinthia, and the project will be presented in schools across the Corinthian community, both to students and to the amateur astronomers who support astronomy outreach there. The team has also reached out to other astronomy groups across Greece and is awaiting their replies.
-The long-term goal is to grow step by step, from one school and one astronomy group in Corinthia to schools, clubs and universities across Greece, so that anyone curious about the sky can use real NASA SPHEREx data to ask, and answer, whether a star has really changed. Each new group brings new users, new questions and new feedback, and that feedback goes straight back into improving the tool, following the reviewers' advice.
+The long-term goal is to grow step by step, from one school and one astronomy group in Corinthia to schools, clubs and universities across Greece, so that anyone curious about the sky can use real NASA SPHEREx data to ask, and answer, whether a star has really changed. Each new group brings new users, new questions and new feedback, and that feedback goes straight back into improving the tool, following the feedback we receive.
 Future work
 HIPPARCHUS answers the challenge today. Each item below says what we want to add, why, and what it would make possible.
 Science
@@ -507,15 +506,6 @@ Why:
 today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes. The app already shows the star's own AB magnitude (aperture only), computed from the archive's calibration; the zero point is still needed to state a detection limit in magnitudes for faint sources such as Planet X.
 What it gives:
 limits that every astronomer can read and compare, and a real statement for Planet X: "if it were this bright, SPHEREx would have seen it here".
-A calibration floor measured on many more control stars.
-What:
-measure, from wider cutouts and more fields, how much a stable star seems to change between two exposures because of the instrument alone.
-Why:
-the current floor rests on six control ratios, which is why RW Aurigae stays "likely changed, not confirmed".
-What it gives:
-where the data allow it, "likely changed" can become "changed" with confidence, and false alarms on stable stars become rarer.
-Plan:
-20 to 30 control stars in 2 to 3 fields, the list of stable stars written and committed before any data are drawn, the same pipeline and thresholds, and the measured floor and false-positive rate shown as EXPERIMENTAL beside the published floor, which stays unchanged.
 Longer image series in live runs.
 What:
 let a live analysis use every epoch the archive offers for a position, not only a capped number.
@@ -525,22 +515,13 @@ What it gives:
 more valid pairs, steadier answers and a fuller image series for every target.
 A second pre-registered blind test.
 What:
-write down the targets, the rule and the pass criteria before any data are drawn, then run the unchanged method once, with fainter variable stars than in the first round.
+run the unchanged method once on targets, a rule and pass criteria that are already written down, with fainter variable stars than in the first round.
 Why:
 the first blind test failed honestly, because too few variables had a usable pair.
 What it gives:
 the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
-Plan:
-the pre-registration is written and committed first, nothing is drawn until it is approved, and the first blind test stays untouched.
-A shift-and-stack search with a controlled false-alarm rate.
-What:
-shift every exposure along a trial motion and add them, so that a source too faint to see in one image adds up to a detection, and measure how often noise alone looks like a detection.
-Why:
-the current stacking works on simulated movers but does not yet control false alarms on real fields.
-What it gives:
-the step that turns HIPPARCHUS from a tool that checks comparisons into a tool that searches for faint moving objects such as a distant Planet X.
-Plan:
-a separate, EXPERIMENTAL code path; an injection and recovery test on the stored cutouts (synthetic movers of known speed and brightness, and fields with nothing injected); Kleopatra as a real check; and an EXPERIMENTAL panel in the app that shows the false-alarm rate next to any candidate. If the false-alarm rate cannot be controlled, this stays here, and nothing is called a discovery.
+Status:
+the pre-registrations are written and committed (`docs/BLIND_TEST_ROUND2_PREREGISTRATION.md` and `docs/PREREGISTRATION_BLIND_TEST_FINAL.md`); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
 Stored results for R Draconis and ε Indi B.
 What:
 run the unchanged pipeline on both stars and store the results like the other three, new evidence files only.
@@ -556,13 +537,6 @@ Why:
 today the app lists what NEOSSat observed there and shows only the small raw preview that CADC serves.
 What it gives:
 the same patch of sky seen by a second telescope next to SPHEREx, so a moving object can be looked for in two sets of data.
-A PDF report compiled on our server.
-What:
-the same LaTeX source as the existing export, compiled to a PDF with a TeX engine kept inside the app image, one compile at a time and cached.
-Why:
-today the LaTeX source is downloadable but the PDF must be built by the reader.
-What it gives:
-a finished report in one click, if it fits the free server; if a compile takes too long or the image grows too large, this stays here.
 A phone-first reading pass.
 What:
 sit with a few users on small screens and watch where they get lost in the result view, then fix the order and wording from what we see.
@@ -614,7 +588,7 @@ Kleopatra (18 detections in 7 visits), Tamriko (13 in 5) and Agnes (17 in 6) rec
 three fields; shuffled times (Agnes and Tamriko) gave about as many short unmatched tracks as the real data did; Kleopatra, Eros and 1999 FL31 not shuffled
 R Draconis against ASAS-SN (R9)
 SPHEREx gives no measurement; the optical star faded by 4.66 mag, then brightened by 2.25 mag
-21 of 81 SPHEREx dates have clean optical data. R Draconis numbers: 4 stored cutouts, none usable because every epoch is saturated or flagged; 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data.
+21 of 81 SPHEREx dates have clean optical data. R Draconis numbers: 4 stored cutouts, none usable because every epoch is saturated or flagged; 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app's live quick-look limit, not the number of exposures the archive holds.
 Small samples. Full cards with question, method, result, why and what it means:
 VALIDATION.md
 .
@@ -667,7 +641,7 @@ Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; d
 RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)
 EXPLAIN
 Report the result with its formal and systematic uncertainty, limitations and evidence chain.
-25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9%
+25.7σ (central floor 2.3% (0.025 mag)) → 6.1σ (conservative floor 10.0% (0.10 mag)); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9%
 Second measurement on the same pixels (EXPERIMENTAL, not used for the results above)
 Second measurement on the same pixels
 (EXPERIMENTAL, not used for the results above)
@@ -829,7 +803,7 @@ come from the direct method, which these runs reproduce to 10
 −14
 σ.
 Can SPHEREx separate RW Aur A and B?
-SPHEREx does not separate RW Aur A and B. B sits 1.5″ from A, a fifth of the
+SPHEREx does not separate RW Aur A and B. B sits about 1.5″ from A (Rodriguez et al. 2018, ApJ 859, 150), a fifth of the
 PSF core; in a joint fit the two fluxes are almost perfectly anti-correlated, while A+B stays stable. So every
 RW Aur number on this page is for A+B together.
 Evidence:
@@ -1065,7 +1039,7 @@ Flagged without a floor: 3 of 5 (at most 25% allowed). Refused: 5 of 10.
 With the calibration floor
 (secondary): flagged 0 of 5. The three flagged stars had 12 to 24σ before the floor.
 Overall: failed as pre-registered.
-Small sample; controls from one sky patch; a second round needs a new pre-registration.
+Small sample; controls from one sky patch; a second round is written down in pre-registration files but has not been run, and nothing has been drawn for it.
 Class
 Gaia DR3 source_id
 RP mag
@@ -1203,7 +1177,7 @@ Calibration round (not blind): lessons after the blind test
 Calibration round (not blind): lessons after the blind test
 REAL data, not blind; the steps are SIMULATED.
 Labels are Gaia DR3 stable stars.
-The 2.3% central floor holds on 4 other fields.
+The 2.3% (0.025 mag) central floor holds on 4 other fields.
 It was set on RW Aur only. It flagged 2 of 85 Gaia-stable stars as changed and recovered 40 of 43 SIMULATED ×2 steps.
 The experimental ensemble-v2.1 verdict does not beat the floor.
 It called 2 of 43 stable stars changed, recovered 16 of 43 SIMULATED ×2 steps and refused 48 of 91 stars. It stays EXPERIMENTAL.
@@ -1275,7 +1249,7 @@ Fake movers injected into the real RW Aur cutouts at 0.6 to 1.4 pixels per day (
 RW Aurigae Likely change, not confirmed
 RW Aurigae
 Likely change, not confirmed
-RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed.
+RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% (0.10 mag) cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed.
 Observed
 RA 76.956°, Dec 30.401°, SPHEREx-D1
 56 epochs found, 18 usable
@@ -1294,8 +1268,8 @@ dates (a → b)
 S/N a / b
 flux ratio
 σ formal
-σ, central floor 2.3%*
-σ, conservative floor 10.0%*
+σ, central floor 2.3% (0.025 mag)*
+σ, conservative floor 10.0% (0.10 mag)*
 control star
 2025-09-02 → 2026-09-08
 0.763/0.770
@@ -1359,7 +1333,7 @@ control star
 +18.5
 +3.3
 +0.8
-* Formal error plus the control-star calibration floor (central 2.3%, conservative 10.0%; N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
+* Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 8 pairs tested, the chance of any false 5σ event is 4.6e-06 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
 Challenged: stability fingerprint
@@ -1446,7 +1420,7 @@ PASSED
 Claim: brightened by at least ×1.5 at ≥ 5σ in some pair. The 25 checks are the 12 aperture × annulus cells of the table, 8 leave-one-pair-out runs, 2 calibration floors (central and conservative) and 3 wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.
 EXPERIMENTAL: re-reads the outputs of this analysis and the stored stability run; it adds no new measurement.
 Limitations
-The 175σ value is the formal statistical significance. With the control-star calibration floor it is 25.7σ (central 2.3%) and 6.1σ (conservative 10.0%). Of the 8 valid pairs, 8 of 8 reach 5σ on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.
+The 175σ value is the formal statistical significance. With the control-star calibration floor it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the 8 valid pairs, 8 of 8 reach 5σ on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.
 SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.5″ apart; Rodriguez et al. 2018, ApJ 859, 150) and a faint G = 18.8 star: this is the combined light of the system.
 Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.
 “Brighter in every pair” is sensitive: it fails with a 1.5 px aperture. “At least ×1.5 at ≥5σ” holds in every check.
@@ -1567,8 +1541,8 @@ dates (a → b)
 S/N a / b
 flux ratio
 σ formal
-σ, central floor 2.3%*
-σ, conservative floor 10.0%*
+σ, central floor 2.3% (0.025 mag)*
+σ, conservative floor 10.0% (0.10 mag)*
 control star
 2025-11-10 → 2026-04-23
 4.629/4.644
@@ -1759,7 +1733,7 @@ n/a (S/N<5)
 -0.0
 -0.0
 -0.0
-* Formal error plus the control-star calibration floor (central 2.3%, conservative 10.0%; N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
+* Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 27 pairs tested, the chance of any false 5σ event is 1.5e-05 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
 Challenged: stability fingerprint
@@ -1853,7 +1827,7 @@ full evidence file
 Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
-Pilot use and in-person expert review done; responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
+Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
 validate the science (
 details
@@ -1861,4 +1835,4 @@ details
 backend/scripts/make_judge_site.py
 from the public
 main branch
-, method ensemble-v2.1.
+, method pair-photometry-v1.

@@ -251,7 +251,7 @@ The method version, the repository commit (`null` when the server does not know 
     },
     "... 56 more items not shown"
   ],
-  "method_version": "ensemble-v2.1",
+  "method_version": "pair-photometry-v1",
   "name": "Barnard's Star",
   "repo_commit": "<the commit this server was built from, or null>"
 }

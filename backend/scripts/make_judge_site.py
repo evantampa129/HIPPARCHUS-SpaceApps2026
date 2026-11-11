@@ -27,7 +27,7 @@ import make_design_tokens as design_tokens  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
-RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run, because the archive returns only the epochs of the chosen field and detector.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
+RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app\'s live quick-look limit, not the number of exposures the archive holds.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
 
 
 def _lazy(fn):
@@ -64,7 +64,7 @@ _FLOOR = json.loads((Path(__file__).resolve().parents[2] / "submission" / "evide
 
 LIMITS = {
     "rw_aur": ["The 175σ value is the formal statistical significance. With the control-star calibration floor "
-               "it is 25.7σ (central 2.3%) and 6.1σ (conservative 10.0%). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
+               "it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
                + " reach 5σ on the statistical error, " + str(_FLOOR["n_at_or_above_rule"]["central"]) + " of " + str(_FLOOR["n_pairs"]) + " with the central floor and "
                + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.5″ apart; Rodriguez et al. 2018, ApJ 859, 150) and a "
@@ -87,7 +87,7 @@ LIMITS = {
 SUMMARY = {
     "rw_aur": ("Likely change, not confirmed", "warn",
                "RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs "
-               "point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed."),
+               "point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% (0.10 mag) cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed."),
     "barnard": ("Comparison refused", "warn",
                 "All 58 epochs are saturated or flagged at the star. HIPPARCHUS refuses to compare instead of "
                 "reporting a fake change."),
@@ -329,7 +329,7 @@ def psfsub_section() -> str:
  coloured noise) against our direct aperture comparison, with a rule fixed before running: a method is adopted only
  if its blank-sky noise is calibrated and it does better on both targets. None passed, so the published numbers still
  come from the direct method, which these runs reproduce to 10<sup>&minus;14</sup>&sigma;.</p>
- <p><b>Can SPHEREx separate RW Aur A and B?</b> {esc(j["decision"]["verdict"])}. B sits 1.5″ from A, a fifth of the
+ <p><b>Can SPHEREx separate RW Aur A and B?</b> {esc(j["decision"]["verdict"])}. B sits about 1.5″ from A (Rodriguez et al. 2018, ApJ 859, 150), a fifth of the
  PSF core; in a joint fit the two fluxes are almost perfectly anti-correlated, while A+B stays stable. So every
  RW Aur number on this page is for A+B together.</p>
  <div class='grid'><img src='img/psfsub_example.png' alt='Difference images of one RW Aur pair with each subtraction method'>
@@ -522,7 +522,7 @@ def pair_table(d: dict, rob: dict) -> str:
                     f"<td>{sa:.0f} / {sb:.0f}</td><td>{ratio}</td><td>{c['significance']:+.1f}</td>"
                     f"<td>{'' if s2 is None else f'{s2:+.1f}'}</td><td>{'' if s3 is None else f'{s3:+.1f}'}</td><td>{'' if cs is None else f'×{cs:.2f}'}</td></tr>")
     return ("<div class='scroll'><table class='pairs'><tr><th>dates (a → b)</th><th>λ µm</th><th>S/N a / b</th><th>flux ratio</th>"
-            "<th>σ formal</th><th>σ, central floor 2.3%*</th><th>σ, conservative floor 10.0%*</th><th>control star</th></tr>" + "".join(rows) + "</table></div><p class='muted'>* Formal error plus the control-star calibration floor (central 2.3%, conservative 10.0%; N=6 control ratios, poorly constrained); blank where the pair has no usable flux. "
+            "<th>σ formal</th><th>σ, central floor 2.3% (0.025 mag)*</th><th>σ, conservative floor 10.0% (0.10 mag)*</th><th>control star</th></tr>" + "".join(rows) + "</table></div><p class='muted'>* Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. "
             "Blank control star: none passed the "
             "criteria in that pair.</p>")
 
@@ -661,12 +661,12 @@ def verdicts_section() -> str:
          f"constant. {link('wise0855_spherex-d6.json')}"),
         ("Barnard's Star", barn["verdict"], f"0 of {bn['n_epochs']} epochs usable, flagged pixels on the star in all {bn['n_epochs']}. "
          f"{link('barnard_spherex-d6.json')}"),
-        ("Epsilon Indi B", "not measurable (brightness, stored evidence); a live run shows \"Not confirmed\" (it passes the central 2.3% floor but not the cautious 10.0% one)",
+        ("Epsilon Indi B", "not measurable (brightness, stored evidence); a live run shows \"Not confirmed\" (it passes the central 2.3% (0.025 mag) floor but not the cautious 10.0% (0.10 mag) one)",
          f"no valid pair in the stored evidence; motion measured two ways, both EXPERIMENTAL and not blind (see the proper-motion table "
          f"below): Bayes-script free fit ({m2(en['mu_fit_arcsec_per_yr']['E'])}, {m2(en['mu_fit_arcsec_per_yr']['N'])}) ± "
          f"{en['mu_err_arcsec_per_yr']:.2f} arcsec/yr, centroid fit ({m2(fit['mu_E_arcsec_yr'])}, {m2(fit['mu_N_arcsec_yr'])}) ± "
          f"{fit['mu_E_err']:.2f}, against Gaia DR3 / SIMBAD ({m2(en['mu_simbad_arcsec_per_yr'][0])}, {m2(en['mu_simbad_arcsec_per_yr'][1])}). "
-         f"{link('eps_ind_b_bayes_factor.json')} A live run applies the same display rule as for every star: a pair that passes the central 2.3% floor but not the cautious 10.0% one shows \"Not confirmed\", never \"Changed\"."),
+         f"{link('eps_ind_b_bayes_factor.json')} A live run applies the same display rule as for every star: a pair that passes the central 2.3% (0.025 mag) floor but not the cautious 10.0% (0.10 mag) one shows \"Not confirmed\", never \"Changed\"."),
         ("R Draconis", rdra["verdict"], f"all {rdra['numbers']['forced_photometry_cutouts']} stored cutouts fail the quality loader, so it "
          f"stays an abstention. {link('forced_photometry_gaia.json')} {RDRA_NUMBERS}"),
     ]
@@ -793,7 +793,7 @@ def blind_test_section() -> str:
             f"<li><b>S2, unflagged stars: not met.</b> Flagged without a floor: {c['blind.stable_flagged']} (at most 25% allowed). "
             f"Refused: {c['blind.stable_refused']}.</li>"
             f"<li><b>With the calibration floor</b> (secondary): flagged {c['blind.stable_floor_flagged']}. The three flagged stars had 12 to 24σ before the floor.</li>"
-            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; a second round needs a new pre-registration.</li></ul>"
+            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; a second round is written down in pre-registration files but has not been run, and nothing has been drawn for it.</li></ul>"
             "<table class='small'><tr><th>Class</th><th>Gaia DR3 source_id</th><th>RP mag</th><th>Valid pairs</th><th>Outcome</th><th>Max σ</th><th>Central floor</th></tr>"
             + "".join(rows) + "</table></section>")
 
@@ -804,7 +804,7 @@ def lessons_section() -> str:
     c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur", "multi")}
     return ("<section class='case' id='lessons'><h2>Calibration round (not blind): lessons after the blind test</h2>"
             "<p class='small'><b>REAL data, not blind; the steps are SIMULATED.</b> Labels are Gaia DR3 stable stars.</p><ul class='small'>"
-            f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED ×2 steps.</li>"
+            f"<li><b>The 2.3% (0.025 mag) central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED ×2 steps.</li>"
             f"<li><b>The experimental ensemble-v2.1 verdict does not beat the floor.</b> It called {c['calib.v2_false']} stable stars changed, recovered {c['calib.v2_x2']} SIMULATED ×2 steps and refused {c['calib.v2_refused']} stars. It stays EXPERIMENTAL.</li>"
             f"<li><b>A sensitivity limit.</b> With 4 to 5 same-wavelength epochs per star, changes below about ×1.5 are not reliably detectable by any of these verdicts; the central floor recovered {c['calib.central_x15']} SIMULATED ×1.5 steps.</li>"
             f"<li><b>Deep fields give more epochs, not a better floor.</b> {c['deep.epochs'].capitalize()} per star at the deep-field position SEP-2 (4 or 5 elsewhere), but the central floor flagged {c['deep.central_false']} stable stars there. Not shown to hold; the position is crowded.</li>"
@@ -1214,7 +1214,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 </section>
 {glance_section()}
 <!--TOC-->
-<p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one, up to 30 epochs).</p>
+<p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one). A live quick look of a new target uses at most 8 epochs, the app's limit; the stored examples keep their own counts.</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
@@ -1253,7 +1253,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
    <em>RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
-   <em>25.7σ (central floor 2.3%) → 6.1σ (conservative floor 10.0%); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9%</em></li>
+   <em>25.7σ (central floor 2.3% (0.025 mag)) → 6.1σ (conservative floor 10.0% (0.10 mag)); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9%</em></li>
  </ol>
 </section>
 
@@ -1290,9 +1290,9 @@ so nothing here waits for a live archive download.</p>
 <footer>Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
-Pilot use and in-person expert review done; responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
+Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method ensemble-v2.1.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method pair-photometry-v1.</footer>
 </main></body></html>
 """
     page = fold_sections(page)

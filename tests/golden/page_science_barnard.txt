@@ -105,16 +105,29 @@ AU
 Time between the two exposures:
 182
 days
+First exposure, days into Earth's year:
+0
+Direction of the body along the ecliptic:
+0
+degrees
 Source strength at 400 AU:
 20
 local flux errors
 refused for a static pair: moves too far
-Reflex motion:
-7.1
-arcsec/day,
-1.15
-px/day (6.15 arcsec pixels). At this distance it
-moves 210 px in 182 days, so it has left the 29-pixel cutout and a static pair cannot be compared
+Displacement between the two exposures:
+871
+arcsec =
+141.6
+px (parallax
+813
+arcsec plus orbital
+58
+arcsec; 6.15 arcsec pixels). The most it could be for this gap is
+883
+arcsec =
+143.5
+px. At this distance it
+moves 142 px in 182 days, so it has left the 29-pixel cutout and a static pair cannot be compared
 .
 Brightness:
 0.41
@@ -127,7 +140,7 @@ to
 371
 days apart. A body that leaves the
 29
--pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. The body's own orbital motion is neglected (about 5% of the reflex motion at 400 AU, less beyond).
+-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax = (Earth's position at the second exposure minus the first, projected across the line of sight) / distance, 1 AU / 1 AU = 206265 arcsec, using Earth's real positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added, so the number is an upper bound for a body at ecliptic latitude 0.
 SIMULATED: what the stored cutouts could and could not show of a slow distant mover
 Every figure and number here is SIMULATED: artificial point sources injected into the real RW Aur cutouts. It is a map of the recovered fraction, not a detection limit, and HIPPARCHUS has not found Planet X.
 What the map does not claim.
@@ -263,18 +276,18 @@ Search works
 :
 no
 SIMBAD identity, J2000 position and proper motion are stored (backend/hipparchus/target_catalog.json). The name was found with the CDS Sesame resolver when the evidence was collected; the live name resolver was not run for this target here. But this server is in stored-only/offline mode and holds no verified stored listing of the target, so a search at its position answers 'archive unavailable'.
-Observations available
+Stored cutouts on this server
 :
 no
-Not on this server: No stored cutouts of this target are available on this server.
+No stored cutouts of this target are available on this server. This server is in stored-only mode, so it cannot ask the archive either.
 Time series checked
 :
 no
-Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Cannot be shown here: No stored cutouts of this target are available on this server.
 Spectrum checked
 :
 no
-Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Cannot be shown here: No stored cutouts of this target are available on this server.
 Brightness measurement validated
 :
 no
@@ -315,18 +328,18 @@ Search works
 :
 no
 SIMBAD identity, J2000 position and proper motion are stored (backend/hipparchus/target_catalog.json). The name was found with the CDS Sesame resolver when the evidence was collected; the live name resolver was not run for this target here. But this server is in stored-only/offline mode and holds no verified stored listing of the target, so a search at its position answers 'archive unavailable'.
-Observations available
+Stored cutouts on this server
 :
 no
-Not on this server: No stored cutouts of this target are available on this server.
+No stored cutouts of this target are available on this server. This server is in stored-only mode, so it cannot ask the archive either.
 Time series checked
 :
 no
-Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Cannot be shown here: No stored cutouts of this target are available on this server.
 Spectrum checked
 :
 no
-Cannot be shown on this server: No stored cutouts of this target are available on this server.
+Cannot be shown here: No stored cutouts of this target are available on this server.
 Brightness measurement validated
 :
 no
@@ -370,7 +383,7 @@ First photo
 Last photo
 ·
 2025-08-15
-Too bright for SPHEREx: its pixels are overloaded, so nobody can measure a change.
+Too bright for SPHEREx: its pixels are overloaded, so SPHEREx cannot measure a change here.
 We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all 2 photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.
 red = pixels we ignore
 2
@@ -395,7 +408,7 @@ Barnard's Star is the second nearest star system to Earth, and a study of decade
 [
 1
 ]
-Later, four planets, all smaller than Earth, were confirmed around it.
+Later, four planets, all less massive than Earth, were confirmed around it.
 [
 2
 ]
@@ -489,8 +502,7 @@ Pixels on the star are flagged by the SPHEREx pipeline (saturation, persistence,
 Download evidence (JSON)
 Every identifier, checksum, setting and number behind this page.
 Download LaTeX source
-A zip with report.tex and its figures. The server does not run TeX: compile it yourself with
-.
+The source of the report: a zip with report.tex and its figures. For the finished document use Download PDF.
 Why not? Every check for this target
 1
 passed ·
@@ -748,9 +760,7 @@ How stable is the conclusion?
 Stored run, all 58 epochs
 Run barnard_spherex-d6.json (stored, 58 epochs)
 This table was computed on the stored run, from the stored evidence file for the whole series. It does not change with the analysis above: that live analysis used 2 of 2 epochs, so its strongest pair and the pair behind this table can differ.
-precomputed from cached real SPHEREx cutouts (not a live archive query)
-. Rule:
-robust = claim holds in every valid configuration; sensitive = in at least half; inconclusive = fewer than half. Not a probability.
+precomputed from cached real SPHEREx cutouts (not a live archive query). Rule: robust = claim holds in every valid configuration; sensitive = in at least half; inconclusive = fewer than half. Not a probability.
 refused (no usable epoch; not a choice of analysis settings)
 Verify this target
 Published report and reproduction bundle for this target:

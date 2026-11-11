@@ -39,7 +39,7 @@ First photo
 Last photo
 ·
 2025-08-15
-Too bright for SPHEREx: its pixels are overloaded, so nobody can measure a change.
+Too bright for SPHEREx: its pixels are overloaded, so SPHEREx cannot measure a change here.
 We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all 2 photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.
 red = pixels we ignore
 2
@@ -64,7 +64,7 @@ Barnard's Star is the second nearest star system to Earth, and a study of decade
 [
 1
 ]
-Later, four planets, all smaller than Earth, were confirmed around it.
+Later, four planets, all less massive than Earth, were confirmed around it.
 [
 2
 ]
@@ -158,8 +158,7 @@ Pixels on the star are flagged by the SPHEREx pipeline (saturation, persistence,
 Download evidence (JSON)
 Every identifier, checksum, setting and number behind this page.
 Download LaTeX source
-A zip with report.tex and its figures. The server does not run TeX: compile it yourself with
-.
+The source of the report: a zip with report.tex and its figures. For the finished document use Download PDF.
 Why not? Every check for this target
 1
 passed ·
