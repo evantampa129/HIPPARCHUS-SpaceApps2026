@@ -8,7 +8,6 @@ import zipfile
 from pathlib import Path
 
 import pytest
-
 from hipparchus import bundle
 
 FIX = Path(__file__).parent / "fixtures"

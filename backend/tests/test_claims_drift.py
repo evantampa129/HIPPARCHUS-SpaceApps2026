@@ -3,7 +3,6 @@
 import json
 
 import pytest
-
 from hipparchus import claims
 
 REG = claims.ROOT / "submission" / "FINAL_CLAIMS_AND_ASSETS.json"

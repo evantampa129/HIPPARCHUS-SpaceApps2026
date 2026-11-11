@@ -1,7 +1,6 @@
 """Audit checks for the photometry, each reproducible without network access."""
 
 import numpy as np
-
 from hipparchus import robustness as R
 from hipparchus.compare import photometry
 
