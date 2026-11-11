@@ -199,10 +199,10 @@ export const SceneChallenge: React.FC<{ quality?: boolean }> = ({ quality }) => 
 // Four cuts at 1× speed; times in seconds of the recording (see public/rec/marks.json, written by scripts/record_app.mjs).
 // The recording is the real app (Explore mode, local build of the deployed commit, stored presets with real cutouts); the waiting for the analysis is cut out.
 const SEGMENTS = [
-  { from: 2.3, len: 63, step: 0, ox: 960, oy: 760, z0: 1.0, z1: 1.12 }, // Home: the three cases
-  { from: 15.4, len: 52, step: 1, ox: 700, oy: 420, z0: 1.0, z1: 1.1 }, // RW Aurigae result: split view, one number
-  { from: 24.9, len: 70, step: 2, ox: 640, oy: 560, z0: 1.0, z1: 1.1 }, // Science view: the trust map
-  { from: 39.3, len: 55, step: 3, ox: 700, oy: 420, z0: 1.0, z1: 1.08 }, // Barnard's Star: a refusal is a result
+  { from: 2.5, len: 63, step: 0, ox: 960, oy: 760, z0: 1.0, z1: 1.12 }, // Home: the three cases
+  { from: 14.9, len: 52, step: 1, ox: 700, oy: 420, z0: 1.0, z1: 1.1 }, // RW Aurigae result: split view, one number
+  { from: 24.5, len: 70, step: 2, ox: 640, oy: 560, z0: 1.0, z1: 1.1 }, // Tools: the trust map
+  { from: 40.6, len: 55, step: 3, ox: 700, oy: 420, z0: 1.0, z1: 1.08 }, // Barnard's Star: a refusal is a result
 ];
 const STEPS = ["Cases", "Result", "Trust map", "Refusal"];
 const WX = 320, WY = 146, WW = 1280, WH = 720;
@@ -232,7 +232,7 @@ export const SceneAction: React.FC<{ lens?: number[] }> = ({ lens }) => {
         ))}
       </div>
       <Credit style={{ left: WX }}>
-        Real screen recording of the app (local build of the deployed commit, stored presets, real SPHEREx cutouts, 2026-12-09)
+        Real screen recording of the app (local build of the current commit, stored presets, real SPHEREx cutouts, 2026-12-16)
       </Credit>
     </AbsoluteFill>
   );
