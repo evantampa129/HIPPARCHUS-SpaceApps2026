@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}
 main{max-width:980px;margin:0 auto;padding:16px}
 a{color:var(--acc)} code{font-size:13px} .muted{color:var(--muted);font-size:14px}
-header h1{margin:8px 0 4px;font-family:var(--font-serif);letter-spacing:.08em} .flow{font-weight:600;letter-spacing:.04em;color:var(--acc)}
+header h1{margin:8px 0 4px;font-family:var(--font-display);letter-spacing:.08em} .flow{font-weight:600;letter-spacing:.04em;color:var(--acc)}
 nav a{margin-right:14px}
 .judgepath{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}
 .case{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0}
@@ -44,13 +44,75 @@ footer{color:var(--muted);font-size:13px;margin:24px 0}
 @media (max-width:820px){.flowd{grid-template-columns:1fr}}
 .flowd li{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
 .flowd li b{color:var(--acc);letter-spacing:.06em} .flowd em{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}
+/* The AETHENOVA hero of the app and of Judge Mode (the Judge Mode build reads this file): always dark, in both themes.
+   After the AI-generated AETHENOVA banner: deep space, an Earth limb with a blue glow and an orange sunrise, an orbit swoosh ending in a four-point star.
+   Every colour is a design token; the art is CSS gradients and one inline SVG (no raster), static, so reduced motion needs nothing extra.
+   The text sits on a scrim over an opaque space-black base, so its contrast can be measured. */
+.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; }
+.hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-stars { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 6% 18%, var(--white), transparent 100%), radial-gradient(1px 1px at 14% 62%, var(--white), transparent 100%),
+    radial-gradient(1.5px 1.5px at 23% 30%, var(--white), transparent 100%), radial-gradient(1px 1px at 31% 82%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 39% 12%, var(--white), transparent 100%), radial-gradient(1.5px 1.5px at 47% 48%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 55% 24%, var(--white), transparent 100%), radial-gradient(1px 1px at 63% 70%, var(--white), transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 10%, var(--white), transparent 100%), radial-gradient(1px 1px at 79% 38%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 87% 78%, var(--white), transparent 100%), radial-gradient(1.5px 1.5px at 94% 26%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 97% 56%, var(--white), transparent 100%), radial-gradient(1px 1px at 3% 90%, var(--white), transparent 100%);
+  opacity: .7; }
+.hero-limb { position: absolute; left: 50%; top: 68%; width: 150%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, var(--id-limb-deep) 0%, var(--id-space-2) 16%, var(--id-space) 55%);
+  box-shadow: 0 -2px 10px 1px color-mix(in srgb, var(--id-limb) 85%, transparent), 0 -14px 48px 6px color-mix(in srgb, var(--id-limb) 28%, transparent); }
+.hero-sun { position: absolute; right: 12%; top: 46%; width: 38%; max-width: 420px; aspect-ratio: 2 / 1;
+  background: radial-gradient(closest-side, var(--id-sunrise) 0%, color-mix(in srgb, var(--id-sunrise) 45%, transparent) 28%, transparent 100%); opacity: .85; }
+.hero-orbit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-orbit .hs-white { stop-color: var(--white); } .hero-orbit .hs-red { stop-color: var(--id-swoosh); } .hero-orbit .hs-white-fill { fill: var(--white); }
+.hero-inner { position: relative; }
+.hero .theme-toggle { background: var(--hero-btn); color: var(--hero-text); border-color: var(--hero-btn-line); }
+.hero .brand img { height: 72px; }
+.hero .ai { color: var(--hero-muted); }
+.hero-scrim { width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 14px 20px 16px; text-align: center; background-color: var(--hero-scrim); border-radius: 12px; }
+.hero h1 { margin: 0; padding-left: .3em; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 7.5vw, 3.4rem); letter-spacing: .3em; text-transform: uppercase; color: var(--hero-text); line-height: 1.1; overflow-wrap: anywhere; }
+.hero .tagline { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(.7rem, 2.4vw, .95rem); letter-spacing: .28em; text-transform: uppercase; color: var(--hero-text); text-wrap: balance; }
+.hero .sub, .hero .team { color: var(--hero-muted); }
+.hero .sub { margin: 10px auto 0; max-width: 62ch; }
+.hero .flow { color: var(--hero-accent); }
+.hero .team { margin-top: 6px; }
+@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; } .hero-scrim { padding: 12px 12px 14px; } }
+
 </style></head><body><main>
 <p class='judgepath' role='note'><b>60-second path:</b> play the <a href='#film'>29 s film</a>, then read the three cases: <a href='#rw_aur'>RW Aur changed (×2.56)</a>, <a href='#barnard'>Barnard's Star refused (58 of 58 epochs saturated)</a>, <a href='#wise0855'>WISE 0855 no significant change</a>. Or try the <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>live app</a> (free hardware: the first analysis can take about 7 minutes, and it is capped at 30 epochs).</p>
-<header><div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
-<p class='ai'>Both logos are AI-generated.</p>
-<h1>HIPPARCHUS · Judge Mode</h1>
-<p class='team'>Team AETHENOVA · The universe is never still.</p>
+<header><div class='hero'>
+<div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div><svg class="hero-orbit" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hero-g-white" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="1040" y2="0">
+      <stop offset="0" class="hs-white" style="stop-opacity:0"/><stop offset="0.18" class="hs-white" style="stop-opacity:.9"/><stop offset="1" class="hs-white" style="stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="hero-g-red" gradientUnits="userSpaceOnUse" x1="760" y1="0" x2="1040" y2="0">
+      <stop offset="0" class="hs-red" style="stop-opacity:0"/><stop offset="1" class="hs-red" style="stop-opacity:1"/>
+    </linearGradient>
+    <filter id="hero-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <g transform="translate(-130 8)">
+  <path d="M60 205 C30 290 400 305 720 236 C905 196 1008 140 1034 62" fill="none" stroke="url(#hero-g-white)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M770 108 C880 74 975 62 1034 60" fill="none" stroke="url(#hero-g-red)" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(1034 58)">
+    <path class="hs-white-fill" filter="url(#hero-glow)" opacity=".8" d="M0-40 Q3-3 40 0 Q3 3 0 40 Q-3 3 -40 0 Q-3-3 0-40Z"/>
+    <path class="hs-white-fill" d="M0-36 Q2.5-2.5 36 0 Q2.5 2.5 0 36 Q-2.5 2.5 -36 0 Q-2.5-2.5 0-36Z"/>
+  </g>
+  </g>
+</svg>
+</div>
+<div class='hero-inner'>
+<div class='brand'><img src='img/hipparchus-logo_ai.png' alt='HIPPARCHUS logo'><img src='img/aethenova-logo_ai.png' alt='Team AETHENOVA logo'></div>
+<p class='ai'>Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
+<div class='hero-scrim'>
+<h1>HIPPARCHUS</h1>
+<p class='tagline'>Ancient curiosity. Infinite discovery.</p>
+<p class='sub'>Judge Mode · precomputed evidence, nothing waits for a live archive download.</p>
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
+<p class='team'>Team AETHENOVA · The universe is never still.</p>
+</div></div></div>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be
 interpreted (same detector, same wavelength, clean pixels), challenges the result with other reasonable analysis
 choices, and keeps the evidence back to the NASA archive. Three real cases, precomputed from cached SPHEREx cutouts,
@@ -403,5 +465,5 @@ so nothing here waits for a live archive download.</p>
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
 data; simulated values are labelled SIMULATED wherever they appear.
 AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit e9b98fe.</footer>
+validate the science (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit 5682db6.</footer>
 </main></body></html>
