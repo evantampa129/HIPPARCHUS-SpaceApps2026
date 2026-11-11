@@ -1,0 +1,71 @@
+"""Record every file in submission/evidence/ in evidence_manifest.json, with its SHA-256 and the script that writes it.
+
+    python scripts/index_evidence.py
+
+The manifest keeps its original keys (generated_at, code_commit, config, cases); this adds one key, "files", and
+leaves the rest as it is. A test (tests/test_evidence_manifest.py) fails when a file is missing from the list or
+its checksum no longer matches. Run this after any evidence file is rewritten on purpose.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EVID = ROOT / "submission" / "evidence"
+MANIFEST = EVID / "evidence_manifest.json"
+
+# The script that writes each file. Files written by one run of a script share its entry.
+WRITER = {
+    "rw_aur_spherex-d1.json": "backend/scripts/reproduce_evidence.py",
+    "barnard_spherex-d6.json": "backend/scripts/reproduce_evidence.py",
+    "wise0855_spherex-d6.json": "backend/scripts/reproduce_evidence.py",
+    "validation.json": "backend/scripts/reproduce_validation.py",
+    "graph_": "backend/scripts/reproduce_validation.py",
+    "robustness.json": "backend/scripts/reproduce_robustness.py",
+    "compat_check.json": "backend/scripts/reproduce_compat.py",
+    "catalog_match.json": "backend/scripts/reproduce_catalogs.py",
+    "irsa_tools_check.json": "backend/scripts/compare_irsa_tools.py",
+    "wavecal_": "backend/scripts/reproduce_wavecal.py",
+    "epsf_check.json": "backend/scripts/reproduce_epsf.py",
+    "psfsub_check.json": "backend/scripts/reproduce_psfsub.py",
+    "jointpsf_check.json": "backend/scripts/reproduce_jointpsf.py",
+    "motion_check.json": "backend/scripts/reproduce_motion.py",
+    "motion_followup.json": "backend/scripts/reproduce_motion_followup.py",
+    "linking_observer_vectors.json": "backend/scripts/extract_linking_observer_vectors.py",
+    "naive_baseline.json": "backend/scripts/reproduce_pair_check.py",
+    "refused_pairs.": "backend/scripts/reproduce_pair_check.py",
+    "channel_reliability.json": "backend/scripts/make_channel_reliability.py",
+    "target_verdicts.json": "backend/scripts/make_target_verdicts.py",
+    "proper_motion.json": "backend/scripts/proper_motion.py",
+    "false_colour.json": "backend/scripts/make_false_colour.py",
+}
+
+
+def writer_of(name: str) -> str | None:
+    for key, script in WRITER.items():
+        if name == key or (key.endswith(("_", ".")) and name.startswith(key)):
+            return script
+    return None
+
+
+def build() -> list[dict]:
+    rows = []
+    for p in sorted(EVID.iterdir()):
+        if p.name == MANIFEST.name or not p.is_file():
+            continue
+        data = p.read_bytes()
+        rows.append({"file": f"submission/evidence/{p.name}", "sha256": hashlib.sha256(data).hexdigest(),
+                     "bytes": len(data), "written_by": writer_of(p.name)})
+    return rows
+
+
+def main():
+    m = json.loads(MANIFEST.read_text())
+    m["files"] = build()
+    MANIFEST.write_text(json.dumps(m, indent=1))
+    print(len(m["files"]), "files indexed")
+
+
+if __name__ == "__main__":
+    main()
