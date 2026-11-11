@@ -20,6 +20,8 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import hipparchusLogo from "./assets/hipparchus-logo_ai.png";
 import aethenovaLogo from "./assets/aethenova-logo_ai.png";
+import heroArt from "./assets/hero_art.svg?raw";
+import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
 import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
@@ -311,20 +313,29 @@ export default function App() {
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <h1 className="embed-title">HIPPARCHUS</h1>
       ) : (
-        <header>
-          <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
-            onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
-          {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
-              at this size that mark is hard to read, so the line below them states it as text. */}
-          <div className="brand">
-            <img src={hipparchusLogo} alt="HIPPARCHUS logo" />
-            <img src={aethenovaLogo} alt="Team AETHENOVA logo" />
+        <header className="hero">
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-stars" /><div className="hero-limb" /><div className="hero-sun" />
+            <span dangerouslySetInnerHTML={{ __html: heroArt }} />
           </div>
-          <p className="ai">Both logos are AI-generated.</p>
-          <h1>HIPPARCHUS</h1>
-          <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
-          <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
-          <p className="team">Team AETHENOVA · The universe is never still.</p>
+          <div className="hero-inner">
+            <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
+              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+            {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
+                at this size that mark is hard to read, so the line below them states it as text. */}
+            <div className="brand">
+              <img src={hipparchusLogo} alt="HIPPARCHUS logo" />
+              <img src={aethenovaLogo} alt="Team AETHENOVA logo" />
+            </div>
+            <p className="ai">Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
+            <div className="hero-scrim">
+              <h1>HIPPARCHUS</h1>
+              <p className="tagline">Ancient curiosity. Infinite discovery.</p>
+              <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
+              <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
+              <p className="team">Team AETHENOVA · The universe is never still.</p>
+            </div>
+          </div>
         </header>
       )}
 

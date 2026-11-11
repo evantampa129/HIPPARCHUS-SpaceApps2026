@@ -158,13 +158,13 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     });
   }
 
-  test("both pages load the same bundled serif and nothing from outside", async () => {
+  test("both pages set the title in the bundled geometric sans (Jost) and load nothing from outside", async () => {
     const { page: a, ctx: c1 } = await open("app", "1300", "dark");
     const { page: j, ctx: c2 } = await open("judge", "1300", "dark");
     const fam = async (p) => p.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily);
-    assert.match(await fam(a), /LM Roman/);
-    assert.match(await fam(j), /LM Roman/);
-    for (const p of [a, j]) assert.ok(await p.evaluate(() => document.fonts.check('bold 16px "LM Roman"')), "LM Roman did not load");
+    assert.match(await fam(a), /Jost/);
+    assert.match(await fam(j), /Jost/);
+    for (const p of [a, j]) assert.ok(await p.evaluate(() => [...document.fonts].some((f) => f.family.replace(/"/g, "") === "Jost" && f.status === "loaded")), "Jost did not load");
     await c1.close(); await c2.close();
     assert.deepEqual(suite.external, [], "an external request was attempted");
   });

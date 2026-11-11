@@ -13,7 +13,7 @@ header h1 { margin: 8px 0 4px; }
 .ai { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .flow { margin: 6px 0 0; font-weight: 600; letter-spacing: .04em; color: var(--accent); overflow-wrap: anywhere; }
 @media (max-width: 820px) { .brand img { height: 64px; } }
-h1 { margin: 0; letter-spacing: 0.08em; font-family: var(--font-serif); }
+h1 { margin: 0; letter-spacing: 0.08em; font-family: var(--font-display); }  /* the serif stays in the PDF and LaTeX reports only */
 h2 { margin: 0 0 10px; font-size: 1.1rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .sub { margin: 2px 0 0; color: var(--muted); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }

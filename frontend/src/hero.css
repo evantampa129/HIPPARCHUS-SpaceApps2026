@@ -1,0 +1,35 @@
+/* The AETHENOVA hero of the app and of Judge Mode (the Judge Mode build reads this file): always dark, in both themes.
+   After the AI-generated AETHENOVA banner: deep space, an Earth limb with a blue glow and an orange sunrise, an orbit swoosh ending in a four-point star.
+   Every colour is a design token; the art is CSS gradients and one inline SVG (no raster), static, so reduced motion needs nothing extra.
+   The text sits on a scrim over an opaque space-black base, so its contrast can be measured. */
+.hero { position: relative; overflow: hidden; isolation: isolate; background-color: var(--id-space); color: var(--hero-text); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; padding: 14px 16px 20px; }
+.hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-stars { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 6% 18%, var(--white), transparent 100%), radial-gradient(1px 1px at 14% 62%, var(--white), transparent 100%),
+    radial-gradient(1.5px 1.5px at 23% 30%, var(--white), transparent 100%), radial-gradient(1px 1px at 31% 82%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 39% 12%, var(--white), transparent 100%), radial-gradient(1.5px 1.5px at 47% 48%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 55% 24%, var(--white), transparent 100%), radial-gradient(1px 1px at 63% 70%, var(--white), transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 10%, var(--white), transparent 100%), radial-gradient(1px 1px at 79% 38%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 87% 78%, var(--white), transparent 100%), radial-gradient(1.5px 1.5px at 94% 26%, var(--white), transparent 100%),
+    radial-gradient(1px 1px at 97% 56%, var(--white), transparent 100%), radial-gradient(1px 1px at 3% 90%, var(--white), transparent 100%);
+  opacity: .7; }
+.hero-limb { position: absolute; left: 50%; top: 68%; width: 150%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, var(--id-limb-deep) 0%, var(--id-space-2) 16%, var(--id-space) 55%);
+  box-shadow: 0 -2px 10px 1px color-mix(in srgb, var(--id-limb) 85%, transparent), 0 -14px 48px 6px color-mix(in srgb, var(--id-limb) 28%, transparent); }
+.hero-sun { position: absolute; right: 12%; top: 46%; width: 38%; max-width: 420px; aspect-ratio: 2 / 1;
+  background: radial-gradient(closest-side, var(--id-sunrise) 0%, color-mix(in srgb, var(--id-sunrise) 45%, transparent) 28%, transparent 100%); opacity: .85; }
+.hero-orbit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-orbit .hs-white { stop-color: var(--white); } .hero-orbit .hs-red { stop-color: var(--id-swoosh); } .hero-orbit .hs-white-fill { fill: var(--white); }
+.hero-inner { position: relative; }
+.hero .theme-toggle { background: var(--hero-btn); color: var(--hero-text); border-color: var(--hero-btn-line); }
+.hero .brand img { height: 72px; }
+.hero .ai { color: var(--hero-muted); }
+.hero-scrim { width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 14px 20px 16px; text-align: center; background-color: var(--hero-scrim); border-radius: 12px; }
+.hero h1 { margin: 0; padding-left: .3em; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 7.5vw, 3.4rem); letter-spacing: .3em; text-transform: uppercase; color: var(--hero-text); line-height: 1.1; overflow-wrap: anywhere; }
+.hero .tagline { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(.7rem, 2.4vw, .95rem); letter-spacing: .28em; text-transform: uppercase; color: var(--hero-text); text-wrap: balance; }
+.hero .sub, .hero .team { color: var(--hero-muted); }
+.hero .sub { margin: 10px auto 0; max-width: 62ch; }
+.hero .flow { color: var(--hero-accent); }
+.hero .team { margin-top: 6px; }
+@media (max-width: 820px) { .hero .brand img { height: 56px; } .hero { padding: 12px 12px 16px; } .hero-scrim { padding: 12px 12px 14px; } }
