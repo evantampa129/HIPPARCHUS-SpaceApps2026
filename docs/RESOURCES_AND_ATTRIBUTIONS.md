@@ -58,6 +58,7 @@ We queried SIMBAD on the CfA mirror because CDS Strasbourg was offline on 15 Nov
 | [Manim Community](https://www.manim.community/) | 0.22.1 | Data-driven explainer clips in the film | MIT | — |
 | [Remotion](https://www.remotion.dev/license) | 4.0.543 | Film composition | Remotion licence (free for teams of up to 3) | — |
 | [Inter](https://rsms.me/inter/) font | 4.x | Film typography (`video/remotion/public/fonts/`) | SIL OFL 1.1 (`OFL.txt` next to the fonts) | — |
+| [Jost](https://github.com/indestructible-type/Jost) font (via `@fontsource/jost` 5.3.1) | 5.3.1 | Hero title and tagline of the app and Judge Mode (`design/fonts/`, `frontend/src/assets/fonts/`, `docs/fonts/`; latin 400 and 600, WOFF2) | SIL OFL 1.1 (`Jost-OFL.txt` next to the fonts) | — |
 | [FFmpeg](https://ffmpeg.org/legal.html) | 6.1.1 (Ubuntu build) | Ambient audio, encoding checks | LGPL/GPL | — |
 
 The versions come from `backend/.venv`, `visualizations/manim/requirements.txt` and the `package.json` files.
