@@ -234,6 +234,9 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
 
   test("theme toggle: the light theme changes the colours, is remembered, labelled by what it does, and the header still fits at 320 px", async () => {
     await page.setViewportSize({ width: 1300, height: 1000 });
+    // With no saved choice the system setting decides (index.html, before the first paint); this test starts from a dark system. The light-system case is
+    // covered by style_parity.e2e.mjs ("first paint already has the chosen theme").
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(`${base}/`);
     const toggle = page.getByTestId("theme-toggle");
     await toggle.waitFor();
@@ -256,6 +259,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.getByTestId("theme-toggle").click();
     await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(13, 18, 32)");
     await page.evaluate(() => localStorage.removeItem("hipparchus.theme"));
+    await page.emulateMedia({ colorScheme: null });
   });
 
   test("the embed layout has no theme toggle", async () => {
