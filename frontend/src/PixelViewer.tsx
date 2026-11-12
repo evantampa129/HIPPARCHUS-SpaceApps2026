@@ -1,9 +1,13 @@
+// HIPPARCHUS: Interactive pixel viewer for a cutout (stretch, colour map, apertures, export).
+// Pipeline stage: Observe. Inputs: Grid and viewer options. Outputs: canvas drawing and PNG export.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Grid } from "./api";
 import {
   CREDIT, DIVERGING_MAPS, SEQUENTIAL_MAPS, STRETCHES, Stretch, addPngText, download, lut, percentile,
   prefersReducedMotion, stretch,
 } from "./imaging";
+import OverlayControls, { useOverlays } from "./QualityOverlays";
+import { FlaggedPixel, SIGMA_CMAP, planePixels, sigmaScale } from "./overlays";
 
 // Native-pixel viewer for SPHEREx cutouts. We draw every 6.15" pixel as a flat
 // square (nearest neighbour) and never smooth: a cutout is ~29x29 pixels, and
@@ -22,6 +26,7 @@ export interface PixelViewerProps {
   meta: Record<string, string>; // goes into the exported PNG, as text and as tEXt chunks
   fileStem: string;
   view?: View; onView?: (v: View) => void; // lets several viewers share zoom and pan
+  overlaysPath?: string;    // when given (single-epoch viewer), the two opt-in overlays are offered; they are fetched only when switched on
 }
 
 type Clip = "p1max" | "p05" | "p1" | "maxabs" | "s3" | "s5" | "s10";
@@ -47,6 +52,7 @@ const fmtv = (v: number) => {
 interface DrawOpts {
   grid: Grid; masked: number[][]; lo: number; hi: number; st: Stretch; cmap: string;
   showMask: boolean; showAp: boolean; x: number; y: number; rAp: number; annulus: [number, number];
+  flagged?: FlaggedPixel[];   // pixels of the one flag plane chosen in the overlay controls, drawn as outlines (not colour alone)
 }
 
 // One drawing routine for screen and export, so the file is exactly what was shown.
@@ -87,6 +93,23 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, scale: number
       ctx.beginPath(); ctx.moveTo(x0, y0 + scale); ctx.lineTo(x0 + scale, y0); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + scale, y0 + scale); ctx.stroke();
     }
+  }
+  if (o.flagged?.length) {
+    // Dashed outline for a flagged pixel; a second, solid inner square when it also lies inside the aperture. The pattern, not the colour, carries
+    // the meaning, and the black halo keeps it visible on every colour map.
+    const inset = Math.min(2, scale / 6), inner = Math.max(scale * 0.3, 2);
+    for (const q of o.flagged) {
+      const x0 = sx(q.i - 0.5), y0 = sy(q.j + 0.5);
+      ctx.setLineDash([Math.max(2, scale / 4), Math.max(2, scale / 5)]);
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.95)"; ctx.strokeRect(x0 + inset, y0 + inset, scale - 2 * inset, scale - 2 * inset);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffff"; ctx.strokeRect(x0 + inset, y0 + inset, scale - 2 * inset, scale - 2 * inset);
+      if (q.inAperture) {
+        ctx.setLineDash([]);
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.95)"; ctx.strokeRect(x0 + inner, y0 + inner, scale - 2 * inner, scale - 2 * inner);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffff"; ctx.strokeRect(x0 + inner, y0 + inner, scale - 2 * inner, scale - 2 * inner);
+      }
+    }
+    ctx.setLineDash([]);
   }
   if (o.showAp) {
     const ring = (r: number, color: string, dash: number[]) => {
@@ -141,6 +164,14 @@ export default function PixelViewer(p: PixelViewerProps) {
   const cv = useRef<HTMLCanvasElement>(null);
   const cb = useRef<HTMLCanvasElement>(null);
   const helpId = useId();
+  const ov = useOverlays(p.overlaysPath);
+  const sigma = ov.sigmaOn ? sigmaScale(ov.data?.uncertainty) : null;     // the stored variance's 1-sigma, drawn in place of the flux
+  const sigmaGrid = sigma ? ov.data!.uncertainty.grid : null;
+  const unit = sigma ? ov.data!.uncertainty.unit : p.unit;
+  const flagged = useMemo(() => {
+    const pl = ov.flagOn ? ov.data?.flags.planes.find((q) => q.name === ov.plane) : undefined;
+    return pl && ov.data ? planePixels(pl, ov.data.geometry, ov.data.shape) : undefined;
+  }, [ov.flagOn, ov.data, ov.plane]);
 
   useEffect(() => {
     if (!blink || p.frames.length < 2) return;
@@ -167,11 +198,11 @@ export default function PixelViewer(p: PixelViewerProps) {
     return [percentile(vals, 1), Math.max(...vals)];
   }, [p.frames, p.masked, p.kind, clip]);
 
-  const stEff: Stretch = p.kind === "flux" ? st : "linear";
-  const stretchLabel = p.kind === "flux" ? `${STRETCHES.find((s) => s.id === st)!.label} stretch` : "linear, symmetric about 0";
+  const stEff: Stretch = sigma ? "linear" : p.kind === "flux" ? st : "linear";
+  const stretchLabel = sigma ? "linear, 1-sigma of the stored variance" : p.kind === "flux" ? `${STRETCHES.find((s) => s.id === st)!.label} stretch` : "linear, symmetric about 0";
   const opts: DrawOpts = {
-    grid: p.frames[Math.min(fi, p.frames.length - 1)].data, masked: p.masked, lo, hi, st: stEff, cmap,
-    showMask, showAp, x: p.x, y: p.y, rAp: p.rAp, annulus: p.annulus,
+    grid: sigmaGrid ?? p.frames[Math.min(fi, p.frames.length - 1)].data, masked: p.masked, lo: sigma ? sigma.lo : lo, hi: sigma ? sigma.hi : hi, st: stEff,
+    cmap: sigma ? SIGMA_CMAP : cmap, showMask, showAp, x: p.x, y: p.y, rAp: p.rAp, annulus: p.annulus, flagged,
   };
 
   useEffect(() => {
@@ -204,7 +235,7 @@ export default function PixelViewer(p: PixelViewerProps) {
       const bctx = b.getContext("2d")!;
       bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       bctx.clearRect(0, 0, size, 44);
-      colourbar(bctx, 4, 2, size - 8, 10, cmap, stEff, lo, hi, p.unit, stretchLabel,
+      colourbar(bctx, 4, 2, size - 8, 10, opts.cmap, stEff, opts.lo, opts.hi, unit, stretchLabel,
         getComputedStyle(document.body).color || "#e6ebf5");
     }
   });
@@ -244,7 +275,7 @@ export default function PixelViewer(p: PixelViewerProps) {
     const [i, j] = pixelAt(e);
     const v = opts.grid[j]?.[i];
     if (i < 0 || j < 0 || i >= w || j >= h) { setHover(""); return; }
-    setHover(`pixel (${i}, ${j}): ${v == null ? "no data" : `${fmtv(v)} ${p.unit}`}${p.masked[j]?.[i] ? " · masked" : ""}`);
+    setHover(`pixel (${i}, ${j}): ${v == null ? "no data" : `${sigma ? "1-sigma " : ""}${fmtv(v)} ${unit}`}${p.masked[j]?.[i] ? " · masked" : ""}`);
   };
 
   const zoomBy = (f: number) => setView({ ...view, zoom: Math.min(16, Math.max(1, view.zoom * f)) });
@@ -269,7 +300,9 @@ export default function PixelViewer(p: PixelViewerProps) {
     const lines = [
       `${p.title} — ${p.frames[Math.min(fi, p.frames.length - 1)].label}`,
       ...Object.entries(p.meta).map(([k, v]) => `${k}: ${v}`),
-      `Display: ${stretchLabel}; limits ${fmtv(lo)} to ${fmtv(hi)} ${p.unit}; colour map ${cmap}; nearest-neighbour, no smoothing.`,
+      `Display: ${stretchLabel}; limits ${fmtv(opts.lo)} to ${fmtv(opts.hi)} ${unit}; colour map ${opts.cmap}; nearest-neighbour, no smoothing.`,
+      ...(sigma ? ["Uncertainty map: the square root of the stored VARIANCE extension, a display of the stored values, not a measurement and not a calibrated error bar."] : []),
+      ...(flagged ? [`Flag plane ${ov.plane}: dashed outline = flagged pixel, with a solid inner square when inside the aperture (display of the stored plane).`] : []),
       `Overlays: ${showAp ? `aperture r=${p.rAp} px (cyan), sky annulus ${p.annulus[0]}–${p.annulus[1]} px (yellow, dashed)` : "none"}${showMask ? "; masked pixels hatched" : ""}; grey = no data.`,
     ];
     const W = Math.max(imgW + 2 * pad, 760);
@@ -281,7 +314,7 @@ export default function PixelViewer(p: PixelViewerProps) {
     ctx.save(); ctx.translate((W - imgW) / 2, pad);
     draw(ctx, imgW, imgH, S, (w - 1) / 2, (h - 1) / 2, opts);
     ctx.restore();
-    colourbar(ctx, (W - imgW) / 2, pad + imgH + 8, imgW, 10, cmap, stEff, lo, hi, p.unit, stretchLabel, "#e6ebf5");
+    colourbar(ctx, (W - imgW) / 2, pad + imgH + 8, imgW, 10, opts.cmap, stEff, opts.lo, opts.hi, unit, stretchLabel, "#e6ebf5");
     ctx.fillStyle = "#e6ebf5"; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
     let yy = pad + imgH + 52;
     for (const l of lines) { ctx.fillText(l, pad, yy, W - 2 * pad); yy += 16; }
@@ -298,7 +331,7 @@ export default function PixelViewer(p: PixelViewerProps) {
   return (
     <div className="pv" ref={wrap}>
       <canvas ref={cv} className="pv-canvas" style={{ width: size, height: size }} tabIndex={0} role="img"
-        aria-label={`${p.title}, ${p.frames[Math.min(fi, p.frames.length - 1)].label}. ${w} by ${h} native pixels.`}
+        aria-label={`${sigma ? "Uncertainty (1-sigma) map of the stored variance: " : ""}${p.title}, ${p.frames[Math.min(fi, p.frames.length - 1)].label}. ${w} by ${h} native pixels.${flagged ? ` Flag plane ${ov.plane} outlined.` : ""}`}
         aria-describedby={helpId}
         onKeyDown={onKey}
         onPointerDown={(e) => { (e.target as Element).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, v: view }; }}
@@ -335,8 +368,9 @@ export default function PixelViewer(p: PixelViewerProps) {
           <label className="check"><input type="checkbox" checked={showAp} onChange={(e) => setShowAp(e.target.checked)} /> Aperture and sky annulus</label>
           <label className="check"><input type="checkbox" checked={showMask} onChange={(e) => setShowMask(e.target.checked)} /> Hatch masked pixels</label>
         </div>
+        {p.overlaysPath && <OverlayControls c={ov} rAp={p.rAp} annulus={p.annulus} />}
         <p className="hint">
-          Limits {fmtv(lo)} to {fmtv(hi)} {p.unit}{p.frames.length > 1 ? ", shared by both epochs" : ""}; flagged pixels are left out of the limits.
+          Limits {fmtv(opts.lo)} to {fmtv(opts.hi)} {unit}{p.frames.length > 1 ? ", shared by both epochs" : ""}; {sigma ? "the smallest and largest stored 1-sigma values." : "flagged pixels are left out of the limits."}
           Cyan: photometry aperture, r = {p.rAp} px ({(p.rAp * p.pixelArcsec).toFixed(1)}″). Yellow dashed: sky annulus {p.annulus[0]}–{p.annulus[1]} px.
           One square = one SPHEREx pixel ({p.pixelArcsec.toFixed(2)}″); zooming only enlarges it.
         </p>
