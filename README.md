@@ -166,6 +166,29 @@ Per-channel reliability of the stored epochs: [`report/figures/channel_reliabili
 
 The status of every other result, including what is EXPERIMENTAL or NOT ADOPTED, is in the table under [How we know it works](#how-we-know-it-works) and in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
+<!-- live-qa:start -->
+## What the live QA found and what we fixed
+
+On 6 December 2026 we tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It found 14 issues: 3 high, 5 medium, 6 low. The comparison logic itself (what may be compared, and the refusal of everything else with a reason) behaved as specified; the faults lay around it. Each fix below is in the repository and covered by an automated test. None is marked verified yet: that happens only after the same test is repeated on the redeployed Space.
+
+| # | Severity | What the test found | What we changed | Status |
+|---|---|---|---|---|
+| AN-01 | high | The Candidates tab said its evidence file was missing: the data files were not in the Space image. | The image now ships the candidates file and the evidence registry, and a staging test fails if any file the API reads is missing. | Fixed in the repository, awaiting the live re-test |
+| AN-02 | high | Every live run silently used only the first 30 epochs, so the newest data were never measured and live RW Aur gave 3 valid pairs where the stored run has 8. | The cap keeps the first and the last epoch and spreads the rest across visits and releases; presets run on all stored epochs; the page says “n of N epochs used”. | Fixed in the repository, awaiting the live re-test |
+| AN-03 | high | The rate limit stopped a visitor after about 2 analyses, counted cached results too, wiped the result on screen and its countdown did not move. | Cached results no longer count, about 10 live analyses per hour are allowed, the result stays on a 429, and the countdown runs. | Fixed in the repository, awaiting the live re-test |
+| AN-04 | medium | The robustness table (stored 56-epoch run, ×2.56) sat under a live result (×1.67) with no word on why they differ. | Every table of numbers now names the run it was computed on (id, stored or live, date, epochs). | Fixed in the repository, awaiting the live re-test |
+| AN-05 | medium | “Stable, so the calibration agrees” was said of a 10% control-star offset, and a near non-detection was called “no change”. | A calibration floor measured from the stored control stars is shown beside the statistical significance; the wording for stability and low S/N was corrected. | Fixed in the repository, awaiting the live re-test |
+| AN-06 | medium | The same-visit null test ran zero times on all three targets but was presented as a working check. | The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.md lists what each check did. | Fixed in the repository, awaiting the live re-test |
+| AN-07 | medium | Deployment and development text was shown to visitors, and two official targets showed no data. | The evidence directory is now set inside the image, so the deployment message no longer appears for the stored targets. | Partly fixed: the file staging is fixed; the stored cutouts of ε Indi B and R Dra are not redistributed, so those two stay without stored data |
+| AN-08 | medium | After the name resolver applied Vega’s proper motion, the Analysis form said no proper motion was known. | The resolver’s proper motion is carried over to the Analysis form. | Fixed in the repository, awaiting the live re-test |
+| AN-09 | low | The “Read as” line mixed the input degrees with the proper-motion-corrected sexagesimal position. | Both positions are shown and labelled, with their epoch. | Fixed in the repository, awaiting the live re-test |
+| AN-10 | low | The preset epoch was written as ~2025.9 in one place and 2026.0 in another. | One preset epoch everywhere. | Fixed in the repository, awaiting the live re-test |
+| AN-11 | low | Flux was given in “MJy/sr summed over aperture pixels”, which is not a flux unit, and Analysis had no mJy. | The unit is labelled honestly and an mJy choice was added. | Fixed in the repository, awaiting the live re-test |
+| AN-12 | low | Some wavelengths at the star fell outside the detector’s bandpass (0.739 and 1.120 µm). | The edge extrapolation of the wavelength solution was investigated (corrective action AN-08 to AN-12 in the report). | Fixed in the repository, awaiting the live re-test |
+| AN-13 | low | Every analysis asked for a motion track that does not exist and got a 404. | The request is skipped when there is no proper-motion evidence. | Fixed in the repository, awaiting the live re-test |
+| AN-14 | low | Small interface faults: no progress indicator, preset buttons vanishing, the All-Sky centre not following the form, a wrong word (“below”), saturated cores drawn as black holes. | A progress indicator, kept presets, a centre that follows the form, the corrected wording and masked saturated cores. | Fixed in the repository, awaiting the live re-test |
+<!-- live-qa:end -->
+
 ## Reproduce the results
 
 [`REPRODUCE.md`](REPRODUCE.md) maps each group of numbers in this README to its evidence file, the command that writes it and what the command needs (offline, cache or network); a test checks that every file and command it names exists.
