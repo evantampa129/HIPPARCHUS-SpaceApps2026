@@ -1,6 +1,21 @@
 # Proposal: an independent check of the RW Aurigae brightening
 
-**Status: PROPOSAL ONLY. Nothing has been downloaded. This needs the team owner's written approval before any data are fetched.**
+**Status (7 December 2026): APPROVED by the owner; first attempt made; NOT YET RUN. The check has no result yet.**
+
+### Attempt log
+
+- **Terms read.** ASAS-SN asks that publications using its light curves cite Shappee et al. (2014) and Kochanek et al. (2017), and credits grant GBMF5490 for making the light curves public; it asks for a small number of light curves per user (the page says to contact the team above 100 objects). The AAVSO Data Usage Guidelines (October 2025) ask for the recommended acknowledgement text for the AAVSO International Database and the AAVSO facility keyword in publications. We will use that wording exactly; redistribution of the rows in this repository is not assumed, so only the query, the date, a checksum and the derived numbers will be published.
+- **ASAS-SN Sky Patrol v1 (public web service, one request):** RW Aur is in it (source AP617882, 1.9 arcsec from the position, 166 epochs, mean V 11.93, data release DR9), but the light curve ends at HJD 2458384 (November 2018). It does **not** cover the SPHEREx epochs (September 2025 to September 2026), so it cannot test the brightening. This is recorded as a finding of the attempt, not as support or contradiction. About 7 KB was retrieved and is not kept in the repository.
+- **ASAS-SN Sky Patrol v2** (continuously updated) would cover the dates, but its supported access is through the `pyasassn` Python client; installing that package in a throwaway environment was not permitted in this session, so it was not tried.
+- **AAVSO:** the public data pages are behind a bot challenge and the web-observation results address redirects to a page that returns "not found" for a plain request. No workaround was attempted. The AAVSO data-access portal needs to be used by a person, or an AAVSO-supported API route has to be named.
+
+### What is needed to finish (owner)
+
+1. Either allow installing `pyasassn` in a throwaway environment outside the repository for one cone search at the RW Aur position (one light curve, same volume as above), or
+2. download the RW Aur observations for 2025-08-15 to 2026-10-01 from the AAVSO data-access portal yourself and place the file where the check can read it (the file stays out of the repository unless the terms allow it).
+
+The method, windows and pass and fail rule below are unchanged.
+
 
 ## Why
 
