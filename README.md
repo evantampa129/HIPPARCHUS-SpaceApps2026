@@ -53,6 +53,23 @@ within the same visit, minutes apart, where only the wavelength differs
 
 [Open Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (nothing to install), [run it locally](#run-it), or check two of your own exposures with `check_pair(a, b)` ([Reproduce the results](#reproduce-the-results)).
 
+### Try it live (not deployed by us)
+
+There is no live server behind the links above: Hugging Face asks for a paid plan for Docker Spaces and we kept the project at zero cost. The repository holds a ready live configuration for anyone with a Space, `deploy/Dockerfile.live`. It serves the built web page and the API in live mode, so a visitor can search a position and have the server read the SPHEREx cutouts from IRSA. We checked it by starting it locally with its settings (health check 200, POST refused 405, deployment check without errors); we did not build the image or run it on Hugging Face.
+
+What bounds it: outbound host names are limited to IRSA and the catalogue services (`hipparchus/egress.py`; an in-process guard, not a firewall), one global daily allowance of 20 analyses, 100 searches and 1 GiB of downloads, 6 analyses per visitor per hour, 1 analysis at a time, at most 30 epochs per analysis, GET only, and no job API.
+
+```bash
+HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --stage /tmp/hipparchus-live   # stage the allowlisted files
+docker build -t hipparchus-live /tmp/hipparchus-live                              # optional local check
+docker run --rm -p 7860:7860 hipparchus-live                                       # open http://localhost:7860
+hf auth login                                                                      # a write token
+hf repos create YOUR_NAME/hipparchus --type space --sdk docker --public --exist-ok
+hf upload YOUR_NAME/hipparchus /tmp/hipparchus-live . --repo-type space --commit-message "Deploy live demo"
+```
+
+The Space's disk is not persistent, so the first analysis after a restart downloads its cutouts again (about 7 minutes for RW Aur). `HIPPARCHUS_PROXY_DECLARED=1` is our attestation that the container is reachable only through the Space's proxy; check that before you rely on the per-visitor limits.
+
 ## Who this helps
 
 - **Citizen-science volunteers.** The challenge points to Backyard Worlds, where volunteers look for moving objects in infrared images. Before a volunteer or a project reports a mover or a change in SPHEREx data, the pair check says whether the two exposures can be compared at all, and why not. We have not tested it with that project; this is how it could be used.

@@ -152,3 +152,26 @@ def test_no_manifest_contains_a_secret_or_a_hosting_credential():
             s = p.read_text()
             assert not re.search(r"(?i)(password|secret|token|api[_-]?key)\s*[:=]\s*['\"]?[A-Za-z0-9/+_-]{16,}", s), p.name
             assert "BEGIN PRIVATE KEY" not in s and not re.search(r"\bhf_[A-Za-z0-9]{20,}", s), p.name
+
+
+# ------------------------------------------------------------------ live Dockerfile (Hugging Face Space)
+def test_live_dockerfile_is_bounded_unprivileged_and_limited_to_the_archive_and_catalogues():
+    d = code("Dockerfile.live")
+    assert "HIPPARCHUS_PUBLIC=1" in d and "HIPPARCHUS_PUBLIC_LIVE=1" in d and "HIPPARCHUS_LIVE_BUDGET=1" in d
+    users = re.findall(r"^USER\s+(\S+)", d, re.MULTILINE)
+    assert users and users[-1] not in ("root", "0") and "HEALTHCHECK" in d and "EXPOSE 7860" in d
+    hosts = re.search(r"HIPPARCHUS_EGRESS_ALLOW=(\S+)", d).group(1).rstrip("\\").split(",")
+    from hipparchus import egress
+    assert tuple(hosts) == egress.LIVE_HOSTS
+    for f in ("--no-proxy-headers", "--limit-concurrency", "exec uvicorn", "HIPPARCHUS_RATE_ANALYZE", "HIPPARCHUS_MAX_ANALYSES"):
+        assert f in d, f
+    assert "HIPPARCHUS_SYNTHETIC" not in d and "HIPPARCHUS_JOBS_DB" not in d and "COPY data/cache" not in d
+
+
+def test_live_dockerfile_passes_the_deployment_check_without_errors():
+    from hipparchus import deploycheck
+    d = code("Dockerfile.live")
+    env = dict(re.findall(r"(HIPPARCHUS_\w+)=(\S+?)\s*\\?$", d, re.MULTILINE))
+    env["HIPPARCHUS_RUNTIME_MANIFEST_DIR"] = "/nonexistent-root/data/runtime/manifests"
+    findings = [f for f in deploycheck.check(env) if f.severity == "error" and f.rule != "BUDGET-FILE"]
+    assert findings == []
