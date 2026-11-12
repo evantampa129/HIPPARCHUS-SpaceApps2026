@@ -54,16 +54,16 @@ describe("Position form and official targets (offline)", { skip: required ? fals
 
   test("the warning region is a polite live region and the optional fields are collapsed by default", async () => {
     assert.equal(await status().getAttribute("aria-live"), "polite");
-    assert.equal(await page.locator("details.adv").evaluate((d) => d.open), false);
+    assert.equal(await page.locator("[data-testid=advanced]").evaluate((d) => d.open), false);
     assert.equal(await page.getByLabel("Epoch (decimal year)").isVisible(), false);
   });
 
   test("the epoch and the stored proper motion move the official coordinates onto the preset: the warning goes, the notice says how far", async () => {
     await page.getByRole("button", { name: "Search anyway" }).waitFor();
     // keyboard: the summary opens with Enter
-    await page.locator("details.adv summary").focus();
+    await page.locator("[data-testid=advanced] summary").focus();
     await page.keyboard.press("Enter");
-    assert.equal(await page.locator("details.adv").evaluate((d) => d.open), true);
+    assert.equal(await page.locator("[data-testid=advanced]").evaluate((d) => d.open), true);
     await page.getByLabel("Epoch (decimal year)").fill("2010.5");
     await page.getByLabel("PM RA, mu_alpha cos delta (mas/yr)").fill("-8123.7");
     await page.getByLabel("PM Dec (mas/yr)").fill("673.2");
@@ -110,7 +110,7 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     assert.equal(await page.getByLabel("Epoch (decimal year)").inputValue(), "2010.5");
     assert.equal(await page.getByLabel("PM RA, mu_alpha cos delta (mas/yr)").inputValue(), "-8123.7");
     assert.equal(await page.getByLabel("PM Dec (mas/yr)").inputValue(), "673.2");
-    assert.equal(await page.locator("details.adv").evaluate((d) => d.open), true);
+    assert.equal(await page.locator("[data-testid=advanced]").evaluate((d) => d.open), true);
     await page.getByTestId("position-propagation").filter({ hasText: "Moved from epoch 2010.5" }).waitFor({ timeout: 10000 });
     await page.getByRole("button", { name: "Use the WISE 0855-0714 preset position" }).click();
     assert.equal(await page.getByLabel("RA (deg)").inputValue(), "133.76");

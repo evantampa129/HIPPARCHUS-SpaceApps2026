@@ -138,14 +138,14 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
       if (/^How stable/.test(String(heading.source.slice(1)))) assert.equal(source, "stored");
       else assert.match(source, /^(cached|live|stored)$/);
     }
-    const summary = sections.filter({ has: page.locator(".stats") }).first();
+    const summary = sections.filter({ has: page.locator("[data-testid=run-stats]") }).first();
     const tag = (await summary.getByTestId("run-tag").innerText()).trim();
     assert.match(tag, /^Run [0-9a-f]{8} \((cached|live|stored), \d{4}-\d{2}-\d{2}, \d+ epochs?\)$/);
     assert.equal(await summary.getByTestId("run-tag").getAttribute("data-run"), tagged[0], "the comparison table is not from the run of the summary");
     assert.match(tagged[2], /\.json$/, "the stability table names the stored evidence file it was computed on");
     // No section that holds a stat block or a table of numbers lacks a label.
     const bare = await page.evaluate(() => [...document.querySelectorAll("section.card")]
-      .filter((s) => (s.querySelector(".stats, table.pairs, svg.timeline")) && !s.querySelector("[data-testid=run-tag]")).length);
+      .filter((s) => (s.querySelector("[data-testid=run-stats], [data-testid=pairs-table], [data-testid=timeline]")) && !s.querySelector("[data-testid=run-tag]")).length);
     assert.equal(bare, 0, "a section with numbers has no run label");
     await page.close();
   });
@@ -157,7 +157,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await label.waitFor({ timeout: 60000 });
     assert.equal(await label.innerText(), "Stored run, all 56 epochs");
     assert.match(await page.getByTestId("stability-note").innerText(), /stored evidence file for the whole series/);
-    const stats = await page.locator(".stats").first().innerText();
+    const stats = await page.locator("[data-testid=run-stats]").first().innerText();
     if (/null test not possible/.test(stats)) {
       assert.match(await page.getByTestId("null-test-status").innerText(), /^Null test not possible for this target, because .*not a pass/s);
     } else {
@@ -187,7 +187,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
     const wl = page.getByTestId("chart-wavelength");
     await wl.waitFor();
-    const nEpochs = await page.locator(".timeline circle").count();
+    const nEpochs = await page.locator("[data-testid=timeline] circle").count();
     assert.equal(await wl.locator("circle.pt").count(), nEpochs, "the wavelength chart has one point per epoch");
     const flux = page.getByTestId("chart-flux");
     const nFlux = await flux.locator("circle.pt").count();
@@ -198,7 +198,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const id = label.split(",")[0];
     await target.click();
     assert.equal(await target.getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator(`.timeline circle[aria-label^="Epoch ${id},"]`).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(`[data-testid=timeline] circle[aria-label^="Epoch ${id},"]`).getAttribute("aria-pressed"), "true");
     // the keyboard works too
     const other = wl.locator("circle.pt").nth(2);
     await other.focus();
@@ -207,10 +207,10 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     // hovering a square of the trust map marks the two exposures of that pair in the timeline and in both charts
     const cell = page.getByTestId("tm-cell").nth(3);
     await cell.hover();
-    assert.equal(await page.locator(".timeline circle.hl").count(), 2);
+    assert.equal(await page.locator("[data-testid=timeline] circle.hl").count(), 2);
     assert.equal(await wl.locator("circle.pt.hl").count(), 2);
     await page.mouse.move(5, 5);
-    assert.equal(await page.locator(".timeline circle.hl").count(), 0);
+    assert.equal(await page.locator("[data-testid=timeline] circle.hl").count(), 0);
     await page.close();
   });
 
@@ -231,7 +231,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const speed = page.getByTestId("player-speed");
     assert.deepEqual(await speed.locator("option").allInnerTexts(), ["0.5×", "1×", "2×", "4×"]);
     assert.equal(await speed.inputValue(), "1");
-    const title = () => page.locator("section.epoch h2").innerText();
+    const title = () => page.locator("[data-testid=epoch-section] h2").innerText();
     const play = page.getByRole("button", { name: "Play usable epochs in time order" });
     await speed.selectOption("0.5");
     const first = await title();
@@ -241,7 +241,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.getByRole("button", { name: "Pause" }).click();
     await speed.selectOption("4");
     await page.getByRole("button", { name: /Play usable epochs/ }).click();
-    await page.waitForFunction((t) => document.querySelector("section.epoch h2")?.textContent !== t, first, { timeout: 1500 });
+    await page.waitForFunction((t) => document.querySelector("[data-testid=epoch-section] h2")?.textContent !== t, first, { timeout: 1500 });
     await page.waitForSelector(".xf-prev, .xf-in", { timeout: 2000 });
     assert.equal(await page.locator('[data-testid="epoch-frame"] img').count(), 1, "still exactly one image");
     await page.getByRole("button", { name: "Pause" }).click();

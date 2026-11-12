@@ -30,39 +30,39 @@ describe("Challenge views", { skip: missing ?? false }, () => {
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
     await page.getByRole("heading", { name: /Valid comparisons/ }).waitFor({ timeout: 180000 });
     await page.getByLabel("First epoch").selectOption(A);
-    await page.locator("table.cmp-table").waitFor();
+    await page.locator("[data-testid=cmp-table]").waitFor();
   });
 
   after(async () => {
     await suite?.stop();
   });
 
-  const rowFor = (id) => page.locator("table.cmp-table tbody tr", { hasText: id });
+  const rowFor = (id) => page.locator("[data-testid=cmp-table] tbody tr", { hasText: id });
 
   test("an incompatible epoch is greyed out with its reason, and selecting it refuses", async () => {
     const row = rowFor(BAD);
     assert.match(await row.getAttribute("class"), /incompat/);
     assert.match(await row.innerText(), /refused: .*wavelength mismatch/);
     await row.locator("button").click({ force: true });
-    const alert = page.locator("#cmp-refusal [role=alert]");
+    const alert = page.locator("[data-testid=cmp-refusal] [role=alert]");
     await alert.waitFor();
     assert.match(await alert.innerText(), /cannot be compared/);
     assert.match(await alert.innerText(), /larger than the .* allowed/);
-    assert.equal(await page.locator(".cmp-view").count(), 0); // no picture is drawn for a refused pair
+    assert.equal(await page.locator("[data-testid=cmp-view]").count(), 0); // no picture is drawn for a refused pair
     // the timeline marks it too
-    assert.ok((await page.locator("svg.timeline circle.dim").count()) > 10);
+    assert.ok((await page.locator("[data-testid=timeline] circle.dim").count()) > 10);
   });
 
   test("a compatible pair opens side by side, blink and a keyboard-operable slider", async () => {
     await rowFor(OK).locator("button").click();
-    await page.locator(".cmp-view").waitFor();
-    assert.equal(await page.locator(".cmp-view .grid2 img").count(), 2);
-    for (const img of await page.locator(".cmp-view img").all()) assert.match(await img.getAttribute("alt"), /SPHEREx cutout of the (earlier|later) epoch/);
+    await page.locator("[data-testid=cmp-view]").waitFor();
+    assert.equal(await page.locator("[data-testid=cmp-view] .grid2 img").count(), 2);
+    for (const img of await page.locator("[data-testid=cmp-view] img").all()) assert.match(await img.getAttribute("alt"), /SPHEREx cutout of the (earlier|later) epoch/);
     await page.getByLabel("Blink", { exact: true }).check();
-    const src = () => page.locator(".cmp-view figure img").getAttribute("src");
-    await page.locator(".cmp-view").getByRole("button", { name: "Earlier", exact: true }).click(); // stops the blink
+    const src = () => page.locator("[data-testid=cmp-view] figure img").getAttribute("src");
+    await page.locator("[data-testid=cmp-view]").getByRole("button", { name: "Earlier", exact: true }).click(); // stops the blink
     const first = await src();
-    await page.locator(".cmp-view").getByRole("button", { name: "Later", exact: true }).click();
+    await page.locator("[data-testid=cmp-view]").getByRole("button", { name: "Later", exact: true }).click();
     assert.notEqual(await src(), first);
     await page.getByLabel("Before / after slider").check();
     const range = page.getByRole("slider");
@@ -72,7 +72,7 @@ describe("Challenge views", { skip: missing ?? false }, () => {
     await page.keyboard.press("End");
     assert.equal(await range.inputValue(), "100");
     assert.match(await range.getAttribute("aria-valuetext"), /100 percent earlier epoch/);
-    assert.match(await page.locator(".slide-box img.top").getAttribute("style"), /inset\(0(px)? 0(%|px)? 0(px)? 0/);
+    assert.match(await page.locator("[data-testid=slide-box] img.top").getAttribute("style"), /inset\(0(px)? 0(%|px)? 0(px)? 0/);
   });
 
   test("the change panel labels flags as uncalibrated and not discoveries", async () => {
@@ -103,9 +103,9 @@ describe("Challenge views", { skip: missing ?? false }, () => {
       await p.getByRole("button", { name: "2. Analyze epochs" }).click();
       await p.getByRole("heading", { name: /Valid comparisons/ }).waitFor({ timeout: 180000 });
       await p.getByLabel("First epoch").selectOption(A);
-      await p.locator("table.cmp-table").waitFor();
-      await p.locator("table.cmp-table tbody tr", { hasText: OK }).locator("button").click();
-      await p.locator(".cmp-view").waitFor();
+      await p.locator("[data-testid=cmp-table]").waitFor();
+      await p.locator("[data-testid=cmp-table] tbody tr", { hasText: OK }).locator("button").click();
+      await p.locator("[data-testid=cmp-view]").waitFor();
       for (const m of ["Side by side", "Blink", "Before / after slider"]) { await p.getByLabel(m, { exact: true }).check(); await over(`compare ${m}`); }
       for (const tab of ["All-Sky Explorer", "Spectral Explorer", "Candidates"]) { await p.getByRole("tab", { name: tab }).click(); await p.waitForTimeout(800); await over(tab); }
     } finally { await p.close(); }

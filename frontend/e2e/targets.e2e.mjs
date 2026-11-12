@@ -24,7 +24,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
   };
   const frameLoaded = () => page.waitForFunction(() => { const i = document.querySelector('[data-testid="epoch-frame"] img'); return i && i.complete && i.naturalWidth === 320; }, null, { timeout: 30000 });
   const statusCell = async () => (await page.locator("table.kv tr", { hasText: "Status" }).locator("td").first().innerText()).trim();
-  const heading = async () => (await page.locator("section.epoch h2").innerText()).trim();
+  const heading = async () => (await page.locator("[data-testid=epoch-section] h2").innerText()).trim();
 
   before(async () => {
     suite = await startSuite({ probePath: "/api/targets", env: { HIPPARCHUS_TARGET_EVIDENCE_DIR: dir } });
@@ -56,7 +56,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
 
   test("Epsilon Indi B: 12 stored epochs, 8 usable, the identification note says what the evidence is and never says confirmed", async () => {
     await analyze("Epsilon Indi B");
-    const stats = await page.locator(".stats").first().innerText();
+    const stats = await page.locator("[data-testid=run-stats]").first().innerText();
     assert.match(stats, /12\s+stored epochs/); assert.match(stats, /8\s+passed quality checks/); assert.match(stats, /0\s+valid comparisons/);
     const a = await (await fetch(`${base}/api/target-evidence/eps_indi_b/analysis`)).json();
     aid.eps = a.analysis_id;
@@ -110,7 +110,7 @@ describe("Stored target evidence in the browser: Epsilon Indi B and R Draconis (
   });
 
   test("Epsilon Indi B: a flagged epoch is explained in plain words, and the spectral view holds 8 measured single-exposure points", async () => {
-    const c = page.locator('svg.timeline circle[aria-label*="rejected"]').first();
+    const c = page.locator('[data-testid=timeline] circle[aria-label*="rejected"]').first();
     await c.focus(); await page.keyboard.press("Enter");
     await page.getByTestId("flag-explainer").waitFor();
     assert.match(await page.getByTestId("flag-explainer").innerText(), /FLAGGED EPOCH/);

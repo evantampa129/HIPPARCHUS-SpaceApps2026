@@ -32,14 +32,14 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
     await suite?.stop();
   });
 
-  const rowIds = () => page.locator("table.pairs tbody tr td:first-child button").evaluateAll((els) => els.map((e) => e.textContent));
+  const rowIds = () => page.locator("[data-testid=candidate-table] tbody tr td:first-child button").evaluateAll((els) => els.map((e) => e.textContent));
 
   test("list shows both candidates with status text and the notice", async () => {
     await page.goto(`${base}/#candidates`);
     await page.getByRole("heading", { name: "Candidate Explorer" }).waitFor();
     await page.getByRole("button", { name: C1 }).waitFor();
     assert.deepEqual((await rowIds()).sort(), [C1, C2].sort());
-    const badges = await page.locator("table.pairs tbody tr").evaluateAll((rs) => rs.map((r) => r.children[1].textContent));
+    const badges = await page.locator("[data-testid=candidate-table] tbody tr").evaluateAll((rs) => rs.map((r) => r.children[1].textContent));
     assert.equal(badges.length, 2);
     for (const b of badges) assert.match(b, /INCONCLUSIVE/); // text, not colour only
     assert.match(await page.locator("body").innerText(), /Candidates are not confirmed discoveries/);

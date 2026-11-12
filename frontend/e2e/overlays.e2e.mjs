@@ -16,7 +16,7 @@ const realDemo = join(root, "demo", "offline");
 const synthetic = true;
 const demoDir = missing ? null : synthetic ? makeSyntheticDataset() : realDemo;
 // The single-epoch viewer is the only one whose title starts with "SPHEREx" (the pair viewers of the comparison are on the page as well).
-const EPOCH_CANVAS = 'canvas.pv-canvas[aria-label*="SPHEREx"]';
+const EPOCH_CANVAS = 'canvas[data-testid=pv-canvas][aria-label*="SPHEREx"]';
 const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
 
 // The DOM audit of e2e/a11y.e2e.mjs.

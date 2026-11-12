@@ -330,7 +330,7 @@ export default function PixelViewer(p: PixelViewerProps) {
   const maps = p.kind === "flux" ? SEQUENTIAL_MAPS : DIVERGING_MAPS;
   return (
     <div className="pv" ref={wrap}>
-      <canvas ref={cv} className="pv-canvas" style={{ width: size, height: size }} tabIndex={0} role="img"
+      <canvas ref={cv} className="pv-canvas" data-testid="pv-canvas" style={{ width: size, height: size }} tabIndex={0} role="img"
         aria-label={`${sigma ? "Uncertainty (1-sigma) map of the stored variance: " : ""}${p.title}, ${p.frames[Math.min(fi, p.frames.length - 1)].label}. ${w} by ${h} native pixels.${flagged ? ` Flag plane ${ov.plane} outlined.` : ""}`}
         aria-describedby={helpId}
         onKeyDown={onKey}
