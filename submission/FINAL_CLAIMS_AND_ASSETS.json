@@ -89,6 +89,23 @@
    ]
   },
   {
+   "id": "rw_aur.refused_pairs",
+   "status": "validated_real_observation",
+   "claim": "RW Aur epoch pairs refused, each with its reason.",
+   "caveat": "",
+   "value": 1532,
+   "display": "1,532",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
    "id": "barnard.epochs",
    "status": "validated_real_observation",
    "claim": "Barnard's Star epochs found; none usable (saturation flags), so the comparison is refused.",
@@ -302,6 +319,196 @@
     "docs/index.html",
     "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
     "submission/portal_texts.md"
+   ]
+  },
+  {
+   "id": "floor.central",
+   "status": "experimental_real_observation",
+   "claim": "Central calibration floor measured from the stored control stars.",
+   "caveat": "N=6 control ratios, all from RW Aur: poorly constrained.",
+   "value": 0.0234,
+   "display": "2.3%",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.conservative",
+   "status": "experimental_real_observation",
+   "claim": "Conservative calibration floor (95% upper limit).",
+   "caveat": "N=6 control ratios, all from RW Aur: poorly constrained.",
+   "value": 0.1003,
+   "display": "10.0%",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_stat",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more on the statistical error.",
+   "caveat": "",
+   "value": [
+    8,
+    8
+   ],
+   "display": "8 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_central",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more with the central floor.",
+   "caveat": "N=6 control ratios: poorly constrained.",
+   "value": [
+    7,
+    8
+   ],
+   "display": "7 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_conservative",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more with the conservative floor.",
+   "caveat": "N=6 control ratios: poorly constrained.",
+   "value": [
+    2,
+    8
+   ],
+   "display": "2 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.n_control",
+   "status": "experimental_real_observation",
+   "claim": "Number of control ratios the floor rests on.",
+   "caveat": "All from one field.",
+   "value": 6,
+   "display": "N=6",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.sigma_central",
+   "status": "experimental_real_observation",
+   "claim": "Significance of the largest RW Aur change with the central floor.",
+   "caveat": "Floor poorly constrained (N=6).",
+   "value": 25.749284477927585,
+   "display": "25.7σ",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.sigma_conservative",
+   "status": "experimental_real_observation",
+   "claim": "Significance of the largest RW Aur change with the conservative floor.",
+   "caveat": "Floor poorly constrained (N=6).",
+   "value": 6.069704112674706,
+   "display": "6.1σ",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "wise0855.max_sigma_2dp",
+   "status": "validated_real_observation",
+   "claim": "Largest WISE 0855 change in sigma (two decimals, as in the verdict table).",
+   "caveat": "Low sensitivity: cannot prove constancy.",
+   "value": 1.930004820195549,
+   "display": "1.93σ",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "refused.total",
+   "status": "validated_real_observation",
+   "claim": "Pairs of the three stars refused, each with its reason code.",
+   "caveat": "One line per refused pair of the stored runs.",
+   "value": [
+    4148,
+    4183
+   ],
+   "display": "4,148 of 4,183",
+   "evidence": "submission/evidence/refused_pairs.csv",
+   "evidence_sha256": "d173e14f47f2b237fb06d54be846cf673b094a69c5812469a6b4030af7520e99",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
    ]
   },
   {

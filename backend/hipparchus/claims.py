@@ -38,8 +38,11 @@ def _path(name: str) -> Path:
     return ROOT / "submission" / name if "/" in name else EV / name
 
 
-def _load(name: str) -> dict:
-    return json.loads(_path(name).read_text())
+def _load(name: str):
+    p = _path(name)
+    if p.suffix == ".csv":
+        return sum(1 for _ in p.open())          # a CSV claim counts its lines (header included)
+    return json.loads(p.read_text())
 
 
 def _sha(name: str) -> str:
@@ -48,6 +51,14 @@ def _sha(name: str) -> str:
 
 def _empty_sky(c, snr):
     return next(r["completeness"] for r in c["completeness_vs_snr"] if r["formal_snr_injected"] == snr)
+
+
+def _rw_floor(ev, key):
+    """The best pair's significance with the stored floor, computed the way the application does (calibration_floor.annotate), not from a rounded table."""
+    from hipparchus import calibration_floor
+    c = dict(_rw_best(ev))
+    calibration_floor.annotate(c, calibration_floor.load())
+    return c[key]
 
 
 def _rw_best(ev):
@@ -85,6 +96,9 @@ SPEC = [
      lambda e: e["n_epochs"] * (e["n_epochs"] - 1) // 2, lambda x: f"{x}",
      ["readme", "site", "report", "portal"],
      "Number of RW Aur epoch pairs considered.", ""),
+    ("rw_aur.refused_pairs", "validated_real_observation", "rw_aur_spherex-d1.json",
+     lambda e: e["n_epochs"] * (e["n_epochs"] - 1) // 2 - len(e["comparisons"]), lambda x: f"{x:,}",
+     ["readme"], "RW Aur epoch pairs refused, each with its reason.", ""),
     ("barnard.epochs", "validated_real_observation", "barnard_spherex-d6.json",
      lambda e: e["n_epochs"], lambda x: f"{x}",
      ["readme", "site", "report", "portal"],
@@ -127,6 +141,37 @@ SPEC = [
      lambda m: (m["pipeline_flag_finding"]["n_with_outlier"], m["pipeline_flag_finding"]["n_exposures"]),
      lambda x: f"{x[0]} of {x[1]}", ["site", "report", "portal"],
      "Exposures where the SPHEREx pipeline flags the asteroid as OUTLIER.", ""),
+    # The calibration floor (V1). The counts come from floor_pair_table.json; the floor is poorly constrained (N=6) and every row says so.
+    ("floor.central", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: f["floor_central"], lambda x: f"{100 * x:.1f}%", ["readme", "site"],
+     "Central calibration floor measured from the stored control stars.", "N=6 control ratios, all from RW Aur: poorly constrained."),
+    ("floor.conservative", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: f["floor_conservative"], lambda x: f"{100 * x:.1f}%", ["readme", "site"],
+     "Conservative calibration floor (95% upper limit).", "N=6 control ratios, all from RW Aur: poorly constrained."),
+    ("floor.pairs_stat", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: (f["n_at_or_above_rule"]["stat"], f["n_pairs"]), lambda x: f"{x[0]} of {x[1]}", ["readme", "site"],
+     "RW Aur valid pairs at 5 sigma or more on the statistical error.", ""),
+    ("floor.pairs_central", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: (f["n_at_or_above_rule"]["central"], f["n_pairs"]), lambda x: f"{x[0]} of {x[1]}", ["readme", "site"],
+     "RW Aur valid pairs at 5 sigma or more with the central floor.", "N=6 control ratios: poorly constrained."),
+    ("floor.pairs_conservative", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: (f["n_at_or_above_rule"]["conservative"], f["n_pairs"]), lambda x: f"{x[0]} of {x[1]}", ["readme", "site"],
+     "RW Aur valid pairs at 5 sigma or more with the conservative floor.", "N=6 control ratios: poorly constrained."),
+    ("floor.n_control", "experimental_real_observation", "floor_pair_table.json",
+     lambda f: f["n_control_ratios"], lambda x: f"N={x}", ["readme", "site"],
+     "Number of control ratios the floor rests on.", "All from one field."),
+    ("rw_aur.sigma_central", "experimental_real_observation", "rw_aur_spherex-d1.json",
+     lambda e: _rw_floor(e, "significance_with_floor"), lambda x: f"{x:.1f}σ", ["readme", "site"],
+     "Significance of the largest RW Aur change with the central floor.", "Floor poorly constrained (N=6)."),
+    ("rw_aur.sigma_conservative", "experimental_real_observation", "rw_aur_spherex-d1.json",
+     lambda e: _rw_floor(e, "significance_with_floor_conservative"), lambda x: f"{x:.1f}σ", ["readme", "site"],
+     "Significance of the largest RW Aur change with the conservative floor.", "Floor poorly constrained (N=6)."),
+    ("wise0855.max_sigma_2dp", "validated_real_observation", "wise0855_spherex-d6.json",
+     lambda e: max(abs(c["significance"]) for c in e["comparisons"]), lambda x: f"{x:.2f}σ", ["readme"],
+     "Largest WISE 0855 change in sigma (two decimals, as in the verdict table).", "Low sensitivity: cannot prove constancy."),
+    ("refused.total", "validated_real_observation", "refused_pairs.csv",
+     lambda rows: (rows - 1, 1540 + 1653 + 990), lambda x: f"{x[0]:,} of {x[1]:,}", ["readme"],
+     "Pairs of the three stars refused, each with its reason code.", "One line per refused pair of the stored runs."),
     # Post-hackathon follow-up (16-23 Nov 2026). None of these changes a submitted number.
     ("followup.empty_sky_snr5", "synthetic_test", "benchmark/injection_completeness.json",
      lambda c: _empty_sky(c, 5), lambda x: f"{100 * x:.0f}%", ["readme", "bench"],
@@ -151,6 +196,43 @@ SPEC = [
      lambda r: r["held_out_stars"], lambda x: f"{x}", [],
      "Usable holdout standards in the calibration follow-up (rule needs 5).", "v2 not validated."),
 ]
+
+
+# Where in the evidence file each number is read, in words (shown in CLAIMS.md; backend/tests/test_claims_md.py fails if a claim has no entry).
+FIELDS = {
+    "rw_aur.flux_ratio": "comparisons[].flux_ratio, the largest",
+    "rw_aur.formal_sigma": "comparisons[].significance of that pair",
+    "rw_aur.valid_pairs": "length of comparisons[]",
+    "rw_aur.all_pairs": "n_epochs x (n_epochs - 1) / 2",
+    "rw_aur.refused_pairs": "n_epochs x (n_epochs - 1) / 2 minus the length of comparisons[]",
+    "barnard.epochs": "n_epochs",
+    "barnard.usable": "n_usable",
+    "wise0855.valid_pairs": "length of comparisons[]",
+    "wise0855.max_sigma": "max |comparisons[].significance|",
+    "robustness.rw_aur_settings": "targets.rw_aur.claims[0].n_holding / n_checks",
+    "validation.null_scatter": "all_targets.null_test.std",
+    "validation.injection_snr5": "all_targets.injection_SIMULATED[snr_injected=5].recovered_fraction",
+    "validation.injection_snr7": "all_targets.injection_SIMULATED[snr_injected=7].recovered_fraction",
+    "kleopatra.rms_ra": "residuals_vs_horizons_spherex_arcsec.all_detections_near_prediction.rms_ra_cosdec",
+    "kleopatra.rms_dec": "residuals_vs_horizons_spherex_arcsec.all_detections_near_prediction.rms_dec",
+    "kleopatra.outlier_flagged": "pipeline_flag_finding.n_with_outlier / n_exposures",
+    "floor.central": "floor_central",
+    "floor.conservative": "floor_conservative",
+    "floor.pairs_stat": "n_at_or_above_rule.stat / n_pairs",
+    "floor.pairs_central": "n_at_or_above_rule.central / n_pairs",
+    "floor.pairs_conservative": "n_at_or_above_rule.conservative / n_pairs",
+    "floor.n_control": "n_control_ratios",
+    "rw_aur.sigma_central": "significance_with_floor of the largest pair, from calibration_floor.annotate (unrounded)",
+    "rw_aur.sigma_conservative": "significance_with_floor_conservative of the largest pair, from calibration_floor.annotate (unrounded)",
+    "wise0855.max_sigma_2dp": "max |comparisons[].significance|, two decimals",
+    "refused.total": "data lines of refused_pairs.csv / pairs of the three stars (1540 + 1653 + 990)",
+    "followup.empty_sky_snr5": "completeness_vs_snr[formal_snr_injected=5].completeness",
+    "followup.empty_sky_snr6": "completeness_vs_snr[formal_snr_injected=6].completeness",
+    "followup.empty_sky_snr7": "completeness_vs_snr[formal_snr_injected=7].completeness",
+    "followup.empty_sky_null_robust_sd": "null_empty_sky.robust_sd",
+    "followup.field_sources_ge5": "null_field_sources.abs_ge_5 / n_positions",
+    "followup.holdout_stars": "held_out_stars",
+}
 
 
 def build() -> dict:
