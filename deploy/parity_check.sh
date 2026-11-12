@@ -23,7 +23,8 @@ for i in $(seq 1 60); do
     echo "$HDR" | grep -qix "content-security-policy: frame-ancestors 'self' https://huggingface.co https://\*.hf.space" || { echo "frame-ancestors header missing or different:" >&2; echo "$HDR" >&2; exit 1; }
     echo "$HDR" | grep -qi "^x-frame-options:" && { echo "X-Frame-Options must not be sent (it blocks the Hugging Face page)" >&2; exit 1; }
     echo "$HDR" | grep -qix "x-content-type-options: nosniff" && echo "$HDR" | grep -qix "referrer-policy: no-referrer" || { echo "nosniff / referrer-policy header missing" >&2; exit 1; }
-    echo "parity ok ($MODE): image built from files only and /api/health answers"; exit 0; fi
+    docker exec "$TAG" python -m hipparchus.smoke_mocked >/dev/null || { echo "the mocked IRSA/Sesame smoke test failed inside the image" >&2; docker exec "$TAG" python -m hipparchus.smoke_mocked >&2 || true; exit 1; }
+    echo "parity ok ($MODE): image built from files only and /api/health answers; mocked IRSA/Sesame smoke test (56 listed, cap 30 of 56, preset 56/18/8) passed inside the image"; exit 0; fi
   sleep 2
 done
 docker logs "$TAG" 2>&1 | tail -20 >&2
