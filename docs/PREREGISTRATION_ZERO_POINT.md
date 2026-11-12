@@ -64,6 +64,16 @@ This run reports the scale and RELIABLE or NOT RELIABLE per detector, and nothin
 
 The run script that applies the rule is also not yet written; it will be a new script, committed before the run with its SHA-256 recorded in the run log before the first measurement.
 
+## Amendment, before any data were opened
+
+Owner decision: larger cutouts are used, so that the pre-registered number of stars (at least 40 reference stars per field and band) can be reached.
+
+- **Cutout size.** Data rule step 5 ("cutouts of 0.05 degrees only") is replaced by **cutouts of 0.25 degrees (900 arcseconds) on a side**. Why: a 0.05 degree cutout (180 arcseconds) holds only a few catalogue stars, and the isolation rule removes most of them, so 40 reference stars per field and band cannot be reached. A 0.25 degree cutout is 25 times the area. The size was chosen from the expected density of Gaia stars with G ≤ 17 away from the Galactic plane, which is of the order of 1,000 per square degree, without reading any catalogue row or listing for this test.
+- **Size of the files.** The cutouts of the control-star run were 58 by 58 pixels and 4,000,320 bytes each, of which about 3.8 MB is the ePSF table, which does not grow with the cutout. A 0.25 degree cutout is expected to be about 5 MB. This is an expectation, not a measurement; the real size is recorded when the first file arrives.
+- **Budget.** The budget of step 5 is unchanged: at most 1.5 GB of cutouts in total and at most 4 hours of download time. It is also kept inside the project cap (5 GB in total, of which 2,878,669,440 bytes were already used before this run). If the estimate made from the listings exceeds what is left, nothing is downloaded and the result is "NOT TESTED".
+- **Geometry of a "sky region" (not defined in the first text, open point O2; fixed here before any data are opened).** A sky region is the 0.25 degree square cutout around a candidate centre. Candidate centres are visited in this order: right ascension 0, 5, 10, ... 355 degrees; for each right ascension, declination -85, -80, ... +85 degrees, upward. A centre qualifies when its absolute Galactic latitude is between 20 and 60 degrees, it is at least 10 degrees from every region already chosen, and the Gaia DR3 catalogue (or 2MASS, for the second band) lists at least 40 reference stars of that band inside the square after the isolation rule. This counts catalogue stars, not exposures; the wavelength at a star is not known before a cutout is read (open point O1), so the number of star-exposures that really fall inside a band is only counted afterwards, against criterion A1 and the budget, and exposures that turn out to lie outside the band are counted in the budget and are not used in the measurement.
+- **Nothing else changes.** The photometry, the aperture, the reference code, the exposure rule (at most 12 per field in order of observation start), the measured quantities, criteria A1 to A5, the meaning of failure and "NOT TESTED", and the statement that no limiting magnitude is computed are exactly as written above.
+
 ## Disclosure
 
 The two earlier attempts and their stored results were read before writing this file. No listing, cutout or catalogue row for this test has been read.
