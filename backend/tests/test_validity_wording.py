@@ -45,3 +45,15 @@ def test_no_public_sentence_says_planet_x_was_found():
     bad = [(n, m.group(0)) for n, t in PUBLIC.items() for m in affirmative.finditer(re.sub(r"<[^>]+>", " ", t))]
     assert not bad, bad
     assert "could help a search for Planet X" in README
+
+
+def test_the_registration_paragraph_matches_the_stored_diagnostic():
+    rows = json.loads((ROOT / "submission" / "evidence" / "registration_diagnostic_wide.json").read_text())["data"]["registration_diag_wide"]
+    ok = [r for r in rows if r["status"] == "ok"]
+    off = sorted(r["offset_mag_px"] for r in ok)
+    med = off[len(off) // 2]
+    para = README.split("Wide-cutout registration diagnostic")[1].split("\n\n")[0]
+    para = re.sub(r"\s+", " ", para)
+    assert f"In {len(ok)} pairs" in para and f"{off[0]:.2f}–{off[-1]:.2f} px" in para and f"median {med:.2f} px" in para
+    assert f"With {min(r['n_match'] for r in ok)} to {max(r['n_match'] for r in ok)} matched stars" in para
+    assert "RANSAC" in para and "independent check of the WCS" in para
