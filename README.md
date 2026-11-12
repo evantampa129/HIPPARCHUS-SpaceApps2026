@@ -14,7 +14,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 [**Live demo (Judge Mode)**](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [29 s film](video/hipparchus_aethenova_29s.mp4) ([80 s scientific](video/hipparchus_aethenova_extended.mp4), [18 s vertical](video/hipparchus_aethenova_vertical.mp4)) ·
-[6-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
+[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Reproduce](#reproduce-the-results) ·
 [Data, credits & AI use](#data-credits-and-ai-use)
@@ -449,7 +449,7 @@ submission/    evidence files with checksums, reproduction bundles, benchmark ma
 notebooks/     reproduction notebooks (offline / online)
 visualizations/manim/  scene library: twenty short animations built from the evidence files
 report/        research report (LaTeX + PDF), figures, bibliography
-presentation/  six-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
+presentation/  seven-slide deck (PPTX + PDF) and the script that builds it, screenshots, logos
 video/         three film cuts (29 s, 80 s, 18 s vertical; MP4 + captions), Remotion source, credits and QC
 ```
 

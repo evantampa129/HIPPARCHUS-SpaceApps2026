@@ -673,7 +673,7 @@ so nothing here waits for a live archive download.</p>
  {"<track kind='captions' srclang='en' label='English' src='media/" + film.stem + ".en.vtt' default>" if srt.exists() else ""}</video>
  <div><h2>See it in 29 seconds</h2><p>The film uses real screen recordings of the app and real SPHEREx images. English captions.</p>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
- <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Six-slide presentation (PDF)</a> ·
+ <p><a href='{REPO}/blob/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Seven-slide presentation (PDF)</a> ·
  <a href='{REPO}/raw/main/presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx'>PPTX</a><br>
  <a href='{REPO}/blob/main/report/HIPPARCHUS_AETHENOVA_FINAL.pdf'>Research report (PDF)</a><br>
  <a href='{REPO}#reproduce-the-results'>Reproduce every number</a></p></div>
