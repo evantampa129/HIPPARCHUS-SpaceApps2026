@@ -3,7 +3,7 @@
 EXPERIMENTAL (R&D). Nothing published uses this. psf_photometry.fit treats each
 epoch alone (its own position, flux and sky). Here all epochs share one sky
 position, each keeps its own flux(es) and background, and we can add a second
-point source at a fixed offset (RW Aur B, 1.4-1.6" from A in Gaia DR3, i.e.
+point source at a fixed offset (RW Aur B, about 1.49" from A in Gaia DR3 positions, i.e.
 ~0.25 SPHEREx pixel of 6.15"). We then ask how well A and B fluxes are separated:
 Fisher matrix (correlation of the two fluxes) and profile likelihood in the
 flux fraction of B and in the separation.

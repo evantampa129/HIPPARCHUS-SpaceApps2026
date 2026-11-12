@@ -185,6 +185,9 @@ def exposure_provenance(ev: dict) -> str:
 def _change(case: str, evidence_dir: Path, P: _Paper) -> None:
     spec = CASES[case]
     ev = _load(spec["evidence"], evidence_dir)
+    # A published case is always a stored result, even when its evidence file records the live run that made it.
+    if not stored_name(ev) and ev.get("target", {}).get("name"):
+        ev = {**ev, "target_evidence": {"name": ev["target"]["name"]}}
     val = _load("validation.json", evidence_dir) or {}
     vt = next((t for t in val.get("targets", []) if t["id"] == spec["target_id"]), None)
     rob = (_load("robustness.json", evidence_dir) or {}).get("targets", {}).get(spec["target_id"])

@@ -149,3 +149,14 @@ def test_pdf_figure_axes_use_micro_sign_and_real_minus_and_displayed_numbers_use
     assert any("(µm)" in t for t in labels) and not any(" um)" in t for t in labels)
     assert minireport._f(-1.5) == "\u22121.50" and minireport._f(-3) == "\u22123"
     assert minireport_tex.num(-1.5) == "$-$1.50" and minireport_tex.num(-2.5e-7) .startswith("$-$")
+
+
+@pytest.mark.parametrize("case", list(bundle.CASES))
+def test_a_stored_report_never_says_live_even_when_its_evidence_records_the_live_run(case):
+    from hipparchus.minireport_tex import render_tex
+    tex = _flat(render_tex(case)).lower()
+    html = minireport.render_html(case).lower()
+    for t in (tex, html):
+        assert "this live analysis" not in t and "live quick look" not in t and "this is a live result" not in t, case
+    if bundle.CASES[case]["kind"] == "change":
+        assert "stored result" in tex

@@ -88,7 +88,7 @@ def build() -> Path:
             files[f"classroom/{ws}"] = ROOT / "docs" / ws
         # Checksum of every file, listed in README.txt.
         sums = {k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in files.items()}
-        readme = ["HIPPARCHUS (team AETHENOVA): everything for judges in one file.", "Student project, not NASA. Method v2.1.", "",
+        readme = ["HIPPARCHUS (team AETHENOVA): everything for judges in one file.", "Student project, not NASA. Method: the frozen pair check.", "",
                   "Every file below, with its sha256 (check with: sha256sum -c, or compare by hand):", ""]
         readme += [f"{sums[k]}  {k}" for k in sorted(sums)]
         readme += ["", "report.pdf          the research report", "slides.pdf          the seven slides", "film/               the 29-second film and its English captions",
