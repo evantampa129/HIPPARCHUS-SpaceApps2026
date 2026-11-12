@@ -251,7 +251,7 @@ The method version, the repository commit (`null` when the server does not know 
     },
     "... 56 more items not shown"
   ],
-  "method_version": "pair-photometry-v1",
+  "method_version": "the frozen pair check",
   "name": "Barnard's Star",
   "repo_commit": "<the commit this server was built from, or null>"
 }

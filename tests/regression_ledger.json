@@ -801,6 +801,54 @@
      "name": "cancel"
     }
    ]
+  },
+  {
+   "id": "fix-no-invented-method-name",
+   "description": "No invented method version: every output names the frozen pair check, with no version number",
+   "tests": [
+    {
+     "file": "backend/tests/test_primary_method_name.py",
+     "name": "test_the_primary_name_is_not_the_experimental_one"
+    },
+    {
+     "file": "frontend/tests/saveSources.test.mjs",
+     "name": "the saved files name the frozen pair check"
+    }
+   ]
+  },
+  {
+   "id": "fix-rw-aur-separation",
+   "description": "One RW Aur A-B separation, computed from the Gaia DR3 positions, in every text",
+   "tests": [
+    {
+     "file": "backend/tests/test_rw_aur_separation.py",
+     "name": "test_the_value_is_computed_from_the_two_listed_gaia_rows"
+    },
+    {
+     "file": "backend/tests/test_rw_aur_separation.py",
+     "name": "test_every_text_gives_that_value_and_no_other_separation_or_citation"
+    }
+   ]
+  },
+  {
+   "id": "fix-stored-report-never-live",
+   "description": "A stored report says it is the stored result of the star, never a live analysis",
+   "tests": [
+    {
+     "file": "backend/tests/test_one_verdict_source.py",
+     "name": "test_a_stored_report_never_says_live_even_when_its_evidence_records_the_live_run"
+    }
+   ]
+  },
+  {
+   "id": "fix-csv-notes",
+   "description": "The notes that come with the CSV define used and say every no has a reason",
+   "tests": [
+    {
+     "file": "frontend/tests/saveSources.test.mjs",
+     "name": "the notes that come with the CSV"
+    }
+   ]
   }
  ]
 }

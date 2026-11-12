@@ -415,6 +415,7 @@ Download data
 One row per epoch: date (ISO and MJD), detector, wavelength, flux and its error, AB magnitude (aperture only) and its error, the quality flag in plain words, and whether the epoch was used. Epochs that were not used have no flux.
 Table (CSV)
 VOTable (TOPCAT, Aladin)
+Column notes (TXT)
 SPHEREx-D1
 at RA
 150.5
