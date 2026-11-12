@@ -123,6 +123,33 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("every section that shows numbers from a stored run carries that run's label", async () => {
+    const page = await analyse({ width: 1300, height: 1000 });
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("stability-label").waitFor({ timeout: 60000 });
+    const sections = page.locator("section.card");
+    const tagged = [];
+    for (const heading of [/^Valid comparisons/, /^Timeline/, /^How stable/]) {
+      const sec = sections.filter({ has: page.getByRole("heading", { level: 2, name: heading }) });
+      assert.equal(await sec.count(), 1, `section ${heading} missing`);
+      tagged.push(await sec.getByTestId("run-tag").first().getAttribute("data-run"));
+      const source = await sec.getByTestId("run-tag").first().getAttribute("data-source");
+      // this suite runs on the synthetic offline dataset, so the analysis is "cached"; the stability table always names its stored evidence run
+      if (/^How stable/.test(String(heading.source.slice(1)))) assert.equal(source, "stored");
+      else assert.match(source, /^(cached|live|stored)$/);
+    }
+    const summary = sections.filter({ has: page.locator(".stats") }).first();
+    const tag = (await summary.getByTestId("run-tag").innerText()).trim();
+    assert.match(tag, /^Run [0-9a-f]{8} \((cached|live|stored), \d{4}-\d{2}-\d{2}, \d+ epochs?\)$/);
+    assert.equal(await summary.getByTestId("run-tag").getAttribute("data-run"), tagged[0], "the comparison table is not from the run of the summary");
+    assert.match(tagged[2], /\.json$/, "the stability table names the stored evidence file it was computed on");
+    // No section that holds a stat block or a table of numbers lacks a label.
+    const bare = await page.evaluate(() => [...document.querySelectorAll("section.card")]
+      .filter((s) => (s.querySelector(".stats, table.pairs, svg.timeline")) && !s.querySelector("[data-testid=run-tag]")).length);
+    assert.equal(bare, 0, "a section with numbers has no run label");
+    await page.close();
+  });
+
   test("the stability table is labelled with the stored run it was computed on", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
