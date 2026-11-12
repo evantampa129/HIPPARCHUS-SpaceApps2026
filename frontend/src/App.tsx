@@ -43,7 +43,7 @@ import SeriesChart from "./SeriesChart";
 import { fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
-import { Motion } from "./handoff";
+import { Motion, motionForCentre } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
@@ -56,7 +56,7 @@ import { retrySeconds, secondsLeft, waitText, withoutWait } from "./rateWait";
 import { capNotice, stabilityLabel, stabilityNote } from "./epochCap";
 import { FOV_LIMITS, PRESET_RADIUS_DEG, ViewId, autorunPlan, buildSearch, checkFov, fmtArcmin, fovQuery, matchPreset, parseUrl, positionLink, shareLink, starLink } from "./urlstate";
 import { VideoModal } from "./VideoModal";
-import { bestDetector } from "./plain";
+import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import { overlaysPath } from "./overlays";
 import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
@@ -340,9 +340,22 @@ export default function App() {
     setBusy(null);
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     if (t) { analyzeTarget(t); return; }
-    setSearched({ name: (at.oname || name).trim(), ra: at.ra, dec: at.dec });
+    const shown = (at.oname || name).trim();
+    setSearched({ name: shown, ra: at.ra, dec: at.dec });
     setRa(String(at.ra)); setDec(String(at.dec));
-    await analyze({ ra: String(at.ra), dec: String(at.dec), detector });
+    // The resolver moved the catalogue position by the proper motion it returned (HIP, Gaia and other names alike); the form keeps that motion and its epoch.
+    const motion = motionForCentre(at, at);
+    setEpoch(motion ? String(motion.epoch) : ""); setPmRa(motion ? String(motion.pmRa) : ""); setPmDec(motion ? String(motion.pmDec) : "");
+    // Coverage first: the detector is the one that has photos of this position, not always detector 1.
+    setBusy("Asking the IRSA archive which SPHEREx photos cover this star.");
+    let listing: Observations;
+    try { listing = await get<Observations>("/observations", { ra: String(at.ra), dec: String(at.dec), ...fovParams }, signal); }
+    catch (e) { if (signal.aborted) return; setBusy(null); setError(String((e as Error).message)); setErrorCode(e instanceof ApiError ? e.code : null); setCapacity(capacityOf(e)); return; }
+    if (signal.aborted) return;
+    const plan = nameSearchPlan(listing.per_detector, shown);
+    if (plan.detector === null) { setBusy(null); setObs(listing); setErrorCode("no_coverage"); setError(plan.message); return; }
+    setDetector(plan.detector);
+    await analyze({ ra: String(at.ra), dec: String(at.dec), detector: plan.detector });
   };
   const analyzeTarget = (t: Target, push = true) => {
     // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
