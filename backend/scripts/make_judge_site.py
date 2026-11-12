@@ -27,6 +27,10 @@ import make_design_tokens as design_tokens  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
+_CF = json.loads((ROOT / "submission" / "evidence" / "control_floor.json").read_text())["pooled_estimate"]
+# One plain sentence on the control-floor result (EXPERIMENTAL): the numbers are read from the stored evidence.
+CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
+                          "The published verdicts are unchanged because the method is frozen and pre-registered, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).")
 RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app\'s live quick-look limit, not the number of exposures the archive holds.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
 
 
@@ -67,7 +71,7 @@ LIMITS = {
                "it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
                + " reach 5σ on the statistical error, " + str(_FLOOR["n_at_or_above_rule"]["central"]) + " of " + str(_FLOOR["n_pairs"]) + " with the central floor and "
                + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.",
-               "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.5″ apart; Rodriguez et al. 2018, ApJ 859, 150) and a "
+               "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.49″ apart, from Gaia DR3 positions) and a "
                "faint G = 18.8 star: this is the combined light of the system.",
                "Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.",
                "“Brighter in every pair” is sensitive: it fails with a 1.5 px aperture. “At least ×1.5 at ≥5σ” holds in every check.",
@@ -329,7 +333,7 @@ def psfsub_section() -> str:
  coloured noise) against our direct aperture comparison, with a rule fixed before running: a method is adopted only
  if its blank-sky noise is calibrated and it does better on both targets. None passed, so the published numbers still
  come from the direct method, which these runs reproduce to 10<sup>&minus;14</sup>&sigma;.</p>
- <p><b>Can SPHEREx separate RW Aur A and B?</b> {esc(j["decision"]["verdict"])}. B sits about 1.5″ from A (Rodriguez et al. 2018, ApJ 859, 150), a fifth of the
+ <p><b>Can SPHEREx separate RW Aur A and B?</b> {esc(j["decision"]["verdict"])}. B sits about 1.49″ from A (from Gaia DR3 positions), a fifth of the
  PSF core; in a joint fit the two fluxes are almost perfectly anti-correlated, while A+B stays stable. So every
  RW Aur number on this page is for A+B together.</p>
  <div class='grid'><img src='img/psfsub_example.png' alt='Difference images of one RW Aur pair with each subtraction method'>
@@ -1108,7 +1112,8 @@ def main():
                    f"With {tr.get('n_tests')} pairs tested, the chance of any false 5σ event is "
                    f"{tr.get('p_any_false_alarm', 0):.1e} if the tests were independent with Gaussian errors. They "
                    f"are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also "
-                   f"leave out calibration systematics.</p>")
+                   f"leave out calibration systematics.</p>"
+                   f"<p>{CONTROL_FLOOR_SENTENCE}</p>")
         sections.append(f"""
 <section class='case' id='{tid}'>
  <h2>{esc(t['name'])} <span class='tag {cls}'>{esc(head)}</span></h2>
@@ -1292,7 +1297,7 @@ Infrared Science Archive. Independent project, not endorsed by NASA. The images 
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method pair-photometry-v1.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
 </main></body></html>
 """
     page = fold_sections(page)

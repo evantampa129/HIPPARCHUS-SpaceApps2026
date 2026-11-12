@@ -17,7 +17,7 @@ Owner authorization (2026-12-16): AAVSO photometry of RW Aur only, 2025-08-01 to
 - **Primary band: Johnson V** (the AAVSO band with the most observers and closest to the ASAS-SN rows). Every other band (B, R, I, visual, TG and so on) is reported as a separate sensitivity run and never replaces the primary verdict. If V has too few points in a window, the primary verdict says "no overlapping data" and the other bands are only listed.
 - Rows kept: validated and unvalidated both counted in two runs (primary = all rows that are not "fainter than" limits and have a magnitude uncertainty or not; sensitivity = only validated rows). Limit flags ("fainter than") are removed.
 - Observers are reported by count and by their AAVSO observer codes only as the file gives them; no person is named beyond the code.
-- Caveat to be written into the evidence: the star is a close binary (A + B about 1.5 arcsec apart); a ground photometry aperture and the SPHEREx pixel both hold the blend, so only the combined light is compared. The band differs from SPHEREx D1 (0.75 to 1.12 µm). Direction and order of magnitude only.
+- Caveat to be written into the evidence: the star is a close binary (A + B about 1.49 arcsec apart (from Gaia DR3 positions)); a ground photometry aperture and the SPHEREx pixel both hold the blend, so only the combined light is compared. The band differs from SPHEREx D1 (0.75 to 1.12 µm). Direction and order of magnitude only.
 
 ## What is recorded
 

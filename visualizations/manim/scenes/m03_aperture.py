@@ -84,7 +84,7 @@ class M03Aperture(HScene):
         self.play(Create(ap), FadeIn(marks), FadeIn(lines[1]), run_time=0.9)
         self.play(FadeIn(ann), Create(ring), FadeIn(lines[2]), run_time=0.9)
         self.play(FadeIn(lines[3]), Indicate(ap, color=GOLD, scale_factor=1.08), run_time=0.9)
-        note = T("RW Aur A and B are 1.6″ apart: both fall in the aperture.", 15, MUTED)
+        note = T("RW Aur A and B are 1.49″ apart: both fall in the aperture.", 15, MUTED)
         note.next_to(col, DOWN, buff=0.45).align_to(col, LEFT)
         grey = T("grey = flagged pixel, left out of the sky; none in the aperture", 15, MUTED).next_to(note, DOWN, buff=0.1).align_to(col, LEFT)
         self.play(FadeIn(note), FadeIn(grey), run_time=0.5)
