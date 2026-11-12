@@ -1,0 +1,42 @@
+{
+ "label": "EXPERIMENTAL, M2 (empirical scale of OUR 2-pixel-radius aperture photometry against 2MASS)",
+ "method_fixed_in_advance": {
+  "min_n": 20,
+  "max_relative_scatter": 0.15,
+  "snr_min": 10,
+  "wavelength_range_um": [
+   1.15,
+   2.3
+  ],
+  "j_max": 13.0,
+  "isolation_arcsec": 20.0,
+  "zero_mag_jy": {
+   "j": 1594.0,
+   "h": 1024.0,
+   "k": 666.7
+  }
+ },
+ "funnel": {
+  "2mass_sources": 3612,
+  "good_quality": 269,
+  "isolated": 112,
+  "cutout_usable": 18,
+  "wavelength_in_2mass_range": 0,
+  "measured": 0
+ },
+ "wavelength_of_usable_stars_um": {
+  "min": 0.739,
+  "median": 0.829,
+  "max": 1.094
+ },
+ "twomass_band_centres_um": {
+  "j": 1.235,
+  "h": 1.662,
+  "k": 2.159
+ },
+ "conclusion": "NOT RELIABLE: no usable star falls inside the 1.15-2.30 micron range where 2MASS J, H and Ks can be interpolated, so no zero point is derived",
+ "per_detector": {},
+ "n_measurements": 0,
+ "any_reliable": false,
+ "rows": []
+}
