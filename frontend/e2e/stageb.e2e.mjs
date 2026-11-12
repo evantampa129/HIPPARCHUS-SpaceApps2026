@@ -53,7 +53,7 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
     const pg = await openStored(1300);
     await pg.context().grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
     let asked = 0;
-    const card = { id: "rw_aur", name: "RW Aurigae", method_version: "pair-photometry-v1", repo_commit: null, commands: ["./reproduce.sh", "cd backend", "python scripts/reproduce_evidence.py"], inputs: [{ file: "a.fits", sha256: "ab".repeat(32), bytes: 10 }, { file: "b.fits", sha256: "cd".repeat(32), bytes: 12 }] };
+    const card = { id: "rw_aur", name: "RW Aurigae", method_version: "the frozen pair check", repo_commit: null, commands: ["./reproduce.sh", "cd backend", "python scripts/reproduce_evidence.py"], inputs: [{ file: "a.fits", sha256: "ab".repeat(32), bytes: 10 }, { file: "b.fits", sha256: "cd".repeat(32), bytes: 12 }] };
     await pg.route("**/api/explore/stored_preset/rw_aur/reproduce", (r) => { asked++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(card) }); });
     assert.equal(asked, 0, "nothing is asked before the card is opened");
     const box = pg.getByTestId("reproduce-result");
@@ -61,7 +61,7 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
     await box.locator("summary").click();
     await pg.getByTestId("repro-commands").waitFor();
     assert.equal(asked, 1);
-    assert.equal(await pg.getByTestId("repro-method").innerText(), "pair-photometry-v1");
+    assert.equal(await pg.getByTestId("repro-method").innerText(), "the frozen pair check");
     assert.match(await pg.getByTestId("repro-commit").innerText(), /not recorded by this server/);
     assert.match(await pg.getByTestId("repro-hashes").innerText(), new RegExp(`${"ab".repeat(32)}  a\\.fits`));
     await pg.getByTestId("repro-copy").click();

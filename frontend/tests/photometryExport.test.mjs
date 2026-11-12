@@ -15,7 +15,7 @@ const M = await import(mag), S = await import(ser);
 
 const ep = (id, mjd, usable, issues = []) => ({ obs_id: id, mjd, date_obs: `2025-09-0${id.slice(-1)}T10:00:00.000`, wavelength_um: 1.0685, usable, issues, provenance: { obs: { detector: "SPHEREx-D1" } } });
 const input = {
-  name: "Sample Star", ra: 76.956, dec: 30.401, detector: "SPHEREx-D1", methodVersion: "pair-photometry-v1", citation: "Data: SPHEREx spherex_dr1 (https://doi.org/10.26131/IRSA678)", source: "stored",
+  name: "Sample Star", ra: 76.956, dec: 30.401, detector: "SPHEREx-D1", methodVersion: "the frozen pair check", citation: "Data: SPHEREx spherex_dr1 (https://doi.org/10.26131/IRSA678)", source: "stored",
   epochs: [ep("e1", 60900.4, true), ep("e2", 60910.5, true), ep("e3", 60920.6, false, [{ code: "flagged_pixels" }])],
   pairs: [{ a: "e1", b: "e2", flux_a: { flux: 120.5, flux_err: 1.5 }, flux_b: { flux: 130.25, flux_err: 1.75 }, sr_per_pixel: 2.3e-11 }],
 };
@@ -37,7 +37,7 @@ test("the CSV and the VOTable equal the committed samples (set UPDATE_SAMPLES=1 
   assert.equal(csv, await readFile(new URL("photometry_sample.csv", dir), "utf8"));
   assert.equal(vot, await readFile(new URL("photometry_sample.vot", dir), "utf8"));
   assert.match(csv.split("\n")[0], /^date_utc,mjd,detector,wavelength_um,flux_mjy_per_sr_aperture_sum/);
-  assert.match(vot, /<PARAM name="method_version"[^>]*value="pair-photometry-v1"/);
+  assert.match(vot, /<PARAM name="method_version"[^>]*value="the frozen pair check"/);
 });
 test("text with quotes or markup is escaped in both files", () => {
   const i2 = { ...input, name: 'A "b" <c> & d' };

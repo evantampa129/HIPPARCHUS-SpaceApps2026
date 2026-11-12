@@ -66,7 +66,7 @@
  ],
  "refusal_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/quality.py#L39",
  "frozen": [
-  "Primary method pair-photometry-v1 (compare.py, pipeline.py, quality.py, pair_check.py and the display rule).",
+  "Primary method the frozen pair check (compare.py, pipeline.py, quality.py, pair_check.py and the display rule).",
   "EXPERIMENTAL method v2.1 (backend/hipparchus/ensemble_v2.py, sha256 prefix 67c9ea5cc793).",
   "DETECTION_SIGMA = 5 and every threshold.",
   "The protected holdout and the evidence files.",

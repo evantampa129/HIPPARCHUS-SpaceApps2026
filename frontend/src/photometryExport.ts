@@ -22,6 +22,15 @@ const PLAIN: Record<string, string> = {
 };
 /** What the "used" column means, for the VOTable and for any reader of the CSV: one meaning only. */
 export const USED_DEFINITION = "used in at least one valid pair";
+/** The notes that come with the CSV: what each column is, and what "used" means (the CSV itself carries no comments, so tools read it as it is). */
+export function photometryNotes(name: string): string {
+  return [`HIPPARCHUS per-epoch photometry of ${name}: notes for the CSV table`, "",
+    "Columns: " + HEAD.join(", ") + ".",
+    `used: "yes" means the epoch was ${USED_DEFINITION}. "no" means it was in no valid pair; the flag column then gives the reason (for example saturated or flagged pixels, or no partner at the same wavelength).`,
+    "flag: the quality flags of the epoch in plain words, or none.",
+    "Fluxes are sums over aperture pixels in MJy/sr; magnitudes are AB, aperture only, and are missing when the epoch has no flux.",
+    "Student project by team AETHENOVA. Not NASA.", ""].join("\n");
+}
 export const plainFlag = (code: string): string => PLAIN[code] ?? code.replace(/_/g, " ");
 
 // A number, or null when it is missing or not finite.

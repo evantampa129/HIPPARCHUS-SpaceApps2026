@@ -6,7 +6,7 @@
   <PARAM name="ra" datatype="double" unit="deg" ucd="pos.eq.ra;meta.main" value="76.956"/>
   <PARAM name="dec" datatype="double" unit="deg" ucd="pos.eq.dec;meta.main" value="30.401"/>
   <PARAM name="detector" datatype="char" arraysize="*" value="SPHEREx-D1"/>
-  <PARAM name="method_version" datatype="char" arraysize="*" value="pair-photometry-v1"/>
+  <PARAM name="method_version" datatype="char" arraysize="*" value="the frozen pair check"/>
   <PARAM name="citation" datatype="char" arraysize="*" value="Data: SPHEREx spherex_dr1 (https://doi.org/10.26131/IRSA678)"/>
   <PARAM name="provenance" datatype="char" arraysize="*" value="stored result: read from files held by this server"/>
   <TABLE name="photometry">

@@ -37,3 +37,14 @@ test("used means in at least one valid pair, and every no has a reason", () => {
   assert.match(X.photometryVotable(inp([ep("e1", true)]), rows), /used in at least one valid pair/);
   assert.ok(/^[\x20-\x7e]*$/.test(X.photometryCsv(rows).split("\n")[0]));
 });
+
+test("the notes that come with the CSV define used and say every no has a reason", () => {
+  const t = X.photometryNotes("RW Aurigae");
+  assert.match(t, /used in at least one valid pair/);
+  assert.match(t, /"no" means it was in no valid pair; the flag column then gives the reason/);
+  assert.match(t, /date_utc, mjd, detector/);
+});
+test("the saved files name the frozen pair check, not an ensemble version", () => {
+  assert.match(S.METHOD_LINE, /the frozen pair check/);
+  assert.doesNotMatch(S.METHOD_LINE + S.cite({ name: "X", link: "l" }), /v2\.1/);
+});

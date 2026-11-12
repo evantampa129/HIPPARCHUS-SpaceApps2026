@@ -14,12 +14,12 @@ const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const A = num("ARCSEC_PER_DAY_AT_1AU"), PX = num("PIXEL_ARCSEC"), CUT = num("CUTOUT_PIXELS");
 const px = (au) => A / au / PX;
 
-test("the motion matches the README: 0.6 to 1.4 px/day for 400 to 1000 AU, crossing the cutout in 21 to 48 days", () => {
+test("the peak parallax rate of the old per-day constants (0.6 to 1.4 px/day for 400 to 1000 AU) is below the README bound of 0.6 to 1.5 px/day that adds the orbital term", () => {
   assert.equal(px(400).toFixed(1), "1.4");
   assert.equal(px(1000).toFixed(1), "0.6");
   assert.equal(Math.round(CUT / px(400)), 20);   // README: 21 (it rounds the 400 AU end up); both are within a day
   assert.ok(Math.abs(CUT / px(1000) - 50) < 3);
-  assert.match(readme, /0\.6 to 1\.4 px\/day/);
+  assert.match(readme, /0\.6 to 1\.5 px\/day/);   // README (corrected model, parallax plus orbital motion)
 });
 
 test("the recovery table is the stored one", () => {

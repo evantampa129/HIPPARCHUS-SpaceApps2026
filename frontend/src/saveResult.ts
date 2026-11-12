@@ -12,9 +12,9 @@ export interface SaveInfo {
 }
 
 // Fixed lines of method, disclaimer and citation used by every format.
-export const METHOD_LINE = "Method v2.1 (frozen). Detection threshold 5σ.";
+export const METHOD_LINE = "Method: the frozen pair check. Detection threshold 5σ.";
 export const DISCLAIMER = "Experimental. Student project by team AETHENOVA. Not NASA.";
-export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}. Method v2.1. ${i.link}`;
+export const cite = (i: SaveInfo) => `AETHENOVA team (2026). HIPPARCHUS result for ${i.name}. Method: the frozen pair check. ${i.link}`;
 
 /** The source line of a result: the release of EACH photo of the pair shown (one release when both are from it), never the first photo's release for both. */
 export function photoSource(a?: { provenance?: { obs?: { release?: string } } }, b?: { provenance?: { obs?: { release?: string } } }): string {

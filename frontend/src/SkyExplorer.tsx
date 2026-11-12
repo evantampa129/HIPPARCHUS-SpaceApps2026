@@ -306,7 +306,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
             Its pixels are {sx?.hips_pixel_arcsec ? `${sx.hips_pixel_arcsec.toFixed(1)}″` : "12.9″"}; SPHEREx's own pixels are {hips?.native_pixel_arcsec ?? 6.15}″.
             Zooming in further only enlarges the pixels; there is no finer detail in the data.</li>
           <li><span className="sw ctx" aria-hidden="true" /> <b>Context layers (2MASS, AllWISE, DSS2) are not SPHEREx.</b> Their pixels are 0.8–1.6″, much sharper than SPHEREx:
-            two stars that are separate here (for example RW Aur A and B, about 1.5″ apart (Rodriguez et al. 2018, ApJ 859, 150)) fall in the same 6.15″ SPHEREx pixel.</li>
+            two stars that are separate here (for example RW Aur A and B, about 1.49″ apart (from Gaia DR3 positions)) fall in the same 6.15″ SPHEREx pixel.</li>
           <li><span className="sw tgt" aria-hidden="true" /> Cyan circle: a demonstration target and our photometry aperture (2 px = 12.3″ radius).
             <span className="sw cut" aria-hidden="true" /> Yellow square: the 0.05° (3′) cutout we download for each epoch.</li>
           <li>Positions are ICRS degrees. Preset positions are approximate (epoch 2026.0) and only centre the cutout.</li>
