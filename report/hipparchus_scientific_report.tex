@@ -351,6 +351,21 @@ words a source detected at S/N below 3 as ``barely detected''. The frozen thresh
 unchanged. The motivation was a test of the live demonstration (AETHENOVA-TR-2026-03, Section~6.2), which found that a
 control star at $\times0.90$ had been called stable.
 
+\paragraph{Independent ground-based check of the RW~Aur brightening (\texttt{external\_check\_rw\_aur.json}, EXPERIMENTAL).}
+The method, windows and pass rule were fixed in \texttt{docs/EXTERNAL\_CHECK\_PROPOSAL.md} before any ground-based point was
+looked at, and the owner approved the download. We retrieved one light curve from ASAS-SN Sky Patrol~V3 on 2026-12-07
+(star AV3\_050749.46+302404.4, 1.5$''$ from the SPHEREx position; 4253 rows, SHA-256 recorded in the evidence file; the rows are not
+redistributed). Using the $g$-band points within $\pm10$ days of each SPHEREx epoch group (11, 5 and 2 usable D1 epochs), with the Sky Patrol
+default quality mask (which includes the saturated-aperture flag; none of the 639 rows after MJD~60800 carries it) and detections only, the medians are 13.103 mag
+($n=39$), 12.784 mag ($n=36$) and 12.359 mag ($n=18$). The star is brighter by $0.318\pm0.042$ mag ($7.6\sigma$, a flux ratio of about $\times1.34$) from September 2025 to
+March 2026 and by $0.744\pm0.036$ mag ($20.5\sigma$, about $\times1.98$) to September 2026, in the same direction as all eight SPHEREx pairs
+($\times1.09$--$\times1.67$ and $\times2.50$--$\times2.56$ at 0.75~$\mu$m). By the rule fixed in advance the outcome is \emph{consistent}. Using every row, or a stricter mask, gives the same
+outcome. What this does and does not show: it confirms the direction and the order of magnitude of the brightening with another telescope and another band
+(the $g$ band is bluer than SPHEREx D1), but not the size, and it is not a test of the 5$\sigma$ pair rule. The ASAS-SN aperture (2 pixels of 8$''$) holds both RW~Aur components and, by the service's own estimate, 57\% of its flux comes
+from neighbours, so only the combined light is compared. ASAS-SN is supported by the Gordon and Betty Moore Foundation (GBMF5490, GBMF10501), the
+Alfred P.\ Sloan Foundation (G-2021-14192, G-2026-79678) and the U.S.\ National Science Foundation (AST-2407205); we cite Shappee et al.\ (2014, ApJ 788, 48, doi:10.1088/0004-637X/788/1/48),
+Kochanek et al.\ (2017, PASP 129, 104502, doi:10.1088/1538-3873/aa80d9) and the Sky Patrol~V3 paper (in preparation).
+
 \section{Conclusions}
 HIPPARCHUS turns ``compare these two SPHEREx images'' into a checked procedure: it matches wavelength across LVF
 epochs, removes zodiacal light, honours pipeline flags, quantifies uncertainty, checks calibration on a control star,

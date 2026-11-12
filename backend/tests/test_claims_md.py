@@ -16,6 +16,8 @@ README = (ROOT / "README.md").read_text()
 NOT_A_RESULT = {
     "5": "the 5 sigma rule (a frozen threshold)",
     "3": "three targets / three results (a count of the targets)",
+    "2025": "a year: the date of the SPHEREx epoch group, not a result",
+    "2026": "a year: the date of the SPHEREx epoch group, not a result",
 }
 
 

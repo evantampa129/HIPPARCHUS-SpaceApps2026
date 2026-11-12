@@ -56,6 +56,7 @@ within the same visit, minutes apart, where only the wavelength differs
 Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the evidence file and field it comes from, and the test that guards it.
 
 - **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show the real change (×2.56 at 0.76 µm); the other 1,532 are refused with a reason ([`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json)).
+- **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](submission/evidence/external_check_rw_aur.json), [proposal](docs/EXTERNAL_CHECK_PROPOSAL.md)). ASAS-SN is acknowledged below.
 - **4,148 of 4,183** pairs of the three stars are refused, each with its reason code: [CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot).
 - **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra, (2052) Tamriko and (433) Eros were linked and match JPL Horizons ([`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json)).
 
@@ -555,6 +556,8 @@ and cutout SHA-256 is in `submission/evidence/*.json`, and `graph_*.json` links 
 fails if a link breaks). The FITS cutouts stay in a local cache, since anyone can download them again from IRSA; only
 three small test fixtures are in the repo. SIMBAD and Gaia DR3 are used only to check target positions, and JPL
 Horizons only for the asteroid check. Anything synthetic is labelled SIMULATED and never enters a result.
+
+**Acknowledgement (ASAS-SN).** The independent RW Aur check uses a light curve from ASAS-SN Sky Patrol V3. ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205. We cite Shappee et al. (2014, ApJ 788, 48), Kochanek et al. (2017, PASP 129, 104502) and the Sky Patrol V3 paper (in preparation); the photometry rows are not redistributed here.
 
 **Acknowledgement (requested by SPHEREx).** This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The canonical SPHEREx papers are Bock et al. (2026), Akeson et al. (2026), Crill et al. (2025) and Korngut et al. (2026); see the bibliography.
 
