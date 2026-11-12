@@ -390,17 +390,13 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *What it gives:* the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
   *Status:* the two pre-registrations are written and committed in the docs folder (the second blind test and its run-once version); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
 
-- **Stored results for R Draconis and ε Indi B.**
-  *What:* run the unchanged pipeline on both stars and store the results like the other three, new evidence files only.
-  *Why:* today only RW Aurigae, Barnard's Star and WISE 0855 have a stored result in the app.
-  *What it gives:* the gallery and "Surprise me" can include both, and each is published as it comes out, including "no measurement" or "can't tell".
+- **Stored results for R Draconis and ε Indi B (dropped).**
+  R Draconis and ε Indi B are fetched live from the archive each time and are not stored in the app. We do not plan to store them: the live result is shown as it comes out, including "no measurement" or "can't tell".
 
 ### Features
 
-- **Full NEOSSat images.**
-  *What:* show the full image of a NEOSSat observation next to the SPHEREx photos of the same spot.
-  *Why:* today the app lists what NEOSSat observed there and shows only the small raw preview that CADC serves.
-  *What it gives:* the same patch of sky seen by a second telescope next to SPHEREx, so a moving object can be looked for in two sets of data.
+- **Full NEOSSat images (dropped).**
+  The full images are not shown and are not planned. The app lists what NEOSSat observed at the position and shows the small raw preview that CADC serves, with the CADC acknowledgement.
 
 - **A phone-first reading pass.**
   *What:* sit with a few users on small screens and watch where they get lost in the result view, then fix the order and wording from what we see.
@@ -440,7 +436,7 @@ Our own measurements of how the app behaves, in plain words, with the sample siz
 ## Known limits
 
 - **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](submission/evidence/ensemble_star_count.json), [plan](docs/ENSEMBLE_PHOTOMETRY_PLAN.md)). The floor stays poorly constrained.
-- **RW Aur A and B are unresolved, so the likely brightening cannot be assigned to either star.** They are about 1.49″ apart (from Gaia DR3 positions) and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). The change is a measurement of the pair. RW Aur is also a known variable, so a change between two epochs is expected; what we test is the method, not a discovery.
+- **RW Aur A and B are unresolved, so the likely brightening cannot be assigned to either star.** They are about 1.49″ apart (from Gaia DR3 positions) and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). That RW Aur is a close binary is from [Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f](https://doi.org/10.3847/1538-4357/aac08f); the separation above is from Gaia DR3, not from that paper. The change is a measurement of the pair. RW Aur is also a known variable, so a change between two epochs is expected; what we test is the method, not a discovery.
 - **ε Indi B differs from Gaia DR3 by about 3σ** in proper motion in the frozen fit, which ignores parallax. Subtracting the parallax of the Gaia row of B itself (270.66 mas; the later fit and the app use ε Indi A's 274.84 mas because that row has RUWE 4.30) brings it to 0.5σ and 0.7σ ([`eps_ind_b_systematics.json`](submission/evidence/eps_ind_b_systematics.json), EXPERIMENTAL), but its quoted errors are still probably too small (reduced χ² 7 and 9), it has only two epoch groups, and its cutouts were centred on the predicted position, so it is not a blind detection.
 - **Shift-and-stack is not a search.** The in-app panel only shows the stored study. On the stored RW Aur cutouts the stack recovers SIMULATED movers, but the false-alarm rate is not controlled (the static residual of RW Aur), and the pair-check-accepted pairs are too far apart in time to test Planet-X-like rates ([`shift_stack_real.json`](submission/evidence/shift_stack_real.json), EXPERIMENTAL).
 - **No photometric zero point yet.** The 2MASS cross-calibration found no usable star in the 2MASS wavelength range, and the Gaia DR3 XP route (0.75 to 0.90 µm) found none either: the usable stars in the cached cutouts were observed at 4.4 to 5.0 µm. So there is no limiting magnitude for Planet X, only limits in flux-error units.
