@@ -1,0 +1,102 @@
+# Reverse proxy in front of the application (docker-compose.example.yml mounts this file). Prepared without network access and NOT tested against a
+# live nginx here; run `nginx -t` on the host. It enforces what the application cannot: slow clients, header and body size, connection counts, TLS.
+#
+# WHAT THE APPLICATION DOES NOT LIMIT (and why this file does):
+#  * time: uvicorn waits indefinitely for a client that sends its request slowly (slowloris) -> client_header_timeout, client_body_timeout;
+#  * header size: uvicorn accepts a header line of 10 MB (tested) -> client_header_buffer_size / large_client_header_buffers;
+#  * body size: the application is read-only (GET/HEAD) and answers other methods 405 without reading the body -> client_max_body_size 1k;
+#  * connections per address -> limit_conn; request rate at the edge, before the application's own per-client limits -> limit_req;
+#  * slow READERS (a client that never drains the response) -> send_timeout, proxy_buffering on (the application is released at once).
+# X-Forwarded-For is OVERWRITTEN with the address nginx saw ($remote_addr), never appended to: whatever the client wrote never reaches the application,
+# which is why HIPPARCHUS_TRUSTED_PROXY_HOPS=1 is exactly right. If another proxy (a CDN, a load balancer) sits in front of THIS nginx, set
+# real_ip_header / set_real_ip_from below to that proxy's address ranges and keep overwriting.
+
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 2048; }
+
+http {
+  server_tokens off;
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+
+  # ---- slow clients ----
+  client_header_timeout 10s;
+  client_body_timeout 10s;
+  send_timeout 15s;
+  keepalive_timeout 15s;
+  reset_timedout_connection on;
+  # ---- sizes ----
+  client_header_buffer_size 2k;
+  large_client_header_buffers 4 8k;          # a longer request line or header gets 414 / 431; the application's own cap is 16 KiB in all
+  client_max_body_size 1k;
+  # ---- connection and rate limits (per client address; zones are 10 MB ~ 160000 addresses) ----
+  limit_conn_zone $binary_remote_addr zone=perip:10m;
+  limit_req_zone $binary_remote_addr zone=light:10m rate=20r/s;
+  limit_req_zone $binary_remote_addr zone=slow:10m rate=30r/m;       # /api/analyze and /api/observations: the application allows 12 and 30 per window
+  limit_conn_status 429;
+  limit_req_status 429;
+
+  log_format hip '$remote_addr [$time_iso8601] "$request_method $uri" $status $body_bytes_sent $request_time';   # $uri: no query string in the log
+  access_log /dev/stdout hip;
+
+  upstream hipparchus { server app:7860; keepalive 16; }
+
+  server {
+    listen 80 default_server;
+    return 301 https://$host$request_uri;
+  }
+
+  server {
+    listen 443 ssl default_server;
+    http2 on;
+    ssl_certificate     /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_timeout 1h;
+    ssl_session_cache shared:ssl:10m;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;      # add includeSubDomains / preload only when you mean it
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    # The page loads the sky viewer script from a CDN by design (Aladin Lite); tighten or self-host before relying on a stricter policy.
+
+    limit_conn perip 20;
+    limit_req zone=light burst=40 nodelay;
+
+    # The application is read-only: anything but GET/HEAD never reaches it.
+    if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+
+    # Defence in depth: the job API is refused by the application in public mode; here it is also unreachable.
+    location ^~ /api/jobs { return 404; }
+    location ~ /\. { return 404; }
+
+    # Upstream settings for every location below (proxy_set_header must NOT be repeated in a location: that would drop these).
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";                       # keepalive to the upstream
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;        # OVERWRITE, never $proxy_add_x_forwarded_for
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 30s;
+    proxy_buffering on;                                   # the application is freed as soon as nginx has the answer; slow readers cost nginx, not Python
+    proxy_hide_header Server;
+
+    # The two slow routes: a stricter edge limit and a long read timeout (the application's own analysis timeout is 420 s and it answers 504 itself).
+    location ~ ^/api/(analyze|observations)/?$ {
+      limit_req zone=slow burst=3 nodelay;
+      proxy_read_timeout 450s;
+      proxy_pass http://hipparchus;
+    }
+
+    location / {
+      proxy_read_timeout 60s;
+      proxy_pass http://hipparchus;
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# systemd unit for running the application directly on a host (alternative to the container). Prepared, not installed: adapt the paths, then
+#   systemd-analyze security hipparchus.service        # should score well below 3 ("OK")
+# Layout assumed:  /opt/hipparchus (code, read-only, root-owned, with a virtualenv in .venv)  /var/lib/hipparchus (data, owned by the service user)
+# Create the user once:  useradd --system --home /var/lib/hipparchus --shell /usr/sbin/nologin hipparchus
+#
+# SECURE CONFIGURATION: the service sees the file system read-only except /var/lib/hipparchus, has no privileges, no home, no devices, no other users'
+# processes, a syscall allowlist, hard resource ceilings, and (stored-only mode) NO network except loopback for the reverse proxy. Behind the proxy of
+# nginx.conf.example set HIPPARCHUS_TRUSTED_PROXY_HOPS=1 and HIPPARCHUS_PROXY_DECLARED=1 (the service listens on 127.0.0.1 only).
+[Unit]
+Description=HIPPARCHUS public demo (stored-only)
+After=network.target
+
+[Service]
+Type=simple
+User=hipparchus
+Group=hipparchus
+WorkingDirectory=/opt/hipparchus/backend
+EnvironmentFile=/etc/hipparchus/env           # a copy of deploy/env.example, mode 0640 root:hipparchus
+Environment=HIPPARCHUS_CACHE_DIR=/var/lib/hipparchus/cache HIPPARCHUS_RUNTIME_MANIFEST_DIR=/var/lib/hipparchus/runtime/manifests
+Environment=MPLCONFIGDIR=/var/lib/hipparchus/mpl HOME=/var/lib/hipparchus
+# The deployment check runs first and stops the start on any error (exit 1). A leading "-" would ignore its result: do not add it.
+ExecStartPre=/opt/hipparchus/.venv/bin/python -m hipparchus.deploycheck
+ExecStart=/opt/hipparchus/.venv/bin/uvicorn hipparchus.serve:app --host 127.0.0.1 --port 7860 --no-proxy-headers --limit-concurrency 64 --timeout-keep-alive 5 --no-server-header
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+# -- file system
+ProtectSystem=strict
+ReadWritePaths=/var/lib/hipparchus
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+UMask=0077
+# -- privileges
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictNamespaces=true
+RestrictRealtime=true
+MemoryDenyWriteExecute=false                  # numpy/scipy native code is fine, but some builds map executable memory: leave false unless you have tested true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+ProtectProc=invisible
+ProcSubset=pid
+# -- network: loopback only. For LIVE mode (env.example) replace by an allowlist of the archive hosts' addresses, e.g.
+#    IPAddressDeny=any / IPAddressAllow=localhost / IPAddressAllow=<IRSA address> and RestrictAddressFamilies unchanged (AF_UNIX is for logging).
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+# -- resources: a runaway analysis is killed, not allowed to starve the host
+MemoryMax=2G
+MemorySwapMax=0
+TasksMax=256
+CPUQuota=200%
+LimitNOFILE=4096
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

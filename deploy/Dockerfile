@@ -1,6 +1,17 @@
-# Public demo image: builds the web page, then serves it with the API from one
-# uvicorn process. Built from the staging folder made by deploy/deploy_space.sh,
-# which copies only the files listed there (no cutout cache, no secrets).
+# Public demo image: builds the web page, then serves it with the API from one uvicorn process. Built from the staging folder made by
+# deploy/deploy_space.sh, which copies only the files listed there (no cutout cache, no secrets).
+#
+# SECURE CONFIGURATION (the reasoning lives next to the settings; see also docker-compose.example.yml, nginx.conf.example, env.example):
+#  * the process runs as an unprivileged user (uid 1000, no login shell) and owns only data/ (cache, saved listings, budget state);
+#  * the image is built to run with a READ-ONLY root file system: everything the application writes goes to data/ (a volume) or /tmp (tmpfs).
+#      docker run --read-only --tmpfs /tmp:size=64m,mode=1777 -v hipparchus-data:/app/data --cap-drop ALL --security-opt no-new-privileges ...
+#  * pin the base images by digest before a real deployment (docker buildx imagetools inspect python:3.12-slim) so a rebuild cannot change them silently;
+#    the digests are not written here because they must be looked up online, and this file was prepared without network access;
+#  * HIPPARCHUS_PUBLIC=1 means stored-only: no outbound network, the job API refused, POST refused. Live mode is a separate, deliberate decision (env.example).
+#  * uvicorn: --no-proxy-headers (the application reads X-Forwarded-For itself, under HIPPARCHUS_TRUSTED_PROXY_HOPS; two layers must not both interpret it),
+#    --limit-concurrency (open requests beyond it get 503 instead of queueing), --timeout-keep-alive (idle connections are dropped). uvicorn has NO
+#    limit on the size of a header line (tested with 0.54: a 10 MB header is accepted) and no time limit for a client that sends its request slowly:
+#    those two limits belong to the reverse proxy in front (nginx.conf.example); the application adds its own 431 above HIPPARCHUS_MAX_HEADER_BYTES.
 
 FROM node:20-slim AS web
 WORKDIR /src/frontend
@@ -13,9 +24,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MPLCONFIGDIR=/tmp/mpl HOME=/tmp \
     HIPPARCHUS_PUBLIC=1
-# Spaces run the container as uid 1000; give that user the data folder (cache,
-# saved archive listings) and nothing else.
-RUN useradd -m -u 1000 app
+# Spaces run the container as uid 1000; give that user the data folder (cache, saved archive listings) and nothing else.
+RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY deploy/constraints.txt /tmp/constraints.txt
 COPY backend/pyproject.toml backend/pyproject.toml
@@ -26,10 +36,12 @@ COPY data/manifests data/manifests
 COPY submission/evidence submission/evidence
 COPY submission/bundles submission/bundles
 COPY --from=web /src/frontend/dist frontend/dist
-RUN mkdir -p data/cache && chown -R app:app data
+# data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
+RUN mkdir -p data/cache data/runtime && chown -R app:app data
 USER app
+ENV PORT=7860
 EXPOSE 7860
-# --limit-concurrency caps open connections before they reach the app; the
-# per-route limits live in hipparchus/guard.py.
-CMD ["uvicorn", "hipparchus.serve:app", "--host", "0.0.0.0", "--port", "7860", \
-     "--limit-concurrency", "64", "--timeout-keep-alive", "15", "--no-server-header"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/api/health', timeout=3).close()"]
+# Respect the port assigned by container hosts while keeping uvicorn as PID 1 (signals reach it; compose adds `init: true` for zombie reaping).
+CMD ["sh", "-c", "exec uvicorn hipparchus.serve:app --host 0.0.0.0 --port \"$PORT\" --no-proxy-headers --limit-concurrency 64 --timeout-keep-alive 5 --no-server-header"]
