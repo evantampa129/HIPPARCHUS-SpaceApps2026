@@ -15,18 +15,23 @@
   {"name": "IRSA Source Discovery Tool (unmodified) and Moving Object Search Tool", "url": "https://irsa.ipac.caltech.edu/applications/MOST/", "role": "Independent cross-check of RW Aur fluxes and the Kleopatra image list.", "evidence": ["submission/evidence/irsa_tools_check.json"]},
   {"name": "JPL Horizons API", "url": "https://ssd.jpl.nasa.gov/api/horizons.api", "role": "Ephemerides of Kleopatra, Tamriko and Eros as seen from SPHEREx (validation only).", "evidence": ["submission/evidence/motion_check.json", "submission/evidence/motion_followup.json"]},
   {"name": "SIMBAD (CfA mirror)", "url": "https://simbad.cfa.harvard.edu/simbad/", "role": "Target identification and positions; queried 2026-11-15 on the mirror because CDS Strasbourg was offline.", "evidence": ["submission/evidence/catalog_match.json"]},
-  {"name": "Gaia DR3 via VizieR (CfA mirror)", "doi": "10.1051/0004-6361/202243940", "url": "https://vizier.cfa.harvard.edu/viz-bin/", "role": "Positions and proper motions for the target match.", "evidence": ["submission/evidence/catalog_match.json"]}
+  {"name": "Gaia DR3 via VizieR (CfA mirror)", "doi": "10.1051/0004-6361/202243940", "url": "https://vizier.cfa.harvard.edu/viz-bin/", "role": "Positions and proper motions for the target match, and the published motions the centroid proper motions are compared with.", "evidence": ["submission/evidence/catalog_match.json"]},
+  {"name": "2MASS Point Source Catalog via the IRSA TAP service (read-only cone queries, 2026-12-05)", "doi": "10.1086/498708", "url": "https://irsa.ipac.caltech.edu/Missions/2mass.html", "role": "Star list of the zero-point attempt.", "evidence": ["submission/evidence/zero_point_2mass_stars.json", "submission/evidence/zero_point.json"]}
  ],
  "publications_used_in_methods": [
   {"key": "hui2026", "doi": "10.3847/1538-4365/ae522c", "title": "Spectral Response of SPHEREx", "used_for": "Channel response shape and band-centre accuracy behind the half-channel pair rule (report Sec. on compatibility)."},
   {"key": "zackay2016", "doi": "10.3847/0004-637X/830/1/27", "title": "Proper image subtraction", "used_for": "The experimental ZOGY subtraction (not adopted)."},
   {"key": "gaiadr3", "doi": "10.1051/0004-6361/202243940", "title": "Gaia Data Release 3", "used_for": "Catalogue positions."},
-  {"key": "simbad2000", "doi": "10.1051/aas:2000332", "title": "The SIMBAD astronomical database", "used_for": "Target identification."}
+  {"key": "simbad2000", "doi": "10.1051/aas:2000332", "title": "The SIMBAD astronomical database", "used_for": "Target identification."},
+  {"key": "skrutskie2006", "doi": "10.1086/498708", "title": "The Two Micron All Sky Survey (2MASS)", "used_for": "The star list of the zero-point attempt."},
+  {"key": "cohen2003", "doi": "10.1086/376474", "title": "Spectral Irradiance Calibration in the Infrared. XIV. The Absolute Calibration of 2MASS", "used_for": "Zero-magnitude flux densities of J, H and Ks."},
+  {"key": "luhman2014", "doi": "10.1088/2041-8205/786/2/L18", "title": "Discovery of a ~250 K brown dwarf at 2 pc from the Sun", "used_for": "The published proper motion that the WISE 0855 centroid motion is compared with."}
  ],
  "publications_background_only": [
   {"key": "dore2014", "title": "Cosmology with the SPHEREx All-Sky Spectral Survey (arXiv:1412.4872)", "context": "Mission description."},
   {"key": "rodriguez2013", "doi": "10.1088/0004-6256/146/5/112", "context": "RW Aur dimming history."},
-  {"key": "luhman2014", "doi": "10.1088/2041-8205/786/2/L18", "context": "Discovery of WISE 0855-0714."},
+  {"key": "linder2016", "doi": "10.1051/0004-6361/201628350", "context": "Candidate Planet Nine magnitudes; cited as the reason a magnitude conversion needs a zero point. No number depends on it."},
+  {"key": "bock2026", "doi": "10.3847/1538-4357/ae2be2", "context": "The SPHEREx mission paper; survey depth cited, no number depends on it."},
   {"key": "batygin2016", "doi": "10.3847/0004-6256/151/2/22", "context": "Planet Nine hypothesis. HIPPARCHUS does not test it."},
   {"key": "trujillo2014", "doi": "10.1038/nature13156", "context": "Distant solar-system objects. Background only."},
   {"key": "padmanabhan2008", "doi": "10.1086/524677", "context": "Ubercalibration, discussed as future work; not implemented."},
