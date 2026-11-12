@@ -8,7 +8,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { missingPrerequisite, required, startSuite } from "./harness.mjs";
+import { missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
 const evDir = process.env.HIPPARCHUS_TARGET_EVIDENCE_DIR ?? "";
 const evSkip = !evDir ? "HIPPARCHUS_TARGET_EVIDENCE_DIR is not set: the stored target views need the operator-supplied real cutouts (not in the repository)"
@@ -140,8 +140,8 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     }
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(over <= 1, `analysis view with the panel open overflows by ${over}px at ${w}px`);
+      const o = await page.evaluate(overflowProbe);
+      assert.ok(o.over <= 1, overflowMessage(o, "analysis view with the panel open"));
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
@@ -203,8 +203,8 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       for (const v of views) {
         await page.goto(`${base}/#${v}`);
         await page.getByRole("tab", { selected: true }).waitFor();
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        assert.ok(over <= 1, `${v} at ${w}px overflows by ${over}px`);
+        const o = await page.evaluate(overflowProbe);
+        assert.ok(o.over <= 1, overflowMessage(o, `view ${v}`));
       }
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
@@ -255,7 +255,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light", "the choice is remembered");
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px in the light theme`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the light theme")); }
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
     await page.getByTestId("theme-toggle").click();
@@ -298,8 +298,8 @@ describe("Accessibility audit of the stored target evidence views (real cutouts,
   const reflow = async (what) => {
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(over <= 1, `${what} at ${w}px overflows by ${over}px`);
+      const o = await page.evaluate(overflowProbe);
+      assert.ok(o.over <= 1, overflowMessage(o, what));
     }
     await page.setViewportSize({ width: 1300, height: 1000 });
   };

@@ -141,3 +141,21 @@ export async function startSuite({ probePath, cacheDir, synthetic = false, env =
   };
   return { base, browser, newPage, external, attempts, stop, python };
 }
+
+/** Run in the page (page.evaluate(overflowProbe)): how far the page is wider than the window, and WHICH elements stick out (so a failure names the element, not only the pixels).
+ *  Elements inside a scroll container (overflow auto/scroll/hidden) are not counted: they scroll on purpose. */
+export const overflowProbe = () => {
+  const W = window.innerWidth;
+  const over = document.documentElement.scrollWidth - W;
+  const scrolls = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return true; } return false; };
+  const out = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.right <= W + 1 || scrolls(el)) continue;
+    const name = el.tagName.toLowerCase() + (el.dataset.testid ? `[data-testid=${el.dataset.testid}]` : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "");
+    out.push({ name, right: Math.round(r.right), width: Math.round(r.width), text: (el.textContent || "").trim().slice(0, 40) });
+  }
+  out.sort((a, b) => b.right - a.right);
+  return { over, W, culprits: out.slice(0, 6) };
+};
+export const overflowMessage = (r, where) => `${where} overflows by ${r.over}px at ${r.W}px; widest elements: ${r.culprits.map((c) => `${c.name} (right edge ${c.right}px, width ${c.width}px, "${c.text}")`).join("; ") || "none outside a scroll container"}`;

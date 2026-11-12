@@ -40,3 +40,12 @@ test("a run read from a saved listing is called cached, never live", () => {
   assert.equal(i.source, "cached");
   assert.match(m.describeRun(i), /\(cached, 2026-12-08, 5 epochs\)/);
 });
+
+test("the run label wraps: it never forces the page wider than a 320 px screen", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const rule = css.split("\n").find((l) => l.startsWith(".runtag"));
+  assert.ok(rule, ".runtag has a rule");
+  assert.doesNotMatch(rule, /white-space:\s*nowrap/);
+  assert.match(rule, /max-width:\s*100%/);
+  assert.match(rule, /overflow-wrap:\s*anywhere/);
+});

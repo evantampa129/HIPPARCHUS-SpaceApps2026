@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { makeSyntheticDataset, missingPrerequisite, required, startSuite, root } from "./harness.mjs";
+import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite, root } from "./harness.mjs";
 
 const missing = missingPrerequisite();
 const realDemo = join(root, "demo", "offline");
@@ -374,8 +374,7 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
       await page.getByTestId("copy-link").click();
       let bad = await page.evaluate(auditInPage);
       assert.deepEqual(bad, [], bad.join(" | "));
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(over <= 1, `the page overflows by ${over}px at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       for (const id of ["fov-range", "fov-input", "copy-link", "share-url"]) {
         const box = await page.getByTestId(id).boundingBox();
         assert.ok(box && box.width >= 24 && box.height >= 24 && box.x >= 0 && box.x + box.width <= w + 1, `${id} fits the ${w} px screen and is at least 24 px (${JSON.stringify(box)})`);
@@ -391,13 +390,11 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
       bad = await page.evaluate(auditInPage);
       assert.deepEqual(bad, [], `with results: ${bad.join(" | ")}`);
       // With the pair comparison on screen the three pixel viewers (PixelViewer.tsx) must shrink to the column: no horizontal page scroll at 390 or 320 px.
-      const overWithResult = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(overWithResult <= 1, `the page with a result overflows by ${overWithResult}px at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page with a result")); }
       // We select the first valid pair so that the pixel viewers of the comparison are rendered.
       await page.locator("[data-testid=pairs-table] tbody tr").first().click();
       await page.locator("[data-testid=pv-canvas]").first().waitFor({ timeout: 30000 });
-      const overSel = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(overSel <= 1, `the page with a selected pair overflows by ${overSel}px at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page with a selected pair")); }
       const canvases = await page.locator("[data-testid=pv-canvas]").evaluateAll((els) => els.map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, r: r.right }; }));
       assert.ok(canvases.length > 0, "the pixel viewers are on screen");
       assert.ok(canvases.every((c) => c.l >= 0 && c.r <= w + 1), `every pixel viewer fits the ${w} px screen (${JSON.stringify(canvases)})`);

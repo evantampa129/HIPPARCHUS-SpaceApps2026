@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { makeSyntheticDataset, missingPrerequisite, required, startSuite } from "./harness.mjs";
+import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
 
 const missing = missingPrerequisite();
 const demoDir = missing ? null : makeSyntheticDataset();
@@ -174,7 +174,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
       await page.route("**/api/analyze?*", async (route) => { await gate; await route.continue(); });
       await page.getByRole("button", { name: "2. Analyze epochs" }).click();
       await page.getByTestId("progress-step").waitFor();
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       release();
       await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
       await page.close();
@@ -219,7 +219,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
       const page = await analyse({ width: w, height: 900 });
       await page.getByRole("button", { name: "2. Analyze epochs" }).click();
       await page.getByTestId("chart-flux").waitFor({ timeout: 60000 });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       await page.close();
     }
   });
@@ -314,7 +314,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     for (const w of [390, 320]) {
       const page = await analyse({ width: w, height: 900 });
       await page.getByTestId("first-run").waitFor();
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `overflow at ${w}px`);
+      { const o = await page.evaluate(overflowProbe); assert.ok(o.over <= 1, overflowMessage(o, "the page")); }
       await page.close();
     }
   });
