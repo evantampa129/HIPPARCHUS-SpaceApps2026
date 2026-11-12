@@ -530,7 +530,7 @@
  },
  "limitations": [
   "The 175\u03c3 value is the formal statistical significance. With the control-star calibration floor it is 25.7\u03c3 (central 2.3%) and 6.1\u03c3 (conservative 10.0%). Of the 8 valid pairs, 8 of 8 reach 5\u03c3 on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (\u00d72.5) is the robust result.",
-  "SPHEREx pixels are 6.15\u2033, so the aperture holds both stars of the RW Aur binary (1.6\u2033 apart) and a faint G = 18.8 star: this is the combined light of the system.",
+  "SPHEREx pixels are 6.15\u2033, so the aperture holds both stars of the RW Aur binary (about 1.5\u2033 apart; Rodriguez et al. 2018, ApJ 859, 150) and a faint G = 18.8 star: this is the combined light of the system.",
   "An earlier 12.5% field-star floor (0\u20132 reference stars per cutout) is retired; the floor above is the only one.",
   "\u201cBrighter in every pair\u201d is sensitive: it fails with a 1.5 px aperture. \u201cAt least \u00d71.5 at \u22655\u03c3\u201d holds in every check.",
   "RW Aur is a known variable young star: a measurement, not a discovery."

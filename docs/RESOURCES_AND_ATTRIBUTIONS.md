@@ -85,3 +85,5 @@ The versions come from `backend/.venv`, `visualizations/manim/requirements.txt` 
 
 - The [Space Apps participant FAQ](https://www.spaceappschallenge.org/resources/participant-faqs/) asks every team to describe how it used AI ("Super Intelligence").
 - Our description is the "AI use" section of the README and the "Use of AI tools" section of the report.
+
+- Rodriguez, J. E., Loomis, R., Cabrit, S., et al. 2018, "Multiple Stellar Fly-Bys Sculpting the Circumstellar Architecture in RW Aurigae", ApJ 859, 150, DOI 10.3847/1538-4357/aac08f, arXiv:1804.09190. Cited for the RW Aur A and B separation (about 1.5 arcsec); the abstract was checked on arXiv on 7 December 2026. No data from the paper are used.
