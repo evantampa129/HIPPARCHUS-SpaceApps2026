@@ -388,7 +388,7 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *What:* run the unchanged method once on targets, a rule and pass criteria that are already written down, with fainter variable stars than in the first round.
   *Why:* the first blind test failed honestly, because too few variables had a usable pair.
   *What it gives:* the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
-  *Status:* the pre-registrations are written and committed (`docs/BLIND_TEST_ROUND2_PREREGISTRATION.md` and `docs/PREREGISTRATION_BLIND_TEST_FINAL.md`); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
+  *Status:* the two pre-registrations are written and committed in the docs folder (the second blind test and its run-once version); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
 
 - **Stored results for R Draconis and ε Indi B.**
   *What:* run the unchanged pipeline on both stars and store the results like the other three, new evidence files only.

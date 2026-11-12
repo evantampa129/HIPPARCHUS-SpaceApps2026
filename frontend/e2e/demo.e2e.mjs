@@ -549,7 +549,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     if (await quick.count()) assert.match(await quick.innerText(), /not a confirmation/, "the context line says it is not a confirmation either");
     // The chart caption follows the same display rule: no "likely" for a pair that fails the cautious floor.
     const cap = (await pg.getByTestId("chart-lightcurve-text").innerText()).trim();
-    assert.match(cap, /; ×1\.20 brighter in this pair, within the cautious calibration allowance: not confirmed\.$/);
+    assert.match(cap, /; ×1\.20 brighter in this pair, not significant once the cautious calibration allowance is counted \(1\.7σ\): not confirmed\.$/);
     assert.doesNotMatch(cap, /likely/i);
     assert.doesNotMatch(await pg.locator("body").innerText(), /▲/, "no upward arrow anywhere on this result");
     await pg.close();

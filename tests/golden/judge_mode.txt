@@ -521,7 +521,7 @@ the first blind test failed honestly, because too few variables had a usable pai
 What it gives:
 the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
 Status:
-the pre-registrations are written and committed (`docs/BLIND_TEST_ROUND2_PREREGISTRATION.md` and `docs/PREREGISTRATION_BLIND_TEST_FINAL.md`); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
+the two pre-registrations are written and committed in the docs folder (the second blind test and its run-once version); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
 Stored results for R Draconis and ε Indi B.
 What:
 run the unchanged pipeline on both stars and store the results like the other three, new evidence files only.
@@ -946,7 +946,7 @@ Fixed and deployed; not seen in the later live audit
 AN-04
 medium
 The robustness table (stored 56-epoch run, ×2.56) sat under a live result (×1.67) with no word on why they differ.
-Every table of numbers now names the run it was computed on (id, stored or live, date, epochs).
+Every table of numbers now names the run it was computed on (id, stored or live, epochs).
 Fixed and deployed; not seen in the later live audit
 AN-05
 medium
