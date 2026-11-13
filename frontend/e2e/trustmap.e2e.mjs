@@ -402,6 +402,43 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
+  test("the language switch turns the tour, the buttons and the explanations Greek, keeps the choice, and fits at 320 px", async () => {
+    const page = await analyse({ width: 320, height: 900 });
+    const toggle = page.getByTestId("lang-toggle");
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    await toggle.click();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "el");
+    assert.equal(await toggle.innerText(), "English");
+    assert.match(await page.getByTestId("first-run").innerText(), /Πρώτη φορά εδώ; Τέσσερα βήματα[\s\S]*Διάλεξε στόχο/);
+    assert.equal(await page.getByTestId("tour-status").innerText(), "Βήμα 1 από 4");
+    assert.ok(await page.getByRole("button", { name: "2. Ανάλυση εποχών" }).count() === 1);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 1, `horizontal overflow of ${over}px`);
+    await page.reload();
+    await page.getByRole("tab", { selected: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "el", "the choice is remembered");
+    await page.getByTestId("lang-toggle").click();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    assert.equal(await page.getByTestId("tour-status").innerText(), "Step 1 of 4");
+    await page.close();
+  });
+
+  test("with the page in Greek, the explanations and the Why not? panel are Greek too", async () => {
+    const page = await analyse({ width: 390, height: 900 });
+    await page.getByTestId("lang-toggle").click();
+    await page.getByRole("button", { name: "2. Ανάλυση εποχών" }).click();
+    await page.getByTestId("trust-map-svg").waitFor({ timeout: 60000 });
+    await page.getByTestId("term-refused").click();
+    assert.match(await page.getByTestId("term-tip").innerText(), /δεν θα συγκρίνει/);
+    await page.keyboard.press("Escape");
+    await page.getByTestId("why-select").selectOption({ index: 1 });
+    const panel = page.getByTestId("why-not");
+    await panel.waitFor();
+    assert.match(await panel.getByTestId("why-meaning").innerText(), /Τι σημαίνει αυτό;/);
+    assert.match(await panel.getByRole("heading").innerText(), /^Γιατί όχι;/);
+    await page.close();
+  });
+
   test("at 390 px the trust map fits the screen and nothing scrolls sideways", async () => {
     const page = await analyse({ width: 390, height: 900 });
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
