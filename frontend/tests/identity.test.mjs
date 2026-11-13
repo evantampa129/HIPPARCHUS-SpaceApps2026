@@ -10,8 +10,8 @@ test("both logos are files in frontend/src/assets (the full PNGs and the 192 px 
   for (const f of ["hipparchus-logo_ai.png", "aethenova-logo_ai.png", "hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp"]) await access(new URL(`../src/assets/${f}`, import.meta.url));
   assert.match(app, /import hipparchusLogo from "\.\/assets\/hipparchus-logo_ai_192\.webp"/);
   assert.match(app, /import aethenovaLogo from "\.\/assets\/aethenova-logo_ai_192\.webp"/);
-  assert.match(app, /<img src=\{hipparchusLogo\} alt="HIPPARCHUS logo"/);
-  assert.match(app, /<img src=\{aethenovaLogo\} alt="Team AETHENOVA logo"/);
+  assert.match(app, /<img src=\{hipparchusLogo\} alt="HIPPARCHUS logo \(AI-generated\)"/);
+  assert.match(app, /<img src=\{aethenovaLogo\} alt="Team AETHENOVA logo \(AI-generated\)"/);
 });
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {

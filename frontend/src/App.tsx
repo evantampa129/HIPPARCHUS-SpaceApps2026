@@ -20,6 +20,7 @@ import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from ".
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import hipparchusLogo from "./assets/hipparchus-logo_ai_192.webp";   // 192 px high copy of presentation/assets/hipparchus-logo_ai.png (shown at most 96 px high)
 import aethenovaLogo from "./assets/aethenova-logo_ai_192.webp";
+import hipparchusMark from "./assets/hipparchus-mark_ai_192.webp";   // mark-only crop of the same original (H and orbit), with its own AI-generated strip
 import heroArt from "./assets/hero_art.svg?raw";
 import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
@@ -314,6 +315,14 @@ export default function App() {
   return (
     <div className={embed ? "page embed" : "page"} data-embed={embed ? "1" : undefined}>
       <a className="skip" href="#main">Skip to content</a>
+      {!embed && (
+        // U1.1: the product first (mark and wordmark), the team second and muted; under 480 px the byline moves to the footer.
+        <div className="topbar" data-testid="topbar">
+          <img className="logo mark" src={hipparchusMark} alt="HIPPARCHUS logo mark (AI-generated)" width="53" height="35" />
+          <span className="wordmark">HIPPARCHUS</span>
+          <span className="byline">by AETHENOVA</span>
+        </div>
+      )}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <h1 className="embed-title">HIPPARCHUS</h1>
@@ -329,8 +338,8 @@ export default function App() {
             {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
                 at this size that mark is hard to read, so the line below them states it as text. */}
             <div className="brand">
-              <img src={hipparchusLogo} alt="HIPPARCHUS logo" width="384" height="192" />
-              <img src={aethenovaLogo} alt="Team AETHENOVA logo" width="288" height="192" />
+              <img src={hipparchusLogo} alt="HIPPARCHUS logo (AI-generated)" width="377" height="192" />
+              <img src={aethenovaLogo} alt="Team AETHENOVA logo (AI-generated)" width="259" height="192" />
             </div>
             <p className="ai">Both logos are AI-generated. The hero is drawn in CSS and SVG after the AI-generated AETHENOVA banner.</p>
             <div className="hero-scrim">
@@ -468,14 +477,48 @@ export default function App() {
       </div>
       </main>
 
-      <footer>
-        {embed
-          ? "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
-          : "Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent project, not endorsed by NASA. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science. Simulated values are labelled SIMULATED wherever they appear. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."}
-        {!embed && <p className="privacy" data-testid="privacy-note">{PRIVACY_NOTE}</p>}
+      <footer className={embed ? undefined : "site-footer"}>
+        {embed ? (
+          "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
+        ) : (
+          <>
+            <div className="foot-brand">
+              <img className="logo" src={aethenovaLogo} alt="Team AETHENOVA logo (AI-generated)" width="86" height="64" />
+              <div>
+                <p><b>Built by team AETHENOVA · NASA Space Apps Challenge 2026</b></p>
+                <p>Both logos are AI-generated. Independent project, not endorsed by NASA.</p>
+              </div>
+            </div>
+            <div className="foot-cols">
+              <section aria-label="Data"><p className="foot-h">Data</p><p>NASA SPHEREx via the NASA/IPAC Infrared Science Archive (IRSA). Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps). Simulated values are labelled SIMULATED.</p></section>
+              <section aria-label="Credits"><p className="foot-h">Credits</p><p>AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science.</p></section>
+              <section aria-label="Privacy"><p className="foot-h">Privacy</p><p data-testid="privacy-note">{PRIVACY_NOTE}</p></section>
+              <section aria-label="Not NASA"><p className="foot-h">Not NASA</p><p>Independent project, not endorsed by NASA. No NASA logos or insignia are used.</p></section>
+            </div>
+            {/* The earlier footer text, in full: nothing was deleted, only moved under this switch. */}
+            <details className="credits" id="credits">
+              <summary>About and credits (full text)</summary>
+              <p>{FULL_CREDITS}</p>
+            </details>
+          </>
+        )}
       </footer>
     </div>
   );
+}
+
+const FULL_CREDITS = "Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Independent project, not endorsed by NASA. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science. Simulated values are labelled SIMULATED wherever they appear. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps).";
+
+// U1.5: one chip for the three verdict words. The label is text (and a symbol), so colour is never the only signal.
+type ChipKind = "changed" | "refused" | "notsig";
+const CHIPS: Record<ChipKind, { text: string; mark: string }> = {
+  changed: { text: "CHANGED", mark: "▲" },
+  refused: { text: "REFUSED", mark: "✕" },
+  notsig: { text: "NOT SIGNIFICANT", mark: "–" },
+};
+function Chip({ kind }: { kind: ChipKind }) {
+  const c = CHIPS[kind];
+  return <span className={`chip chip-${kind}`} data-testid={`chip-${kind}`}><span aria-hidden="true">{c.mark}</span> {c.text}</span>;
 }
 
 function BusyCard({ text, progress }: { text: string; progress: Progress | null }) {
@@ -584,7 +627,7 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       )}
       <ul className="refusals">
         {Object.entries(r.refused_pairs).map(([code, n]) => (
-          <li key={code}><b>{n} pairs refused: {code.replace(/_/g, " ")}.</b> {REFUSAL_TEXT[code] ?? ""}</li>
+          <li key={code}><Chip kind="refused" /> <b>{n} pairs refused: {code.replace(/_/g, " ")}.</b> {REFUSAL_TEXT[code] ?? ""}</li>
         ))}
       </ul>
       <a className="btn" href={`${API}/analysis/${r.analysis_id}/evidence.json`}>Download evidence (JSON)</a>
@@ -753,7 +796,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
               <td>{fmt(p.dt_days, 1)}{p.dt_days < 0.5 ? " (null test)" : ""}</td>
               <td>{fmt(p.lambda_a_um, 3)} / {fmt(p.lambda_b_um, 3)}</td>
               <td>{fmtFlux(inUnit(p.delta_flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.delta_flux_err, p.sr_per_pixel, unit), unit)}</td>
-              <td className={p.changed ? "badt" : ""}>{fmt(p.significance, 1)}σ</td>
+              <td className={p.changed ? "badt" : ""}>{fmt(p.significance, 1)}σ <Chip kind={p.changed ? "changed" : "notsig"} /></td>
               <td>{p.significance_with_floor_conservative != null ? `${fmt(p.significance_with_floor_conservative, 1)}σ · ${p.significance_with_floor != null ? fmt(p.significance_with_floor, 1) : "n/a"}σ` : p.significance_with_floor != null ? `${fmt(p.significance_with_floor, 1)}σ` : "n/a"}</td>
               <td>{fmt(p.centroid_shift_arcsec.total, 2)}″</td>
               <td>{controlCell(p)}</td>

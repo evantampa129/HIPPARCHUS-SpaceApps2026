@@ -225,7 +225,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
         if (h.getBoundingClientRect().right > window.innerWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1) wide.push("HEADER-OR-PAGE");
         return { imgs, text, wide, title: document.title };
       });
-      assert.deepEqual(r.imgs.map((i) => i.alt), ["HIPPARCHUS logo", "Team AETHENOVA logo"]);
+      assert.deepEqual(r.imgs.map((i) => i.alt), ["HIPPARCHUS logo (AI-generated)", "Team AETHENOVA logo (AI-generated)"]);
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       for (const t of ["Both logos are AI-generated.", "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."]) assert.ok(r.text.includes(t), t);
       assert.deepEqual(r.wide, [], `header elements wider than the ${w}px viewport`);

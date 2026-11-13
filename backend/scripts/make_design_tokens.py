@@ -28,13 +28,18 @@ FACES = (("lmroman10-regular", "normal", 400), ("lmroman10-bold", "normal", 700)
 DISPLAY_FACES = (("jost-latin-400-normal", 400), ("jost-latin-600-normal", 600))
 
 
+# JetBrains Mono (SIL OFL 1.1, design/fonts/JetBrainsMono-OFL.txt): figures with tabular numbers, run tags and tables.
+MONO_FACE = ("jetbrains-mono-latin-400-normal", 400)
+
+
 def font_faces(prefix: str) -> str:
     """The bundled fonts: Latin Modern Roman (the serif of the PDF reports) and Jost (the display sans of the hero); nothing is loaded from the network."""
     lm = "".join(f'@font-face{{font-family:"LM Roman";font-style:{st};font-weight:{w};font-display:swap;src:url("{prefix}{n}.woff") format("woff")}}\n'
                  for n, st, w in FACES)
     jost = "".join(f'@font-face{{font-family:"Jost";font-style:normal;font-weight:{w};font-display:swap;src:url("{prefix}{n}.woff2") format("woff2")}}\n'
                    for n, w in DISPLAY_FACES)
-    return lm + jost
+    mono = f'@font-face{{font-family:"JetBrains Mono";font-style:normal;font-weight:{MONO_FACE[1]};font-display:swap;src:url("{prefix}{MONO_FACE[0]}.woff2") format("woff2")}}\n'
+    return lm + jost + mono
 
 
 def css(t: dict | None = None) -> str:
