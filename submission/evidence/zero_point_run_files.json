@@ -1,0 +1,553 @@
+{
+ "label": "SHA-256 of every cutout downloaded for the zero point run (EXPERIMENTAL)",
+ "n_files": 59,
+ "selection": {
+  "gaia": {
+   "candidate_regions_read": 1404,
+   "most_reference_stars_in_one_region": 28,
+   "qualifying_regions": 0,
+   "size_deg": 0.25
+  },
+  "2mass": {
+   "candidate_regions_read": 3,
+   "most_reference_stars_in_one_region": 126,
+   "qualifying_regions": 3,
+   "size_deg": 0.8
+  }
+ },
+ "total_bytes": 418098240,
+ "run_total_bytes": 418098240,
+ "files": [
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "a7b741a580d173e35c046013.fits",
+   "obs_id": "2025W19_1B_0537_4",
+   "detector": "SPHEREx-D2",
+   "bytes": 5751360,
+   "sha256": "24f8a20c36114cd468d84dc139ac52075d8ed644c14131176672e0f7f813ce83",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "c3d43f6c94c2cc76881ff6ea.fits",
+   "obs_id": "2025W19_2B_0157_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "ff381ce210f843f32fe3ed0736639d84c7c97a0b42f6c3013a2fb72e43d6901a",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "597693b0aba9b8647dfc4a73.fits",
+   "obs_id": "2025W19_2B_0242_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "31e3ce0fb05b88f62e67fbb08ad48ffdc91712ba7d4c3c54f13d6abfafab9002",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "f4d8d6707a9f62c6b3ac7ab0.fits",
+   "obs_id": "2025W19_2B_0242_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "a15421a25dc09580038ca3e99783f72e8ef5b05bf9f9516bc1c1d9357caa3600",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "13129d46dcfb22a31411db11.fits",
+   "obs_id": "2025W19_2B_0252_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "054addc862db5ce36a30aba8c4d62de29a7b6bd2b8b8a472d0ce751a9ee337b0",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "90f4dca813e0246379e77ea5.fits",
+   "obs_id": "2025W19_2B_0252_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "4d1cda9c9301c79e436c92cfbd97452b0d54c7151580613a4632a8d258d705c0",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "f37b062252180ef49e8d354e.fits",
+   "obs_id": "2025W19_2B_0252_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "141cc6a73501593e7d7ef2d0e2ca661ab51e9ab3d6ad86a20bcb52d4d9c24953",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "5075e6c5b65a7496e5aeefb2.fits",
+   "obs_id": "2025W19_2B_0252_4",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "ca002f68eb1397ed23950c71630752b3cec3ad6552a773eaa7ab1aaf71459417",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "e092e33f6faa5469d2ef75e3.fits",
+   "obs_id": "2025W19_2B_0262_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 5739840,
+   "sha256": "a05d0f7b8f3c5770ec7810218d11a71aa420cfd62a37a7f516bc4aebd1873092",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "8ee2a19a7e1e7d78f245f2e5.fits",
+   "obs_id": "2025W19_2B_0262_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 6615360,
+   "sha256": "f63bda3146c788906a55dd595be3b75bac36f4f74a2725be9858686ca1f86099",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "5f2a12bb33dbe598c4e3a38e.fits",
+   "obs_id": "2025W19_2B_0262_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "32eacbe48515516c06b42f1d340ba34d8689e469495ed1c6dfabba51c66ec829",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "37f1c893a07749799a4cae6c.fits",
+   "obs_id": "2025W19_2B_0262_4",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "1bd2f690fc9cab07a585a03ef24b98a54ff552be2f6817462901c5bd62012dac",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "0514bc42b3ace7518c12ea3a.fits",
+   "obs_id": "2025W19_2B_0272_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "c765fdc24e1839d89d4983c80e481e345dbd41ff0c8f7bc3eb7eafc52633cb03",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "2ff656ed27964342cb9454c5.fits",
+   "obs_id": "2025W19_2B_0272_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "06d7a3d6625dd2d067b5c64983757b070bd5127e02092f24835fa7a9149b8541",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "7ad632c56aea50a667215254.fits",
+   "obs_id": "2025W19_2B_0272_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "2ab1a67f2351920f604f7d3e1864d768b02027bcf1e80af2aba8bb0bf236288e",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "59b9b1c96f31af54d1a521a6.fits",
+   "obs_id": "2025W19_2B_0283_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 6834240,
+   "sha256": "70e57a4d97201f492af2ab0c7370c3fe843836f1a8c72886036a27658983cda1",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "f4a3d45b6bffa701a6311dc9.fits",
+   "obs_id": "2025W19_2B_0319_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "ba3eaaea94b266094f5f8f4ec7d0316c8323325af108ecfbcf345aa0c2b33ffb",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "39d9f55b04c4b01278ac3990.fits",
+   "obs_id": "2025W19_2B_0319_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 6834240,
+   "sha256": "96d455e0a0ce33a56f8b16d8d7bfa80853636d3cffd03f13763185290cb92e97",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "d4db44f4e8896e60778b3fda.fits",
+   "obs_id": "2025W19_2B_0319_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 5958720,
+   "sha256": "e5f9ab7efb1cfc7b08e9b908fe991abe6e079cc775502d1b6a46a4c0704b7275",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "30563fff3e2d7cd030df7172.fits",
+   "obs_id": "2025W19_2B_0479_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "873628744fd117aa446c4df19b49ad16cf7e69f258e75960af94a5bb29b01b9a",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "1b43e41425e97a9bd18f6506.fits",
+   "obs_id": "2025W19_2B_0479_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "1258f6ab465b348975836848f0922392c051a8560c4ff7d100129cd5a2484e9f",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "e3bab2a12609d583a668cf47.fits",
+   "obs_id": "2025W20_1C_0142_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 5477760,
+   "sha256": "1f7fa7c3881627076b1ed30eed338276eff25b49c18bb0eee07101daab5f29e7",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "836be6f0f21d5c85cc2f2086.fits",
+   "obs_id": "2025W20_1C_0142_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 6019200,
+   "sha256": "832f2f4872f65f65b5019f8fbb34a089fa571ff3f84dc6442a832ae88197638c",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "da4a558b8c0069af4c7b0c50.fits",
+   "obs_id": "2025W20_1C_0236_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 6215040,
+   "sha256": "dc79f01a282eb70a8e7de23c0ad99f14e357971587401ad4f4bbfe9915c87dab",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "885f9f7be7f0d727ae30ea19.fits",
+   "obs_id": "2025W20_1C_0236_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 6226560,
+   "sha256": "81d6e38ea8806988764f1b1a0e1b770c6c9acc2dd35ec30534998e0a6604b356",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-60.0",
+   "file": "94c6617f6030ad1fba061ff0.fits",
+   "obs_id": "2025W20_1C_0236_3",
+   "detector": "SPHEREx-D3",
+   "bytes": 6226560,
+   "sha256": "738849941394d7e7a5364f681f70565712374497dbc1832323c23585b6e4529a",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "d540c0f8468c59807d4a52e4.fits",
+   "obs_id": "2025W17_4B_0036_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "0c6635445d121ee6f64cfead6d842fa5322bda9182319018fc76d8488e319b8c",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "bdd2228790bc0faa59a1951d.fits",
+   "obs_id": "2025W17_4B_0036_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "0409f6cbdfcd9a402bb59f2de2db7774525dc6e4a7beffcace798bc2cc25eb35",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "6aedd8bb30196337ebccdc82.fits",
+   "obs_id": "2025W17_4B_0036_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "1ebf24ef2debe02093a76b0ddbe10a4f58c553e9755c937b60a8353996662726",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "06c1cadd5bb5b2ad18f2c2a6.fits",
+   "obs_id": "2025W17_4B_0036_4",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "347f7c3364b773574e26edb55949e127e8e0fed838da46a9a665b309a6800169",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "99da219fb841d4ff88410fca.fits",
+   "obs_id": "2025W17_4B_0046_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "75a4ce8403490aebeebb7dd584f8052a3fc0b7df721bfdb35a728596ada64353",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "46799e99a7e5532fe6f11542.fits",
+   "obs_id": "2025W17_4B_0046_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7467840,
+   "sha256": "b0313fcf1f656536b6b816deeca75b96f88e30ed9631aceadfc9f7be1750b204",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "e67142a3b69b9972324b3fe9.fits",
+   "obs_id": "2025W17_4B_0046_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "78e006cce5e7f844d5d8a30a2186094945c7df0282d2aee4f7fad3554207630d",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "10c11bdf18ba2109863b8ee6.fits",
+   "obs_id": "2025W17_4B_0046_4",
+   "detector": "SPHEREx-D2",
+   "bytes": 7122240,
+   "sha256": "1b8f4ef56d6d2e2d093c19f78fe5e033c518a081702b1404d19f4d78181ae3ff",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "6427a4c35990c259f494eb34.fits",
+   "obs_id": "2025W18_1B_0030_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 6327360,
+   "sha256": "6c9546d638bedf5cf785b4511943fc45502f9aa9500ede19444bc56b09332aff",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "9d778124a2a322ba1d398b8b.fits",
+   "obs_id": "2025W18_1B_0030_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 6327360,
+   "sha256": "0860ea7c991e23cdcca91a3a7c76757fb293e16c8ee243464c3d8b8ba836743e",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "e318c4427af1fc19dd8b8223.fits",
+   "obs_id": "2025W18_1B_0030_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 6315840,
+   "sha256": "cf053e43187514ede8e2fbe71b2fee1b67eb19f751132d0987cddf8ced49c3d2",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "6984a65d74830bbc35170b83.fits",
+   "obs_id": "2025W18_1B_0050_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 6338880,
+   "sha256": "ffb2154ae1999bed356729f812cacde464a63cde3782c70d9dbc293c553d493e",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "da6e7c5f8e900131a32753e0.fits",
+   "obs_id": "2025W18_1B_0050_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 6338880,
+   "sha256": "717292134cf324c10b3749139a17bc055d5f51d0878d3f4a387fefb50976c318",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-70.0",
+   "file": "dcdf9575a069c6da0c454375.fits",
+   "obs_id": "2025W18_1B_0050_3",
+   "detector": "SPHEREx-D2",
+   "bytes": 6338880,
+   "sha256": "2c1eac8dba09d88404f476c863549f7f1bd33b9c0865244760c5a5019235b76f",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "25ab8f586720273acbd75d62.fits",
+   "obs_id": "2025W35_2A_0464_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "da2595c01b5e2e4e95342b9f53e9371d812b4011122406eed1c49f5a83aa77bc",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "8dde21cd143cb65431c0e9df.fits",
+   "obs_id": "2025W35_2A_0464_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 7436160,
+   "sha256": "4df405e9a9e056b81b2e32a45133e58e2915f6e6c0cef48e2d2aedc025a59601",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "3579d7f2f62ad321c481867f.fits",
+   "obs_id": "2025W35_2A_0464_3",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "bd4e9faf8d26660786074add263809ae57351370eb300046fb6b492d83a09bb5",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "89a039eb11a3746ff4676f3c.fits",
+   "obs_id": "2025W35_2A_0464_4",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "1b92acd3d29f06cef9068b5b42b2e20fe6efafa1da6f4d8dcf615c2710c4bd7b",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "12c5eb84e3efcee5a41bbf1f.fits",
+   "obs_id": "2025W35_2A_0690_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "57d0b79220b4bebf5fae0f2bacf180c474111ff0eb6ab2f5c72d8f934d5c340e",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "c26485abfcf12f06916fbee3.fits",
+   "obs_id": "2025W35_2A_0690_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "f1fa56e09fd89ba6fa35afdb09e4b44d58b691f86a116e32858625bc5714982f",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "fc83651170940c725a9f0604.fits",
+   "obs_id": "2025W35_2A_0690_3",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "c33a81e0a83b7bc36b3d01cb22f8cfa4d60edbaab6f7c7299b0b8ce0fc64b5d3",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "ba582cfa165f74050db6120e.fits",
+   "obs_id": "2025W35_2A_0690_4",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "2a8b85e15a0353d9d11d1832ea9f2543143274aa9db68ead6a0173f6251587cf",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "6c7f1368860a2003c5b75d12.fits",
+   "obs_id": "2025W36_1A_0196_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "4996e41fc798824007c5c33d5c7de5dabd44f48d2e93dc60c43e6dc732a73892",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "560563e939cd9334b2f2ace6.fits",
+   "obs_id": "2025W36_1A_0196_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 6675840,
+   "sha256": "78cf88adbf7c27bc2a3ebf79f1912fff9c3e328169e89035b5f09135bcbcde92",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "2622faab79325ca9d9d0ca16.fits",
+   "obs_id": "2025W36_1A_0428_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 6341760,
+   "sha256": "ea15e8325033f0423a1f16cc6cd56664019ef7ce19c636363f4031c8cda13fc0",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "d15fd2455250bae062825ebb.fits",
+   "obs_id": "2025W36_1A_0428_3",
+   "detector": "SPHEREx-D3",
+   "bytes": 7194240,
+   "sha256": "ac87565610882647a221d1ef0cb03d1e1828bd1ca4f5ac87151b07d82a6c64b8",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "1d1b94e896e3c7224fce157e.fits",
+   "obs_id": "2025W36_1A_0428_4",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "1165baf2925cbdd664f361105c68db5166c88f704044e3daa230752653580a04",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "4ff114fd37e44ed94ce5ee0b.fits",
+   "obs_id": "2025W36_1A_0646_1",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "b05ece2e37c096479085f04cf5a48d153588dcea490c0d2237987c43584c0941",
+   "in_band_at_centre": false
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "232801f49ac344434d9a5956.fits",
+   "obs_id": "2025W36_1A_0646_2",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "48ba6f3f3db497c40b91bc7049464d80f0280e990f2ad838d68229cacc79441c",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "71f8e2494b19a14444fac35b.fits",
+   "obs_id": "2025W36_1A_0646_3",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "92198d7a02dc2452a223aa4807bff4afc8d1c8725600dd05bc1fac883f02a35c",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "36be9484d916889ba6623dfc.fits",
+   "obs_id": "2025W36_1A_0646_4",
+   "detector": "SPHEREx-D3",
+   "bytes": 7539840,
+   "sha256": "db4cb9aa013f284bddafada715febfc46724e1bd7f5e3205381593e94009e355",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "6e96efbb956b9d83c574674a.fits",
+   "obs_id": "2025W36_1A_0700_1",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "244a22f6bcd35eefec26135f7cc8439112f1665459dff345347df6212c228ff7",
+   "in_band_at_centre": true
+  },
+  {
+   "field": "2mass:0.0:-85.0",
+   "file": "886df5b2691b20d20799a1b1.fits",
+   "obs_id": "2025W36_1A_0700_2",
+   "detector": "SPHEREx-D2",
+   "bytes": 7479360,
+   "sha256": "f60f41b8e0bc461f548978b65e649463fda2054d1601ee5e7490ceffcf491420",
+   "in_band_at_centre": true
+  }
+ ]
+}

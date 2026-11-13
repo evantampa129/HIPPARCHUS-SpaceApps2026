@@ -1252,7 +1252,10 @@ Separating blended stars: our joint A/B fit below shows SPHEREx cannot separate 
 Calibrating against many field stars with larger cutouts
 HIPPARCHUS has not found Planet X or any new object.
 Planet X as a limit (SIMULATED, feasibility only).
-On real cutouts a fake point source is recovered at S/N > 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.
+On real cutouts a fake point source is recovered at S/N > 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.
+Zero point, third attempt, pre-registered with larger cutouts (EXPERIMENTAL,
+evidence
+): the Gaia band (0.75 to 0.90 µm) is NOT TESTED because no sky region held 40 isolated reference stars (3 regions were needed; 1,404 candidate regions were read and the most stars in one was 28); the 2MASS band (1.15 to 2.30 µm) was tested on 3 fields (2,648 star-exposures at S/N 10 or more) and its verdict is NOT RELIABLE: detector 2: 1,362 star-exposures, median ratio 1.001, scatter 3.7%, checks failed: A3; detector 3: 1,286 star-exposures, median ratio 0.984, scatter 3.9%, checks failed: A3, A5. A1, A2 and A4 passed on both detectors; the pre-registered check A3 (the short and the long half of the wavelength range agree) failed on both, so no zero point is established and no limiting magnitude is given.
 Shift-and-stack (EXPERIMENTAL, SIMULATED movers).
 The 8 pairs the pair check accepts are 182–371 days apart, but such a body leaves the 29-pixel cutout in 21–48 days, so no accepted pair can test those rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at 3.0–4.6 single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in 100 of 100 and 100 of 100 searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim (
 shift_stack_real.json

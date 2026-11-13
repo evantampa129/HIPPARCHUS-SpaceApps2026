@@ -867,6 +867,28 @@
      "name": "test_the_objectives_table_has_a_row_for_the_planet_x_section"
     }
    ]
+  },
+  {
+   "id": "zero-point-run-result",
+   "description": "The zero point run is stated the same way in the evidence, README and Judge Mode",
+   "tests": [
+    {
+     "file": "backend/tests/test_zero_point_run.py",
+     "name": "test_each_verdict_follows_from_its_criteria"
+    },
+    {
+     "file": "backend/tests/test_zero_point_run.py",
+     "name": "test_the_criteria_are_the_preregistered_ones_applied_to_the_stored_numbers"
+    },
+    {
+     "file": "backend/tests/test_zero_point_run.py",
+     "name": "test_the_downloads_stay_inside_the_budget_and_the_project_cap"
+    },
+    {
+     "file": "backend/tests/test_zero_point_run.py",
+     "name": "test_readme_and_judge_mode_state_the_run_in_the_same_words"
+    }
+   ]
   }
  ]
 }

@@ -907,8 +907,9 @@ def planet_x_paragraph() -> str:
     return (f" <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion "
             f"against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point "
             f"source is recovered at S/N &gt; 3 half of the time at about {half:.1f} times the local flux error and always from {always} times. "
-            f"We give no magnitude limit, because no calibrated zero point exists (2MASS and Gaia XP both gave no usable star). A body 400–1000 AU "
+            f"We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). A body 400–1000 AU "
             f"away moves about 0.6–1.4 pixels per day by parallax.</p>\n"
+            f" <p class='small' data-testid='zero-point-result'>{zero_point_html()}</p>\n"
             f" <p class='small'><b>Shift-and-stack (EXPERIMENTAL, SIMULATED movers).</b> The {gate['accepted_pairs']} pairs the pair check accepts are "
             f"{min(b):.0f}–{max(b):.0f} days apart, but such a body leaves the 29-pixel cutout in {lo:.0f}–{hi:.0f} days, so no accepted pair can test those "
             f"rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at {min(k50):.1f}–{max(k50):.1f} "
@@ -943,6 +944,15 @@ def _light_images(page: str) -> str:
 
 
 @_lazy
+def zero_point_html() -> str:
+    """The zero point run sentence (hipparchus.zero_point_result), the same words as the README, with its evidence link."""
+    from hipparchus import zero_point_result
+    t = zero_point_result.sentence()
+    m = re.search(r"\[evidence\]\(([^)]+)\)", t)
+    head, tail = t[:m.start()], t[m.end():]
+    return esc(head) + f"<a href='{REPO}/blob/main/{m.group(1)}'>evidence</a>" + esc(tail)
+
+
 def planetx_framing_section() -> str:
     """"Planet X and SPHEREx: what this tool answers": the README block of that name, bullet for bullet (one source), shown above the glance table."""
     text = (ROOT / "README.md").read_text()

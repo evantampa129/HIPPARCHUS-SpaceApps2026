@@ -38,6 +38,9 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | floor.pairs_stat | 8 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_central | 7 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
 | floor.pairs_conservative | 2 of 8 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report |
+| zp.2mass_exposures | 2,648 | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
+| zp.det2_scatter | 3.7% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
+| zp.det3_scatter | 3.9% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
 | floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, app, portal |
 | rw_aur.sigma_central | 25.7σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | rw_aur.sigma_conservative | 6.1σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |

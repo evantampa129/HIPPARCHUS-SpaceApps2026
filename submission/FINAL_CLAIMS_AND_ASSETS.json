@@ -608,6 +608,60 @@
    ]
   },
   {
+   "id": "zp.2mass_exposures",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band: star-exposures at S/N 10 or more over three fields.",
+   "caveat": "NOT RELIABLE on both detectors: the check that the two wavelength halves agree failed.",
+   "value": 2648,
+   "display": "2,648",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "zp.det2_scatter",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band, detector 2: scatter of the measured to expected ratio.",
+   "caveat": "NOT RELIABLE (halves check A3 failed).",
+   "value": 0.0369,
+   "display": "3.7%",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "zp.det3_scatter",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band, detector 3: scatter of the measured to expected ratio.",
+   "caveat": "NOT RELIABLE (halves check A3 and brightness-trend check A5 failed).",
+   "value": 0.0385,
+   "display": "3.9%",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "floor.n_control",
    "status": "experimental_real_observation",
    "claim": "Number of control ratios the floor rests on.",
