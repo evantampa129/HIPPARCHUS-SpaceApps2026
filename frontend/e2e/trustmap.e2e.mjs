@@ -27,12 +27,12 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     return page;
   };
 
-  test("the first-run hint shows three steps before any analysis, can be closed, and is gone once an analysis exists", async () => {
+  test("the first-run hint shows four steps before any analysis, can be closed, and is gone once an analysis exists", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const hint = page.getByTestId("first-run");
     await hint.waitFor();
-    assert.equal(await hint.locator("ol li").count(), 3);
-    assert.match(await hint.innerText(), /Pick a target[\s\S]*Analyze epochs[\s\S]*Read the trust map/);
+    assert.equal(await hint.locator("ol li").count(), 4);
+    assert.match(await hint.innerText(), /Pick a target[\s\S]*Analyze epochs[\s\S]*Read the trust map[\s\S]*Ask Why not/);
     await page.getByTestId("first-run-close").click();
     assert.equal(await hint.count(), 0);
     await page.reload();
@@ -279,27 +279,29 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await page.close();
   });
 
-  test("the guided tour has three steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
+  test("the guided tour has four steps: Next and Back move, each step outlines its part of the page, and Got it is remembered", async () => {
     const page = await analyse({ width: 1300, height: 1000 });
     const tour = page.getByTestId("first-run");
     await tour.waitFor();
     const status = page.getByTestId("tour-status");
-    assert.equal(await status.innerText(), "Step 1 of 3");
+    assert.equal(await status.innerText(), "Step 1 of 4");
     assert.equal(await page.locator(".presets.tour-focus").count(), 1, "step 1 marks the preset targets");
     assert.equal(await page.getByTestId("tour-back").isDisabled(), true);
     assert.equal(await tour.locator("li[aria-current=step]").count(), 1);
     await page.getByTestId("tour-next").click();
-    assert.equal(await status.innerText(), "Step 2 of 3");
+    assert.equal(await status.innerText(), "Step 2 of 4");
     await page.locator("button.tour-focus").waitFor();   // the page marks the part a step is about one render after the step changes
     assert.equal(await page.locator("button.tour-focus").innerText(), "2. Analyze epochs");
     assert.equal(await page.locator(".presets.tour-focus").count(), 0);
     await page.getByTestId("tour-next").click();
-    assert.equal(await status.innerText(), "Step 3 of 3");
+    assert.equal(await status.innerText(), "Step 3 of 4");
     await page.locator(".tour-focus").waitFor({ state: "detached" });
     assert.equal(await page.locator(".tour-focus").count(), 0, "step 3 is about the result, which does not exist yet");
+    await page.getByTestId("tour-next").click();
+    assert.equal(await status.innerText(), "Step 4 of 4");
     assert.equal(await page.getByTestId("tour-next").count(), 0);
     await page.getByTestId("tour-back").click();
-    assert.equal(await status.innerText(), "Step 2 of 3");
+    assert.equal(await status.innerText(), "Step 3 of 4");
     await page.getByTestId("tour-next").click();
     await page.getByTestId("first-run-close").click();
     assert.equal(await tour.count(), 0);

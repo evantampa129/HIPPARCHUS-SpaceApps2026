@@ -1,4 +1,4 @@
-// HIPPARCHUS: a three-step guided tour for the first visit, shown until an analysis exists or the visitor dismisses it; the dismissal is remembered.
+// HIPPARCHUS: a four-step guided tour for the first visit, shown until an analysis exists or the visitor dismisses it; the dismissal is remembered.
 // Pipeline stage: Explain. Display only. Each step marks the part of the page it is about (onStep tells the page which one).
 import { useEffect, useState } from "react";
 import { FIRST_RUN_STEPS, tourMove } from "./trustMap";
@@ -15,7 +15,7 @@ export default function FirstRun({ onStep }: { onStep?: (step: number | null) =>
   const close = () => { try { window.localStorage.setItem(KEY, "1"); } catch { /* private mode: closing still works for this visit */ } setClosed(true); };
   return (
     <section className="card firstrun" aria-labelledby="firstrun-h" data-testid="first-run">
-      <h2 id="firstrun-h">First time here? Three steps</h2>
+      <h2 id="firstrun-h">First time here? Four steps</h2>
       <p className="hint" role="status" data-testid="tour-status">Step {step + 1} of {FIRST_RUN_STEPS.length}</p>
       <ol className="steps">
         {FIRST_RUN_STEPS.map((s, i) => <li key={s.n} className={i === step ? "on" : undefined} aria-current={i === step ? "step" : undefined}><b>{s.title}.</b> {s.body}</li>)}
