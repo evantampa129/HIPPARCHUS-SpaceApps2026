@@ -36,6 +36,21 @@ Of the 18 usable RW Aur epochs, 66 of the 153 pairs are 10 days apart or less (a
 - The shift-and-stack false-alarm level is not controlled on the RW Aur field (README, Known limits), so a stack is not a detection claim.
 - The cutout is 3 arcmin wide; a longer baseline needs a larger cutout, which is a new download and is not approved.
 
+## Step 1: pre-registration (written 7 December 2026, before the run)
+
+The owner approved running step 1, offline, on the cached cutouts, with no download. This is a diagnostic only: no validity rule, threshold or the 5 sigma rule is changed.
+
+**The exact question.** For the 66 pairs of the 18 usable RW Aur epochs that are 10 days apart or less, which validity rule refuses each one, and how many pairs are refused for each reason?
+
+**Method, fixed now.**
+1. The 66 pairs are the pairs of usable epochs with a gap of at most 10 days (the count is checked: it must be 66).
+2. For each pair, the reason codes are taken two ways: from the stored `submission/evidence/refused_pairs.csv`, and by running the unchanged `compatibility()` of `backend/hipparchus/compare.py` on the cached cutouts, offline.
+3. Counts are reported per exact set of reason codes, per single code (a pair with two codes counts once under each), and per "only this code". For the wavelength rule the shift is also given as a multiple of the allowed shift (median, smallest, largest).
+
+**Success criterion (informative result).** Every one of the 66 pairs is accounted for exactly once: it is either refused with at least one code, or valid. The two ways of getting the codes agree for all 66 pairs. If either fails, the result is reported as a discrepancy and nothing is concluded from the counts.
+
+**How the result is reported.** Whatever the counts are, including a negative one (for example all 66 refused by the wavelength rule alone, or none refused for pixel flags), in `submission/evidence/short_gap_refusals.json` (EXPERIMENTAL) and in this file. No reading of the counts as a recommendation to change a rule is made here.
+
 ## WAITING FOR OWNER
 
-Decide whether to run step 1 (offline, stored cutouts, no download) or leave this as a plan.
+None for step 1. Steps 2 and 3 stay a plan.
