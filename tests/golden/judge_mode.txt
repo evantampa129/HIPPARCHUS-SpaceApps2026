@@ -33,6 +33,24 @@ find the asteroid
 ·
 tester kit
 (a 10-minute test plan for anyone who tries the app).
+Planet X and SPHEREx: what this tool answers
+What SPHEREx sees.
+Only reflected sunlight from such a body: its own heat peaks far beyond the 5 µm that SPHEREx reaches (
+how the challenge is answered
+).
+Why two photos cannot catch it.
+A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day, so it leaves the 29-pixel cutout in 20 to 51 days at the earliest, while the accepted pairs are 182 to 371 days apart (same code as the app's Feasibility panel;
+details
+).
+What the tool does instead.
+A sensitivity map of what a search could and could not recover (SIMULATED,
+evidence
+); a moving-object search checked on Kleopatra, Tamriko, Eros and Agnes (
+evidence
+); and an EXPERIMENTAL shift-and-stack whose false-alarm level is not controlled on the one field tested (
+details
+).
+No Planet X is claimed.
 Validation at a glance
 Held-out benchmark:
 real SPHEREx stars, split and rule fixed before the run: known variables detected 3/3, stable stars flagged 2/4.
@@ -408,6 +426,11 @@ RW Aurigae brightness verdict
 Met
 preset RW Aurigae: short answer, "likely changed, not confirmed" with the comparison-star check
 rw_aur_spherex-d1.json
+P1
+Say what SPHEREx can and cannot do for a distant Planet X
+Met (stated)
+first screen of the README and of Judge Mode: "Planet X and SPHEREx: what this tool answers"; the Feasibility panel under the app header
+planetx_sensitivity_map.json
 R9
 R Draconis against an independent light curve
 Met (stated as no SPHEREx measurement)

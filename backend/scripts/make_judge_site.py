@@ -943,6 +943,23 @@ def _light_images(page: str) -> str:
 
 
 @_lazy
+def planetx_framing_section() -> str:
+    """"Planet X and SPHEREx: what this tool answers": the README block of that name, bullet for bullet (one source), shown above the glance table."""
+    text = (ROOT / "README.md").read_text()
+    block = text.split("## Planet X and SPHEREx: what this tool answers", 1)[1].split("\n## ", 1)[0].split("\n<h2", 1)[0]
+    def md(c: str) -> str:
+        out, last = "", 0
+        for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
+            h = m.group(2)
+            href = h if h.startswith("http") else (f"{REPO}#{h[1:]}" if h.startswith("#") else f"{REPO}/blob/main/{h}")
+            out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
+            last = m.end()
+        out += esc(c[last:])
+        return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", out)
+    items = "".join(f"<li>{md(ln[2:].strip())}</li>" for ln in block.splitlines() if ln.startswith("- "))
+    return f"<section id='planetx-answer' class='case' aria-label='Planet X and SPHEREx'><h2>Planet X and SPHEREx: what this tool answers</h2><ul>{items}</ul></section>"
+
+
 def glance_section() -> str:
     """"Validation at a glance": five lines under "Start here", each saying what was tested and the result. Every number is a claims-registry
     display or comes from the benchmark results file the benchmark paragraph below already reads."""
@@ -1217,7 +1234,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 <p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{REPO}/blob/main/docs/CLASSROOM_WORKSHEET.md'>worksheet (text)</a> · worksheets with answer keys: <a href='{REPO}/blob/main/docs/WORKSHEET_BARNARD_MOTION.md'>Barnard's Star motion</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_WHY_NOT_COMPARE.md'>why two images must not be compared</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_FIND_THE_ASTEROID.md'>find the asteroid</a> · <a href='{REPO}/blob/main/docs/TESTER_KIT.md'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
 {FEEDBACK_HTML}
 </section>
-{glance_section()}
+{planetx_framing_section()}{glance_section()}
 <!--TOC-->
 <p class='judgepath' role='note'>Or try the <a href='{LIVE_APP}'>live app</a>. If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one). A live quick look of a new target uses at most 8 epochs, the app's limit; the stored examples keep their own counts.</p>
 <p>HIPPARCHUS does not just show the difference between two SPHEREx images. It checks whether the difference can be

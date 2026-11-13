@@ -849,6 +849,24 @@
      "name": "the notes that come with the CSV"
     }
    ]
+  },
+  {
+   "id": "planetx-framing-first-screen",
+   "description": "The README and Judge Mode answer the Planet X challenge on the first screen with the Feasibility numbers",
+   "tests": [
+    {
+     "file": "backend/tests/test_planetx_framing.py",
+     "name": "test_the_planet_x_section_comes_before_results_at_a_glance"
+    },
+    {
+     "file": "backend/tests/test_planetx_framing.py",
+     "name": "test_the_planet_x_section_uses_the_numbers_of_the_feasibility_text"
+    },
+    {
+     "file": "backend/tests/test_planetx_framing.py",
+     "name": "test_the_objectives_table_has_a_row_for_the_planet_x_section"
+    }
+   ]
   }
  ]
 }

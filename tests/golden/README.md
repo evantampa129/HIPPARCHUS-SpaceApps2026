@@ -23,6 +23,13 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
+## Planet X and SPHEREx: what this tool answers
+
+- **What SPHEREx sees.** Only reflected sunlight from such a body: its own heat peaks far beyond the 5 µm that SPHEREx reaches ([how the challenge is answered](#how-hipparchus-answers-the-planet-x-and-spherex-challenge)).
+- **Why two photos cannot catch it.** A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day, so it leaves the 29-pixel cutout in 20 to 51 days at the earliest, while the accepted pairs are 182 to 371 days apart (same code as the app's Feasibility panel; [details](#how-hipparchus-helps-the-search-for-planet-x)).
+- **What the tool does instead.** A sensitivity map of what a search could and could not recover (SIMULATED, [evidence](submission/evidence/planetx_sensitivity_map.json)); a moving-object search checked on Kleopatra, Tamriko, Eros and Agnes ([evidence](submission/evidence/motion_check.json)); and an EXPERIMENTAL shift-and-stack whose false-alarm level is not controlled on the one field tested ([details](#how-hipparchus-helps-the-search-for-planet-x)).
+- **No Planet X is claimed.**
+
 <h2 id="results-at-a-glance"><a id="at-a-glance"></a>Results at a glance</h2>
 
 > **Judge path (60 seconds)**
@@ -322,6 +329,7 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | R6 | Epsilon Indi B against Gaia or literature | Met (live run) | public preset, fetched live from IRSA; 4.68 ± 0.11 arcsec per year, Chen et al. 2022: 4.71 (Gaia DR3 row flagged unreliable) | same file |
 | R7 | WISE 0855-0714 against literature | Met | preset WISE 0855: 8.23 ± 1.05 arcsec per year toward the west, Kirkpatrick et al. 2021: 8.15; the older fit without parallax is kept and labelled | same file |
 | R8 | RW Aurigae brightness verdict | Met | preset RW Aurigae: short answer, "likely changed, not confirmed" with the comparison-star check | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| P1 | Say what SPHEREx can and cannot do for a distant Planet X | Met (stated) | first screen of the README and of Judge Mode: "Planet X and SPHEREx: what this tool answers"; the Feasibility panel under the app header | [`planetx_sensitivity_map.json`](submission/evidence/planetx_sensitivity_map.json) |
 | R9 | R Draconis against an independent light curve | Met (stated as no SPHEREx measurement) | public preset, live run; optical light curve card (ASAS-SN) under the result | [`rdra_optical.json`](submission/evidence/rdra_optical.json) |
 | C1 | Add or subtract images from different times | Met | Explore: "Play the images", then the combine panel (sum, mean, difference) | [`api_combine.py`](backend/hipparchus/api_combine.py) |
 | C2 | Gaia (and WISE) positions at each frame's date | Met | two checkboxes under the frame: "Show Gaia DR3 positions" (yellow circles; orange squares for Gaia fast movers) and "Show CatWISE2020 positions" (cyan diamonds; fast movers keep the diamond shape and turn purple, while Gaia fast movers are orange squares), each moved to that frame's date and drawn on flagged frames too; when nothing can be drawn the page says why (loading, failed, none in frame); overlays are capped at 150 sources and the caption says so; very bright or fast stars can be spurious fits in CatWISE; "unavailable" is shown when the archive cannot be reached | [`gaia_frame.py`](backend/hipparchus/gaia_frame.py), [`catwise_frame.py`](backend/hipparchus/catwise_frame.py) |
