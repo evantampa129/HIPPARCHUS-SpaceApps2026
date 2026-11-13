@@ -11,6 +11,7 @@ import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import { maskNote } from "./maskNote";
+import { STORY } from "./story";
 import TrustMap from "./TrustMap";
 import FirstRun from "./FirstRun";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -358,6 +359,7 @@ export default function App() {
       <OfflineDemo />
       {!embed && <ChallengePanel />}
       {!embed && <FeasibilityPanel />}
+      {!embed && <NameStory />}
       <nav className="tabs" role="tablist" aria-label="Views">
         {VIEWS.map((v, i) => (
           <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
@@ -526,6 +528,16 @@ function Chip({ kind }: { kind: ChipKind }) {
 }
 
 // R1: the challenge, objective by objective, in plain words (rows in challenge.ts, checked against the stored evidence by a test).
+function NameStory() {
+  return (
+    <aside className="card story" aria-labelledby="story-h" data-testid="name-story">
+      <h2 id="story-h">{STORY.title}</h2>
+      {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
+      <p className="hint">Source: <a href={STORY.source.href} target="_blank" rel="noopener noreferrer">{STORY.source.label}</a>.</p>
+    </aside>
+  );
+}
+
 function ChallengePanel() {
   return (
     <details className="card challenge" data-testid="challenge-panel">
