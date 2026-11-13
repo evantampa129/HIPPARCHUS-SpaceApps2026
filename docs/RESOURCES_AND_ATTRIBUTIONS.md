@@ -1,0 +1,82 @@
+# Resources and attributions
+
+Checked on 23 Nov 2026. The machine-readable version of this list is
+[`submission/resources.json`](../submission/resources.json). Each service and software URL below returned HTTP 200 on
+that date. Publisher DOIs (AAS, A&A, Nature, IOP and others) answer automated checkers with 403; they resolved through
+doi.org when we checked the titles earlier the same day. The Space Apps FAQ timed out on the second check.
+
+We use the label "used" only when a resource fed a number, a figure or the software. "Background" means we read it but no
+result depends on it.
+
+## Data (used)
+
+| Resource | Purpose in HIPPARCHUS | Reference | Attribution |
+|---|---|---|---|
+| SPHEREx DR1 Spectral Images | Every measured result, the 32-object benchmark and the follow-up | [doi:10.26131/IRSA678](https://doi.org/10.26131/IRSA678) | "This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/IPAC Infrared Science Archive, which is funded by NASA and operated by the California Institute of Technology." |
+| SPHEREx Quick Release QR3 Spectral Images | Searched together with DR1; each epoch records its release | [doi:10.26131/IRSA662](https://doi.org/10.26131/IRSA662) | as above |
+| SPHEREx DR1 HiPS | Background sky in the All-Sky Explorer only. No measurement uses it. | [IRSA SPHEREx](https://irsa.ipac.caltech.edu/Missions/spherex.html) | as above |
+| 2MASS, AllWISE and DSS2 HiPS (via IRSA and CDS) | Optional context layers in the All-Sky Explorer, labelled "not SPHEREx". No measurement uses them. | [IRSA HiPS list](https://irsa.ipac.caltech.edu/data/hips/list) | 2MASS: UMass/IPAC-Caltech, NASA and NSF; AllWISE: UCLA and JPL/Caltech, NASA; DSS2: STScI, based on photographic data from the Palomar and UK Schmidt telescopes |
+| SPHEREx calibration products (spectral WCS, `spx_cal-swcs-v5-2026-191`) | Wavelength at the star (CWAVE/WCS check) | [IRSA SPHEREx docs](https://irsa.ipac.caltech.edu/data/SPHEREx/docs/) | as above; file SHA-256s are in `submission/evidence/wavecal_check.json` |
+
+## Services (used)
+
+| Service | Purpose | Reference |
+|---|---|---|
+| IRSA SIA v2 and cutout service | Archive search and 0.05° cutouts; each answer is stored with its SHA-256 | <https://irsa.ipac.caltech.edu/> |
+| IRSA Moving Object Search Tool | Independent check of the Kleopatra image list | <https://irsa.ipac.caltech.edu/applications/MOST/> |
+| JPL Horizons API | Ephemerides of Kleopatra, Tamriko and Eros as seen from SPHEREx, used for validation only | <https://ssd.jpl.nasa.gov/horizons/> |
+| SIMBAD (CfA mirror) | Target identification and positions | <https://simbad.cfa.harvard.edu/simbad/>, Wenger et al. 2000, [doi:10.1051/aas:2000332](https://doi.org/10.1051/aas:2000332) |
+| Gaia DR3 via VizieR (CfA mirror) | Positions and proper motions for the target match | <https://www.cosmos.esa.int/web/gaia/dr3>, [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940) |
+
+We queried SIMBAD on the CfA mirror because CDS Strasbourg was offline on 15 Nov 2026.
+
+## Documentation and methods (used)
+
+| Reference | What we took from it |
+|---|---|
+| SPHEREx Explanatory Supplement ([PDF](https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp_QR.pdf)) | Flag planes, CWAVE/CBAND, the zodiacal model; implemented in the quality checks |
+| Hui et al. 2026, *Spectral Response of SPHEREx*, [doi:10.3847/1538-4365/ae522c](https://doi.org/10.3847/1538-4365/ae522c) | Channel response shape behind the half-channel pair rule |
+| Zackay, Ofek & Gal-Yam 2016, [doi:10.3847/0004-637X/830/1/27](https://doi.org/10.3847/0004-637X/830/1/27) | The experimental ZOGY subtraction, which we did not adopt |
+
+## Software (used)
+
+| Package | Version | Purpose | Licence | Citation |
+|---|---|---|---|---|
+| [Astropy](https://www.astropy.org/) | 8.0.2 | FITS, WCS, units, time | BSD-3-Clause | [doi:10.3847/1538-4357/ac7c74](https://doi.org/10.3847/1538-4357/ac7c74) and earlier papers |
+| [NumPy](https://numpy.org/) | 2.5.4 | Arrays | BSD-3-Clause | [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2) |
+| [SciPy](https://scipy.org/) | 1.18.1 | Fitting, statistics | BSD-3-Clause | [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2) |
+| [Matplotlib](https://matplotlib.org/) | 3.11.2 | Report figures | Matplotlib licence | [doi:10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55) |
+| [reproject](https://reproject.readthedocs.io/) | 0.21.0 | Bilinear reprojection | BSD-3-Clause | — |
+| [PyVO](https://pyvo.readthedocs.io/) | 1.10.0 | IVOA queries | BSD-3-Clause | — |
+| [FastAPI](https://fastapi.tiangolo.com/) / Uvicorn | 0.163.1 / 0.54.0 | Backend API | MIT / BSD-3-Clause | — |
+| [React](https://react.dev/) / Vite / TypeScript | 18.3.1 / 5.4.11 / 5.6.3 | Frontend | MIT / MIT / Apache-2.0 | — |
+| [Aladin Lite](https://aladin.cds.unistra.fr/AladinLite/) | 3.8.2 | Sky map; loaded at runtime from jsDelivr, not bundled | GPL-3.0 | Boch & Fernique 2014 |
+| [python-pptx](https://python-pptx.readthedocs.io/) | 1.0.2 | Builds the slide deck | MIT | — |
+| [Manim Community](https://www.manim.community/) | 0.22.1 | Data-driven explainer clips in the film | MIT | — |
+| [Remotion](https://www.remotion.dev/license) | 4.0.543 | Film composition | Remotion licence (free for teams of up to 3) | — |
+| [Inter](https://rsms.me/inter/) font | 4.x | Film typography (`video/remotion/public/fonts/`) | SIL OFL 1.1 (`OFL.txt` next to the fonts) | — |
+| [FFmpeg](https://ffmpeg.org/legal.html) | 6.1.1 (Ubuntu build) | Ambient audio, encoding checks | LGPL/GPL | — |
+
+The versions come from `backend/.venv`, `visualizations/manim/requirements.txt` and the `package.json` files.
+
+## Images
+
+- All SPHEREx imagery in the README, the report, the slides and the film comes from our own cutouts of public IRSA data.
+- The HIPPARCHUS and AETHENOVA logos are AI-generated. Every published copy carries a visible "AI-generated" label.
+- We use no NASA insignia or NASA-owned artwork. We follow the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and state that the project is not endorsed by NASA.
+
+## Background literature (not used for any result)
+
+- Doré et al. 2014, SPHEREx mission concept (arXiv:1412.4872).
+- Rodriguez et al. 2013, RW Aur dimming, [doi:10.1088/0004-6256/146/5/112](https://doi.org/10.1088/0004-6256/146/5/112).
+- Luhman 2014, WISE 0855−0714, [doi:10.1088/2041-8205/786/2/L18](https://doi.org/10.1088/2041-8205/786/2/L18).
+- Batygin & Brown 2016, the Planet Nine hypothesis, [doi:10.3847/0004-6256/151/2/22](https://doi.org/10.3847/0004-6256/151/2/22). HIPPARCHUS does not test it.
+- Trujillo & Sheppard 2014, [doi:10.1038/nature13156](https://doi.org/10.1038/nature13156).
+- Padmanabhan et al. 2008, ubercalibration, [doi:10.1086/524677](https://doi.org/10.1086/524677). Future work.
+- Duev et al. 2019 and Mahabal et al. 2019, machine-learning real-bogus classification. We chose not to use ML.
+- Bates et al. 2023, conformal outlier tests, [doi:10.1214/22-AOS2244](https://doi.org/10.1214/22-AOS2244). Future work.
+
+## Competition rules
+
+- The [Space Apps participant FAQ](https://www.spaceappschallenge.org/resources/participant-faqs/) asks every team to describe how it used AI ("Super Intelligence").
+- Our description is the "AI use" section of the README and the "Use of AI tools" section of the report.
