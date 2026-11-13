@@ -168,20 +168,35 @@ def twomass_stars(ra: float, dec: float, size: float):
 # ---------------------------------------------------------------- stage 1: select
 
 def stage_select() -> None:
+    """Chooses the regions in the written order. The catalogue counts of the next candidates are read four at a time (a speed-up only: the counts do not depend on each other and are replayed in the written order)."""
+    from concurrent.futures import ThreadPoolExecutor
     log = run_log()
     out = {"run_log": log, "bands": {}}
     for band, spec in BANDS.items():
         chosen, tried = [], []
-        for ra, dec in candidates():
-            if any(sep_deg((ra, dec), (c["ra"], c["dec"])) < SEPARATION_DEG for c in chosen):
-                continue
-            stars, nrows = (gaia_stars if band == "gaia" else twomass_stars)(ra, dec, spec["size_deg"])
-            tried.append({"ra": ra, "dec": dec, "n_reference_stars": len(stars), "n_catalogue_rows": nrows})
-            print(band, ra, dec, len(stars), flush=True)
-            if len(stars) >= MIN_STARS_PER_REGION:
-                chosen.append({"ra": ra, "dec": dec, "b_deg": round(galactic_b(ra, dec), 2), "stars": stars})
-                if len(chosen) == 3:
-                    break
+        fn = gaia_stars if band == "gaia" else twomass_stars
+        cands = list(candidates())
+        cache: dict = {}
+        with ThreadPoolExecutor(4) as pool:
+            i = 0
+            while i < len(cands) and len(chosen) < 3:
+                batch = []
+                for c in cands[i:i + 8]:
+                    if not any(sep_deg(c, (x["ra"], x["dec"])) < SEPARATION_DEG for x in chosen):
+                        batch.append(c)
+                for c, res in zip(batch, pool.map(lambda c: fn(c[0], c[1], spec["size_deg"]), batch)):
+                    cache[c] = res
+                for c in cands[i:i + 8]:
+                    if len(chosen) == 3:
+                        break
+                    if any(sep_deg(c, (x["ra"], x["dec"])) < SEPARATION_DEG for x in chosen):
+                        continue
+                    stars, nrows = cache[c]
+                    tried.append({"ra": c[0], "dec": c[1], "n_reference_stars": len(stars), "n_catalogue_rows": nrows})
+                    print(band, c[0], c[1], len(stars), flush=True)
+                    if len(stars) >= MIN_STARS_PER_REGION:
+                        chosen.append({"ra": c[0], "dec": c[1], "b_deg": round(galactic_b(*c), 2), "stars": stars})
+                i += 8
         out["bands"][band] = {"size_deg": spec["size_deg"], "regions": chosen, "candidates_tried": tried, "qualifying_regions": len(chosen)}
     LOCAL.mkdir(exist_ok=True)
     SELECTION.write_text(json.dumps(out))

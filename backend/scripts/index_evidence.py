@@ -39,6 +39,7 @@ WRITER = {
     "dr4_relabel_calibration.json": "backend/scripts/dr4_relabel.py",
     "rw_aur_dr4.json": "backend/scripts/rw_aur_dr4.py",
     "control_floor.json": "backend/scripts/run_control_floor.py",
+    "zero_point_run.json": "backend/scripts/run_zero_point.py",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",
     "external_check_rw_aur.json": "backend/scripts/make_external_check.py",
     "ensemble_star_count.json": "backend/scripts/make_ensemble_star_count.py",
