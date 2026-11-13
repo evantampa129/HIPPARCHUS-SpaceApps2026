@@ -40,7 +40,7 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
       await pop.waitForTimeout(800);
       const text = await pop.evaluate(() => document.body.innerText);
       assert.ok(text.includes(heading), `the print view carries the result heading: ${heading}`);
-      assert.match(text, /Method v2\.1/);
+      assert.match(text, /Method: the frozen pair check\./);
       assert.match(text, /Not NASA/);
       assert.match(text, /How to cite/);
       assert.equal(await pop.locator(".ph img").count(), 2, "two photos");
@@ -61,7 +61,7 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("save-txt").click()]);
     const path = await dl.path();
     const body = (await import("node:fs")).readFileSync(path, "utf8");
-    assert.match(body, /Method v2\.1/);
+    assert.match(body, /Method: the frozen pair check\./);
     assert.match(body, /Not NASA/);
     await page.close();
   });
