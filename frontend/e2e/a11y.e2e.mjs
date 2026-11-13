@@ -210,6 +210,25 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
 
+  test("the challenge and feasibility panels open, the sliders work from the keyboard, and nothing overflows at 390 px and 320 px", async () => {
+    for (const w of [1300, 390, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(`${base}/`);
+      await page.getByTestId("challenge-panel").locator("summary").click();
+      assert.equal(await page.getByTestId("challenge-panel").locator("tbody tr").count(), 6);
+      await page.getByTestId("feasibility-panel").locator("summary").click();
+      const slider = page.getByTestId("feasibility-panel").getByRole("slider").first();
+      const before = await page.getByTestId("feasibility-result").innerText();
+      await slider.focus();
+      for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
+      assert.notEqual(await page.getByTestId("feasibility-result").innerText(), before, "the result follows the slider");
+      assert.match(await page.getByTestId("feasibility-panel").innerText(), /not a detection limit/);
+      const o = await page.evaluate(overflowProbe);
+      assert.ok(o.over <= 1, overflowMessage(o, `challenge and feasibility panels open at ${w} px`));
+    }
+    await page.setViewportSize({ width: 1300, height: 1000 });
+  });
+
   test("header: both logos load with alt text, the AI-generated line is visible, and nothing in the header overflows at 390 px and 320 px", async () => {
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });

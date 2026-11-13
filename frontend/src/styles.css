@@ -424,3 +424,9 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
   .challenge-table tr { border-top: 1px solid var(--line); padding: 6px 0; }
   .challenge-table th, .challenge-table td { border-top: 0; padding: 2px 0; }
 }
+
+/* R2: the feasibility illustration. */
+.feasibility summary { cursor: pointer; }
+.feasibility input[type="range"] { width: min(260px, 100%); }
+.feas-ok { color: var(--ok); } .feas-warn { color: var(--warn); } .feas-bad { color: var(--bad); }
+.feas-out ul { margin: 4px 0; padding-left: 18px; }

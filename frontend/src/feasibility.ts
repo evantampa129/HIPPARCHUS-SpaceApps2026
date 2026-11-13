@@ -1,0 +1,51 @@
+// HIPPARCHUS: the Planet X feasibility illustration (R2). Geometry and a stored table only; nothing here is measured or calibrated.
+// Assumptions, each cited or taken from a stored file:
+//  - Reflex (parallax) motion near opposition = Earth's mean motion 0.9856 deg/day divided by the distance in AU, i.e. 3548.2 arcsec/day / d
+//    (Gaussian gravitational constant k = 0.01720209895 rad/day; the body's own orbital motion, about 5% of this at 400 AU and less beyond, is neglected).
+//    The same formula draws report/figures/planet_x_detectability.png.
+//  - SPHEREx pixels are 6.15 arcsec and a stored cutout is about 29 x 29 pixels (technical report, Section 3).
+//  - Recovery against injected flux is the stored SIMULATED injection-recovery on real eps Indi B cutouts
+//    (submission/evidence/injection_recovery_real_cutouts.json), in units of the local flux error. There is no calibrated zero point, so no magnitudes.
+//  - Reflected light falls as the inverse fourth power of the distance (the Sun-body and body-observer legs); this relative scaling is an assumption, not a measurement.
+export const ARCSEC_PER_DAY_AT_1AU = 3548.2;
+export const PIXEL_ARCSEC = 6.15;
+export const CUTOUT_PIXELS = 29;
+export const REFERENCE_AU = 400;
+export const PAIR_GAP_DAYS = { min: 182, max: 371 }; // the 8 accepted RW Aur pairs (rw_aur_spherex-d1.json)
+// completeness at S/N > 3 against injected flux in units of the local flux error (stored, SIMULATED, 57 injections per level)
+export const RECOVERY: ReadonlyArray<readonly [number, number]> = [[1, 0.14035], [2, 0.19298], [3, 0.33333], [5, 0.77193], [10, 1.0], [20, 1.0]];
+
+export const motionArcsecPerDay = (au: number) => ARCSEC_PER_DAY_AT_1AU / au;
+export const motionPixelsPerDay = (au: number) => motionArcsecPerDay(au) / PIXEL_ARCSEC;
+export const daysToCrossCutout = (au: number) => CUTOUT_PIXELS / motionPixelsPerDay(au);
+export const pixelsMoved = (au: number, days: number) => motionPixelsPerDay(au) * days;
+/** Reflected light relative to the same body at 400 AU (inverse fourth power; an assumption). */
+export const relativeBrightness = (au: number) => Math.pow(REFERENCE_AU / au, 4);
+
+/** Recovery fraction at a given injected flux (in flux errors), linear between the stored levels, 0 below the first. */
+export function recoveryAt(k: number): number {
+  if (k <= 0) return 0;
+  if (k <= RECOVERY[0][0]) return RECOVERY[0][1] * k / RECOVERY[0][0];
+  for (let i = 1; i < RECOVERY.length; i++) {
+    const [x0, y0] = RECOVERY[i - 1], [x1, y1] = RECOVERY[i];
+    if (k <= x1) return y0 + (y1 - y0) * (k - x0) / (x1 - x0);
+  }
+  return RECOVERY[RECOVERY.length - 1][1];
+}
+
+export type Verdict = { motion: string; stays: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
+
+/** What the two sliders mean. fluxAt400 is the body's flux, in local flux errors, if it were at 400 AU; it is scaled to the chosen distance. */
+export function assess(au: number, gapDays: number, fluxAt400: number): Verdict {
+  const moved = pixelsMoved(au, gapDays);
+  const stays = moved < CUTOUT_PIXELS / 2; // it must stay well inside the cutout to be compared as a static source
+  const k = fluxAt400 * relativeBrightness(au);
+  const rec = recoveryAt(k);
+  const level = rec >= 0.75 ? "caught" : rec >= 0.3 ? "borderline" : "missed";
+  const motion = stays
+    ? `moves ${moved.toFixed(1)} px in ${gapDays} days, so it stays in the cutout and a pair could be compared`
+    : `moves ${moved.toFixed(0)} px in ${gapDays} days, so it has left the ${CUTOUT_PIXELS}-pixel cutout and a static pair cannot be compared`;
+  const flux = `${k.toFixed(k < 10 ? 1 : 0)} flux errors at this distance: ${Math.round(rec * 100)}% recovered in the simulation`;
+  const summary = !stays ? "refused for a static pair: moves too far" : level === "caught" ? "would be caught by a static pair" : level === "borderline" ? "borderline" : "would be missed: too faint";
+  return { motion, stays, flux, level, summary };
+}

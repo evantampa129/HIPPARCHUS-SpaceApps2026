@@ -34,6 +34,7 @@ import { Motion } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE } from "./privacy";
+import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, motionArcsecPerDay, motionPixelsPerDay, relativeBrightness } from "./feasibility";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_ROWS, CHALLENGE_TITLE } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
 import { describeRun, runInfo, type RunInfo } from "./runTag";
@@ -356,6 +357,7 @@ export default function App() {
 
       <OfflineDemo />
       {!embed && <ChallengePanel />}
+      {!embed && <FeasibilityPanel />}
       <nav className="tabs" role="tablist" aria-label="Views">
         {VIEWS.map((v, i) => (
           <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
@@ -541,6 +543,39 @@ function ChallengePanel() {
           ))}
         </tbody>
       </table>
+    </details>
+  );
+}
+
+// R2: what a distant planet would need to be caught or refused. Geometry and a stored simulation only (see feasibility.ts); not a detection limit.
+function FeasibilityPanel() {
+  const [au, setAu] = useState(500);
+  const [gap, setGap] = useState(PAIR_GAP_DAYS.min);
+  const [flux, setFlux] = useState(20);
+  const v = assess(au, gap, flux);
+  return (
+    <details className="card feasibility" data-testid="feasibility-panel">
+      <summary><b>Feasibility illustration: could a distant planet be caught or refused?</b></summary>
+      <p className="hint">Feasibility illustration, not a detection limit. It uses geometry and our stored SIMULATED injection test, in flux-error units: there is no calibrated zero point, so no magnitudes. HIPPARCHUS has not found Planet X.</p>
+      <div className="row">
+        <label>Distance: {au} AU
+          <input type="range" min={200} max={1500} step={50} value={au} onChange={(e) => setAu(Number(e.target.value))} aria-valuetext={`${au} astronomical units`} />
+        </label>
+        <label>Time between the two exposures: {gap} days
+          <input type="range" min={1} max={400} step={1} value={gap} onChange={(e) => setGap(Number(e.target.value))} aria-valuetext={`${gap} days`} />
+        </label>
+        <label>Source strength at 400 AU: {flux} local flux errors
+          <input type="range" min={1} max={40} step={1} value={flux} onChange={(e) => setFlux(Number(e.target.value))} aria-valuetext={`${flux} local flux errors`} />
+        </label>
+      </div>
+      <div role="status" aria-live="polite" className="feas-out" data-testid="feasibility-result">
+        <p><b className={`feas-${v.level === "caught" && v.stays ? "ok" : v.stays ? "warn" : "bad"}`}>{v.summary}</b></p>
+        <ul>
+          <li>Reflex motion: {motionArcsecPerDay(au).toFixed(1)} arcsec/day, {motionPixelsPerDay(au).toFixed(2)} px/day (6.15 arcsec pixels). At this distance it {v.motion}.</li>
+          <li>Brightness: {relativeBrightness(au).toFixed(2)} times its 400 AU brightness (reflected light, inverse fourth power: an assumption). It is {v.flux}.</li>
+        </ul>
+        <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {CUTOUT_PIXELS}-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. The body's own orbital motion is neglected (about 5% of the reflex motion at 400 AU, less beyond).</p>
+      </div>
     </details>
   );
 }
