@@ -167,17 +167,31 @@ def twomass_stars(ra: float, dec: float, size: float):
 
 # ---------------------------------------------------------------- stage 1: select
 
+def retrying(fn):
+    """Repeats a catalogue query after a server error or a time-out (waits 20 s, 60 s, 120 s, 240 s, 480 s); the query itself is unchanged."""
+    import time, urllib.error
+    def wrapped(*a):
+        for wait in (20, 60, 120, 240, 480, None):
+            try:
+                return fn(*a)
+            except (urllib.error.URLError, TimeoutError, OSError):
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    return wrapped
+
+
 def stage_select() -> None:
-    """Chooses the regions in the written order. The catalogue counts of the next candidates are read twelve at a time (a speed-up only: the counts do not depend on each other and are replayed in the written order)."""
+    """Chooses the regions in the written order. The catalogue counts of the next candidates are read six at a time (a speed-up only: the counts do not depend on each other and are replayed in the written order)."""
     from concurrent.futures import ThreadPoolExecutor
     log = run_log()
     out = {"run_log": log, "bands": {}}
     for band, spec in BANDS.items():
         chosen, tried = [], []
-        fn = gaia_stars if band == "gaia" else twomass_stars
+        fn = retrying(gaia_stars if band == "gaia" else twomass_stars)
         cands = list(candidates())
         cache: dict = {}
-        with ThreadPoolExecutor(12) as pool:
+        with ThreadPoolExecutor(6) as pool:
             i = 0
             while i < len(cands) and len(chosen) < 3:
                 batch = []
