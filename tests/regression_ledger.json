@@ -889,6 +889,28 @@
      "name": "test_readme_and_judge_mode_state_the_run_in_the_same_words"
     }
    ]
+  },
+  {
+   "id": "blind2-run-once",
+   "description": "The round 2 runner keeps the run-once protocol: hashes first, no retry, verdicts without class labels",
+   "tests": [
+    {
+     "file": "backend/tests/test_blind_round2_protocol.py",
+     "name": "test_run_log_pins_the_three_scripts_and_both_preregistrations"
+    },
+    {
+     "file": "backend/tests/test_blind_round2_protocol.py",
+     "name": "test_a_target_cut_off_mid_measurement_is_blocked_and_never_measured_again"
+    },
+    {
+     "file": "backend/tests/test_blind_round2_protocol.py",
+     "name": "test_measure_and_verdict_row_do_not_read_the_class"
+    },
+    {
+     "file": "backend/tests/test_blind_round2_protocol.py",
+     "name": "test_the_comparison_needs_committed_verdicts"
+    }
+   ]
   }
  ]
 }

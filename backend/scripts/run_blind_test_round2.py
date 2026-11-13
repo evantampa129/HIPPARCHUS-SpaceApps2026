@@ -5,6 +5,7 @@
     python scripts/run_blind_test_round2.py select         # DRAW (once): Gaia DR4 + IRSA listings; writes submission/blind_test_round2/targets.json
     #   commit targets.json and targets.sha256 now (the run refuses an uncommitted or changed list)
     python scripts/run_blind_test_round2.py run            # DOWNLOAD (once): at most 48 targets, 30 exposures each, 6 GB, 8 h
+    python scripts/run_blind_test_round2.py verdicts       # verdicts without class labels; commit them before `report`
     python scripts/run_blind_test_round2.py report         # writes submission/evidence/blind_test_round2.json
     python scripts/run_blind_test_round2.py check-private  # where the private holdout list exists: confirms no target is near it
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
 import time
 from functools import partial
@@ -34,6 +36,8 @@ OUT = ROOT / "submission" / "blind_test_round2"
 TARGETS, TARGETS_SHA = OUT / "targets.json", OUT / "targets.sha256"
 EVIDENCE = ROOT / "submission" / "evidence" / "blind_test_round2.json"
 PREREG = ROOT / "docs" / "BLIND_TEST_ROUND2_PREREGISTRATION.md"
+PREREG_FINAL = ROOT / "docs" / "PREREGISTRATION_BLIND_TEST_FINAL.md"
+VERDICTS, VERDICTS_SHA = OUT / "verdicts.json", OUT / "verdicts.sha256"
 CACHE = ROOT / "data" / "cache" / "blind_test_round2"
 
 RP_RANGE = (12.0, 15.0)            # Amendment 1 may widen this to 11-15 BEFORE the draw (then change it here, in the same commit)
@@ -249,19 +253,38 @@ def v21_for_target(t: dict, flux, err, mjd, target_col: int) -> dict:
     return {"verdict": r["verdict"].get("verdict"), "reason": r["verdict"].get("reason")}
 
 
-# Measure one target, or return the saved result when it exists.
+# SHA-256 of the scripts and pre-registrations that the run log pins before the first measurement (run-once file, item 6).
+def pinned_hashes() -> dict:
+    files = [Path(__file__).resolve(), ROOT / "backend" / "scripts" / "run_blind_test.py", ROOT / "backend" / "scripts" / "run_benchmark.py", PREREG, PREREG_FINAL]
+    return {p.name: bt.sha256_file(p) for p in files}
+
+
+# Store one target's result. Every outcome is stored, so that no target is ever measured a second time.
+def save_result(out: Path, res: dict) -> dict:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(out, json.dumps(res, indent=1, allow_nan=False).encode())
+    return res
+
+
+# Measure one target, or return the saved result when it exists. The class label is never read here.
 def measure(t: dict, budget) -> dict:
     from hipparchus import calibration_floor as cf, cutouts, pipeline
     out = CACHE / "results" / f"gaia_{t['gaia_source_id']}.json"
     if out.exists():
         return json.loads(out.read_text())
-    res = {"gaia_source_id": t["gaia_source_id"], "class": t["class"], "detector": t["detector"], "started_utc": bt.now()}
+    res = {"gaia_source_id": t["gaia_source_id"], "detector": t["detector"], "started_utc": bt.now()}
+    # A target that was started and never finished (the run was cut) is blocked, not measured again.
+    started = out.with_suffix(".started")
+    if started.exists():
+        return save_result(out, {**res, "status": "blocked", "url": "", "attempts": [{"error": "the run stopped while this target was being measured; not retried"}]})
+    started.parent.mkdir(parents=True, exist_ok=True)
+    started.write_text(res["started_utc"])
     try:
         r = pipeline.analyze(t["ra"], t["dec"], t["detector"], limit=EPOCH_CAP, size=CUTOUT_DEG,
                              query_archive=lambda ra, dec: rb.sia_query(ra, dec, budget, True, cache=CACHE),
                              fetch_cutout=partial(cutouts.fetch, cache_dir=CACHE / "cutouts", offline=False))
     except rb.Blocked as e:
-        return {**res, "status": "blocked", "url": e.url, "attempts": e.attempts[-6:]}
+        return save_result(out, {**res, "status": "blocked", "url": e.url, "attempts": e.attempts[-6:]})
     fl = cf.load()
     pairs = []
     for c in r["comparisons"]:
@@ -272,13 +295,11 @@ def measure(t: dict, budget) -> dict:
     res |= {"status": "measured", "n_epochs": r["n_epochs"], "n_usable": r["n_usable"], "failed_downloads": len(r["failed_downloads"]),
             "refused_pairs": r["refused_pairs"], "pairs": pairs, "finished_utc": bt.now()}
     if r["n_epochs"] == 0 and r["failed_downloads"]:
-        return {**res, "status": "blocked", "url": "IRSA IBE cutouts", "attempts": [{"error": x["error"]} for x in r["failed_downloads"][:3]]}
+        return save_result(out, {**res, "status": "blocked", "url": "IRSA IBE cutouts", "attempts": [{"error": x["error"]} for x in r["failed_downloads"][:3]]})
     if r["failed_downloads"]:
-        return {**res, "status": "incomplete"}
+        return save_result(out, {**res, "status": "incomplete"})
     res["v21"] = v21_from_cutouts(t)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write(out, json.dumps(res, indent=1, allow_nan=False).encode())
-    return res
+    return save_result(out, res)
 
 
 def v21_from_cutouts(t: dict) -> dict:
@@ -314,7 +335,14 @@ def cmd_run() -> None:
     doc = json.loads(TARGETS.read_text())
     if bt.code_hash()["pipeline_sha256"] != doc["code"]["pipeline_sha256"] or not bt.tree_clean():
         sys.exit("the pipeline code is not the code the list was drawn with (or the tree is dirty): refusing to run")
+    if (CACHE / "run_state.json").exists():
+        sys.exit("this run has already finished: the download stage runs once")
     CACHE.mkdir(parents=True, exist_ok=True)
+    log = CACHE / "run_log.json"
+    if not log.exists():
+        atomic_write(log, json.dumps({"written_before_first_measurement_utc": bt.now(), "sha256": pinned_hashes(), "code": bt.code_hash()}, indent=1).encode())
+    elif json.loads(log.read_text())["sha256"] != pinned_hashes():
+        sys.exit("a script or a pre-registration changed since the run started: refusing to continue")
     started, budget, t0, stop, n = bt.now(), rb.Budget(MAX_SECONDS), time.monotonic(), None, 0
     for t in doc["targets"]:
         if not t.get("gaia_source_id"):
@@ -328,33 +356,65 @@ def cmd_run() -> None:
         if time.monotonic() - t0 > MAX_SECONDS:
             stop = "time limit (8 h) reached"
             break
-        r = measure(t, budget)
+        r = measure({k: v for k, v in t.items() if k != "class"}, budget)
         n += 1
-        print(t["class"], t["gaia_source_id"], r["status"], len(r.get("pairs", [])), f"{cutout_bytes() / 1e9:.2f} GB", flush=True)
+        print(t["gaia_source_id"], r["status"], len(r.get("pairs", [])), f"{cutout_bytes() / 1e9:.2f} GB", flush=True)
     (CACHE / "run_state.json").write_text(json.dumps({"stopped": stop, "started_utc": started, "finished_utc": bt.now(), "bytes": cutout_bytes(),
                                                       "code_at_run": bt.code_hash(), "file_hashes_at_run": bt.file_hashes()}))
 
 
-# Write the second-round report from the target list and the saved results.
-def cmd_report() -> None:
+# Outcome of one stored result on the primary and secondary verdicts, with no class label.
+def verdict_row(r: dict) -> dict:
+    if r["status"] == "measured":
+        v = verdicts_from_pairs(r["pairs"])
+        return {"primary": v["primary_central_floor"], **v}
+    return {"primary": "blocked" if r["status"] in ("blocked", "incomplete") else r["status"]}
+
+
+# Write the per-target verdicts, without class labels. This file is committed before the comparison with the labels.
+def cmd_verdicts() -> None:
+    if VERDICTS.exists():
+        sys.exit("verdicts.json already exists: verdicts are written once")
     doc = json.loads(TARGETS.read_text())
-    state = json.loads((CACHE / "run_state.json").read_text()) if (CACHE / "run_state.json").exists() else {}
-    per = []
+    rows = []
     for t in doc["targets"]:
         if not t.get("gaia_source_id"):
             continue
         p = CACHE / "results" / f"gaia_{t['gaia_source_id']}.json"
         r = json.loads(p.read_text()) if p.exists() else {"status": "not_run"}
-        if r["status"] == "measured":
-            v = verdicts_from_pairs(r["pairs"])
-            row = {"primary": v["primary_central_floor"], **v}
-        else:
-            row = {"primary": "blocked" if r["status"] in ("blocked", "incomplete") else r["status"]}
+        rows.append({"gaia_source_id": t["gaia_source_id"], **verdict_row(r), "v21": r.get("v21"), "refused_pairs": r.get("refused_pairs")})
+    log = json.loads((CACHE / "run_log.json").read_text())
+    atomic_write(VERDICTS, (json.dumps({"title": "Blind test round 2: per-target verdicts, written without the class labels", "run_log": log, "targets": rows},
+                                       indent=1, allow_nan=False) + "\n").encode())
+    VERDICTS_SHA.write_text(bt.sha256_file(VERDICTS) + "  verdicts.json\n")
+    print("wrote", VERDICTS, bt.sha256_file(VERDICTS))
+
+
+# True when the file is committed and unchanged since.
+def committed(p: Path) -> bool:
+    def git(*a):
+        return subprocess.run(["git", *a, "--", str(p.relative_to(ROOT))], cwd=ROOT, capture_output=True, text=True)
+    return git("ls-files", "--error-unmatch").returncode == 0 and not git("status", "--porcelain").stdout.strip()
+
+
+# Write the second-round report: join the committed verdicts with the class labels of the committed list.
+def cmd_report() -> None:
+    doc = json.loads(TARGETS.read_text())
+    state = json.loads((CACHE / "run_state.json").read_text()) if (CACHE / "run_state.json").exists() else {}
+    if not VERDICTS.exists() or bt.sha256_file(VERDICTS) + "  verdicts.json" != VERDICTS_SHA.read_text().strip() or not committed(VERDICTS):
+        sys.exit("run `verdicts` and commit verdicts.json and verdicts.sha256 before the comparison")
+    seen = {v["gaia_source_id"]: v for v in json.loads(VERDICTS.read_text())["targets"]}
+    per = []
+    for t in doc["targets"]:
+        if not t.get("gaia_source_id"):
+            continue
         per.append({"gaia_source_id": t["gaia_source_id"], "class": t["class"], "cell": t.get("cell"), "dr4_class": t.get("dr4_class"),
                     "phot_rp_mean_mag": t["phot_rp_mean_mag"], "gaia_amplitude_mag": t.get("gaia_amplitude_mag"), "detector": t["detector"],
-                    "n_exposures_listed": t["n_exposures_listed"], **row, "v21": r.get("v21"), "refused_pairs": r.get("refused_pairs")})
+                    "n_exposures_listed": t["n_exposures_listed"], **{k: v for k, v in seen[t["gaia_source_id"]].items() if k != "gaia_source_id"}})
     rep = {"title": "Blind test round 2: Gaia DR4 variables and controls, unchanged pipeline, central-floor primary verdict", "label": "REAL SPHEREx data; NOT the protected held-out set",
            "preregistration": {"file": "docs/BLIND_TEST_ROUND2_PREREGISTRATION.md", "sha256": bt.sha256_file(PREREG)},
+           "run_once_protocol": {"file": "docs/PREREGISTRATION_BLIND_TEST_FINAL.md", "sha256": bt.sha256_file(PREREG_FINAL)},
+           "verdicts_file": {"file": "submission/blind_test_round2/verdicts.json", "sha256": bt.sha256_file(VERDICTS)},
            "target_list": {"file": "submission/blind_test_round2/targets.json", "sha256": bt.sha256_file(TARGETS), "drawn_utc": doc["drawn_utc"], "selection": doc["selection"],
                            "private_set_check": doc["private_set_check"]},
            "run": state, "score": score(per), "targets": per,
@@ -421,9 +481,9 @@ def selftest() -> None:
 # Command-line entry: selftest, select, run, report or check-private.
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["selftest", "select", "run", "report", "check-private"])
+    ap.add_argument("command", choices=["selftest", "select", "run", "verdicts", "report", "check-private"])
     a = ap.parse_args(argv)
-    {"selftest": selftest, "select": cmd_select, "run": cmd_run, "report": cmd_report, "check-private": cmd_check_private}[a.command]()
+    {"selftest": selftest, "select": cmd_select, "run": cmd_run, "verdicts": cmd_verdicts, "report": cmd_report, "check-private": cmd_check_private}[a.command]()
 
 
 if __name__ == "__main__":
