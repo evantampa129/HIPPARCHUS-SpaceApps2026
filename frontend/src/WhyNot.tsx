@@ -57,6 +57,7 @@ export default function WhyNot({ aid, a, b, cell }: { aid: string; a: TrustEpoch
     <div className="why" data-testid="why-not" role="region" aria-label="Why this pair was refused">
       <h3>Why not? {a.date_obs.slice(0, 10)} and {b.date_obs.slice(0, 10)}</h3>
       <p className="hint">{cell.reasons.join(" ")}</p>
+      <div className="meaning" data-testid="why-meaning"><b>What does this mean?</b><p>These two exposures were not compared, so nothing is said about whether the star changed between them.</p><p>It is a limit of the pair, not a result about the star: other pairs of the same star can still be compared.</p></div>
       <div className="why-row">
         {wl && row && <WavelengthPlot a={a} b={b} limit={row.limit_um} />}
         {fl && oa && <FlagPlot d={flagDrawing(oa)} label="Earlier exposure" />}

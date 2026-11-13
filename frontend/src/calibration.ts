@@ -23,6 +23,26 @@ export function verdictLine(p: PairNumbers): { tone: "bad" | "ok" | "warn"; text
   return { tone: "ok", text: `No significant change (${f1(p.significance)}σ)` };
 }
 
+/** "What does this mean?": two plain sentences under a pair's verdict, written only from the numbers already shown (no new claim).
+ *  Line 1 says what the verdict is; line 2 says what it does not tell the reader. */
+export function meaningLines(p: PairNumbers): [string, string] {
+  if (p.barely_detected) return [
+    "The star is too faint in one of the two exposures to measure a small change.",
+    "Only a large change could have been seen, so this is not a safe reading of 'no change'.",
+  ];
+  if (!p.changed) return [
+    "The difference between the two exposures is smaller than the noise would let us call real (below 5σ).",
+    "That is not proof that nothing happened: a change smaller than the uncertainty cannot be seen.",
+  ];
+  const sf = significantWithFloor(p);
+  const second = p.control_check === "outside_floor"
+    ? "The control star moved by more than the calibration floor too, so treat the change as unconfirmed."
+    : sf === true ? "It stays at 5σ or more once the calibration floor is added, so calibration alone does not explain it."
+    : sf === false ? "It falls below 5σ once the calibration floor is added, so calibration could account for part of it."
+    : "No calibration floor was measured, so calibration was not checked.";
+  return ["The two exposures differ by more than noise would explain (5σ or more, counting statistical errors only).", second];
+}
+
 /** The significance with the calibration floor, written next to the statistical one. The conservative floor (the 95% upper limit) decides; the central value is shown beside it.
  *  Null when no floor was measured. Older servers send only the central value: then that is all that is shown. */
 export function floorLine(p: PairNumbers): string | null {
