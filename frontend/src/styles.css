@@ -130,6 +130,12 @@ label.check input { width: auto; }
 .pv { width: 100%; max-width: 420px; }
 .pv-canvas { display: block; border-radius: 6px; border: 1px solid var(--line); cursor: grab; touch-action: none; image-rendering: pixelated; }
 .pv-canvas:active { cursor: grabbing; }
+/* The canvas size comes from a ResizeObserver, so for the first frames it can be wider than a narrow column (320 px screens): the CSS keeps it inside the
+   column and square at every moment, whatever font or timing. */
+.pv-canvas { max-width: 100%; height: auto !important; aspect-ratio: 1 / 1; }
+.pv-bar { max-width: 100%; }
+.pv-read, .pv-tools, .pv-opts, .pv-opts summary { overflow-wrap: anywhere; min-width: 0; }
+canvas, img, video { max-width: 100%; }
 .pv-bar { display: block; margin-top: 4px; }
 .pv-read { margin: 2px 0 4px; min-height: 1.3em; color: var(--muted); }
 .pv-tools { display: flex; flex-wrap: wrap; gap: 6px; }
