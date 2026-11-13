@@ -123,6 +123,21 @@ The injection test redraws noise from each epoch's own variance and flags around
 
 </details>
 
+## How HIPPARCHUS answers the Planet X and SPHEREx challenge
+
+HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: it says which SPHEREx exposures may be compared, how sure a change is, and where its own limits are. The same table is in the app (below the header, "How HIPPARCHUS answers…").
+
+| The challenge asks | What HIPPARCHUS does | Evidence |
+|---|---|---|
+| **Follow a faint point that moves between visits** | A blind search linked three known asteroids across real exposures and matched JPL Horizons. Motion of a star is measured from its centroids. | [`motion_check.json`](submission/evidence/motion_check.json) |
+| **Know when two images can be compared at all** | The pair check refuses mismatched wavelength, flagged or missing pixels and different detectors, and gives the reason. For RW Aur 8 of 1,540 pairs pass. | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| **Say how sure a change is** | Every change carries its statistical significance and, beside it, a calibration floor measured from control stars. The floor rests on six ratios, so it is poorly constrained. | [`floor_pair_table.json`](submission/evidence/floor_pair_table.json) |
+| **Say how faint a source can be and still be seen** | Simulated point sources injected into real cutouts are found a third of the time at 3 times the local flux error and every time from 10 times. There is no calibrated limiting magnitude yet, only limits in flux-error units. | [`injection_recovery_real_cutouts.json`](submission/evidence/injection_recovery_real_cutouts.json) |
+| **Check a result against something independent** | An outside telescope (ASAS-SN) saw RW Aur brighten in the same direction over the same dates. It confirms direction and order of magnitude only. | [`external_check_rw_aur.json`](submission/evidence/external_check_rw_aur.json) |
+| **Let anyone try it and see the refusals** | A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence. | [`refused_pairs.csv`](submission/evidence/refused_pairs.csv) |
+
+The longer objective-by-objective table is under [How hipparchus meets the challenge](#how-hipparchus-meets-the-challenge-objective-by-objective), and the limits are in [Known limits](#known-limits).
+
 ## How hipparchus helps the search for Planet X
 
 HIPPARCHUS does not find Planet X and does not claim to. A search for it needs three things, and the table says what the repository already does for each and where it stops. Every number is from a stored evidence file.
