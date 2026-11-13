@@ -2,6 +2,7 @@
 // Inputs: GET /explore/trust_map/{aid} (the production compatibility rule applied to every pair). Display only.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
+import Term from "./Term";
 import WhyNot from "./WhyNot";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
 import { refusedPairs } from "./whyNot";
@@ -23,7 +24,7 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
       {err && <p className="hint" role="status">The trust map could not be loaded: {err}</p>}
       {d && d.n_epochs > 1 && (
         <>
-          <p className="hint">Every pair of exposures, earlier on the left to later at the bottom. Hover a square for the reason; the two exposures of that pair are then marked in the timeline and the charts below. {countsSentence(d)}</p>
+          <p className="hint">Every pair of exposures, earlier on the left to later at the bottom. Hover a square for the reason (a <Term k="refused">refused pair</Term> is one the tool will not compare); the two exposures of that pair are then marked in the timeline and the charts below. {countsSentence(d)}</p>
           <svg className="tm" viewBox={`0 0 ${d.n_epochs} ${d.n_epochs}`} role="img" aria-label={`Trust map. ${countsSentence(d)}`} data-testid="trust-map-svg"
             preserveAspectRatio="xMidYMid meet" shapeRendering="crispEdges">
             {d.cells.map((c) => (
