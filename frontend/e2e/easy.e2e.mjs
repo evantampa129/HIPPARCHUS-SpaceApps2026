@@ -159,6 +159,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("while a live download runs, the waiting card says so, shows a bar and a working 'ready example' link", async () => {
     const p2 = await home({ width: 390, height: 844 });
     await p2.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "x", otype: null, resolver: "test", ra: 10.5, dec: -20.5, ra_j2000: 10.5, dec_j2000: -20.5, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
+    // RULE CHANGE (owner 2026-12-16, C3): a name search first asks which SPHEREx photos cover the star and uses that detector, so this test gives the search a listing.
+    await p2.route("**/observations*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ archive_status: "live", errors: [], sources: [], per_detector: { "SPHEREx-D1": 4, "SPHEREx-D3": 9 }, observations: [] }) }));
     let first = true;
     await p2.route("**/api/analyze*", (r) => { if (first) { first = false; return; /* never answered: a live download in progress */ } return r.continue(); });
     await p2.getByLabel("Star name").fill("some unstored star");
