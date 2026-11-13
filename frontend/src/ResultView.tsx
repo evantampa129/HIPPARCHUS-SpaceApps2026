@@ -8,6 +8,7 @@ import { download } from "./imaging";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { CHIPS, Chip, ChipKind } from "./Chip";
+import { MEANING } from "./whatItMeans";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
@@ -187,7 +188,20 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
         </div>
         <SidePanel name={name} r={r} p={p} kind={kind} mode={mode} displayOnly={displayOnly} onScience={onScience} starId={starId} />
       </div>
+      {starId && MEANING[starId] && <WhatItMeans id={starId} />}
     </section>
+  );
+}
+
+/** "What does this mean?" for a stored star: two or three plain sentences; those with a source carry its number and the DOI link is listed below. */
+function WhatItMeans({ id }: { id: string }) {
+  const m = MEANING[id];
+  return (
+    <details className="what-it-means" data-testid="what-it-means">
+      <summary>What does this mean?</summary>
+      <ul>{m.lines.map((l) => <li key={l.text}>{l.text}{l.ref ? <sup> [{l.ref}]</sup> : null}</li>)}</ul>
+      <ol className="hint">{m.refs.map((x) => <li key={x.id} value={Number(x.id)}>{x.cite}. <a href={`https://doi.org/${x.doi}`} target="_blank" rel="noreferrer">doi:{x.doi}</a></li>)}</ol>
+    </details>
   );
 }
 
