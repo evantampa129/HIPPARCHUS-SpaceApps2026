@@ -368,6 +368,15 @@ label.show-flagged { margin: 8px 0; }
 .tm-comparison { fill: var(--ok); background: var(--ok); } .tm-null_test { fill: var(--tm-null); background: var(--tm-null); }
 .tm-refused { fill: var(--tm-refused); background: var(--tm-refused); } .tm-not_measured { fill: var(--warn); background: var(--warn); }
 .tm rect:hover, .tm rect:focus { stroke: var(--white); stroke-width: 0.15; }
+.tm-pick { cursor: pointer; } .tm .tm-sel { stroke: var(--white); stroke-width: 0.2; }
+.why-pick { margin-top: 10px; display: grid; gap: 4px; } .why-pick select { max-width: 100%; min-height: 40px; }
+.why { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.why h3 { margin: 0 0 4px; font-size: 1rem; } .why-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0; }
+.why-fig { margin: 0; flex: 1 1 220px; max-width: 340px; } .why-fig svg { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.why-fig figcaption { font-size: 0.9rem; margin-top: 4px; }
+.why-band { fill: var(--ok); fill-opacity: 0.25; stroke: var(--ok); stroke-width: 0.6; } .why-axis { stroke: var(--muted); stroke-width: 1; }
+.why-a { fill: var(--accent); } .why-b { fill: var(--bad); } .why-t { fill: var(--text); font-size: 9px; font-family: var(--font-mono); }
+.why-bg { fill: var(--bg); } .why-flag { fill: var(--warn); } .why-flag-ap { fill: var(--bad); } .why-ring { fill: none; stroke: var(--text); stroke-width: 0.15; }
 .tm-legend { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
 .tm-sw { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.5em; border: 1px solid var(--line); vertical-align: -0.1em; }
 .firstrun .steps { margin: 6px 0 10px; padding-left: 1.3em; }

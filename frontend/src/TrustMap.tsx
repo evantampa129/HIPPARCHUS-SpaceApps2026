@@ -2,15 +2,20 @@
 // Inputs: GET /explore/trust_map/{aid} (the production compatibility rule applied to every pair). Display only.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
+import WhyNot from "./WhyNot";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
+import { refusedPairs } from "./whyNot";
 
 export default function TrustMap({ aid, message, onHover }: { aid: string; message: ResultMessage | null; onHover?: (obsIds: string[]) => void }) {
   const [d, setD] = useState<TrustMapData | null>(null);
   const [err, setErr] = useState("");
+  const [sel, setSel] = useState<string>("");
   useEffect(() => {
-    setD(null); setErr("");
+    setD(null); setErr(""); setSel("");
     return observe<TrustMapData>(`/explore/trust_map/${aid}`, setD, setErr);
   }, [aid]);
+  const pairs = d ? refusedPairs(d) : [];
+  const chosen = d ? d.cells.find((c) => c.kind === "refused" && sel === `${c.i}-${c.j}`) : undefined;
   return (
     <section className="card" aria-labelledby="trust-h" data-testid="trust-map">
       <h2 id="trust-h">Trust map</h2>
@@ -22,10 +27,21 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
           <svg className="tm" viewBox={`0 0 ${d.n_epochs} ${d.n_epochs}`} role="img" aria-label={`Trust map. ${countsSentence(d)}`} data-testid="trust-map-svg"
             preserveAspectRatio="xMidYMid meet" shapeRendering="crispEdges">
             {d.cells.map((c) => (
-              <rect key={`${c.i}-${c.j}`} className={`tm-${c.kind}`} x={c.i} y={c.j} width={0.94} height={0.94} data-testid="tm-cell"
+              <rect key={`${c.i}-${c.j}`} className={`tm-${c.kind}${c.kind === "refused" ? " tm-pick" : ""}${sel === `${c.i}-${c.j}` ? " tm-sel" : ""}`} x={c.i} y={c.j} width={0.94} height={0.94} data-testid="tm-cell"
+              onClick={c.kind === "refused" ? () => setSel(`${c.i}-${c.j}`) : undefined}
               onMouseEnter={() => onHover?.([d.epochs[c.i].obs_id, d.epochs[c.j].obs_id])} onMouseLeave={() => onHover?.([])}><title>{cellTitle(d, c)}</title></rect>
             ))}
           </svg>
+          {pairs.length > 0 && (
+            <div className="why-pick">
+              <label htmlFor="why-select"><b>Why not?</b> Pick a refused pair (or click a refused square) to see why it was refused.</label>
+              <select id="why-select" data-testid="why-select" value={sel} onChange={(e) => setSel(e.target.value)}>
+                <option value="">Choose a refused pair…</option>
+                {pairs.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+              </select>
+            </div>
+          )}
+          {chosen && <WhyNot aid={aid} a={d.epochs[chosen.i]} b={d.epochs[chosen.j]} cell={chosen} />}
           <ul className="tm-legend" aria-label="Trust map legend">
             {KINDS.map((k) => (
               <li key={k.kind}><span className={`tm-sw tm-${k.kind}`} aria-hidden="true" /><b>{k.label}</b> ({(d.counts[k.kind] ?? 0).toLocaleString("en-US")}): {k.meaning}</li>
