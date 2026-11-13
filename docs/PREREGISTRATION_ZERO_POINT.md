@@ -84,4 +84,4 @@ The two earlier attempts and their stored results were read before writing this 
 
 ## Deviations
 
-None yet.
+- **A first run of the region selection was stopped for speed and its result was not used.** The selection stage of the run script read the catalogue counts one candidate at a time (about 25 seconds each). After 31 candidates of the Gaia band (right ascension 0 to 10 degrees, 9 to 20 isolated reference stars each, none reaching 40) it was stopped by hand and restarted with the same candidate order, the same rules and the same thresholds, reading four counts at a time. No rule, size or threshold was changed, no cutout was downloaded and no measurement was made. The counts of the stopped run are not used to choose anything.
