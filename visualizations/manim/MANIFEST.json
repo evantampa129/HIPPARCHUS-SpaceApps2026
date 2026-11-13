@@ -813,23 +813,23 @@
    "outputs": {
     "mp4": {
      "path": "visualizations/manim/renders/m19_registration_diagnostic.mp4",
-     "bytes": 203751,
-     "sha256": "7826c63bc1d01f9dcb61068f27cc600db4c84912b4309013ba7709ae49b4667c"
+     "bytes": 227241,
+     "sha256": "f19594c99f863ae94000be5171f28c71f0790ec4401405eb5723cff2b5c6ced8"
     },
     "still_png": {
      "path": "visualizations/manim/renders/m19_registration_diagnostic.png",
-     "bytes": 312232,
-     "sha256": "439319397134852bfe19fef1a9f903ff046d18f5270b86f3dbec4873701674e8"
+     "bytes": 329621,
+     "sha256": "368ff29ca3ac2cad4cc8d7c4192e80a65b243802b0427d830015eab8832811ae"
     },
     "web_mp4": {
      "path": "docs/media/manim/m19_registration_diagnostic.mp4",
-     "bytes": 77133,
-     "sha256": "9749a167ac8dde3c23efd8c3ccf5063290cd45e8b5a01e91ad207a1b17295350"
+     "bytes": 83201,
+     "sha256": "bd8c113f88aa9218a430ec120c5a237bd3372d837589b085502fd1da08099f73"
     },
     "web_poster_png": {
      "path": "docs/media/manim/m19_registration_diagnostic_poster.png",
-     "bytes": 171505,
-     "sha256": "416372c2f6326153111b0882316b039084ab94ddec4b64990ae9371514c28475"
+     "bytes": 180443,
+     "sha256": "eefa2c1f9f5d64273f5d0c0e4e5734a4e2ddc91e8f22b27aa4f1019e6e525386"
     }
    },
    "duration_s": 5.4,
