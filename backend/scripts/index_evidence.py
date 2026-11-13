@@ -31,6 +31,7 @@ WRITER = {
     "robustness.json": "backend/scripts/reproduce_robustness.py",
     "calibration_floor.json": "backend/scripts/make_calibration_floor.py",
     "external_check_rw_aur.json": "backend/scripts/make_external_check.py",
+    "ensemble_star_count.json": "backend/scripts/make_ensemble_star_count.py",
     "compat_check.json": "backend/scripts/reproduce_compat.py",
     "catalog_match.json": "backend/scripts/reproduce_catalogs.py",
     "irsa_tools_check.json": "backend/scripts/compare_irsa_tools.py",

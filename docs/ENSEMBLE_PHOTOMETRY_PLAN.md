@@ -1,6 +1,8 @@
 # Plan: measuring the calibration floor from many field stars per pair
 
-**Status: PLAN ONLY. Nothing here has been run, and no number in the project depends on it. It needs the team owner's decision before any work starts.**
+**Status (7 December 2026): the owner approved running it offline on the stored cutouts, with no download. Step 1 was run and the plan stops here: 0 of 8 valid RW Aur pairs have 10 or more reference stars (the counts per pair are [1, 2, 1, 1, 0, 0, 2, 1]; most stars in any pair: 2). The criterion was fixed before running, so the method is reported as not useful at this cutout size. No number in the project depends on it.**
+
+Result: `submission/evidence/ensemble_star_count.json` (EXPERIMENTAL), written by `backend/scripts/make_ensemble_star_count.py`; reference stars are the local maxima that pass the criteria the single control star already uses, detected above 10 flux errors in the earlier epoch and finite in the later one. Steps 2 to 4 were not started. What would change this: larger cutouts (needs new downloads, not approved) or a denser field.
 
 ## The problem
 
@@ -24,6 +26,6 @@ Ensemble photometry (Honeycutt 1992, *Publications of the Astronomical Society o
 - The resampling bias of about 1% (README, Known limits) acts on stars as well as on the target and has to be separated.
 - With few stars per pair the floor is still poorly constrained; the plan says so before running, not afterwards.
 
-## WAITING FOR OWNER
+## Decision
 
-Decide whether to run this offline analysis after the other items, or leave it as a plan.
+Approved by the owner (offline, cached cutouts only). Step 1 gave the answer above; nothing further is planned.
