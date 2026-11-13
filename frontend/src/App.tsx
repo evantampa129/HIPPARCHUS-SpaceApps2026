@@ -862,7 +862,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "mjy"} onChange={() => onUnit("mjy")} /> mJy in the aperture (converted)</label>
       </fieldset>
       <table className="pairs" data-testid="pairs-table">
-        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th><Term k="wavelength">λ</Term> (µm)</th><th>Flux change ({unitShort(unit)})</th><th><Term k="sigma">Significance</Term> (statistical)</th><th>With <Term k="floor">floor</Term> (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
+        <thead><tr><th>Earlier</th><th>Later</th><th>Δt (days)</th><th><Term k="wavelength">λ</Term> (µm)</th><th>Flux change ({unitShort(unit)})</th><th><Term k="sigma">Significance (statistical)</Term></th><th><Term k="floor">With floor</Term> (conservative · central)</th><th>Centroid shift</th><th>Control star</th></tr></thead>
         <tbody>
           {[...rows, ...r.null_tests].map((p) => (
             <tr key={p.pair_id} onClick={() => onSelect(p)} className={selected?.pair_id === p.pair_id ? "sel" : ""}
