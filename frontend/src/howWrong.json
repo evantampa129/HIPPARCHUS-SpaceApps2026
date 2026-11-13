@@ -102,6 +102,14 @@
    "now": "ASAS-SN saw RW Aur brighten the same way from September 2025 to September 2026 (0.74 mag (about ×1.98)); a re-run found nothing usable. Direction only.",
    "next": "A colour closer to SPHEREx would help.",
    "evidence": "submission/evidence/external_check_rw_aur.json"
+  },
+  {
+   "problem": "A quiet star was flagged.",
+   "why": "WASP-18 is a stable star, yet 21 of 92 valid pairs pass the detection rule on photon noise alone.",
+   "type": "Improves with more data",
+   "now": "With either calibration floor, 0 pairs pass. The app still says \"Likely changed\", not confirmed. Thresholds stay frozen.",
+   "next": "Count it in round 2 and add control stars.",
+   "evidence": "submission/evidence/fainter_stars.json"
   }
  ],
  "bh": {

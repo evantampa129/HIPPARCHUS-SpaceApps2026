@@ -1,0 +1,83 @@
+"""Write submission/evidence/fainter_stars.json: what the app itself shows for the two fainter stars that had a valid pair (WASP-18, WASP-12).
+
+    .venv/bin/python scripts/make_fainter_stars_evidence.py
+
+It asks the app's own /analyze (live archive listing; the 309 cutouts of the pre-registered run are in the cache, so nothing is downloaded) and counts the
+pairs under the same three error models as the page (photon noise only, central floor, conservative floor). The verdict and chip repeat the page rule
+(frontend/src/ResultView.tsx runVerdict, Chip.tsx). No threshold is touched.
+"""
+import json
+import statistics as st
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from hipparchus import api
+
+ROOT = Path(__file__).resolve().parents[2]
+SEL = {r["name"]: r for r in json.loads((ROOT / "submission/experiments/fainter_stars/selection.json").read_text())["results"]}
+CHIP = {"changed": "Changed", "likely": "Likely changed", "refused": "We can't tell", "notsig": "No clear change"}
+RULE = 5.0
+
+
+def ge(v):
+    return v is not None and abs(v) >= RULE
+
+
+def kind_of(comps):
+    if not comps:
+        return "refused"
+    if not any(c["changed"] for c in comps):
+        return "notsig"
+    head = max(comps, key=lambda c: abs(c["significance"] or 0))
+    return "likely" if head.get("control_check") == "outside_floor" else "changed"
+
+
+def star(client, name):
+    s = SEL[name]
+    d = client.get("/analyze", params={"ra": s["ra"], "dec": s["dec"], "detector": s["detector"]}).json()
+    c = d["comparisons"]
+    head = max(c, key=lambda p: abs(p["significance"] or 0))
+    flagged = [p for p in c if p["changed"]]
+    dev = sorted(abs(p["flux_ratio"] - 1) for p in flagged)
+    k = kind_of(c)
+    return {
+        "name": name, "ra": s["ra"], "dec": s["dec"], "detector": s["detector"], "gaia_g": s["gaia_g"],
+        "n_epochs": d["n_epochs"], "n_usable": d["n_usable"], "valid_pairs": len(c),
+        "flagged_no_floor": sum(ge(p["significance"]) for p in c),
+        "flagged_central_floor": sum(ge(p.get("significance_with_floor")) for p in c),
+        "flagged_conservative_floor": sum(ge(p.get("significance_with_floor_conservative")) for p in c),
+        "floor_central": d["calibration_floor"]["floor"], "floor_conservative": d["calibration_floor"]["upper_95"],
+        "app_verdict_kind": k, "app_chip": CHIP[k],
+        "headline_pair": {"a": head["a"], "b": head["b"], "flux_ratio": head["flux_ratio"], "significance": head["significance"],
+                          "significance_central_floor": head.get("significance_with_floor"),
+                          "significance_conservative_floor": head.get("significance_with_floor_conservative"),
+                          "control_check": head.get("control_check")},
+        "flagged_control_check": {x: sum(1 for p in flagged if p.get("control_check") == x) for x in sorted({p.get("control_check") for p in flagged})},
+        "flagged_abs_flux_change": ({"min": dev[0], "median": st.median(dev), "max": dev[-1]} if dev else None),
+    }
+
+
+def main():
+    client = TestClient(api.app)
+    w18, w12 = star(client, "WASP-18"), star(client, "WASP-12")
+    out = {
+        "what": "What the app shows today (live search, unchanged method v2.1, 5-sigma rule) for the two fainter stars with valid pairs.",
+        "generated": datetime.now(UTC).date().isoformat(), "selection": "submission/experiments/fainter_stars/candidates_and_rule.md",
+        "wasp18": w18, "wasp12": w12,
+        "transit_check": {
+            "question": "Can the known WASP-18b transit explain any flagged pair?",
+            "transit_depth_fraction_stated_by_owner": 0.01,
+            "secondary_eclipse_depth_percent_3p6_to_8um": [0.30, 0.41],
+            "secondary_eclipse_source": "Nymeyer et al. 2011, ApJ 742, 35, doi:10.1088/0004-637X/742/1/35 (arXiv:1005.1017, abstract read 2026-12-16)",
+            "smallest_flagged_change_fraction": w18["flagged_abs_flux_change"]["min"],
+            "answer": "no: every flagged pair changes by more than the transit depth, so the transit cannot explain any of them",
+        },
+    }
+    assert w18["flagged_abs_flux_change"]["min"] > 0.01
+    (ROOT / "submission/evidence/fainter_stars.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({k: out[k] for k in ("wasp18", "wasp12")}, indent=1)[:1800])
+
+
+if __name__ == "__main__":
+    main()

@@ -234,6 +234,12 @@
    "written_by": "backend/scripts/make_external_check.py"
   },
   {
+   "file": "submission/evidence/fainter_stars.json",
+   "sha256": "010634001dbf1d191a71324d09a0e5d2f4bec86acb2c69dc188d261b9fee93ba",
+   "bytes": 2492,
+   "written_by": null
+  },
+  {
    "file": "submission/evidence/false_colour.json",
    "sha256": "ab7565fdfa71aa157fe8e1cabc937184cd4229b7bc49208023db6f5ba6eacdbf",
    "bytes": 1965,
