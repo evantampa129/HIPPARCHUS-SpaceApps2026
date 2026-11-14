@@ -283,6 +283,27 @@ def optical_check(target_id: str) -> dict:
     return json.loads(RDRA_OPTICAL.read_text())
 
 
+RW_AUR_EXTERNAL = archive.DATA_DIR.parent / "submission" / "evidence" / "external_check_rw_aur.json"
+_MONTHS = {"sep2025": "September 2025", "mar2026": "March 2026", "sep2026": "September 2026"}
+
+
+@app.get("/external_check/{target_id}")
+def external_check(target_id: str) -> dict:
+    """The independent ASAS-SN check of RW Aurigae (stored evidence file, display only: nothing is measured or fetched here; frozen file external_check_rw_aur.json)."""
+    if target_id != "rw_aur" or not RW_AUR_EXTERNAL.exists():
+        raise HTTPException(404, f"No external check for {target_id}.")
+    e = json.loads(RW_AUR_EXTERNAL.read_text())
+    pairs = []
+    for key, p in e["primary"]["pairs"].items():
+        a, b = key.split("->")
+        if not p.get("covered"):
+            continue
+        pairs.append({"from": _MONTHS.get(a, a), "to": _MONTHS.get(b, b), "delta_mag": p["delta_mag"], "ground_direction": p["ground_direction"],
+                      "spherex_direction": p["spherex_direction"], "outcome": p["outcome"]})
+    return {"name": "RW Aurigae", "label": e["label"], "service": e["source"]["service"], "verdict": e["verdict"], "pairs": pairs,
+            "caveats": e["caveats"], "acknowledgement": e["acknowledgement"]}
+
+
 @app.get("/motion_summary/{target_id}")
 def motion_summary(target_id: str) -> dict:
     """The motion-first summary of a mover: speed and direction of the parallax-corrected fit, the catalogue values with their sources, and the old fit for comparison.

@@ -1,4 +1,5 @@
 """The stored result of a preset star (GET /explore/stored_preset/{id}/analysis): built only from the stored listing and the stored cutouts."""
+import json
 import pytest
 from fastapi.testclient import TestClient
 
@@ -57,3 +58,17 @@ def test_the_live_presets_carry_the_verdict_of_their_frozen_stored_evidence_and_
             assert got[live_id]["stored_verdict"]["verdict"] == "not measurable"
     for stored_id in ("rw_aur", "barnard", "wise0855"):
         assert "stored_verdict" not in got[stored_id]
+
+
+def test_external_check_endpoint_serves_rw_aur_from_the_frozen_evidence_file():
+    """Batch A item 4: the stored RW Aurigae result shows the ASAS-SN check from the evidence file; any other target has none (404)."""
+    from fastapi.testclient import TestClient
+    from hipparchus import api
+    c = TestClient(api.app)
+    r = c.get("/external_check/rw_aur")
+    assert r.status_code == 200
+    j = r.json()
+    ev = json.loads(api.RW_AUR_EXTERNAL.read_text())
+    assert j["verdict"] == ev["verdict"] and j["label"] == ev["label"]
+    assert [round(p["delta_mag"], 4) for p in j["pairs"]] == [round(p["delta_mag"], 4) for p in ev["primary"]["pairs"].values()]
+    assert c.get("/external_check/barnard").status_code == 404

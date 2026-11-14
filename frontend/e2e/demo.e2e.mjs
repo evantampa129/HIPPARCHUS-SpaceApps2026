@@ -346,6 +346,22 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("batch A item 4: the stored RW Aurigae result shows the independent ASAS-SN check from the stored evidence file, from the stored evidence file", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const live = []; pg.on("request", (r) => { if (/\/api\/(analyze|observations)\b/.test(new URL(r.url()).pathname)) live.push(r.url()); });
+    await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const card = pg.getByTestId("external-check");
+    await card.waitFor({ timeout: 30000 });
+    const t = await card.innerText();
+    assert.match(t, /Independent check: RW Aurigae against ASAS-SN/);
+    assert.match(t, /September 2025 to March 2026 the ground-based g-band light was brighter, by 0\.32 mag/);
+    assert.match(t, /September 2025 to September 2026 .* by 0\.74 mag/);
+    assert.match(t, /context, not a confirmation/); assert.match(t, /EXPERIMENTAL/);
+    assert.ok(live.every((u) => u.startsWith(base)), "the card needs no request outside this server (stored evidence file)");
+    await pg.close();
+  });
+
   test("round 1d: a ?star= link to a preset with no stored result starts nothing and offers a live run; a running live run can be cancelled and says the server may still finish", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });

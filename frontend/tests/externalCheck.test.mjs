@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+const src = readFileSync(new URL("../src/externalCheck.ts", import.meta.url), "utf8");
+const m = await import("data:text/javascript;base64," + Buffer.from(ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText).toString("base64"));
+const p = { from: "September 2025", to: "March 2026", delta_mag: -0.3182, ground_direction: "brighter", spherex_direction: "brighter", outcome: "consistent" };
+const o = { name: "RW Aurigae", label: "EXPERIMENTAL", service: "ASAS-SN Sky Patrol V3", verdict: "consistent", pairs: [p], caveats: ["c"], acknowledgement: "a" };
+test("valid only with at least one numeric pair", () => { assert.ok(m.validExternal(o)); assert.ok(!m.validExternal({})); assert.ok(!m.validExternal({ ...o, pairs: [] })); });
+test("the sentence gives the size of the change and says the direction agrees, without the word confirmed", () => {
+  const s = m.externalPairSentence(p);
+  assert.match(s, /September 2025 to March 2026/); assert.match(s, /brighter, by 0\.32 mag/); assert.match(s, /direction agrees with SPHEREx/); assert.doesNotMatch(s, /confirm/i);
+});
+test("an outcome that is not consistent is shown as it is", () => { assert.match(m.externalPairSentence({ ...p, outcome: "inconsistent" }), /outcome is "inconsistent"/); });
