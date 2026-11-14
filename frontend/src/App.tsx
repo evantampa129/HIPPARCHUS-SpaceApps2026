@@ -76,6 +76,7 @@ import { VideoModal } from "./VideoModal";
 import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import FrameCompass from "./FrameCompass";
+import { PLAYER_KEYS_HINT, playerKey, type PlayerKey } from "./playerKeys";
 import type { FrameGeometry } from "./frameCompass";
 import { overlaysPath } from "./overlays";
 import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
@@ -1195,6 +1196,16 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
     return () => clearInterval(id);
   }, [playing, sequence, ep, onSelect, speed, loop]);
 
+  // Keyboard shortcuts (Space, Left, Right, L): one listener for the life of the player, calling the current handlers through a ref. See playerKeys.ts for when a key is left alone.
+  const keyAction = useRef<(k: PlayerKey) => void>(() => undefined);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { const box = document.querySelector("[data-testid=epoch-section]")?.getBoundingClientRect();
+      if (!box || box.bottom < 0 || box.top > window.innerHeight) return;    // the player is not on screen: the page keeps its keys (Space scrolls)
+      const k = playerKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: e.shiftKey, defaultPrevented: e.defaultPrevented, target: e.target as Element | null }); if (k) { e.preventDefault(); keyAction.current(k); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // Gaia DR3 positions at this frame's date; fetched only when switched on, for the frame in view.
   useEffect(() => {
     setGaia(null); setGaiaFailed(false);
@@ -1217,6 +1228,9 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
   }, [inspect, ep?.obs_id, r.analysis_id]);
 
   if (!ep) return null;
+  const togglePlay = () => { if (!playing && !loop && !keepsPlaying(sequence, ep.obs_id, false) && sequence.length) onSelect(sequence[0].obs_id); setPlaying(!playing); setInspect(false); };
+  const stepBy = (dir: 1 | -1) => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, dir, loop); if (x) onSelect(x.obs_id); };
+  keyAction.current = (k) => { if (k === "toggle") { if (canPlay(r.epochs, showFlagged)) togglePlay(); } else if (k === "loop") setLoop(!loop); else if (sequence.length > 1) stepBy(k === "back" ? -1 : 1); };
   const te = r.target_evidence;
   const glossaryOf = te ? { ...glossary, ...te.flag_glossary } : glossary;
   return (
@@ -1260,13 +1274,14 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
           )}
         </div>
         <div>
-          <button onClick={() => { if (!playing && !loop && !keepsPlaying(sequence, ep.obs_id, false) && sequence.length) onSelect(sequence[0].obs_id); setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
-          <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, -1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-back" aria-label="Previous frame">◀ Step</button>{" "}
-          <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, 1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-forward" aria-label="Next frame">Step ▶</button>{" "}
+          <button onClick={togglePlay} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
+          <button onClick={() => stepBy(-1)} disabled={sequence.length < 2} data-testid="step-back" aria-label="Previous frame">◀ Step</button>{" "}
+          <button onClick={() => stepBy(1)} disabled={sequence.length < 2} data-testid="step-forward" aria-label="Next frame">Step ▶</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>
           {" "}<button type="button" onClick={() => void downloadAnimation("gif")} disabled={sequence.length < 2 || animBusy} data-testid="download-animation" title={ANIMATION_HINT}>{animBusy ? "Making the animation…" : ANIMATION_LABEL}</button>
           {" "}<button type="button" className="linkish" onClick={() => void downloadAnimation("mp4")} disabled={sequence.length < 2 || animBusy} data-testid="download-animation-mp4">MP4</button>
           {animMsg && <p className="hint" role="status" data-testid="animation-status">{animMsg}</p>}
+          <p className="hint" data-testid="player-keys-hint">{PLAYER_KEYS_HINT}</p>
           <div className="player-opts">
             <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
               {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>

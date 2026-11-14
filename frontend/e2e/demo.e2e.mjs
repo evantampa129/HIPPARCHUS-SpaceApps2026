@@ -130,6 +130,27 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // Keyboard shortcuts: Right/Left step, Space plays and pauses, L toggles loop; none of them fire in a form field; a hint lists them.
+    assert.match(await ex.getByTestId("player-keys-hint").innerText(), /Space.*step.*L loop/);
+    await ex.getByTestId("epoch-section").scrollIntoViewIfNeeded();
+    await ex.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+    const cap0 = await ex.getByTestId("frame-caption").innerText();
+    await ex.keyboard.press("ArrowRight");
+    assert.notEqual(await ex.getByTestId("frame-caption").innerText(), cap0, "Right steps forward");
+    await ex.keyboard.press("ArrowLeft");
+    assert.equal(await ex.getByTestId("frame-caption").innerText(), cap0, "Left steps back");
+    await ex.keyboard.press("l");
+    assert.equal(await ex.getByTestId("player-loop").isChecked(), false, "L switches the loop off");
+    await ex.keyboard.press("L");
+    assert.equal(await ex.getByTestId("player-loop").isChecked(), true, "and on again");
+    await ex.keyboard.press(" ");
+    await ex.getByRole("button", { name: "Pause" }).waitFor();
+    await ex.keyboard.press(" ");
+    await ex.getByRole("button", { name: /^Play all epochs/ }).waitFor();
+    await ex.getByTestId("player-speed").focus();
+    await ex.keyboard.press("l"); await ex.keyboard.press("ArrowRight");
+    assert.equal(await ex.getByTestId("player-loop").isChecked(), true, "a key typed in a form field is left alone");
+    assert.equal(await ex.getByTestId("frame-caption").innerText(), cap0, "and does not step the player");
     // A compass (N, E) and a scale bar (arcsec) are drawn on every frame, from the WCS of that frame.
     await ex.getByTestId("frame-compass").waitFor();
     assert.match((await ex.getByTestId("frame-scalebar").textContent()), /^\d+″$/, "the bar is labelled in arcsec");
