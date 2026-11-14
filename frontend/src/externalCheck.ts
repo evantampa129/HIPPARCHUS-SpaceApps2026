@@ -19,6 +19,9 @@ export function externalPairSentence(p: ExternalPair): string {
 
 /** The caveat sentences in plain words: the evidence file names an internal flag and an internal count; the page says the same thing without those names. */
 export function plainCaveat(c: string, satRows?: number | null): string {
+  // The word "aperture" is technical; the stored caveat is shown with the measuring circle described in plain words (the evidence file itself is unchanged).
+  const b = /^The aperture \((\d+) px of (\d+) arcsec\) holds (.*); (.*) estimates (\d+) % of the aperture flux comes from neighbours (\(.*\))\.$/.exec(c);
+  if (b) return `The measuring circle (${b[1]} pixels of ${b[2]} arcsec each) holds ${b[3]}; ${b[4]} estimates ${b[5]} % of the light in it comes from neighbours ${b[6]}.`;
   const m = /^(.*) so the SATURATED_APERTURE flag is applied in the primary run and the rows that carry it are counted \(saturated_rows_after_mjd_60800\)\.$/.exec(c);
   if (!m) return c.replace(/SATURATED_APERTURE/g, "saturated").replace(/\bsaturated_rows_after_mjd_60800\b/g, "the count of saturated rows after MJD 60800");
   const tail = satRows === 0 ? "none of the rows after MJD 60800 carried that flag"
