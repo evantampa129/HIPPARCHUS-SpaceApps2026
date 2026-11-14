@@ -229,6 +229,34 @@ Per-channel reliability of the stored epochs: [`report/figures/channel_reliabili
 
 </details>
 
+## Challenge objectives
+
+How each objective of the SPHEREx moving-object challenge is met, where to find it in the app, and the evidence file. "Partly" and "Not done" are stated plainly. Student project, not NASA; nothing here claims review by experts or testing by users.
+
+| # | Objective | Status | Where in the app | Evidence |
+|---|---|---|---|---|
+| R1 | Public web tool, no login | Met | the live app link above | [`reproduce.sh`](reproduce.sh) |
+| R2 | Enter RA and Dec of a patch of sky | Met | Explore home: position boxes (decimal, sexagesimal, h/d/m/s) | [`typedPosition.ts`](frontend/src/typedPosition.ts) |
+| R3 | Series in time order like a little video | Met | Explore: "Play the images" (play, pause, step back and forward, loop, speed; date on every frame; flagged and saturated frames shown and labelled) | [`targetEvidence.ts`](frontend/src/targetEvidence.ts) |
+| R4 | Moving objects easy to spot | Partly | Gaia DR3 sources moved to each frame's date (checkbox under the frame); motion card above the summary; centroid track | [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) |
+| R5 | Barnard's Star motion against Gaia | Met | preset Barnard's Star: motion sentence 10.29 ± 0.26 arcsec per year toward the north, Gaia DR3 10.39 | [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) |
+| R6 | Epsilon Indi B against Gaia or literature | Met (live run) | public preset, fetched live from IRSA; 4.68 ± 0.11 arcsec per year, Chen et al. 2022: 4.71 (Gaia DR3 row flagged unreliable) | same file |
+| R7 | WISE 0855-0714 against literature | Met | preset WISE 0855: 8.23 ± 1.05 arcsec per year toward the west, Kirkpatrick et al. 2021: 8.15; the older fit without parallax is kept and labelled | same file |
+| R8 | RW Aurigae brightness verdict | Met | preset RW Aurigae: short answer, "likely changed, not confirmed" with the comparison-star check | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| R9 | R Draconis against an independent light curve | Met (stated as no SPHEREx measurement) | public preset, live run; optical light curve card (ASAS-SN) under the result | [`rdra_optical.json`](submission/evidence/rdra_optical.json) |
+| C1 | Add or subtract images from different times | Met | Explore: "Play the images", then the combine panel (sum, mean, difference) | [`api_combine.py`](backend/hipparchus/api_combine.py) |
+| C2 | Gaia (and WISE) positions at each frame's date | Partly | Gaia DR3 checkbox under the frame; WISE positions are not drawn | [`gaia_frame.py`](backend/hipparchus/gaia_frame.py) |
+| C3 | Field of view chosen by the user, with a transfer note | Met | Explore: "Field of view" (slider and box; help line names the transfer cost) | [`PositionNotice.tsx`](frontend/src/PositionNotice.tsx) |
+| C4 | Coordinates and field in the URL | Met | address bar and "Copy link" | [`urlstate.ts`](frontend/src/urlstate.ts) |
+| C5 | Per-detector coadds and spectrum | Partly | button "Co-added spectrum per detector" in the image-series card; spectrum points are clickable | [`api_explore.py`](backend/hipparchus/api_explore.py) |
+| C6 | One place for data releases | Met | `COLLECTIONS` and `RELEASE_DOI` in [`archive.py`](backend/hipparchus/archive.py) | [`test_release_config.py`](backend/tests/test_release_config.py) |
+| C7 | Metadata and contamination flags per frame | Met | flag banner on the frame, flag explainer, per-frame release, DOI and checksum | [`api_explore.py`](backend/hipparchus/api_explore.py) |
+| C8 | Public tools (Astropy, Aladin) | Met | sky explorer (Aladin Lite); Astropy in the backend | [`requirements-lock.txt`](backend/requirements-lock.txt) |
+| C9 | Viewer modelled on WiseView, credited | Met | image-series card credit line; credits below | this README, "Tools and services we build on" |
+| C10 | Gaia DR3 named | Met | Gaia overlay caption and motion card | credits below |
+| C11 | IRSA services and tutorial notebooks cited | Met | live-run acknowledgement under the preset; credits below | credits below |
+| C12 | Partner data (NEOSSat / CADC) | Not done | not needed for the required objectives | none |
+
 ## Known limits
 
 - **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](submission/evidence/ensemble_star_count.json), [plan](docs/ENSEMBLE_PHOTOMETRY_PLAN.md)). The floor stays poorly constrained.
