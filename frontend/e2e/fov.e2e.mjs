@@ -355,7 +355,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     // the default is marked on the slider and in the words
     assert.equal(await page.locator('datalist#fov-ticks option[value="3"]').count(), 1);
     assert.equal((await page.getByTestId("fov-status").innerText()).trim(), "", "U2: no separate default line");
-    assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request.");
+    // RULE CHANGE (owner, challenge round C3): the helper line also says that a larger field is a bigger transfer.
+    assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer.");
     // Copy link by keyboard
     await page.getByTestId("copy-link").focus();
     await page.keyboard.press("Enter");

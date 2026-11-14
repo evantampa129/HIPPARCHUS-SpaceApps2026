@@ -133,7 +133,7 @@ export function FovControl({ value, onChange, limits, storedOnly, disabled }: Fo
         </label>
         <button type="button" onClick={() => onChange(String(limits.default_arcmin))} disabled={check.ok && check.isDefault}>Use the default ({limits.default_arcmin} arcmin)</button>
       </div>
-      <p className="hint" id="fov-help">{limits.min_arcmin}–{limits.max_arcmin} arcmin. Larger fields follow faster sources but need a live archive request.</p>
+      <p className="hint" id="fov-help">{limits.min_arcmin}–{limits.max_arcmin} arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer.</p>
       <div className="posinfo" id="fov-status" role="status" aria-live="polite" data-testid="fov-status">
         {notice.kind !== "default" && <p className={notice.kind === "error" || notice.kind === "stored-only" ? "warn" : "hint"} data-kind={notice.kind}>{notice.text}</p>}
       </div>
