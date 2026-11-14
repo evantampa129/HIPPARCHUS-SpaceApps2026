@@ -424,14 +424,10 @@ def _identification(target_id: str, usable: list[quality.Epoch], rec: dict, offs
     return block
 
 
-def _build(target_id: str, v: dict, source: str) -> dict:
-    d, rec = v["directory"], _record(target_id)
-    listing_obs = {}
-    sl = stored_listing(*preset_position(target_id))
-    if sl:
-        listing_obs = {(o["obs_id"], o["detector"]): o for o in sl["observations"]}
+def _load_epochs(v: dict, rec: dict, mrec: dict, source: str):
+    """Read, hash and parse every stored cutout. Returns (epochs sorted by time, failed files, per-epoch extras, flag descriptions, files hashed)."""
+    d = v["directory"]
     epochs, failed, extras, descr = [], [], {}, {}
-    mrec = motion_record(target_id)
     n_hashed = 0
     for f in v["files"]:
         path = d / "cutouts" / f["file"]
@@ -458,7 +454,11 @@ def _build(target_id: str, v: dict, source: str) -> dict:
         except Exception as e:  # one unreadable file is listed, not hidden, and does not stop the others (as in pipeline.load_epochs); a build with one is never cached
             failed.append({"obs": meta, "error": f"{type(e).__name__}: {str(e).replace(str(d), '<evidence directory>')}"[:300]})
     epochs.sort(key=lambda e: (e.mjd, e.detector))
+    return epochs, failed, extras, descr, n_hashed
 
+
+def _measure_pairs(epochs: list, mrec: dict):
+    """Compare every compatible pair. Returns (refusal counts, comparisons, null tests, same-detector pairs, compatible pairs, whether the target moves)."""
     # compare.compare() puts the second image on the first one's grid by sky coordinates, at ONE fixed target position. A target with a stored proper motion
     # moves between exposures, so every pair that is not a same-visit null test is refused (code target_moved) instead of being measured at the wrong place.
     # A measured study of the bias (flux ratio and max |z| against the shift, on synthetic stamps) would be needed before this is relaxed.
@@ -481,12 +481,11 @@ def _build(target_id: str, v: dict, source: str) -> dict:
             refusals.update(set(c["verdict"]["codes"]))
             continue
         (nulls if verdict.kind == "null_test" else comparisons).append(c)
+    return refusals, comparisons, nulls, n_same, n_ok, moving
 
-    usable = [e for e in epochs if e.usable]
-    offsets = {e.obs_id: _centroid_offset(e) for e in usable}
-    display_only = bool(epochs) and not usable
-    ra26, dec26 = position.propagate(rec["ra_j2000"], rec["dec_j2000"], rec["pmra_masyr"], rec["pmdec_masyr"], position.SIMBAD_EPOCH, position.REFERENCE_EPOCH)
-    flagged_names = sorted({n for e in epochs for n in e.flag_counts})
+
+def _epoch_entries(epochs: list, extras: dict, offsets: dict, descr: dict, listing_obs: dict) -> list:
+    """The per-epoch records of the analysis (quality, flags, centre against prediction, provenance)."""
     entries = []
     for e in epochs:
         x = extras[e.obs_id]
@@ -503,6 +502,26 @@ def _build(target_id: str, v: dict, source: str) -> dict:
                                         "publisher_did": (listing_obs.get((f["obs_id"], f["detector"])) or {}).get("publisher_did", "")},
                                 "cutout": {"url": f["url"], "sha256": f["sha256"], "cached": True}}}
         entries.append(entry)
+    return entries
+
+
+def _build(target_id: str, v: dict, source: str) -> dict:
+    rec = _record(target_id)
+    listing_obs = {}
+    sl = stored_listing(*preset_position(target_id))
+    if sl:
+        listing_obs = {(o["obs_id"], o["detector"]): o for o in sl["observations"]}
+    mrec = motion_record(target_id)
+    epochs, failed, extras, descr, n_hashed = _load_epochs(v, rec, mrec, source)
+
+    refusals, comparisons, nulls, n_same, n_ok, moving = _measure_pairs(epochs, mrec)
+
+    usable = [e for e in epochs if e.usable]
+    offsets = {e.obs_id: _centroid_offset(e) for e in usable}
+    display_only = bool(epochs) and not usable
+    ra26, dec26 = position.propagate(rec["ra_j2000"], rec["dec_j2000"], rec["pmra_masyr"], rec["pmdec_masyr"], position.SIMBAD_EPOCH, position.REFERENCE_EPOCH)
+    flagged_names = sorted({n for e in epochs for n in e.flag_counts})
+    entries = _epoch_entries(epochs, extras, offsets, descr, listing_obs)
 
     reasons = _disabled(display_only, epochs)
     identification = _identification(target_id, usable, rec, list(offsets.values()))

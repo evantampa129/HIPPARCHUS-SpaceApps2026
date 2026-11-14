@@ -515,7 +515,19 @@ def _check_input_files(policy: jobs.InputPolicy, root: Path, inputs: list[str]) 
 
 # ---------- router ----------
 
-def build_router(service: JobService) -> APIRouter:
+def _manifest_matches(service: JobService, j, man: dict) -> bool:
+    """True when the parsed manifest was staged for this very job and agrees with its stored state."""
+    run = man["run"]
+    digest = service.store.manifest_digest(j.job_id)
+    return not (digest is None or man.get("record_sha256") != digest      # every real manifest was staged with its digest first
+                or j.state not in jobs.TERMINAL or man["job_type"] != j.job_type
+                or man["inputs"] != mf.input_entries(j.inputs)
+                or not mf.parameters_match(man["parameters"], j.params)   # the current rules or those of older manifests
+                or ("attempt_id" in run and run["attempt_id"] != j.attempt_id)
+                or (run["state"], run["attempts"], run["exit_status"]) != (j.state, j.attempts, j.exit_status))
+
+
+def _lifespan(service: JobService):
     s = service.s
 
     @asynccontextmanager
@@ -530,10 +542,12 @@ def build_router(service: JobService) -> APIRouter:
                 await asyncio.to_thread(service.shutdown)
         else:
             yield
+    return lifespan
 
-    router = APIRouter(prefix="/api/jobs", tags=["jobs"], route_class=_BoundedRoute, lifespan=lifespan,
-                       dependencies=[Depends(service.require_snapshot)] if s.read_only else [])
-    job_id_param = PathParam(pattern=JOB_ID_PATTERN)
+
+def _add_read_routes(router: APIRouter, service: JobService, job_id_param) -> None:
+    """The routes that exist in every mode: list, status, result and manifest."""
+    s = service.s
 
     @router.get("", response_model=JobList)
     def list_jobs(state: State | None = None, limit: int = Query(50, ge=1, le=MAX_LIST), offset: int = Query(0, ge=0, le=100_000)):
@@ -580,21 +594,16 @@ def build_router(service: JobService) -> APIRouter:
             if len(raw) > MAX_MANIFEST_BYTES:
                 raise HTTPException(413, "manifest too large to serve")
             man = mf.parse_manifest(raw)
-            run = man["run"]
-            digest = service.store.manifest_digest(job_id)
-            if (digest is None or man.get("record_sha256") != digest      # every real manifest was staged with its digest first
-                    or j.state not in jobs.TERMINAL or man["job_type"] != j.job_type
-                    or man["inputs"] != mf.input_entries(j.inputs)
-                    or not mf.parameters_match(man["parameters"], j.params)   # the current rules or those of older manifests
-                    or ("attempt_id" in run and run["attempt_id"] != j.attempt_id)
-                    or (run["state"], run["attempts"], run["exit_status"]) != (j.state, j.attempts, j.exit_status)):
+            if not _manifest_matches(service, j, man):
                 raise ValueError("manifest does not match job state")
         except (OSError, KeyError, ValueError, TypeError, RecursionError):
             raise HTTPException(409, "job manifest failed integrity verification") from None
         return JobManifest(**_safe(jobs_registry.status_of(j.job_type)), job_id=job_id, manifest=man)
 
-    if s.read_only:  # public read-only mode: the write routes are not even defined
-        return router
+
+def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> None:
+    """The routes of an operator server: submit, cancel and retry. A public read-only server never defines them."""
+    s = service.s
 
     @router.post("", response_model=SubmitResponse)
     def submit(body: SubmitRequest, request: Request):
@@ -671,6 +680,16 @@ def build_router(service: JobService) -> APIRouter:
         service.ensure_runner()
         return service._status(service._get(job_id), False)
 
+
+def build_router(service: JobService) -> APIRouter:
+    s = service.s
+    router = APIRouter(prefix="/api/jobs", tags=["jobs"], route_class=_BoundedRoute, lifespan=_lifespan(service),
+                       dependencies=[Depends(service.require_snapshot)] if s.read_only else [])
+    job_id_param = PathParam(pattern=JOB_ID_PATTERN)
+    _add_read_routes(router, service, job_id_param)
+    if s.read_only:  # public read-only mode: the write routes are not even defined
+        return router
+    _add_write_routes(router, service, job_id_param)
     return router
 
 
