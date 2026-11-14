@@ -259,6 +259,12 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 
 ## Pilot use, review and community impact
 
+### How it started
+
+HIPPARCHUS began long before this challenge. Its founder, Evangelos Tampachaniotis, first fell in love with astronomy through school science and astronomy competitions in Corinthia, where taking part, and doing well, turned curiosity about the night sky into a lasting passion. That path led to the local amateur astronomy group, where he learned to observe the sky alongside experienced members such as Spyros Sverkounos, the physicist who encouraged him, and later to computer science studies at the University of Athens and to NASA Space Apps.
+
+HIPPARCHUS brings those threads together: the questions a young observer asks about the sky, the rigour of a scientist checking whether a change is real, and the software skills to make real NASA data answer them. It was natural, then, to bring the tool back to where the journey started. The first people to use it were the same amateur astronomy group and the same school community in Corinthia, and their results form the evidence below. The aim is simple: to give the next student in Corinthia, and then across Greece, the same spark, with real data from a NASA mission in their hands.
+
 ### Why this matters
 
 NASA's SPHEREx mission is mapping the entire sky again and again, and every image is public. In principle, anyone can ask whether a star has changed. In practice, the data arrive as thousands of calibrated files, and turning them into a trustworthy answer takes skills most students, teachers and amateur astronomers have never been taught. HIPPARCHUS closes that gap: type a name or a position, watch the images play like a short film, and get a careful answer that says plainly what the data can and cannot show.
@@ -278,8 +284,6 @@ HIPPARCHUS has also been shared with the Hellenic Astronomical Society, the nati
 ### Community and education
 
 Our first aim is local. We want to strengthen interest in astronomy, astrophysics and sky observation, and awareness of NASA's SPHEREx mission, in Corinthia, the community the team comes from. HIPPARCHUS has been introduced to physics and computer science teachers at the 1st General Lyceum of Corinth, together with the [classroom guide](docs/classroom.pdf), so that students can work with real space-telescope data rather than textbook examples. In one lesson, students can see Barnard's Star move across the frames, measure how fast it travels, and compare their answer with the Gaia catalogue. They can also learn why a careful scientist says "likely changed, not confirmed" when the evidence is not yet enough.
-
-From there, the plan is to extend step by step: first to other schools in Corinthia, then to schools and amateur astronomy groups across Greece. Each new group adds users, questions and feedback, and that feedback goes straight back into the tool.
 
 ### What comes next
 
