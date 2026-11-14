@@ -33,7 +33,7 @@ from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, catwise_frame, compare, cutouts, gaia_frame, name_table, overlays, quality
+from hipparchus import archive, catwise_frame, compare, cutouts, gaia_frame, name_table, neossat, overlays, quality
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
@@ -694,6 +694,12 @@ def epoch_catwise(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_
     if ep is None:
         raise HTTPException(404, "No such epoch in this analysis.")
     return catwise_frame.build(ep)
+
+
+@router.get("/neossat")
+def neossat_lookup(ra: float = Query(..., ge=0.0, lt=360.0), dec: float = Query(..., ge=-90.0, le=90.0)) -> dict:
+    """NEOSSat observations (CADC archive, metadata only) that cover a position. status "unavailable" when CADC cannot be queried; see hipparchus/neossat.py."""
+    return neossat.lookup(ra, dec)
 
 
 @router.get("/pixels/{aid}/pair/{pid}")
