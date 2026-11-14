@@ -338,6 +338,28 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round 1d: a ?star= link to a preset with no stored result starts nothing and offers a live run; a running live run can be cancelled and says the server may still finish", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+    let analyses = 0;
+    await pg.route("**/api/analyze*", () => { analyses++; /* never answered: a live run in progress */ });
+    await pg.goto(`${base}/?star=eps_indi_b`);
+    const offer = pg.getByTestId("live-offer");
+    await offer.waitFor({ timeout: 60000 });
+    assert.match(await offer.innerText(), /Epsilon Indi B/);
+    assert.match(await pg.getByTestId("start-live-run").innerText(), /^Start a live run \(about 5 minutes\)$/);
+    await pg.waitForTimeout(1500);
+    assert.equal(analyses, 0, "the link started no live run by itself");
+    assert.equal(await pg.getByTestId("busy").count(), 0);
+    await pg.getByTestId("start-live-run").click();
+    await pg.getByTestId("busy").waitFor();
+    assert.match(await pg.getByTestId("busy").innerText(), /Live run, not a stored result/);
+    await pg.getByTestId("cancel-run").click();
+    assert.match(await pg.getByTestId("cancel-note").innerText(), /Stopped waiting.*server may still finish/);
+    assert.equal(await pg.getByTestId("busy").count(), 0);
+    await pg.close();
+  });
+
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
     await page.getByRole("button", { name: "WISE 0855-0714" }).click();
     await page.getByRole("button", { name: "1. Search archive" }).click();
