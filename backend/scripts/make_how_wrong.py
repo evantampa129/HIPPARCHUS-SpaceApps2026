@@ -12,7 +12,7 @@ ROWS = [
     ("The error allowance rests on very few stars.", "The calibration floor uses {floor.n_control} control ratios, all from one field.", TYPES[1],
      "We show a central floor ({floor.central}) and a cautious one ({floor.conservative}). Thresholds stay frozen.", "More control stars from more SPHEREx fields.",
      "submission/evidence/floor_pair_table.json"),
-    ("Our first blind test failed.", "Only {blind.var_detected} variable had a valid pair. {blind.stable_flagged} quiet stars were flagged without a floor.", TYPES[1],
+    ("Our blind test (pre-registered, real data) failed.", "Only {blind.var_detected} variable had a valid pair. {blind.stable_flagged} quiet stars were flagged without a floor.", TYPES[1],
      "We published the failure as it was. Round 2 is pre-registered.", "Run round 2 on new data.", "submission/evidence/blind_test.json"),
     ("Many pairs give many chances for a false alarm.", "The false-alarm rate rises ({multi.any_pair_rate}) as pairs grow from 3 to 66.", TYPES[0],
      "Show details adds a Benjamini–Hochberg check beside the verdict. The verdict itself is unchanged.", "Use it as the main rule only if round 2 supports it.",

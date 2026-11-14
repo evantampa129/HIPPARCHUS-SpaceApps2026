@@ -767,7 +767,7 @@ def blind_test_section() -> str:
         rows.append(f"<tr><td>{'variable' if t['class'] == 'known_variable' else 'unflagged'}</td><td><code>{t['gaia_source_id']}</code></td>"
                     f"<td>{t['phot_rp_mean_mag']:.1f}</td><td>{t['n_valid_pairs']}</td><td>{esc(t['outcome'])}</td><td>{sig}</td>"
                     f"<td>{esc(str(t['outcome_central_floor'] or '-'))}</td></tr>")
-    return ("<section class='case' id='blind-test'><h2>New blind test: it did not pass</h2>"
+    return ("<section class='case' id='blind-test'><h2>Blind test (pre-registered, real data): it did not pass</h2>"
             "<p class='small'><b>REAL data, pre-registered, not the protected held-out set.</b> The rule and the pass criteria were committed "
             "before any target was drawn; the SHA-256 of the 20-target list was committed before any download "
             f"(<code>{esc(d['target_list']['sha256'][:16])}…</code>). The unchanged pipeline was run once. Details: "
@@ -784,10 +784,10 @@ def blind_test_section() -> str:
 
 
 def lessons_section() -> str:
-    """What the calibration fields, the deep fields and Gaia DR4 showed after blind round 1 (all numbers from the claims registry)."""
+    """What the calibration fields, the deep fields and Gaia DR4 showed after the blind test (all numbers from the claims registry)."""
     from hipparchus import claims
     c = {x["id"]: x["display"] for x in claims.build()["claims"] if x["id"].split(".")[0] in ("calib", "deep", "rwaur", "multi")}
-    return ("<section class='case' id='lessons'><h2>Lessons from blind test round 1</h2>"
+    return ("<section class='case' id='lessons'><h2>Calibration round (not blind): lessons after the blind test</h2>"
             "<p class='small'><b>REAL data, not blind; the steps are SIMULATED.</b> Labels are Gaia DR3 stable stars.</p><ul class='small'>"
             f"<li><b>The 2.3% central floor holds on 4 other fields.</b> It was set on RW Aur only. It flagged {c['calib.central_false']} Gaia-stable stars as changed and recovered {c['calib.central_x2']} SIMULATED x2 steps.</li>"
             f"<li><b>The experimental ensemble-v2.1 verdict does not beat the floor.</b> It called {c['calib.v2_false']} stable stars changed, recovered {c['calib.v2_x2']} SIMULATED x2 steps and refused {c['calib.v2_refused']} stars. It stays EXPERIMENTAL.</li>"
@@ -932,7 +932,7 @@ def glance_section() -> str:
     comp, fp = m["completeness"], m["false_positive_rate_objects_stable"]
     rows = [
         ("Held-out benchmark", f"real SPHEREx stars, split and rule fixed before the run: known variables detected {comp['k']}/{comp['n']}, stable stars flagged {fp['k']}/{fp['n']}."),
-        ("Blind test, round 1", f"pre-registered, failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
+        ("Blind test (pre-registered, real data)", f"failed as published: variables flagged {c['blind.var_detected']}, unflagged stars flagged {c['blind.stable_flagged']} (at most 25% allowed)."),
         ("Calibration fields", f"4 other fields: the {c['floor.central']} central floor flagged {c['calib.central_false']} stable stars and recovered {c['calib.central_x2']} SIMULATED x2 steps."),
         ("Multiple comparisons", f"with many epochs a stable star shows a false change in {c['multi.any_pair_rate']} of random subsets; a Benjamini-Hochberg step flags {c['multi.bh_q05_rate']}."),
         ("External check", f"ASAS-SN, a different telescope: a check found the same direction ({c['external.change_mar']} from September 2025 to March 2026, {c['external.change_sep']} to September 2026); a re-run found no usable rows. Direction only."),
