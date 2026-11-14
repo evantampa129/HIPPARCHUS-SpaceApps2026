@@ -14,7 +14,12 @@ def _site():
         sys.path.insert(0, scripts)
     spec = importlib.util.spec_from_file_location("make_judge_site_under_test", ROOT / "backend" / "scripts" / "make_judge_site.py")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    from hipparchus import archive
+    saved = archive.query                  # the generator replaces archive.query at import; we put it back for the other tests
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        archive.query = saved
     return mod
 
 
