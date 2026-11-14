@@ -1,0 +1,92 @@
+// Regenerates the README screenshots of the app that screenshots.mjs does not write, and adds the feature screenshots (docs/img/ui_*.png).
+// The REAL local build, stored listings only (HIPPARCHUS_PUBLIC=1), every non-local request refused, nothing downloaded. Not a test.
+//   npm run build && HIPPARCHUS_SHOTS_CACHE=<directory of stored cutouts> node e2e/readme_shots.mjs [name ...]
+import { startSuite } from "./harness.mjs";
+import { join } from "node:path";
+const cache = process.env.HIPPARCHUS_SHOTS_CACHE ?? join("..", "data", "cache");
+const only = process.argv.slice(2);
+const suite = await startSuite({ probePath: "/api/health", cacheDir: cache, env: { HIPPARCHUS_PUBLIC: "1" } });
+const base = suite.base, out = "../docs/img/";
+const V = { width: 1300, height: 900 };
+const shots = {
+  async rw_aur_result() {
+    const page = await suite.newPage(V, { mode: "explore" });
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("case-rw_aur").getByRole("button").click();
+    await page.getByTestId("result-view").waitFor({ timeout: 120000 });
+    await page.getByTestId("stage").waitFor(); await page.waitForTimeout(800);
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+    await page.screenshot({ path: out + "tester/02_rw_aur_result.png" }); await page.close();
+  },
+  async barnard_refusal() {
+    const page = await suite.newPage(V, { mode: "explore" });
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("case-barnard").getByRole("button").click();
+    await page.getByTestId("result-view").waitFor({ timeout: 120000 }); await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+    await page.screenshot({ path: out + "ui_barnard_refusal.png" }); await page.close();
+  },
+  async series_player() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await page.goto(`${base}/?ra=269.4463&dec=4.7667&detector=SPHEREx-D6&autorun=1`);
+    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-series").click();
+    await page.getByTestId("epoch-section").waitFor();
+    // a flagged frame: step until the FLAGGED label is drawn
+    for (let i = 0; i < 60; i++) { if (await page.locator("[data-testid=frame-flagged], .frame-flag").count()) break; await page.getByTestId("step-forward").click(); }
+    await page.waitForTimeout(600);
+    await page.getByTestId("epoch-section").screenshot({ path: out + "ui_series_player.png" });
+    // Gaia DR3 and CatWISE2020 overlays
+    for (const [id, file] of [["show-gaia", "ui_gaia_overlay.png"], ["show-catwise", "ui_catwise_overlay.png"]]) {
+      const box = page.getByTestId(id);
+      if (!(await box.count())) { console.log("no", id); continue; }
+      await box.check(); await page.waitForTimeout(2500);
+      await page.getByTestId("epoch-section").screenshot({ path: out + file });
+      await box.uncheck();
+    }
+    await page.close();
+  },
+  async movers() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-series").click();
+    await page.getByTestId("epoch-section").waitFor();
+    await page.getByTestId("find-movers").click();
+    try { await page.getByTestId("movers-summary").waitFor({ timeout: 120000 }); }
+    catch (e) { await page.screenshot({ path: "/tmp/claude-1000/movers_debug.png", fullPage: true }); throw e; }
+    await page.waitForTimeout(800);
+    await page.getByTestId("series-card").screenshot({ path: out + "ui_movers.png" });
+    await page.getByTestId("epoch-section").screenshot({ path: out + "ui_movers_player.png" }); await page.close();
+  },
+  async coadds() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("coadd-card-tools").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-detector-coadds").click();
+    await page.getByTestId("detector-coadds").waitFor({ timeout: 120000 }); await page.waitForTimeout(800);
+    await page.getByTestId("coadd-card-tools").screenshot({ path: out + "ui_coadds.png" }); await page.close();
+  },
+  async rdra_asassn() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByRole("button", { name: "R Draconis", exact: true }).first().click();
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("optical-check").waitFor({ timeout: 180000 }); await page.waitForTimeout(600);
+    await page.getByTestId("optical-check").screenshot({ path: out + "ui_rdra_asassn.png" }); await page.close();
+  },
+  async motion_parallax() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await page.goto(`${base}/?ra=269.4463&dec=4.7667&detector=SPHEREx-D6&autorun=0`);
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    await page.getByTestId("motion-first").waitFor({ timeout: 180000 }); await page.waitForTimeout(600);
+    await page.getByTestId("motion-first").screenshot({ path: out + "ui_motion_parallax.png" }); await page.close();
+  },
+};
+try {
+  for (const [name, fn] of Object.entries(shots)) {
+    if (only.length && !only.includes(name)) continue;
+    try { await fn(); console.log("ok", name); } catch (e) { console.log("FAILED", name, String(e.message).split("\n")[0]); }
+  }
+} finally { await suite.stop(); }
