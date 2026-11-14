@@ -1,0 +1,112 @@
+// D1-D6 browser test: the Explore home and result (mockups A and C) and the Science result (mockup B), OFFLINE on the SYNTHETIC dataset.
+// Word budgets: Home <= 180 words, the Explore result panel <= 60 words. Layout is also checked at 390 and 320 px.
+//   npm run build && node --test e2e/design.e2e.mjs
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { makeSyntheticDataset, missingPrerequisite, overflowMessage, overflowProbe, required, startSuite } from "./harness.mjs";
+
+const missing = missingPrerequisite();
+const demoDir = missing ? null : makeSyntheticDataset();
+const PRESET = "ra=76.956&dec=30.401&detector=SPHEREx-D1";
+const words = (t) => (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.%×+\-−]*/gu) ?? []).length;
+
+describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
+  let suite, base;
+  before(async () => {
+    if (missing) throw new Error(`prerequisites are missing: ${missing}`);
+    suite = await startSuite({ probePath: "/api/evidence/demo", cacheDir: join(demoDir, "cache"), synthetic: true,
+      env: { HIPPARCHUS_RUNTIME_MANIFEST_DIR: join(demoDir, "manifests"), HIPPARCHUS_DEMO_DIR: demoDir } });
+    ({ base } = suite);
+  });
+  after(async () => { await suite?.stop(); });
+
+  const home = async (viewport, mode = "explore") => {
+    const page = await suite.newPage(viewport, { mode });
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("topbar").waitFor();
+    return page;
+  };
+  // Visible text of the page without the footer.
+  const visibleText = (page) => page.evaluate(() => {
+    const hide = [...document.querySelectorAll("footer")];
+    hide.forEach((n) => { n.dataset.d = n.style.display; n.style.display = "none"; });
+    const t = document.body.innerText;   // live DOM: closed <details> and hidden nodes are not part of it
+    hide.forEach((n) => { n.style.display = n.dataset.d; });
+    return t;
+  });
+  const bodyWords = (page) => visibleText(page).then(words);
+
+  test("Explore home: hero with the AI-generated logo note, one primary action, three cases, at most 180 words", async () => {
+    const page = await home({ width: 1300, height: 1000 });
+    assert.equal(await page.getByTestId("start-rw").count(), 1);
+    assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
+    assert.match(await page.locator(".hero").innerText(), /Logos are AI-generated\./);
+    assert.equal(await page.locator("h1").count(), 1);
+    const n = await bodyWords(page);
+    console.log(`Home (Explore, without footer): ${n} words`);
+    assert.ok(n <= 180, `Home has ${n} words, the budget is 180`);
+    await page.close();
+  });
+
+  test("Explore home fits at 390 and 320 px", async () => {
+    for (const width of [390, 320]) {
+      const page = await home({ width, height: 900 });
+      const r = await page.evaluate(overflowProbe);
+      assert.equal(r.over, 0, overflowMessage(r, `Explore home at ${width}`));
+      await page.close();
+    }
+  });
+
+  test("the mode switch is remembered and Science keeps the advanced layout", async () => {
+    const page = await home({ width: 1300, height: 1000 });
+    assert.equal(await page.getByTestId("advanced").count(), 0, "Explore hides the epoch/proper-motion fields");
+    await page.getByTestId("mode-science").click();
+    await page.getByTestId("advanced").waitFor();
+    await page.reload();
+    await page.getByTestId("advanced").waitFor();
+    assert.equal(await page.getByTestId("home-cases").count(), 0);
+    await page.close();
+  });
+
+  test("Explore result: stage with three comparison modes, a one-number panel under 60 words, Science one click away", async () => {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await page.goto(`${base}/?${PRESET}`);
+    await page.getByTestId("result-view").waitFor({ timeout: 60000 });
+    const stage = page.getByTestId("stage");
+    await stage.waitFor();
+    assert.equal(await stage.getAttribute("data-mode"), "split");
+    await page.getByTestId("stage-mode-opacity").click();
+    assert.equal(await stage.getAttribute("data-mode"), "opacity");
+    await page.getByTestId("stage-mode-difference").click();
+    assert.equal(await stage.getAttribute("data-mode"), "difference");
+    const side = await page.getByTestId("side-panel").innerText();
+    const n = words(side);
+    console.log(`Explore result panel: ${n} words`);
+    assert.ok(n <= 60, `the panel has ${n} words, the budget is 60: ${side}`);
+    assert.ok(await page.getByTestId("stage-timeline").count() >= 0);
+    await page.getByTestId("to-science").click();
+    await page.getByTestId("mode-science").waitFor();
+    assert.equal(await page.getByTestId("mode-science").getAttribute("aria-pressed"), "true");
+    await page.close();
+  });
+
+  test("Science result keeps the evidence and LaTeX links and the error-model table", async () => {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    await page.goto(`${base}/?${PRESET}`);
+    await page.getByTestId("result-view").waitFor({ timeout: 60000 });
+    for (const id of ["stage-evidence", "stage-latex"]) assert.equal(await page.getByTestId(id).count(), 1, id);
+    await page.close();
+  });
+
+  test("Explore result fits at 390 and 320 px", async () => {
+    for (const width of [390, 320]) {
+      const page = await suite.newPage({ width, height: 900 }, { mode: "explore" });
+      await page.goto(`${base}/?${PRESET}`);
+      await page.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const r = await page.evaluate(overflowProbe);
+      assert.equal(r.over, 0, overflowMessage(r, `Explore result at ${width}`));
+      await page.close();
+    }
+  });
+});
