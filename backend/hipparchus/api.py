@@ -301,7 +301,7 @@ def external_check(target_id: str) -> dict:
         pairs.append({"from": _MONTHS.get(a, a), "to": _MONTHS.get(b, b), "delta_mag": p["delta_mag"], "ground_direction": p["ground_direction"],
                       "spherex_direction": p["spherex_direction"], "outcome": p["outcome"]})
     return {"name": "RW Aurigae", "label": e["label"], "service": e["source"]["service"], "verdict": e["verdict"], "pairs": pairs,
-            "caveats": e["caveats"], "acknowledgement": e["acknowledgement"]}
+            "caveats": e["caveats"], "saturated_rows_after_mjd_60800": e.get("saturated_rows_after_mjd_60800"), "acknowledgement": e["acknowledgement"]}
 
 
 @app.get("/motion_summary/{target_id}")

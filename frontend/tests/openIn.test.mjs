@@ -20,3 +20,12 @@ test("RA near 0 and 360 wraps into [0, 360) and never prints 360", () => {
 });
 test("declination is clamped and six decimals are kept", () => { assert.match(m.aladinUrl(1, -90.0000001), /dec=-90&/); assert.match(m.aladinUrl(1.23456789, 2.3456789), /ra=1\.234568&dec=2\.345679/); });
 test("validPosition rejects non-numbers and an impossible declination", () => { assert.ok(m.validPosition(10, 20)); assert.ok(!m.validPosition(NaN, 1)); assert.ok(!m.validPosition(1, 91)); });
+test("SIMBAD coordinate query: decimal degrees, the + of Dec as %2B, the space as +, radius 1 arcmin", () => {
+  assert.equal(m.simbadUrl(279.2347, 38.7837), "https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=279.2347+%2B38.7837&Radius=1&Radius.unit=arcmin");
+  assert.equal(m.simbadUrl(10, -45.5), "https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=10+-45.5&Radius=1&Radius.unit=arcmin");
+  assert.equal(m.simbadUrl(10, 0), "https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=10+%2B0&Radius=1&Radius.unit=arcmin");
+});
+test("SIMBAD: RA near 0 and 360 wraps and never prints 360; the declination is clamped", () => {
+  assert.match(m.simbadUrl(359.9999995, 5), /Coord=0\+%2B5&/); assert.match(m.simbadUrl(360, 5), /Coord=0\+%2B5&/); assert.match(m.simbadUrl(-0.0001, -5), /Coord=359\.9999\+-5&/);
+  assert.match(m.simbadUrl(1, 91), /\+%2B90&/); assert.match(m.simbadUrl(1, -91), /\+-90&/);
+});
