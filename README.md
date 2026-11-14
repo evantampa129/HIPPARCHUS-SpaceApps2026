@@ -57,8 +57,9 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *The image-series player: every frame carries its date, and a flagged frame says so under the picture (it is shown as an image, never measured). Beside it, the Gaia DR3 marks moved to the date of the frame.*
 
 <p>
-<img src="docs/img/ui_catwise_overlay.png" width="49%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
-<img src="docs/img/ui_movers.png" width="49%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
+<img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
+<img src="docs/img/ui_movers.png" width="32%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
+<img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
 </p>
 
 *CatWISE2020 positions on the same frame, and the EXPERIMENTAL moving-object search on the loaded frames of RW Aur. It found no track there, and the app says that this is not proof that nothing moves; the stored Kleopatra frames are not in the app's cache, so no asteroid track is shown here.*
