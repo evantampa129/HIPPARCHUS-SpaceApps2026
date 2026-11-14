@@ -76,7 +76,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await page.getByTestId("before-after").waitFor();
     // RULE CHANGE (owner 2026-12-16): the flux unit has ONE name everywhere, "MJy/sr summed over aperture pixels", so that exact name is allowed on the light-curve axis; "aperture" stays banned in every other sentence.
     // The axis label may wrap over lines now (final fix round, item 11), so white space is compared as one space.
-    const text = (await mainText(page)).replace(/MJy\/sr\s+summed\s+over\s+aperture\s+pixels/g, "MJy/sr");
+    // RULE CHANGE (owner, final fix round 5): the co-added image button has ONE name in both views, "Co-added image per detector", so that exact name is allowed in Explore.
+    const text = (await mainText(page)).replace(/MJy\/sr\s+summed\s+over\s+aperture\s+pixels/g, "MJy/sr").replace(/Co-added image per detector/g, "Co-added image");
     const hit = text.match(BANNED);
     assert.equal(hit, null, `technical word in the Explore result: ${hit?.[0]}`);
     assert.match(await page.getByTestId("plain-answer").innerText(), /\d\.\d\d times (brighter|fainter)|no clear change|cannot compare/);

@@ -32,7 +32,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     HIPPARCHUS_PUBLIC=1 \
     HIPPARCHUS_PUBLIC_LIVE=1 \
     HIPPARCHUS_LIVE_BUDGET=1 \
-    HIPPARCHUS_EGRESS_ALLOW=irsa.ipac.caltech.edu,vizier.cfa.harvard.edu,vizier.idia.ac.za,cds.unistra.fr,simbad.cds.unistra.fr,simbad.cfa.harvard.edu,simbad.idia.ac.za \
+    HIPPARCHUS_EGRESS_ALLOW=irsa.ipac.caltech.edu,vizier.cfa.harvard.edu,vizier.idia.ac.za,cds.unistra.fr,simbad.cds.unistra.fr,simbad.cfa.harvard.edu,simbad.idia.ac.za,ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca \
     HIPPARCHUS_TRUSTED_PROXY_HOPS=1 \
     HIPPARCHUS_PROXY_DECLARED=1 \
     HIPPARCHUS_CACHE_DIR=/app/data/cache \
