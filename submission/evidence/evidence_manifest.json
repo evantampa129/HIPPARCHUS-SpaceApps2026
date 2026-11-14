@@ -366,6 +366,12 @@
    "written_by": null
   },
   {
+   "file": "submission/evidence/rdra_optical.json",
+   "sha256": "0d6b26081a7f7533258e5995e2e21fc49ff72cc87fc0aaffc9de2b39b67cf2e2",
+   "bytes": 2179,
+   "written_by": "backend/scripts/make_rdra_optical.py"
+  },
+  {
    "file": "submission/evidence/refused_pairs.csv",
    "sha256": "d173e14f47f2b237fb06d54be846cf673b094a69c5812469a6b4030af7520e99",
    "bytes": 616914,

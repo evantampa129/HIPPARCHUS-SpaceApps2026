@@ -16,6 +16,7 @@ import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
 import MotionFirst from "./MotionFirst";
+import OpticalCheck from "./OpticalCheck";
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
 import { maskNote } from "./maskNote";
@@ -694,6 +695,7 @@ export default function App() {
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           {storedPreset?.live && <p className="hint" role="note" data-testid="live-ack">These images were fetched live from the NASA/IPAC Infrared Science Archive (IRSA) for this run and are not stored by HIPPARCHUS. This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.</p>}
+          {storedPreset?.id === "r_dra" && <OpticalCheck id="r_dra" />}
           <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence && !storedPreset.live ? storedPreset.id : null} open={showSci} />
           {capNotice(res.epoch_cap, !!storedPreset && !storedPreset.live) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
