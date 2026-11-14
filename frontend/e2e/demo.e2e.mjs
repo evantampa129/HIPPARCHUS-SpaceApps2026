@@ -130,6 +130,15 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // C2: Gaia DR3 positions at the frame's date (the answer is served by the test; no network)
+    await ex.route("**/gaia", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ label: "x", catalogue: "Gaia DR3 (gaiadr3.gaia_source)", epoch_year: 2026.1, shape: [20, 20], status: "ok", reason: null,
+      sources: [{ id: "1", g: 8, ra: 1, dec: 1, x: 10, y: 10, moves: true }, { id: "2", g: 13, ra: 1, dec: 1, x: 4, y: 5, moves: false }] }) }));
+    await ex.getByTestId("show-gaia").check();
+    await ex.getByTestId("gaia-overlay").waitFor();
+    assert.equal(await ex.locator("[data-testid=gaia-overlay] .gaia-mark").count(), 2);
+    assert.match(await ex.getByTestId("gaia-caption").innerText(), /Gaia DR3 \(gaiadr3\.gaia_source\): 2 sources in this frame, moved to 2026\.10/);
+    await ex.getByTestId("show-gaia").uncheck();
+    assert.equal(await ex.getByTestId("gaia-overlay").count(), 0);
     await ex.close();
   });
 
