@@ -356,7 +356,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.equal(await page.locator('datalist#fov-ticks option[value="3"]').count(), 1);
     assert.equal((await page.getByTestId("fov-status").innerText()).trim(), "", "U2: no separate default line");
     // RULE CHANGE (owner, challenge round C3): the helper line also says that a larger field is a bigger transfer.
-    assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer.");
+    // RULE CHANGE (owner, fix round M1): it also says that a larger field can reduce the epochs used and so change the answer, and which default we recommend.
+    assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer. A larger field can also reduce the epochs that can be used, and so change the answer: the default (3 arcmin) is the one we recommend.");
     // Copy link by keyboard
     await page.getByTestId("copy-link").focus();
     await page.keyboard.press("Enter");

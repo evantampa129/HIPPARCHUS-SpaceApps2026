@@ -152,7 +152,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
         await a.scrollIntoViewIfNeeded();
         const b = await a.boundingBox();
         assert.ok(b && b.x >= 0 && b.x + b.width <= width + 1 && b.height > 8, `${id} not usable: ${JSON.stringify(b)}`);
-        assert.match(await a.getAttribute("href"), id === "foot-report" ? /\/report\.pdf$/ : id === "foot-slides" ? /\/slides\.pdf$/ : /\/media\/hipparchus_aethenova_29s\.mp4$/);
+        assert.match(await a.getAttribute("href"), id === "foot-report" ? /\/report\.pdf$/ : id === "foot-slides" ? /\/slides\.pdf$/ : /\/media\/hipparchus_demo_30s\.mp4$/);
       }
       await page.close();
     });

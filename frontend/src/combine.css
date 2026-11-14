@@ -28,5 +28,5 @@
 .cb-spec .bwl { stroke: var(--bw); stroke-dasharray: 3 2; stroke-width: 1.2; }
 
 /* M14 (owner 2026-12-17): the player image keeps a fixed square size while a frame loads (it collapsed to 2 px on first playback). */
-.cb-img .xf { display: inline-grid; width: 320px; max-width: 100%; aspect-ratio: 1 / 1; background: #000; border-radius: 6px; }
+.cb-img .xf { display: inline-grid; width: min(320px, calc(100vw - 56px)); max-width: 100%; aspect-ratio: 1 / 1; background: #000; border-radius: 6px; }
 .cb-img .xf img { aspect-ratio: 1 / 1; object-fit: contain; display: block; }
