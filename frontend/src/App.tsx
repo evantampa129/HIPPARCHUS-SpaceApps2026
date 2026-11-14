@@ -326,8 +326,9 @@ export default function App() {
     } catch (e) { setExampleNote(`The example could not be opened: ${String((e as Error).message)}`); }
   };
   // The stored result of a preset star: read from the stored files of this server only (nothing is requested from the archive). The page changes only if it is found.
-  const openStoredResult = async (t: Target, push = true, fallbackLive = false) => {
+  const openStoredResult = async (t: Target, push = true, fallbackLive = false, afterLiveStart = false) => {
     setStoredOfferNote(null);
+    const liveWasRunning = afterLiveStart && !!busy;   // read before startRequest() ends the page's wait for the live run
     const signal = startRequest();   // a request still running is ended: the stored result replaces what is on screen
     setBusy("Loading a stored result. This usually takes under a minute."); setError(null);
     try {
@@ -340,6 +341,8 @@ export default function App() {
       setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
       setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
       setRes(r);
+      // The button after a live run was started: the sentence "Nothing was requested from the archive" would be false here (the live run did request it), so a different, true one is written.
+      if (afterLiveStart) setAutoNote(liveWasRunning ? `Opened the stored result of ${t.name}. This view uses only stored files; the live run you started may still finish on the server.` : `Opened the stored result of ${t.name}. This view uses only stored files.`);
       setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
     } catch (e) {
       if (signal.aborted) return;
@@ -645,7 +648,7 @@ export default function App() {
   // Round 1b: the searched position is a star whose result this server stores. The visitor chooses; nothing is opened for them.
   const storedOfferEl = storedOffer && !res?.stored_result ? (
     <p className="hint stored-offer" data-testid="stored-offer">
-      <button type="button" className="btn" data-testid="open-stored-offer" onClick={() => void openStoredResult(storedOffer.t)}>Open the stored result for {storedOffer.t.name} ({storedOffer.epochs} epochs)</button>
+      <button type="button" className="btn" data-testid="open-stored-offer" onClick={() => void openStoredResult(storedOffer.t, true, false, true)}>Open the stored result for {storedOffer.t.name} ({storedOffer.epochs} epochs)</button>
       {" "}It reads this server's stored files; nothing is requested from the archive.
       {storedOfferNote && <span role="status" data-testid="stored-offer-note"> {storedOfferNote}</span>}
     </p>) : null;
