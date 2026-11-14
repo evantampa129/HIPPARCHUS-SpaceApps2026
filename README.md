@@ -580,6 +580,13 @@ presentation/  seven-slide deck (PPTX + PDF) and the script that builds it, scre
 video/         three film cuts (29 s, 80 s, 18 s vertical; MP4 + captions), Remotion source, credits and QC
 ```
 
+## How it was built
+
+- **Logos.** The HIPPARCHUS and AETHENOVA logos are AI-generated, and the app says so ("Logos are AI-generated.").
+- **Hero.** The top of the page is drawn in CSS and SVG after the AI-generated AETHENOVA banner.
+- **AI assistance.** AI tools helped with the logos, the video edit, code, method review and writing. They produced no measurement and did not validate the science; the details are under [Data, credits and AI use](#data-credits-and-ai-use).
+- **Pixel flags.** Flagged pixels are drawn in dark red, and in grey on difference maps. Images are shown as measured; a flagged pixel is never turned into a measurement.
+
 ## Data, credits and AI use
 
 **Data.** SPHEREx Level-2 spectral images, DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), from the

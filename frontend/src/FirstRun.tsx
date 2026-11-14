@@ -1,20 +1,19 @@
-// HIPPARCHUS: a four-step guided tour for the first visit, shown until an analysis exists or the visitor dismisses it; the dismissal is remembered.
+// HIPPARCHUS: the four-step guided tour. It is collapsed behind a "How it works?" link (U2); the same steps open from the link until an analysis exists. Closing it still remembers the choice under the same key.
 // Pipeline stage: Explain. Display only. Each step marks the part of the page it is about (onStep tells the page which one).
 import { useEffect, useState } from "react";
 import { FIRST_RUN_STEPS, tourMove } from "./trustMap";
 
 const KEY = "hipparchus.firstrun.closed";
-const stored = () => { try { return window.localStorage.getItem(KEY) === "1"; } catch { return false; } };
 
 export default function FirstRun({ onStep }: { onStep?: (step: number | null) => void }) {
-  const [closed, setClosed] = useState(stored);
+  const [closed, setClosed] = useState(true);   // collapsed by default (U2); closing writes KEY as before
   const [step, setStep] = useState(0);
   useEffect(() => { onStep?.(closed ? null : step); return () => onStep?.(null); }, [closed, step, onStep]);
-  if (closed) return null;
+  if (closed) return <p className="how"><button type="button" className="howlink" aria-expanded={false} onClick={() => { setStep(0); setClosed(false); }} data-testid="how-it-works">How it works?</button></p>;
   const last = step === FIRST_RUN_STEPS.length - 1;
   const close = () => { try { window.localStorage.setItem(KEY, "1"); } catch { /* private mode: closing still works for this visit */ } setClosed(true); };
   return (
-    <section className="card firstrun" aria-labelledby="firstrun-h" data-testid="first-run">
+    <section className="card firstrun" id="firstrun" aria-labelledby="firstrun-h" data-testid="first-run">
       <h2 id="firstrun-h">First time here? Four steps</h2>
       <p className="hint" role="status" data-testid="tour-status">{`Step ${step + 1} of ${FIRST_RUN_STEPS.length}`}</p>
       <ol className="steps">

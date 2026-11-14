@@ -71,8 +71,6 @@ export default function Provenance({ dois, note, showEvidence }: { dois?: Record
       <p>{note}</p>
       {showEvidence && <EvidenceStatus />}
       {showEvidence && <Reproduction />}
-      <p className="hint">hipparchus is an independent student project for the NASA Space Apps Challenge 2026, not an official NASA product.
-        Its measurements are experimental and uncalibrated: a flag or a significance is not a discovery.</p>
     </aside>
   );
 }

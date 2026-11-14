@@ -351,8 +351,8 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     assert.equal(await slider.getAttribute("aria-valuetext"), "3 arcmin (default)");
     // the default is marked on the slider and in the words
     assert.equal(await page.locator('datalist#fov-ticks option[value="3"]').count(), 1);
-    assert.match(await page.getByTestId("fov-status").innerText(), /3 arcmin is the default/);
-    assert.match(await page.locator("#fov-help").innerText(), /faster-moving\s+sources, but means more data to transfer/);
+    assert.equal((await page.getByTestId("fov-status").innerText()).trim(), "", "U2: no separate default line");
+    assert.equal((await page.locator("#fov-help").innerText()).trim(), "2–12 arcmin. Larger fields follow faster sources but need a live archive request.");
     // Copy link by keyboard
     await page.getByTestId("copy-link").focus();
     await page.keyboard.press("Enter");

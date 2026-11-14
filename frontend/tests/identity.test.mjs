@@ -16,10 +16,11 @@ test("both logos are files in frontend/src/assets (the full PNGs and the 192 px 
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
   const header = app.slice(app.indexOf('<header className="hero">'), app.indexOf("</header>"));
-  const order = ["Both logos are AI-generated.", "<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."];
+  const order = ["Logos are AI-generated.", "<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN"];
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
-  for (const t of ["Both logos are AI-generated.", "OBSERVE → VERIFY → CHALLENGE → EXPLAIN", "Team AETHENOVA · The universe is never still."]) assert.ok(judge.includes(t), `Judge Mode lacks: ${t}`);
+  assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
+  assert.ok(judge.includes("OBSERVE → VERIFY → CHALLENGE → EXPLAIN"), "Judge Mode lacks the flow line");
 });
 
 test("the embed layout stays text-only", () => {
@@ -28,11 +29,13 @@ test("the embed layout stays text-only", () => {
   assert.ok(!/<img|logo/i.test(embed.replace(/\/\/.*$/gm, "")), "the embed branch must not show images");
 });
 
-test("the footer names the team and carries the credits line of Judge Mode", () => {
+test("the footer names the team; the credits line of Judge Mode stays there, and the app keeps its AI-use text in the README", async () => {
   for (const t of ["Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx).", "Independent project, not endorsed by NASA.", "AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not validate the science"]) {
-    assert.ok(app.includes(t), `app footer lacks: ${t}`);
     assert.ok(judge.replace(/\s+/g, " ").includes(t), `Judge Mode footer lacks: ${t}`);
   }
+  assert.ok(app.includes("Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA."));
+  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes("AI tools helped with the logos, the video edit, code, method review and writing."));
 });
 
 test("the page title and the favicon come from index.html", async () => {
