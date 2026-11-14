@@ -648,10 +648,22 @@ def validation_section() -> str:
     block = text.split("## Validation evidence table", 1)[1].split("\n## ", 1)[0]
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
     head, body = rows[0], rows[1:]
+    pilot = text.split("## Pilot use, review and community impact", 1)[1].split("\n## ", 1)[0]
+    intro = ""
+    for chunk in (c.strip() for c in pilot.split("\n\n")):
+        if chunk.startswith("### "):
+            intro += f"<h3>{esc(chunk[4:])}</h3>"
+        elif chunk:
+            m = re.search(r"\[([^\]]+)\]\(docs/([^)]+)\)", chunk)
+            if m:
+                a, b = chunk[:m.start()], chunk[m.end():]
+                intro += f"<p>{esc(a)}<a href='{m.group(2)}'>{esc(m.group(1))}</a>{esc(b)}</p>"
+            else:
+                intro += f"<p>{esc(chunk)}</p>"
     th = "".join(f"<th>{esc(c)}</th>" for c in head)
     tb = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in body)
     return (f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2>"
-            f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
+            f"{intro}<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
             f"<p class='muted'>Small samples; not an expert review and not a user test. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
 
 
