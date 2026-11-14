@@ -34,7 +34,7 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   const n = r.comparisons.length;
   if (kind === "likely") {
     const cp = p.control_star ? p : [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star) ?? p;
-    return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. A comparison star differs by ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%, so a calibration shift cannot be ruled out; not confirmed.`;
+    return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. This is not confirmed. A comparison star differs by ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%, so the readings may have shifted.`;
   }
   return `${name} got ${times.toFixed(2)} times ${up ? "brighter" : "fainter"} in ${Math.round(p.dt_days)} days, at one infrared colour.${n > 1 ? ` We looked at ${n} pairs of photos.` : ""}`;
 }

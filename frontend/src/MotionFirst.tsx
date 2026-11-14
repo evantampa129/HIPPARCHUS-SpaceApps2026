@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { observe } from "./api";
 import { MotionSummary, catalogueLine, fitDetailLine, motionSentence, oldFitLine, validSummary } from "./motionFirst";
 
-export default function MotionFirst({ id }: { id: string }) {
+export default function MotionFirst({ id, live = false }: { id: string; live?: boolean }) {
   const [m, setM] = useState<MotionSummary | null>(null);
   useEffect(() => {
     setM(null);
@@ -19,6 +19,7 @@ export default function MotionFirst({ id }: { id: string }) {
       <ul className="hint" data-testid="motion-catalogues">
         {m.catalogues.map((c) => <li key={c.label}>{catalogueLine(c)} <span className="mono">Source: {c.source}</span></li>)}
       </ul>
+      {live && <p className="hint" data-testid="motion-live-note">This fit comes from stored derived positions of the target; the live images below may include other epochs.</p>}
       {m.gaia_note && <p className="hint" data-testid="motion-gaia-note">{m.gaia_note}</p>}
       <p className="hint">{oldFitLine(m)} Parallax used: {m.parallax_source}</p>
     </section>

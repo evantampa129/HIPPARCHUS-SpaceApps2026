@@ -682,7 +682,7 @@ export default function App() {
         <>
           <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
-          {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} />}
+          {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} live={!!storedPreset.live} />}
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           {storedPreset?.live && <p className="hint" role="note" data-testid="live-ack">These images were fetched live from the NASA/IPAC Infrared Science Archive (IRSA) for this run and are not stored by HIPPARCHUS. This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.</p>}
@@ -709,7 +709,7 @@ export default function App() {
           {!science && (
             <section className="card" data-testid="series-card">
               <h2>Image series</h2>
-              <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}.</p>
+              <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.</p>
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>
             </section>
           )}
@@ -1077,7 +1077,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
   const [inspect, setInspect] = useState(false);
-  // An explicit, labelled option: flagged epochs are shown as images (never measured). "Usable" is not relaxed; the default is the usable epochs only.
+  // An explicit, labelled option: flagged epochs are shown as images (never measured). Since the challenge round it is ON by default (every epoch with an image is played, flagged ones labelled); unticking it returns to the usable epochs only.
   const [showFlagged, setShowFlagged] = useState(true);
   const [loop, setLoop] = useState(true);
   const [showMotion, setShowMotion] = useState(true);
@@ -1093,7 +1093,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const motion = useMotion(r, ep?.obs_id);
   useEffect(() => { setShowFlagged(true); setPlaying(false); }, [r.analysis_id]);
 
-  // Chronological playback steps through usable epochs only, unless the flagged option is on: a rejected frame
+  // Chronological playback steps through every epoch with an image by default, or through the usable ones when the flagged option is off: a rejected frame
   // would flash a saturated or flagged image and look like a real change, so then every flagged frame is labelled as such.
   useEffect(() => {
     if (!playing || sequence.length === 0) return;
@@ -1147,7 +1147,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
           )}
         </div>
         <div>
-          <button onClick={() => { setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
+          <button onClick={() => { if (!playing && !loop && !keepsPlaying(sequence, ep.obs_id, false) && sequence.length) onSelect(sequence[0].obs_id); setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
           <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, -1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-back" aria-label="Previous frame">◀ Step</button>{" "}
           <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, 1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-forward" aria-label="Next frame">Step ▶</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>

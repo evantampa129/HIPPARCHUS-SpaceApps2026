@@ -13,9 +13,8 @@ test("the plain sentences of the stars: no technical word, at most 25 words, rea
   for (const [id, t] of Object.entries(cases.plain)) {
     assert.equal(t.match(BANNED), null, `${id}: ${t}`);
     assert.ok(wordsOf(t).length <= 25, `${id}: ${wordsOf(t).length} words`);
-    // RULE CHANGE (owner 2026-12-15, audit C1): the RW Aur sentence is the owner's exact wording (reading ease 48.5); every other sentence keeps the 60 floor.
-    if (id !== "rw_aur") assert.ok(flesch(t) >= 60, `${id}: reading ease ${flesch(t).toFixed(1)}`);
-    else assert.ok(flesch(t) >= 45, `${id}: reading ease ${flesch(t).toFixed(1)}`);
+    // RULE CHANGE (owner, challenge round T3): the RW Aur sentence is reworded with the same meaning (2.6 times brighter, not confirmed, the comparison star differs by 14% ± 9%, the readings may have shifted), so every sentence keeps the 60 floor again.
+    assert.ok(flesch(t) >= 60, `${id}: reading ease ${flesch(t).toFixed(1)}`);
   }
 });
 
@@ -62,8 +61,8 @@ const vd = await readFile(new URL("../src/verdict.ts", import.meta.url), "utf8")
 test("C1: a change whose control star moved beyond the floor is 'likely', in the chip, headline, sentence and how-sure line", () => {
   const pair = { flux_ratio: 2.5586, dt_days: 371.2, control_check: "outside_floor", control_star: { ratio: 0.8649, significance: -1.44 }, significance: 175, changed: true };
   const s = plainM.plainAnswer("RW Aurigae", "likely", pair, { comparisons: [pair] });
-  // RULE CHANGE (owner 2026-12-16, audit): the comparison star "differs by 14% ± 9%" (its own error), not "also changed"; the sentence stays within the 25-word cap.
-  assert.equal(s, "RW Aurigae looks 2.6 times brighter. A comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out; not confirmed.");
+  // RULE CHANGE (owner, challenge round T3): reading ease 60 or more with the same meaning; the comparison star "differs by 14% ± 9%" (its own error), never "also changed"; within the 25-word cap.
+  assert.equal(s, "RW Aurigae looks 2.6 times brighter. This is not confirmed. A comparison star differs by 14% ± 9%, so the readings may have shifted.");
   assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner 2026-12-16): same assertion, now on verdict.ts
   assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
   // RULE CHANGE (owner 2026-12-16, final fix round): the how-sure line no longer says "a comparison star also changed"; it uses the registry wording through likelyLevel().

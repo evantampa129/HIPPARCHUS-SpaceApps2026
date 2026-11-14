@@ -700,7 +700,7 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
   .brand-home .by-wrap { grid-area: by; margin: 0; }
   .brand-home .logo-wordmark { height: 14px; }
   .brand-home .logo-aethenova { height: 15px; }
-  .hero { padding: 12px 0 16px; gap: 12px; }
+  .hero { padding: 8px 0 12px; gap: 10px; }
   .hero-copy h1 { font-size: 1.7rem; }
   .hero .sub { margin-top: 8px; font-size: 1rem; }
   .hero .hero-actions { margin-top: 12px; }
@@ -708,7 +708,7 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
   .hero-secondary { margin-top: 4px; }
   /* Final fix round, item 16: the picture is 240 px wide (it was 120) and its caption runs the full screen width. */
   .hero .blink { width: 100%; justify-self: stretch; }
-  .hero .blink-stack { width: min(240px, 100%); }
+  .hero .blink-stack { width: min(176px, 100%); }   /* challenge round T3: the first gallery card starts above the fold at 390 x 844 (was 881 px) */
   .hero .blink figcaption { margin-top: 6px; max-width: none; }
   .case.card { padding: 10px; }
   .cases .thumbs img { max-height: 120px; }

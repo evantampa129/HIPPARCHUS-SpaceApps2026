@@ -14,8 +14,9 @@ export function motionSentence(m: MotionSummary): string {
 
 // One line per catalogue: its value, the direction, whether it agrees within 3 sigma, and (for an unreliable row) that it is unreliable. The source text follows in the page.
 export function catalogueLine(c: MotionCatalogue): string {
-  const agree = c.agrees ? "agrees with the fit" : "does not agree with the fit";
-  return `${c.label}: ${num(c.speed_arcsec_yr, 2)}″ per year (${agree}, ${c.difference_sigma >= 0 ? "+" : "−"}${Math.abs(c.difference_sigma).toFixed(1)} sigma)${c.reliable ? "" : "; this row is flagged unreliable"}.`;
+  const sig = `${c.difference_sigma >= 0 ? "+" : "\u2212"}${Math.abs(c.difference_sigma).toFixed(1)} sigma`;   // the larger of the east and north differences
+  const verdict = !c.reliable ? "close to the fit, but not a valid check" : c.agrees ? "agrees with the fit" : "does not agree with the fit";
+  return `${c.label}: ${num(c.speed_arcsec_yr, 2)}\u2033 per year (${verdict}; largest difference on one axis ${sig}).`;
 }
 
 export const oldFitLine = (m: MotionSummary): string =>

@@ -123,6 +123,16 @@ The Space's disk is not persistent. The three cases open at once from the baked 
 
 ![Per-epoch centroids and fitted proper motion for WISE 0855, Barnard's Star and Epsilon Indi B](report/figures/proper_motion.png)
 
+**With a parallax term (EXPERIMENTAL, new path, the table above is kept as it was).** [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) repeats the straight-line fit after removing the yearly parallax shift, with the parallax fixed to a cited value (a window of 180 to 533 days cannot fit it): Barnard's Star 546.98 mas (Gaia DR3 4472832130942575872), Epsilon Indi B 274.84 mas (Gaia DR3 of ε Indi A, the primary at the same distance, because the Gaia row of B has RUWE 4.30), WISE 0855 439.0 ± 2.4 mas (Kirkpatrick et al. 2021, arXiv:2011.11616; Gaia DR3 has no astrometric solution for it). Speeds in arcsec per year, with the catalogue value next to each.
+
+| Target | Without parallax | With parallax | Catalogue | Difference |
+|---|---|---|---|---|
+| Barnard's Star | 10.30 ± 0.25 | 10.29 ± 0.26, toward north | Gaia DR3 10.39 | −0.4σ |
+| Epsilon Indi B | 4.59 ± 0.11 | 4.68 ± 0.11, toward east-south-east | Chen et al. 2022 4.71 (the Gaia row of B, 4.68, is flagged unreliable) | −0.2σ |
+| WISE 0855 | 10.17 ± 1.06 | 8.23 ± 1.05, toward west | Kirkpatrick et al. 2021 8.15 | +0.1σ |
+
+So the 1.9σ and 3σ disagreements above come from parallax, not from the motion itself. The app shows the "with parallax" speed first for these targets.
+
 <details>
 <summary><b>Proper motion: two methods for ε Indi B, and how to read the errors</b></summary>
 
@@ -647,8 +657,11 @@ NASA/IPAC Infrared Science Archive. We find them with IRSA SIA v2 and download 0
 answer is kept in `data/manifests/` with its SHA-256; every epoch's observation ID, release, DOI, detector, cutout URL
 and cutout SHA-256 is in `submission/evidence/*.json`, and `graph_*.json` links each result back to the DOI (a test
 fails if a link breaks). The FITS cutouts stay in a local cache, since anyone can download them again from IRSA; only
-three small test fixtures are in the repo. SIMBAD and Gaia DR3 are used only to check target positions, and JPL
-Horizons only for the asteroid check. Anything synthetic is labelled SIMULATED and never enters a result.
+three small test fixtures are in the repo. SIMBAD is used to check target positions and JPL Horizons for the asteroid check. Gaia DR3
+supplies the parallax and the catalogue proper motion that the motion fit is compared with (queried through the Gaia archive TAP service); where
+Gaia has no solution (WISE 0855) or an unreliable one (Epsilon Indi B, RUWE 4.30) the page says so and uses the published value named next to it. Anything synthetic is labelled SIMULATED and never enters a result.
+
+**Tools and services we build on.** The image-series viewer (play, step, blink, difference, add) is modelled on WiseView (Caselden, Westin, Meisner, Kuchner and Colin; ascl:1806.004, https://github.com/backyardworlds/wiseview), the blink viewer of Backyard Worlds: Planet 9; we wrote our own code and use none of theirs. Cutouts and listings come from the IRSA SPHEREx services (SIA v2 for listings and the cutout service), and our use follows the SPHEREx tutorial notebooks of IRSA (https://caltech-ipac.github.io/irsa-tutorials/spherex-intro/ and https://caltech-ipac.github.io/irsa-tutorials/spherex-cutouts/). Epsilon Indi B and R Draconis are fetched live from IRSA when you run them; HIPPARCHUS does not store or redistribute those cutouts. Gaia DR3 (Gaia Collaboration 2023) gives the parallax and proper motion used in the motion fit.
 
 **Acknowledgement (ASAS-SN).** The independent RW Aur check uses a light curve from ASAS-SN Sky Patrol V3. ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205. We cite Shappee et al. (2014, ApJ 788, 48), Kochanek et al. (2017, PASP 129, 104502) and the Sky Patrol V3 paper (in preparation); the photometry rows are not redistributed here.
 
