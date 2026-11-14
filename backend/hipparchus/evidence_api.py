@@ -622,8 +622,8 @@ def demo_status() -> DemoStatus:
 
 # A SPHEREx exposure name, e.g. 2026W38_1A_0673_1: stricter than the candidate API, so nothing else is ever looked up.
 _EXPOSURE_RE = re.compile(r"^20\d\dW\d\d_\d[A-Z]_\d{4}_\d$")
-RELATION_BASIS = ("Identifier match only: the exposure is named among the measurement exposures stored for a candidate in "
-                  "discovery_candidates.json. No coordinate or time coincidence is used, and the relation implies no scientific "
+RELATION_BASIS = ("Identifier match only: an exposure is related to a candidate only when that candidate lists the exposure among its own "
+                  "measurements. No coordinate or time coincidence is used, and the relation implies no scientific "
                   "claim about the exposure.")
 
 
@@ -652,7 +652,7 @@ def exposure_relations(obs_id: str) -> ExposureRelations:
                                        roles=roles, cutout_available=available))
     reason = None
     if not found:
-        reason = ("No verified relationship: this exposure is not named among the measurement exposures of any stored candidate"
+        reason = ("No verified relationship: no stored candidate lists this exposure among its measurements"
                   + ("" if entry is not None else " and is not an exposure of the development-field manifest")
                   + ". Nothing is inferred from its position.")
     return ExposureRelations(notice=NOTICE, schema_version=SCHEMA_VERSION, obs_id=obs_id, is_discovery=False, validated=False, basis=RELATION_BASIS,

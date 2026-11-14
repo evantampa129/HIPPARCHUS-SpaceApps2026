@@ -46,5 +46,5 @@ def test_the_title_cards_of_the_film_say_likely_and_not_confirmed():
     heads = re.findall(r'headline="([^"]+)"', tsx)
     rw = [h for h in heads if "RW AUR" in h]
     assert rw and all("LIKELY" in h for h in rw), rw
-    assert 'tag="NOT CONFIRMED"' in tsx and "comparison star also changed by about 14%" in tsx
+    assert 'tag="NOT CONFIRMED"' in tsx and "comparison star differs by 14% ± 9%" in tsx
     assert not re.search(r"BRIGHTENED|×2\.56\s*measured", tsx.split("export const Hipparchus")[1])

@@ -113,3 +113,19 @@ def test_the_endpoint_serves_the_same_rows_and_404s_an_unknown_analysis(client):
     finally:
         api._RESULTS.pop("checks-test", None)
     assert client.get("/analysis/does-not-exist/checks").status_code == 404
+
+
+def test_rw_aur_null_row_says_136_same_visit_pairs_exist_but_none_is_comparable():
+    # Audit 2026-12-16: the row said "none exists here" although 136 pairs were taken within 0.5 days; they exist, none can be compared.
+    rows = _by(_build("rw_aur_spherex-d1.json", "rw_aur"))
+    row = rows["null"]
+    assert row["state"] == "na" and "136 same-visit pairs, none comparable" in row["value"]
+    assert "none exists" not in row["why"] and "not a pass" in row["why"]
+
+
+def test_the_25_checks_are_broken_down_so_they_agree_with_the_12_cell_table():
+    # Audit 2026-12-16: "25 of 25" next to a table of 12 cells: 12 cells + 8 leave-one-pair-out + 2 floors + 3 wavelength rules = 25.
+    row = _by(_build("rw_aur_spherex-d1.json", "rw_aur"))["stability"]
+    assert "The 25 checks are the 12 aperture x annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]
+    assert "2 calibration floors" in row["why"] and "3 wavelength rules" in row["why"]
+    assert 12 + 8 + 2 + 3 == 25

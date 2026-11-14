@@ -68,9 +68,9 @@ export default function CoaddSpectrum({ res }: { res: Analysis }) {
           </>
         )}
         <label>Bin width (µm, empty: one channel)<input value={binText} onChange={(e) => setBinText(e.target.value)} inputMode="decimal" aria-invalid={binBad} style={{ width: "6rem" }} /></label>
-        <fieldset className="units"><legend>Flux unit</legend>
+        <fieldset className="units"><legend>Flux unit (default: mJy in aperture)</legend>
           <label className="check"><input type="radio" name="coadd-unit" checked={unit === "mjy"} onChange={() => setUnit("mjy")} /> mJy in aperture</label>
-          <label className="check"><input type="radio" name="coadd-unit" checked={unit === "native"} onChange={() => setUnit("native")} /> MJy/sr × pixels</label>
+          <label className="check"><input type="radio" name="coadd-unit" checked={unit === "native"} onChange={() => setUnit("native")} /> MJy/sr summed over aperture pixels</label>
         </fieldset>
         <button disabled={!sp || !sp.bins.length} onClick={() => sp && download(new Blob([spectrumCsv(sp, new Date().toISOString(), unit)], { type: "text/csv;charset=utf-8" }), `hipparchus_coadd_spectrum_${res.analysis_id}.csv`)}>
           Download this spectrum (CSV)
@@ -101,7 +101,7 @@ export function CoaddView({ sp, unit }: { sp: SpectrumCoadd; unit: "mjy" | "nati
           {ticks(lr[0], lr[1]).map((v) => <g key={`x${v}`}><line x1={X(v)} x2={X(v)} y1={H - B} y2={H - B + 5} stroke="currentColor" /><text x={X(v)} y={H - B + 18} textAnchor="middle">{v}</text></g>)}
           {ticks(fr[0], fr[1]).map((v) => <g key={`y${v}`}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} className="grid" /><text x={L - 8} y={Y(v) + 4} textAnchor="end">{Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-2) ? v.toExponential(1) : v}</text></g>)}
           <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="lab">Wavelength (µm)</text>
-          <text transform={`translate(14 ${(T + H - B) / 2}) rotate(-90)`} textAnchor="middle" className="lab">{unit === "mjy" ? "Flux in aperture (mJy)" : "Flux (MJy/sr × pixels)"}</text>
+          <text transform={`translate(14 ${(T + H - B) / 2}) rotate(-90)`} textAnchor="middle" className="lab">{unit === "mjy" ? "Flux in aperture (mJy)" : "Flux (MJy/sr summed over aperture pixels)"}</text>
           {bins.map((b, i) => (
             <g key={`${b.detector}${i}`}>
               <title>{`${b.detector}  ${b.lambda_um.toFixed(4)} µm\n${b.n} exposures, ${b.date_min} to ${b.date_max}\nflux = ${(val(b) as number).toPrecision(5)} ± ${(errv(b) as number).toPrecision(2)}`}</title>

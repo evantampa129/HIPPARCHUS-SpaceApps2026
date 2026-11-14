@@ -18,7 +18,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
 > 2. Play the [29-second film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
-> 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos also changed by 14%; 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
+> 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out; 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
 >    **Barnard's Star refused**, flagged pixels on the star in all 58 epochs (saturation and related flags) ([evidence](submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](submission/evidence/naive_baseline.json)).
 
@@ -59,7 +59,7 @@ within the same visit, minutes apart, where only the wavelength differs
 
 Every public number has a row in [CLAIMS.md](CLAIMS.md): where it is stated, the evidence file and field it comes from, and the test that guards it.
 
-- **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show a likely change (×2.56 at 0.76 µm, photos 371 days apart; SPHEREx does not separate RW Aur A and B, so the measurement includes both). A comparison star in the same two photos also changed by 14%, more than the 10.0% cautious allowance, so we call it likely, not confirmed. The other 1,532 pairs are refused with a reason ([`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json)).
+- **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show a likely change (×2.56 at 0.76 µm, photos 371 days apart; SPHEREx does not separate RW Aur A and B, so the measurement includes both). A comparison star in the same two photos differs by 14% ± 9% (more than the 10.0% cautious allowance, but only about 1.4σ from no change), so a calibration shift cannot be ruled out and we call it likely, not confirmed. The other 1,532 pairs are refused with a reason ([`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json)).
 - **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](submission/evidence/external_check_rw_aur.json), [proposal](docs/EXTERNAL_CHECK_PROPOSAL.md)). ASAS-SN is acknowledged below.
 - **4,148 of 4,183** pairs of the three stars are refused, each with its reason code: [CSV](submission/evidence/refused_pairs.csv), [VOTable](submission/evidence/refused_pairs.vot).
 - **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra, (2052) Tamriko and (433) Eros were linked and match JPL Horizons ([`motion_check.json`](submission/evidence/motion_check.json), [`motion_followup.json`](submission/evidence/motion_followup.json)).
@@ -94,7 +94,7 @@ The Space's disk is not persistent. The three cases open at once from the baked 
 
 | Target | Verdict | Why (numbers) | Evidence |
 |---|---|---|---|
-| RW Aurigae | **likely changed, not confirmed** (the control star in the same two photos moved by 14%, more than the 10.0% cautious allowance) | 8 of 1540 pairs pass; 8 of 8 reach 5σ on statistical errors, 7 of 8 with the central calibration floor (2.3%) and 2 of 8 with the conservative floor (10.0%), up to ×2.56 (175σ statistical, 6.1σ conservative). The floor rests on N=6 control ratios and is poorly constrained | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| RW Aurigae | **likely changed, not confirmed** (the control star in the same two photos differs by 14% ± 9%, more than the 10.0% cautious allowance, so a calibration shift cannot be ruled out) | 8 of 1540 pairs pass; 8 of 8 reach 5σ on statistical errors, 7 of 8 with the central calibration floor (2.3%) and 2 of 8 with the conservative floor (10.0%), up to ×2.56 (175σ statistical, 6.1σ conservative). The floor rests on N=6 control ratios and is poorly constrained | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | WISE 0855 | **no significant change** | largest 1.93σ in 27 pairs; too faint to prove it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
 | Barnard's Star | **refused** | 0 of 58 epochs usable; flagged pixels on the star in all 58 epochs (saturation and related flags) | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
 | Epsilon Indi B | **not measurable** (brightness) | no valid pair in the stored evidence; its motion is in the proper-motion table below (EXPERIMENTAL, not blind) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json) |
@@ -129,15 +129,16 @@ The injection test redraws noise from each epoch's own variance and flags around
 
 ## Why the name Hipparchus?
 
-Hipparchus of Nicaea (190 to 120 BC) discovered the precession of the equinoxes: 46 arcseconds a year by his value, 50.26 today.
+Hipparchus (190 to 120 BC) discovered precession: at least 1° a century (about 36″ a year, per Ptolemy); now 50.29″ a year (IAU 2006).
 
-Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BCE; whether it was a nova or a comet is uncertain). Historians read the story with caution.
+Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BC; whether it was a nova or a comet is uncertain). Historians read the story with caution.
 
-Precession only shows when looks are compared on equal terms; HIPPARCHUS likewise first checks that two looks match in wavelength.
+Precession shows only on equal terms; HIPPARCHUS likewise first checks that looks match in wavelength.
 
 Sources (also in [`report/story_references.bib`](report/story_references.bib)):
 
 - [MacTutor History of Mathematics, Hipparchus](https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/).
+- J. L. Hilton et al., "Report of the International Astronomical Union Division I Working Group on Precession and the Ecliptic", *Celestial Mechanics and Dynamical Astronomy* 94, 351 (2006), [doi:10.1007/s10569-006-0001-2](https://doi.org/10.1007/s10569-006-0001-2): general precession 5028.796195 arcseconds per Julian century (about 50.29 a year).
 - Pliny the Elder, *Naturalis Historia* 2.95, Loeb Classical Library, translated by H. Rackham, 1938.
 - F. Schironi, "Hipparchus' Star Catalogues", [arXiv:2410.19228](https://arxiv.org/abs/2410.19228) (2024).
 - V. Gysembergh, P. J. Williams and E. Zingg, "New Evidence for Hipparchus' Star Catalogue Revealed by Multispectral Imaging", *Journal for the History of Astronomy* 53(4), 383–393 (2022), [doi:10.1177/00218286221128289](https://doi.org/10.1177/00218286221128289).
@@ -485,7 +486,7 @@ Round 2 will be pre-registered before any draw and stays all-sky.
 |---|---|---|
 | Refusal rules and evidence graph | SUPPORTED | Barnard's Star 58/58 refused; no broken evidence link; unit tests. |
 | Aperture photometry and pair rule | SUPPORTED | Null spread 0.91 (n = 93); the rule equals top-hat overlap ≥ 0.5; agrees with IRSA's tools. |
-| RW Aur change (×2.56) | SUPPORTED as likely, not confirmed | The control star moved by 14%, more than the 10.0% cautious allowance. Robust in 25/25 checks with the current floors; the 175σ is statistical only; 25.7σ with the central floor (2.3%) and 6.1σ with the conservative floor (10.0%), which rests on N=6 control ratios and is poorly constrained. |
+| RW Aur change (×2.56) | SUPPORTED as likely, not confirmed | The control star differs by 14% ± 9%, more than the 10.0% cautious allowance, so a calibration shift cannot be ruled out. Robust in 25/25 checks with the current floors; the 175σ is statistical only; 25.7σ with the central floor (2.3%) and 6.1σ with the conservative floor (10.0%), which rests on N=6 control ratios and is poorly constrained. |
 | Known-asteroid linking (3 objects) | SUPPORTED | Matches JPL Horizons; no unknown mover was found. |
 | ePSF photometry, Bayes factor, Gaia forced photometry, registration diagnostic | EXPERIMENTAL | Not independently reviewed; shared pixels; no published number depends on them. |
 | Injection-recovery, Planet X limit | EXPERIMENTAL | SIMULATED; assumed Gaussian source; limit in flux-error units only. |

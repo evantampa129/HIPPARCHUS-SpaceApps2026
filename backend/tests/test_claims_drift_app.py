@@ -18,8 +18,9 @@ def test_the_plain_sentences_carry_the_registry_numbers_and_their_condition():
     # RULE CHANGE (owner, 2026-12-15, audit C1): the RW Aur sentence is now the "likely, not confirmed" sentence: the ratio to one decimal
     # and the control-star change from the registry. A plain changed-result sentence (any other star) still says its condition.
     assert f"{float(REG['rw_aur.flux_ratio']):.1f} times brighter" in CASES["plain"]["rw_aur"]
-    assert f"changed by about {REG['rw_aur.control_deviation']}" in CASES["plain"]["rw_aur"]
-    assert "do not call it confirmed" in CASES["plain"]["rw_aur"]
+    assert f"differs by {REG['rw_aur.control_deviation']} ± {REG['rw_aur.control_error']}" in CASES["plain"]["rw_aur"]
+    # RULE CHANGE (owner 2026-12-16, audit): the sentence is kept within the 25-word cap, so "we do not call it confirmed" became "not confirmed".
+    assert "not confirmed" in CASES["plain"]["rw_aur"]
     assert _case("rw_aur")["kind"] == "likely" and _case("rw_aur")["label"] == "LIKELY CHANGED"
     assert "at one infrared colour" in SRC("plain.ts"), "the answer of every changed result says it too"
     assert "no clear change" in CASES["plain"]["wise0855"].lower() or "clear change" in CASES["plain"]["wise0855"].lower()

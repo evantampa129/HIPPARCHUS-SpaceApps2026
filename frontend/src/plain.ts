@@ -9,6 +9,9 @@ export const TOUR_BLIND = cases.tour.blind as {
   variables_total: number; variables_refused: number; steady_flagged: number; steady_n: number; steady_flagged_with_calibration: number; overall: string; evidence: string; doc: string;
 };
 
+/** One-sigma error of the control ratio in whole percent, from its stored ratio and significance (0 when no significance is stored). */
+export const controlErrorPercent = (p: Pair): number => (p.control_star && p.control_star.significance ? Math.round((Math.abs(p.control_star.ratio - 1) / Math.abs(p.control_star.significance)) * 100) : 0);
+
 /** How far the pair's control star moved from 1, in whole percent (the number the control-star line shows). */
 export const controlPercent = (p: Pair): number => (p.control_star ? Math.round(Math.abs(p.control_star.ratio - 1) * 100) : 0);
 
@@ -29,7 +32,10 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
   const n = r.comparisons.length;
-  if (kind === "likely") return `${name} looks about ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}, but a comparison star also changed by about ${controlPercent(p.control_star ? p : [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star) ?? p)}%, so we do not call it confirmed.`;
+  if (kind === "likely") {
+    const cp = p.control_star ? p : [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star) ?? p;
+    return `${name} looks ${times.toFixed(1)} times ${up ? "brighter" : "fainter"}. A comparison star differs by ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%, so a calibration shift cannot be ruled out; not confirmed.`;
+  }
   return `${name} got ${times.toFixed(2)} times ${up ? "brighter" : "fainter"} in ${Math.round(p.dt_days)} days, at one infrared colour.${n > 1 ? ` We looked at ${n} pairs of photos.` : ""}`;
 }
 

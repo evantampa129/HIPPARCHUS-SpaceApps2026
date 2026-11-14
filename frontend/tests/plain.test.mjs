@@ -62,7 +62,8 @@ const vd = await readFile(new URL("../src/verdict.ts", import.meta.url), "utf8")
 test("C1: a change whose control star moved beyond the floor is 'likely', in the chip, headline, sentence and how-sure line", () => {
   const pair = { flux_ratio: 2.5586, dt_days: 371.2, control_check: "outside_floor", control_star: { ratio: 0.8649, significance: -1.44 }, significance: 175, changed: true };
   const s = plainM.plainAnswer("RW Aurigae", "likely", pair, { comparisons: [pair] });
-  assert.equal(s, "RW Aurigae looks about 2.6 times brighter, but a comparison star also changed by about 14%, so we do not call it confirmed.");
+  // RULE CHANGE (owner 2026-12-16, audit): the comparison star "differs by 14% ± 9%" (its own error), not "also changed"; the sentence stays within the 25-word cap.
+  assert.equal(s, "RW Aurigae looks 2.6 times brighter. A comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out; not confirmed.");
   assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner 2026-12-16): same assertion, now on verdict.ts
   assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
   assert.match(rv, /runVerdict\(r\) === "likely" \? "Not confirmed/);

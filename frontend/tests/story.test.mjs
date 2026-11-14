@@ -28,8 +28,11 @@ test("the sources are present: MacTutor, Pliny, Schironi, Gysembergh et al., wit
 });
 
 test("the new-star story is worded as Pliny's, undated by Pliny, and read with caution", () => {
+  // RULE CHANGE (owner 2026-12-16, audit): dates use BC throughout (one form), and the precession values are the modern IAU 2006 rate and the rate Ptolemy reports.
   const all = paragraphs.join(" ");
-  assert.ok(all.includes("Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BCE; whether it was a nova or a comet is uncertain)"));
+  assert.ok(!/BCE/.test(all + readme), "one era form");
+  assert.ok(all.includes("now 50.29″ a year (IAU 2006)") && all.includes("at least 1° a century (about 36″ a year, per Ptolemy)"));
+  assert.ok(all.includes("Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BC; whether it was a nova or a comet is uncertain)"));
   assert.ok(all.includes("Historians read the story with caution"));
   assert.match(all, /precession/);
   assert.match(all, /wavelength/);

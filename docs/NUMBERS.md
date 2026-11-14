@@ -10,6 +10,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | rw_aur.flux_ratio | 2.56 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | rw_aur.formal_sigma | 175 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, portal |
 | rw_aur.control_deviation | 14% | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, slides, app, portal |
+| rw_aur.control_error | 9% | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, slides, app, portal |
 | rw_aur.dt_days | 371 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | rw_aur.valid_pairs | 8 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, slides, app, portal |
 | rw_aur.all_pairs | 1540 | `rw_aur_spherex-d1.json` | validated_real_observation | README, Judge Mode, report, app, portal |
@@ -145,7 +146,7 @@ Each line's evidence field is in [`docs/design/CARD_SOURCES.md`](design/CARD_SOU
 |---|---|---|
 | rw_aur | eyebrow | RW AURIGAE · D1 · 0.76 µm |
 | rw_aur | title | A young star that likely brightened |
-| rw_aur | key | Likely brighter ×2.56 at 0.76 µm, not confirmed: a control star moved 14% |
+| rw_aur | key | Likely brighter ×2.56 at 0.76 µm, not confirmed: a control star differs by 14% ± 9% |
 | rw_aur | detail | 371 days apart · 7/8 pairs ≥5σ with the central floor · 2/8 with the conservative floor · 8/8 statistical only |
 | barnard | eyebrow | BARNARD'S STAR · D6 · 4.7 µm |
 | barnard | title | Why we say no |

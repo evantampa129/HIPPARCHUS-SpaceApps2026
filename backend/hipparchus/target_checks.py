@@ -11,6 +11,7 @@ import copy
 from typing import Any
 
 from hipparchus import calibration_floor
+from hipparchus.compare import SAME_VISIT_DAYS
 
 LABEL = "EXPERIMENTAL: re-reads the outputs of this analysis and the stored stability run; it adds no new measurement."
 DETECTION_SIGMA = 5.0
@@ -25,6 +26,15 @@ def _row(rid: str, title: str, state: str, fraction: float | None, value: str, w
 
 def _pct(x: float) -> str:
     return f"{x * 100:.1f}%"
+
+
+def _stability_parts(cl: dict) -> str:
+    """What the stored checks of one claim are made of, from the stored counts, so the total agrees with the table of cells shown next to it."""
+    g, lo, wl = cl.get("settings_grid"), cl.get("leave_one_pair_out"), cl.get("wavelength_rule")
+    if not (g and lo and wl and cl.get("with_current_floors")):
+        return "Stored run over aperture, annulus, mask, calibration and leave-one-pair-out."
+    return (f"The {cl['n_checks']} checks are the {g[1]} aperture x annulus cells of the table, {lo[1]} leave-one-pair-out runs, 2 calibration floors "
+            f"(central and conservative) and {wl[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.")
 
 
 def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, floor: Any = "load") -> dict[str, Any]:
@@ -76,8 +86,18 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
                          f"{len(nulls)} same-visit pairs, largest {worst:.1f}σ",
                          "Two exposures of the same visit should not differ.", "null_tests"))
     else:
-        rows.append(_row("null", "Same-visit null test", "na", None, "no same-visit pair available",
-                         "A pair taken within 0.5 days is needed; none exists here. This is not a pass.", "null_tests"))
+        nts = analysis.get("null_test_status") or {}
+        n_sv = int(nts.get("same_visit_pairs") or 0)
+        if not nts:  # stored evidence has no status: count the pairs closer than the same-visit window from the stored epoch times
+            mjds = sorted(e["mjd"] for e in (analysis.get("epochs") or []) if isinstance(e, dict) and e.get("mjd") is not None)
+            n_sv = sum(1 for i, a in enumerate(mjds) for b in mjds[i + 1:] if b - a < SAME_VISIT_DAYS)
+        if n_sv:
+            rows.append(_row("null", "Same-visit null test", "na", None, f"{n_sv} same-visit pairs, none comparable",
+                             f"There are {n_sv} pairs taken within 0.5 days, but none can be compared: exposures of one visit see the star at different "
+                             "wavelengths or have flagged pixels. This is not a pass.", "null_tests"))
+        else:
+            rows.append(_row("null", "Same-visit null test", "na", None, "no same-visit pair available",
+                             "A pair taken within 0.5 days is needed; no two exposures of this target are that close. This is not a pass.", "null_tests"))
 
     # 5. Statistical significance
     best = max(comps, key=lambda c: abs(c.get("significance") or 0.0)) if comps else None
@@ -137,7 +157,7 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
         n, h = int(cl["n_checks"]), int(cl["n_holding"])
         st = "passed" if h == n else ("caution" if h * 2 >= n else "refused")
         rows.append(_row("stability", "Stability", st, h / n, f"{h} of {n} analysis settings hold",
-                         f"Claim: {cl.get('claim', '')}. Stored run over aperture, annulus, mask, calibration and leave-one-pair-out.", "robustness_current_floor.json"))
+                         f"Claim: {cl.get('claim', '')}. {_stability_parts(cl)}", "robustness_current_floor.json"))
     else:
         rows.append(_row("stability", "Stability", "na", None, "no stored stability run for this target",
                          "The stored run has no claim for this target. This is not a pass.", "robustness_current_floor.json"))

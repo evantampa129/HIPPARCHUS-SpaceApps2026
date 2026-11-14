@@ -19,7 +19,7 @@ ROWS = [
      "submission/evidence/multiplicity_by_pairs.json"),
     ("Bright stars saturate the detector.", "Bright red giants and Barnard's Star are too bright. {blind.var_refused} blind-test variables were refused.", TYPES[2],
      "We refuse them and say so. Refusing is the correct answer.", "Nothing to fix.", "submission/evidence/blind_test.json"),
-    ("Our own control star moved.", "A comparison star in the same two RW Aur photos changed by {rw_aur.control_deviation}, more than the {floor.conservative} cautious allowance.", TYPES[1],
+    ("Our own control star moved.", "A comparison star in the same two RW Aur photos differs by about {rw_aur.control_deviation} ± {rw_aur.control_error}, so a calibration shift cannot be ruled out.", TYPES[1],
      "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.", "More control stars from more SPHEREx fields.", "submission/evidence/rw_aur_spherex-d1.json"),
     ("A random sample mostly said we cannot tell.", "Of {random.sampled} stars drawn at random, {random.no_usable} had no usable epoch and only {random.valid_pairs} could be compared.", TYPES[1],
      "We say we cannot tell. This was a random sample, not a blind test.", "More epochs per star in the live mode.", "submission/evidence/random_search_summary.json"),

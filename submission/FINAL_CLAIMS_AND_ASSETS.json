@@ -51,10 +51,29 @@
   {
    "id": "rw_aur.control_deviation",
    "status": "validated_real_observation",
-   "claim": "A comparison (control) star changed by about 14% between the same two photos as the largest RW Aur change.",
+   "claim": "A comparison (control) star differs by about 14% between the same two photos as the largest RW Aur change (± 9%, see rw_aur.control_error).",
    "caveat": "More than the 10.0% conservative calibration allowance, so the RW Aur change is called likely, not confirmed.",
    "value": 0.13506988651916518,
    "display": "14%",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "submission/portal_texts.md"
+   ]
+  },
+  {
+   "id": "rw_aur.control_error",
+   "status": "validated_real_observation",
+   "claim": "The one-sigma error of that comparison star's ratio is about 9%, so its 14% difference is about 1.4 sigma.",
+   "caveat": "A calibration shift cannot be ruled out; this is why the RW Aur change is not confirmed.",
+   "value": 0.0936375283141705,
+   "display": "9%",
    "evidence": "submission/evidence/rw_aur_spherex-d1.json",
    "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
    "datasets": {

@@ -32,7 +32,7 @@ Extra, if there is time left: open RW Aurigae, press **Tools** at the top right,
 ## Talk about it (3 minutes)
 
 - Why is it better for a tool to say "I will not compare these" than to give a number every time?
-- The app says RW Aurigae looks brighter but calls it "Likely changed", not confirmed, because a comparison star also moved; it is an experimental measurement, not a discovery. What would you need before calling it confirmed?
+- The app says RW Aurigae looks brighter but calls it "Likely changed", not confirmed, because a comparison star differs too, by 14% ± 9%, so a calibration shift cannot be ruled out; it is an experimental measurement, not a discovery. What would you need before calling it confirmed?
 
 ## Teacher notes
 

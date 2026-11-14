@@ -28,7 +28,7 @@
  *  13.0–20.0 s  4 HIPPARCHUS            real app recording (search, archive answer, quality checks, comparison),
  *                                       then M20 proper motion of Barnard's Star against Gaia DR3 (EXPERIMENTAL; replaces the M18
  *                                       forced-photometry shot at equal length, 80 frames)
- *  20.0–26.0 s  5 REAL RESULTS          M13 RW Aur likely brighter x2.56, not confirmed (a comparison star also changed by about 14%); M14 Barnard's Star 0/58 usable, refused;
+ *  20.0–26.0 s  5 REAL RESULTS          M13 RW Aur likely brighter x2.56, not confirmed (a comparison star differs by 14% ± 9%); M14 Barnard's Star 0/58 usable, refused;
  *                                       M06 Kleopatra vs JPL Horizons, "KNOWN ASTEROID, NOT PLANET X"
  *  26.0–29.4 s  6 IDENTITY              HIPPARCHUS, THE UNIVERSE IS NEVER STILL., AETHENOVA (logos labelled AI-generated)
  * Captions: src/captions.ts (burned in + .srt). Audio: synthesised ambient bed, no voice, no music.
@@ -66,7 +66,7 @@ export const Hipparchus: React.FC = () => (
       <SceneFade><SceneManim src="manim/m20_proper_motion.mp4" headline="DOES IT MOVE THE WAY GAIA SAYS?" startFrom={M.m20} note="experimental, proper motion" /></SceneFade>
     </Sequence>
     <Sequence name="5a RW Aur" from={T.errors} durationInFrames={len(T.errors, T.barnard)}>
-      <SceneFade><SceneManim src="manim/m13_uncertainty.mp4" headline="RW AUR: LIKELY BRIGHTER ×2.56" startFrom={M.m13} tag="NOT CONFIRMED" note="a comparison star also changed by about 14%" /></SceneFade>
+      <SceneFade><SceneManim src="manim/m13_uncertainty.mp4" headline="RW AUR: LIKELY BRIGHTER ×2.56" startFrom={M.m13} tag="NOT CONFIRMED" note="a comparison star differs by 14% ± 9%" /></SceneFade>
     </Sequence>
     <Sequence name="5b Barnard refused" from={T.barnard} durationInFrames={len(T.barnard, T.moving)}>
       <SceneFade><SceneManim src="manim/m14_barnard_refusal.mp4" headline="BARNARD’S STAR: 0/58 USABLE" startFrom={M.m14} note="saturated, comparison refused" /></SceneFade>

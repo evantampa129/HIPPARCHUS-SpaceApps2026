@@ -172,7 +172,7 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
         rows = [[mono(c["a"]), mono(c["b"]), num(c["dt_days"]), num(c["lambda_a_um"], 3),
                  f"{num(c['flux_a']['flux'])}$\\pm${num(c['flux_a']['flux_err'])}", f"{num(c['flux_b']['flux'])}$\\pm${num(c['flux_b']['flux_err'])}",
                  num(c["flux_ratio"]), num(c["significance"]), "change" if c["changed"] else "no change"] for c in comps]
-        P.table("Valid pairs. Fluxes are in pipeline image units; the ratio is the claim, not an absolute calibration.",
+        P.table("Valid pairs. Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.",
                 ["epoch a", "epoch b", "dt (d)", "$\\lambda$ ($\\mu$m)", "flux a", "flux b", "b/a", "$\\sigma$", "verdict"],
                 rows, "llrrrrrrl", r"\scriptsize")
         P.figure("pairs", "Flux difference of every valid pair with its propagated error, and the same quantity for a field star measured the same way.")
@@ -209,7 +209,7 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     P.section("Limits")
     P.items(["The aperture is a fixed circle, not a PSF fit; a change in PSF width between visits leaks into the ratio for small apertures (see the robustness grid).",
              "Only pairs at matching wavelength are compared, so most possible pairs are refused by design.",
-             "Fluxes are in pipeline image units; the ratio is the claim, not an absolute calibration.",
+             "Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.",
              "Coordinates centre the cutout only; a fast-moving star is followed by re-centroiding."])
 
     cut = [e["provenance"]["cutout"]["url"] for e in ev["epochs"] if e["provenance"].get("cutout")]

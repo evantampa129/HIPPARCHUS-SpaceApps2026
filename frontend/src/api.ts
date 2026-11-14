@@ -121,7 +121,7 @@ export interface Robustness {
   source: string; verdict: string; floors: { central: number; conservative: number } | null; floor_note?: string | null;
   run?: { kind: "stored"; n_epochs: number; n_usable: number; detector: string; file: string } | null;
   settings: { apertures_px: number[]; annuli_px: [number, number][]; rule: string };
-  claims: { claim: string; verdict: string; n_checks: number; n_holding: number }[];
+  claims: { claim: string; verdict: string; n_checks: number; n_holding: number; settings_grid?: [number, number]; leave_one_pair_out?: [number, number]; wavelength_rule?: [number, number]; with_current_floors?: { central: boolean; conservative: boolean } }[];
   stability: StabilityCell[];
   trials: { n_tests: number; p_any_false_alarm: number; sigma_bonferroni: number } | null;
 }

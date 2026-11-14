@@ -18,7 +18,7 @@ Can two SPHEREx exposures of the same star be compared at all, and if they can, 
 
 | Target | Epochs | Usable | Valid pairs | Outcome |
 |---|---|---|---|---|
-| RW Aurigae | 56 | 18 | 8 | likely changed, not confirmed (a control star moved 14%), up to ×2.56 at 0.76 µm |
+| RW Aurigae | 56 | 18 | 8 | likely changed, not confirmed (a control star differs by 14% ± 9%), up to ×2.56 at 0.76 µm |
 | WISE 0855 | 45 | 37 | 27 | no significant change (largest 1.93σ) |
 | Barnard's Star | 58 | 0 | 0 | refused: flagged pixels on the star in every epoch |
 

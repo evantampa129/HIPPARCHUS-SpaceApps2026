@@ -161,8 +161,8 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
                 {bandCh.map((um, k) => <option key={k} value={k}>ch {k + 1} — {um.toFixed(3)} µm</option>)}
               </select>
             </label>}
-            <fieldset className="units"><legend>Flux unit</legend>
-              <label className="check"><input type="radio" name="unit" checked={unit === "native"} onChange={() => setUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
+            <fieldset className="units"><legend>Flux unit (default: MJy/sr summed over aperture pixels)</legend>
+              <label className="check"><input type="radio" name="unit" checked={unit === "native"} onChange={() => setUnit("native")} /> MJy/sr summed over aperture pixels (as measured)</label>
               <label className="check"><input type="radio" name="unit" checked={unit === "mjy"} onChange={() => setUnit("mjy")} /> mJy (converted)</label>
             </fieldset>
             {chan != null && <button onClick={() => onOpenChannel((band - 1) * 17 + chan)}>Show this channel on the sky →</button>}
@@ -194,7 +194,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
 
           <figure className="plot">
             <svg viewBox={`0 0 ${FR.W} ${FR.H}`} role="img" aria-label={`Flux versus wavelength for ${meas.length} measured exposures, in ${unitLabel}.`}>
-              <Axes xr={lr} yr={fr} xt={ticks(lr[0], lr[1])} yt={ticks(fr[0], fr[1])} xlab="Wavelength at star (µm)" ylab={unit === "native" ? "Flux (MJy/sr × pixels)" : "Flux in aperture (mJy)"} xfmt={(v) => String(v)} />
+              <Axes xr={lr} yr={fr} xt={ticks(lr[0], lr[1])} yt={ticks(fr[0], fr[1])} xlab="Wavelength at star (µm)" ylab={unit === "native" ? "Flux (MJy/sr summed over aperture pixels)" : "Flux in aperture (mJy)"} xfmt={(v) => String(v)} />
               {lc != null && <rect className="chanv" x={X2(lc - tol * medBw)} width={X2(lc + tol * medBw) - X2(lc - tol * medBw)} y={FR.T} height={FR.H - FR.T - FR.B} />}
               {meas.map((p) => {
                 const x = X2(p.wavelength_um), y = Y2(val(p)), c = civ(t01(p.mjd));

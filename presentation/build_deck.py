@@ -259,7 +259,7 @@ text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: 
 # 6. RELEVANCE
 s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · RESULTS ARE REAL, THE MAP IS SIMULATED")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
-        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star moved 14%)"),
+        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star differs by 14% ± 9%)"),
         ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no significant change"),
         ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
 for r, row in enumerate(rows):
