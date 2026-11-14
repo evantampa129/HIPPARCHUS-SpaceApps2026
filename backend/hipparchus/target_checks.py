@@ -68,13 +68,15 @@ def build(analysis: dict[str, Any], robustness: dict[str, Any] | None = None, fl
     rows.append(_row("wavelength", "Wavelength rule", st, frac, f"{wm:,} of {total_pairs:,} pairs refused for wavelength mismatch", why, "refused_pairs.wavelength_mismatch"))
 
     # 3. Pair compatibility
-    other = sum(int(v) for k, v in refused.items() if k != "wavelength_mismatch")
+    # A pair can carry several refusal reasons, so the reasons are listed one by one and never added up (they used to sum to more than the number of pairs).
+    other_reasons = {k: int(v) for k, v in refused.items() if k != "wavelength_mismatch" and int(v) > 0}
+    other = len(other_reasons)
     if comps:
         st, why = "passed", "These pairs have the same detector, a valid wavelength match and clean pixels in both exposures."
     else:
         st, why = "refused", "No pair survived the quality and wavelength rules, so no change can be claimed."
     rows.append(_row("pairs", "Pair compatibility", st, len(comps) / total_pairs if total_pairs else 0.0,
-                     f"{len(comps)} of {total_pairs:,} pairs comparable", why + (f" {other:,} other pairs were refused (flagged or invalid pixels)." if other else ""),
+                     f"{len(comps)} of {total_pairs:,} pairs comparable", why + (" Other reasons for refusing pairs (a pair can have more than one): " + ", ".join(f"{k.replace('_', ' ')} in {v:,}" for k, v in other_reasons.items()) + "." if other else ""),
                      "comparisons, refused_pairs"))
 
     # 4. Same-visit null test

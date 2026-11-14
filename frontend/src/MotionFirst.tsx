@@ -2,7 +2,7 @@
 // Inputs: GET /motion_summary/{id} (stored parallax-corrected fit and the catalogue values). Draws nothing when no such evidence exists. EXPERIMENTAL, not a detection claim.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
-import { MotionSummary, catalogueLine, fitDetailLine, motionSentence, oldFitLine, validSummary } from "./motionFirst";
+import { MotionSummary, catalogueLine, fitDetailLine, motionSentence, oldFitLine, saturationNote, validSummary } from "./motionFirst";
 
 export default function MotionFirst({ id, live = false }: { id: string; live?: boolean }) {
   const [m, setM] = useState<MotionSummary | null>(null);
@@ -16,6 +16,7 @@ export default function MotionFirst({ id, live = false }: { id: string; live?: b
       <h2>{m.name} moves <span className="tag">EXPERIMENTAL</span></h2>
       <p className="big" data-testid="motion-sentence">{motionSentence(m)}</p>
       <p className="hint">{fitDetailLine(m)}</p>
+      {saturationNote(id, m) && <p className="hint" data-testid="motion-saturation-note">{saturationNote(id, m)}</p>}
       <ul className="hint" data-testid="motion-catalogues">
         {m.catalogues.map((c) => <li key={c.label}>{catalogueLine(c)} <span className="mono">Source: {c.source}</span></li>)}
       </ul>

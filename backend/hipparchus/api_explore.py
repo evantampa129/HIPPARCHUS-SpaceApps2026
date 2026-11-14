@@ -722,3 +722,23 @@ def pair_pixels(aid: str = AID, pid: int = Path(..., ge=0, le=100_000)) -> dict:
             "significance": _num(c.get("significance")), "dt_days": _num(c.get("dt_days")),
             "note": "b is resampled onto a's pixel grid (bilinear) before subtracting; the masked "
                     "layer is the union of both epochs' flags and pixels outside b's footprint."}
+
+
+@router.get("/cached")
+def analysis_cached(ra: float = Query(..., ge=0.0, lt=360.0), dec: float = Query(..., ge=-90.0, le=90.0), detector: str = Query(...),
+                    fov_arcmin: str | None = Query(None)) -> dict:
+    """Is this exact analysis already answered without a new archive request? (fix round M10: a shared link restores its result only when it is free)
+
+    True for a stored preset at the default field (its cutouts are all in the cache) or when the same position, detector and field is still in memory.
+    Display aid only: it computes nothing and requests nothing from the archive."""
+    import time
+    api = _api()
+    choice = api._fov(fov_arcmin)
+    stored = bool(choice.is_default and api._stored_preset(ra, dec, detector))
+    with api._LOCK:
+        now = time.monotonic()
+        memory = any(
+            isinstance(it.get("request"), tuple) and it["request"][:3] == (ra, dec, detector) and (len(it["request"]) == 5) == choice.is_default
+            and (choice.is_default or it["request"][5] == choice.arcmin) and it["expires_at"] > now
+            for it in api._RESULTS.values())
+    return {"cached": stored or memory, "stored_preset": stored}

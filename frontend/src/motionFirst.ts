@@ -29,3 +29,10 @@ export function validSummary(m: unknown): m is MotionSummary {
   const t = m as MotionSummary | null;
   return !!t && typeof t.speed_arcsec_yr === "number" && typeof t.compass === "string" && Array.isArray(t.catalogues);
 }
+
+/** Barnard's Star saturates SPHEREx in every epoch (barnard_spherex-d6.json: 0 of 58 usable, flagged pixels on the star in all 58), so say how the motion was still measured. */
+export function saturationNote(id: string, m: Pick<MotionSummary, "n_epochs">): string | null {
+  return id === "barnard"
+    ? `All ${m.n_epochs} frames used here are saturated at the core of the star. The centroid is measured from the unflagged pixels in the wings around the core, which is why the position can be used even though the brightness cannot.`
+    : null;
+}

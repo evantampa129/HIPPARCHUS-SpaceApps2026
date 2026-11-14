@@ -16,3 +16,11 @@ export function neossatSummary(a: NeossatAnswer): string {
   if (n === 0) return a.reason ?? "CADC lists no NEOSSat observation that covers this position.";
   return `CADC lists ${n} NEOSSat observation${n === 1 ? "" : "s"} that cover${n === 1 ? "s" : ""} this position (newest first${n >= 25 ? "; the list stops at 25" : ""}).`;
 }
+
+/** A failed request in plain words: never the server's raw JSON (a float_parsing error body, for instance). */
+export function neossatErrorText(message: string | null): string {
+  const m = message ?? "";
+  if (/^\s*[\[{]/.test(m) || /float_parsing|"loc"|"type"|"msg"/.test(m)) return "The NEOSSat service did not accept the request. Try again, or open the CADC archive directly.";
+  if (/^5\d\d\b/.test(m) || /unavailable|timeout|timed out|Failed to fetch/i.test(m)) return "The CADC archive is unavailable at the moment. Try again later.";
+  return m.length > 0 && m.length < 160 ? m : "The NEOSSat list is unavailable at the moment.";
+}

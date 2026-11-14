@@ -5,6 +5,7 @@ import { OfficialTargets, OfficialTarget, PositionResult, UseOfficialCoordinates
 import { PositionInputs, SEVERITY_LABEL, blockingWarnings, inputsKey, noticeLines, positionParams } from "./position";
 import { FovLimitsLite, checkFov, fmtArcmin, fovNotice } from "./urlstate";
 import Info from "./Info";
+import { FOV_REFRESH_NOTE } from "./fovNote";
 
 // What the server made of the typed position, kept next to the form. We ask /position after the person stops typing (the answer carries the parsed
 // decimals, the proper-motion shift and the cutout warnings) and drop any answer that belongs to older text.
@@ -78,13 +79,13 @@ export function OfficialTargetsPanel({ onUse }: { onUse: (u: UseOfficialCoordina
           <ul className="official-list">
             {data.targets.map((t: OfficialTarget) => (
               <li key={t.id} data-testid={`official-${t.id}`}>
-                <p><b>{t.name}</b> <span className={`cov cov-${t.status}`}>{t.status}</span></p>
+                <p><b>{t.name}</b> <span className={`cov cov-${t.status}`} data-status={t.status}>{STATUS_TEXT[t.status] ?? t.status}</span></p>
                 <p className="hint">{t.note}</p>
                 {t.levels && (
                   <dl className="levels" data-testid={`levels-${t.id}`}>
                     {Object.entries(t.levels).map(([k, v]) => (
                       <div key={k} data-level={k}>
-                        <dt><span className="mono">{k}</span>: <b className={v.value === true ? "okt" : v.value === false ? "badt" : "warn"}>{v.value === true ? "yes" : v.value === false ? "no" : "not established"}</b></dt>
+                        <dt><span data-code={k}>{LEVEL_TEXT[k] ?? k}</span>: <b className={v.value === true ? "okt" : v.value === false ? "badt" : "warn"}>{v.value === true ? "yes" : v.value === false ? "no" : "not established"}</b></dt>
                         <dd className="hint">{v.evidence}</dd>
                       </div>
                     ))}
@@ -108,6 +109,16 @@ export function OfficialTargetsPanel({ onUse }: { onUse: (u: UseOfficialCoordina
     </section>
   );
 }
+
+// Minor (owner 2026-12-17): the page shows plain words, not the internal level and status names (they stay in data attributes for the tests).
+const STATUS_TEXT: Record<string, string> = {
+  PRESET_WITH_STORED_EVIDENCE: "stored result available", PRESET_REFUSED_BY_DESIGN: "refused by design (saturated)", LIVE_RESOLVE_ONLY_NOT_TESTED: "live lookup only, not tested",
+  NOT_COVERED: "not covered", SEE_LEVELS: "see the levels below",
+};
+const LEVEL_TEXT: Record<string, string> = {
+  SEARCH_SUPPORTED: "Search works", OBSERVATIONS_AVAILABLE: "Observations available", TEMPORAL_VIEW_VERIFIED: "Time series checked", SPECTRAL_VIEW_VERIFIED: "Spectrum checked",
+  SCIENTIFIC_MEASUREMENT_VALIDATED: "Brightness measurement validated",
+};
 
 interface FovControlProps { value: string; onChange: (v: string) => void; limits: FovLimitsLite; storedOnly: boolean; disabled?: boolean }
 
@@ -133,7 +144,8 @@ export function FovControl({ value, onChange, limits, storedOnly, disabled }: Fo
         </label>
         <button type="button" onClick={() => onChange(String(limits.default_arcmin))} disabled={check.ok && check.isDefault}>Use the default ({limits.default_arcmin} arcmin)</button>
       </div>
-      <p className="hint" id="fov-help">{limits.min_arcmin}–{limits.max_arcmin} arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer.</p>
+      <p className="hint" id="fov-help">{limits.min_arcmin}–{limits.max_arcmin} arcmin. Larger fields follow faster sources but need a live archive request. A larger field means a bigger transfer from IRSA, so the run takes longer. A larger field can also reduce the epochs that can be used, and so change the answer: the default ({limits.default_arcmin} arcmin) is the one we recommend.</p>
+      <p className="hint" id="fov-refresh" data-testid="fov-refresh">{FOV_REFRESH_NOTE}</p>
       <div className="posinfo" id="fov-status" role="status" aria-live="polite" data-testid="fov-status">
         {notice.kind !== "default" && <p className={notice.kind === "error" || notice.kind === "stored-only" ? "warn" : "hint"} data-kind={notice.kind}>{notice.text}</p>}
       </div>

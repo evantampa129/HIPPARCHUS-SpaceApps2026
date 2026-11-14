@@ -20,6 +20,7 @@ export default function OpticalCheck({ id }: { id: string }) {
         <polyline fill="none" stroke="currentColor" strokeWidth="1.2" points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
         {pts.map((p) => <circle key={p.date} cx={p.x} cy={p.y} r="3"><title>{`${p.date}: g ${p.g.toFixed(2)}`}</title></circle>)}
       </svg>
+      <p className="hint" data-testid="optical-dates-note">"21 of 81 SPHEREx dates" counts the SPHEREx exposure dates of the stored archive listing (81) that have clean optical data (21); a live run lists only the epochs the archive returns for the chosen field and detector (8 in our last live run), so the two numbers differ.</p>
       <p className="hint">{o.n_clean_dates} dates with clean optical data ({o.n_clean_measurements} measurements). Source: {o.source}. {o.caveat}</p>
     </section>
   );

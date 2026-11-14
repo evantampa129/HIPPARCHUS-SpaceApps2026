@@ -1,0 +1,124 @@
+{
+ "note": "Same numbers, same chip, in the app (frontend/src/verdict.ts), the backend mirror (backend/hipparchus/display_verdict.py), the README and Judge Mode. RULE CHANGE owner 2026-12-17.",
+ "cases": [
+  {
+   "name": "Epsilon Indi B: x1.20, central floor passes, cautious floor 1.7 sigma, 0 of 2 pairs survive it",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 9,
+     "significance_with_floor": 6.1,
+     "significance_with_floor_conservative": 1.7,
+     "control_check": "within_floor"
+    },
+    {
+     "changed": true,
+     "significance": 8,
+     "significance_with_floor": 5.4,
+     "significance_with_floor_conservative": 1.6,
+     "control_check": "within_floor"
+    }
+   ],
+   "chip": "likely"
+  },
+  {
+   "name": "a pair passes the cautious floor and its comparison star agrees",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 30,
+     "significance_with_floor": 20,
+     "significance_with_floor_conservative": 9,
+     "control_check": "within_floor"
+    },
+    {
+     "changed": true,
+     "significance": 6,
+     "significance_with_floor": 2,
+     "significance_with_floor_conservative": 1,
+     "control_check": "within_floor"
+    }
+   ],
+   "chip": "changed"
+  },
+  {
+   "name": "passes the cautious floor but the comparison star is outside its floor",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 30,
+     "significance_with_floor": 20,
+     "significance_with_floor_conservative": 9,
+     "control_check": "outside_floor"
+    }
+   ],
+   "chip": "likely"
+  },
+  {
+   "name": "passes the cautious floor but there is no comparison star",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 30,
+     "significance_with_floor": 20,
+     "significance_with_floor_conservative": 9,
+     "control_check": "no_control_star"
+    }
+   ],
+   "chip": "likely"
+  },
+  {
+   "name": "photon noise only, nothing passes the central floor",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 9,
+     "significance_with_floor": 3,
+     "significance_with_floor_conservative": 1,
+     "control_check": "within_floor"
+    }
+   ],
+   "chip": "notsig"
+  },
+  {
+   "name": "no pair reaches 5 sigma",
+   "pairs": [
+    {
+     "changed": false,
+     "significance": 2,
+     "significance_with_floor": null,
+     "significance_with_floor_conservative": null,
+     "control_check": "within_floor"
+    }
+   ],
+   "chip": "notsig"
+  },
+  {
+   "name": "no valid pair",
+   "pairs": [],
+   "chip": "refused"
+  },
+  {
+   "name": "legacy pairs without floor numbers, comparison star within floor",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 9,
+     "control_check": "within_floor"
+    }
+   ],
+   "chip": "changed"
+  },
+  {
+   "name": "legacy pairs without floor numbers, comparison star outside floor",
+   "pairs": [
+    {
+     "changed": true,
+     "significance": 9,
+     "control_check": "outside_floor"
+    }
+   ],
+   "chip": "likely"
+  }
+ ]
+}

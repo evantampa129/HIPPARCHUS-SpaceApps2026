@@ -165,7 +165,7 @@ export function Gallery({ targets, onOpen, busy = false, search, storyHref, read
       <Astronomer cases={cases} targets={targets} onOpen={onOpen} busy={busy} />
       {search}
       {others.length > 0 && (
-        <details className="more" data-testid="more-stars"><summary>More stars</summary>
+        <details className="more" data-testid="more-stars" open><summary>More stars: all five presets are here</summary>
           <p>{others.map((t) => <button key={t.id} type="button" className="btn" disabled={busy} onClick={() => onOpen(t)}>{t.name}</button>)}</p>
         </details>
       )}

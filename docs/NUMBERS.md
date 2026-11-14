@@ -75,8 +75,8 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | followup.empty_sky_snr5 | 38% | `injection_completeness.json` | synthetic_test | README, Judge Mode, app |
 | followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README, slides |
 | followup.empty_sky_snr7 | 99.5% | `injection_completeness.json` | synthetic_test | README |
-| followup.empty_sky_null_robust_sd | 0.37 | `injection_completeness.json` | experimental_real_observation | README, report |
-| followup.field_sources_ge5 | 22 of 62 | `injection_completeness.json` | experimental_real_observation | README, report |
+| followup.empty_sky_null_robust_sd | 0.37 | `injection_completeness.json` | experimental_real_observation | report |
+| followup.field_sources_ge5 | 22 of 62 | `injection_completeness.json` | experimental_real_observation | report |
 | followup.holdout_stars | 3 | `calibration_followup_result.json` | experimental_real_observation | README, Judge Mode, report, slides, app, portal |
 | fainter.wasp18_valid | 92 | `fainter_stars.json` | experimental_real_observation | Judge Mode, report, app |
 | fainter.wasp18_flagged | 21 | `fainter_stars.json` | experimental_real_observation | README, Judge Mode, report, slides, app |

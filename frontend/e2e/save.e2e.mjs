@@ -86,7 +86,8 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("home-cases").waitFor();
     const top = await page.getByTestId("home-cases").locator("article.case").first().evaluate((n) => n.getBoundingClientRect().top);
-    assert.ok(top < 830, `the first card starts at ${Math.round(top)} px, below the fold`);
+    // RULE CHANGE (owner 2026-12-17, M9): the first card starts clearly above the fold, below 760 px (it was 829 px).
+    assert.ok(top < 760, `the first card starts at ${Math.round(top)} px, below the fold`);
     await page.close();
   });
 });

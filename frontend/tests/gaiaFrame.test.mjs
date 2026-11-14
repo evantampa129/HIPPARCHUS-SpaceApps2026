@@ -26,3 +26,11 @@ test("brighter sources get larger marks within bounds; the path and the validato
   assert.equal(G.validGaia({ sources: [], shape: [1], status: "ok" }), false);
   assert.equal(G.validGaia(null), false);
 });
+
+test("an overlay that is on but not drawn always says why, and a capped one says so", () => {
+  assert.match(G.overlayStatus("Gaia DR3", null, true, false), /could not be loaded/);
+  assert.match(G.overlayStatus("Gaia DR3", null, false, true), /Loading/);
+  const empty = { status: "ok", sources: [], shape: [29, 29], catalogue: "c", epoch_year: 2025.6, reason: null, label: "" };
+  assert.match(G.overlayStatus("CatWISE2020", empty, false, true), /flagged/);
+  assert.match(G.gaiaCaption({ ...empty, sources: Array.from({ length: 150 }, (_, i) => ({ id: String(i), g: 10, ra: 0, dec: 0, x: 1, y: 1, moves: false })), n_in_frame: 400 }), /150 brightest of 400/);
+});

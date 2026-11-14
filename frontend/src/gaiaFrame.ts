@@ -20,8 +20,18 @@ export function gaiaCaption(g: GaiaFrame, name = "Gaia DR3"): string {
   if (g.status !== "ok") return `${name} positions are not shown: ${g.reason ?? "unavailable"}`;
   const n = g.sources.length;
   const moving = g.sources.filter((s) => s.moves).length;
-  return `${g.catalogue}: ${n} source${n === 1 ? "" : "s"} in this frame, moved to ${g.epoch_year.toFixed(2)} with their proper motion${moving ? ` (${moving} fast-moving, drawn as squares)` : ""}. Display only.`;
+  // Minor (owner 2026-12-17): say when the overlay is capped (the server keeps the 150 brightest of the n_in_frame sources of a crowded field).
+  const capped = g.n_in_frame != null && g.n_in_frame > n ? ` (the ${n} brightest of ${g.n_in_frame}; the overlay is capped at ${n})` : "";
+  return `${g.catalogue}: ${n} source${n === 1 ? "" : "s"}${capped} in this frame, moved to ${g.epoch_year.toFixed(2)} with their proper motion${moving ? ` (${moving} fast-moving, drawn as squares)` : ""}. Display only.`;
 }
 
 // The radius of a source mark in pixels of the frame: brighter sources are larger, between 0.6 and 1.6 pixels.
 export const markRadius = (g: number | null): number => (g == null ? 0.6 : Math.min(1.6, Math.max(0.6, 1.6 - (g - 6) * 0.1)));
+
+/** M12 (owner 2026-12-17): what the page says under the frame while an overlay is switched on but not drawn (loading, failed, or the frame is flagged and has no sources). Never silence. */
+export function overlayStatus(name: string, g: GaiaFrame | null, failed: boolean, flaggedFrame: boolean): string | null {
+  if (failed) return `${name} positions could not be loaded for this frame, so none are drawn.`;
+  if (!g) return `Loading ${name} positions for this frame…`;
+  if (g.status === "ok" && g.sources.length === 0) return `${name} lists no source inside this frame${flaggedFrame ? " (this frame is flagged; the overlay is drawn on flagged frames too)" : ""}, so nothing is drawn.`;
+  return null;
+}

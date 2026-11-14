@@ -17,3 +17,12 @@ test("count wording", () => {
   assert.match(N.neossatSummary({ ...base, status: "ok", observations: [o] }), /1 NEOSSat observation that covers/);
   assert.match(N.neossatSummary({ ...base, status: "ok", observations: [o, o] }), /2 NEOSSat observations that cover /);
 });
+test("an error body is never shown raw", () => {
+  const raw = '[{"type":"float_parsing","loc":["query","dec"],"msg":"Input should be a valid number"}]';
+  assert.doesNotMatch(N.neossatErrorText(raw), /float_parsing|loc|\[/);
+  assert.match(N.neossatErrorText("503 Service Unavailable"), /unavailable/);
+});
+test("the request URL has exactly one query string and no trailing question mark", async () => {
+  const api = await readFile(new URL("../src/api.ts", import.meta.url), "utf8");
+  assert.match(api, /path\.includes\("\?"\) \? "&" : "\?"/);
+});

@@ -252,12 +252,31 @@ def proper_motion_section() -> str:
     m1 = lambda x: f"{abs(x):.1f}"  # noqa: E731
     # The page text must match the evidence file.
     assert abs(b["published"]["diff_E_sigma"]) < 0.5 and abs(w["published"]["diff_total_sigma"]) < 2 and abs(e["published"]["diff_E_sigma"]) > 3
+    # B3 (owner 2026-12-17): the parallax-corrected numbers are the primary ones, exactly as in the app and the README; the old fit stays below, labelled "without parallax".
+    pp = json.loads((EVID / "proper_motion_parallax.json").read_text())["targets"]
+    prim_rows = []
+    for key, ref_pick in (("barnard", 0), ("eps_ind_b", 1), ("wise0855", 0)):
+        t_ = pp[key]
+        nf = t_["new_fit_with_parallax"]
+        of = t_["old_fit_recomputed_without_parallax"]
+        cmp_ = t_["comparisons"][ref_pick]
+        cat = cmp_["catalogue"]["label"].split(" (")[0]
+        cat_total = cmp_["new_fit"]["catalogue_total_arcsec_yr"]
+        prim_rows.append(
+            f"<tr><td>{esc(t_['name'])}</td><td>{nf['n_selected']}</td><td><b>{nf['mu_total_arcsec_yr']:.2f} ± {nf['mu_total_err']:.2f}</b>, toward {esc(nf['compass'])}</td>"
+            f"<td>{esc(cat)} {cat_total:.2f}</td><td>{cmp_['new_fit']['diff_total_sigma']:+.1f}σ</td><td>{of['mu_total_arcsec_yr']:.2f} ± {of['mu_total_err']:.2f}</td></tr>")
+    prim_table = ("<table><thead><tr><th>Target</th><th>Epochs used</th><th>Speed with parallax removed (arcsec per year)</th><th>Published</th><th>Difference</th>"
+                  "<th>Without parallax (old fit)</th></tr></thead><tbody>" + "".join(prim_rows) + "</tbody></table>")
     shutil.copy(ROOT / "report" / "figures" / "proper_motion.png", OUT / "img" / "proper_motion.png")
     return f"""
-<section id='proper-motion' class='case' aria-label='Proper motion against published values'><h2>Does the centroid move the way Gaia says? · EXPERIMENTAL</h2>
+<section id='proper-motion' class='case' aria-label='Proper motion against published values'><h2>Does the centroid move the way the catalogues say? · EXPERIMENTAL</h2>
 <p>A Gaussian is fitted to each stored cutout, the centroid is converted to RA/Dec with that epoch's WCS and a straight line is fitted in time (an extra scatter term is added when epochs disagree more than their errors say). Selection rules were fixed before the fits. Arcsec per year; no data were downloaded.</p>
+{prim_table}
+<p class='small'>Parallax is fixed to a cited value (Barnard's Star: Gaia DR3; Epsilon Indi B: Gaia DR3 of ε Indi A, because the Gaia row of B has RUWE 4.30 and is not reliable; WISE 0855: Kirkpatrick et al. 2021), since 180 to 533 days cannot fit it. Epsilon Indi B is compared with Chen et al. 2022 (4.71); Gaia DR3 gives 4.68 for its row, flagged unreliable. <a href='{REPO}/blob/main/submission/evidence/proper_motion_parallax.json'>proper_motion_parallax.json</a>.</p>
+<p><b>Barnard's Star</b> agrees with Gaia DR3 (10.29 against 10.39 arcsec per year). All 46 frames used are saturated at the core, so its brightness stays refused; the centroid uses the unflagged wings. <b>Epsilon Indi B</b> agrees with Chen et al. 2022 (4.68 against 4.71). <b>WISE 0855</b> agrees with Kirkpatrick et al. 2021 (8.23 against 8.15). Epsilon Indi B has only two epoch groups 533 days apart and its cutouts were centred on the predicted position, so this is not a blind detection, and its quoted errors are probably too small.</p>
+<h3>Without parallax (the earlier straight-line fit, kept as it was)</h3>
 <table><thead><tr><th>Target</th><th>Epochs used</th><th>Measured (E, N) or total</th><th>Published</th><th>Difference</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
-<p><b>Barnard's Star</b> agrees with Gaia DR3 within 0.4σ (but it is saturated in all 58 epochs, so its brightness stays refused). <b>WISE 0855</b> agrees with Luhman 2014 within 1.9σ, which is not a precise test with 21 epochs. <b>Epsilon Indi B</b> differs from Gaia by about 3σ: <b>not a match</b>, and its quoted errors are probably too small (two epoch groups 533 days apart). A follow-up check (EXPERIMENTAL) finds that most of the offset is parallax, which the straight-line fit ignores: with the Gaia parallax subtracted, the same 10 epochs give {m1(sy['parallax']['diff_E_sigma'])}σ and {m1(sy['parallax']['diff_N_sigma'])}σ from Gaia. A per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not explain it, and on the 4-epoch subset that has such offsets the result is mixed (−{m1(sy['parallax_and_wcs_offset_subset']['diff_E_sigma'])}σ in E but +{m1(sy['parallax_and_wcs_offset_subset']['diff_N_sigma'])}σ in N with both corrections). The quoted errors are still probably too small.</p>
+<p>Without parallax, <b>WISE 0855</b> is 1.9σ from Luhman 2014 and <b>Epsilon Indi B</b> differs from Gaia by about 3σ. A follow-up check (EXPERIMENTAL) finds that most of these offsets are parallax, which the straight-line fit ignores: with the Gaia parallax subtracted, the same 10 Epsilon Indi B epochs give {m1(sy['parallax']['diff_E_sigma'])}σ and {m1(sy['parallax']['diff_N_sigma'])}σ from Gaia. A per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not explain it, and on the 4-epoch subset that has such offsets the result is mixed (−{m1(sy['parallax_and_wcs_offset_subset']['diff_E_sigma'])}σ in E but +{m1(sy['parallax_and_wcs_offset_subset']['diff_N_sigma'])}σ in N with both corrections).</p>
 <img src='img/proper_motion.png' alt='Per-epoch centroids and fitted proper motion for WISE 0855, Barnard&#39;s Star and Epsilon Indi B' style='max-width:100%'>
 <p class='muted'>Evidence: <a href='{REPO}/blob/main/submission/evidence/proper_motion.json'>proper_motion.json</a>, <a href='{REPO}/blob/main/submission/evidence/eps_ind_b_systematics.json'>eps_ind_b_systematics.json</a>. The ε Indi B value in the verdict table above comes from a different EXPERIMENTAL method (the Bayes script, with a fixed 1 arcsec systematic per epoch), so its error is larger.</p></section>
 """
@@ -631,7 +650,7 @@ def verdicts_section() -> str:
          f"below): Bayes-script free fit ({m2(en['mu_fit_arcsec_per_yr']['E'])}, {m2(en['mu_fit_arcsec_per_yr']['N'])}) ± "
          f"{en['mu_err_arcsec_per_yr']:.2f} arcsec/yr, centroid fit ({m2(fit['mu_E_arcsec_yr'])}, {m2(fit['mu_N_arcsec_yr'])}) ± "
          f"{fit['mu_E_err']:.2f}, against Gaia DR3 / SIMBAD ({m2(en['mu_simbad_arcsec_per_yr'][0])}, {m2(en['mu_simbad_arcsec_per_yr'][1])}). "
-         f"{link('eps_ind_b_bayes_factor.json')}"),
+         f"{link('eps_ind_b_bayes_factor.json')} In a live run the app applies the same display rule as for every star: Epsilon Indi B's two live pairs do not pass 5σ once the cautious 10% floor is applied, so its chip is never \"Changed\"; at most \"Likely changed, not confirmed\"."),
         ("R Draconis", rdra["verdict"], f"all {rdra['numbers']['forced_photometry_cutouts']} stored cutouts fail the quality loader, so it "
          f"stays an abstention. {link('forced_photometry_gaia.json')}"),
     ]
@@ -639,6 +658,30 @@ def verdicts_section() -> str:
     return (f"<section id='verdicts' class='case' aria-label='Verdict per target'><h2>One verdict per target</h2><table><thead><tr>"
             f"<th>Target</th><th>Verdict</th><th>Why</th></tr></thead><tbody>{body}</tbody></table><p class='muted'>Computed from stored "
             f"evidence only; see <code>submission/evidence/target_verdicts.json</code>.</p></section>")
+
+
+@_lazy
+def objectives_section() -> str:
+    """The Challenge objectives table, read from the README table so there is one source (M15, owner 2026-12-17)."""
+    text = (ROOT / "README.md").read_text()
+    block = text.split("## Challenge objectives", 1)[1].split("\n## ", 1)[0]
+    lines = [ln for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
+    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines]
+    head, body = rows[0], rows[1:]
+
+    def cell(c: str) -> str:
+        out, last = "", 0
+        for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
+            href = m.group(2) if m.group(2).startswith("http") else f"{REPO}/blob/main/{m.group(2)}"
+            out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
+            last = m.end()
+        return out + esc(c[last:])
+
+    th = "".join(f"<th>{esc(c)}</th>" for c in head)
+    tb = "".join("<tr>" + "".join(f"<td>{cell(c)}</td>" for c in r) + "</tr>" for r in body)
+    return ("<section id='objectives' class='case' aria-label='Challenge objectives'><h2>Challenge objectives</h2>"
+            "<p>How each objective of the SPHEREx moving-object challenge is met, where to find it in the app, and the evidence file. \"Partly\" and \"Not done\" are stated plainly. Same table as the README.</p>"
+            f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></section>")
 
 
 @_lazy
@@ -662,9 +705,10 @@ def validation_section() -> str:
                 intro += f"<p>{esc(chunk)}</p>"
     th = "".join(f"<th>{esc(c)}</th>" for c in head)
     tb = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in body)
-    return (f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2>"
-            f"{intro}<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
-            f"<p class='muted'>Small samples; not an expert review and not a user test. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
+    return (f"<section id='pilot' class='case' aria-label='Pilot use, review and community impact'><h2>Pilot use, review and community impact</h2>"
+            f"{intro}</section>"
+            f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
+            f"<p class='muted'>Small samples. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
 
 
 @_lazy
@@ -1122,7 +1166,7 @@ so nothing here waits for a live archive download.</p>
 <a href='#reproduce'>Reproduce</a></nav>
 <p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#wrong'>How we can be wrong</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
-<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{validation_section()}{false_colour_section()}
+<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{objectives_section()}{validation_section()}{false_colour_section()}
 <section id='papers' class='case media' aria-label='Slides and report'>
  <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}

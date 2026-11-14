@@ -19,3 +19,12 @@
 @media (max-width: 820px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 32px 0 32px; gap: 32px; } .hero .sub { font-size: var(--fs-2); max-width: 40ch; } }
 
 .hero > * { min-width: 0; }
+
+/* Fix round M9 (owner 2026-12-17): on a phone (390 x 844) the first gallery card starts clearly above the fold (below 760 px): a tighter hero and a smaller blink picture. */
+@media (max-width: 520px) {
+  .hero { padding: 12px 0 8px; gap: 12px; }
+  .hero .sub { margin-top: 8px; }
+  .hero-actions { margin-top: 12px; }
+  .blink { width: min(150px, 100%); }
+  .blink figcaption { margin-top: 4px; }
+}

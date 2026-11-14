@@ -29,3 +29,9 @@ test("validSummary rejects anything else", () => {
   assert.equal(M.validSummary(null), false);
   assert.equal(M.validSummary({ speed_arcsec_yr: 1 }), false);
 });
+
+test("Barnard's Star says its frames are saturated at the core and the centroid uses the wings", () => {
+  const t = M.saturationNote("barnard", { n_epochs: 46 });
+  assert.match(t, /All 46 frames/); assert.match(t, /saturated at the core/); assert.match(t, /wings/);
+  assert.equal(M.saturationNote("wise0855", { n_epochs: 21 }), null);
+});

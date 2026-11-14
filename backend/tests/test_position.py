@@ -284,7 +284,8 @@ def test_the_reason_for_the_live_resolve_status_is_in_the_code(client, monkeypat
     # target_verdicts.json (one verdict per target) and proper_motion.json (centroid proper motion) also name them: they are measurement files, not presets (as is eps_ind_b_systematics.json, the parallax check of the same centroids).
     d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json", "proper_motion.json",
                        "eps_ind_b_systematics.json",
-                       "proper_motion_parallax.json"}   # RULE CHANGE (owner, challenge round): the parallax-corrected fit of the same centroids is a measurement file too; the resolver never reads it (asserted below)
+                       "proper_motion_parallax.json",
+                       "rdra_optical.json"}   # RULE CHANGE (owner, fix round): the ASAS-SN optical check of R Draconis is a measurement file too; the resolver never reads it (asserted below). RULE CHANGE (owner, challenge round): the parallax-corrected fit of the same centroids is a measurement file too; the resolver never reads it (asserted below)
     # The exemption is only safe while the name resolver and the position check never read those files: we assert that instead of trusting the list.
     resolver_code = "".join((Path(m.__file__)).read_text() for m in (position, api_explore))
     assert not [n for n in d31_measurements if n in resolver_code], "an exempt measurement file is read by the resolver code"
