@@ -86,7 +86,7 @@ def test_name_lookup_disabled_on_a_stored_only_server_is_503_with_its_code_and_t
     monkeypatch.setattr(archive, "OFFLINE", True)
     monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("no connection may be made"))
     api_explore._RESOLVE_CACHE.clear()
-    r = client.get("/explore/resolve", params={"name": "RW Aur"})
+    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): a name in the stored table is answered even here
     assert r.status_code == 503 and r.json()["code"] == "name_lookup_disabled"
     assert r.json()["detail"].startswith("Name resolution needs an outgoing request to CDS Sesame, which is disabled") and "Enter the coordinates instead." in r.json()["detail"]
 
@@ -192,12 +192,12 @@ def test_the_forms_of_one_name_share_one_lookup_and_one_cache_entry(monkeypatch)
     class R:
         text, status_code, url, content = sesame, 200, "https://cds.unistra.fr/x", sesame.encode()
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: urls.append(url) or R())
-    for typed in ("alpha Lyr", "α Lyr", "alf Lyr", "ALF   LYR"):
+    for typed in ("alpha Aql", "α Aql", "alf Aql", "ALF   AQL"):
         r = client.get("/explore/resolve", params={"name": typed})
         assert r.status_code == 200, typed
-    assert len(urls) == 1 and urls[0].endswith("alf%20Lyr")
-    assert client.get("/explore/resolve", params={"name": "hd172167"}).json()["query"] == "HD 172167"
-    assert urls[-1].endswith("HD%20172167")
+    assert len(urls) == 1 and urls[0].endswith("alf%20Aql")   # RULE CHANGE (owner 2026-12-16): alpha Lyr is Vega, now in the stored table and answered without a request
+    assert client.get("/explore/resolve", params={"name": "hd172168"}).json()["query"] == "HD 172168"
+    assert urls[-1].endswith("HD%20172168")
     assert client.get("/explore/resolve", params={"name": "Gaia DR3 4472832130942575872"}).status_code == 200
 
 

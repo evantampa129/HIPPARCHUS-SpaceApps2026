@@ -243,7 +243,7 @@ def test_resolve_is_refused_with_503_when_the_fetch_budget_is_used_up_and_makes_
     try:
         b, _ = make(tmp_path, max_fetches=0)
         monkeypatch.setattr(api_explore, "FETCH_GATE", B.fetch_gate(b))
-        r = explore.get("/explore/resolve", params={"name": "Betelgeuse"})
+        r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): Betelgeuse is in the stored table and now answers without a unit
         assert r.status_code == 503 and r.headers["retry-after"] == "3600" and "daily live name-resolution" in r.json()["detail"]
         assert G.ATTEMPTS == []
     finally:
@@ -279,7 +279,7 @@ def test_one_unit_is_charged_per_real_outbound_get_and_cached_answers_are_free(t
 def test_corrupt_state_refuses_explorer_lookups(tmp_path, monkeypatch, explore):
     b, _ = make(tmp_path); b.path.parent.mkdir(parents=True); b.path.write_text("{")
     monkeypatch.setattr(api_explore, "FETCH_GATE", B.fetch_gate(b))
-    r = explore.get("/explore/resolve", params={"name": "Betelgeuse"})
+    r = explore.get("/explore/resolve", params={"name": "Zeta Test Star"})   # RULE CHANGE (owner 2026-12-16): a listed name (Betelgeuse) is answered from the table, not refused
     assert r.status_code == 503 and "unavailable" in r.json()["detail"]
 
 
@@ -303,7 +303,7 @@ tmp = Path(tempfile.mkdtemp(prefix="budget-explore-"))
 os.environ.update(HIPPARCHUS_PUBLIC="1", HIPPARCHUS_PUBLIC_LIVE="1", HIPPARCHUS_LIVE_BUDGET="1", HIPPARCHUS_TRUSTED_PROXY_HOPS="0",
                   HIPPARCHUS_CACHE_DIR=str(tmp / "cache"), HIPPARCHUS_RUNTIME_MANIFEST_DIR=str(tmp / "runtime" / "manifests"))
 os.environ.update(json.loads(sys.argv[2]))
-NAME = os.environ.pop("TEST_NAME", "Betelgeuse")
+NAME = os.environ.pop("TEST_NAME", "Zeta Test Star")
 import network_guard as G
 G.install()
 from fastapi.testclient import TestClient

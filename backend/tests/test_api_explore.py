@@ -44,14 +44,15 @@ def test_resolver_rejects_bad_names(monkeypatch):
 
 
 def test_resolver_parses_moves_and_caches(monkeypatch):
+    # RULE CHANGE (owner 2026-12-16): the stored SIMBAD table is checked FIRST, so a listed name never reaches the network or the budget; this test uses a name that is not in the table.
     calls = []
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: calls.append(url) or _Fake(SESAME_RW))
-    r = client.get("/explore/resolve", params={"name": "RW  Aur"}).json()
+    r = client.get("/explore/resolve", params={"name": "Zeta  Test Star"}).json()
     assert r["oname"] == "V* RW Aur" and r["epoch"] == 2026.0
     # 26 years of proper motion (~0.5") stays far below one 6.15" pixel.
     assert abs(r["ra"] - 76.95652603458) < 1e-3 and abs(r["dec"] - 30.40143817389) < 1e-3
     assert r["dec"] < r["dec_j2000"]  # pmDE is negative
-    assert client.get("/explore/resolve", params={"name": "rw aur"}).json()["cached"] is True
+    assert client.get("/explore/resolve", params={"name": "zeta test star"}).json()["cached"] is True
     assert len(calls) == 1
 
 
@@ -149,11 +150,11 @@ def test_pixels_endpoints(analysis):
     assert client.get("/explore/spectrum/ffffffffffffffff").status_code == 404
 
 
-def test_a_stored_name_still_resolves_when_every_mirror_is_down(monkeypatch):
+def test_a_listed_name_answers_from_the_table_without_any_network_call(monkeypatch):
     # Audit 2026-12-16: on the live Space Vega, WISE 0855-0714 and RW Aur all ended in a 504 after 13 s. Names a visitor tries first are stored (from SIMBAD).
-    def boom(url, t):
-        raise httpx.ConnectTimeout("slow")
-    monkeypatch.setattr(api_explore, "_fetch", boom)
+    # RULE CHANGE (owner 2026-12-16): the table is checked FIRST; a listed name makes no request at all (the old test only covered a fallback after every mirror failed).
+    monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("a listed name must not touch the network"))
+    monkeypatch.setattr(api_explore.httpx, "get", lambda *a, **k: pytest.fail("a listed name must not touch the network"))
     api_explore._RESOLVE_CACHE.clear()
     for typed, simbad_id in (("Vega", "* alf Lyr"), ("hd172167", "* alf Lyr"), ("WISE 0855-0714", "WISEA J085510.74-071442.5"), ("RW Aur", "V* RW Aur"),
                              ("Barnard's Star", "NAME Barnard's star"), ("Proxima Cen", "NAME Proxima Centauri"), ("Betelgeuse", "* alf Ori"),
@@ -161,9 +162,29 @@ def test_a_stored_name_still_resolves_when_every_mirror_is_down(monkeypatch):
         r = client.get("/explore/resolve", params={"name": typed})
         assert r.status_code == 200, typed
         j = r.json()
-        assert j["oname"] == simbad_id and j["resolver"] == "SIMBAD (stored table)" and "could not be reached" in j["note"] and "retrieved 2026-12-16" in j["note"], typed
+        assert j["oname"] == simbad_id and j["resolver"] == "SIMBAD (stored table)" and "no name service was asked" in j["note"] and "retrieved 2026-12-16" in j["note"], typed
     barnard = client.get("/explore/resolve", params={"name": "Barnard's Star"}).json()
     assert abs(barnard["dec"] - 4.7667) < 0.003 and abs(barnard["ra"] - 269.4463) < 0.003   # moved by its proper motion to 2026
+
+
+def test_an_unlisted_name_still_uses_the_mirrors_in_order_and_a_failure_is_a_clear_504(monkeypatch):
+    urls = []
+
+    def boom(url, t):
+        urls.append(url)
+        raise httpx.ConnectTimeout("slow")
+    monkeypatch.setattr(api_explore, "_fetch", boom)
+    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})
+    assert urls == [base + "zet%20Test%20Star" for base in api_explore.SESAME_URLS] and len(urls) == 3
+    assert r.status_code == 504 and "two mirrors" in r.json()["detail"] and "Type the RA/Dec" in r.json()["detail"]
+    assert api_explore.RESOLVE_TIMEOUT_S == 15.0
+
+
+def test_a_listed_name_answers_on_a_stored_only_server_too(monkeypatch):
+    monkeypatch.setattr(api_explore.archive, "OFFLINE", True)
+    monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("no connection may be made"))
+    r = client.get("/explore/resolve", params={"name": "Vega"})
+    assert r.status_code == 200 and r.json()["resolver"] == "SIMBAD (stored table)"
 
 
 def test_the_table_is_read_from_simbad_not_typed_and_says_when():

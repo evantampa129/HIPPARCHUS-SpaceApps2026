@@ -28,8 +28,10 @@ def _clear():
     api_explore._RESOLVE_CACHE.clear()
 
 
-@pytest.mark.parametrize("typed,sent", [("hip87937", "HIP 87937"), ("HIP 87937", "HIP 87937"),
-                                         ("gaia 4472832130942575872", "Gaia DR3 4472832130942575872")])
+# RULE CHANGE (owner 2026-12-16): the stored SIMBAD table is checked first, so HIP 87937 and that Gaia number (both listed) no longer reach Sesame; the faked-Sesame
+# path is checked with HIP and Gaia numbers that are not in the table, and the listed ones are checked to carry the same proper motion from the table, with no request.
+@pytest.mark.parametrize("typed,sent", [("hip99991", "HIP 99991"), ("HIP 99991", "HIP 99991"),
+                                         ("gaia 1111111111111111111", "Gaia DR3 1111111111111111111")])
 def test_hip_and_gaia_names_carry_proper_motion_to_the_spherex_epoch(monkeypatch, typed, sent):
     seen = []
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: seen.append(unquote(url)) or _Fake(SESAME_PM))
@@ -44,3 +46,12 @@ def test_a_name_without_proper_motion_is_not_moved_and_says_so(monkeypatch):
     monkeypatch.setattr(api_explore, "_fetch", lambda url, t: _Fake(SESAME_NO_PM))
     r = client.get("/explore/resolve", params={"name": "HIP 1"}).json()
     assert r["pm_ra_masyr"] is None and r["epoch"] == 2000.0 and r["ra"] == r["ra_j2000"]
+
+
+@pytest.mark.parametrize("typed", ["hip87937", "HIP 87937", "gaia 4472832130942575872"])
+def test_listed_hip_and_gaia_names_carry_proper_motion_from_the_table_with_no_request(monkeypatch, typed):
+    monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("a listed name must not touch the network"))
+    r = client.get("/explore/resolve", params={"name": typed}).json()
+    assert r["epoch"] == 2026.0 and r["resolver"] == "SIMBAD (stored table)"
+    assert abs(r["pm_ra_masyr"] - -801.551) < 0.01 and abs(r["pm_dec_masyr"] - 10362.394) < 0.01
+    assert 4.7667 - 0.003 < r["dec"] < 4.7667 + 0.003
