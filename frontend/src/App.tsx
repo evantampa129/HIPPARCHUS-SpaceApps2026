@@ -315,20 +315,27 @@ export default function App() {
     } catch (e) { setExampleNote(`The example could not be opened: ${String((e as Error).message)}`); }
   };
   // The stored result of a preset star: read from the stored files of this server only (nothing is requested from the archive). The page changes only if it is found.
-  const openStoredResult = async (t: Target) => {
+  const openStoredResult = async (t: Target, push = true, fallbackLive = false) => {
     setStoredOfferNote(null);
+    const signal = startRequest();   // a request still running is ended: the stored result replaces what is on screen
+    setBusy("Loading a stored result. This usually takes under a minute."); setError(null);
     try {
-      const r = await get<Analysis>(storedPresetAnalysisPath(t.id), {});
-      if (!r.stored_result || r.stored_result.id !== t.id) { setStoredOfferNote("The stored result is not available on this server, so nothing was opened."); return; }
-      startRequest();   // ends the live run still going: the stored result replaces what is on screen
-      setStoredOffer(null); setStoredHit(null); setAutoNote("");
-      if (new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
+      const r = await get<Analysis>(storedPresetAnalysisPath(t.id), {}, signal);
+      if (signal.aborted) return;
+      if (!r.stored_result || r.stored_result.id !== t.id) throw new Error("The stored result is not available on this server, so nothing was opened.");
+      setStoredOffer(null); setStoredHit(null);
+      if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
       pick(t);
       setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
       setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
       setRes(r);
       setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
-    } catch (e) { setStoredOfferNote(`The stored result could not be opened: ${String((e as Error).message)}`); }
+    } catch (e) {
+      if (signal.aborted) return;
+      setBusy(null);
+      if (fallbackLive) { pick(t); void analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector }); return; }   // the live run then says it is live
+      setStoredOfferNote(`The stored result could not be opened: ${String((e as Error).message)}`);
+    }
   };
   const analyze = async (args?: { ra: string; dec: string; detector: string }) => {
     const signal = startRequest();
@@ -467,6 +474,8 @@ export default function App() {
   const analyzeTarget = (t: Target, push = true) => {
     // Audit H1: opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
     if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
+    // A preset whose result this (not stored-only) server stores opens through the stored route, whatever way it is opened (gallery, ready example, ?star= link, Back/Forward); only a real live run says "Live run".
+    if (!limits?.stored_only && !t.evidence && (t.stored_epochs ?? 0) > 0) { void openStoredResult(t, false, true); return; }
     pick(t);
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
