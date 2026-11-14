@@ -379,7 +379,7 @@ export default function App() {
       </>}
       {view === "candidates" && <>
         <CandidateExplorer />
-        <Provenance dois={meta?.release_dois} note="Candidates are measured on real SPHEREx cutouts from IRSA. They are not confirmed discoveries and their significance is nominal, not calibrated."  showEvidence/>
+        <Provenance dois={meta?.release_dois} note="Candidates are measured on real SPHEREx cutouts from IRSA."  showEvidence/>
       </>}
       {view === "spectral" && (
         <>

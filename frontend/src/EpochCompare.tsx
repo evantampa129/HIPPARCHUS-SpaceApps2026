@@ -230,7 +230,7 @@ function ChangePanel({ p }: { p: Pair }) {
         </figure>
       </div>
       <p className="warn">Flags are measurements for human follow-up, not discoveries. The significance uses formal errors that have not been calibrated,
-        a centroid shift is not a calibrated motion measurement, and a variable or moving source needs independent confirmation. Experimental, uncalibrated.</p>
+        a centroid shift is not a calibrated motion measurement, and a variable or moving source needs independent confirmation. Experimental: real data, method not yet validated.</p>
     </div>
   );
 }

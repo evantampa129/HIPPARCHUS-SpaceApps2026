@@ -42,7 +42,7 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
     const badges = await page.locator("[data-testid=candidate-table] tbody tr").evaluateAll((rs) => rs.map((r) => r.children[1].textContent));
     assert.equal(badges.length, 2);
     for (const b of badges) assert.match(b, /INCONCLUSIVE/); // text, not colour only
-    assert.match(await page.locator("body").innerText(), /Candidates are not confirmed discoveries/);
+    assert.match(await page.locator("body").innerText(), /Candidates, not discoveries/);
     assert.doesNotMatch(await page.locator("body").innerText(), /\bdiscovery confirmed\b/i);
   });
 
@@ -86,7 +86,7 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
     await page.locator("figure").nth(2).waitFor();
     const text = await page.locator("body").innerText();
     assert.match(text, /NOT_CALIBRATED/);
-    assert.match(text, /Candidates are not confirmed discoveries/);
+    assert.match(text, /Candidates, not discoveries/);
     assert.match(text, /Not a discovery \(is_discovery = false\)/);
     assert.equal(await page.locator("figure").count(), 3);
     assert.match(text, /nominal significance, not calibrated/);
