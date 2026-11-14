@@ -16,6 +16,9 @@ What differs is registered in the pre-registration and Amendment 1: Gaia DR4, 12
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
+import io
 import json
 import math
 import subprocess
@@ -23,6 +26,8 @@ import sys
 import time
 from functools import partial
 from pathlib import Path
+
+import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -172,8 +177,45 @@ def isolated_dr4(row: dict) -> bool:
     return not any(bt.f(r["phot_g_mean_mag"], 99.0) <= g + bt.ISOLATION_DELTA_G for r in rows)
 
 
+TAP_ASYNC = "https://gea.esac.esa.int/tap-server/tap/async"
+RETRY_WAITS_S = (10, 20, 40, 80, 160, 300)   # as in round 1
+_sync_tap = bt.tap
+
+
+def tap(adql: str, retries: int = 4) -> tuple[list[dict], str]:
+    """The same ADQL as before, sent as an asynchronous job when the synchronous endpoint cannot finish it (it stops long queries with HTTP 408).
+    Only the transport differs; the query text, and so the candidate list, is unchanged."""
+    try:
+        return _sync_tap(adql, retries=1)
+    except RuntimeError as e:
+        last = str(e)
+    for wait in RETRY_WAITS_S:
+        try:
+            r = httpx.post(TAP_ASYNC, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "PHASE": "RUN", "QUERY": adql}, timeout=180)
+            job = r.headers.get("location")
+            if r.status_code not in (201, 303) or not job:
+                raise RuntimeError(f"job not accepted: HTTP {r.status_code}")
+            deadline = time.monotonic() + 45 * 60
+            while True:
+                phase = httpx.get(job + "/phase", timeout=180).text.strip()
+                if phase == "COMPLETED":
+                    break
+                if phase in ("ERROR", "ABORTED") or time.monotonic() > deadline:
+                    raise RuntimeError(f"job ended in phase {phase}")
+                time.sleep(15)
+            res = httpx.get(job + "/results/result", timeout=600, follow_redirects=True)
+            if res.status_code == 200 and not res.text.lstrip().startswith("<"):
+                return list(csv.DictReader(io.StringIO(res.text))), hashlib.sha256(res.content).hexdigest()
+            last = f"HTTP {res.status_code}: {res.text[:200]}"
+        except (RuntimeError, httpx.HTTPError) as e:
+            last = f"{type(e).__name__}: {e}"
+        time.sleep(wait)
+    raise RuntimeError(f"Gaia TAP failed (synchronous and asynchronous): {last}")
+
+
 # Draw the second-round target list by the committed rule and write it; refuses to redraw.
 def cmd_select() -> None:
+    bt.tap = tap
     bt.isolated = isolated_dr4          # evaluate() in round 1 calls isolated(): use the DR4 version here
     if TARGETS.exists():
         sys.exit("targets.json already exists: the list is fixed once drawn")
