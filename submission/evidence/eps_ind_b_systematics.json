@@ -1,0 +1,563 @@
+{
+ "name": "eps_ind_b_systematics",
+ "label": "EXPERIMENTAL",
+ "script": "scripts/eps_ind_systematics.py",
+ "caveat": "Not blind (the cutouts were centred on the predicted position) and not independent of proper_motion.json, whose per-epoch centroids it refits. The parallax is the Gaia DR3 value of the same source. Field-star offsets exist for only 6 of 10 wide cutouts.",
+ "inputs": {
+  "cutout_fits_sha256": {
+   "cutouts/158284d5e8421c24dccca3e3.fits": "bca3ae342217ea449e2ed297e416c4aed8ce8c420c3f9edce2be54b80032cc48",
+   "cutouts/e5ea2915c48abfb7d900a0c1.fits": "7e232765e635d6bf07c868974b0aadbe11d53a653ba1b40a7f282be0b872c81b",
+   "cutouts/00484f04ef74b887a03186fa.fits": "cdc94fbd07675b43ad33c333d590b944aab4b0460cd44dbc943a7d1f78d8aafb",
+   "cutouts/8d8a26971d0bb6caa0e4a802.fits": "8d28f3351ff6055c0214547d0579d681e7163933a65224dacaf1e62e64ab50d4",
+   "cutouts/ed775d1c7edf891ed3a12968.fits": "51ad34d673bf6b4aee32b701af8c6969b57845079cdfa5b0aa267f34f20a1749",
+   "cutouts/dcf18444884583917985a123.fits": "fae72ceee17db196acf762446e4eab7ea87a1b11452ae01ae6ee4ced8b1743b2",
+   "cutouts/e57ee1d6f1b25ee6680b3e93.fits": "3ebde01f7c24bb2589dafa2537d22e67d39bafbaa711cc4705d75701c468b4af",
+   "cutouts/9cd93aa4028d09bda4758b22.fits": "d015dc1e35ebc5be2ede99b0749fbbbf46c272c4f682f7884c27bebb131a4eea",
+   "cutouts/0b6751a0b04ec99bc615d976.fits": "04fa24c695d35b2d35d0dd51a68c2c705e261887a1e48f4e8a92797b195500a8",
+   "cutouts/0f4fac5fbd1468b594cfe886.fits": "9d10add3b2477b8185c577f177ceba951f9065b3d105f26d4441a73dd64b375e"
+  },
+  "proper_motion_json_sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf"
+ },
+ "log_sha256": {
+  "eps_ind_systematics.json": "10c1f6708febad95afeb212195a7e0be8865a3e4965cd60f33c888adb88fcd39"
+ },
+ "data": {
+  "eps_ind_systematics": {
+   "label": "EXPERIMENTAL",
+   "question": "Does parallax, a per-detector WCS offset or the two-epoch-group geometry explain the roughly 3 sigma offset of the centroid proper motion of epsilon Indi B from Gaia DR3?",
+   "method": "Why does the epsilon Indi B centroid proper motion differ from Gaia DR3 by about 3 sigma? (EXPERIMENTAL, offline)",
+   "gaia_dr3": {
+    "source_id": "6412596012146801152",
+    "parallax_mas": 270.6580324694526,
+    "parallax_err_mas": 0.6895573,
+    "pmra_cosdec_arcsec_yr": 3.98197666296105,
+    "pmdec_arcsec_yr": -2.4668318147663504,
+    "note": "read-only Gaia archive TAP query on 6 Dec 2026; the parallax is an independent quantity from the proper motion compared with"
+   },
+   "selection_fixed_before_running": {
+    "gaia_star_g_max": 17.5,
+    "min_snr": 10.0,
+    "max_centroid_sigma_px": 0.3,
+    "max_offset_px": 2.0,
+    "isolation_arcsec": 25.0,
+    "min_stars_per_cutout": 3
+   },
+   "epoch_sets": {
+    "stored": "the 10 selected epochs of proper_motion.json",
+    "subset": "the 4 of them whose wide cutout gives a field-star offset"
+   },
+   "parallax_shift_arcsec_by_epoch": {
+    "2025W17_4B_0017_1|D2": [
+     0.234,
+     0.141
+    ],
+    "2025W17_4B_0017_1|D5": [
+     0.234,
+     0.141
+    ],
+    "2025W17_4B_0077_2|D4": [
+     0.235,
+     0.14
+    ],
+    "2025W18_1B_0081_2|D3": [
+     0.241,
+     0.131
+    ],
+    "2025W18_1B_0081_2|D6": [
+     0.241,
+     0.131
+    ],
+    "2026W40_1A_0070_2|D3": [
+     -0.148,
+     -0.194
+    ],
+    "2026W40_1A_0070_2|D6": [
+     -0.148,
+     -0.194
+    ],
+    "2026W40_2A_0216_2|D2": [
+     -0.162,
+     -0.19
+    ],
+    "2026W40_2A_0216_2|D5": [
+     -0.162,
+     -0.19
+    ],
+    "2026W41_2B_0326_1|D4": [
+     -0.185,
+     -0.178
+    ]
+   },
+   "field_star_wcs_offsets_by_epoch": {
+    "2025W17_4B_0017_1|D2": {
+     "n_stars": 7,
+     "usable": true,
+     "offset_E": 0.156,
+     "offset_N": -0.111,
+     "scatter_E": 0.2,
+     "scatter_N": 0.168,
+     "err_E": 0.095,
+     "err_N": 0.08,
+     "pix_arcsec": 6.14
+    },
+    "2025W17_4B_0077_2|D4": {
+     "n_stars": 2,
+     "usable": false
+    },
+    "2025W17_4B_0077_3|D1": {
+     "n_stars": 5,
+     "usable": true,
+     "offset_E": -0.019,
+     "offset_N": -0.148,
+     "scatter_E": 0.099,
+     "scatter_N": 0.214,
+     "err_E": 0.055,
+     "err_N": 0.12,
+     "pix_arcsec": 6.153
+    },
+    "2025W18_1B_0081_2|D3": {
+     "n_stars": 7,
+     "usable": true,
+     "offset_E": -0.171,
+     "offset_N": 0.207,
+     "scatter_E": 0.193,
+     "scatter_N": 0.758,
+     "err_E": 0.091,
+     "err_N": 0.359,
+     "pix_arcsec": 6.155
+    },
+    "2025W18_1B_0081_2|D6": {
+     "n_stars": 0,
+     "usable": false
+    },
+    "2026W40_1A_0070_2|D3": {
+     "n_stars": 6,
+     "usable": true,
+     "offset_E": -0.009,
+     "offset_N": -0.341,
+     "scatter_E": 0.149,
+     "scatter_N": 0.563,
+     "err_E": 0.076,
+     "err_N": 0.288,
+     "pix_arcsec": 6.151
+    },
+    "2026W40_1A_0070_2|D6": {
+     "n_stars": 0,
+     "usable": false
+    },
+    "2026W40_2A_0216_2|D2": {
+     "n_stars": 7,
+     "usable": true,
+     "offset_E": 0.03,
+     "offset_N": -0.213,
+     "scatter_E": 0.096,
+     "scatter_N": 0.477,
+     "err_E": 0.046,
+     "err_N": 0.226,
+     "pix_arcsec": 6.136
+    },
+    "2026W41_2B_0326_1|D1": {
+     "n_stars": 3,
+     "usable": true,
+     "offset_E": 0.204,
+     "offset_N": -0.202,
+     "scatter_E": 0.179,
+     "scatter_N": 0.422,
+     "err_E": 0.129,
+     "err_N": 0.306,
+     "pix_arcsec": 6.138
+    },
+    "2026W41_2B_0326_1|D4": {
+     "n_stars": 1,
+     "usable": false
+    }
+   },
+   "field_star_offsets_summary": {
+    "n_cutouts_with_offset": 6,
+    "n_cutouts_total": 10,
+    "median_abs_offset_arcsec": [
+     0.093,
+     0.205
+    ],
+    "max_abs_offset_arcsec": [
+     0.204,
+     0.341
+    ],
+    "chi2_of_offsets_about_zero": [
+     9.28,
+     6.51
+    ],
+    "dof": 6,
+    "note": "cutouts of detector 6 and most of detector 4 have fewer than 3 isolated Gaia stars of G <= 17.5, so no offset can be estimated there"
+   },
+   "fits": {
+    "stored": {
+     "mu_E": 3.65,
+     "mu_E_err": 0.108,
+     "mu_N": -2.776,
+     "mu_N_err": 0.117,
+     "diff_E": -0.332,
+     "diff_N": -0.309,
+     "diff_E_sigma": -3.08,
+     "diff_N_sigma": -2.64,
+     "jitter_E_arcsec": 0.221,
+     "jitter_N_arcsec": 0.245,
+     "chi2_red_E": 7.07,
+     "chi2_red_N": 9.12,
+     "n_used": 10
+    },
+    "parallax": {
+     "mu_E": 3.928,
+     "mu_E_err": 0.109,
+     "mu_N": -2.549,
+     "mu_N_err": 0.119,
+     "diff_E": -0.054,
+     "diff_N": -0.082,
+     "diff_E_sigma": -0.49,
+     "diff_N_sigma": -0.69,
+     "jitter_E_arcsec": 0.225,
+     "jitter_N_arcsec": 0.25,
+     "chi2_red_E": 7.32,
+     "chi2_red_N": 9.44,
+     "n_used": 10
+    },
+    "stored_subset": {
+     "mu_E": 3.537,
+     "mu_E_err": 0.112,
+     "mu_N": -2.568,
+     "mu_N_err": 0.047,
+     "diff_E": -0.445,
+     "diff_N": -0.101,
+     "diff_E_sigma": -3.97,
+     "diff_N_sigma": -2.12,
+     "jitter_E_arcsec": 0.142,
+     "jitter_N_arcsec": 0.0,
+     "chi2_red_E": 3.7,
+     "chi2_red_N": 0.58,
+     "n_used": 4
+    },
+    "parallax_subset": {
+     "mu_E": 3.812,
+     "mu_E_err": 0.108,
+     "mu_N": -2.336,
+     "mu_N_err": 0.047,
+     "diff_E": -0.17,
+     "diff_N": 0.131,
+     "diff_E_sigma": -1.58,
+     "diff_N_sigma": 2.76,
+     "jitter_E_arcsec": 0.135,
+     "jitter_N_arcsec": 0.0,
+     "chi2_red_E": 3.43,
+     "chi2_red_N": 0.46,
+     "n_used": 4
+    },
+    "wcs_offset_subset": {
+     "mu_E": 3.524,
+     "mu_E_err": 0.18,
+     "mu_N": -2.328,
+     "mu_N_err": 0.14,
+     "diff_E": -0.458,
+     "diff_N": 0.138,
+     "diff_E_sigma": -2.54,
+     "diff_N_sigma": 0.99,
+     "jitter_E_arcsec": 0.246,
+     "jitter_N_arcsec": 0.187,
+     "chi2_red_E": 13.17,
+     "chi2_red_N": 10.87,
+     "n_used": 4
+    },
+    "parallax_and_wcs_offset_subset": {
+     "mu_E": 3.799,
+     "mu_E_err": 0.175,
+     "mu_N": -2.099,
+     "mu_N_err": 0.138,
+     "diff_E": -0.183,
+     "diff_N": 0.368,
+     "diff_E_sigma": -1.05,
+     "diff_N_sigma": 2.67,
+     "jitter_E_arcsec": 0.238,
+     "jitter_N_arcsec": 0.183,
+     "chi2_red_E": 12.41,
+     "chi2_red_N": 10.45,
+     "n_used": 4
+    }
+   },
+   "two_group_means": {
+    "stored": {
+     "E": {
+      "mu": 3.645,
+      "err": 0.116,
+      "n": [
+       5,
+       5
+      ],
+      "group_scatter_arcsec": [
+       0.14300286145028193,
+       0.34169038492575726
+      ]
+     },
+     "N": {
+      "mu": -2.777,
+      "err": 0.124,
+      "n": [
+       5,
+       5
+      ],
+      "group_scatter_arcsec": [
+       0.10041952633142459,
+       0.38488013082718564
+      ]
+     }
+    },
+    "parallax": {
+     "E": {
+      "mu": 3.922,
+      "err": 0.118,
+      "n": [
+       5,
+       5
+      ],
+      "group_scatter_arcsec": [
+       0.14057359012639228,
+       0.35146148436589963
+      ]
+     },
+     "N": {
+      "mu": -2.55,
+      "err": 0.125,
+      "n": [
+       5,
+       5
+      ],
+      "group_scatter_arcsec": [
+       0.09700642312003269,
+       0.3899282213390177
+      ]
+     }
+    },
+    "stored_subset": {
+     "E": {
+      "mu": 3.529,
+      "err": 0.105,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.0497957372062581,
+       0.20560792673569742
+      ]
+     },
+     "N": {
+      "mu": -2.548,
+      "err": 0.039,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.06965759897527425,
+       0.03799911707081863
+      ]
+     }
+    },
+    "parallax_subset": {
+     "E": {
+      "mu": 3.804,
+      "err": 0.099,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.04470260361735539,
+       0.19567025747773018
+      ]
+     },
+     "N": {
+      "mu": -2.319,
+      "err": 0.035,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.062049758787790836,
+       0.03457917904802629
+      ]
+     }
+    },
+    "wcs_offset_subset": {
+     "E": {
+      "mu": 3.516,
+      "err": 0.181,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.28103045822270883,
+       0.233558443298567
+      ]
+     },
+     "N": {
+      "mu": -2.321,
+      "err": 0.148,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.2945704473660805,
+       0.05239843831941365
+      ]
+     }
+    },
+    "parallax_and_wcs_offset_subset": {
+     "E": {
+      "mu": 3.791,
+      "err": 0.176,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.27593737881591357,
+       0.22362078123076254
+      ]
+     },
+     "N": {
+      "mu": -2.091,
+      "err": 0.145,
+      "n": [
+       2,
+       2
+      ],
+      "group_scatter_arcsec": [
+       0.28696260717859706,
+       0.055818376342205975
+      ]
+     }
+    }
+   },
+   "bootstrap_over_epochs_within_groups": {
+    "stored": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.542,
+      3.638,
+      3.738
+     ],
+     "mu_N_16_50_84": [
+      -2.881,
+      -2.774,
+      -2.667
+     ]
+    },
+    "parallax": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.818,
+      3.915,
+      4.017
+     ],
+     "mu_N_16_50_84": [
+      -2.655,
+      -2.547,
+      -2.436
+     ]
+    },
+    "stored_subset": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.413,
+      3.529,
+      3.645
+     ],
+     "mu_N_16_50_84": [
+      -2.577,
+      -2.548,
+      -2.52
+     ]
+    },
+    "parallax_subset": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.692,
+      3.804,
+      3.916
+     ],
+     "mu_N_16_50_84": [
+      -2.345,
+      -2.319,
+      -2.292
+     ]
+    },
+    "wcs_offset_subset": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.387,
+      3.516,
+      3.646
+     ],
+     "mu_N_16_50_84": [
+      -2.456,
+      -2.321,
+      -2.183
+     ]
+    },
+    "parallax_and_wcs_offset_subset": {
+     "n": 2000,
+     "mu_E_16_50_84": [
+      3.666,
+      3.791,
+      3.917
+     ],
+     "mu_N_16_50_84": [
+      -2.224,
+      -2.091,
+      -1.957
+     ]
+    }
+   },
+   "leave_one_exposure_out_parallax_subtracted": {
+    "2025W17_4B_0017_1": {
+     "mu_E": 3.897,
+     "mu_N": -2.553,
+     "diff_E_sigma": -0.58,
+     "diff_N_sigma": -0.54
+    },
+    "2025W17_4B_0077_2": {
+     "mu_E": 3.925,
+     "mu_N": -2.534,
+     "diff_E_sigma": -0.47,
+     "diff_N_sigma": -0.51
+    },
+    "2025W18_1B_0081_2": {
+     "mu_E": 3.962,
+     "mu_N": -2.572,
+     "diff_E_sigma": -0.14,
+     "diff_N_sigma": -0.66
+    },
+    "2026W40_1A_0070_2": {
+     "mu_E": 3.931,
+     "mu_N": -2.614,
+     "diff_E_sigma": -0.36,
+     "diff_N_sigma": -1.07
+    },
+    "2026W40_2A_0216_2": {
+     "mu_E": 4.036,
+     "mu_N": -2.602,
+     "diff_E_sigma": 0.53,
+     "diff_N_sigma": -1.05
+    },
+    "2026W41_2B_0326_1": {
+     "mu_E": 3.847,
+     "mu_N": -2.455,
+     "diff_E_sigma": -1.69,
+     "diff_N_sigma": 0.14
+    }
+   }
+  }
+ }
+}

@@ -75,7 +75,8 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | Forced photometry at Gaia DR3 positions, rank correlation of −G with flux | `submission/evidence/forced_photometry_gaia.json` | `python scripts/forced_phot_gaia.py --data DIR --check` (about 5 s) | The v1.0 cutouts |
 | SIMULATED injection-recovery on the real wide cutouts | `submission/evidence/injection_recovery_real_cutouts.json` | `python scripts/injection_real.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
 | Registration offsets beyond the WCS, 0.07–0.22 px | `submission/evidence/registration_diagnostic_wide.json` | `python scripts/registration_diag_wide.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
-| The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all four) | none | `pytest tests/test_v1_scripts.py` | Offline |
+| ε Indi B centroid proper motion against Gaia DR3 (EXPERIMENTAL): the 3.1σ / 2.6σ offset becomes 0.5σ / 0.7σ when the Gaia parallax (270.66 mas) is subtracted from the same 10 centroids; a per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not remove it | `submission/evidence/eps_ind_b_systematics.json` (part `eps_ind_systematics`) | `python scripts/eps_ind_systematics.py --data DIR --check` | The v1.0 cutouts |
+| The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all five) | none | `pytest tests/test_v1_scripts.py` | Offline |
 
 ## Figures and pages
 

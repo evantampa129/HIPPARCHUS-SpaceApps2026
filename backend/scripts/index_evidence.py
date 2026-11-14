@@ -45,6 +45,7 @@ WRITER = {
     "forced_photometry_gaia.json": "backend/scripts/forced_phot_gaia.py",
     "injection_recovery_real_cutouts.json": "backend/scripts/injection_real.py",
     "registration_diagnostic_wide.json": "backend/scripts/registration_diag_wide.py",
+    "eps_ind_b_systematics.json": "backend/scripts/eps_ind_systematics.py",
     "channel_reliability.json": "backend/scripts/make_channel_reliability.py",
     "target_verdicts.json": "backend/scripts/make_target_verdicts.py",
     "proper_motion.json": "backend/scripts/proper_motion.py",

@@ -180,6 +180,12 @@
    "written_by": "backend/scripts/eps_ind_bayes.py"
   },
   {
+   "file": "submission/evidence/eps_ind_b_systematics.json",
+   "sha256": "7143a5096ce5213706e20cc2d43a171ea6b46bb28d53492aba2a93b6e6e69335",
+   "bytes": 12498,
+   "written_by": "backend/scripts/eps_ind_systematics.py"
+  },
+  {
    "file": "submission/evidence/epsf_check.json",
    "sha256": "63a17ab5c79fdb9372fa0e3a78ee226bd4800090950e21d408bf7eb711473bd4",
    "bytes": 112699,
