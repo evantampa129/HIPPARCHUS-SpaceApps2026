@@ -123,7 +123,7 @@ HIPPARCHUS does not find Planet X and does not claim to. A search for it needs t
 
 **What it adds to a Planet X search.** A candidate moving along parallax tracks would be stacked from epochs that the pair check has already accepted, so incompatible epochs (different wavelength, flagged pixels, saturated star) are not mixed in. We have checked the geometry (the motion above, the recovery in flux-error units), but the stacking itself, shift-and-stack along trial velocities, is **not implemented**.
 
-**The honest current limit.** There is no calibrated zero point, so HIPPARCHUS gives no limiting magnitude for Planet X yet, only a limit in units of the local flux error (see [Known limits](#known-limits)).
+**The honest current limit.** There is no calibrated zero point, so HIPPARCHUS gives no limiting magnitude for Planet X yet, only a limit in units of the local flux error (see [Known limits](#known-limits)). We tried a second route, Gaia DR3 XP synthetic photometry at 0.75 to 0.90 µm, where 2MASS cannot reach ([`zero_point_gaia_xp.json`](submission/evidence/zero_point_gaia_xp.json), EXPERIMENTAL): 13 distinct Gaia stars with G ≤ 17 and an XP spectrum lie in the cached cutouts, 1 is isolated under the rule fixed in advance (7 under an exploratory contrast rule), and every usable star–cutout pair was observed at 4.4 to 5.0 µm, outside the XP range, so no star was measured and no per-detector scale, scatter or N exists. For that reason there is no comparison with Linder & Mordasini 2016 or the SPHEREx mission paper in AB magnitudes.
 
 <details>
 <summary><b>Injection-recovery and the 2MASS zero-point attempt</b></summary>
@@ -143,7 +143,7 @@ Per-channel reliability of the stored epochs: [`report/figures/channel_reliabili
 
 - **RW Aur A and B are unresolved.** They are 1.6″ apart and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). The change is a measurement of the pair.
 - **ε Indi B differs from Gaia DR3 by about 3σ** in proper motion. Its quoted errors are probably too small, it has only two epoch groups, and its cutouts were centred on the predicted position, so it is not a blind detection.
-- **No photometric zero point yet.** The 2MASS cross-calibration found no usable star in the 2MASS wavelength range, so there is no limiting magnitude for Planet X, only limits in flux-error units.
+- **No photometric zero point yet.** The 2MASS cross-calibration found no usable star in the 2MASS wavelength range, and the Gaia DR3 XP route (0.75 to 0.90 µm) found none either: the usable stars in the cached cutouts were observed at 4.4 to 5.0 µm. So there is no limiting magnitude for Planet X, only limits in flux-error units.
 - **The held-out calibration list is not public.**
 
 The status of every other result, including what is EXPERIMENTAL or NOT ADOPTED, is in the table under [How we know it works](#how-we-know-it-works) and in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
