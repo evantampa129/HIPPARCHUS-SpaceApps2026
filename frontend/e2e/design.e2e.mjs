@@ -109,4 +109,17 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
       await page.close();
     }
   });
+
+  test("P2: at 390 px a first-time visitor reaches an explained result in under 120 s with one tap on a baked case", async () => {
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    const t0 = Date.now();
+    await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("start-rw").click();
+    await page.getByTestId("side-sentence").waitFor({ timeout: 110000 });
+    const sec = (Date.now() - t0) / 1000;
+    console.log(`landing to first explained result at 390 px: ${sec.toFixed(1)} s`);
+    assert.ok(sec < 120, `took ${sec} s`);
+    assert.ok((await page.getByTestId("side-sentence").innerText()).length > 20);
+    await page.close();
+  });
 });

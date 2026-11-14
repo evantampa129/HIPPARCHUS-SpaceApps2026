@@ -17,6 +17,7 @@
     "test:e2e:a11y": "node --test e2e/a11y.e2e.mjs",
     "test:e2e:demo": "node --test e2e/demo.e2e.mjs",
     "test:e2e:position": "node --test e2e/position.e2e.mjs",
+    "lighthouse": "node scripts/lighthouse_check.mjs",
     "test:e2e:targets": "node --test e2e/targets.e2e.mjs"
   },
   "dependencies": {
