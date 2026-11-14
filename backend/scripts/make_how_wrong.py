@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TYPES = ("Fixed", "Improves with more data", "Limit of the instrument or data")
 INTRO = "SPHEREx is the core data. Other surveys are used only to check it."
 ROWS = [
-    ("The error allowance rests on very few stars.", "The calibration floor uses {floor.n_control} control ratios, all from one field. A later EXPERIMENTAL run on further control stars measured {floor.control_pooled} (68% interval {floor.control_interval}), above the published central floor.", TYPES[1],
+    ("The error allowance rests on very few stars.", "The floor uses {floor.n_control} control ratios from one field. A later EXPERIMENTAL run measured {floor.control_pooled} (68% interval {floor.control_interval}), higher.", TYPES[1],
      "We show a central floor ({floor.central}) and a cautious one ({floor.conservative}). Thresholds stay frozen.", "More control stars from more SPHEREx fields.",
      "submission/evidence/floor_pair_table.json"),
     ("Our blind test (pre-registered, real data) failed.", "Only {blind.var_detected} variable had a valid pair. {blind.stable_flagged} quiet stars were flagged without a floor.", TYPES[1],

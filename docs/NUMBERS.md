@@ -42,8 +42,8 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | zp.det2_scatter | 3.7% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
 | zp.det3_scatter | 3.9% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
 | floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, app, portal |
-| floor.control_pooled | 3.1% | `control_floor.json` | experimental_real_observation | README, Judge Mode |
-| floor.control_interval | 3.0% to 3.3% | `control_floor.json` | experimental_real_observation | README, Judge Mode |
+| floor.control_pooled | 3.1% | `control_floor.json` | experimental_real_observation | README, Judge Mode, app |
+| floor.control_interval | 3.0% to 3.3% | `control_floor.json` | experimental_real_observation | README, Judge Mode, app |
 | rw_aur.sigma_central | 25.7σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | rw_aur.sigma_conservative | 6.1σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | wise0855.max_sigma_2dp | 1.93σ | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode |
