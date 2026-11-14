@@ -15,18 +15,18 @@ test("the top bar has the mark, the wordmark and a muted 12 px byline that hides
   assert.match(css, /@media \(max-width: 479px\) \{ \.byline \{ display: none; \} \}/);
 });
 
-test("U2: the footer is three lines: disclaimers, a privacy summary with the full text under it, and the link to how it was built; the full text is kept", async () => {
+test("U2: the footer is two lines: disclaimers, and a privacy summary with the full text under it; the full text is kept", async () => {
   const whole = app.slice(app.indexOf('<footer className={embed'), app.indexOf("</footer>"));
   const footer = whole.slice(whole.indexOf("        ) : ("));   // the normal footer; the text-only embed layout keeps its own one-line footer
   for (const t of ["Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA.", "Its measurements are experimental: a flag or a significance is not a discovery.", "Simulated values are labelled SIMULATED."]) assert.ok(footer.includes(t), t);
   assert.ok(!/uncalibrated/i.test(footer), "the footer must not say uncalibrated");
   assert.ok(footer.includes("PRIVACY_SUMMARY") && footer.includes("<summary>Privacy</summary>") && footer.includes("{PRIVACY_NOTE}"));
-  assert.ok(footer.includes("How it was built (including AI use) →"));
+  assert.ok(!footer.includes("How it was built"), "owner 2026-12-08: the footer has no how-it-was-built link");
   assert.ok(!/AI tools helped|dark red/.test(footer), "the AI-tools and flagged-pixel sentences are no longer in the footer");
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   const sec = readme.slice(readme.indexOf("## How it was built"), readme.indexOf("## Data, credits and AI use"));
   for (const t of ["AI-generated", "CSS and SVG", "AETHENOVA banner", "video edit, code, method review and writing", "did not validate the science", "dark red", "grey on difference maps"]) assert.ok(sec.includes(t), t);
-  assert.ok(app.includes("#how-it-was-built"));
+  assert.ok(!app.includes("#how-it-was-built"));
 });
 
 test("every logo is an original-derived file with the AI label strip, and the web copies are WebP", async () => {

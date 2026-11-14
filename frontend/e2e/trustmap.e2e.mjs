@@ -120,7 +120,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     const page = await analyse({ width: 1300, height: 1000 });
     const text = await page.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
     const count = (needle) => text.split(needle).length - 1;
-    for (const d of ["Independent student project, not endorsed by NASA.", "a flag or a significance is not a discovery", "Simulated values are labelled SIMULATED.", "Logos are AI-generated.", "How it was built (including AI use)"]) {
+    for (const d of ["Independent student project, not endorsed by NASA.", "a flag or a significance is not a discovery", "Simulated values are labelled SIMULATED.", "Logos are AI-generated."]) {
       assert.equal(count(d), 1, `"${d}" appears ${count(d)} times`);
     }
     assert.equal(count("uncalibrated"), 0, "the footer sentence does not say uncalibrated");
