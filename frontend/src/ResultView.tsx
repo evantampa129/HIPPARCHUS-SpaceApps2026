@@ -171,6 +171,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
       {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={simbadLink(r.ra, r.dec, simbadId)} target="_blank" rel="noopener noreferrer" data-testid="open-simbad">SIMBAD</a>{" · "}<a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}
+      {validPosition(r.ra, r.dec) && <p className="hint open-in-note" data-testid="open-in-note"><small>External tools; they may be offline.</small></p>}
       {quickLook && <p className="notice" role="note" data-testid="quick-look-note">{quickLook}</p>}
       <div className="result-head">
         <h2 id="result-h">{title}</h2>
