@@ -129,3 +129,15 @@ def test_the_25_checks_are_broken_down_so_they_agree_with_the_12_cell_table():
     assert "The 25 checks are the 12 aperture x annulus cells" in row["why"] and "8 leave-one-pair-out" in row["why"]
     assert "2 calibration floors" in row["why"] and "3 wavelength rules" in row["why"]
     assert 12 + 8 + 2 + 3 == 25
+
+
+def test_a_stored_analysis_finds_its_stored_stability_run_without_being_told_the_target():
+    # Audit 2026-12-16: the app said "NOT AVAILABLE: no stored stability run" for RW Aur while Judge Mode said 25 of 25 passed. The page named the
+    # target only when the form held the preset's exact text; the endpoint now infers it from the analysis position and detector.
+    from hipparchus import api
+    assert api.infer_stored_target({"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}) == "rw_aur"
+    assert api.infer_stored_target({"ra": 76.95652603, "dec": 30.40143817, "detector": "SPHEREx-D1"}) == "rw_aur"   # the SIMBAD position moved to 2026
+    assert api.infer_stored_target({"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D2"}) is None
+    assert api.infer_stored_target({"ra": 10.0, "dec": 10.0, "detector": "SPHEREx-D1"}) is None
+    rob = api.robustness("rw_aur")
+    assert rob["claims"] and rob["claims"][0]["n_checks"] == 25 and rob["claims"][0]["n_holding"] == 25

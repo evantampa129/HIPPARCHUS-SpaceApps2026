@@ -5,6 +5,7 @@ resolves, with the SIMBAD position and proper motion that were stored with the d
 """
 from __future__ import annotations
 
+import difflib
 import json
 import re
 from functools import lru_cache
@@ -37,6 +38,32 @@ def lookup(name: str) -> dict | None:
     """The stored entry for a typed name (already normalised by api_explore.normalize_name), or None."""
     _, index = _load()
     return index.get(key(name))
+
+
+@lru_cache(maxsize=1)
+def _spellings() -> dict[str, str]:
+    """Every stored spelling by its key, with the form we show (first one wins)."""
+    t, _ = _load()
+    out: dict[str, str] = {}
+    for e in t["entries"]:
+        for n in e["names"]:
+            out.setdefault(key(n), n.removeprefix("NAME ").removeprefix("V* ").removeprefix("* ") if n.startswith(("NAME ", "V* ", "* ")) else n)
+    return out
+
+
+def suggest(name: str, limit: int = 3) -> list[str]:
+    """Close matches of a misspelled name among the STORED names only (no network, nothing guessed from outside the table).
+
+    Identifiers with digits (HD 10069, HIP 91262, Gaia numbers) are never fuzzed: one wrong digit is a different star, not a typo."""
+    k = key(name)
+    if len(k) < 4 or sum(c.isdigit() for c in k) >= 3:
+        return []
+    sp = _spellings()
+    shown: list[str] = []
+    for m in difflib.get_close_matches(k, [x for x in sp if sum(c.isdigit() for c in x) < 3], n=limit * 2, cutoff=0.8):
+        if sp[m] not in shown:
+            shown.append(sp[m])
+    return shown[:limit]
 
 
 def provenance() -> dict:

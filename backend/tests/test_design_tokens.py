@@ -114,8 +114,15 @@ def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_aethenova_log
     assert css.strip() in html, "Judge Mode does not carry the hero stylesheet of the app"
     svg = (ROOT / "frontend" / "src" / "assets" / "hero_art.svg").read_text()
     assert svg.strip() in html
-    for needle in ("HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", "AI-generated"):
-        assert needle in html and needle in (ROOT / "frontend" / "src" / "App.tsx").read_text(), needle
+    # RULE CHANGE (owner 2026-12-16, final fix round, item 17): Judge Mode has plain factual headings and no slogans; the logo appears once.
+    # The app keeps its own heading and tagline; both still carry the AI-generated mark.
+    app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
+    for needle in ("HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery."):
+        assert needle in app, needle
+    assert "AI-generated" in html and "AI-generated" in app
+    for slogan in ("Ancient curiosity. Infinite discovery.", "The universe is never still", "THE UNIVERSE IS NEVER STILL"):
+        assert slogan.lower() not in html.lower(), f"Judge Mode must not carry the slogan {slogan!r}"
+    assert html.count("class='brand'") == 1, "the logo must appear once in the Judge Mode header"
     assert "url(" not in css and "<image" not in svg, "the hero must not use a raster image"
     for name in ("space_README.md", "space_README_live.md"):
         text = (ROOT / "deploy" / name).read_text()

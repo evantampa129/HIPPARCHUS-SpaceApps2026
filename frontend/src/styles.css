@@ -131,7 +131,8 @@ label.check input { width: auto; }
 /* All-Sky Explorer */
 .sky-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
 .sky-view { position: relative; min-width: 0; }
-.aladin { width: 100%; height: 520px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--black); }
+/* overflow: clip, not hidden: a hidden box is a scroll container, and Aladin sets overscroll-behavior: none on it, so the page would not scroll when the pointer is over the map. */
+.aladin { width: 100%; height: 520px; border-radius: 8px; overflow: clip; overscroll-behavior: auto !important; border: 1px solid var(--line); background: var(--black); }
 .sky-overlay { position: absolute; inset: 0 0 auto 0; margin: 10px; padding: 10px; background: rgba(11, 16, 32, 0.92); border-radius: 8px; }
 .sky-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .sky-nav button { min-width: 40px; }
@@ -461,19 +462,22 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 
 /* ---- D1-D6: the Explore/Science layout of docs/design (mockups A, B, C). Tokens only; 320/390 px reflow; no motion beyond the existing transitions. ---- */
 .topbar { flex-wrap: wrap; justify-content: space-between; }
-/* Above the phone breakpoint the bar stays on one line at any width (e.g. 950 px): the brand and the tools keep their size, the tabs take the rest and scroll sideways if they must. */
-@media (min-width: 721px) {
+/* Wide screens: brand, tabs and tools sit on one line. The four tabs need about 380 px, the brand 350 and the tools 160, so from 981 px up all fit; below that the tabs
+   take their own row under the brand (never a cut label, never a label that wraps): one line of tabs, scrolling sideways only when the screen is narrower than the tabs. */
+@media (min-width: 981px) {
   .topbar { flex-wrap: nowrap; }
   .top-brand, .top-tools { flex: 0 0 auto; }
   .topbar .tabs { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
+@media (max-width: 980px) { .topbar .tabs { order: 4; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; margin-left: 0; } }
+
 .top-brand { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 .top-tools { order: 3; display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; margin-left: auto; }
 .top-tools .theme-toggle { float: none; margin: 0; }
 .topbar .tabs { border-bottom: 0; margin: 0 0 0 var(--sp-2); gap: 0; order: 2; }
 .topbar .tabs [role="tab"] { border-radius: var(--r-pill); padding: 6px 7px; border: 1px solid transparent; }
 .topbar .tabs [role="tab"][aria-selected="true"] { box-shadow: none; border-color: var(--accent); }
-@media (max-width: 720px) { .topbar .tabs { order: 4; flex: 1 1 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 2px; } }  /* wrap, so no tab is cut off at the edge of a phone */
+@media (max-width: 480px) { .topbar .tabs [role="tab"] { padding: 6px 3px; font-size: 0.8rem; } }   /* the four tabs fit a 390 px phone; below that the row scrolls sideways */
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; }
 .seg button[aria-pressed="true"] { background: var(--btn-hi); color: var(--btn-hi-text); }
@@ -702,11 +706,14 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
   .hero .hero-actions { margin-top: 12px; }
   .hero .hero-actions .primary { padding: 10px 24px; min-height: 44px; }
   .hero-secondary { margin-top: 4px; }
-  .hero .blink { width: min(120px, 100%); }
-  .hero .blink figcaption { margin-top: 4px; }
+  /* Final fix round, item 16: the picture is 240 px wide (it was 120) and its caption runs the full screen width. */
+  .hero .blink { width: 100%; justify-self: stretch; }
+  .hero .blink-stack { width: min(240px, 100%); }
+  .hero .blink figcaption { margin-top: 6px; max-width: none; }
   .case.card { padding: 10px; }
   .cases .thumbs img { max-height: 120px; }
 }
+@media (max-width: 480px) and (prefers-reduced-motion: reduce) { .hero .blink-stack { width: 100%; } }
 
 /* Group 3: Save this result */
 .more-formats { display: inline-block; font-size: var(--fs-1, .9rem); }

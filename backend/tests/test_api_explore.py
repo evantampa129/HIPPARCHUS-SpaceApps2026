@@ -197,3 +197,53 @@ def test_the_table_is_read_from_simbad_not_typed_and_says_when():
 def test_the_resolver_has_three_mirrors_and_a_15_second_budget():
     assert len(api_explore.SESAME_URLS) == 3 and api_explore.RESOLVE_TIMEOUT_S == 15.0
     assert api_explore.RESOLVE_ATTEMPT_MAX_S < api_explore.RESOLVE_TIMEOUT_S
+
+
+@pytest.mark.parametrize("typed", ["279.23 38.78", "279.23, 38.78", "18:36:56.3 +38:47:01", "08h55m10.831s -7d14m42.53s", "18 36 56.3 +38 47 01"])
+def test_numbers_are_never_sent_to_a_name_resolver(monkeypatch, typed):
+    # Audit 2026-12-16: "279.23 38.78" in the name box went to Sesame and came back as Vega.
+    monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: pytest.fail("coordinates must not reach a name service"))
+    r = client.get("/explore/resolve", params={"name": typed})
+    assert r.status_code == 422 and "coordinates" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("name", ["HD 10069", "47 Tuc", "3C 273", "WISE 0855-0714", "2MASS J12345678+1234567", "Gaia DR3 4472832130942575872", "HIP 91262"])
+def test_names_with_digits_are_not_mistaken_for_coordinates(name):
+    assert api_explore.COORD_LIKE_RE.fullmatch(api_explore.normalize_name(name)) is None
+
+
+def test_the_meta_states_the_real_name_lookup_numbers():
+    # Audit 2026-12-16: the All-Sky page said "a 6 s timeout" while the code used 15 s and three mirrors; the page now reads these numbers.
+    m = client.get("/explore/meta").json()["name_lookup"]
+    assert m == {"timeout_s": api_explore.RESOLVE_TIMEOUT_S, "mirrors": len(api_explore.SESAME_URLS)} and m["timeout_s"] == 15.0 and m["mirrors"] == 3
+
+
+@pytest.mark.parametrize("typed,expected", [("Betelguese", "Betelgeuse"), ("Polaros", "Polaris"), ("Proxima Centuri", "Proxima Cen"), ("Sirus", "Sirius")])
+def test_a_misspelled_name_gets_a_suggestion_from_the_stored_table_only(monkeypatch, typed, expected):
+    from hipparchus import name_table
+    assert any(expected.lower() in s.lower() or s.lower() in expected.lower() for s in name_table.suggest(typed)), name_table.suggest(typed)
+    # the suggestion is added whether the name service answers "not found" or cannot be reached; the table itself never calls the network
+    none = '<?xml version="1.0"?><Sesame><Target><name>x</name></Target></Sesame>'
+
+    class R:
+        text, status_code, url, content = none, 200, "https://cds.unistra.fr/x", none.encode()
+    monkeypatch.setattr(api_explore, "_fetch", lambda *a, **k: R())
+    r = client.get("/explore/resolve", params={"name": typed})
+    assert r.status_code == 404 and "Did you mean" in r.json()["detail"]
+
+
+def test_identifiers_with_digits_are_never_fuzzed_and_far_names_get_no_suggestion():
+    from hipparchus import name_table
+    assert name_table.suggest("HD 10060") == [] and name_table.suggest("HIP 91263") == [] and name_table.suggest("Gaia DR3 4472832130942575873") == []
+    assert name_table.suggest("zzzzzzzz") == [] and name_table.suggest("ab") == []
+
+
+def test_stored_analyses_list_wasp18_and_wasp12_with_numbers_copied_from_the_evidence_file():
+    r = client.get("/explore/stored").json()
+    ids = {i["id"]: i for i in r["items"]}
+    assert set(ids) == {"wasp18", "wasp12"} and r["match_arcsec"] == 10.0
+    w = ids["wasp18"]
+    assert w["chip"] == "No clear change" and w["kind"] == "notsig" and w["valid_pairs"] == 92 and w["n_epochs"] == 78 and w["n_usable"] == 66
+    assert (w["flagged_no_floor"], w["flagged_central_floor"], w["flagged_conservative_floor"]) == (21, 0, 0)
+    ev = __import__("json").loads((api_explore.archive.DATA_DIR.parent / "submission" / "evidence" / "fainter_stars.json").read_text())["wasp18"]
+    assert (w["ra"], w["dec"], w["detector"]) == (ev["ra"], ev["dec"], ev["detector"])

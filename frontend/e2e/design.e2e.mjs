@@ -54,6 +54,18 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     await page.close();
   });
 
+  test("at 390 px the hero picture is at least 200 px wide and its caption runs the screen width, with no sideways scroll", async () => {
+    // RULE CHANGE (owner 2026-12-16, final fix round, item 16): the 120 px picture and its narrow caption column were not readable.
+    const page = await home({ width: 390, height: 900 });
+    const m = await page.evaluate(() => { const f = document.querySelector("[data-testid=hero-blink]");
+      const s = f.querySelector(".blink-stack").getBoundingClientRect(), c = f.querySelector("figcaption").getBoundingClientRect();
+      return { stack: s.width, caption: c.width, doc: document.documentElement.scrollWidth }; });
+    assert.ok(m.stack >= 200, `the hero picture is ${m.stack} px wide`);
+    assert.ok(m.caption >= 300, `the caption column is ${m.caption} px wide`);
+    assert.ok(m.doc <= 390, `the page scrolls sideways (${m.doc} px)`);
+    await page.close();
+  });
+
   test("every top-bar tab is fully inside the screen at 390 and 320 px (none cut off at the edge)", async () => {
     for (const width of [390, 320]) {
       const page = await home({ width, height: 900 });
@@ -70,6 +82,18 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
       const page = await home({ width, height: 900 });
       const r = await page.evaluate(overflowProbe);
       assert.equal(r.over, 0, overflowMessage(r, `Explore home at ${width}`));
+      await page.close();
+    }
+  });
+
+  test("the four Tools tabs are whole on one row at 949 px and at 390 px (audit 2026-12-16: Candidates was cut to Candidat)", async () => {
+    for (const width of [1300, 949, 722, 390]) {
+      const page = await home({ width, height: 800 }, "science");
+      const r = await page.evaluate(() => {
+        const t = document.querySelector('[data-testid=topbar] .tabs'); const tabs = [...t.querySelectorAll('[role=tab]')];
+        return { n: tabs.length, rows: new Set(tabs.map((b) => Math.round(b.getBoundingClientRect().top))).size, fits: t.scrollWidth <= t.clientWidth + 1 };
+      });
+      assert.deepEqual(r, { n: 4, rows: 1, fits: true }, `tabs at ${width} px: ${JSON.stringify(r)}`);
       await page.close();
     }
   });

@@ -106,6 +106,7 @@ export default function CandidateExplorer() {
       <section className="card" aria-labelledby="cand-h">
         <h2 id="cand-h">Candidate Explorer</h2>
         <p role="note" data-testid="cand-label"><strong>Candidates, not discoveries</strong></p>
+        <p className="hint" data-testid="planetx-line">How this relates to the Planet X search: that search looks for a very faint source that moves slowly across the sky. These candidates are stars and sources we measured in stored SPHEREx cutouts to test our method. We have not found Planet X, and our test with simulated movers was mostly negative.</p>
 
         {error && <p className="err-inline" role="alert">Could not load candidates: {error}</p>}
         {!list && !error && <p role="status">Loading candidates...</p>}

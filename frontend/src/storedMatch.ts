@@ -1,0 +1,31 @@
+// Stored analyses of stars that are not presets (WASP-18, WASP-12; served by /explore/stored from submission/evidence/fainter_stars.json).
+// A searched name or position that lands on one of them opens its stored analysis first; the live run (at most 8 epochs) is only a "Quick look".
+// Pure functions, no imports, so the unit tests can transpile this file alone.
+
+export interface StoredAnalysis {
+  id: string; name: string; ra: number; dec: number; detector: string; gaia_g: number | null;
+  n_epochs: number; n_usable: number; valid_pairs: number;
+  flagged_no_floor: number; flagged_central_floor: number; flagged_conservative_floor: number;
+  floor_central: number; floor_conservative: number;
+  kind: "changed" | "likely" | "refused" | "notsig"; chip: string;
+  headline_pair: { a: string; b: string; flux_ratio: number; significance: number; significance_central_floor: number; significance_conservative_floor: number } | null;
+  evidence_file: string;
+}
+
+/** The stored analysis within `arcsec` of a position (the nearest one), or null. The angle is the true sky distance. */
+export function storedAt(items: StoredAnalysis[], ra: number, dec: number, arcsec: number): StoredAnalysis | null {
+  let best: StoredAnalysis | null = null, bestD = Infinity;
+  for (const t of items) {
+    const dd = Math.hypot((ra - t.ra) * Math.cos((dec * Math.PI) / 180), dec - t.dec) * 3600;
+    if (dd <= arcsec && dd < bestD) { best = t; bestD = dd; }
+  }
+  return best;
+}
+
+/** The number of epochs a live run really used: the server's own count (epoch_cap.used), else every epoch it returned. Never a constant of the page. */
+export const quickUsed = (r: { epoch_cap?: { used: number } | null; n_epochs: number }): number => r.epoch_cap?.used ?? r.n_epochs;
+
+/** The sentence that labels a live run of a limited number of epochs on a star whose full analysis is stored. It says what the quick look is and that it may differ. */
+export function quickLookNote(used: number, s: Pick<StoredAnalysis, "name" | "chip" | "valid_pairs" | "n_epochs">): string {
+  return `Quick look (${used} epochs). It uses only ${used} of the ${s.n_epochs} epochs of ${s.name}, so its verdict may differ from the full stored analysis: ${s.chip}, ${s.valid_pairs} valid pairs.`;
+}
