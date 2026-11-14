@@ -1064,11 +1064,10 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <div class='hero-inner'>
 <a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
 <div class='hero-scrim'>
-<h1>HIPPARCHUS</h1>
-<p class='tagline'>Ancient curiosity. Infinite discovery.</p>
-<p class='sub'>Judge Mode · precomputed evidence, nothing waits for a live archive download.</p>
+<h1>Judge Mode: the evidence behind HIPPARCHUS</h1>
+<p class='sub'>Precomputed results for three stars, nothing waits for a live archive download.</p>
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
-<p class='team'>Team AETHENOVA · The universe is never still.</p>
+<p class='team'>Student project by team AETHENOVA, not NASA.</p>
 </div></div></div>
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
@@ -1081,6 +1080,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
 <p class='small'><a id='download-all' href='hipparchus_everything.zip' download>⬇ Download everything (zip, {make_download_zip.size_text()})</a>: report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.</p>
+<p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{REPO}/blob/main/docs/CLASSROOM_WORKSHEET.md'>worksheet (text)</a> · <a href='{REPO}/blob/main/docs/TESTER_KIT.md'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
 {FEEDBACK_HTML}
 </section>
 {glance_section()}

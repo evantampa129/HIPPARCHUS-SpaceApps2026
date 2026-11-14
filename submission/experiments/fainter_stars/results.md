@@ -23,7 +23,7 @@ Numbers are in `submission/evidence/fainter_stars.json` (made by `backend/script
 | WASP-18 | 92 | 21 | 0 | 0 | before 2026-12-16: "likely fainter - not confirmed", chip "Likely changed"; now: "No clear change" |
 | WASP-12 | 64 | 0 | 0 | 0 | "WASP-12: no clear change", chip "No clear change" |
 
-- WASP-18's strongest pair (ratio 0.894, 15.6 sigma on photon noise) falls to 4.8 sigma with the central floor and 1.2 sigma with the conservative floor. Its comparison star in the same two photos also moved (outside the floor), which is why the app says "likely", not "changed".
+- WASP-18's strongest pair (ratio 0.894, 15.6 sigma on photon noise) falls to 4.8 sigma with the central floor and 1.2 sigma with the conservative floor. Its comparison star in the same two photos differs by more than the floor, so a calibration shift cannot be ruled out; with the display rule of 2026-12-16 the app says "No clear change" for WASP-18.
 - Of the 21 flagged pairs, 9 have a comparison star outside the floor, 3 within it, and 9 have no comparison star.
 - Until 2026-12-16 the page called this stable star "Likely changed": a false alarm of the photon-noise rule, the same type as in the first blind test. Owner decision of 2026-12-16 (a display rule only): the chip needs at least one pair that passes the central floor, so the page now says "No clear change". The row in "How we can be wrong" is type Fixed and keeps both outcomes. No threshold or method was changed. RW Aur is unchanged (7 of 8 pairs pass the central floor).
 - Not baked: neither WASP-18 nor WASP-12 is a stored preset in this round.
