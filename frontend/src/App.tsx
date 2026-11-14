@@ -159,6 +159,8 @@ export default function App() {
   const [storedOfferNote, setStoredOfferNote] = useState<string | null>(null);
   // Round 1d: a link (?star=) that names a preset this server has no stored result for does not start a live run by itself: it shows what the star is and a button.
   const [liveOffer, setLiveOffer] = useState<Target | null>(null);
+  // Round A2: a position typed in the name box that is not a stored star is not run at once; the card offers the live run and waits for the click.
+  const [positionOffer, setPositionOffer] = useState<{ at: Resolved; name: string; exact?: { ra: string; dec: string } } | null>(null);
   const [cancelNote, setCancelNote] = useState<string | null>(null);
   const inputs: PositionInputs = { ra, dec, epoch, pmRa, pmDec };
   const position = usePosition(inputs, fovParams);
@@ -390,7 +392,7 @@ export default function App() {
 
   // From the sky map: we hand the position to the same real archive search as the form.
   const exploreHere = (r: number, d: number, motion?: Motion | null) => {
-    setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
+    setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);
     const pos = { ra: String(r), dec: String(d) };
     setRa(pos.ra); setDec(pos.dec);
     // A name resolved by the explorer comes with its proper motion: the form keeps it with the epoch of the position, so it does not say it has none.
@@ -402,7 +404,7 @@ export default function App() {
   // target would be outside the cutout. In that case nothing is sent until the person confirms ("anyway"). A server without /position keeps the old behaviour.
   const submit = async (kind: "search" | "analyze", force = false, quick = false) => {
     const signal = startRequest();
-    setError(null); setHeld(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
+    setError(null); setHeld(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);
     let coords = { ra, dec };
     const fc = checkFov(fov, lim);
     if (!fc.ok) { setErrorCode(null); setError(fc.message); return; }
@@ -435,7 +437,7 @@ export default function App() {
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
-    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null); setTypedNote(null);
+    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null); setTypedNote(null);
     // Audit 2026-12-16: "279.23 38.78" was sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
     // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
@@ -448,7 +450,7 @@ export default function App() {
       setBusy(null);
       const c = archiveCoords({ ...EMPTY_INPUTS, ...typed }, pos);
       setTypedNote(`Read as a position: RA ${c.ra}, Dec ${c.dec} (not a star name)`);
-      await openPosition({ ra: Number(c.ra), dec: Number(c.dec), oname: "", pm_ra_masyr: null, pm_dec_masyr: null } as unknown as Resolved, `RA ${c.ra}, Dec ${c.dec}`, signal, c);
+      await openPosition({ ra: Number(c.ra), dec: Number(c.dec), oname: "", pm_ra_masyr: null, pm_dec_masyr: null } as unknown as Resolved, `RA ${c.ra}, Dec ${c.dec}`, signal, c, false, true);
       return;
     }
     setBusy("Looking up the star name.");
@@ -460,7 +462,7 @@ export default function App() {
     await openPosition(at, name, signal);
   };
   // The part of the name search after a position is known (resolved from a name, or typed as numbers): a stored star opens its stored answer, anything else is a live run.
-  const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false) => {
+  const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false, confirm = false) => {
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
     // A stored-only server, or a preset that only exists as stored evidence, has nothing else to run: the stored result opens. Anywhere else a searched position is run live, and a star stored within 10 arcsec is offered as a button next to it (never opened silently).
     if (t && (limits?.stored_only || (t.evidence && !t.live))) { analyzeTarget(t); return; }
@@ -475,6 +477,8 @@ export default function App() {
     // The resolver moved the catalogue position by the proper motion it returned (HIP, Gaia and other names alike); the form keeps that motion and its epoch.
     const motion = motionForCentre(at, at);
     setEpoch(motion ? String(motion.epoch) : ""); setPmRa(motion ? String(motion.pmRa) : ""); setPmDec(motion ? String(motion.pmDec) : "");
+    // Round A2: a typed position is only a position. It asks for a click before the live run starts; nothing is requested from the archive until then.
+    if (confirm && !limits?.stored_only) { setPositionOffer({ at, name, exact }); return; }
     // Coverage first: the detector is the one that has photos of this position, not always detector 1.
     setBusy("Asking the IRSA archive which SPHEREx photos cover this star.");
     let listing: Observations;
@@ -631,7 +635,7 @@ export default function App() {
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
-    setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setCancelNote(null);
+    setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null);
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
 
@@ -641,7 +645,13 @@ export default function App() {
       <h2 id="live-offer-h">{liveOffer.name}</h2>
       <p>{liveOffer.why}</p>
       <p className="hint">This server has no stored result for this star, so nothing was started. A live run asks the NASA archive for its photos.</p>
-      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); analyzeTarget(t); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
+      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const t = liveOffer; setLiveOffer(null); setPositionOffer(null); analyzeTarget(t); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
+    </section>) : null;
+  const positionOfferEl = positionOffer && !busy && !res ? (
+    <section className="card" data-testid="position-offer" aria-labelledby="position-offer-h">
+      <h2 id="position-offer-h">A position, not a star</h2>
+      <p className="hint">No stored result is held for this position, so nothing was started. A live run asks the NASA archive for its photos.</p>
+      <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const o = positionOffer; setPositionOffer(null); const sig = startRequest(); void openPosition(o.at, o.name, sig, o.exact, true, false); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const typedNoteEl = typedNote && (busy || !res) ? <p className="hint" role="status" data-testid="typed-note">{typedNote}</p> : null;
   const cancelNoteEl = cancelNote && !busy ? <p className="hint" role="status" data-testid="cancel-note">{cancelNote}</p> : null;
@@ -727,7 +737,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-          {typedNoteEl}{storedOfferEl}{liveOfferEl}{cancelNoteEl}
+          {typedNoteEl}{storedOfferEl}{liveOfferEl}{positionOfferEl}{cancelNoteEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
           <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
@@ -823,7 +833,7 @@ export default function App() {
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onCancel={cancelWaiting} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {typedNoteEl}{storedOfferEl}{liveOfferEl}{cancelNoteEl}
+      {typedNoteEl}{storedOfferEl}{liveOfferEl}{positionOfferEl}{cancelNoteEl}
       {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
 
