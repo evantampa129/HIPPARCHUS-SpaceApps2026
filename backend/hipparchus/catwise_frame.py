@@ -20,7 +20,7 @@ from hipparchus import archive, catalogs
 from hipparchus.predicted_motion import mjd_to_year
 
 CATALOGUE = "CatWISE2020 (IRSA Gator, catwise_2020)"
-LABEL = "CatWISE2020 positions moved to the date of this frame (straight-line proper motion); display only, not a detection"
+LABEL = "CatWISE2020 positions moved to the date of this frame (straight-line proper motion); display only, not a detection. Entries for very bright or fast-moving stars can be spurious fits."
 DEFAULT_MJD = 57170.0           # about 2015.4, used only for a row without its own meanobsmjd
 COLUMNS = ("source_name", "ra", "dec", "pmra", "pmdec", "w1mpro", "meanobsmjd")
 MAX_SOURCES = 150
