@@ -15,6 +15,8 @@ export interface Target {
   stored_epochs?: number;
   // The proper motion already stored in the repository for this star, at the 2026.0 position of the preset (no lookup is made for it).
   proper_motion?: { pm_ra: number; pm_dec: number; at_year: number; main_id: string };
+  // On the presets that are run live here: the verdict the frozen stored evidence gives for the target (read as it is, never recomputed).
+  stored_verdict?: { verdict: string; label?: string | null };
 }
 
 export interface Issue { code: string; severity: "reject" | "warn"; message: string }

@@ -48,3 +48,12 @@ def test_an_unknown_preset_is_a_404_and_a_missing_cutout_is_refused_plainly(tmp_
     r = client.get("/explore/stored_preset/barnard/analysis")
     assert r.status_code == 503 and r.json()["code"] == "stored_unavailable" and "not available on this server" in r.json()["detail"]
     assert "stored_epochs" not in {x["id"]: x for x in client.get("/targets").json()}["barnard"]
+
+
+def test_the_live_presets_carry_the_verdict_of_their_frozen_stored_evidence_and_the_stored_presets_do_not():
+    got = {x["id"]: x for x in client.get("/targets").json()}
+    for live_id in ("eps_indi_b", "r_dra"):
+        if live_id in got and got[live_id].get("live"):
+            assert got[live_id]["stored_verdict"]["verdict"] == "not measurable"
+    for stored_id in ("rw_aur", "barnard", "wise0855"):
+        assert "stored_verdict" not in got[stored_id]

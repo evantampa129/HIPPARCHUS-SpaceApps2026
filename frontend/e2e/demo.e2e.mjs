@@ -276,6 +276,12 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...j, stored_result: { id: "rw_aur", name: "RW Aurigae" } }) });
     });
     await pg.goto(`${base}/`);
+    // "Surprise me" draws only from stars whose result this server stores (never the live presets): here that is RW Aurigae alone.
+    await pg.getByTestId("surprise-me").click();
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.equal(new URL(pg.url()).searchParams.get("star"), "rw_aur");
+    assert.equal(live, 0, "Surprise me made no live request");
+    await pg.goto(`${base}/`);
     await pg.getByTestId("case-rw_aur").getByRole("button").first().click();
     const busy = pg.getByTestId("busy");
     await busy.waitFor();
@@ -283,7 +289,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.doesNotMatch(await pg.locator("body").innerText(), /Live run/);
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     assert.match(await pg.getByTestId("result-view").innerText(), /RW Aurigae/);
-    assert.equal(stored, 1); assert.equal(live, 0, "no live /analyze request was made");
+    assert.equal(stored, 2); assert.equal(live, 0, "no live /analyze request was made");   // one for Surprise me, one for the gallery click
     assert.doesNotMatch(await pg.locator("body").innerText(), /Live run, not a stored result/);
     await pg.close();
   });

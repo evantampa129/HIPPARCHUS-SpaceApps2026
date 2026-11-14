@@ -37,3 +37,10 @@ test("the epoch count of a quick look is the server's own: epoch_cap.used, else 
   assert.equal(M.quickUsed({ n_epochs: 12 }), 12);
   assert.notEqual(M.quickUsed({ epoch_cap: { used: 9, available: 20 }, n_epochs: 9 }), 8);
 });
+
+test("a live run of a preset whose stored evidence gives a verdict says what that is, with the real n and N, and that it is not a confirmation (both live presets)", () => {
+  assert.equal(M.liveTargetNote("Epsilon Indi B", "not measurable", 5, 8, "eps_indi_b"),
+    "The stored evidence for Epsilon Indi B says its brightness is not measurable. This live quick look uses only 5 of the 8 images, so it is not a confirmation.");
+  assert.equal(M.liveTargetNote("R Draconis", "not measurable", 3, 4, "r_dra"),
+    "The stored result for R Draconis says its brightness is not measurable. This live quick look uses only 3 of the 4 images, so it is not a confirmation.");
+});
