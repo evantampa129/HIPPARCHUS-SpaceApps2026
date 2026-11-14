@@ -1,6 +1,7 @@
 // Browser test of the challenge views: epoch compare (side by side, blink, slider), refusal of an incompatible
 // pair, provenance on every view, and no horizontal overflow at 390 px. Uses real cached RW Aur cutouts through
 // the app's own /analyze (the saved listing; offline). Run `npm run build` first.
+// To run it here: HIPPARCHUS_CHALLENGE_CACHE=<repo>/data/cache HIPPARCHUS_E2E_REQUIRED=1 node --test e2e/challenge.e2e.mjs (6 tests). Without the variable it is skipped, with the reason shown.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -65,7 +66,7 @@ describe("Challenge views", { skip: missing ?? false }, () => {
     await page.locator("[data-testid=cmp-view]").getByRole("button", { name: "Later", exact: true }).click();
     assert.notEqual(await src(), first);
     await page.getByLabel("Before / after slider").check();
-    const range = page.getByRole("slider");
+    const range = page.locator("[data-testid=cmp-view]").getByRole("slider");   // the field-of-view slider is on the page too
     assert.equal(await range.inputValue(), "50");
     await range.focus();
     await page.keyboard.press("ArrowRight");
@@ -75,10 +76,11 @@ describe("Challenge views", { skip: missing ?? false }, () => {
     assert.match(await page.locator("[data-testid=slide-box] img.top").getAttribute("style"), /inset\(0(px)? 0(%|px)? 0(px)? 0/);
   });
 
-  test("the change panel labels flags as uncalibrated and not discoveries", async () => {
+  test("the change panel labels flags as not discoveries, the significance as not calibrated, and the result as experimental", async () => {
     const t = await page.locator(".change").innerText();
     assert.match(t, /not discoveries/);
-    assert.match(t, /uncalibrated/i);
+    assert.match(t, /formal errors that have not been calibrated/);   // U2: the word "uncalibrated" gave way to the CLAIMS wording
+    assert.match(t, /Experimental: real data, method not yet validated/);
     assert.match(t, /centroid shift/i);
   });
 
