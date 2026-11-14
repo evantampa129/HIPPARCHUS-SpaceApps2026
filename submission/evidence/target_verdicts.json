@@ -1,16 +1,18 @@
 {
  "label": "derived from stored evidence only; no new measurement",
  "verdict_labels": [
-  "changed",
-  "no significant change",
-  "refused",
+  "Changed",
+  "Likely changed, not confirmed",
+  "Not confirmed",
+  "No clear change",
+  "We can't tell",
   "not measurable"
  ],
  "targets": [
   {
    "id": "rw_aur",
    "name": "RW Aurigae",
-   "verdict": "changed",
+   "verdict": "Likely changed, not confirmed",
    "reasons": [
     "8 of 8 wavelength-matched, same-detector pairs differ; largest flux ratio x2.56, largest formal significance 175 sigma.",
     "Only 8 of 1540 possible epoch pairs passed the checks; the rest were refused (a pair can carry both reasons: wavelength mismatch, flagged pixels).",
@@ -36,7 +38,7 @@
   {
    "id": "wise0855",
    "name": "WISE 0855",
-   "verdict": "no significant change",
+   "verdict": "No clear change",
    "reasons": [
     "Largest |significance| is 1.93 sigma over 27 valid pairs; none flagged changed.",
     "The source is faint, so this does not prove it is constant."
@@ -60,7 +62,8 @@
   {
    "id": "barnard",
    "name": "Barnard's Star",
-   "verdict": "refused",
+   "verdict": "We can't tell",
+   "detail": "refused: flagged pixels in every epoch",
    "reasons": [
     "0 of 58 epochs are usable; every epoch has flagged pixels on the star (for example BLOOM and OVERFLOW).",
     "No comparison is attempted, so no brightness statement is made either way."

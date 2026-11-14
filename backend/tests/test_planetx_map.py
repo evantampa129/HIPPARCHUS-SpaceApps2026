@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 MAP = json.loads((ROOT / "submission" / "evidence" / "planetx_sensitivity_map.json").read_text())
 SRC = json.loads((ROOT / "submission" / "evidence" / "shift_stack_real.json").read_text())
@@ -34,4 +36,4 @@ def test_the_blind_spot_numbers_come_from_the_stored_geometry():
 def test_the_figure_the_app_and_the_readme_use_exist():
     for rel in ("report/figures/planetx_sensitivity_map.png", "docs/img/planetx_sensitivity_map.webp", "frontend/src/assets/planetx_sensitivity_map.webp"):
         assert (ROOT / rel).stat().st_size > 10_000, rel
-    assert "planetx_sensitivity_map.webp" in (ROOT / "README.md").read_text()
+    assert "planetx_sensitivity_map.webp" in readme_and_details()

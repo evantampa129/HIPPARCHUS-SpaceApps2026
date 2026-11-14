@@ -15,13 +15,13 @@ const LUHMAN: Ref = { id: "1", cite: "Luhman 2014, The Astrophysical Journal 786
 // The text for each stored star, by its id.
 export const MEANING: Record<string, Meaning> = {
   rw_aur: { title: "RW Aurigae", refs: [BOZHINOVA], lines: [
-    { text: "RW Aurigae is a young pair of stars that dimmed deeply twice in recent years.", ref: "1" },
+    { text: "RW Aurigae is a young pair of stars that dimmed deeply twice during the twenty-tens.", ref: "1" },
     { text: "It also changes on time scales as short as hours, most likely because gas falls onto the star unevenly.", ref: "1" },
     { text: "So a change between two SPHEREx visits would not be surprising: it is likely changed, not confirmed, because one comparison cannot confirm it (our reading)." },
   ] },
   barnard: { title: "Barnard's Star", refs: [CHOI, BASANT], lines: [
     { text: "Barnard's Star is the second nearest star system to Earth, and a study of decades of Doppler measurements ruled out planets much heavier than Earth (above about ten Earth masses, on orbits up to two years) and strongly refuted older claims, but it limits only heavy planets.", ref: "1" },
-    { text: "Later, four planets, all less massive than Earth, were confirmed around it.", ref: "2" },
+    { text: "Later, four planets, all with minimum masses below Earth's, were confirmed around it.", ref: "2" },
     { text: "It is so bright that SPHEREx overloads on it, so HIPPARCHUS refuses to compare its photos and says it cannot tell (our reading of the result)." },
   ] },
   wise0855: { title: "WISE 0855-0714", refs: [LUHMAN], lines: [

@@ -21,7 +21,7 @@ export function loadAladin(): Promise<AladinNS> {
   if (!loading) {
     loading = (async () => {
       const r = await fetch(URL_, { integrity: SRI, mode: "cors" });
-      if (!r.ok) throw new Error(`Could not download Aladin Lite (HTTP ${r.status}).`);
+      if (!r.ok) throw new Error("Could not download Aladin Lite. Please try again.");
       // The file is one self-contained ES module (its WebAssembly is inlined), so we
       // can run the verified bytes from a blob URL.
       const blobUrl = URL.createObjectURL(new Blob([await r.text()], { type: "text/javascript" }));

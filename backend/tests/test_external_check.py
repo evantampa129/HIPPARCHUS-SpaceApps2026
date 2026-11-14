@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import make_external_check as mec  # noqa: E402
 
+from public_docs import readme_and_details
+
 EVID = json.loads((ROOT / "submission" / "evidence" / "external_check_rw_aur.json").read_text())
 RUN = json.loads((ROOT / "submission" / "evidence" / "rw_aur_spherex-d1.json").read_text())
 TABLE = json.loads((ROOT / "submission" / "evidence" / "floor_pair_table.json").read_text())
@@ -69,7 +71,7 @@ def test_stored_evidence_is_consistent_with_the_rule_and_has_no_rows():
 
 
 def test_readme_and_report_state_the_outcome_and_the_limits():
-    readme = (ROOT / "README.md").read_text()
+    readme = readme_and_details()
     tex = (ROOT / "report" / "hipparchus_scientific_report.tex").read_text()
     assert "consistent" in readme and "GBMF5490" in readme and "does not test the 5σ rule" in readme
     assert "external\\_check\\_rw\\_aur.json" in tex and "GBMF5490" in tex

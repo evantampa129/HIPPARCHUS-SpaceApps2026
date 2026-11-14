@@ -91,7 +91,7 @@ SPHEREX_DEPTH = {
              "due to the four visits per spectral channel'.",
     "caveat": "A pre-launch simulation, not an on-orbit measurement; it depends on the zodiacal background (ecliptic latitude). The abstract does not "
               "say which curve of Fig. 17 the range comes from; the lower end of each range is used as the conservative case.",
-    "not_used": "Bock et al. 2025 (arXiv:2511.02985), abstract: 5-sigma depth 19.5-19.9 AB (0.75-3.8 um) and 17.8-18.8 AB (3.8-5 um) AFTER mapping "
+    "not_used": "Bock et al. 2026, ApJ 999, 139 (arXiv:2511.02985), abstract: 5-sigma depth 19.5-19.9 AB (0.75-3.8 um) and 17.8-18.8 AB (3.8-5 um) AFTER mapping "
                 "the full sky four times; that is the 4-visit all-sky depth, not a single exposure, so it is not used here.",
 }
 

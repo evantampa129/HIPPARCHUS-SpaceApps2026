@@ -4,6 +4,9 @@ import type { Analysis, Pair } from "./api";
 import type { ChipKind } from "./Chip";
 import cases from "./homeCases.json";
 
+// The same limit as ratioNoiseDominated in noiseNote.ts (no runtime import here); tests/ratioValidity.test.mjs keeps them equal.
+const noisy = (a: number | null | undefined, b: number | null | undefined): boolean => [a, b].some((s) => s != null && Number.isFinite(s) && Math.abs(s) < 5);
+
 // Fixed sentences and the blind-test numbers, both read from homeCases.json.
 export const PLAIN_SENTENCES = cases.plain as Record<string, string>;
 export const TOUR_BLIND = cases.tour.blind as {
@@ -30,6 +33,7 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
   // RULE CHANGE (owner): a difference that only reaches the rule on photon noise is within the calibration allowance.
   if (kind === "notsig" && withinAllowance(r)) return `${name}: the photos differ clearly on their own noise, but the difference is within the calibration allowance, so we see no clear change.`;
   if (kind === "notsig" || !p || p.flux_ratio == null) return `${name}: the photos show no clear change.`;
+  if (noisy(p.snr_a, p.snr_b)) return `${name}: one of the two photos is too faint (S/N below 5) to say how much brighter or fainter it is.`;
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
   const n = r.comparisons.length;
@@ -49,7 +53,7 @@ export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pic
 
 /** Before and after as two bars on one scale (the longer bar is 100%). before = 1 by definition of the ratio. */
 export function brightnessBars(p: Pair | null): { before: number; after: number } | null {
-  if (!p || p.flux_ratio == null || !(p.flux_ratio > 0)) return null;
+  if (!p || p.flux_ratio == null || !(p.flux_ratio > 0) || noisy(p.snr_a, p.snr_b)) return null;
   const hi = Math.max(1, p.flux_ratio);
   return { before: 100 / hi, after: (100 * p.flux_ratio) / hi };
 }

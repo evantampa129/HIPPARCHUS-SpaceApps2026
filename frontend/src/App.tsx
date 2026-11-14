@@ -4,6 +4,7 @@ const HowWrong = lazy(() => import("./HowWrong"));
 const Method = lazy(() => import("./Method"));
 const Story = lazy(() => import("./Story"));
 
+import { RATIO_NA, ratioNoiseDominated } from "./noiseNote";
 import { useChartWidth } from "./useChartWidth";
 import ShiftStackPanel from "./ShiftStackPanel";
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
@@ -514,7 +515,7 @@ export default function App() {
     catch (e) { if (signal.aborted) return; setBusy(null); setErrorCode(e instanceof ApiError ? e.code : null); const guess = didYouMean(name, targets.map((x) => x.name)); setError(`Name not found: "${name}". ${String((e as Error).message)}${guess && !/did you mean/i.test(String((e as Error).message)) ? ` Did you mean "${guess}"?` : ""}`); return; }
     if (signal.aborted) return;
     setBusy(null);
-    await openPosition(at, name, signal);
+    await openPosition(at, name, signal, undefined, false, true);   // "Find star" never starts a live archive run without a click
   };
   // The part of the name search after a position is known (resolved from a name, or typed as numbers): a stored star opens its stored answer, anything else is a live run.
   const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false, confirm = false) => {
@@ -537,7 +538,7 @@ export default function App() {
     // The resolver moved the catalogue position by the proper motion it returned (HIP, Gaia and other names alike); the form keeps that motion and its epoch.
     const motion = motionForCentre(at, at);
     setEpoch(motion ? String(motion.epoch) : ""); setPmRa(motion ? String(motion.pmRa) : ""); setPmDec(motion ? String(motion.pmDec) : "");
-    // A typed position is only a position. It asks for a click before the live run starts; nothing is requested from the archive until then.
+    // A searched name or position asks for a click before the live run starts; nothing is requested from the archive until then.
     if (confirm && !limits?.stored_only) { setPositionOffer({ at, name, exact }); return; }
     // Coverage first: the detector is the one that has photos of this position, not always detector 1.
     setBusy("Asking the IRSA archive which SPHEREx photos cover this star.");
@@ -730,10 +731,10 @@ export default function App() {
     </section>) : null;
   const positionOfferEl = positionOffer && !busy && !res ? (
     <section className="card" data-testid="position-offer" aria-labelledby="position-offer-h">
-      <h2 id="position-offer-h">A position, not a star</h2>
+      <h2 id="position-offer-h">{positionOffer.exact ? "A position, not a star" : positionOffer.name}</h2>
       {storedOffer
         ? <p className="hint" data-testid="position-offer-text">A stored result exists for {storedOffer.t.name}; a live run of this position is also possible. A live run asks the NASA archive for its photos.</p>
-        : <p className="hint" data-testid="position-offer-text">No stored result is held for this position, so nothing was started. A live run asks the NASA archive for its photos.</p>}
+        : <p className="hint" data-testid="position-offer-text">No stored result is held for this {positionOffer.exact ? "position" : "star"}, so nothing was started. A live run asks the NASA archive for its photos.</p>}
       <p><button type="button" className="btn primary" data-testid="start-live-run" onClick={() => { const o = positionOffer; setPositionOffer(null); const sig = startRequest(); void openPosition(o.at, o.name, sig, o.exact, true, false); }}>Start a live run (about {LIVE_RUN_MINUTES} minutes)</button></p>
     </section>) : null;
   const typedNoteEl = typedNote && (busy || !res) ? <p className="hint" role="status" data-testid="typed-note">{typedNote}</p> : null;
@@ -1089,7 +1090,7 @@ function ChallengePanel() {
             <tr key={r.objective}>
               <th scope="row">{r.objective}</th>
               <td>{r.feature}</td>
-              <td className="mono">{r.evidence.label}</td>
+              <td><a href={r.evidence.href} target="_blank" rel="noreferrer">Open the evidence</a></td>
             </tr>
           ))}
         </tbody>
@@ -1147,8 +1148,8 @@ function PlanetXMapPanel() {
       <summary><b>SIMULATED: what the stored cutouts could and could not show of a slow distant mover</b></summary>
       <p className="hint">Every figure and number here is SIMULATED: artificial point sources injected into the real RW Aur cutouts. It is a map of the recovered fraction, not a detection limit, and HIPPARCHUS has not found Planet X.</p>
       <img src={planetxMap} width={1400} height={Math.round(1400 * 748 / 2380)} loading="lazy" style={{ width: "100%", height: "auto" }}
-        alt="Three panels, all SIMULATED. Two heat maps of the recovered fraction of injected movers against brightness and motion for two groups of close epochs: near 0% below about 3 flux errors, rising to 100% from 6, at motions of 0.6 to 1.4 pixels per day. A third panel shows the blind spot: a mover stays in the 29 pixel cutout 21 to 48 days, the close epochs are refused as pairs, and the accepted pairs are 182 to 371 days apart." />
-      <p className="hint"><b>What the map does not claim.</b> No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a mover at 400 to 1000 AU leaves the cutout in 21 to 48 days; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.</p>
+        alt="Three panels, all SIMULATED. Two heat maps of the recovered fraction of injected movers against brightness and motion (0 to 1.4 pixels per day) for two groups of close epochs: 0 to 10% at 2 flux errors, 5 to 50% at 3, 25 to 70% at 4, 95 to 100% at 6 and 100% at 8. A third panel shows the blind spot: a body at 400 to 1000 AU moves a cutout width in 19 to 50 days at the earliest, the close epochs are refused as pairs, and the accepted pairs are 182 to 371 days apart." />
+      <p className="hint"><b>What the map does not claim.</b> No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU moves a whole cutout width in 19 to 50 days at the earliest; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.</p>
     </details>
   );
 }
@@ -1686,7 +1687,7 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
           <div className="meaning" data-testid="pair-meaning"><b>What does this mean?</b>{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>
           {floorLine(p) && <p data-testid="pair-floor">{floorsInMag(floorLine(p) ?? "", [p.calibration_floor, p.calibration_floor_conservative])}</p>}
           <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
-          <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}{deltaMagText(p.flux_ratio) ? ` (${deltaMagText(p.flux_ratio)})` : ""}</p>
+          <p>Ratio later / earlier: {ratioNoiseDominated(p.snr_a, p.snr_b) ? RATIO_NA : `×${fmt(p.flux_ratio, 2)}`}{!ratioNoiseDominated(p.snr_a, p.snr_b) && deltaMagText(p.flux_ratio) ? ` (${deltaMagText(p.flux_ratio)})` : ""}</p>
           <p>Time between epochs: {fmt(p.dt_days, 1)} days</p>
           <p className={controlLine(p).tone === "ok" ? "okt" : controlLine(p).tone === "bad" ? "badt" : "warn"} data-testid="pair-control">
             {floorsInMag(controlLine(p, p.control_star?.x, p.control_star?.y).text, [p.calibration_floor, p.calibration_floor_conservative])}

@@ -112,8 +112,8 @@ export async function get<T>(path: string, params: Record<string, string | numbe
   const qs = q.toString();
   const r = await fetch(`${API}${path}${qs ? (path.includes("?") ? "&" : "?") + qs : ""}`, { signal });
   if (!r.ok) {
-    let msg = `${r.status} ${r.statusText}`, code: string | null = null;
-    try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); if (typeof j.code === "string") code = j.code; } catch { /* not JSON */ }
+    let msg = "The server could not answer. It may be busy or still starting; please try again.", code: string | null = null;
+    try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : "Some of the values sent were not accepted. Check them and try again."; if (typeof j.code === "string") code = j.code; } catch { /* not JSON */ }
     throw new ApiError(msg, r.status, r.headers.get("retry-after"), code);
   }
   return r.json();

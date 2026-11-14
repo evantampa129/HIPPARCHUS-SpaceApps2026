@@ -65,7 +65,7 @@ describe("Stage C on the SYNTHETIC offline dataset", { skip: required ? false : 
       await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
       await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
       const word = await pg.getByTestId("verdict-word").innerText();
-      assert.ok(["Changed", "Not confirmed", "No clear change", "Can't tell"].includes(word), word);
+      assert.ok(["Changed", "Not confirmed", "No clear change", "We can't tell"].includes(word), word);
       assert.ok((await pg.getByTestId("verdict-meaning").innerText()).length > 30);
       const why = pg.getByTestId("summary-why");
       assert.equal(await why.locator("p").count(), 0, "nothing is built before it is opened");

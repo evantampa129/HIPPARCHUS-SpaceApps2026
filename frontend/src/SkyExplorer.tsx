@@ -1,5 +1,6 @@
 // HIPPARCHUS: All-sky view with name resolution (Aladin Lite, HiPS surveys).
 // Pipeline stage: Observe. Inputs: /explore/hips and /explore/resolve. Outputs: sky view and chosen position.
+import { num } from "./typography";
 import { useEffect, useRef, useState } from "react";
 import { Motion, motionForCentre } from "./handoff";
 import { ExploreMeta, HipsLayer, HipsStatus, Resolved, get } from "./api";
@@ -245,9 +246,9 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
 
         <div className="sky-side">
           <div className="readout" aria-live="polite">
-            <div><span>Centre</span><b className="mono">{centre.ra.toFixed(5)}°, {centre.dec >= 0 ? "+" : ""}{centre.dec.toFixed(5)}°</b>
+            <div><span>Centre</span><b className="mono">{centre.ra.toFixed(5)}°, {centre.dec >= 0 ? "+" : ""}{num(centre.dec, 5)}°</b>
               <small className="mono">{hms(centre.ra)} {dms(centre.dec)}</small></div>
-            <div aria-live="off"><span>Cursor</span><b className="mono">{cursor ? `${cursor.ra.toFixed(5)}°, ${cursor.dec >= 0 ? "+" : ""}${cursor.dec.toFixed(5)}°` : "—"}</b></div>
+            <div aria-live="off"><span>Cursor</span><b className="mono">{cursor ? `${cursor.ra.toFixed(5)}°, ${cursor.dec >= 0 ? "+" : ""}${num(cursor.dec, 5)}°` : "—"}</b></div>
             <div><span>Field</span><b className="mono">{fov >= 1 ? `${fov.toFixed(2)}°` : `${(fov * 60).toFixed(1)}′`}</b></div>
           </div>
 
@@ -273,7 +274,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
               <label key={l.id} className={`check ${l.kind}`}>
                 <input type="radio" name="layer" value={l.id} checked={layerId === l.id} disabled={!l.status.ok}
                   onChange={() => setLayerId(l.id)} />
-                <span>{l.label}{!l.status.ok ? ` — unavailable${l.status.http_status ? ` (HTTP ${l.status.http_status})` : ""}` : ""}</span>
+                <span>{l.label}{!l.status.ok ? " — unavailable" : ""}</span>
               </label>
             ))}
             {!hips && !hipsErr && <p className="hint" role="status">Checking which layers IRSA is serving…</p>}

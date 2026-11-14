@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { readmeAndDetails } from "./publicDocs.mjs";
 
 // C2: the story behind the name is short, cited, and the app and the README tell the same story.
 const ts = await readFile(new URL("../src/story.ts", import.meta.url), "utf8");
-const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+const readme = await readmeAndDetails();
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const bib = await readFile(new URL("../../report/story_references.bib", import.meta.url), "utf8");
 // The paragraphs written in story.ts.

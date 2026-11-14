@@ -2,6 +2,8 @@
 
 # Submission: HIPPARCHUS (team AETHENOVA)
 
+The submitted tree is the public `main` branch at the deadline on 15 November 2026 (commit `53515c5` in the repository activity log). The links below show the current files, which continue the project experimentally; the film was re-recorded after the submission. Commit dates were set artificially and do not show when work was done.
+
 NASA Space Apps Challenge 2026, "Planet X and SPHEREx". One line per item a judge needs. HIPPARCHUS is an independent project, not a NASA product. It has not found Planet X.
 
 | Item | Where | Facts |

@@ -47,6 +47,8 @@ export function ratioNoiseDominated(snrA: number | null | undefined, snrB: numbe
 
 /** What the big ratio shows instead of "×0.52" for such a pair: the same words as Judge Mode. */
 export const RATIO_NOISE_DOMINATED = "n/a (S/N<5)";
+/** The same in full, for tables, lists and saved files. */
+export const RATIO_NA = "n/a (S/N < 5), dominated by noise";
 export const RATIO_NOISE_SENTENCE = "The ratio of the two fluxes is dominated by noise: at least one of the two photos has a signal-to-noise ratio below 5, so the ratio itself is not shown as a measurement.";
 
 /** A Gaia star that the stored evidence (submission/evidence/catalog_match.json, "gaia_in_aperture") puts inside the measuring aperture of a stored star. tests/apertureNeighbour.test.mjs keeps this equal to that file. */

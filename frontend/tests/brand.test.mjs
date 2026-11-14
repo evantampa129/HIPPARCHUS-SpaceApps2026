@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { readmeAndDetails } from "./publicDocs.mjs";
 
 // U1 (docs/design/BRAND.md): the brand hierarchy, the logos with their AI label, one chip component, tabular figures.
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
@@ -30,8 +31,8 @@ test("U2: the footer is two lines: disclaimers, and one short privacy line with 
   assert.ok(app.includes("{PRIVACY_NOTE}") && app.includes('data-testid="privacy-page"'), "the full privacy text is kept, on the privacy page");
   assert.ok(!footer.includes("How it was built"), "owner 2026-12-08: the footer has no how-it-was-built link");
   assert.ok(!/AI tools helped|dark red/.test(footer), "the AI-tools and flagged-pixel sentences are no longer in the footer");
-  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  const sec = readme.slice(readme.indexOf("## How it was built"), readme.indexOf("## Data, credits and AI use"));
+  const readme = await readmeAndDetails();
+  const sec = readme.slice(readme.indexOf("## How it was built"), readme.indexOf("## Data, credits and AI use", readme.indexOf("## How it was built")));
   for (const t of ["AI-generated", "CSS and SVG", "AETHENOVA banner", "video edit, code, method review and writing", "did not validate the science", "dark red", "grey on difference maps"]) assert.ok(sec.includes(t), t);
   assert.ok(!app.includes("#how-it-was-built"));
 });

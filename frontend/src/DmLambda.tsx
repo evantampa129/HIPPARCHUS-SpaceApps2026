@@ -1,3 +1,4 @@
+import { num } from "./typography";
 import { useMemo, useState } from "react";
 import type { Analysis } from "./api";
 import { DM_CAPTION, DM_MIN_POINTS, baselines, bandHalf, defaultBaseline, dmPoints, enough, fallbackCaption, lamRange, spanCaption, type DmPair, type DmPoint } from "./dmLambda";
@@ -47,7 +48,7 @@ function Plot({ pts, band }: { pts: DmPoint[]; band: number | null }) {
     <figure className="series" ref={ref as React.RefObject<HTMLElement>}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={text}>
         {band !== null && <rect className="band" x={M.l} width={W - M.l - M.r} y={y(band)} height={Math.max(0, y(-band) - y(band))} data-testid="dm-band" />}
-        {ticks(yMin, yMax).map((v) => <g key={`y${v}`}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="grid" /><text x={M.l - 6} y={y(v) + 4} textAnchor="end" className="tick">{v.toFixed(2)}</text></g>)}
+        {ticks(yMin, yMax).map((v) => <g key={`y${v}`}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="grid" /><text x={M.l - 6} y={y(v) + 4} textAnchor="end" className="tick">{num(v, 2)}</text></g>)}
         {xt.map((l) => <g key={l}><line x1={x(l)} x2={x(l)} y1={M.t} y2={H - M.b} className="grid" /><text x={x(l)} y={H - M.b + 16} textAnchor="middle" className="tick">{+l.toFixed(2)}</text></g>)}
         <text x={(M.l + W - M.r) / 2} y={H - 4} textAnchor="middle" className="tick">Wavelength (µm)</text>
         <text transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} textAnchor="middle" className="tick">Change in AB magnitude (fainter is down)</text>
@@ -59,7 +60,7 @@ function Plot({ pts, band }: { pts: DmPoint[]; band: number | null }) {
       <figcaption className="hint">Each point is one compared pair. The light band is the calibration allowance in magnitudes.</figcaption>
       <details data-testid="dm-table"><summary>The same numbers as a table</summary>
         <table><thead><tr><th scope="col">Wavelength (µm)</th><th scope="col">Change (mag)</th><th scope="col">Error (mag)</th><th scope="col">Days apart</th></tr></thead>
-          <tbody>{pts.map((p) => <tr key={p.id}><td>{p.lam.toFixed(3)}</td><td>{p.dm.toFixed(3)}</td><td>{p.err !== null ? p.err.toFixed(3) : "—"}</td><td>{p.dtDays !== null ? p.dtDays.toFixed(0) : "—"}</td></tr>)}</tbody></table>
+          <tbody>{pts.map((p) => <tr key={p.id}><td>{p.lam.toFixed(3)}</td><td>{num(p.dm, 3)}</td><td>{p.err !== null ? p.err.toFixed(3) : "—"}</td><td>{p.dtDays !== null ? p.dtDays.toFixed(0) : "—"}</td></tr>)}</tbody></table>
       </details>
     </figure>
   );

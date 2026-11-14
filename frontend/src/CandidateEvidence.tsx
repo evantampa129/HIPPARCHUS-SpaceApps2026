@@ -35,8 +35,8 @@ function Sensitivity({ mc }: { mc: ModelComparison }) {
         <rect x="0" y="0" width={W} height={H} fill="none" stroke="var(--line)" />
         <polyline points={pts.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="2" />
         {pts.map((p, i) => <circle key={i} cx={p.split(",")[0]} cy={p.split(",")[1]} r="3.5" fill="var(--accent)" />)}
-        <text x="8" y="14" fill="var(--muted)" fontSize="11">log BF (H2 vs H0)</text>
-        <text x={W - 8} y={H - 6} textAnchor="end" fill="var(--muted)" fontSize="11">event scale (log axis)</text>
+        <text x="8" y="14" fill="var(--muted)" fontSize="12">log BF (H2 vs H0)</text>
+        <text x={W - 8} y={H - 6} textAnchor="end" fill="var(--muted)" fontSize="12">event scale (log axis)</text>
       </svg>
       <div className="cx-scroll" role="region" aria-label="Prior sensitivity table, scrolls sideways" tabIndex={0}>
         <table className="cx-table">

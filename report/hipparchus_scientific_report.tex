@@ -17,7 +17,7 @@
 \large Independent Technical Report AETHENOVA-TR-2026-01}
 % Single-member team.
 \author{Evangelos Tampachaniotis (Team AETHENOVA) \\ NASA Space Apps Challenge 2026, Athens \\ \small Challenge: Planet X and SPHEREx}
-\date{15 November 2026}
+\date{Submitted 15 November 2026; revised after the hackathon}
 
 \begin{document}
 \maketitle
@@ -33,21 +33,20 @@ visit, bright stars saturate, and zodiacal light changes with the season. HIPPAR
 every SPHEREx exposure of a position in the NASA/IPAC IRSA archive, checks each one, and compares only pairs that
 are scientifically compatible, refusing the others with a stated reason. On real DR1 and QR3 data it finds
 8 valid comparisons out of 1540 possible pairs for RW~Aurigae in detector~1. In all of them the star is brighter in the later
-epoch, by up to a factor of $2.56$ over 371 days ($175\sigma$ formal). A control star in the same two images differs by about 14\% $\pm$ 9\% (1.4$\sigma$ on photon noise alone), which is more than the 10.0\% cautious
-calibration allowance, so a calibration shift cannot be ruled out and we call the change \emph{likely}, not confirmed. For Barnard's Star it rejects all 58 epochs as saturated and refuses to compare. For the faint
-brown dwarf WISE~0855$-$0714 it finds 27 valid pairs and no significant change, with a scatter of significances
+epoch, by up to a factor of $2.56$ over 371 days ($175\sigma$ formal). A control star in the same two images differs by about 14\% $\pm$ 9\% (1.4$\sigma$ on photon noise alone), which is outside the 2.3\% central floor that the rule checks it
+against, so a calibration shift cannot be ruled out and we call the change \emph{likely}, not confirmed. For Barnard's Star it rejects all 58 epochs as saturated and refuses to compare. For the faint
+brown dwarf WISE~0855$-$0714 it finds 27 valid pairs and no clear change, with a scatter of significances
 (0.83) that shows the error model is not underestimated. All inputs, checksums, settings and outputs are recorded.
 \end{abstract}
 
 \section{Introduction}
 The Planet X and SPHEREx challenge asks how SPHEREx data can reveal things that change or move in the sky.
-SPHEREx \parencite{dore2014} observes every point of the sky several times a year in 102 spectral channels between
+SPHEREx \parencite{bock2026} observes every point of the sky several times a year in 102 spectral channels between
 about 0.75 and \SI{5}{\micro\meter}, using linear variable filters (LVFs): the wavelength seen by a pixel depends on
 where it lies on the detector. A star is therefore observed at a different wavelength in each visit. Comparing two
 raw images of the same star and calling the difference ``variability'' is wrong unless the wavelengths agree.
 
-HIPPARCHUS (named after the astronomer who found that stars change and move by comparing his catalogue with older
-ones) is built around one idea: \emph{a comparison is only reported when it is valid, and otherwise refused with a
+HIPPARCHUS (named after the astronomer who compiled a star catalogue and discovered precession) is built around one idea: \emph{a comparison is only reported when it is valid, and otherwise refused with a
 reason a person can check}. Refusal is a result, not a failure.
 
 \section{Data}
@@ -304,9 +303,10 @@ gives amplitude/error with standard deviation 1.07 and no $|z|\ge3$, so the erro
 false detections. Stars injected at S/N~10 are recovered exactly on top of the blank fit (the model is linear); a
 0.3\,px position error loses 7\% of the flux, which is why bright stars fit their position.
 
-\textbf{Combined label (fixed rule).} SUPPORTED VARIABILITY needs a robust aperture claim of change, every pair
+\textbf{Combined label (fixed rule).} The strongest label of this experimental rule (stored as \texttt{SUPPORTED\_VARIABILITY}) needs a robust aperture claim of change, every pair
 compatible and $\ge5\sigma$ with the ePSF; LIKELY ARTIFACT a $\ge5\sigma$ aperture change the ePSF contradicts;
-INSUFFICIENT DATA no usable epoch; INCONCLUSIVE anything else. RW~Aur: \textbf{supported variability}. WISE~0855:
+INSUFFICIENT DATA no usable epoch; INCONCLUSIVE anything else. RW~Aur: that strongest label. It means only that two fits of the same pixels agree; it is not an independent confirmation, and the
+change stays likely, not confirmed. WISE~0855:
 \textbf{inconclusive} (no change seen, at S/N too low to prove constancy). Barnard's Star: \textbf{insufficient data}.
 These are labels from a rule, not probabilities.
 
@@ -319,7 +319,7 @@ background, no wavelength dependence within the channel; the correlation test ab
 \end{figure}
 
 \section{A pre-registered blind test}\label{sec:blind}
-After the main analysis we ran a new blind test on data we had not measured. The rule, the pass criteria and the frozen thresholds were committed in \texttt{docs/BLIND\_TEST\_PREREGISTRATION.md} before any target was drawn, and the SHA-256 of the 20-target list was committed before any download. The targets are 10 Gaia DR3 long-period variables (amplitude at least 1 mag) and 10 unflagged stars of similar brightness, each with at least 20 exposures on one detector. The unchanged pipeline was run once. The protected held-out set was not used; the check against its private position list could not be run on the machine that made the draw, so we excluded every position found in the repository's evidence files and provide a \texttt{check-private} command for the owner.
+After the main analysis we ran a new blind test on data we had not measured. The rule, the pass criteria and the frozen thresholds were committed in \texttt{docs/BLIND\_TEST\_PREREGISTRATION.md} before any target was drawn, and the SHA-256 of the 20-target list was committed before any download. This order rests on the authors' local record, because the list and the result were first pushed to the public repository together. The targets are 10 Gaia DR3 long-period variables (amplitude at least 1 mag) and 10 unflagged stars of similar brightness, each with at least 20 exposures on one detector. The unchanged pipeline was run once. The protected held-out set was not used; the check against its private position list could not be run on the machine that made the draw, so we excluded every position found in the repository's evidence files and provide a \texttt{check-private} command for the owner.
 
 \textbf{Variables (S1) are inconclusive.} Variables with a valid pair flagged as changed: 1 of 1. Variables refused: 9 of 10, almost all bright red giants with saturated or flagged pixels. The pre-registration requires at least five variables with a valid pair, so S1 cannot be judged.
 
@@ -333,8 +333,8 @@ The overall verdict, as pre-registered, is \emph{failed}. The sample is small, t
 but are not calibrated flux densities.
 \item The SPHEREx PSF is undersampled; aperture photometry after bilinear reprojection carries a systematic error that
 the formal $\sigma$ does not include. The control star bounds it to roughly 15\% (the retired field-star floor of the first submission was 12.5\%, a historical value;
-Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the size of the change ($\times2.5$) is
-the robust result.
+Section~\ref{sec:rob}). The 175$\sigma$ figure is therefore a formal value; the change ($\times2.5$) is larger than that bound, but it is
+likely, not confirmed.
 \item The result uses one control star, and not every pair has one; the field-star check has only 0--2 stars per cutout. Target positions are approximate priors checked
 against catalogues only after the analysis. SPHEREx pixels are $6.15''$, so the RW~Aur measurement is of both
 components of the binary together, not of one star.
@@ -374,7 +374,7 @@ March 2026 and by $0.744\pm0.036$ mag ($20.5\sigma$, about $\times1.98$) to Sept
 outcome. What this does and does not show: it confirms the direction and the order of magnitude of the brightening with another telescope and another band
 (the $g$ band is bluer than SPHEREx D1), but not the size, and it is not a test of the 5$\sigma$ pair rule. The ASAS-SN aperture (2 pixels of 8$''$) holds both RW~Aur components and, by the service's own estimate, 57\% of its flux comes
 from neighbours, so only the combined light is compared. ASAS-SN is supported by the Gordon and Betty Moore Foundation (GBMF5490, GBMF10501), the
-Alfred P.\ Sloan Foundation (G-2021-14192, G-2026-79678) and the U.S.\ National Science Foundation (AST-2407205); we cite Shappee et al.\ (2014, ApJ 788, 48, doi:10.1088/0004-637X/788/1/48),
+Alfred P.\ Sloan Foundation (G-2021-14192, G-2026-79678) and the U.S.\ National Science Foundation (AST-2407205 and AST-2407206); we cite Shappee et al.\ (2014, ApJ 788, 48, doi:10.1088/0004-637X/788/1/48),
 Kochanek et al.\ (2017, PASP 129, 104502, doi:10.1088/1538-3873/aa80d9) and the Sky Patrol~V3 paper (in preparation).
 
 \section{Conclusions}

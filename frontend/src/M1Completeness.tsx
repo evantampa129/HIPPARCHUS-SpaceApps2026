@@ -20,9 +20,9 @@ function Chart({ rows, name }: { rows: CompletenessRow[]; name: string }) {
       <rect x="0" y="0" width={W} height={H} fill="none" stroke="var(--line)" />
       <polyline points={line(v)} fill="none" stroke="var(--accent)" strokeWidth="2" />
       <polyline points={line(n)} fill="none" stroke="var(--warn)" strokeWidth="2" strokeDasharray="5 3" />
-      <text x="8" y="14" fill="var(--muted)" fontSize="11">fraction recovered (0 to 1)</text>
-      <text x={W - 8} y={H - 6} textAnchor="end" fill="var(--muted)" fontSize="11">S/N label: {rows[0].level} to {rows[rows.length - 1].level}</text>
-      <text x={W - 8} y="14" textAnchor="end" fill="var(--accent)" fontSize="11">solid: with variance map; dashed: without</text>
+      <text x="8" y="14" fill="var(--muted)" fontSize="12">fraction recovered (0 to 1)</text>
+      <text x={W - 8} y={H - 6} textAnchor="end" fill="var(--muted)" fontSize="12">S/N label: {rows[0].level} to {rows[rows.length - 1].level}</text>
+      <text x={W - 8} y="14" textAnchor="end" fill="var(--accent)" fontSize="12">solid: with variance map; dashed: without</text>
     </svg>
   );
 }

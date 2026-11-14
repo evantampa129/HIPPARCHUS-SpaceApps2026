@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import make_claims_md  # noqa: E402
 
-README = (ROOT / "README.md").read_text()
+from public_docs import readme_and_details
+
+README = readme_and_details()
 
 # Numbers in the headline text that are not results: counts of stored items named in the same sentence, or the 5 sigma rule itself.
 # Each entry says why; a new unexplained number is a failure, not an addition to this list.

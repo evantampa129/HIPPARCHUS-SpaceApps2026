@@ -34,3 +34,9 @@ def test_code_links_point_at_real_lines():
         assert 0 < int(ln) <= len((R / path).read_text().splitlines())
     for _, p in PAGE["evidence"]:
         assert (R / p).exists(), p
+
+
+def test_the_display_rule_is_described_in_full_and_not_called_preregistered():
+    assert len(PAGE["display"]) == 5 and "not pre-registered" in PAGE["display_note"]
+    assert not any("display rule" in t for t in PAGE["frozen"])
+    assert "frozen and pre-registered, not because" not in (R / "README.md").read_text()

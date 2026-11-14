@@ -2,9 +2,11 @@
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 TS = (ROOT / "frontend" / "src" / "challenge.ts").read_text()
-README = (ROOT / "README.md").read_text()
+README = readme_and_details()
 JUDGE = (ROOT / "docs" / "index.html").read_text()
 OFFICIAL = "https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/"
 ROWS = re.findall(r'objective: "([^"]+)",\s*feature: "([^"]+)",\s*evidence: \{ label: "([^"]+)", href: EV \+ "([^"]+)"', TS)

@@ -153,8 +153,9 @@ def verdict_block(ev: dict) -> str:
     sentence = esc(verdict_sentence(pairs, ev["config"]["detection_sigma"]))
     if not comps:
         return f"\\noindent{{\\Large\\bfseries {esc(word)}.}}\\quad {sentence}\\par\\medskip\\hrule\\bigskip\n\n"
-    best = max(comps, key=lambda c: abs(c["significance"]))
-    strongest = (f"The strongest valid pair differs by $\\times${num(best['flux_ratio'])} at {num(best['lambda_a_um'])} $\\mu$m "
+    best = max(pairs, key=lambda c: abs(c["significance"]))
+    by = (f"$\\times${num(best['flux_ratio'])}" if best["flux_ratio_valid"] else "a ratio that is " + calibration_floor.RATIO_NA.replace("<", r"$<$"))
+    strongest = (f"The strongest valid pair differs by {by} at {num(best['lambda_a_um'])} $\\mu$m "
                  f"over {num(best['dt_days'], 0)} days.")
     return f"\\noindent{{\\Large\\bfseries {esc(word)}.}}\\quad {strongest} {sentence}\\par\\medskip\\hrule\\bigskip\n\n"
 
@@ -234,8 +235,8 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
         P.p(f"{num(len(changed))} of {num(len(comps))} valid pairs differ by at least {num(cfg['detection_sigma'], 1)}$\\sigma$.")
         rows = [[mono(c["a"]), mono(c["b"]), num(c["dt_days"]), num(c["lambda_a_um"], 3),
                  f"{num(c['flux_a']['flux'])}$\\pm${num(c['flux_a']['flux_err'])}", f"{num(c['flux_b']['flux'])}$\\pm${num(c['flux_b']['flux_err'])}",
-                 num(c["flux_ratio"]), num(c["significance"]), "change" if c["changed"] else "no change"] for c in comps]
-        P.table("Valid pairs. Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.",
+                 num(c["flux_ratio"]) if c["flux_ratio_valid"] else "n/a", num(c["significance"]), "change" if c["changed"] else "no change"] for c in minireport.annotated_pairs(comps)]
+        P.table("Valid pairs. Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration. n/a: S/N below 5, the ratio is dominated by noise.",
                 ["epoch a", "epoch b", "dt (d)", "$\\lambda$ ($\\mu$m)", "flux a", "flux b", "b/a", "$\\sigma$", "verdict"],
                 rows, "llrrrrrrl", r"\scriptsize")
         P.figure("pairs", "Flux difference of every valid pair with its propagated error, and the same quantity for a field star measured the same way.")
@@ -246,9 +247,9 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     nt = (vt or {}).get("null_test", {})
     items = ["Each pair's error combines both epochs' pipeline variances, propagated through the aperture and the reprojection."]
     if vt and not nt.get("n"):
-        items.append(f"Null test: there is no usable same-visit pair (n = {num(nt.get('n', 0))}), so no noise check is possible here.")
+        items.append(f"Blank-sky null test: no blank position could be measured (n = {num(nt.get('n', 0))}), so no noise check is possible here.")
     if nt.get("n"):
-        items.append(f"Null test (same-visit pairs, where nothing can have changed): n = {num(nt['n'])}, mean {num(nt['mean'])}$\\sigma$, "
+        items.append(f"Blank-sky null test (the same photometry at empty positions of the valid pairs): n = {num(nt['n'])}, mean {num(nt['mean'])}$\\sigma$, "
                      f"standard deviation {num(nt['std'])}, robust standard deviation {num(nt['robust_std'])}, fraction beyond 5$\\sigma$ {num(nt['frac_abs_over_5'])}.")
     if rob and rob.get("trials"):
         tr = rob["trials"]

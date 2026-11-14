@@ -2,6 +2,8 @@
 
 **Status: reviewed (self-review of the owner's day run). NOT RUN: open points O1 and O2 below need the owner's decision first. Nothing has been downloaded and no data has been looked at for this test.** The method, the data rule, the acceptance criteria and the definition of failure below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
 
+> **Status note added after the run (the text above and the rules below are unchanged).** The test was run. Attempts and outcomes: (1) 2MASS interpolation on the cached cutouts: no usable star in range, NOT RELIABLE ([`zero_point.json`](../submission/evidence/zero_point.json)). (2) Gaia DR3 XP on the cached cutouts: no usable star ([`zero_point_gaia_xp.json`](../submission/evidence/zero_point_gaia_xp.json)). (3) This pre-registered run ([`zero_point_run.json`](../submission/evidence/zero_point_run.json)): the Gaia band is NOT TESTED (no qualifying sky region); the 2MASS band was tested and is NOT RELIABLE on detectors 2 and 3 (check A3 failed on both, A5 also on detector 3). No zero point is established and no limiting magnitude is given.
+
 ## Question
 
 Can the empirical scale of HIPPARCHUS' own aperture photometry (the ratio of what we measure to what a reference catalogue predicts for the same star) be measured reliably, per SPHEREx detector, so that a limiting magnitude can be stated beside the limits in flux-error units? Today none can: the README says no zero point exists.

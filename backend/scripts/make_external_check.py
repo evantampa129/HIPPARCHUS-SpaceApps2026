@@ -189,7 +189,7 @@ def build(csv_path: Path, retrieved: str) -> dict:
         "spherex_directions": spherex_signs(table),
         "rule": {"window_days": WINDOW_DAYS, "min_points": MIN_POINTS, "err_floor_mag": ERR_FLOOR, "n_sigma": K},
         "verdict": primary["verdict"],
-        "acknowledgement": "ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205. Cite Shappee et al. 2014 (ApJ 788, 48) and Kochanek et al. 2017 (PASP 129, 104502).",
+        "acknowledgement": "ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205 and AST-2407206. Cite Shappee et al. 2014 (ApJ 788, 48) and Kochanek et al. 2017 (PASP 129, 104502).",
     }
 
 

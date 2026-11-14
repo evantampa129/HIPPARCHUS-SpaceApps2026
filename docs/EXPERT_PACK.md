@@ -19,7 +19,7 @@ Can two SPHEREx exposures of the same star be compared at all, and if they can, 
 | Target | Epochs | Usable | Valid pairs | Outcome |
 |---|---|---|---|---|
 | RW Aurigae | 56 | 18 | 8 | likely changed, not confirmed (a control star differs by 14% ± 9%), up to ×2.56 at 0.76 µm |
-| WISE 0855 | 45 | 37 | 27 | no significant change (largest 1.93σ) |
+| WISE 0855 | 45 | 37 | 27 | no clear change (largest 1.93σ) |
 | Barnard's Star | 58 | 0 | 0 | refused: flagged pixels on the star in every epoch |
 
 RW Aurigae, the 8 valid pairs at 5σ: 8 of 8 on the statistical error, 7 of 8 with the central floor (2.3%), 2 of 8 with the conservative floor (10.0%). The floor rests on only six control ratios and is poorly constrained. The claim "RW Aur brightened by at least ×1.5 at 5σ in some pair" holds in 24 of 24 settings; "brighter in every valid pair" holds in 18 of 24.

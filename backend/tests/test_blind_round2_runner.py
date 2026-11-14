@@ -1,4 +1,5 @@
 """The round-2 runner: offline checks on synthetic data only (no network, no draw, no download). The runner is not run for real in the tests."""
+import hashlib
 import re
 import subprocess
 import sys
@@ -13,9 +14,11 @@ def test_selftest_passes():
     r2.selftest()
 
 
-def test_no_target_list_or_round2_evidence_exists_yet():
-    # design only: nothing has been drawn or downloaded (the project owner decides when to run it)
-    assert not (ROOT / "submission" / "blind_test_round2" / "targets.json").exists()
+def test_the_drawn_list_is_unchanged_and_there_is_no_result():
+    # the list was drawn once and recorded; the download stage has not been run (see the Deviations of the run-once pre-registration)
+    d = ROOT / "submission" / "blind_test_round2"
+    assert hashlib.sha256((d / "targets.json").read_bytes()).hexdigest() + "  targets.json" == (d / "targets.sha256").read_text().strip()
+    assert not (d / "verdicts.json").exists()
     assert not (ROOT / "submission" / "evidence" / "blind_test_round2.json").exists()
 
 

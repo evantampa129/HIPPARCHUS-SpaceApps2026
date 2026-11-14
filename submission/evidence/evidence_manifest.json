@@ -343,8 +343,8 @@
   },
   {
    "file": "submission/evidence/planetx_sensitivity_map.json",
-   "sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
-   "bytes": 5536,
+   "sha256": "a0e2e8d699f90f329d326c2de2ec8c2d0e77f77e3cc50e1f6d7a4e2484c66a18",
+   "bytes": 6408,
    "written_by": "backend/scripts/make_planetx_map.py"
   },
   {
@@ -355,8 +355,8 @@
   },
   {
    "file": "submission/evidence/proper_motion_parallax.json",
-   "sha256": "0cf1af45c09732826b31216f07b3d10f8e02d06aaacc0239bb57e033e443a1a1",
-   "bytes": 13974,
+   "sha256": "2628ec0df236bae0b7ab0444cfc90f980e8ed82cb5662c441967c9c69ab6f083",
+   "bytes": 14142,
    "written_by": "backend/scripts/make_proper_motion_parallax.py"
   },
   {
@@ -445,8 +445,8 @@
   },
   {
    "file": "submission/evidence/target_verdicts.json",
-   "sha256": "df5c97c69bf5b278249683938eeba60b40599aeb126c3cfa87e56b7055e0d7b9",
-   "bytes": 3965,
+   "sha256": "b6a8e58c67d6b3130d200885642c771e471c9d6b387a2a19f32335f8267b7a2a",
+   "bytes": 4096,
    "written_by": "backend/scripts/make_target_verdicts.py"
   },
   {

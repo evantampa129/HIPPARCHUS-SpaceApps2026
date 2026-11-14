@@ -3,8 +3,10 @@ import re
 import sys
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
-README = (ROOT / "README.md").read_text()
+README = readme_and_details()
 GUIDE = README[README.index("## Check your own target in 5 minutes"):README.index("## What we found, in pictures")]
 
 

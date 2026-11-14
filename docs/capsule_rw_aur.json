@@ -538,7 +538,7 @@
   "file": "submission/evidence/graph_rw_aur_spherex-d1.json"
  },
  "limitations": [
-  "The 175\u03c3 value is the formal statistical significance. With the control-star calibration floor it is 25.7\u03c3 (central 2.3% (0.025 mag)) and 6.1\u03c3 (conservative 10.0% (0.10 mag)). Of the 8 valid pairs, 8 of 8 reach 5\u03c3 on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (\u00d72.5) is the robust result.",
+  "The 175\u03c3 value is the formal statistical significance. With the control-star calibration floor it is 25.7\u03c3 (central 2.3% (0.025 mag)) and 6.1\u03c3 (conservative 10.0% (0.10 mag)). Of the 8 valid pairs, 8 of 8 reach 5\u03c3 on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The floor changes the significance, not the measured size (\u00d72.5); the change stays likely, not confirmed.",
   "SPHEREx pixels are 6.15\u2033, so the aperture holds both stars of the RW Aur binary (about 1.49\u2033 apart, from Gaia DR3 positions) and a faint G = 18.8 star: this is the combined light of the system. That it is a close binary is from Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f.",
   "Historical note: the first submission used a 12.5% field-star floor (0\u20132 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.",
   "\u201cBrighter in every pair\u201d is sensitive: it fails with a 1.5 px aperture. \u201cAt least \u00d71.5 at \u22655\u03c3\u201d holds in every check.",

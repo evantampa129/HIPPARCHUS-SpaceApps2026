@@ -15,6 +15,9 @@ export default function Method({ onBack }: { onBack: () => void }) {
       <h3>Three verdict levels</h3>
       <ul>{m.levels.map(([a, b]) => <li key={a}><b>{floorsInMag(a)}.</b> {b}</li>)}</ul>
       <p data-testid="method-rule">{m.rule} <a href={m.rule_code} target="_blank" rel="noreferrer">Code</a></p>
+      <h3>The word shown for a star</h3>
+      <ul data-testid="method-display">{m.display.map((t) => <li key={t}>{t}</li>)}</ul>
+      <p className="hint">{m.display_note} <a href={m.display_code} target="_blank" rel="noreferrer">Code</a></p>
       <h3>When we refuse a pair</h3>
       <ul>{m.refusals.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="hint">Bad flag planes: {m.constants.bad_planes.join(", ")}. <a href={m.refusal_code} target="_blank" rel="noreferrer">Code</a></p>

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { readmeAndDetails } from "./publicDocs.mjs";
 
 // R2: the feasibility illustration reproduces the numbers the README and the report already state, and its table is the stored one.
 const src = await readFile(new URL("../src/feasibility.ts", import.meta.url), "utf8");
@@ -8,7 +9,7 @@ const src = await readFile(new URL("../src/feasibility.ts", import.meta.url), "u
 const num = (name) => Number(src.match(new RegExp(`export const ${name} = ([0-9.]+);`))[1]);
 const ev = JSON.parse(await readFile(new URL("../../submission/evidence/injection_recovery_real_cutouts.json", import.meta.url), "utf8")).data.injection_real;
 const rw = JSON.parse(await readFile(new URL("../../submission/evidence/rw_aur_spherex-d1.json", import.meta.url), "utf8"));
-const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+const readme = await readmeAndDetails();
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 
 const A = num("ARCSEC_PER_DAY_AT_1AU"), PX = num("PIXEL_ARCSEC"), CUT = num("CUTOUT_PIXELS");

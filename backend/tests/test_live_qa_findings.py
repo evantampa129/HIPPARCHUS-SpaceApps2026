@@ -7,7 +7,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import live_qa_findings as f  # noqa: E402
 
-README = (ROOT / "README.md").read_text()
+from public_docs import readme_and_details
+
+README = readme_and_details()
 JUDGE = (ROOT / "docs" / "index.html").read_text()
 REPORT = (ROOT / "report" / "hipparchus_live_qa_report.tex").read_text()
 

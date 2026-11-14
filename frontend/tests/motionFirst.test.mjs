@@ -13,8 +13,8 @@ const barnard = { name: "Barnard's Star", label: "EXPERIMENTAL", speed_arcsec_yr
   catalogues: [{ label: "Gaia DR3", source: "Gaia DR3 4472832130942575872", reliable: true, speed_arcsec_yr: 10.3933, bearing_deg: 355.58, difference_sigma: -0.408, agrees: true }], gaia_note: null };
 
 test("the sentence has speed and direction in plain words", () => {
-  assert.equal(M.motionSentence(barnard), "Moves 10.3″ per year toward north.");
-  assert.equal(M.motionSentence({ ...barnard, speed_arcsec_yr: 4.684, compass: "east-south-east" }), "Moves 4.7″ per year toward east south east.");
+  assert.equal(M.motionSentence(barnard), "Moves 10.3″ per year toward the north.");
+  assert.equal(M.motionSentence({ ...barnard, speed_arcsec_yr: 4.684, compass: "east-south-east" }), "Moves 4.7″ per year toward the east south east.");
 });
 test("the catalogue value is next to it, with agreement and an unreliable row said as such", () => {
   assert.match(M.catalogueLine(barnard.catalogues[0]), /^Gaia DR3: 10\.39″ per year \(agrees with the fit; largest difference on one axis −0\.4σ\)\.$/);  // RULE CHANGE: owner-approved typography

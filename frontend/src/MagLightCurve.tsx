@@ -20,7 +20,7 @@ export function MagLightCurve({ r, p, name }: { r: Analysis; p: Pair | null; nam
   const xs = [...c.points.map((q) => q.mjd), ...c.flagged.map((q) => q.mjd)];
   const x0 = Math.min(...xs), x1 = Math.max(...xs), x = (v: number) => M.l + ((v - x0) / ((x1 > x0 ? x1 : x0 + 1) - x0)) * (W - M.l - M.r);
   const mid = [...c.points].map((q) => q.m).sort((a, b) => a - b)[Math.floor(c.points.length / 2)];
-  const text = `${c.points.length} AB magnitudes of ${name} from ${c.first} to ${c.last}, all at ${c.lam}, measured close to the star only; brighter is up.${c.flagged.length ? ` ${c.flagged.length} photos were not used and are marked with a cross.` : ""}`;
+  const text = `${c.points.length} AB magnitudes of ${name} from ${c.first} to ${c.last}, all at ${c.lam}, measured close to the star only; brighter is up.${c.flagged.length ? ` ${c.flagged.length === 1 ? "1 photo was not used and is" : `${c.flagged.length} photos were not used and are`} marked with a cross.` : ""}`;
   return (
     <section className="lightcurve mag-curve" data-testid="mag-curve" aria-labelledby="mc-h">
       <h3 id="mc-h" className="cases-h">The same curve in AB magnitudes</h3>

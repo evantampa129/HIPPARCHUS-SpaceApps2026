@@ -10,6 +10,7 @@ export const STORY = {
   sources: [
     { label: "MacTutor", href: "https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/" },
     { label: "Hilton 2006", href: "https://doi.org/10.1007/s10569-006-0001-2" },
+    { label: "BEA", href: "https://mathshistory.st-andrews.ac.uk/BEA/hipparchus_bea.pdf" },
     { label: "Pliny, Natural History 2.95" },
     { label: "Schironi 2024", href: "https://arxiv.org/abs/2410.19228" },
     { label: "Gysembergh 2022", href: "https://doi.org/10.1177/00218286221128289" },

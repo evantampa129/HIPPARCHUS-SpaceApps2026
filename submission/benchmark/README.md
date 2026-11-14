@@ -87,7 +87,7 @@ The gate is coded as `coverage_gate()` in `run_calibration_followup.py`.
 It was coded and tested before the follow-up report contained a floor or
 any holdout z value. That is a local record: the follow-up measurement files
 already existed when the protocol and the gate reached the private remote
-together (push event 2026-11-23T11:23:39Z in the GitHub repository activity log). The stop rule that ended the test
+together (push event 2026-11-23T11:23:39Z; this event is not in the public repository's activity log). The stop rule that ended the test
 (five holdout stars, disjoint exposures) was pushed earlier, at 10:52:55Z
 (commit 150016b), before the acquisition started. Like the fit, it gives each holdout star one vote: the statistic is the
 median over stars of each star's median |z|. The 1% tail limit applies to all

@@ -40,7 +40,7 @@ export function bandHalf(points: DmPoint[]): number | null {
 export const GAP_TOLERANCE_DAYS = 10;
 export interface Baseline { days: number; maxDays: number; label: string; points: DmPoint[] }
 // Text of a time gap: one value, or the low and high ends of a group.
-export const gapLabel = (lo: number, hi: number): string => (lo === hi ? `${lo} days` : `${lo}\u2013${hi} days`);
+export const gapLabel = (lo: number, hi: number): string => (lo === hi ? `${lo} ${lo === 1 ? "day" : "days"}` : `${lo}\u2013${hi} days`);
 export function baselines(points: DmPoint[]): { groups: Baseline[]; noGap: number } {
   const timed = points.filter((p) => p.dtDays !== null).sort((a, b) => Math.round(a.dtDays!) - Math.round(b.dtDays!));
   const groups: Baseline[] = [];

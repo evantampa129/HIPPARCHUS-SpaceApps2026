@@ -35,7 +35,7 @@
  "formula": {
   "text": "S = (R − 1) / √(σ_R² + (f·R)²)",
   "where": "R is the flux ratio between the two photos, σ_R = ΔF_err / F_a is the photon-noise error of R, and f is the calibration floor (a fraction). With f = 0 this is the statistical significance.",
-  "code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/calibration_floor.py#L73"
+  "code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/calibration_floor.py#L75"
  },
  "floors": {
   "central": "2.3%",
@@ -58,6 +58,15 @@
  ],
  "rule": "A pair counts as changed when S is at least 5 (DETECTION_SIGMA).",
  "rule_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/compare.py#L33",
+ "display": [
+  "Changed: at least one valid pair reaches the threshold with the conservative floor AND the comparison star of that pair is within the central floor.",
+  "Likely changed, not confirmed: a pair reaches the threshold with the central floor, but not both of the conditions above. The comparison star is checked against the central floor, not the conservative one.",
+  "Not confirmed: a likely case in which no pair reaches the threshold with the conservative floor.",
+  "No clear change: no pair reaches the threshold with the central floor.",
+  "We can't tell: no pair of photos can be compared."
+ ],
+ "display_note": "The thresholds and the measurement were frozen before the runs. The rule that turns the pair results into these words is a display rule: it was changed after results had been seen, so it is not pre-registered.",
+ "display_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/display_verdict.py#L22",
  "refusals": [
   "Different detector, or a wavelength shift above 0.5 of a spectral channel (compare.compatibility).",
   "Flagged pixels inside the 2-pixel aperture (any of 18 bad flag planes); two warning planes only warn: DICHROIC, PHANMISS.",
@@ -66,7 +75,7 @@
  ],
  "refusal_code": "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/backend/hipparchus/quality.py#L39",
  "frozen": [
-  "Primary method the frozen pair check (compare.py, pipeline.py, quality.py, pair_check.py and the display rule).",
+  "Primary method the frozen pair check (compare.py, pipeline.py, quality.py and pair_check.py).",
   "EXPERIMENTAL method v2.1 (backend/hipparchus/ensemble_v2.py, sha256 prefix 67c9ea5cc793).",
   "DETECTION_SIGMA = 5 and every threshold.",
   "The protected holdout and the evidence files.",

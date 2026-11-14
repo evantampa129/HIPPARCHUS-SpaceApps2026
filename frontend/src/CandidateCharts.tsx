@@ -1,5 +1,6 @@
 // HIPPARCHUS: Small SVG charts of a candidate's per-epoch measurements against its threshold.
 // Pipeline stage: Verify. Inputs: measurements and threshold from /candidates. Outputs: SVG charts (display only).
+import { num } from "./typography";
 import { useId, useMemo, useState } from "react";
 
 // Charts of the stored measurements of one candidate. Plain SVG, no chart library.
@@ -46,7 +47,7 @@ export function tickDecimals(ticks: number[]): number {
   return step > 0 ? Math.max(0, Math.ceil(-Math.log10(step) - 1e-9)) : 0;
 }
 // Formats an axis tick, switching to exponent form for very large or small values.
-export const tick = (v: number, dec: number) => (dec > 6 || Math.abs(v) >= 1e9 ? v.toExponential(2) : v.toFixed(dec));
+export const tick = (v: number, dec: number) => (dec > 6 || Math.abs(v) >= 1e9 ? v.toExponential(2).replace(/-/g, "\u2212") : num(v, dec));
 
 // SVG scatter of one quantity with error bars and optional reference lines.
 function Scatter(props: {
@@ -82,13 +83,13 @@ function Scatter(props: {
             {g.yt.map((t) => (
               <g key={`y${t}`}>
                 <line x1={M.l} x2={W - M.r} y1={g.sy(t)} y2={g.sy(t)} stroke="var(--line)" strokeDasharray="2 4" />
-                <text x={M.l - 6} y={g.sy(t) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">{tick(t, g.yd)}</text>
+                <text x={M.l - 6} y={g.sy(t) + 4} textAnchor="end" fontSize="12" fill="var(--muted)">{tick(t, g.yd)}</text>
               </g>
             ))}
             {g.xt.map((t) => (
               <g key={`x${t}`}>
                 <line x1={g.sx(t)} x2={g.sx(t)} y1={H - M.b} y2={H - M.b + 4} stroke="var(--muted)" />
-                <text x={g.sx(t)} y={H - M.b + 17} textAnchor="middle" fontSize="11" fill="var(--muted)">{tick(t, g.xd)}</text>
+                <text x={g.sx(t)} y={H - M.b + 17} textAnchor="middle" fontSize="12" fill="var(--muted)">{tick(t, g.xd)}</text>
               </g>
             ))}
             <text x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--text)">{props.xLabel}</text>
@@ -96,7 +97,7 @@ function Scatter(props: {
             {lines.map((l) => (
               <g key={l.label + l.y}>
                 <line x1={M.l} x2={W - M.r} y1={g.sy(l.y)} y2={g.sy(l.y)} stroke="var(--warn)" strokeDasharray="6 4" />
-                <text x={W - M.r - 4} y={g.sy(l.y) - 4} textAnchor="end" fontSize="11" fill="var(--warn)">{l.label}</text>
+                <text x={W - M.r - 4} y={g.sy(l.y) - 4} textAnchor="end" fontSize="12" fill="var(--warn)">{l.label}</text>
               </g>
             ))}
             {segs.map((s, i) => <line key={i} x1={g.sx(s.x1)} y1={g.sy(s.y1)} x2={g.sx(s.x2)} y2={g.sy(s.y2)} stroke="var(--muted)" strokeWidth="1" />)}

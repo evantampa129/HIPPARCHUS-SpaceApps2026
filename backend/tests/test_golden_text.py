@@ -56,6 +56,10 @@ def test_readme_matches_golden():
     _compare("README.md", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
+def test_details_page_matches_golden():
+    _compare("DETAILS.md", (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8"))
+
+
 def test_api_page_matches_golden():
     _compare("API.md", (ROOT / "docs" / "API.md").read_text(encoding="utf-8"))
 

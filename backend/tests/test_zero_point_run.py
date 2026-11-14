@@ -5,11 +5,13 @@ from pathlib import Path
 
 from hipparchus import zero_point_result
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "submission" / "evidence"
 RUN = json.loads((EV / "zero_point_run.json").read_text())
 FILES = json.loads((EV / "zero_point_run_files.json").read_text())
-README = (ROOT / "README.md").read_text()
+README = readme_and_details()
 JUDGE = (ROOT / "docs" / "index.html").read_text()
 
 

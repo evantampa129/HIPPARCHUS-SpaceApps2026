@@ -2,12 +2,14 @@
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_judge_mode_has_the_objectives_table_and_the_pilot_heading():
     page = (ROOT / "docs" / "index.html").read_text()
-    readme = (ROOT / "README.md").read_text()
+    readme = readme_and_details()
     block = readme.split("## Challenge objectives", 1)[1].split("\n## ", 1)[0]
     ids = re.findall(r"^\| ((?:R|C)\d+) \|", block, flags=re.M)
     assert len(ids) == 21

@@ -372,5 +372,6 @@
   "It does not cover other fields: one star field (RW Aur, detector 1), 29 x 29 px cutouts, an assumed Gaussian PSF of sigma 1.2 px.",
   "It is not a detection and not a limit on any real object. HIPPARCHUS has not found Planet X."
  ],
- "label_note": "Every number and figure here is SIMULATED."
+ "label_note": "Every number and figure here is SIMULATED.",
+ "alt_text": "Three panels, all SIMULATED. Two heat maps of the recovered fraction of injected movers against brightness and motion (0 to 1.4 pixels per day) for two groups of close epochs: 0 to 10% at 2 flux errors, 5 to 50% at 3, 25 to 70% at 4, 95 to 100% at 6 and 100% at 8. A third panel shows the blind spot: a body at 400 to 1000 AU moves a cutout width in 19 to 50 days at the earliest, the close epochs are refused as pairs, and the accepted pairs are 182 to 371 days apart."
 }

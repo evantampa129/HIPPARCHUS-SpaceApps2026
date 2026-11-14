@@ -92,31 +92,24 @@ What HIPPARCHUS does
 Evidence
 Follow a faint point that moves between visits
 A blind search over 38 real exposures linked three known asteroids (Kleopatra, Tamriko, Eros) and matched JPL Horizons; three fresh fields recovered Kleopatra, Tamriko and Agnes. Motion of a star is measured from its centroids.
-motion_check.json
 Know when two images can be compared at all
 The pair check refuses mismatched wavelength, flagged or missing pixels and different detectors, and gives the reason. For RW Aur 8 of 1,540 pairs pass.
-rw_aur_spherex-d1.json
 Say how sure a change is
 Every change carries its statistical significance and, beside it, a calibration floor measured from control stars. The floor rests on six ratios, so it is poorly constrained.
-floor_pair_table.json
 Say how faint a source can be and still be seen
 Simulated point sources injected into real cutouts are found a third of the time at 3 times the local flux error and every time from 10 times. There is no calibrated limiting magnitude yet, only limits in flux-error units.
-injection_recovery_real_cutouts.json
 Check a result against something independent
 An ASAS-SN check found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); two other attempts found no usable rows and are recorded only as attempts, not as results (a ZTF query, because RW Aur saturates ZTF, and the older ASAS-SN client, whose catalogue list came back empty). The ASAS-SN Sky Patrol V3 check is the result. It confirms direction and order of magnitude only.
-external_check_rw_aur.json
 Let anyone try it and see the refusals
 A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence.
-refused_pairs.csv
-Feasibility illustration: could a distant planet be caught or refused?
+Feasibility illustration: how far would a distant planet move between two exposures?
 Feasibility illustration, not a detection limit. It uses geometry and our stored SIMULATED injection test, in flux-error units: there is no calibrated zero point, so no magnitudes. HIPPARCHUS has not found Planet X.
 Distance:
 500
 AU
 Time between the two exposures:
-182
-days
-First exposure, days into Earth's year:
+182 days
+First exposure, day of Earth's year (counted from 0):
 0
 Direction of the body along the ecliptic:
 0
@@ -124,7 +117,7 @@ degrees
 Source strength at 400 AU:
 20
 local flux errors
-refused for a static pair: moves too far
+a static pair cannot use it: it leaves the cutout
 Displacement between the two exposures:
 871
 arcsec =
@@ -136,7 +129,7 @@ arcsec plus orbital
 arcsec; 6.15 arcsec pixels). The most it could be for this gap is
 883
 arcsec =
-143.5
+143.6
 px. At this distance it
 moves 142 px in 182 days, so it has left the 29-pixel cutout and a static pair cannot be compared
 .
@@ -150,12 +143,14 @@ The 8 accepted RW Aur pairs are
 to
 371
 days apart. A body that leaves the
+2
+-pixel aperture between two exposures, and even more one that leaves the
 29
--pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax = (Earth's position at the second exposure minus the first, projected across the line of sight) / distance, 1 AU / 1 AU = 206265 arcsec, using Earth's real positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added, so the number is an upper bound for a body at ecliptic latitude 0.
+-pixel cutout, needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax in arcsec = 206265 × (change of Earth's position across the line of sight, in AU) / (distance in AU), using Earth's positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added. "The most it could be" takes the largest change of Earth's position over this gap at any time of year, on Earth's eccentric orbit, for a body at ecliptic latitude 0.
 SIMULATED: what the stored cutouts could and could not show of a slow distant mover
 Every figure and number here is SIMULATED: artificial point sources injected into the real RW Aur cutouts. It is a map of the recovered fraction, not a detection limit, and HIPPARCHUS has not found Planet X.
 What the map does not claim.
-No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a mover at 400 to 1000 AU leaves the cutout in 21 to 48 days; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.
+No brightness or mass limit (there is no calibrated photometry); no detection probability (false alarms are not controlled: the static residual of RW Aur stacks to a high signal-to-noise even with shuffled times); one field, 29 pixel cutouts and an assumed Gaussian PSF. Blind spots: the accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU moves a whole cutout width in 19 to 50 days at the earliest; the epochs close enough in time are refused as pairs because their wavelengths differ; about 42% of the pixels are flagged.
 Why the name Hipparchus?
 Hipparchus (190 to 120 BC) discovered precession: at least 1° a century (about 36″ a year, per Ptolemy); now 50.29″ a year (IAU 2006).
 Pliny writes that Hipparchus saw a new star (modern historians place it around 134 BC; whether it was a nova or a comet is uncertain). Historians read the story with caution.
@@ -215,6 +210,8 @@ Sources:
 MacTutor
 ;
 Hilton 2006
+;
+BEA
 ;
 Pliny, Natural History 2.95
 ;

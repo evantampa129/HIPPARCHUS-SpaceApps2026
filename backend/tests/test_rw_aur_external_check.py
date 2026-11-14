@@ -1,5 +1,7 @@
 """The two RW Aur external-check files and every text that quotes them say the same thing (owner 2026-12-15, item 6)."""
 import json, pathlib
+
+from public_docs import readme_and_details
 R = pathlib.Path(__file__).resolve().parents[2]
 OLD = json.loads((R / "submission/evidence/external_check_rw_aur.json").read_text())      # ASAS-SN Sky Patrol V3
 NEW = json.loads((R / "submission/evidence/rw_aur_external_check.json").read_text())      # combined statement
@@ -24,9 +26,9 @@ def test_the_two_files_agree_and_the_new_one_is_dated_and_sourced():
 
 def test_every_text_says_the_same_and_none_says_nothing_was_found():
     for rel in ("README.md", "frontend/src/challenge.ts", "docs/index.html"):
-        assert PUBLIC in (R / rel).read_text(), rel
+        assert PUBLIC in (readme_and_details() if rel == "README.md" else (R / rel).read_text()), rel
     hw = json.loads((R / "frontend/src/howWrong.json").read_text())["rows"][-1]
     assert "same way" in hw["now"] and hw["evidence"] == "submission/evidence/external_check_rw_aur.json"
     for rel in ("README.md", "docs/index.html", "frontend/src/howWrong.json", "frontend/src/challenge.ts", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/RESOURCES_AND_ATTRIBUTIONS.md"):
-        text = (R / rel).read_text()
+        text = (readme_and_details() if rel == "README.md" else (R / rel).read_text())
         assert "found no data for RW Aur" not in text and "no overlapping data" not in text.replace("'no overlapping data'", ""), rel

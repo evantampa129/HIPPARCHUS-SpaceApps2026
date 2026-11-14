@@ -7,11 +7,13 @@ from fastapi.testclient import TestClient
 
 from hipparchus import cutouts, repro_card
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_every_command_is_written_in_the_readme():
-    readme = (ROOT / "README.md").read_text()
+    readme = readme_and_details()
     for c in repro_card.COMMANDS:
         assert c in readme, c
 

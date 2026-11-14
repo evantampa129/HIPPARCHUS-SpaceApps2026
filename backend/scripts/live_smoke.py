@@ -68,7 +68,7 @@ def chip_and_word(pairs: list[dict]) -> tuple[str, str]:
     kind = run_verdict(pairs)
     if kind == "likely":
         return ("Not confirmed ≈", "Not confirmed") if cautious(pairs) else ("Likely changed ▲", "Likely changed")
-    return {"changed": ("Changed", "Changed"), "notsig": ("No clear change", "No clear change"), "refused": ("Can't tell", "Can't tell")}[kind]
+    return {"changed": ("Changed", "Changed"), "notsig": ("No clear change", "No clear change"), "refused": ("We can't tell", "We can't tell")}[kind]
 
 
 # Counts failed checks and prints one PASS or FAIL line per check.

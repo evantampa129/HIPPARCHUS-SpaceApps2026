@@ -7,6 +7,8 @@ import html
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 # Owner-decision records are kept word for word and never edited.
 RECORDS = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md", "BLIND_TEST_PREREGISTRATION.md", "BLIND_TEST_ROUND2_PREREGISTRATION.md", "EXPERIMENTS_DATA.md"}
@@ -86,7 +88,7 @@ def _plain(text: str) -> str:
 def test_irsa_36_images_sentence_is_the_same_in_readme_and_judge_mode():
     """Round A8, item 13: the sentence about IRSA's 36 Kleopatra images has the same words in the README and in Judge Mode."""
     sent = "Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search, and 31 of those 36 carry our own measurement. The other 2 exposures (one exposure on two detectors) are not on IRSA's list"
-    assert sent in _plain((ROOT / "README.md").read_text(encoding="utf-8"))
+    assert sent in _plain(readme_and_details())
     assert sent in _plain((ROOT / "docs" / "index.html").read_text(encoding="utf-8"))
 
 

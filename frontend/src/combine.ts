@@ -169,8 +169,8 @@ export function observeUrl<T>(url: string, onData: (v: T) => void, onError: (m: 
   const ctl = new AbortController();
   fetch(url, { signal: ctl.signal }).then(async (r) => {
     if (!r.ok) {
-      let msg = `${r.status} ${r.statusText}`;
-      try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch { /* not JSON */ }
+      let msg = "The server could not answer. It may be busy or still starting; please try again.";
+      try { const j = await r.json(); if (j.detail) msg = typeof j.detail === "string" ? j.detail : "Some of the values sent were not accepted. Check them and try again."; } catch { /* not JSON */ }
       throw new Error(msg);
     }
     return r.json();

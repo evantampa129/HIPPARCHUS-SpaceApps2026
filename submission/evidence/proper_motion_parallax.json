@@ -296,7 +296,7 @@
      }
     }
    ],
-   "gaia_note": "Gaia DR3 has no astrometric solution for this object: the only source within 10 arcsec (5756955854113730432, G 21.0) has no parallax or proper motion.",
+   "gaia_note": "Gaia DR3 has no astrometric solution for this object. A faint source near where it was around 2010 (5756955854113730432, G 21.0, about 2 arcmin east of the position used here) has no parallax or proper motion. It is not the G = 16.3 star 6.8 arcsec from the position used here. Gaia DR3 positions are for epoch 2016.0.",
    "name": "WISE 0855-0714",
    "new_fit_with_parallax": {
     "baseline_days": 179.89741509300075,

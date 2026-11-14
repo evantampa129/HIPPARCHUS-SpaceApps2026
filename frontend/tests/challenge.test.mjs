@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { readmeAndDetails } from "./publicDocs.mjs";
 
 // R1: the challenge panel. Its rows are in challenge.ts; the README table must carry the same rows and the numbers must match the stored evidence.
 const ts = await readFile(new URL("../src/challenge.ts", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+const readme = await readmeAndDetails();
 // Read one stored evidence JSON file.
 const ev = async (f) => JSON.parse(await readFile(new URL(`../../submission/evidence/${f}`, import.meta.url), "utf8"));
 // The challenge rows exactly as written in challenge.ts.

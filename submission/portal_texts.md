@@ -4,7 +4,7 @@ Copy each block into the matching field. Check each field's character limit in t
 
 These are the texts as submitted on 15 Nov 2026 (test counts and the single-pair injection result are from that version).
 After the hackathon we changed only the ePSF wording, the Planet X paragraphs and the AI-use section. Later results are in the README
-section "After the hackathon".
+section "What was submitted and what came later".
 
 ---
 
@@ -29,7 +29,7 @@ SPHEREx exposure of a position in the NASA/IPAC IRSA archive, checks each one (w
 quality flags, noise), compares only pairs that are truly comparable, measures the change with formal and systematic
 errors, and then tries to break its own result. When a comparison cannot be trusted, it refuses and says why. On three
 real targets it measured RW Aurigae 2.56× brighter in a year (371 days; likely, not confirmed, because a comparison star differs by 14% ± 9%, so a calibration shift cannot be ruled out), refused Barnard's Star (saturated in all 58 epochs) and
-found no significant change in WISE 0855−0714. We also validated a moving-object search on known asteroids (Kleopatra, Tamriko, Eros and Agnes in two tests), matching JPL Horizons to 0.15–0.18″ for
+found no clear change in WISE 0855−0714. We also validated a moving-object search on known asteroids (Kleopatra, Tamriko, Eros and Agnes in two tests), matching JPL Horizons to 0.15–0.18″ for
 (216) Kleopatra. That search looks for main-belt speeds. A distant planet would move far more slowly and leave the
 small cutouts between visits, so it is not tested. HIPPARCHUS has not found Planet X.
 
@@ -75,7 +75,7 @@ only the instrument. HIPPARCHUS checks first, measures second, and then challeng
   calibration floor (2.3%) and 6.1σ with the conservative one (10.0%; N=6, poorly constrained); "≥1.5× at ≥5σ" holds in 25/25 analysis settings. RW Aur is a known variable young binary
   that SPHEREx does not resolve, so this is a measurement, not a discovery.
 - Barnard's Star: comparison refused; 0 of 58 epochs usable because of saturation flags on the star.
-- WISE 0855−0714: no significant change (27 valid pairs, largest 1.9σ); too faint to prove it is constant.
+- WISE 0855−0714: no clear change (27 valid pairs, largest 1.9σ); too faint to prove it is constant.
 
 **Validation.** Blank-sky null tests (scatter 0.91, ideal 1); SIMULATED injection-recovery (44% at S/N 5, 99% at S/N 7);
 control stars stay within ×0.86–1.07; SIMBAD and Gaia DR3 position matches. IRSA's own Source Discovery Tool, run

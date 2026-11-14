@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { readmeAndDetails } from "./publicDocs.mjs";
 
 // The AETHENOVA identity of Judge Mode (docs/index.html) in the web app: logos, readable AI label, flow and team lines, footer.
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
@@ -42,7 +43,7 @@ test("the footer names the team; the credits line of Judge Mode stays there, and
     assert.ok(judge.replace(/\s+/g, " ").includes(t), `Judge Mode footer lacks: ${t}`);
   }
   assert.ok(app.includes("Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA."));
-  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  const readme = await readmeAndDetails();
   assert.ok(readme.includes("AI tools helped with the logos, the video edit, code, method review and writing."));
 });
 

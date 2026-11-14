@@ -15,3 +15,9 @@ export function typo(text: string): string {
 
 /** A reason code such as "nan_pixels" in words: underscores become spaces, then the typography rules apply ("pixels with no data (NaN)"). */
 export const words = (code: string): string => typo(code.replace(/_/g, " "));
+
+/** A number for display: a real minus sign, and no "−0.0" for a value that rounds to zero. */
+export function num(v: number, decimals: number): string {
+  const t = Math.abs(v).toFixed(decimals);
+  return v < 0 && Number(t) !== 0 ? `\u2212${t}` : t;
+}

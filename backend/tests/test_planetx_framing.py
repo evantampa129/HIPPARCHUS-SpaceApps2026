@@ -1,6 +1,8 @@
 """The short Planet X section sits before "Results at a glance" in the README and at the top of Judge Mode, and its numbers are the ones the Feasibility text already uses."""
 from pathlib import Path
 
+from public_docs import details_text
+
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "README.md").read_text()
 JUDGE = (ROOT / "docs" / "index.html").read_text()
@@ -25,10 +27,10 @@ def test_the_planet_x_section_is_short_and_says_no_planet_x_is_claimed():
 def test_the_planet_x_section_uses_the_numbers_of_the_feasibility_text():
     for phrase in ("0.6 to 1.5 pixels per day", "19 to 50 days", "182 to 371 days", "29-pixel", "Kleopatra, Tamriko, Eros and Agnes", "EXPERIMENTAL"):
         assert phrase in _block(), phrase
-        assert phrase.split(",")[0] in README.split("## Planet X and SPHEREx")[1].split("## How HIPPARCHUS answers")[1]
+        assert phrase.split(",")[0] in details_text().split("## How HIPPARCHUS answers", 1)[1]
 
 
 def test_the_objectives_table_has_a_row_for_the_planet_x_section():
-    row = [ln for ln in README.splitlines() if ln.startswith("| P1 |")]
+    row = [ln for ln in details_text().splitlines() if ln.startswith("| P1 |")]
     assert row and TITLE in row[0]
     assert TITLE in JUDGE and "planetx-answer" in JUDGE

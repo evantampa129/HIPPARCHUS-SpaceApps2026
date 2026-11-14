@@ -22,7 +22,7 @@ test("1.3: no 'a real brightness change' anywhere in the frontend; RW Aurigae us
 test("3.5: Barnard's four planets are 'less massive than Earth' (radial velocities give masses, not sizes) and the card keeps its no-numbers rule", async () => {
   const { MEANING } = await load("whatItMeans.ts");
   const t = MEANING.barnard.lines.map((l) => l.text).join(" ");
-  assert.match(t, /four planets, all less massive than Earth/);
+  assert.match(t, /four planets, all with minimum masses below Earth's/);
   assert.doesNotMatch(t, /smaller than Earth/);
 });
 

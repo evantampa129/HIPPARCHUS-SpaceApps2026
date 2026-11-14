@@ -38,7 +38,7 @@ REFS = {
         "name": "WISE 0855-0714",
         "parallax": {"value_mas": 439.0, "err_mas": 2.4,
                      "source": "Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5 (Spitzer astrometry)", "reliable": True},
-        "gaia_note": "Gaia DR3 has no astrometric solution for this object: the only source within 10 arcsec (5756955854113730432, G 21.0) has no parallax or proper motion.",
+        "gaia_note": "Gaia DR3 has no astrometric solution for this object. A faint source near where it was around 2010 (5756955854113730432, G 21.0, about 2 arcmin east of the position used here) has no parallax or proper motion. It is not the G = 16.3 star 6.8 arcsec from the position used here. Gaia DR3 positions are for epoch 2016.0.",
         "catalogues": [{"label": "Kirkpatrick et al. 2021", "pmra_cosdec_mas_yr": -8123.7, "pmra_err": 1.3, "pmdec_mas_yr": 673.2, "pmdec_err": 1.3,
                         "source": "Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5", "reliable": True}]},
 }

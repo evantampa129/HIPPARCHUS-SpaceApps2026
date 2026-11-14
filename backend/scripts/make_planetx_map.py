@@ -77,6 +77,23 @@ def build() -> dict:
 
 
 # Draw the three-panel map figure from the built data.
+def alt_text(m: dict) -> str:
+    """The alternative text of the figure, from the numbers of the map itself (the app shows the same words)."""
+    def cell(i):
+        v = [s["recovered_fraction_by_speed"][k][i] for s in m["sets"].values() for k in s["recovered_fraction_by_speed"]]
+        return f"{100 * min(v):.0f}%" if min(v) == max(v) else f"{100 * min(v):.0f} to {100 * max(v):.0f}%"
+    speeds = sorted(float(k) for k in m["sets"]["U1"]["recovered_fraction_by_speed"])
+    levels = m["sets"]["U1"]["flux_levels"]
+    at = {f: cell(levels.index(f)) for f in (2.0, 3.0, 4.0, 6.0, 8.0)}
+    b = m["blind_spots"]
+    lo, hi = b["predicted_motion"]["days_one_cutout_width"]
+    a, z = (round(x) for x in b["accepted_pair_baselines_days"])
+    return (f"Three panels, all SIMULATED. Two heat maps of the recovered fraction of injected movers against brightness and motion ({speeds[0]:g} to {speeds[-1]:g} pixels per day) "
+            f"for two groups of close epochs: {at[2.0]} at 2 flux errors, {at[3.0]} at 3, {at[4.0]} at 4, {at[6.0]} at 6 and {at[8.0]} at 8. "
+            f"A third panel shows the blind spot: a body at 400 to 1000 AU moves a cutout width in {lo} to {hi} days at the earliest, the close epochs are refused as pairs, "
+            f"and the accepted pairs are {a} to {z} days apart.")
+
+
 def figure(m: dict) -> None:
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.4), facecolor="#0d1220", gridspec_kw={"width_ratios": [1, 1, 1.15]})
     txt, mut = "#e6e9f0", "#9aa3b5"
@@ -115,6 +132,7 @@ def figure(m: dict) -> None:
 
 if __name__ == "__main__":
     m = build()
+    m["alt_text"] = alt_text(m)
     OUT.write_text(json.dumps(m, indent=1) + "\n")
     figure(m)
     print("wrote", OUT, FIG)

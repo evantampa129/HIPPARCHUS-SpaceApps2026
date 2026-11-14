@@ -23,7 +23,7 @@ export default function OpticalCheck({ id }: { id: string }) {
       <svg viewBox={`-52 -8 ${W + 64} ${H + 40}`} role="img" aria-label={`ASAS-SN g magnitude of ${o.name} on ${o.n_clean_dates} dates, from ${o.first.date} to ${o.last.date}; brighter is higher`} style={{ width: "100%", maxHeight: 200 }} data-testid="optical-chart">
         <polyline fill="none" stroke="currentColor" strokeWidth="1.2" points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
         {pts.map((p) => <circle key={p.date} cx={p.x} cy={p.y} r="3"><title>{`${p.date}: g ${p.g.toFixed(2)}`}</title></circle>)}
-        <g fontSize="11" fill="currentColor" data-testid="optical-axes">
+        <g fontSize="12" fill="currentColor" data-testid="optical-axes">
           <text x="-6" y="4" textAnchor="end">g {brightest.toFixed(1)}</text>
           <text x="-6" y={H + 4} textAnchor="end">g {faintest.toFixed(1)}</text>
           <text x="-46" y={H / 2} textAnchor="start">brighter ↑</text>

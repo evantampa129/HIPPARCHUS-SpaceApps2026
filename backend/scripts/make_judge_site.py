@@ -30,8 +30,25 @@ ROOT = Path(__file__).resolve().parents[2]
 _CF = json.loads((ROOT / "submission" / "evidence" / "control_floor.json").read_text())["pooled_estimate"]
 # One plain sentence on the control-floor result (EXPERIMENTAL): the numbers are read from the stored evidence.
 CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
-                          "The published verdicts are unchanged because the method is frozen and pre-registered, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).")
+                          "The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).")
 RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app\'s live quick-look limit, not the number of exposures the archive holds.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
+
+
+# The full text behind the short README lives in docs/DETAILS.md; its links are read back as paths from the repository root.
+# The stored labels of the ePSF check, in the words a reader sees: agreement between two methods on the same pixels is not a confirmation.
+def epsf_words(label: str) -> str:
+    return {"SUPPORTED VARIABILITY": "both methods see a change on the same pixels (not a confirmation)", "INCONCLUSIVE": "inconclusive",
+            "INSUFFICIENT DATA": "not enough data", "LIKELY ARTIFACT": "likely an artifact"}[label]
+
+
+def details_text() -> str:
+    def root(m):
+        u = m.group(1)
+        if re.match(r"(https?:|mailto:|#)", u):
+            return m.group(0)
+        return "](" + (u[3:] if u.startswith("../") else "docs/" + u) + ")"
+
+    return re.sub(r'src="img/', 'src="docs/img/', re.sub(r"\]\(([^)\s]+)\)", root, (ROOT / "docs" / "DETAILS.md").read_text()))
 
 
 def _lazy(fn):
@@ -70,7 +87,7 @@ LIMITS = {
     "rw_aur": ["The 175σ value is the formal statistical significance. With the control-star calibration floor "
                "it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
                + " reach 5σ on the statistical error, " + str(_FLOOR["n_at_or_above_rule"]["central"]) + " of " + str(_FLOOR["n_pairs"]) + " with the central floor and "
-               + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.",
+               + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The floor changes the significance, not the measured size (×2.5); the change stays likely, not confirmed.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.49″ apart, from Gaia DR3 positions) and a "
                "faint G = 18.8 star: this is the combined light of the system. That it is a close binary is from Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f.",
                "Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.",
@@ -91,11 +108,11 @@ LIMITS = {
 SUMMARY = {
     "rw_aur": ("Likely change, not confirmed", "warn",
                "RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs "
-               "point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% (0.10 mag) cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed."),
+               "point the same way, but a control star in the same two photos differs by about 14% ± 9% (outside the 2.3% (0.025 mag) central floor the rule checks it against; only about 1.4σ from no change), so a calibration shift cannot be ruled out and we do not call it confirmed."),
     "barnard": ("Comparison refused", "warn",
                 "All 58 epochs are saturated or flagged at the star. HIPPARCHUS refuses to compare instead of "
                 "reporting a fake change."),
-    "wise0855": ("No significant change", "neutral",
+    "wise0855": ("No clear change", "neutral",
                  "In 27 valid pairs no change reaches 5σ (largest |σ| = 1.9). The target is faint (S/N 0.1–5.2 per "
                  "epoch), so this means no change was detected at this sensitivity, not that the brightness is constant."),
 }
@@ -103,15 +120,15 @@ SUMMARY = {
 
 # The 15-second overview. Every number is copied from the evidence files (checked in main()).
 CARDS = [
-    ("rw_aur", "RW Aurigae", "LIKELY CHANGE", "warn", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
+    ("rw_aur", "RW Aurigae", "LIKELY CHANGE, NOT CONFIRMED", "warn", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
      "The young star looks brighter one year later at the same wavelength, but a control star in the same images differs by about 14% ± 9%, so a calibration shift cannot be ruled out and we call it likely, not confirmed.",
      "×2.56 at 0.763/0.770 µm · 25.7σ central floor, 6.1σ conservative floor · 175σ is statistical only",
      "Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery."),
-    ("barnard", "Barnard's Star", "COMPARISON REJECTED", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
+    ("barnard", "Barnard's Star", "WE CAN'T TELL", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
      "The star saturates the detector, so any brightness difference would be an artefact; HIPPARCHUS refuses to compare.",
      "flagged pixels on the star in all 58 epochs (saturation and related flags) · 0 valid pairs",
      "Says nothing about whether the star varies; a fainter-limit detector or other data would be needed."),
-    ("wise0855", "WISE 0855-0714", "NO SIGNIFICANT CHANGE DETECTED", "neutral", "img/wise0855_z.png",
+    ("wise0855", "WISE 0855-0714", "NO CLEAR CHANGE", "neutral", "img/wise0855_z.png",
      "significance map of the most extreme pair",
      "The coldest known brown dwarf is barely detected; none of its valid pairs changes by 5σ or more.",
      "27 valid pairs · largest |σ| = 1.9 · S/N 0.1–5.2 per epoch",
@@ -276,7 +293,7 @@ def proper_motion_section() -> str:
         cat = cmp_["catalogue"]["label"].split(" (")[0]
         cat_total = cmp_["new_fit"]["catalogue_total_arcsec_yr"]
         prim_rows.append(
-            f"<tr><td>{esc(t_['name'])}</td><td>{nf['n_selected']}</td><td><b>{nf['mu_total_arcsec_yr']:.2f} ± {nf['mu_total_err']:.2f}</b>, toward {esc(nf['compass'])}</td>"
+            f"<tr><td>{esc(t_['name'])}</td><td>{nf['n_selected']}</td><td><b>{nf['mu_total_arcsec_yr']:.2f} ± {nf['mu_total_err']:.2f}</b>, toward the {esc(nf['compass'])}</td>"
             f"<td>{esc(cat)} {cat_total:.2f}</td><td>{cmp_['new_fit']['diff_total_sigma']:+.1f}σ</td><td>{of['mu_total_arcsec_yr']:.2f} ± {of['mu_total_err']:.2f}</td></tr>")
     prim_table = ("<table><thead><tr><th>Target</th><th>Epochs used</th><th>Speed with parallax removed (arcsec per year)</th><th>Published</th><th>Difference</th>"
                   "<th>Without parallax (old fit)</th></tr></thead><tbody>" + "".join(prim_rows) + "</tbody></table>")
@@ -459,10 +476,10 @@ def epsf_section() -> str:
  <p>The SPHEREx effective PSF stored in each cutout is fitted to the star's own pixels, with no reprojection.</p>
  <ul>
   <li><b>RW Aur</b>: {rw["agreement_counts"]["compatible"]}/{rw["n_pairs"]} pairs agree with the aperture ratios
-   (largest difference {100 * dev:.1f}%); every pair still &ge;5&sigma;. Label: <b>{rw["label"]}</b>.</li>
+   (largest difference {100 * dev:.1f}%); every pair still &ge;5&sigma;. Label: <b>{epsf_words(rw["label"])}</b>.</li>
   <li><b>WISE 0855</b>: too faint to compare ratios; no pair reaches 5&sigma; with the ePSF either
-   (largest {wi["claims_with_epsf"]["max_abs_sig_epsf"]:.1f}&sigma;). Label: <b>{wi["label"]}</b>.</li>
-  <li><b>Barnard's Star</b>: not fitted, no usable epoch. Label: <b>{d["targets"]["barnard"]["label"]}</b>.</li>
+   (largest {wi["claims_with_epsf"]["max_abs_sig_epsf"]:.1f}&sigma;). Label: <b>{epsf_words(wi["label"])}</b>.</li>
+  <li><b>Barnard's Star</b>: not fitted, no usable epoch. Label: <b>{epsf_words(d["targets"]["barnard"]["label"])}</b>.</li>
   <li>SIMULATED stars on {sim["n_noise_only"]} blank spots of real cutouts: error bars right to
    {100 * abs(sim["noise_only_pull_std"] - 1):.0f}%, {sim["noise_only_false_ge5"]} false &ge;5&sigma; detections.</li>
  </ul>
@@ -660,7 +677,7 @@ def verdicts_section() -> str:
     fit, pub = pm["fit"], pm["published"]
     rows = [
         ("RW Aurigae", "likely changed, not confirmed", f"{rn['n_changed']} of {rn['n_comparisons']} valid pairs differ, up to ×{rn['max_flux_ratio']:.2f} over {cl['rw_aur.dt_days']} days "
-         f"({rn['max_abs_significance']:.0f}σ formal); {rr} of {rt} pairs refused. A comparison star in the same two photos differs by about {cl['rw_aur.control_deviation']} ± {cl['rw_aur.control_error']} (more than the cautious allowance, but only about 1.4σ), so a calibration shift cannot be ruled out and the change is likely, not confirmed. {link('rw_aur_spherex-d1.json')}"),
+         f"({rn['max_abs_significance']:.0f}σ formal); {rr} of {rt} pairs refused. A comparison star in the same two photos differs by about {cl['rw_aur.control_deviation']} ± {cl['rw_aur.control_error']} (outside the central floor the rule checks it against, but only about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is likely, not confirmed. {link('rw_aur_spherex-d1.json')}"),
         ("WISE 0855", wise["verdict"], f"largest {wn['max_abs_significance']:.2f}σ in {wn['n_comparisons']} pairs; too faint to prove it is "
          f"constant. {link('wise0855_spherex-d6.json')}"),
         ("Barnard's Star", barn["verdict"], f"0 of {bn['n_epochs']} epochs usable, flagged pixels on the star in all {bn['n_epochs']}. "
@@ -683,7 +700,7 @@ def verdicts_section() -> str:
 @_lazy
 def objectives_section() -> str:
     """The Challenge objectives table, read from the README table so there is one source."""
-    text = (ROOT / "README.md").read_text()
+    text = details_text()
     block = text.split("## Challenge objectives", 1)[1].split("\n## ", 1)[0]
     lines = [ln for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines]
@@ -731,7 +748,7 @@ def future_section(text: str) -> str:
 @_lazy
 def validation_section() -> str:
     """The validation evidence table, read from the README table so there is one source (docs/VALIDATION.md has the full cards)."""
-    text = (ROOT / "README.md").read_text()
+    text = details_text()
     block = text.split("## Validation evidence table", 1)[1].split("\n## ", 1)[0]
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
     head, body = rows[0], rows[1:]
@@ -789,7 +806,8 @@ def blind_test_section() -> str:
     return ("<section class='case' id='blind-test'><h2>Blind test (pre-registered, real data): it did not pass</h2>"
             "<p class='small'><b>REAL data, pre-registered, not the protected held-out set.</b> The rule and the pass criteria were committed "
             "before any target was drawn; the SHA-256 of the 20-target list was committed before any download "
-            f"(<code>{esc(d['target_list']['sha256'][:16])}…</code>). The unchanged pipeline was run once. Details: "
+            f"(<code>{esc(d['target_list']['sha256'][:16])}…</code>). The unchanged pipeline was run once. This order rests on our local record: "
+            "the list and the result were first pushed to the public repository together. Details: "
             f"<a href='{REPO}/blob/main/docs/BLIND_TEST_PREREGISTRATION.md'>pre-registration</a>.</p>"
             "<ul class='small'>"
             f"<li><b>S1, variables: inconclusive.</b> Variables with a valid pair flagged as changed: {c['blind.var_detected']}. "
@@ -797,7 +815,7 @@ def blind_test_section() -> str:
             f"<li><b>S2, unflagged stars: not met.</b> Flagged without a floor: {c['blind.stable_flagged']} (at most 25% allowed). "
             f"Refused: {c['blind.stable_refused']}.</li>"
             f"<li><b>With the calibration floor</b> (secondary): flagged {c['blind.stable_floor_flagged']}. The three flagged stars had 12 to 24σ before the floor.</li>"
-            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; a second round is written down in pre-registration files but has not been run, and nothing has been drawn for it.</li></ul>"
+            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; for a second, pre-registered round its target list has been drawn once, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.</li></ul>"
             "<table class='small'><tr><th>Class</th><th>Gaia DR3 source_id</th><th>RP mag</th><th>Valid pairs</th><th>Outcome</th><th>Max σ</th><th>Central floor</th></tr>"
             + "".join(rows) + "</table></section>")
 
@@ -853,7 +871,7 @@ def own_target_section() -> str:
  <p>Build the SYNTHETIC offline demonstration (generated pixels, not SPHEREx data, not evidence) to see the whole journey without a network,
  then ask the pair rule about two of your own exposures with <code>check_pair(a, b)</code>: it answers comparison, null test or refused, and
  gives the reason for every refusal.</p>
- <p><a href='{REPO}#check-your-own-target-in-5-minutes'>Step-by-step guide in the README</a></p>
+ <p><a href='{REPO}/blob/main/docs/DETAILS.md#check-your-own-target-in-5-minutes'>Step-by-step guide</a></p>
 </section>
 """
 
@@ -956,7 +974,7 @@ def zero_point_html() -> str:
 
 def planetx_framing_section() -> str:
     """"Planet X and SPHEREx: what this tool answers": the README block of that name, bullet for bullet (one source), shown above the glance table."""
-    text = (ROOT / "README.md").read_text()
+    text = details_text()
     block = text.split("## Planet X and SPHEREx: what this tool answers", 1)[1].split("\n## ", 1)[0].split("\n<h2", 1)[0]
     def md(c: str) -> str:
         out, last = "", 0
@@ -1036,6 +1054,15 @@ def fold_sections(page: str) -> str:
 
 
 # Rebuild the whole Judge Mode site: pages, images, downloads and the zip.
+# Visible negative numbers get a real minus sign; "-0.0" loses its sign. Tags, code blocks, scripts and styles are left alone.
+def typeset_minus(page: str) -> str:
+    def fix(m):
+        return ("" if float(m.group(1)) == 0 else "\u2212") + m.group(1)
+
+    parts = re.split(r"(<(?:script|style|code|pre)\b.*?</(?:script|style|code|pre)>|<[^>]*>)", page, flags=re.S)
+    return "".join(p if i % 2 else re.sub(r"(?<![\w.\-/\u2212])-(\d+(?:\.\d+)?)(?![\dA-Za-z_\-]|\.\d)", fix, p) for i, p in enumerate(parts))
+
+
 def main():
     # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
     # them too). We rebuild everything else, and fail loudly if one of the committed assets is missing.
@@ -1235,7 +1262,7 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 <video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
 <div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
-<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark. <a href='media/hipparchus_demo_60s.mp4'>Demo film (60 s)</a>: screenshots of the current app with English captions burned in.</p>
+<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>
@@ -1325,12 +1352,12 @@ Infrared Science Archive. Independent project, not endorsed by NASA. The images 
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The hackathon submission is the public main branch at the deadline; this page continues the project experimentally. Commit dates in the repository were set artificially and do not show when work was done. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
 </main></body></html>
 """
     page = fold_sections(page)
     page = _light_images(page)
-    (OUT / "index.html").write_text(page)
+    (OUT / "index.html").write_text(typeset_minus(page))
     print("wrote", OUT / "index.html", sorted(p.name for p in (OUT / "img").iterdir()))
 
 

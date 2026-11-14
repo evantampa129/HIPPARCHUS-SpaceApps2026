@@ -102,7 +102,7 @@ describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required
   test("motion first: the sentence with speed and direction, the catalogue value with its source and the earlier fit are on the page; a 404 draws nothing", async () => {
     const page = await open({ width: 1300, height: 1000 }, TRACK);
     await page.getByTestId("motion-first").waitFor();
-    assert.equal(await page.getByTestId("motion-sentence").innerText(), "Moves 2.2\u2033 per year toward east south east.");
+    assert.equal(await page.getByTestId("motion-sentence").innerText(), "Moves 2.2\u2033 per year toward the east south east.");
     assert.match(await page.getByTestId("motion-catalogues").innerText(), /Gaia DR3: 2\.25\u2033 per year \(agrees with the fit.*Source: synthetic test row/s);
     assert.match(await page.getByTestId("motion-first").innerText(), /earlier fit gave 2\.30 \u00b1 0\.15.*kept for comparison/s);
     await page.close();

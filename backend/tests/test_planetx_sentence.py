@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 D = json.loads((ROOT / "submission" / "evidence" / "planetx_sensitivity_map.json").read_text())
 
@@ -28,7 +30,7 @@ def _para(text):
 def test_numbers_match_the_evidence_independently():
     (h0, h1), (f0, f1) = _levels()
     for path in ("README.md", "docs/index.html"):
-        p = _para((ROOT / path).read_text())
+        p = _para(readme_and_details() if path == "README.md" else (ROOT / path).read_text())
         assert f"from {h0:g} to {h1:g} times the single-frame flux error" in p, path
         assert f"from {f0:g} to {f1:g} times" in p, path
         lo, hi = D["motion_range"]["px_per_day"]
@@ -37,6 +39,6 @@ def test_numbers_match_the_evidence_independently():
 
 def test_always_labelled_simulated_and_never_a_sky_limit():
     for path in ("README.md", "docs/index.html"):
-        p = _para((ROOT / path).read_text())
+        p = _para(readme_and_details() if path == "README.md" else (ROOT / path).read_text())
         assert p.count("SIMULATED") >= 1 and "not a limit on the real sky" in p
         assert not re.search(r"\b(mag|magnitude limit|detection limit|detected a|found Planet)\b", p.replace("no magnitude", ""), flags=re.I), p

@@ -182,6 +182,23 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     } finally { await ex.close(); }
   });
 
+  test("Find star with a name that is not stored asks for a click before anything goes to the archive", async () => {
+    const seen = [];
+    const ex = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname)) seen.push(u.pathname); });
+    try {
+      await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
+      await ex.route("**/api/explore/resolve**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ra: 200.1234, dec: 12.3456, oname: "Some Star", pm_ra_masyr: null, pm_dec_masyr: null }) }));
+      await ex.goto(`${base}/?autorun=0`);
+      await ex.getByLabel("Star name").fill("Some Star");
+      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
+      assert.match(await ex.getByTestId("position-offer-text").innerText(), /^No stored result is held for this star, so nothing was started\./);
+      await ex.waitForTimeout(1500);
+      assert.equal(seen.some((u) => /^\/api\/(observations|analyze)/.test(u)), false, `a request to the archive was made before the click: ${seen.join(" ")}`);
+    } finally { await ex.close(); }
+  });
+
   test("round A4 item 6: a typed position on a stored star says a stored result exists and never says none is held", async () => {
     const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     try {

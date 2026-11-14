@@ -417,6 +417,15 @@ def _stored_preset(ra: float, dec: float, detector: str) -> bool:
     return False
 
 
+def _stored_preset_target(ra: float, dec: float, detector: str, r: dict) -> dict | None:
+    """The preset whose stored files alone made this analysis: no live listing, no failed download, every stored cutout used. None otherwise (then it is a live run)."""
+    cap = r.get("epoch_cap")
+    capped = bool(cap and cap.get("available") is not None and cap["available"] > cap.get("used", 0))
+    if r.get("archive_status") == "live" or r.get("failed_downloads") or capped or not _stored_preset(ra, dec, detector):
+        return None
+    return next(t for t in TARGETS if (ra, dec, detector) == (t["ra"], t["dec"], t["detector"]))
+
+
 def stable_aid(*parts: object) -> str:
     """An analysis id that depends only on what the result is made of (A7 item 7): a stored result keeps the same id on every visit, after a restart and after the memory cache expired."""
     return hashlib.sha256("|".join(str(p) for p in parts).encode()).hexdigest()[:16]
@@ -507,6 +516,9 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached and no cached listing exists for this position.")
         # A pair ID identifies an index within this particular result. Refreshing
         # the same request must not change what an already-open pair URL returns.
+        t = _stored_preset_target(ra, dec, detector, r) if choice.is_default else None
+        if t is not None:
+            r["stored_result"] = {"id": t["id"], "name": t["name"]}
         aid = _finish_analysis(r, choice.size_deg)
         pub = _public(r)
         complete = r["archive_status"] == "live" and not r["failed_downloads"]

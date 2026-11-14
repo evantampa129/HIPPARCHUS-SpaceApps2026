@@ -69,6 +69,14 @@ Built only from this server's stored listing and stored cutouts. `stored_result`
       "Only RW Aur has control stars in the stored evidence; the floor is a measurement on that field and is not shown to hold for others.",
       "... 1 more items not shown"
     ],
+    "control_floor": {
+      "floor": 0.0313,
+      "interval_68": [
+        0.0297,
+        0.0331
+      ],
+      "label": "EXPERIMENTAL"
+    },
     "floor": 0.0234,
     "interval_68": [
       0.0088,

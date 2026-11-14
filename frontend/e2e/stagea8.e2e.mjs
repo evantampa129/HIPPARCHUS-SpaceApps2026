@@ -48,7 +48,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       ["both floors pass, comparison star disagrees (RW Aurigae)", numbers({ significance_with_floor: 25.7, significance_with_floor_conservative: 6.1, control_check: "outside_floor" }), "Likely changed", "chip-likely"],
       ["central floor only (Epsilon Indi B live)", numbers({ significance_with_floor: 6.1, significance_with_floor_conservative: 1.7, control_check: "within_floor" }), "Not confirmed", "chip-likely"],
       ["no change (WISE 0855)", (j) => { for (const c of j.comparisons ?? []) Object.assign(c, { changed: false, significance: 1.3, significance_with_floor: 0.5, significance_with_floor_conservative: 0.1 }); }, "No clear change", "chip-notsig"],
-      ["refused (Barnard's Star)", (j) => { j.comparisons = []; }, "Can't tell", "chip-refused"],
+      ["refused (Barnard's Star)", (j) => { j.comparisons = []; }, "We can't tell", "chip-refused"],
     ];
     for (const [name, patch, word, chipId] of cases) {
       const pg = await openStored(patch);
@@ -56,7 +56,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       const chip = (await pg.getByTestId("result-view").locator(`[data-testid^="chip-"]`).first().innerText()).replace(/^[▲≈✕\s]+/, "").trim();
       assert.equal(top, word, name);
       assert.equal(await pg.getByTestId("result-view").locator(`[data-testid="${chipId}"]`).count() > 0, true, `${name}: ${chipId}`);
-      assert.equal(top === "Can't tell" ? "We can't tell" : top, chip, `${name}: word ${top} versus chip ${chip}`);
+      assert.equal(top, chip, `${name}: word ${top} versus chip ${chip}`);
       await pg.close();
     }
   });

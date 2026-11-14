@@ -3,6 +3,8 @@ Display rule: both floors pass (comparison star disagrees) -> "Likely changed"; 
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs").glob("*.md"))]
 HISTORY = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md"}  # the pre-registration record keeps its original sentence; its addendum states the current wording
@@ -27,5 +29,5 @@ def test_no_sentence_pairs_central_with_likely_changed():
 
 
 def test_readme_states_both_cases():
-    t = (ROOT / "README.md").read_text()
+    t = readme_and_details()
     assert "▲ Likely changed" in t and "≈ Not confirmed" in t

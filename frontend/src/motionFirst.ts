@@ -12,7 +12,7 @@ const num = (v: number, d = 1) => v.toFixed(d);
 
 // The one plain sentence of speed and direction shown first.
 export function motionSentence(m: MotionSummary): string {
-  return `Moves ${num(m.speed_arcsec_yr)}″ per year toward ${m.compass.replace(/-/g, " ")}.`;
+  return `Moves ${num(m.speed_arcsec_yr)}″ per year toward the ${m.compass.replace(/-/g, " ")}.`;
 }
 
 // One line per catalogue: its value, the direction, whether it agrees within 3 sigma, and (for an unreliable row) that it is unreliable. The source text follows in the page.

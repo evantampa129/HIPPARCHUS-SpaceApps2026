@@ -166,7 +166,7 @@ Pairs ≥
 5
 σ
 Statistical only
--4.6
+−4.6
 σ
 0
 /
@@ -176,7 +176,7 @@ central floor
 .
 The best single estimate of the calibration floor, taken from the control stars.
 2.3% (0.025 mag)
--2.2
+−2.2
 σ
 0
 /
@@ -186,7 +186,7 @@ cautious floor
 .
 A safer version of the calibration floor that is set high enough to hold in almost every case we measured.
 10% (0.10 mag)
--0.6
+−0.6
 σ
 0
 /
@@ -218,7 +218,7 @@ A pair can carry more than one reason.
 Evidence JSON
 LaTeX report
 What does this mean?
-RW Aurigae is a young pair of stars that dimmed deeply twice in recent years.
+RW Aurigae is a young pair of stars that dimmed deeply twice during the twenty-tens.
 [
 1
 ]

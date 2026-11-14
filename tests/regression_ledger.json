@@ -943,6 +943,346 @@
      "name": "test_a_live_run_of_a_preset_is_named_but_not_called_stored"
     }
    ]
+  },
+  {
+   "id": "chrono-record-wording",
+   "description": "Public text claimed an order or a date that only local records or rewritten commits supported",
+   "tests": [
+    {
+     "file": "backend/tests/test_history_wording.py",
+     "name": "test_submission_is_separated_from_later_work_and_commit_dates_are_disowned"
+    },
+    {
+     "file": "backend/tests/test_history_wording.py",
+     "name": "test_control_floor_claims_only_what_the_record_shows"
+    },
+    {
+     "file": "backend/tests/test_history_wording.py",
+     "name": "test_blind_test_order_is_said_to_rest_on_the_local_record"
+    },
+    {
+     "file": "backend/tests/test_history_wording.py",
+     "name": "test_removed_files_list_quotes_no_commit_dates"
+    },
+    {
+     "file": "backend/tests/test_history_wording.py",
+     "name": "test_limitations_names_both_reasons_of_the_first_blind_test"
+    }
+   ]
+  },
+  {
+   "id": "verdict-one-word",
+   "description": "A target had different verdict words in different places and some wording read as confirmation",
+   "tests": [
+    {
+     "file": "backend/tests/test_no_overclaim.py",
+     "name": "test_stored_verdicts_are_the_display_rule_words"
+    },
+    {
+     "file": "backend/tests/test_no_overclaim.py",
+     "name": "test_no_old_verdict_words_or_overclaims"
+    }
+   ]
+  },
+  {
+   "id": "wise-ratio-na",
+   "description": "A flux ratio below S/N 5 was printed as a measurement in some outputs",
+   "tests": [
+    {
+     "file": "backend/tests/test_ratio_validity.py",
+     "name": "test_annotate_keeps_the_raw_ratio_and_flags_it"
+    },
+    {
+     "file": "backend/tests/test_ratio_validity.py",
+     "name": "test_the_html_and_latex_reports_print_n_a_for_noise_dominated_ratios"
+    }
+   ]
+  },
+  {
+   "id": "null-test-blank-sky",
+   "description": "The reports called the blank-sky null test a same-visit test",
+   "tests": [
+    {
+     "file": "backend/tests/test_null_test_wording.py",
+     "name": "test_reports_name_the_blank_sky_null_test"
+    }
+   ]
+  },
+  {
+   "id": "control-star-central",
+   "description": "The pages compared the comparison star with the cautious floor, which the rule does not use",
+   "tests": [
+    {
+     "file": "backend/tests/test_control_star_wording.py",
+     "name": "test_the_rw_aur_explanation_names_the_central_floor"
+    }
+   ]
+  },
+  {
+   "id": "display-rule-not-prereg",
+   "description": "The display rule was described as part of the pre-registered frozen method",
+   "tests": [
+    {
+     "file": "backend/tests/test_method_page.py",
+     "name": "test_the_display_rule_is_described_in_full_and_not_called_preregistered"
+    }
+   ]
+  },
+  {
+   "id": "zero-point-status",
+   "description": "The zero point pre-registration still said not run and the report lacked the third attempt",
+   "tests": [
+    {
+     "file": "backend/tests/test_zero_point_status.py",
+     "name": "test_status_note_and_report_match_the_run"
+    },
+    {
+     "file": "backend/tests/test_zero_point_status.py",
+     "name": "test_the_portal_note_names_a_readme_section_that_exists"
+    }
+   ]
+  },
+  {
+   "id": "wise-gaia-sources",
+   "description": "Two different Gaia sources near WISE 0855 read as a contradiction",
+   "tests": [
+    {
+     "file": "backend/tests/test_wise_gaia_sources.py",
+     "name": "test_the_note_separates_the_two_sources"
+    }
+   ]
+  },
+  {
+   "id": "planetx-alt-text",
+   "description": "The alt text of the sensitivity map quoted an older range and rounded away the 95 percent cell",
+   "tests": [
+    {
+     "file": "backend/tests/test_planetx_alt.py",
+     "name": "test_alt_text_comes_from_the_map_and_is_what_the_app_shows"
+    }
+   ]
+  },
+  {
+   "id": "find-star-confirm",
+   "description": "Find star started a live archive run without a click",
+   "tests": [
+    {
+     "file": "frontend/e2e/position.e2e.mjs",
+     "name": "Find star with a name that is not stored asks for a click before anything goes to the archive"
+    }
+   ]
+  },
+  {
+   "id": "plural-and-toward",
+   "description": "One photo and one day were written as plurals, and a direction lacked its article",
+   "tests": [
+    {
+     "file": "frontend/tests/grammar.test.mjs",
+     "name": "no '1 photos were', '1 days' or 'toward west' can be built"
+    }
+   ]
+  },
+  {
+   "id": "visitor-developer-text",
+   "description": "File names, status codes and raw JSON could reach a visitor",
+   "tests": [
+    {
+     "file": "frontend/tests/noDeveloperText.test.mjs",
+     "name": "no file name, status code or raw JSON is shown to a visitor"
+    }
+   ]
+  },
+  {
+   "id": "visitor-min-font",
+   "description": "Badges, chips, check statuses and chart labels were drawn below 12 px",
+   "tests": [
+    {
+     "file": "frontend/tests/minFontSize.test.mjs",
+     "name": "no declared font size is below 12 px"
+    }
+   ]
+  },
+  {
+   "id": "visitor-minus-signs",
+   "description": "Negative numbers were typed with a hyphen and some read -0.0",
+   "tests": [
+    {
+     "file": "backend/tests/test_minus_signs.py",
+     "name": "test_typeset_minus_keeps_dates_ids_and_code"
+    },
+    {
+     "file": "backend/tests/test_minus_signs.py",
+     "name": "test_the_judge_page_has_no_negative_zero"
+    },
+    {
+     "file": "frontend/tests/num.test.mjs",
+     "name": "a negative number gets a real minus and a rounded zero has no sign"
+    }
+   ]
+  },
+  {
+   "id": "film-m13-operand",
+   "description": "The M13 formula showed the floor on the earlier flux while computing it on the later one",
+   "tests": [
+    {
+     "file": "backend/tests/test_film_wording.py",
+     "name": "test_m13_formula_shows_the_floor_on_the_later_flux"
+    }
+   ]
+  },
+  {
+   "id": "film-m08-wording",
+   "description": "M08 called the RW Aur change supported",
+   "tests": [
+    {
+     "file": "backend/tests/test_film_wording.py",
+     "name": "test_m08_calls_the_change_likely_and_not_confirmed"
+    }
+   ]
+  },
+  {
+   "id": "film-caption-target",
+   "description": "The RW Aurigae caption stayed up over the Barnard refusal shot",
+   "tests": [
+    {
+     "file": "backend/tests/test_film_wording.py",
+     "name": "test_the_rw_aur_caption_ends_before_the_barnard_shot"
+    }
+   ]
+  },
+  {
+   "id": "cite-the_dr4_release_paper_is_cited_by_its_arxiv_number",
+   "description": "Correction of a cited reference",
+   "tests": [
+    {
+     "file": "backend/tests/test_citations.py",
+     "name": "test_the_dr4_release_paper_is_cited_by_its_arxiv_number"
+    }
+   ]
+  },
+  {
+   "id": "cite-the_reports_cite_the_mission_paper_and_do_not_overstate_hipparchus",
+   "description": "Correction of a cited reference",
+   "tests": [
+    {
+     "file": "backend/tests/test_citations.py",
+     "name": "test_the_reports_cite_the_mission_paper_and_do_not_overstate_hipparchus"
+    }
+   ]
+  },
+  {
+   "id": "cite-cut_author_lists_say_and_others",
+   "description": "Correction of a cited reference",
+   "tests": [
+    {
+     "file": "backend/tests/test_citations.py",
+     "name": "test_cut_author_lists_say_and_others"
+    }
+   ]
+  },
+  {
+   "id": "cite-the_register_names_the_catalogues_and_both_nsf_awards",
+   "description": "Correction of a cited reference",
+   "tests": [
+    {
+     "file": "backend/tests/test_citations.py",
+     "name": "test_the_register_names_the_catalogues_and_both_nsf_awards"
+    }
+   ]
+  },
+  {
+   "id": "cite-new-star-year",
+   "description": "The year 134 BC had no cited source",
+   "tests": [
+    {
+     "file": "backend/tests/test_citations.py",
+     "name": "test_the_year_of_the_new_star_has_a_source"
+    }
+   ]
+  },
+  {
+   "id": "film-m20-tests",
+   "description": "The M20 scene tests still expected the fit without parallax",
+   "tests": [
+    {
+     "file": "visualizations/manim/tests/test_numbers.py",
+     "name": "test_m20_proper_motion"
+    },
+    {
+     "file": "visualizations/manim/tests/test_labels.py",
+     "name": "test_scene_labels_and_numbers"
+    }
+   ]
+  },
+  {
+   "id": "film-60s-not-promoted",
+   "description": "The sixty second film was still promoted in the README and Judge Mode",
+   "tests": [
+    {
+     "file": "backend/tests/test_whats_new_film.py",
+     "name": "test_the_film_is_not_promoted_and_its_old_link_still_works"
+    }
+   ]
+  },
+  {
+   "id": "readme-short",
+   "description": "The README was too long to read; the full text moved to docs/DETAILS.md",
+   "tests": [
+    {
+     "file": "backend/tests/test_readme_short.py",
+     "name": "test_the_readme_is_short_and_links_to_the_full_text"
+    }
+   ]
+  },
+  {
+   "id": "stored-badge-on-stored-only",
+   "description": "A preset analysed from stored files on a stored-only server was labelled a live quick look",
+   "tests": [
+    {
+     "file": "backend/tests/test_stored_badge.py",
+     "name": "test_stored_files_only_is_a_stored_result"
+    }
+   ]
+  },
+  {
+   "id": "astronomers-not-a-review",
+   "description": "The report said astronomers reviewed the tool; it was an informal conversation",
+   "tests": [
+    {
+     "file": "backend/tests/test_no_overclaim.py",
+     "name": "test_no_text_calls_the_conversation_with_astronomers_a_review"
+    }
+   ]
+  },
+  {
+   "id": "epsf-label-wording",
+   "description": "Judge Mode showed the label SUPPORTED VARIABILITY for a same-pixel check",
+   "tests": [
+    {
+     "file": "backend/tests/test_no_overclaim.py",
+     "name": "test_no_old_verdict_words_or_overclaims"
+    }
+   ]
+  },
+  {
+   "id": "one-refused-word",
+   "description": "A refused comparison read Can't tell in the card and We can't tell on the chip",
+   "tests": [
+    {
+     "file": "frontend/tests/verdictParity.test.mjs",
+     "name": "both likely cases are in the fixture and read differently"
+    }
+   ]
+  },
+  {
+   "id": "minus-sign-before-units",
+   "description": "A negative value before a unit letter lost its minus sign in Judge Mode",
+   "tests": [
+    {
+     "file": "backend/tests/test_minus_signs.py",
+     "name": "test_a_small_negative_before_a_unit_keeps_its_sign"
+    }
+   ]
   }
  ]
 }

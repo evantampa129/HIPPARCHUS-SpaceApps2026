@@ -201,8 +201,8 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
               + f"<p>Bad flag planes: <code>{_e(', '.join(cfg['bad_flag_planes']))}</code>.</p>"))
 
     rows = [[_e(c["a"]), _e(c["b"]), c["dt_days"], c["lambda_a_um"], f"{_f(c['flux_a']['flux'])} ± {_f(c['flux_a']['flux_err'])}",
-             f"{_f(c['flux_b']['flux'])} ± {_f(c['flux_b']['flux_err'])}", c["flux_ratio"], c["significance"],
-             "<b>change</b>" if c["changed"] else "no"] for c in comps]
+             f"{_f(c['flux_b']['flux'])} ± {_f(c['flux_b']['flux_err'])}", c["flux_ratio"] if c["flux_ratio_valid"] else _e(calibration_floor.RATIO_NA), c["significance"],
+             "<b>change</b>" if c["changed"] else "no"] for c in annotated_pairs(comps)]
     verdict = (f"{len(changed)} of {len(comps)} valid pairs differ by at least {_f(cfg['detection_sigma'], 1)}σ."
                if comps else "No pair passed the checks, so the tool makes no brightness claim for this target.")
     s.append(("Measurement", f"<p data-testid='report-floors'>{_e(floor_text.pair_sentence(comps))}</p><p>{_e(floor_text.control_sentence())}</p>"
@@ -216,9 +216,9 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
     nt = (vt or {}).get("null_test", {})
     # We state explicitly when no same-visit pair exists, because then the noise check cannot be made.
     if vt and not nt.get("n"):
-        u.append(f"<p>Null test: no usable same-visit pair (n = {_f(nt.get('n', 0))}), so no noise check is possible here.</p>")
+        u.append(f"<p>Blank-sky null test: no blank position could be measured (n = {_f(nt.get('n', 0))}), so no noise check is possible here.</p>")
     if nt.get("n"):
-        u.append(f"<p>Null test (same-visit pairs, where nothing can have changed): n = {_f(nt['n'])}, mean "
+        u.append(f"<p>Blank-sky null test (the same photometry at empty positions of the valid pairs): n = {_f(nt['n'])}, mean "
                  f"{_f(nt['mean'])}σ, std {_f(nt['std'])}, robust std {_f(nt['robust_std'])}, fraction beyond "
                  f"5σ {_f(nt['frac_abs_over_5'])}.</p>")
         inj = vt.get("injection_SIMULATED", [])

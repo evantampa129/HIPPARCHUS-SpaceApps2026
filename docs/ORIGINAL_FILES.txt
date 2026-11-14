@@ -74,12 +74,12 @@ submission/evidence/rw_aur_spherex-d1.json
 submission/evidence/wise0855_spherex-d6.json
 video/hipparchus_demo_30s.mp4
 # Removed first-commit files that STAY removed (owner decision, 2026-12-12). They are not protected paths above, not restored, and stay in git history (restore with: git show <removing commit>^:<path>).
-# submission/submission_text.md : removed in ab6ebbe (2026-10-28), replaced by submission/portal_texts.md
-# presentation/hipparchus_7_slides.pptx : removed in 86e7429 (2026-10-28), replaced by presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx
-# presentation/hipparchus_7_slides.pdf : removed in 86e7429 (2026-10-28), replaced by presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf
-# video/hipparchus_demo_30s.mp4 : was removed in a629b03 (2026-10-29) and RESTORED on 2026-12-17 (the submitted portal text links to it); it is now a protected path above, the path now holds the latest 29.4 s film (owner 2026-12-17, RULE CHANGE: "rename the current, latest film to video/hipparchus_demo_30s.mp4"); the first 30 s film it held is kept in git history as blob 407ed9cc (git show 32c74632:video/hipparchus_demo_30s.mp4)
-# video/hipparchus_demo_30s.en.srt : removed in a629b03 (2026-10-29), replaced by video/hipparchus_aethenova_29s.en.srt
-# video/card_title.png : removed in a629b03 (2026-10-29), a title card of the first film, now drawn by the Remotion scenes
-# video/card_end.png : removed in a629b03 (2026-10-29), an end card of the first film, now drawn by the Remotion scenes
-# video/make_video.sh : removed in a629b03 (2026-10-29), replaced by video/remotion/scripts/build.sh
-# video/record_app.py : removed in a629b03 (2026-10-29), replaced by video/remotion/scripts/record_app.mjs
+# submission/submission_text.md : removed in ab6ebbe, replaced by submission/portal_texts.md
+# presentation/hipparchus_7_slides.pptx : removed in 86e7429, replaced by presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx
+# presentation/hipparchus_7_slides.pdf : removed in 86e7429, replaced by presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf
+# video/hipparchus_demo_30s.mp4 : was removed in a629b03 and RESTORED on 2026-12-17 (the submitted portal text links to it); it is now a protected path above, the path now holds the latest 29.4 s film (owner 2026-12-17, RULE CHANGE: "rename the current, latest film to video/hipparchus_demo_30s.mp4"); the first 30 s film it held is kept in git history as blob 407ed9cc (git show 32c74632:video/hipparchus_demo_30s.mp4)
+# video/hipparchus_demo_30s.en.srt : removed in a629b03, replaced by video/hipparchus_aethenova_29s.en.srt
+# video/card_title.png : removed in a629b03, a title card of the first film, now drawn by the Remotion scenes
+# video/card_end.png : removed in a629b03, an end card of the first film, now drawn by the Remotion scenes
+# video/make_video.sh : removed in a629b03, replaced by video/remotion/scripts/build.sh
+# video/record_app.py : removed in a629b03, replaced by video/remotion/scripts/record_app.mjs

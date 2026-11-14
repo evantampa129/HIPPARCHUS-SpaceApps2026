@@ -260,7 +260,7 @@ text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: 
 s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · RESULTS ARE REAL, THE MAP IS SIMULATED")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
         ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star differs by 14% ± 9%)"),
-        ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no significant change"),
+        ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no clear change"),
         ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
 for r, row in enumerate(rows):
     y = 1.65 + r * 0.62
@@ -273,7 +273,7 @@ text(s, [("SIMULATED, not a detection limit: injected slow movers in the real RW
          ("Each challenge objective maps to a feature or an honest \"not done\" in the README table.", MUTED, 10)], 0.6, 6.35, 7.6, 0.6, 10)
 pic(s, TESTER / "02_rw_aur_result.png", 8.5, 1.65, w=4.3)
 text(s, f"RW Aurigae in the app: ×{best['flux_ratio']:.2f}, with its sentence and its limits." if "flux_ratio" in best else "RW Aurigae in the app.", 8.5, 4.6, 4.3, 0.6, 10, color=MUTED)
-vcol = {"changed": OK, "no significant change": MUTED, "refused": WARN, "not measurable": WARN}
+vcol = {"Changed": OK, "Likely changed, not confirmed": WARN, "Not confirmed": WARN, "No clear change": MUTED, "We can't tell": WARN, "not measurable": WARN}
 vy = 5.2
 for tid in ("rw_aur", "wise0855", "barnard"):
     v = verdict.get(tid)

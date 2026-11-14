@@ -18,7 +18,7 @@ test("a ratio below one is written as fainter; no ratio, no number", () => {
   for (const r of [null, 0, -1, Number.NaN]) { const l = S.shareCardLines({ ...base, ratio: r }); assert.equal(l.number, null); assert.equal(l.sub, null); }
 });
 test("the file name has only letters, digits and underscores", () => assert.match(S.shareFileName("ε Indi B (test)"), /^hipparchus_[A-Za-z0-9_]+_card\.png$/));
-test("next to No clear change or Can't tell no number is printed", () => {
+test("next to No clear change or We can't tell no number is printed", () => {
   const l = S.shareCardLines({ ...base, word: "No clear change", showNumber: false });
   assert.equal(l.number, null); assert.equal(l.sub, null); assert.equal(l.verdict, "No clear change");
 });

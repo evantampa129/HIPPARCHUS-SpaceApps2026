@@ -8,8 +8,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import make_wise_position_check as wpc  # noqa: E402
 
+from public_docs import readme_and_details
+
 # Text of the README.
-README = (ROOT / "README.md").read_text()
+README = readme_and_details()
 # Text of the Judge Mode page.
 JUDGE = (ROOT / "docs" / "index.html").read_text()
 # The public texts that are checked: README, Judge Mode page and the docs.

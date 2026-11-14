@@ -16,7 +16,7 @@ import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
 import type { Mode } from "./mode";
 import { SaveInfo, csvFile, photoSource, printHtml, textFile } from "./saveResult";
-import { APERTURE_NEIGHBOUR, RATIO_NOISE_DOMINATED, RATIO_NOISE_SENTENCE, allowanceSentence, neighbourSentence, noiseKind, ratioNoiseDominated } from "./noiseNote";
+import { APERTURE_NEIGHBOUR, RATIO_NA, RATIO_NOISE_DOMINATED, RATIO_NOISE_SENTENCE, allowanceSentence, neighbourSentence, noiseKind, ratioNoiseDominated } from "./noiseNote";
 import { simpleMagLine } from "./simpleMag";
 import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
@@ -33,16 +33,16 @@ import { ResultSummary } from "./ResultSummary";
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
-import { typo, words } from "./typography";
+import { num, typo, words } from "./typography";
 
 // The three views of the compare stage.
 export type StageMode = "split" | "opacity" | "difference";
 export const STAGE_MODES: { id: StageMode; label: string }[] = [{ id: "split", label: "Split" }, { id: "opacity", label: "Opacity" }, { id: "difference", label: "Difference" }];
 
 // Formats a number with one decimal, or "n/a" when it is missing.
-const f1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(1));
+const f1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : num(x, 1));
 // Formats a number with two decimals, or "n/a" when it is missing.
-const f2 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : x.toFixed(2));
+const f2 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "n/a" : num(x, 2));
 // The date part of an epoch's observation time.
 const day = (e?: Epoch) => e?.date_obs.slice(0, 10) ?? "";
 
@@ -190,10 +190,10 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const answer = moving ? MOVING_SENTENCE : displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, pkind!, p, pr);
     const numbers: [string, string][] = [];
     if (p) {
-      if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
+      if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", ratioNoiseDominated(p.snr_a, p.snr_b) ? RATIO_NA : `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
       if (p.significance != null && kind !== "refused") numbers.push(["Statistical significance", `${p.significance.toFixed(1)}σ (threshold 5σ)${withinNoise(p, kind) ? (noiseKind({ significance: p.significance, significanceWithFloor: p.significance_with_floor, within: true, ruleSigma: FLOOR_INFO.rule_sigma }) === "allowance" ? ", clear on photon noise but within the calibration allowance, not a confirmed change" : ", within the noise") : ""}`]);
       if (p.control_star) numbers.push(["Control star", `ratio ${f2(p.control_star.ratio)}`]);
-      const dmText = kind !== "refused" ? deltaMagText(p.flux_ratio) : null;
+      const dmText = kind !== "refused" && !ratioNoiseDominated(p.snr_a, p.snr_b) ? deltaMagText(p.flux_ratio) : null;
       if (dmText) numbers.push(["Change in magnitude (later minus earlier)", dmText]);
       numbers.push(["Wavelength of the two photos", `${f2(p.lambda_a_um)} and ${f2(p.lambda_b_um)} µm`]);
     }
@@ -271,7 +271,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
       <LimitationsLink />
       {r.stored_result && <ReproduceResult id={r.stored_result.id} />}
       <DownloadData r={r} name={name} />
-      {kind && <ShareImage input={{ name, word: wordFor(kind, kind === "likely" && likelyBecause(r) === "cautious"), ratio: p?.flux_ratio ?? null, dmText: deltaMagText(p?.flux_ratio), badge: badge.text, link: shareUrl ?? window.location.href, showNumber: kind === "changed" || kind === "likely" }} />}
+      {kind && <ShareImage input={{ name, word: wordFor(kind, kind === "likely" && likelyBecause(r) === "cautious"), ratio: ratioNoiseDominated(p?.snr_a, p?.snr_b) ? null : p?.flux_ratio ?? null, dmText: ratioNoiseDominated(p?.snr_a, p?.snr_b) ? null : deltaMagText(p?.flux_ratio), badge: badge.text, link: shareUrl ?? window.location.href, showNumber: kind === "changed" || kind === "likely" }} />}
     </section>
   );
 }
@@ -417,9 +417,9 @@ function noiseLine(p: Pair, kind: ChipKind | null, explore: boolean): string | n
 function bigNumUnit(p: Pair, kind: ChipKind | null): string {
   const d = Math.round(p.dt_days);
   // A ratio of two fluxes with S/N below 5 in either photo is mostly noise: say so (Judge Mode shows "n/a (S/N<5)" for it).
-  if (ratioNoiseDominated(p.snr_a, p.snr_b)) return `between two photos ${d} days apart. ${RATIO_NOISE_SENTENCE}`;
+  if (ratioNoiseDominated(p.snr_a, p.snr_b)) return `between two photos ${d} ${d === 1 ? "day" : "days"} apart. ${RATIO_NOISE_SENTENCE}`;
   const nl = noiseLine(p, kind, false);
-  return nl ? `between two photos ${d} days apart. ${nl}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
+  return nl ? `between two photos ${d} ${d === 1 ? "day" : "days"} apart. ${nl}` : `${p.flux_ratio! >= 1 ? "brighter" : "fainter"} in ${d} d`;
 }
 
 // The side panel with the verdict, the numbers and the next steps for the chosen pair.
@@ -440,7 +440,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         <div className="plain-card" data-testid="plain-card">
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, pkind!, p, pr)}</p>}
           {!displayOnly && kind && kind !== "refused" && p && <BeforeAfter p={p} kind={pkind} />}
-          {!displayOnly && (pkind === "changed" || pkind === "likely") && p && p.flux_ratio != null && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
+          {!displayOnly && (pkind === "changed" || pkind === "likely") && p && p.flux_ratio != null && !ratioNoiseDominated(p.snr_a, p.snr_b) && simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio)) && <p className="hint" data-testid="plain-mag">{simpleMagLine(`×${f2(p.flux_ratio)}`, deltaMagText(p.flux_ratio))}</p>}
           {kind === "refused" && <p className="hint">{plainCount(r, kind)}</p>}
           {!displayOnly && scopeNote(r, kind) && <p className="hint" data-testid="scope-note">{scopeNote(r, kind)}</p>}
           {displayOnly && <p className="plain-answer">This star has photos only, so we report no change.</p>}
@@ -545,7 +545,8 @@ function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kin
   const times = p?.flux_ratio != null ? (p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2) : "";
   const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
   // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
-  const change = kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
+  const change = ratioNoiseDominated(p?.snr_a, p?.snr_b) && (kind === "changed" || kind === "likely") ? "the ratio of its brightest pair is dominated by noise"
+    : kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
     // A pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
     : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, not significant once the cautious calibration allowance is counted${p.significance_with_floor_conservative != null ? ` (${Math.abs(p.significance_with_floor_conservative).toFixed(1)}σ)` : ""}: not confirmed`
     : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`

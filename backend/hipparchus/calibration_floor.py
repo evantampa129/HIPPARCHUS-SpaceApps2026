@@ -27,6 +27,8 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "submission" / "evidence"
 FLOOR_FILE = "calibration_floor.json"
 STORED_RUNS = ("rw_aur_spherex-d1.json", "wise0855_spherex-d6.json", "barnard_spherex-d6.json")
 GRID = [i / 10000 for i in range(0, 5001)]
+RATIO_MIN_SNR = 5.0   # below this S/N in either photo a flux ratio is mostly noise (display limit, the same as noiseNote.ts)
+RATIO_NA = "n/a (S/N < 5), dominated by noise"
 BARELY_DETECTED_SNR = 3.0
 
 
@@ -86,6 +88,7 @@ def annotate(pair: dict[str, Any], floor: dict[str, Any] | None) -> None:
     snr = [(p["flux"] / p["flux_err"]) if p.get("flux_err") else None for p in (fa, fb)]
     pair["snr_a"], pair["snr_b"] = snr
     pair["barely_detected"] = any(s is not None and s < BARELY_DETECTED_SNR for s in snr)
+    pair["flux_ratio_valid"] = not any(s is not None and abs(s) < RATIO_MIN_SNR for s in snr)   # the raw ratio is kept; this says whether to read it
     f = floor["floor"] if floor else None
     pair["calibration_floor"] = f
     if f is not None and pair.get("flux_ratio") is not None and pair.get("delta_flux_err") is not None:

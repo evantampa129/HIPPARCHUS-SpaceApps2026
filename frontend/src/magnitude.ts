@@ -7,6 +7,9 @@
 // Nothing here is measured: every number is a re-expression of one the analysis already holds. A ratio at or below zero, a missing value or a value
 // that is not finite gives null, never NaN.
 
+// The same limit as ratioNoiseDominated in noiseNote.ts (kept here so this module has no runtime import); tests/ratioValidity.test.mjs keeps the two equal.
+const noisy = (a: number | null | undefined, b: number | null | undefined): boolean => [a, b].some((s) => s != null && Number.isFinite(s) && Math.abs(s) < 5);
+
 // Constants of the magnitude formulas above: 2.5 / ln 10, and the AB zero point for fluxes in microjansky.
 export const MAG_PER_LN = 2.5 / Math.LN10; // 1.0857362...
 export const AB_ZERO_UJY = 23.9;
@@ -71,7 +74,7 @@ export function deltaMagText(ratio: number | null | undefined): string | null {
 }
 
 /** The pieces of a pair that a magnitude needs; Pair satisfies it. */
-export interface MagPair {
+export interface MagPair { snr_a?: number | null; snr_b?: number | null;
   flux_ratio: number | null;
   delta_flux_err?: number | null;
   flux_a?: { flux: number; flux_err: number } | null;
@@ -92,7 +95,7 @@ export interface PairMagnitudes {
 
 /** Everything the page says in magnitudes about one pair; null when the ratio gives none. */
 export function pairMagnitudes(p: MagPair | null | undefined): PairMagnitudes | null {
-  if (!p) return null;
+  if (!p || noisy(p.snr_a, p.snr_b)) return null;
   const dm = deltaMag(p.flux_ratio);
   const text = deltaMagText(p.flux_ratio);
   if (dm == null || text == null) return null;

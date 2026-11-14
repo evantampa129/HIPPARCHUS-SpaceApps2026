@@ -1,5 +1,5 @@
 // The one-word verdict and the chip come from the same display result. For every case of the shared verdict fixture the word is the chip's text
-// (the one exception is the refused word, "Can't tell" beside the chip "We can't tell").
+// (the refused word is the chip's own words too).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -20,7 +20,7 @@ for (const c of rule.cases) {
     assert.equal(kind, c.chip);
     const cautious = kind === "likely" && V.likelyBecause(r) === "cautious";
     const chip = C.chipFor(kind, cautious).text, word = W.wordFor(kind, cautious);
-    assert.equal(word, kind === "refused" ? "Can't tell" : chip);
+    assert.equal(word, chip);
     assert.ok(W.meaningFor(kind, cautious).length > 30);
   });
 }

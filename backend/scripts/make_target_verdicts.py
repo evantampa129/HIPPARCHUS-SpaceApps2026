@@ -2,15 +2,32 @@
 
     python scripts/make_target_verdicts.py     # writes submission/evidence/target_verdicts.json
 
-Verdict labels: changed | no significant change | refused | not measurable.
+For a target with pair comparisons the verdict is the word of the shared display rule (hipparchus.display_verdict, with the calibration floor the server applies);
+a target without comparisons is "not measurable" from the stored evidence.
 """
 
+import copy
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
 OUT = EVID / "target_verdicts.json"
+sys.path.insert(0, str(ROOT / "backend"))
+
+from hipparchus import calibration_floor, display_verdict  # noqa: E402
+
+VERDICT_LABELS = ["Changed", "Likely changed, not confirmed", "Not confirmed", "No clear change", "We can't tell", "not measurable"]
+
+
+# The word the app and the reports show for these stored comparisons; nothing is measured, the pairs are only annotated with the floor.
+def _shown(ev):
+    floor = calibration_floor.load()
+    pairs = copy.deepcopy(ev["comparisons"])
+    for p in pairs:
+        calibration_floor.annotate(p, floor)
+    return display_verdict.report_word(pairs)
 
 
 # Read one evidence JSON file by name.
@@ -49,7 +66,7 @@ def build():
 
     targets = [
         {
-            "id": "rw_aur", "name": "RW Aurigae", "verdict": "changed",
+            "id": "rw_aur", "name": "RW Aurigae", "verdict": _shown(rw),
             "reasons": [
                 f"{rws['n_changed']} of {rws['n_comparisons']} wavelength-matched, same-detector pairs differ; "
                 f"largest flux ratio x{ratio:.2f}, largest formal significance {rws['max_abs_significance']:.0f} sigma.",
@@ -62,7 +79,7 @@ def build():
             "evidence": ["rw_aur_spherex-d1.json"],
         },
         {
-            "id": "wise0855", "name": "WISE 0855", "verdict": "no significant change",
+            "id": "wise0855", "name": "WISE 0855", "verdict": _shown(wise),
             "reasons": [
                 f"Largest |significance| is {ws['max_abs_significance']:.2f} sigma over {ws['n_comparisons']} valid pairs; none flagged changed.",
                 "The source is faint, so this does not prove it is constant.",
@@ -72,7 +89,7 @@ def build():
             "evidence": ["wise0855_spherex-d6.json"],
         },
         {
-            "id": "barnard", "name": "Barnard's Star", "verdict": "refused",
+            "id": "barnard", "name": "Barnard's Star", "verdict": _shown(bar), "detail": "refused: flagged pixels in every epoch",
             "reasons": [
                 f"{bs['n_usable']} of {bs['n_epochs']} epochs are usable; every epoch has flagged pixels on the star "
                 "(for example BLOOM and OVERFLOW).",
@@ -118,7 +135,7 @@ def build():
     ]
     return {
         "label": "derived from stored evidence only; no new measurement",
-        "verdict_labels": ["changed", "no significant change", "refused", "not measurable"],
+        "verdict_labels": VERDICT_LABELS,
         "targets": targets,
     }
 

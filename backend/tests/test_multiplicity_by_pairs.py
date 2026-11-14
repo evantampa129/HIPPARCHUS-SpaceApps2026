@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 EV = json.loads((ROOT / "submission" / "evidence" / "multiplicity_by_pairs.json").read_text())
 
@@ -35,6 +37,6 @@ def test_the_three_cases_have_8_0_and_27_pairs():
 
 def test_the_note_is_in_limitations_readme_report_and_judge_mode():
     for f in ("docs/LIMITATIONS.md", "README.md", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/index.html"):
-        t = (ROOT / f).read_text()
+        t = (readme_and_details() if f == "README.md" else (ROOT / f).read_text())
         assert re.search(r"multiplicity correction", t), f
         assert re.search(r"8 valid pairs|8, 0 and 27|has 8 valid pairs", t), f

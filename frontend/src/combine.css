@@ -20,7 +20,7 @@
 .cb-warn { border-left: 3px solid var(--warn); padding-left: 10px; margin: 6px 0; }
 .cb-spec svg { width: 100%; max-width: 820px; height: auto; display: block; }
 .cb-spec .frame { fill: var(--field); stroke: var(--line); }
-.cb-spec text { fill: var(--muted); font-size: 11px; }
+.cb-spec text { fill: var(--muted); font-size: 12px; }
 .cb-spec text.lab { fill: var(--text); font-size: 12px; }
 .cb-spec line.grid { stroke: var(--grid); }
 .cb-spec line.eb { stroke: var(--text); stroke-width: 1.4; }

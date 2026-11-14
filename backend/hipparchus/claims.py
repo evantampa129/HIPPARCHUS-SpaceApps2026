@@ -24,7 +24,7 @@ DOIS = {"DR1": "10.26131/IRSA678", "QR3": "10.26131/IRSA662"}
 
 # Output files a claim can be quoted in, by short name.
 CHANNELS = {
-    "readme": "README.md",
+    "readme": "docs/DETAILS.md",
     "site": "docs/index.html",
     "report": "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
     "portal": "submission/portal_texts.md",

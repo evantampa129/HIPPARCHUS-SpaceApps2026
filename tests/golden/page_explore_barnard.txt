@@ -4,7 +4,7 @@ HIPPARCHUS
 by AETHENOVA
 Tools
 Live quick look (2 of 2 images)
-Can't tell
+We can't tell
 No two photos can be compared fairly, so nothing is said about the star.
 Why?
 No epoch passed the quality checks, so nothing was compared and nothing is said about the star.
@@ -64,7 +64,7 @@ Barnard's Star is the second nearest star system to Earth, and a study of decade
 [
 1
 ]
-Later, four planets, all less massive than Earth, were confirmed around it.
+Later, four planets, all with minimum masses below Earth's, were confirmed around it.
 [
 2
 ]
@@ -113,7 +113,7 @@ Share as image
 Barnard's Star
 moves
 EXPERIMENTAL
-Moves 10.3″ per year toward north.
+Moves 10.3″ per year toward the north.
 Straight-line fit to 46 SPHEREx positions over 370 days, 10.29 ± 0.26″ per year, after removing the yearly parallax shift (547.0 mas).
 All 46 frames used here are saturated at the core of the star. The centroid is measured from the unflagged pixels in the wings around the core, which is why the position can be used even though the brightness cannot.
 Gaia DR3: 10.39″ per year (agrees with the fit; largest difference on one axis +0.4σ).

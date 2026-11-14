@@ -1,7 +1,7 @@
 // HIPPARCHUS: the one-word verdict of the result card. Import-free so node can test it. Display only: the kind itself comes from verdict.ts (runVerdict), unchanged.
 // The four kinds of verdict, and the one word shown for each.
 export type WordKind = "changed" | "likely" | "refused" | "notsig";
-export const VERDICT_WORD: Record<WordKind, string> = { changed: "Changed", likely: "Not confirmed", notsig: "No clear change", refused: "Can't tell" };
+export const VERDICT_WORD: Record<WordKind, string> = { changed: "Changed", likely: "Not confirmed", notsig: "No clear change", refused: "We can't tell" };
 /** What the word means, in one sentence, for the reader who sees only the word. It adds nothing the verdict rule does not already say. */
 export const VERDICT_MEANING: Record<WordKind, string> = {
   changed: "A pair of photos passes the strict rule and the comparison star agrees, so this is a change we stand behind.",

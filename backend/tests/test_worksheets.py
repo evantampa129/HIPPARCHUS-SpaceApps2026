@@ -3,6 +3,8 @@ import re
 import zipfile
 from pathlib import Path
 
+from public_docs import readme_and_details
+
 ROOT = Path(__file__).resolve().parents[2]
 # The three worksheet files.
 NAMES = ("WORKSHEET_BARNARD_MOTION.md", "WORKSHEET_WHY_NOT_COMPARE.md", "WORKSHEET_FIND_THE_ASTEROID.md")
@@ -48,7 +50,7 @@ def test_barnard_numbers_match_the_frozen_evidence():
 
 
 def test_readme_judge_mode_and_zip_link_the_worksheets():
-    readme = (ROOT / "README.md").read_text(); page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    readme = readme_and_details(); page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     for n in NAMES:
         assert f"docs/{n}" in readme, n
         assert f"docs/{n}" in page, n

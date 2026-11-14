@@ -10,15 +10,13 @@ Start here
 Play
 0:00 / 0:00
 The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.
-Demo film (60 s)
-: screenshots of the current app with English captions burned in.
 Read the report (PDF)
 method, results, limits
 Slides (PDF)
 seven slides
 Open the live app
 pick a star
-⬇ Download everything (zip, 9.4 MB)
+⬇ Download everything (zip, 9.5 MB)
 : report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.
 For teachers and testers:
 classroom worksheet (PDF)
@@ -39,7 +37,7 @@ Only reflected sunlight from such a body: its own heat peaks far beyond the 5 µ
 how the challenge is answered
 ).
 Why two photos cannot catch it.
-A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day, so it leaves the 29-pixel cutout in 20 to 51 days at the earliest, while the accepted pairs are 182 to 371 days apart (same code as the app's Feasibility panel;
+A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day. At the earliest it is outside the 2-pixel measuring aperture after 2 to 4 days, outside a 29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50 days. The accepted pairs are 182 to 371 days apart, and the pair check measures at one fixed position (same code as the app's Feasibility panel;
 details
 ).
 What the tool does instead.
@@ -103,7 +101,7 @@ RW Aurigae Likely change, not confirmed
 ·
 Barnard's Star Comparison refused
 ·
-WISE 0855-0714 No significant change
+WISE 0855-0714 No clear change
 Or try the
 live app
 . If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases open at once from the baked image; other targets still download their cutouts (about 7 minutes for a large one). A live quick look of a new target uses at most 8 epochs, the app's limit; the stored examples keep their own counts.
@@ -133,14 +131,14 @@ Verdict
 Why
 RW Aurigae
 likely changed, not confirmed
-8 of 8 valid pairs differ, up to ×2.56 over 371 days (175σ formal); 1,532 of 1,540 pairs refused. A comparison star in the same two photos differs by about 14% ± 9% (more than the cautious allowance, but only about 1.4σ), so a calibration shift cannot be ruled out and the change is likely, not confirmed.
+8 of 8 valid pairs differ, up to ×2.56 over 371 days (175σ formal); 1,532 of 1,540 pairs refused. A comparison star in the same two photos differs by about 14% ± 9% (outside the central floor the rule checks it against, but only about 1.4σ from no change), so a calibration shift cannot be ruled out and the change is likely, not confirmed.
 evidence
 WISE 0855
-no significant change
+No clear change
 largest 1.93σ in 27 pairs; too faint to prove it is constant.
 evidence
 Barnard's Star
-refused
+We can't tell
 0 of 58 epochs usable, flagged pixels on the star in all 58.
 evidence
 Epsilon Indi B
@@ -160,7 +158,7 @@ How we can be wrong, and what we did about it
 SPHEREx is the core data. Other surveys are used only to check it.
 The error allowance rests on very few stars.
 Why it happens:
-The calibration floor uses N=6 control ratios, all from one field.
+The floor uses N=6 control ratios from one field. A later EXPERIMENTAL run measured 3.1% (68% interval 3.0% to 3.3%), higher.
 Type:
 Improves with more data
 What we do now:
@@ -313,21 +311,21 @@ Without parallax (old fit)
 Barnard's Star
 46
 10.29 ± 0.26
-, toward north
+, toward the north
 Gaia DR3 10.39
--0.4σ
+−0.4σ
 10.30 ± 0.25
 Epsilon Indi B
 10
 4.68 ± 0.11
-, toward east-south-east
+, toward the east-south-east
 Chen et al. 2022 4.71
--0.2σ
+−0.2σ
 4.59 ± 0.11
 WISE 0855-0714
 21
 8.23 ± 1.05
-, toward west
+, toward the west
 Kirkpatrick et al. 2021 8.15
 +0.1σ
 10.17 ± 1.06
@@ -348,9 +346,9 @@ Published
 Difference
 Barnard's Star
 46 of 58
-(-0.63 ± 0.40, +10.28 ± 0.25)
-Gaia DR3 (-0.80, +10.36)
-+0.4σ, -0.3σ
+(−0.63 ± 0.40, +10.28 ± 0.25)
+Gaia DR3 (−0.80, +10.36)
++0.4σ, −0.3σ
 WISE 0855
 21 of 45
 total 10.2 ± 1.1
@@ -358,9 +356,9 @@ Luhman 2014 (8.1 ± 0.1)
 1.9σ
 Epsilon Indi B
 10 of 12
-(+3.65 ± 0.11, -2.78 ± 0.12)
-Gaia DR3 (+3.98, -2.47)
--3.1σ, -2.6σ
+(+3.65 ± 0.11, −2.78 ± 0.12)
+Gaia DR3 (+3.98, −2.47)
+−3.1σ, −2.6σ
 Without parallax,
 WISE 0855
 is 1.9σ from Luhman 2014 and
@@ -620,21 +618,21 @@ Live QA report (AETHENOVA-TR-2026-03)
 Reproduce every number
 ·
 API (example calls with real responses)
-LIKELY CHANGE
+LIKELY CHANGE, NOT CONFIRMED
 RW Aurigae
 The young star looks brighter one year later at the same wavelength, but a control star in the same images differs by about 14% ± 9%, so a calibration shift cannot be ruled out and we call it likely, not confirmed.
 ×2.56 at 0.763/0.770 µm · 25.7σ central floor, 6.1σ conservative floor · 175σ is statistical only
 Limitation:
 Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery.
 Detailed evidence →
-COMPARISON REJECTED
+WE CAN'T TELL
 Barnard's Star
 The star saturates the detector, so any brightness difference would be an artefact; HIPPARCHUS refuses to compare.
 flagged pixels on the star in all 58 epochs (saturation and related flags) · 0 valid pairs
 Limitation:
 Says nothing about whether the star varies; a fainter-limit detector or other data would be needed.
 Detailed evidence →
-NO SIGNIFICANT CHANGE DETECTED
+NO CLEAR CHANGE
 WISE 0855-0714
 The coldest known brown dwarf is barely detected; none of its valid pairs changes by 5σ or more.
 27 valid pairs · largest |σ| = 1.9 · S/N 0.1–5.2 per epoch
@@ -662,16 +660,16 @@ The SPHEREx effective PSF stored in each cutout is fitted to the star's own pixe
 RW Aur
 : 8/8 pairs agree with the aperture ratios
 (largest difference 1.8%); every pair still ≥5σ. Label:
-SUPPORTED VARIABILITY
+both methods see a change on the same pixels (not a confirmation)
 .
 WISE 0855
 : too faint to compare ratios; no pair reaches 5σ with the ePSF either
 (largest 3.1σ). Label:
-INCONCLUSIVE
+inconclusive
 .
 Barnard's Star
 : not fitted, no usable epoch. Label:
-INSUFFICIENT DATA
+not enough data
 .
 SIMULATED stars on 104 blank spots of real cutouts: error bars right to
 7%, 0 false ≥5σ detections.
@@ -772,7 +770,7 @@ Position vs JPL Horizons (seen from SPHEREx)
 (RA cos Dec / Dec); vs geocentric Horizons 1.34″ / 0.63″: we see SPHEREx's own parallax
 Rate (″/h)
 2.0767, 4.3102 ± 0.0037 vs Horizons 2.0771,
-4.3075 (-0.12σ, +0.74σ)
+4.3075 (−0.12σ, +0.74σ)
 SIMULATED movers, S/N ≥ 7, 2–15″/h
 75–100% recovered
 False links (SIMULATED / permuted)
@@ -926,7 +924,7 @@ bundle (.zip)
 mini report (PDF)
 notebook
 Held-out benchmark
-(real SPHEREx DR1, split and detection rule |σ| ≥ 5 fixed before the run): known variables detected 3/3 (95% 44%–100%); stable stars flagged 2/4 (95% 15%–85%); stable pairs flagged 5/248 = 2.0% (object-level bootstrap 95% 0.0–4.1%); asteroids recovered 2/2; photometric bias on stable pairs -1.04% ± 0.22%; no saturated star fell in the held-out split; in the other splits 5/5 (95% 57%–100%) were refused. The false alarms are 6.5–8.7% changes at 5.0–7.0σ, the size of the calibration systematic.
+(real SPHEREx DR1, split and detection rule |σ| ≥ 5 fixed before the run): known variables detected 3/3 (95% 44%–100%); stable stars flagged 2/4 (95% 15%–85%); stable pairs flagged 5/248 = 2.0% (object-level bootstrap 95% 0.0–4.1%); asteroids recovered 2/2; photometric bias on stable pairs −1.04% ± 0.22%; no saturated star fell in the held-out split; in the other splits 5/5 (95% 57%–100%) were refused. The false alarms are 6.5–8.7% changes at 5.0–7.0σ, the size of the calibration systematic.
 Historical secondary check, not the benchmark rule:
 with the retired 12.5% field-star floor of the first submission (not a current value) field stars, 0 stable stars are flagged and 2 of 3 variables are still detected. (
 results.json
@@ -1042,7 +1040,7 @@ Blind test (pre-registered, real data): it did not pass
 REAL data, pre-registered, not the protected held-out set.
 The rule and the pass criteria were committed before any target was drawn; the SHA-256 of the 20-target list was committed before any download (
 6ce984dd6bcd24e5…
-). The unchanged pipeline was run once. Details:
+). The unchanged pipeline was run once. This order rests on our local record: the list and the result were first pushed to the public repository together. Details:
 pre-registration
 .
 S1, variables: inconclusive.
@@ -1052,7 +1050,7 @@ Flagged without a floor: 3 of 5 (at most 25% allowed). Refused: 5 of 10.
 With the calibration floor
 (secondary): flagged 0 of 5. The three flagged stars had 12 to 24σ before the floor.
 Overall: failed as pre-registered.
-Small sample; controls from one sky patch; a second round is written down in pre-registration files but has not been run, and nothing has been drawn for it.
+Small sample; controls from one sky patch; for a second, pre-registered round its target list has been drawn once, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.
 Class
 Gaia DR3 source_id
 RP mag
@@ -1233,7 +1231,7 @@ then ask the pair rule about two of your own exposures with
 check_pair(a, b)
 : it answers comparison, null test or refused, and
 gives the reason for every refusal.
-Step-by-step guide in the README
+Step-by-step guide
 Why this matters for “Planet X and SPHEREx”
 Why this matters for “Planet X and SPHEREx”
 SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
@@ -1252,20 +1250,20 @@ Separating blended stars: our joint A/B fit below shows SPHEREx cannot separate 
 Calibrating against many field stars with larger cutouts
 HIPPARCHUS has not found Planet X or any new object.
 Planet X as a limit (SIMULATED, feasibility only).
-On real cutouts a fake point source is recovered at S/N > 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax.
+On real cutouts a fake point source is recovered at S/N > 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day. At the earliest it is outside the 2-pixel measuring aperture after 2 to 4 days, outside a 29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50 days.
 Zero point, third attempt, pre-registered with larger cutouts (EXPERIMENTAL,
 evidence
 ): the Gaia band (0.75 to 0.90 µm) is NOT TESTED because no sky region held 40 isolated reference stars (3 regions were needed; 1,404 candidate regions were read and the most stars in one was 28); the 2MASS band (1.15 to 2.30 µm) was tested on 3 fields (2,648 star-exposures at S/N 10 or more) and its verdict is NOT RELIABLE: detector 2: 1,362 star-exposures, median ratio 1.001, scatter 3.7%, checks failed: A3; detector 3: 1,286 star-exposures, median ratio 0.984, scatter 3.9%, checks failed: A3, A5. A1, A2 and A4 passed on both detectors; the pre-registered check A3 (the short and the long half of the wavelength range agree) failed on both, so no zero point is established and no limiting magnitude is given.
 Shift-and-stack (EXPERIMENTAL, SIMULATED movers).
-The 8 pairs the pair check accepts are 182–371 days apart, but such a body leaves the 29-pixel cutout in 21–48 days, so no accepted pair can test those rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at 3.0–4.6 single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in 100 of 100 and 100 of 100 searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim (
+The 8 pairs the pair check accepts are 182–371 days apart, but such a body has moved a whole 29-pixel cutout width after 19 to 50 days at the earliest, so no accepted pair can test those rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at 3.0–4.6 single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in 100 of 100 and 100 of 100 searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim (
 shift_stack_real.json
 ).
 In one sentence (SIMULATED, one field).
-Fake movers injected into the real RW Aur cutouts at 0.6 to 1.4 pixels per day (what a body at about 400 to 1000 AU would show by parallax) were recovered in at least half of the 20 injected tracks per cell from 4 to 6 times the single-frame flux error, and in every one of them from 6 to 8 times (the range covers three speeds and two visit windows of 2.65 and 6.11 days). This describes the search code on simulated points; it is not a limit on the real sky, and the false-alarm level is not controlled.
+Fake movers injected into the real RW Aur cutouts at 0.6 to 1.4 pixels per day (injected speeds, chosen to cover what a body at about 400 to 1000 AU could show) were recovered in at least half of the 20 injected tracks per cell from 4 to 6 times the single-frame flux error, and in every one of them from 6 to 8 times (the range covers three speeds and two visit windows of 2.65 and 6.11 days). This describes the search code on simulated points; it is not a limit on the real sky, and the false-alarm level is not controlled.
 RW Aurigae Likely change, not confirmed
 RW Aurigae
 Likely change, not confirmed
-RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs point the same way, but a control star in the same two photos differs by about 14% ± 9% (more than the 10.0% (0.10 mag) cautious allowance, about 1.4σ), so a calibration shift cannot be ruled out and we do not call it confirmed.
+RW Aur looks 2.56× brighter one year later (371 days) at the same wavelength (0.763/0.770 µm). All 8 valid pairs point the same way, but a control star in the same two photos differs by about 14% ± 9% (outside the 2.3% (0.025 mag) central floor the rule checks it against; only about 1.4σ from no change), so a calibration shift cannot be ruled out and we do not call it confirmed.
 Observed
 RA 76.956°, Dec 30.401°, SPHEREx-D1
 56 epochs found, 18 usable
@@ -1352,7 +1350,7 @@ control star
 * Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 8 pairs tested, the chance of any false 5σ event is 4.6e-06 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
-On 24 further control stars the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the method is frozen and pre-registered, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
+On 24 further control stars the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
 Challenged: stability fingerprint
 robust
 brightened by at least ×1.5 at ≥ 5σ in some pair
@@ -1437,7 +1435,7 @@ PASSED
 Claim: brightened by at least ×1.5 at ≥ 5σ in some pair. The 25 checks are the 12 aperture × annulus cells of the table, 8 leave-one-pair-out runs, 2 calibration floors (central and conservative) and 3 wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.
 EXPERIMENTAL: re-reads the outputs of this analysis and the stored stability run; it adds no new measurement.
 Limitations
-The 175σ value is the formal statistical significance. With the control-star calibration floor it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the 8 valid pairs, 8 of 8 reach 5σ on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The size of the change (×2.5) is the robust result.
+The 175σ value is the formal statistical significance. With the control-star calibration floor it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the 8 valid pairs, 8 of 8 reach 5σ on the statistical error, 7 of 8 with the central floor and 2 of 8 with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The floor changes the significance, not the measured size (×2.5); the change stays likely, not confirmed.
 SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.49″ apart, from Gaia DR3 positions) and a faint G = 18.8 star: this is the combined light of the system. That it is a close binary is from Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f.
 Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.
 “Brighter in every pair” is sensitive: it fails with a 1.5 px aperture. “At least ×1.5 at ≥5σ” holds in every check.
@@ -1536,12 +1534,12 @@ Every cutout URL and SHA-256:
 evidence capsule (JSON)
 ·
 full evidence file
-WISE 0855-0714 No significant change
+WISE 0855-0714 No clear change
 WISE 0855-0714
-No significant change
+No clear change
 In 27 valid pairs no change reaches 5σ (largest |σ| = 1.9). The target is faint (S/N 0.1–5.2 per epoch), so this means no change was detected at this sensitivity, not that the brightness is constant.
 Observed
-RA 133.76°, Dec -7.2424°, SPHEREx-D6
+RA 133.76°, Dec −7.2424°, SPHEREx-D6
 45 epochs found, 37 usable
 2025-05-05 → 2026-05-11
 Verified
@@ -1565,9 +1563,9 @@ control star
 4.629/4.644
 5 / 3
 n/a (S/N<5)
--1.9
--1.9
--1.9
+−1.9
+−1.9
+−1.9
 2025-11-10 → 2026-04-22
 4.510/4.510
 2 / 4
@@ -1586,37 +1584,37 @@ n/a (S/N<5)
 4.979/4.967
 3 / 2
 n/a (S/N<5)
--1.2
--1.2
--1.2
+−1.2
+−1.2
+−1.2
 2025-12-12 → 2026-04-23
 4.629/4.644
 5 / 3
 n/a (S/N<5)
--1.1
--1.1
--1.0
+−1.1
+−1.1
+−1.0
 2025-11-10 → 2025-12-12
 4.629/4.629
 5 / 5
 n/a (S/N<5)
--1.0
--1.0
--1.0
+−1.0
+−1.0
+−1.0
 2026-04-26 → 2026-05-08
 4.815/4.825
 2 / 1
 n/a (S/N<5)
--1.0
--1.0
--1.0
+−1.0
+−1.0
+−1.0
 2025-11-14 → 2026-05-08
 4.836/4.825
 3 / 2
 n/a (S/N<5)
--1.0
--1.0
--1.0
+−1.0
+−1.0
+−1.0
 2025-05-05 → 2025-11-14
 4.860/4.871
 2 / 3
@@ -1628,16 +1626,16 @@ n/a (S/N<5)
 4.825/4.825
 4 / 2
 n/a (S/N<5)
--1.0
--1.0
--1.0
+−1.0
+−1.0
+−1.0
 2025-11-10 → 2026-04-21
 4.444/4.447
 4 / 3
 n/a (S/N<5)
--0.9
--0.9
--0.9
+−0.9
+−0.9
+−0.9
 2025-05-05 → 2026-05-09
 4.860/4.860
 2 / 3
@@ -1656,9 +1654,9 @@ n/a (S/N<5)
 4.801/4.815
 3 / 3
 n/a (S/N<5)
--0.6
--0.6
--0.6
+−0.6
+−0.6
+−0.6
 2025-11-10 → 2026-04-22
 4.576/4.578
 4 / 5
@@ -1684,9 +1682,9 @@ n/a (S/N<5)
 4.943/4.932
 2 / 2
 n/a (S/N<5)
--0.4
--0.4
--0.4
+−0.4
+−0.4
+−0.4
 2025-11-10 → 2025-12-12
 4.611/4.629
 4 / 5
@@ -1703,32 +1701,32 @@ n/a (S/N<5)
 +0.3
 2026-04-26 → 2026-05-09
 4.895/4.895
-0 / -0
+0 / 0
 n/a (S/N<5)
--0.3
--0.3
--0.3
+−0.3
+−0.3
+−0.3
 2025-11-14 → 2026-05-09
 4.871/4.860
 3 / 3
 n/a (S/N<5)
--0.2
--0.2
--0.2
+−0.2
+−0.2
+−0.2
 2025-11-14 → 2026-04-30
 4.836/4.825
 3 / 3
 n/a (S/N<5)
--0.2
--0.2
--0.1
+−0.2
+−0.2
+−0.1
 2026-04-26 → 2026-04-30
 4.815/4.825
 2 / 2
 n/a (S/N<5)
--0.1
--0.1
--0.1
+−0.1
+−0.1
+−0.1
 2025-11-10 → 2026-04-21
 4.412/4.414
 3 / 4
@@ -1740,20 +1738,20 @@ n/a (S/N<5)
 4.611/4.609
 4 / 4
 n/a (S/N<5)
--0.0
--0.0
--0.0
+0.0
+0.0
+0.0
 2025-11-14 → 2026-05-09
 4.943/4.931
 2 / 2
 n/a (S/N<5)
--0.0
--0.0
--0.0
+0.0
+0.0
+0.0
 * Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 27 pairs tested, the chance of any false 5σ event is 1.5e-05 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
-On 24 further control stars the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the method is frozen and pre-registered, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
+On 24 further control stars the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
 Challenged: stability fingerprint
 robust
 no pair changes by ≥ 5σ
@@ -1849,7 +1847,7 @@ Informal feedback from astronomers and a first group of users (no public record;
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
 validate the science (
 details
-). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by
+). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The hackathon submission is the public main branch at the deadline; this page continues the project experimentally. Commit dates in the repository were set artificially and do not show when work was done. Built by
 backend/scripts/make_judge_site.py
 from the public
 main branch
