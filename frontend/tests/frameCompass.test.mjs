@@ -28,3 +28,18 @@ test("a rotated frame turns the compass; a non-square grid is measured on its lo
   assert.ok(L.north[0] > L.centre[0] && L.east[1] < L.centre[1]);
   assert.ok(Math.abs(L.bar_width - (L.bar_arcsec / 180) * 100) < 1e-9);
 });
+
+test("the letters of the compass stay inside the frame at every rotation (the E was at 99.3 of 100 on a rotated frame)", () => {
+  for (let deg = 0; deg < 360; deg += 5) {
+    const a = (deg * Math.PI) / 180;
+    for (const sign of [1, -1]) {
+      const north = [Math.cos(a), Math.sin(a)], east = [sign * -Math.sin(a), sign * Math.cos(a)];
+      const L = m.compassLayout({ north, east, pixel_arcsec: 6.15, shape: [21, 21] });
+      const [cx, cy] = L.centre;
+      for (const tip of [L.north, L.east]) {
+        const lx = tip[0] + (tip[0] - cx) * 0.32, ly = tip[1] + (tip[1] - cy) * 0.32;   // where FrameCompass puts the letter
+        assert.ok(lx >= 6.99 && lx <= 93.01 && ly >= 6.99 && ly <= 93.01, `rotation ${deg}: letter at ${lx.toFixed(1)}, ${ly.toFixed(1)}`);
+      }
+    }
+  }
+});

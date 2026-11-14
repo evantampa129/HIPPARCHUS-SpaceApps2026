@@ -128,7 +128,7 @@ def check_cards(tid: str, d: dict) -> None:
         assert (round(min(snr), 1), round(max(snr), 1)) == (0.1, 5.2)
 
 
-STATIC_IMAGES = ("pipeline.png", "results_at_a_glance.png", "ui_first_run.png", "ui_motion_track.png", "ui_trust_map.png", "ui_charts.png", "ui_light_tour.png", "ui_barnard_refusal.png", "ui_series_player.png", "ui_coadds.png", "ui_motion_parallax.png", "ui_gaia_overlay.png", "ui_catwise_overlay.png", "ui_movers.png", "ui_movers_player.png", "ui_mover_example.png", "ui_suggested_pairs.png", "ui_animation.png", "ui_compass.png", "ui_player_keys.png", "ui_citation.png")
+STATIC_IMAGES = ("pipeline.png", "results_at_a_glance.png", "ui_first_run.png", "ui_motion_track.png", "ui_trust_map.png", "ui_charts.png", "ui_light_tour.png", "ui_barnard_refusal.png", "ui_series_player.png", "ui_coadds.png", "ui_motion_parallax.png", "ui_gaia_overlay.png", "ui_catwise_overlay.png", "ui_movers.png", "ui_movers_player.png", "ui_mover_example.png", "ui_suggested_pairs.png", "ui_animation.png", "ui_compass.png", "ui_player_keys.png", "ui_citation.png", "ui_form_path.png")
 FIGURE_IMAGES = ("false_colour_rw_aur.png", "planet_x_detectability.png")
 
 
@@ -688,21 +688,23 @@ def objectives_section() -> str:
 
 
 def future_section(text: str) -> str:
-    """The "Future work" section of the README (bold group titles and bullet lists), word for word."""
+    """The "Future work" section of the README (intro, ### group titles, bullets with their *What / Why / What it gives* lines), word for word."""
     block = text.split("## Future work", 1)[1].split("\n## ", 1)[0]
-    bold = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s))  # noqa: E731
+    mark = lambda s: re.sub(r"(?<![*\w])\*([^*\n]+?)\*(?![*\w])", r"<i>\1</i>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s)))  # noqa: E731
     out, items = "", []
     def flush():
         nonlocal out, items
         if items:
-            out += "<ul>" + "".join(f"<li>{bold(i)}</li>" for i in items) + "</ul>"
+            out += "<ul>" + "".join("<li>" + "<br>".join(mark(x) for x in item) + "</li>" for item in items) + "</ul>"
             items = []
     for ln in block.strip().splitlines():
         if ln.startswith("- "):
-            items.append(ln[2:])
+            items.append([ln[2:]])
+        elif ln.startswith("  ") and ln.strip() and items:
+            items[-1].append(ln.strip())
         elif ln.strip():
             flush()
-            out += (f"<h3>{esc(ln.strip('*'))}</h3>" if ln.startswith("**") and ln.endswith("**") else f"<p>{bold(ln)}</p>")
+            out += (f"<h3>{esc(ln[4:].strip())}</h3>" if ln.startswith("### ") else f"<p>{mark(ln)}</p>")
     flush()
     return f"<section id='future' class='case' aria-label='Future work'><h2>Future work</h2>{out}</section>"
 

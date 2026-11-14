@@ -43,7 +43,7 @@ export function MotionNotice({ motion }: { motion: Motion }) {
     <div className="hint" data-testid="motion-notice">
       {motion.objects.length > 0 ? (
         <>
-          <p><b>{motion.label[0].toUpperCase() + motion.label.slice(1)}.</b> Dashed track and arrow: the expected position at each chosen epoch, from the stored proper motion (straight line, no parallax).</p>
+          <p><b>{motion.label[0].toUpperCase() + motion.label.slice(1)}.</b> Dashed track and arrow: the expected position at each chosen epoch, from {motion.label.includes("stored") ? "the stored proper motion" : "the proper motion given with the position"} (straight line, no parallax).</p>
           <ul>
             {motion.objects.map((o) => (
               <li key={o.id}>{o.name}: proper motion {o.pm_ra_masyr} mas/yr in RA·cos δ, {o.pm_dec_masyr} mas/yr in Dec ({o.source}). Expected shift between the first and the last chosen epoch:{" "}

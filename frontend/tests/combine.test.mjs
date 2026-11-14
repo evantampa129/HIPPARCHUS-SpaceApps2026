@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "..", "src");
 const out = join(here, "..", "node_modules", ".cache", "hipparchus-combine-tests");
 mkdirSync(out, { recursive: true });
-for (const f of ["combine.ts", "imaging.ts", "MotionOverlay.tsx", "CombinePanel.tsx", "CoaddSpectrum.tsx", "TargetEvidence.tsx", "api.ts", "targetEvidence.ts"]) {
+for (const f of ["combine.ts", "imaging.ts", "MotionOverlay.tsx", "CombinePanel.tsx", "CoaddSpectrum.tsx", "TargetEvidence.tsx", "api.ts", "targetEvidence.ts", "formMotion.ts"]) {
   const code = readFileSync(join(src, f), "utf8").replace(/^import ["']\.\/[^"']+\.css["'];?$/gm, "");
   const js = ts.transpileModule(code, { fileName: f, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
     .replace(/from "\.\/([A-Za-z]+)"/g, 'from "./$1.mjs"');

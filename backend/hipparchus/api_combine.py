@@ -35,6 +35,7 @@ from hipparchus import (
     combine_ops,
     cutouts,
     compare,
+    position,
     predicted_motion,
     quality,
     render,
@@ -466,8 +467,14 @@ def combine_image(aid: str = AID, epochs: str = Query(..., max_length=2000), op:
 
 
 @router.get("/{aid}/motion", response_model=Motion)
-def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), ref: str | None = Query(None, max_length=80)) -> Motion:
-    """Predicted positions (stored proper motion, straight line) of catalogued objects at each epoch, on the grid of `ref`."""
+def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), ref: str | None = Query(None, max_length=80),
+           pm_ra: float | None = Query(None, ge=-100000, le=100000, allow_inf_nan=False), pm_dec: float | None = Query(None, ge=-100000, le=100000, allow_inf_nan=False),
+           at_year: float | None = Query(None, ge=1900, le=2100, allow_inf_nan=False)) -> Motion:
+    """Predicted positions (stored proper motion, straight line) of catalogued objects at each epoch, on the grid of `ref`.
+
+    A live analysis (one with no stored record of its own) can also be asked for the path of its own target from a catalogue proper motion the person
+    gave (pm_ra is mu_alpha cos delta, in mas/yr; at_year is the Julian epoch at which the analysed position is the target's position, 2026.0 for a
+    position that was moved by the form). Only those three together; the answer is labelled as coming from that proper motion."""
     r = _api()._get(aid)
     ids = _ids(epochs, 1, MAX_MOTION_EPOCHS) if epochs else [e.obs_id for e in r["_epochs"]][:MAX_MOTION_EPOCHS]
     if not ids:
@@ -477,6 +484,17 @@ def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), re
     if refe is None:
         raise HTTPException(422, "The reference epoch must be one of the chosen epochs.")
     # An analysis that carries its own stored catalogue records (target_evidence) is overlaid with those; every other analysis keeps the stored_records() default.
+    given = (pm_ra, pm_dec, at_year)
+    if any(v is not None for v in given) and not all(v is not None for v in given):
+        raise HTTPException(422, "Give pm_ra, pm_dec and at_year together, or none of them.")
+    if pm_ra is not None and r.get("_motion_records") is None:
+        # The target of this analysis, moved back to the catalogue epoch so that predicted_motion.predict() (which starts from J2000) reads it unchanged.
+        ra0, dec0 = position.propagate(float(r["ra"]), float(r["dec"]), pm_ra, pm_dec, at_year, position.SIMBAD_EPOCH)
+        rec = {"id": "entered", "main_id": "the position analysed", "ra_j2000": ra0, "dec_j2000": dec0, "pm_ra": pm_ra, "pm_dec": pm_dec,
+               "evidence": "the catalogue proper motion given with the position"}
+        out = predicted_motion.overlay(eps, refe, [rec])
+        out["label"] = "prediction from the proper motion given with the position, not a detection"
+        return Motion(**out)
     return Motion(**predicted_motion.overlay(eps, refe, r.get("_motion_records")))
 
 

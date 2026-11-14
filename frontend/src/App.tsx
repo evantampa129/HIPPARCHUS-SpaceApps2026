@@ -76,7 +76,8 @@ import { VideoModal } from "./VideoModal";
 import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import FrameCompass from "./FrameCompass";
-import { CITATION_LABEL, citationText } from "./citation";
+import { FORM_MOTION_CHECKBOX, formMotion, type FormMotion } from "./formMotion";
+import { CITATION_FAILED, CITATION_LABEL, citationText } from "./citation";
 import { PLAYER_KEYS_HINT, playerKey, type PlayerKey } from "./playerKeys";
 import type { FrameGeometry } from "./frameCompass";
 import { overlaysPath } from "./overlays";
@@ -516,13 +517,14 @@ export default function App() {
   }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view, shownStar?.id, !!res, !!obs, science]); // eslint-disable-line react-hooks/exhaustive-deps
   const link = shareLink(`${window.location.origin}${window.location.pathname}`, shareState);
   const [linkNote, setLinkNote] = useState("");
+  const formPm = res && !res.target_evidence ? formMotion(epoch, pmRa, pmDec) : null;   // any edit of the form clears the result, so these fields belong to the result shown
   const citation = res ? citationText(res.epochs, { ra: res.ra, dec: res.dec }) : null;
   const [citationNote, setCitationNote] = useState("");
   useEffect(() => { setCitationNote(""); }, [res?.analysis_id]);
   const copyCitation = async () => {
     if (!citation) return;
     try { await navigator.clipboard.writeText(citation); setCitationNote("Copied"); window.setTimeout(() => setCitationNote((n) => (n === "Copied" ? "" : n)), 3000); }
-    catch { setCitationNote(`Your browser did not allow copying. Select and copy this text: ${citation}`); }
+    catch { setCitationNote(CITATION_FAILED); }
   };
   const copyLink = async () => {
     try {
@@ -772,7 +774,7 @@ export default function App() {
           {isDisplayOnly(res)
             ? <DisabledPanel id="compare" title="Pair comparison, photometry and combination" reason={disabledReason(res, "pair_comparison") ?? "Disabled."} />
             : <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
-          <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} />
+          <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} formPm={formPm} />
           {!isDisplayOnly(res) && <Pairs r={res} selected={pairSel} onSelect={setPairSel} unit={fluxUnit} onUnit={setFluxUnit} />}
           {pairSel && <PairView r={res} p={pairSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
           {storedPreset && !storedPreset.evidence && !storedPreset.live && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
@@ -791,6 +793,7 @@ export default function App() {
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
               {citation && <>{" "}<button type="button" className="btn" onClick={() => void copyCitation()} data-testid="copy-citation" title="The data DOIs of this result, as text">{CITATION_LABEL}</button></>}
               {citationNote && <p className="hint" role="status" data-testid="citation-note">{citationNote}</p>}
+              {citationNote === CITATION_FAILED && citation && <textarea readOnly className="citation-text" data-testid="citation-text" aria-label="The citation, to select and copy" rows={Math.min(8, citation.split("\n").length + 1)} value={citation} onFocus={(e) => e.currentTarget.select()} />}
               {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
               {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
@@ -798,7 +801,7 @@ export default function App() {
           )}
           <NeossatCard ra={res.ra} dec={res.dec} />
           {!science && seriesOpen && <>
-            <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} />
+            <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} movers={movers} formPm={formPm} />
             {!isDisplayOnly(res) && <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
             {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           </>}
@@ -1157,7 +1160,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   );
 }
 
-function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number; movers?: MoversAnswer | null }) {
+function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number; movers?: MoversAnswer | null; formPm?: FormMotion | null }) {
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
   const [inspect, setInspect] = useState(false);
@@ -1180,7 +1183,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
   const flagged = hasFlagged(r.epochs);
   const ep: Epoch | undefined = r.epochs.find((e) => e.obs_id === selected) ?? usable[0] ?? r.epochs[0];
   const glossary = useFlagGlossary(flagged);
-  const motion = useMotion(r, ep?.obs_id);
+  const motion = useMotion(r, ep?.obs_id, formPm);
   useEffect(() => { setShowFlagged(true); setPlaying(false); }, [r.analysis_id]);
   // North, east and the pixel scale of every frame (from its WCS), for the compass and the scale bar on each frame; one request per analysis.
   const [geoms, setGeoms] = useState<Record<string, FrameGeometry>>({});
@@ -1269,7 +1272,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
               <CrossfadeImage src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky"
                 fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0}
                 preload={(() => { const nx = stepEpoch(sequence, ep.obs_id, 1, true); return nx ? `${API}/analysis/${r.analysis_id}/epoch/${nx.obs_id}.png` : undefined; })()} />
-              {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
+              {(te || formPm) && showMotion && motion && (ep.shape ?? geoms[ep.obs_id]?.shape) && <MotionOverlay motion={motion} shape={(ep.shape ?? geoms[ep.obs_id]?.shape)!} />}
               {geoms[ep.obs_id] && <FrameCompass geometry={geoms[ep.obs_id]} />}
               {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
               {showWise && wise && <GaiaOverlay gaia={wise} kind="catwise" />}
@@ -1288,8 +1291,9 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
           <p className="hint" data-testid="epoch-fov">Field of view {fmtArcmin(fovArcmin)} (the cutout is this wide, centred on the position).</p>
           {inspect && !px && !pxErr && <p className="hint" role="status">Loading native pixels…</p>}
           {pxErr && <p className="err-inline" role="alert">Pixel inspector unavailable ({pxErr}); showing the rendered image.</p>}
-          {te && motion && motion.objects.length > 0 && (
-            <label className="check"><input type="checkbox" checked={showMotion} onChange={(e) => setShowMotion(e.target.checked)} data-testid="show-motion" /> Show the predicted position (stored proper motion)</label>
+          {!te && !formPm && <p className="hint" data-testid="no-predicted-path">No predicted path is drawn: no proper motion is known for this position (give one in the form to see it).</p>}
+          {(te || formPm) && motion && motion.objects.length > 0 && (
+            <label className="check"><input type="checkbox" checked={showMotion} onChange={(e) => setShowMotion(e.target.checked)} data-testid="show-motion" /> {te ? "Show the predicted position (stored proper motion)" : FORM_MOTION_CHECKBOX}</label>
           )}
         </div>
         <div>
@@ -1328,7 +1332,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers }: { r: Analysis; s
           )}
         </div>
       </div>
-      {te && motion && showMotion && !inspect && <MotionNotice motion={motion} />}
+      {(te || formPm) && motion && showMotion && !inspect && <MotionNotice motion={motion} />}
     </section>
   );
 }

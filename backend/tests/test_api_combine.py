@@ -313,3 +313,19 @@ def test_the_detector_coadd_lists_detectors_and_draws_a_median_png(three):
 
 def test_the_detector_coadd_refuses_a_detector_without_two_usable_epochs(three):
     assert get("/detector_coadd.png", detector=2).status_code == 422
+
+
+def test_a_live_analysis_gets_the_path_of_its_target_from_the_proper_motion_given_with_it(three):
+    r = client.get(f"/combine/{AID}/motion", params={"pm_ra": 1000.0, "pm_dec": 0.0, "at_year": 2026.0})
+    assert r.status_code == 200
+    m = r.json()
+    assert "proper motion given with the position" in m["label"] and len(m["objects"]) == 1
+    o = m["objects"][0]
+    assert (o["pm_ra_masyr"], o["pm_dec_masyr"]) == (1000.0, 0.0) and len(o["positions"]) == 3
+    assert o["shift_first_to_last"]["east_arcsec"] == pytest.approx(200 / 365.25, rel=1e-3)   # 1 arcsec/yr over 200 days
+    assert abs(o["shift_first_to_last"]["north_arcsec"]) < 1e-3   # only the tiny curvature of the sky
+
+
+def test_the_proper_motion_for_the_path_must_come_complete(three):
+    assert client.get(f"/combine/{AID}/motion", params={"pm_ra": 10.0}).status_code == 422
+    assert client.get(f"/combine/{AID}/motion", params={"pm_ra": 1e9, "pm_dec": 0, "at_year": 2026}).status_code == 422

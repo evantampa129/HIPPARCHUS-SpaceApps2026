@@ -1,5 +1,6 @@
 // HIPPARCHUS: Shows the stored evidence for Epsilon Indi B and R Draconis, with flagged epochs.
 // Pipeline stage: Verify. Inputs: Analysis result and flag glossary. Outputs: evidence table.
+import { formMotionQuery, type FormMotion } from "./formMotion";
 import { useEffect, useState } from "react";
 import { API, Analysis, Epoch, FlagGlossary, observe } from "./api";
 import { Motion, observeUrl } from "./combine";
@@ -19,14 +20,16 @@ export function useFlagGlossary(needed: boolean): Record<string, string> {
 }
 
 // Predicted positions (stored SIMBAD proper motion) at each epoch, on the grid of the shown epoch. null for an analysis that carries no stored record.
-export function useMotion(r: Analysis, ref: string | undefined): Motion | null {
+export function useMotion(r: Analysis, ref: string | undefined, formPm?: FormMotion | null): Motion | null {
   const [m, setM] = useState<Motion | null>(null);
   const stored = r.target_evidence !== undefined;
+  // A live analysis has no stored record: its target's path comes from the proper motion given with the position, when there is one.
+  const query = stored ? "" : formPm ? formMotionQuery(formPm) : null;
   useEffect(() => {
     setM(null);
-    if (!stored || !ref) return;
-    return observeUrl<Motion>(`${API}/combine/${r.analysis_id}/motion?ref=${encodeURIComponent(ref)}`, setM, () => setM(null));
-  }, [stored, r.analysis_id, ref]);
+    if (query === null || !ref) return;
+    return observeUrl<Motion>(`${API}/combine/${r.analysis_id}/motion?ref=${encodeURIComponent(ref)}${query}`, setM, () => setM(null));
+  }, [query, r.analysis_id, ref]);
   return m;
 }
 

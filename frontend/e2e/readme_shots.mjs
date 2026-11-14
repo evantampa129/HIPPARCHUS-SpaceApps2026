@@ -126,6 +126,18 @@ const shots = {
     await page.getByTestId("citation-note").waitFor();
     await page.getByTestId("series-card").screenshot({ path: out + "ui_citation.png" }); await page.close();
   },
+  async form_path() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    page.setDefaultTimeout(90000);
+    // Barnard's Star at its catalogue (SIMBAD, J2000) position with its catalogue proper motion, as a LIVE analysis (Quick look), so the path comes from the form.
+    await page.goto(`${base}/?ra=269.4463&dec=4.7667&epoch=2026&pm_ra=-801.551&pm_dec=10362.394&detector=SPHEREx-D6&autorun=0`);
+    await page.getByRole("button", { name: "2. Analyze epochs" }).click();
+    const quick = page.getByTestId("quick-look");
+    if (await quick.waitFor({ timeout: 8000 }).then(() => true, () => false)) await quick.click();
+    await page.getByTestId("show-motion").waitFor({ timeout: 120000 });
+    await page.waitForTimeout(800);
+    await page.getByTestId("epoch-section").screenshot({ path: out + "ui_form_path.png" }); await page.close();
+  },
   async suggested_pairs() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);
