@@ -68,4 +68,11 @@ export const EL: Record<string, string> = {
   "changes ≥ 5": "αλλαγές ≥ 5",
   "passed quality checks": "πέρασαν τον έλεγχο ποιότητας",
   "valid comparisons": "έγκυρες συγκρίσεις",
+  // empty and error states
+  "No exposures found.": "Δεν βρέθηκαν εκθέσεις.",
+  "The archive returned no SPHEREx exposure for this detector and position. Try another detector (D1 to D6), or check the coordinates and the field of view. You can also press one of the stored targets, which need no archive search.": "Το αρχείο δεν επέστρεψε καμία έκθεση SPHEREx για αυτόν τον ανιχνευτή και αυτή τη θέση. Δοκίμασε άλλον ανιχνευτή (D1 έως D6) ή έλεγξε τις συντεταγμένες και το οπτικό πεδίο. Μπορείς επίσης να πατήσεις έναν από τους αποθηκευμένους στόχους, που δεν χρειάζονται αναζήτηση στο αρχείο.",
+  "No usable epoch, so nothing can be compared.": "Καμία χρήσιμη εποχή, άρα δεν μπορεί να συγκριθεί τίποτα.",
+  "Every exposure was rejected by the quality checks (flagged pixels on the star, missing data or noise estimate). The refusals are the result: the images are shown with their reasons, and no brightness is reported. To try next: another detector (D1 to D6), or a stored target.": "Όλες οι εκθέσεις απορρίφθηκαν από τους ελέγχους ποιότητας (σημαιοδοτημένα pixel πάνω στο άστρο, ελλιπή δεδομένα ή εκτίμηση θορύβου). Οι απορρίψεις είναι το αποτέλεσμα: οι εικόνες εμφανίζονται με τους λόγους τους και δεν αναφέρεται φωτεινότητα. Δοκίμασε στη συνέχεια: άλλον ανιχνευτή (D1 έως D6) ή έναν αποθηκευμένο στόχο.",
+  "Every pair was refused.": "Κάθε ζεύγος απορρίφθηκε.",
+  "To try next: press one of the stored targets (they need no archive), or run the analysis again in a minute.": "Δοκίμασε στη συνέχεια: πάτησε έναν από τους αποθηκευμένους στόχους (δεν χρειάζονται αρχείο) ή τρέξε ξανά την ανάλυση σε ένα λεπτό.",
 };

@@ -28,6 +28,8 @@ test("sentences that reach tr() from data have a Greek text: glossary, tour, sto
   for (const g of Object.values(G)) need.push(g.term, g.text);
   const T = await load("trustMap.ts");
   for (const s of T.FIRST_RUN_STEPS) need.push(s.title, s.body);
+  for (const r of [{ n_epochs: 0, n_usable: 0, comparisons: [], null_tests: [], refused_pairs: {} }, { n_epochs: 3, n_usable: 0, comparisons: [], null_tests: [], refused_pairs: {} }]) { const m = T.resultMessage(r); need.push(m.title, m.body); }
+  need.push(T.resultMessage({ n_epochs: 3, n_usable: 2, comparisons: [], null_tests: [], refused_pairs: {} }).title);
   const S = (await load("story.ts")).STORY;
   need.push(S.title, ...S.paragraphs);
   const C = await load("calibration.ts");
