@@ -687,6 +687,26 @@ def objectives_section() -> str:
             f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></section>")
 
 
+def future_section(text: str) -> str:
+    """The "Future work" section of the README (bold group titles and bullet lists), word for word."""
+    block = text.split("## Future work", 1)[1].split("\n## ", 1)[0]
+    bold = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s))  # noqa: E731
+    out, items = "", []
+    def flush():
+        nonlocal out, items
+        if items:
+            out += "<ul>" + "".join(f"<li>{bold(i)}</li>" for i in items) + "</ul>"
+            items = []
+    for ln in block.strip().splitlines():
+        if ln.startswith("- "):
+            items.append(ln[2:])
+        elif ln.strip():
+            flush()
+            out += (f"<h3>{esc(ln.strip('*'))}</h3>" if ln.startswith("**") and ln.endswith("**") else f"<p>{bold(ln)}</p>")
+    flush()
+    return f"<section id='future' class='case' aria-label='Future work'><h2>Future work</h2>{out}</section>"
+
+
 @_lazy
 def validation_section() -> str:
     """The validation evidence table, read from the README table so there is one source (docs/VALIDATION.md has the full cards)."""
@@ -710,6 +730,7 @@ def validation_section() -> str:
     tb = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in body)
     return (f"<section id='pilot' class='case' aria-label='Pilot use, review and community impact'><h2>Pilot use, review and community impact</h2>"
             f"{intro}</section>"
+            f"{future_section(text)}"
             f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
             f"<p class='muted'>Small samples. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
 
