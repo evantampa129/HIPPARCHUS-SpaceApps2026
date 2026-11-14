@@ -76,6 +76,7 @@ import { VideoModal } from "./VideoModal";
 import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import FrameCompass from "./FrameCompass";
+import { CITATION_LABEL, citationText } from "./citation";
 import { PLAYER_KEYS_HINT, playerKey, type PlayerKey } from "./playerKeys";
 import type { FrameGeometry } from "./frameCompass";
 import { overlaysPath } from "./overlays";
@@ -507,6 +508,14 @@ export default function App() {
   }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view, shownStar?.id, !!res, !!obs, science]); // eslint-disable-line react-hooks/exhaustive-deps
   const link = shareLink(`${window.location.origin}${window.location.pathname}`, shareState);
   const [linkNote, setLinkNote] = useState("");
+  const citation = res ? citationText(res.epochs, { ra: res.ra, dec: res.dec }) : null;
+  const [citationNote, setCitationNote] = useState("");
+  useEffect(() => { setCitationNote(""); }, [res?.analysis_id]);
+  const copyCitation = async () => {
+    if (!citation) return;
+    try { await navigator.clipboard.writeText(citation); setCitationNote("Citation copied: the data DOIs of this result."); }
+    catch { setCitationNote(`Your browser did not allow copying. Select and copy this text: ${citation}`); }
+  };
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -772,6 +781,8 @@ export default function App() {
               <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.</p>
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
+              {citation && <>{" "}<button type="button" className="btn" onClick={() => void copyCitation()} data-testid="copy-citation" title="The data DOIs of this result, as text">{CITATION_LABEL}</button></>}
+              {citationNote && <p className="hint" role="status" data-testid="citation-note">{citationNote}</p>}
               {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
               {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
