@@ -14,6 +14,7 @@ export const ARCSEC_PER_DAY_AT_1AU = 3548.2;
 export const PIXEL_ARCSEC = 6.15;
 export const CUTOUT_PIXELS = 29;
 export const REFERENCE_AU = 400;
+export const APERTURE_PIXELS = 2; // radius of the frozen aperture; the pair check measures at one fixed sky position
 export const PAIR_GAP_DAYS = { min: 182, max: 371 }; // the 8 accepted RW Aur pairs (rw_aur_spherex-d1.json)
 // completeness at S/N > 3 against injected flux in units of the local flux error (stored, SIMULATED, 57 injections per level)
 export const RECOVERY: ReadonlyArray<readonly [number, number]> = [[1, 0.14035], [2, 0.19298], [3, 0.33333], [5, 0.77193], [10, 1.0], [20, 1.0]];
@@ -39,6 +40,21 @@ export function recoveryAt(k: number): number {
 
 export const ARCSEC_PER_RAD = 206264.806;
 export const YEAR_DAYS = 365.25;
+const chordCache = new Map<number, number>();
+/** Largest change of Earth's position (AU) over a gap, at any time of year, on Earth's own (eccentric) orbit. */
+function maxChord(gapDays: number): number {
+  let c = chordCache.get(gapDays);
+  if (c === undefined) {
+    c = 0;
+    for (let s = 0; s < Math.floor(YEAR_DAYS); s++) {
+      const a = earthAt(s), b = earthAt(s + gapDays);
+      c = Math.max(c, Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
+    chordCache.set(gapDays, c);
+  }
+  return c;
+}
+
 export type Displacement = { parallaxArcsec: number; orbitalArcsec: number; actualArcsec: number; maxArcsec: number; actualPx: number; maxPx: number; projection: number };
 
 /** Earth's heliocentric ecliptic (x, y) in AU at a phase in days into the table's year (linear between rows). */
@@ -57,13 +73,15 @@ export function displacement(au: number, gapDays: number, startPhase = 0, target
   const dEarth = Math.abs((e1[0] - e0[0]) * -Math.sin(lon) + (e1[1] - e0[1]) * Math.cos(lon));
   const parallaxArcsec = (dEarth / au) * ARCSEC_PER_RAD;
   const orbitalArcsec = (360 / Math.pow(au, 1.5)) * (gapDays / YEAR_DAYS) * 3600;
-  const parallaxMax = ((2 * Math.abs(Math.sin((Math.PI * gapDays) / YEAR_DAYS))) / au) * ARCSEC_PER_RAD;
+  const parallaxMax = Math.max((maxChord(gapDays) / au) * ARCSEC_PER_RAD, parallaxArcsec);
   const actualArcsec = parallaxArcsec + orbitalArcsec, maxArcsec = parallaxMax + orbitalArcsec;
   return { parallaxArcsec, orbitalArcsec, actualArcsec, maxArcsec, actualPx: actualArcsec / PIXEL_ARCSEC, maxPx: maxArcsec / PIXEL_ARCSEC, projection: dEarth / 2 };
 }
 
 // What the two sliders produce: wording for the motion and the flux, and a level.
-export type Verdict = { disp: Displacement; motion: string; stays: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
+export type Verdict = { disp: Displacement; motion: string; stays: boolean; inAperture: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
+/** "1 day", "2 days". */
+export const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 /** What the two sliders mean. fluxAt400 is the body's flux, in local flux errors, if it were at 400 AU; it is scaled to the chosen distance. */
 export function assess(au: number, gapDays: number, fluxAt400: number, startPhase = 0, targetLonDeg = 0): Verdict {
@@ -72,11 +90,17 @@ export function assess(au: number, gapDays: number, fluxAt400: number, startPhas
   const stays = moved < CUTOUT_PIXELS / 2; // it must stay well inside the cutout to be compared as a static source
   const k = fluxAt400 * relativeBrightness(au);
   const rec = recoveryAt(k);
+  const inAperture = moved <= APERTURE_PIXELS; // only then does fixed-position photometry still have the body under it
   const level = rec >= 0.75 ? "caught" : rec >= 0.3 ? "borderline" : "missed";
-  const motion = stays
-    ? `moves ${moved.toFixed(1)} px in ${gapDays} days, so it stays in the cutout and a pair could be compared`
-    : `moves ${moved.toFixed(0)} px in ${gapDays} days, so it has left the ${CUTOUT_PIXELS}-pixel cutout and a static pair cannot be compared`;
+  const motion = inAperture
+    ? `moves ${moved.toFixed(1)} px in ${days(gapDays)}, so it is still inside the ${APERTURE_PIXELS}-pixel aperture and a pair measures part or all of it`
+    : stays
+      ? `moves ${moved.toFixed(1)} px in ${days(gapDays)}, so it is still in the cutout but outside the ${APERTURE_PIXELS}-pixel aperture, and photometry at a fixed position does not recover it`
+      : `moves ${moved.toFixed(0)} px in ${days(gapDays)}, so it has left the ${CUTOUT_PIXELS}-pixel cutout and a static pair cannot be compared`;
   const flux = `${k.toFixed(k < 10 ? 1 : 0)} flux errors at this distance: ${Math.round(rec * 100)}% recovered in the simulation`;
-  const summary = !stays ? "refused for a static pair: moves too far" : level === "caught" ? "would be caught by a static pair" : level === "borderline" ? "borderline" : "would be missed: too faint";
-  return { disp, motion, stays, flux, level, summary };
+  const summary = !stays ? "a static pair cannot use it: it leaves the cutout"
+    : !inAperture ? "a static pair does not measure it: it leaves the aperture"
+    : level === "caught" ? "inside the aperture, and bright enough in the simulation"
+    : level === "borderline" ? "inside the aperture, borderline brightness" : "inside the aperture, too faint";
+  return { disp, motion, stays, inAperture, flux, level, summary };
 }

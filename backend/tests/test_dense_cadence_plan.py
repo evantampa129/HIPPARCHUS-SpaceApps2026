@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from hipparchus import distant_displacement as dd
+
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = (ROOT / "docs" / "DENSE_CADENCE_PLAN.md").read_text()
 FEAS = (ROOT / "frontend" / "src" / "feasibility.ts").read_text()
@@ -13,13 +15,13 @@ def _c(name):
     return float(re.search(rf"export const {name} = ([0-9.]+);", FEAS).group(1))
 
 
-def test_the_table_is_the_formula_of_the_illustration():
-    k, px, cut = _c("ARCSEC_PER_DAY_AT_1AU"), _c("PIXEL_ARCSEC"), _c("CUTOUT_PIXELS")
-    for row in re.findall(r"\| (\d+) AU \| ([0-9.]+) \| ([0-9.]+) \|", PLAN):
-        au = float(row[0])
-        rate = k / au / px
-        assert f"{rate:.2f}".rstrip("0").rstrip(".") == row[1].rstrip("0").rstrip(".") or abs(rate - float(row[1])) < 0.06, row
-        assert abs(cut / 2 / rate - float(row[2])) < 0.06, row
+def test_the_table_is_the_motion_module():
+    rows = re.findall(r"\| (\d+) AU \| ([0-9.]+) \| (\d+) \|", PLAN)
+    assert len(rows) == 5
+    for au, rate, gap in rows:
+        assert rate == f"{dd.max_pixels(int(au), 1):.2f}"
+        assert int(gap) == dd.days_to_exceed(int(au), _c("CUTOUT_PIXELS") / 2) - 1
+    assert dd.motion_sentence() in PLAN
 
 
 def test_the_stored_pair_counts_are_right():

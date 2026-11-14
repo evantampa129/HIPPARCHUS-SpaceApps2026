@@ -4,21 +4,21 @@
 
 ## The question
 
-The feasibility illustration says a body 400 to 1000 AU away moves by parallax about 1.4 to 0.6 pixels per day (6.15 arcsec pixels), so it leaves a 29-pixel cutout in 20 to 50 days. The 8 accepted RW Aur pairs are 182 to 371 days apart, so a mover of that kind is long gone from the cutout in the second frame and the pair check cannot test it. What spacing of visits would be needed, and how often does the stored data have it?
+A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day. At the earliest it is outside the 2-pixel measuring aperture after 2 to 4 days, outside a 29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50 days. The 8 accepted RW Aur pairs are 182 to 371 days apart, so a mover of that kind is long gone from the cutout in the second frame and the pair check cannot test it. What spacing of visits would be needed, and how often does the stored data have it?
 
-## What the R2 numbers give (all computed from the illustration's formula)
+## What the R2 numbers give (all computed by backend/hipparchus/distant_displacement.py)
 
 A body must stay inside the cutout, taken here as moving less than half of it (14.5 pixels), to be followed across two exposures. The longest gap that allows this:
 
-| Distance | Motion (px/day) | Longest gap (days) |
+| Distance | Motion, upper limit (px/day) | Longest whole number of days (at the earliest exit) |
 |---|---|---|
-| 200 AU | 2.9 | 5.0 |
-| 400 AU | 1.4 | 10.1 |
-| 700 AU | 0.82 | 17.6 |
-| 1000 AU | 0.58 | 25.1 |
-| 1500 AU | 0.38 | 37.7 |
+| 200 AU | 3.14 | 4 |
+| 400 AU | 1.54 | 9 |
+| 700 AU | 0.87 | 16 |
+| 1000 AU | 0.61 | 24 |
+| 1500 AU | 0.40 | 36 |
 
-The formula neglects the body's own orbital motion (about 5% of the reflex motion at 400 AU). Brightness is a separate condition: in the simulation a source at 3 local flux errors is recovered a third of the time and at 10 or more every time, and reflected light is assumed to fall as the inverse fourth power of the distance, so a body at 1000 AU is about 39 times fainter than at 400 AU.
+The values include the largest parallax of each gap on Earth's eccentric orbit and the body's own circular orbital motion (about 5% of the parallax at 400 AU). Brightness is a separate condition: in the simulation a source at 3 local flux errors is recovered a third of the time and at 10 or more every time, and reflected light is assumed to fall as the inverse fourth power of the distance, so a body at 1000 AU is about 39 times fainter than at 400 AU.
 
 ## What the stored RW Aur data already offer
 

@@ -23,7 +23,7 @@ def test_the_planet_x_section_is_short_and_says_no_planet_x_is_claimed():
 
 
 def test_the_planet_x_section_uses_the_numbers_of_the_feasibility_text():
-    for phrase in ("0.6 to 1.5 pixels per day", "20 to 51 days", "182 to 371 days", "29-pixel", "Kleopatra, Tamriko, Eros and Agnes", "EXPERIMENTAL"):
+    for phrase in ("0.6 to 1.5 pixels per day", "19 to 50 days", "182 to 371 days", "29-pixel", "Kleopatra, Tamriko, Eros and Agnes", "EXPERIMENTAL"):
         assert phrase in _block(), phrase
         assert phrase.split(",")[0] in README.split("## Planet X and SPHEREx")[1].split("## How HIPPARCHUS answers")[1]
 

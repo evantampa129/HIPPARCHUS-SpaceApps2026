@@ -9,6 +9,7 @@ that follow from the stored geometry: the cutout size, the spacing of the epochs
 """
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -18,6 +19,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend"))
+from hipparchus import distant_displacement  # noqa: E402
+
 SRC = ROOT / "submission" / "evidence" / "shift_stack_real.json"
 OUT = ROOT / "submission" / "evidence" / "planetx_sensitivity_map.json"
 FIG = ROOT / "report" / "figures" / "planetx_sensitivity_map.png"
@@ -29,6 +33,7 @@ SPEEDS = ("0.0", "0.3", "0.6", "1.0", "1.4")
 
 # Build the sky-map data for the two search sets from the saved search result.
 def build() -> dict:
+    w0, w1 = distant_displacement.motion_range()["days_one_cutout_width"]
     d = json.loads(SRC.read_text())
     sets = {}
     for s in ("U1", "U2"):
@@ -48,7 +53,8 @@ def build() -> dict:
         "accepted_pair_baselines_days": [min(gate["pair_baselines_days"]), max(gate["pair_baselines_days"])],
         "largest_mutually_accepted_group_epochs": gate["largest_mutually_accepted_group"],
         "masked_fraction_mean_by_set": {"G": gset["geometry"]["masked_fraction_mean"], "U1": sets["U1"]["masked_fraction_mean"], "U2": sets["U2"]["masked_fraction_mean"]},
-        "reading": ("The accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU leaves the 29 px cutout in 21 to 48 days, so no accepted pair can "
+        "predicted_motion": distant_displacement.motion_range(),
+        "reading": (f"The accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU has moved a whole 29 px cutout width after {w0} to {w1} days at the earliest, so no accepted pair can "
                     "test it. The epochs that are close enough in time (one visit window of 2.6 or 6.1 days) are refused as a pair because their wavelengths "
                     "differ. About 42% of the pixels are flagged or masked in every set."),
     }
@@ -58,7 +64,7 @@ def build() -> dict:
         "source": {"file": "submission/evidence/shift_stack_real.json", "sha256": hashlib.sha256(SRC.read_bytes()).hexdigest()},
         "rule": d["design"]["recovery_rule"],
         "flux_unit": d["design"]["flux_unit"],
-        "motion_range": {"px_per_day": [0.6, 1.4], "distance_au_approx": [400, 1000], "basis": "parallax reflex motion, 6.15 arcsec pixels; the published Planet Nine distance range is of this order (Batygin et al. 2019)"},
+        "motion_range": {"px_per_day": [0.6, 1.4], "distance_au_approx": [400, 1000], "basis": "the injected (SIMULATED) speeds, chosen from parallax reflex motion with 6.15 arcsec pixels; the physical upper limits are in predicted_motion; the published Planet Nine distance range is of this order (Batygin et al. 2019)"},
         "sets": sets, "blind_spots": blind,
         "does_not_claim": [
             "It does not say how bright Planet Nine is: flux is in units of the single-frame flux error, and the project has no calibrated photometry (M2 is NOT_CALIBRATED), so no magnitude or mass limit follows.",
@@ -87,10 +93,10 @@ def figure(m: dict) -> None:
         ax.set_xlabel("injected flux (units of the single-frame flux error)", color=mut, fontsize=8)
         ax.set_ylabel("motion, px/day (1 px = 6.15 arcsec)", color=mut, fontsize=8)
     ax = axs[2]; b = m["blind_spots"]
-    lo, hi = b["days_to_cross_cutout_at_0.6_to_1.4_px_per_day"]
+    lo, hi = b["predicted_motion"]["days_one_cutout_width"]
     a_lo, a_hi = b["accepted_pair_baselines_days"]
     ax.set_xscale("log"); ax.set_xlim(1, 600); ax.set_ylim(0, 4)
-    ax.barh(3.1, hi - lo, left=lo, height=0.5, color="#ffc857"); ax.text(1.1, 3.5, "a Planet-X-like mover stays in the 29 px cutout 21 to 48 d", color=txt, fontsize=7)
+    ax.barh(3.1, hi - lo, left=lo, height=0.5, color="#ffc857"); ax.text(1.1, 3.5, f"a body at 400 to 1000 AU moves a cutout width in {lo} to {hi} d at the earliest", color=txt, fontsize=7)
     ax.barh(2.1, 6.11 - 2.65, left=2.65, height=0.5, color="#7cc4ff"); ax.text(1.1, 2.5, "close epochs (2.6 and 6.1 d windows): pair refused", color=txt, fontsize=7)
     ax.barh(1.1, a_hi - a_lo, left=a_lo, height=0.5, color="#4fd18b"); ax.text(1.1, 1.5, "the 8 accepted pairs: 182 to 371 d apart", color=txt, fontsize=7)
     ax.text(1.1, 0.35, f"flagged or masked pixels: about {100 * b['masked_fraction_mean_by_set']['U1']:.0f}% in every set", color=mut, fontsize=7)

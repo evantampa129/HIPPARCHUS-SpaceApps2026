@@ -902,22 +902,23 @@ def planet_x_paragraph() -> str:
     gate = ss["pair_check_gate"]
     from hipparchus import claims
     claim = {c["id"]: c["display"] for c in claims.build()["claims"] if c["id"].startswith("planetx.")}
-    lo, hi = gate["days_to_cross_cutout_at_those_rates"]
+    from hipparchus import distant_displacement
+    lo, hi = distant_displacement.motion_range()["days_one_cutout_width"]
     b = gate["pair_baselines_days"]
     return (f" <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion "
             f"against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point "
             f"source is recovered at S/N &gt; 3 half of the time at about {half:.1f} times the local flux error and always from {always} times. "
-            f"We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). A body 400–1000 AU "
-            f"away moves about 0.6–1.4 pixels per day by parallax.</p>\n"
+            f"We give no magnitude limit, because no calibrated zero point exists (see the zero point result below). "
+            f"{distant_displacement.motion_sentence()}</p>\n"
             f" <p class='small' data-testid='zero-point-result'>{zero_point_html()}</p>\n"
             f" <p class='small'><b>Shift-and-stack (EXPERIMENTAL, SIMULATED movers).</b> The {gate['accepted_pairs']} pairs the pair check accepts are "
-            f"{min(b):.0f}–{max(b):.0f} days apart, but such a body leaves the 29-pixel cutout in {lo:.0f}–{hi:.0f} days, so no accepted pair can test those "
+            f"{min(b):.0f}–{max(b):.0f} days apart, but such a body has moved a whole 29-pixel cutout width after {lo} to {hi} days at the earliest, so no accepted pair can test those "
             f"rates. On two visit windows the pair check does not accept, half of the injected movers are recovered at {min(k50):.1f}–{max(k50):.1f} "
             f"single-frame flux errors. The false-alarm level is not controlled: time-shuffled real frames pass S/N 6 in {shuf[0]} of {nsh[0]} and "
             f"{shuf[1]} of {nsh[1]} searches, because the static residual of RW Aur stacks in any order. Recovery here is not a detection claim "
             f"(<a href='{REPO}/blob/main/submission/evidence/shift_stack_real.json'>shift_stack_real.json</a>).</p>\n"
             f" <p class='small'><b>In one sentence (SIMULATED, one field).</b> Fake movers injected into the real RW Aur cutouts at {claim['planetx.sim_motion']} pixels per day "
-            f"(what a body at about 400 to 1000 AU would show by parallax) were recovered in at least half of the 20 injected tracks per cell from {claim['planetx.sim_half_recovery']} "
+            f"(injected speeds, chosen to cover what a body at about 400 to 1000 AU could show) were recovered in at least half of the 20 injected tracks per cell from {claim['planetx.sim_half_recovery']} "
             f"times the single-frame flux error, and in every one of them from {claim['planetx.sim_full_recovery']} times (the range covers three speeds and two visit windows of "
             f"2.65 and 6.11 days). This describes the search code on simulated points; it is not a limit on the real sky, and the false-alarm level is not controlled.</p>\n")
 

@@ -73,7 +73,7 @@ import { Motion, motionForCentre } from "./handoff";
 import { FluxUnit, fmtFlux, inUnit, unitLabel, unitShort } from "./units";
 import { controlCell, controlLine, floorLine, meaningLines, nullTestText, verdictLine } from "./calibration";
 import { PRIVACY_NOTE, PRIVACY_SUMMARY } from "./privacy";
-import { CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, relativeBrightness } from "./feasibility";
+import { APERTURE_PIXELS, CUTOUT_PIXELS, PAIR_GAP_DAYS, assess, days, relativeBrightness } from "./feasibility";
 import TargetChecks from "./TargetChecks";
 import { CHALLENGE_NOT_FOUND, CHALLENGE_PARAPHRASE, CHALLENGE_ROWS, CHALLENGE_TITLE, CHALLENGE_URL } from "./challenge";
 import { Capacity, describeCapacity } from "./capacity";
@@ -1109,17 +1109,17 @@ function FeasibilityPanel() {
   const dd = v.disp;
   return (
     <details className="card feasibility" data-testid="feasibility-panel">
-      <summary><b>Feasibility illustration: could a distant planet be caught or refused?</b></summary>
+      <summary><b>Feasibility illustration: how far would a distant planet move between two exposures?</b></summary>
       <p className="hint">Feasibility illustration, not a detection limit. It uses geometry and our stored SIMULATED injection test, in flux-error units: there is no calibrated zero point, so no magnitudes. HIPPARCHUS has not found Planet X.</p>
       <div className="row">
         <label>Distance: {au} AU
           <input type="range" min={200} max={1500} step={50} value={au} onChange={(e) => setAu(Number(e.target.value))} aria-valuetext={`${au} astronomical units`} />
         </label>
-        <label>Time between the two exposures: {gap} days
-          <input type="range" min={1} max={400} step={1} value={gap} onChange={(e) => setGap(Number(e.target.value))} aria-valuetext={`${gap} days`} />
+        <label>Time between the two exposures: {days(gap)}
+          <input type="range" min={1} max={400} step={1} value={gap} onChange={(e) => setGap(Number(e.target.value))} aria-valuetext={days(gap)} />
         </label>
-        <label>First exposure, days into Earth's year: {phase}
-          <input type="range" min={0} max={364} step={1} value={phase} onChange={(e) => setPhase(Number(e.target.value))} aria-valuetext={`${phase} days`} />
+        <label>First exposure, day of Earth's year (counted from 0): {phase}
+          <input type="range" min={0} max={364} step={1} value={phase} onChange={(e) => setPhase(Number(e.target.value))} aria-valuetext={`day ${phase}`} />
         </label>
         <label>Direction of the body along the ecliptic: {lon} degrees
           <input type="range" min={0} max={359} step={1} value={lon} onChange={(e) => setLon(Number(e.target.value))} aria-valuetext={`${lon} degrees`} />
@@ -1129,12 +1129,12 @@ function FeasibilityPanel() {
         </label>
       </div>
       <div role="status" aria-live="polite" className="feas-out" data-testid="feasibility-result">
-        <p><b className={`feas-${v.level === "caught" && v.stays ? "ok" : v.stays ? "warn" : "bad"}`}>{v.summary}</b></p>
+        <p><b className={`feas-${v.level === "caught" && v.inAperture ? "ok" : v.inAperture ? "warn" : "bad"}`}>{v.summary}</b></p>
         <ul>
           <li>Displacement between the two exposures: {dd.actualArcsec.toFixed(0)} arcsec = {dd.actualPx.toFixed(1)} px (parallax {dd.parallaxArcsec.toFixed(0)} arcsec plus orbital {dd.orbitalArcsec.toFixed(0)} arcsec; 6.15 arcsec pixels). The most it could be for this gap is {dd.maxArcsec.toFixed(0)} arcsec = {dd.maxPx.toFixed(1)} px. At this distance it {v.motion}.</li>
           <li>Brightness: {relativeBrightness(au).toFixed(2)} times its 400 AU brightness (reflected light, inverse fourth power: an assumption). It is {v.flux}.</li>
         </ul>
-        <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {CUTOUT_PIXELS}-pixel cutout between two exposures needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax = (Earth's position at the second exposure minus the first, projected across the line of sight) / distance, 1 AU / 1 AU = 206265 arcsec, using Earth's real positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added, so the number is an upper bound for a body at ecliptic latitude 0.</p>
+        <p className="hint">The 8 accepted RW Aur pairs are {PAIR_GAP_DAYS.min} to {PAIR_GAP_DAYS.max} days apart. A body that leaves the {APERTURE_PIXELS}-pixel aperture between two exposures, and even more one that leaves the {CUTOUT_PIXELS}-pixel cutout, needs a search across closely spaced visits, which is the EXPERIMENTAL shift-and-stack, not the pair check. Formula: parallax in arcsec = 206265 × (change of Earth's position across the line of sight, in AU) / (distance in AU), using Earth's positions from the astropy built-in ephemeris; orbital = 360 degrees / P per year with P = distance^1.5 years (circular orbit, seen face-on). The two are added. "The most it could be" takes the largest change of Earth's position over this gap at any time of year, on Earth's eccentric orbit, for a body at ecliptic latitude 0.</p>
       </div>
     </details>
   );

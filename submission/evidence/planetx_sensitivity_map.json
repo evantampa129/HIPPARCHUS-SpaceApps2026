@@ -16,7 +16,7 @@
    400,
    1000
   ],
-  "basis": "parallax reflex motion, 6.15 arcsec pixels; the published Planet Nine distance range is of this order (Batygin et al. 2019)"
+  "basis": "the injected (SIMULATED) speeds, chosen from parallax reflex motion with 6.15 arcsec pixels; the physical upper limits are in predicted_motion; the published Planet Nine distance range is of this order (Batygin et al. 2019)"
  },
  "sets": {
   "U1": {
@@ -342,7 +342,29 @@
    "U1": 0.421,
    "U2": 0.419
   },
-  "reading": "The accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU leaves the 29 px cutout in 21 to 48 days, so no accepted pair can test it. The epochs that are close enough in time (one visit window of 2.6 or 6.1 days) are refused as a pair because their wavelengths differ. About 42% of the pixels are flagged or masked in every set."
+  "predicted_motion": {
+   "au": [
+    400,
+    1000
+   ],
+   "px_per_day_max": [
+    0.6,
+    1.5
+   ],
+   "days_leave_aperture": [
+    2,
+    4
+   ],
+   "days_leave_cutout": [
+    10,
+    25
+   ],
+   "days_one_cutout_width": [
+    19,
+    50
+   ]
+  },
+  "reading": "The accepted pairs are 182 to 371 days apart but a body at 400 to 1000 AU has moved a whole 29 px cutout width after 19 to 50 days at the earliest, so no accepted pair can test it. The epochs that are close enough in time (one visit window of 2.6 or 6.1 days) are refused as a pair because their wavelengths differ. About 42% of the pixels are flagged or masked in every set."
  },
  "does_not_claim": [
   "It does not say how bright Planet Nine is: flux is in units of the single-frame flux error, and the project has no calibrated photometry (M2 is NOT_CALIBRATED), so no magnitude or mass limit follows.",

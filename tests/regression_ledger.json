@@ -911,6 +911,20 @@
      "name": "test_the_comparison_needs_committed_verdicts"
     }
    ]
+  },
+  {
+   "id": "planetx-one-motion-model",
+   "description": "One motion model for the Planet X numbers; a source in the cutout but outside the aperture is not said to be measured",
+   "tests": [
+    {
+     "file": "backend/tests/test_distant_displacement.py",
+     "name": "test_one_motion_model_is_quoted_everywhere"
+    },
+    {
+     "file": "frontend/tests/feasibility_displacement.test.mjs",
+     "name": "the aperture, the cutout and outside the cutout are told apart, and one day is singular"
+    }
+   ]
   }
  ]
 }

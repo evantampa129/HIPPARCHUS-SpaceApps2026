@@ -751,13 +751,15 @@ Figure~\ref{fig:planetx} restates the injection result in units of the local flu
 $S/N>3$ half of the time at about $3.8$ times the flux error (interpolated between the stored levels 3 and 5) and always
 from 10 times. We do not convert this to a magnitude, because no calibrated zero point exists, and we make no comparison
 with published brightness estimates: \textcite{batygin2016} give a mass above about 10 Earth masses and no brightness
-that we have verified. The parallax motion of a body 400 to 1000\,AU away, $3548''/d$ per day for $d$ in AU, is about
-0.6 to 1.4 pixels per day, so a fixed-position comparison cannot follow it between visits. A limit would need a
+that we have verified. A body 400 to 1000\,AU away moves by at most about 0.6 to 1.5 pixels per day (Earth's parallax on its eccentric orbit
+plus the body's own orbital motion). At the earliest it is outside the 2-pixel aperture after 2 to 4 days, outside a
+29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50
+days, so a fixed-position comparison cannot follow it between visits. A limit would need a
 calibrated zero point and shift-and-stack along trial velocities, neither of which is done.
 \begin{figure}[h]\centering
 \includegraphics[width=0.92\linewidth]{figures/planet_x_detectability.png}
 \caption{Left: SIMULATED recovery against injected flux in units of the local flux error (57 injections, $\epsilon$~Indi~B
-cutouts; \texttt{injection\_recovery\_real\_cutouts.json}). Right: parallax motion against distance; the 400--1000\,AU
+cutouts; \texttt{injection\_recovery\_real\_cutouts.json}). Right: the parallax term alone against distance ($3548''/d$ per day); the 400--1000\,AU
 span is illustrative.}\label{fig:planetx}
 \end{figure}
 

@@ -28,6 +28,16 @@ test("500 AU in 182 days: parallax at most about 134 px, and the verdict follows
   assert.match(assess(500, 182, 20, 0, 0).motion, /left the 29-pixel cutout/);
 });
 
+test("the aperture, the cutout and outside the cutout are told apart, and one day is singular", () => {
+  const near = assess(1500, 1, 20, 0, 0), mid = assess(1000, 10, 20, 0, 90), far = assess(500, 182, 20, 0, 0);
+  assert.ok(near.inAperture && near.stays);
+  assert.ok(!mid.inAperture && mid.stays);
+  assert.match(mid.motion, /outside the 2-pixel aperture, and photometry at a fixed position does not recover it/);
+  assert.ok(!far.inAperture && !far.stays);
+  assert.match(near.motion, /in 1 day,/);
+  for (const v of [near, mid, far]) assert.ok(!/caught/.test(v.summary));
+});
+
 test("matches the backend module for a sample", () => {
   const d = displacement(400, 100, 40, 90);
   assert.ok(Math.abs(d.actualArcsec - 170.768) < 0.01, String(d.actualArcsec)); // value from backend hipparchus.distant_displacement

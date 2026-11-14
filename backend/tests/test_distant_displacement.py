@@ -46,3 +46,19 @@ def test_frontend_table_is_the_generated_one(table):
     rows = [(float(a), float(b)) for a, b in re.findall(r"\[(-?[0-9.]+), (-?[0-9.]+)\]", src.split("= [", 1)[1])]
     assert len(rows) == len(table)
     assert all(abs(r[0] - t[0]) < 1e-5 and abs(r[1] - t[1]) < 1e-5 for r, t in zip(rows, table))
+
+
+def test_one_motion_model_is_quoted_everywhere():
+    """README, REPRODUCE, the cadence plan and the slide builder carry the numbers of motion_range(), not their own copies."""
+    from hipparchus import distant_displacement as dd
+    m, s = dd.motion_range(), dd.motion_sentence()
+    assert m["px_per_day_max"] == [0.6, 1.5] and m["days_one_cutout_width"] == [19, 50]
+    assert m["days_leave_aperture"] == [2, 4] and m["days_leave_cutout"] == [10, 25]
+    assert s in (ROOT / "README.md").read_text() and s in (ROOT / "docs" / "DENSE_CADENCE_PLAN.md").read_text()
+    for rel in ("README.md", "REPRODUCE.md", "presentation/build_deck.py"):
+        text = (ROOT / rel).read_text()
+        assert "19 to 50 days" in text and "21 to 48 days" not in text and "20 to 51 days" not in text, rel
+    feas = (ROOT / "frontend" / "src" / "feasibility.ts").read_text()
+    assert f"export const APERTURE_PIXELS = {dd.APERTURE_PIXELS:.0f};" in feas
+    from hipparchus import quality
+    assert quality.APERTURE_PX == dd.APERTURE_PIXELS

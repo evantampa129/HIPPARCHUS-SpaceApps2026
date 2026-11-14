@@ -268,7 +268,7 @@ for r, row in enumerate(rows):
     for c, (v, x, w) in enumerate(zip(row, (0.75, 3.1, 4.2, 5.2), (2.3, 1.0, 1.0, 3.0))):
         text(s, str(v), x, y + 0.06, w, 0.4, 13, bold=(r == 0), color=ACC if r == 0 else TXT)
 pic(s, ROOT / "report" / "figures" / "planetx_sensitivity_map.png", 0.6, 4.1, w=7.0)
-text(s, [("SIMULATED, not a detection limit: injected slow movers in the real RW Aur cutouts. The blind spot is geometry: a Planet-X-like mover leaves the cutout in 21 to 48 days, "
+text(s, [("SIMULATED, not a detection limit: injected slow movers in the real RW Aur cutouts. The blind spot is geometry: a Planet-X-like mover has moved a whole cutout width after 19 to 50 days at the earliest, "
           "the accepted pairs are 182 to 371 days apart. HIPPARCHUS has not found Planet X.", WARN, 10),
          ("Each challenge objective maps to a feature or an honest \"not done\" in the README table.", MUTED, 10)], 0.6, 6.35, 7.6, 0.6, 10)
 pic(s, TESTER / "02_rw_aur_result.png", 8.5, 1.65, w=4.3)
