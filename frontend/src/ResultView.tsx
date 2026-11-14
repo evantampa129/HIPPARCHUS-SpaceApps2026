@@ -1,6 +1,7 @@
 // HIPPARCHUS: the result view of the redesign. A large compare stage (Split, Opacity, Difference) for the chosen pair, the epoch timeline under it, and a side panel.
 // Explore says the answer in plain words with one number; Science adds the three error models, the floor note and the "Why not the other pairs?" bars.
 // Pipeline stage: Explain. Display only: every number is one the analysis already holds (nothing is measured here), and the images are the server's pair images.
+import { aladinUrl, validPosition, wiseviewUrl } from "./openIn";
 import { bhLine } from "./bh";
 import { Terms } from "./Term";
 import { pairsCsv, splitText } from "./pairs";
@@ -167,6 +168,7 @@ export default function ResultView({ r, name, official, quickLook, mode, pair, o
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
       <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       {official && official.replace(/^[*]\s*|^V\*\s*|^NAME\s*/i, "").toLowerCase() !== name.toLowerCase() && <p className="hint official-id" data-testid="official-id"><small>Catalogue name (SIMBAD): {official}</small></p>}
+      {validPosition(r.ra, r.dec) && <p className="hint open-in" data-testid="open-in">Open this position in: <a href={aladinUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-aladin">Aladin Lite</a>{" · "}<a href={wiseviewUrl(r.ra, r.dec)} target="_blank" rel="noopener noreferrer" data-testid="open-wiseview">WiseView (WISE images)</a> <small>(opens in a new tab, on another site)</small></p>}
       {quickLook && <p className="notice" role="note" data-testid="quick-look-note">{quickLook}</p>}
       <div className="result-head">
         <h2 id="result-h">{title}</h2>

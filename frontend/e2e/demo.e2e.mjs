@@ -362,6 +362,30 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  for (const mode of ["explore", "science"]) {
+    test(`batch A item 5: "Open this position in" links (${mode} view) carry the analysed position and open safely in a new tab`, async () => {
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      await pg.goto(`${base}/?star=rw_aur&autorun=1`);
+      await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+      const row = pg.getByTestId("open-in");
+      await row.waitFor();
+      assert.match(await row.innerText(), /^Open this position in: Aladin Lite · WiseView \(WISE images\)/);
+      for (const id of ["open-aladin", "open-wiseview"]) {
+        const a = pg.getByTestId(id);
+        assert.equal(await a.getAttribute("target"), "_blank");
+        assert.equal(await a.getAttribute("rel"), "noopener noreferrer");
+      }
+      const al = new URL(await pg.getByTestId("open-aladin").getAttribute("href"));
+      assert.equal(al.origin + al.pathname, "https://aladin.cds.unistra.fr/AladinLite/");
+      assert.ok(Math.abs(Number(al.searchParams.get("ra")) - 76.956) < 0.01 && Math.abs(Number(al.searchParams.get("dec")) - 30.401) < 0.01, al.href);
+      const wv = new URL(await pg.getByTestId("open-wiseview").getAttribute("href"));
+      const q = new URLSearchParams(wv.hash.slice(1));
+      assert.equal(wv.origin + wv.pathname, "http://byw.tools/wiseview");
+      assert.ok(Math.abs(Number(q.get("ra")) - 76.956) < 0.01 && Math.abs(Number(q.get("dec")) - 30.401) < 0.01, wv.href);
+      await pg.close();
+    });
+  }
+
   test("round 1d: a ?star= link to a preset with no stored result starts nothing and offers a live run; a running live run can be cancelled and says the server may still finish", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });

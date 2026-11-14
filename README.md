@@ -401,7 +401,6 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ### Features
 
-- **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView, so users can continue in the tools the community already uses.
 - **NEOSSat images**, not only the list of observations from CADC, so the same patch of sky can be seen by a second telescope next to SPHEREx.
 
 ### Community and education
