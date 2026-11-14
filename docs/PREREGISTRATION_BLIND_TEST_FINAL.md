@@ -65,4 +65,10 @@ Round 2 and its Amendment 1, and the calibration and deep-field results they cit
 
 ## Deviations
 
-None yet.
+**1. The list was drawn once, and it does not follow the registered control rule. The download stage has not been run.** No rule above is changed by this entry. No cutout of any listed target has been downloaded and no target has been measured, so there is no result.
+
+- *Transport.* The archive stops an anonymous query after 60 seconds, so the long catalogue query was asked in ascending `source_id` slices. The query, its order and its row limit are unchanged.
+- *Interrupted attempt.* A first attempt ended before it wrote a list. Its printed rows are the same as the first rows of the attempt that did write one.
+- *The defect.* The registered rule takes, for each variable, the stable candidate with the lowest `source_id` **in the same sky cell**. The draw script instead keeps only the first stable candidates in `source_id` order, about 3,000 of them, and matches inside that set. A Gaia `source_id` encodes the position on the sky, so all of them lie in one small patch (the controls found are near right ascension 45°, declination 0°). The list has 24 variables and only 3 controls, all in one cell.
+- *What follows.* The design condition (controls in at least 5 cells) is not met, and with 3 controls S2 could only be inconclusive. Running the download once on this list would use up the single run on a test that cannot pass or fail its second criterion.
+- *State.* **NOT RUN.** The list and its SHA-256 are committed as drawn (`submission/blind_test_round2/`). Whether to correct the script and draw the controls again (which would be a second draw, recorded as such), to run the list as it is, or to leave the test unrun is the owner's decision.
