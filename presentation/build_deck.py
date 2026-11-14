@@ -10,6 +10,7 @@ time, so the deck cannot drift from the report and the Judge Mode page.
 import csv
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -23,6 +24,8 @@ from pptx.util import Inches, Pt  # noqa: E402
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+import pdf_stamps  # noqa: E402
 FIG = ROOT / "report" / "figures"
 EVID = ROOT / "submission" / "evidence"
 SCR = HERE / "screens"
@@ -237,6 +240,7 @@ text(s, [("Most tools hide the pairs they cannot use. HIPPARCHUS draws them.", A
 # 5. VALIDITY
 s = slide("Validity: we try to break our own result", "5 · VALIDITY")
 pic(s, stability_png(), 0.6, 1.55, w=5.6)
+ctl = ev["control_floor"]["pooled_estimate"]
 bm = json.loads((ROOT / "submission" / "benchmark" / "results.json").read_text())["metrics"]["held_out"]
 fs, fp = bm["false_positive_rate_objects_stable"], bm["false_positive_rate_pairs_stable"]
 comp = json.loads((ROOT / "submission" / "benchmark" / "injection_completeness.json").read_text())
@@ -250,8 +254,9 @@ lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_hol
          (f"SIMULATED stars injected into {c6['n_pairs']} real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 13),
          (f"Held-out benchmark (fixed in advance): {bm['completeness']['k']}/{bm['completeness']['n']} variables found, but "
           f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 13),
-         ("One floor definition everywhere; the floor rests on N = 6 control ratios and is poorly constrained. Experimental "
-          "checks stay labelled EXPERIMENTAL; HIPPARCHUS has not found Planet X.", ACC, 13, True)]
+         (f"One published floor everywhere; it rests on N = 6 control ratios and is poorly constrained. EXPERIMENTAL: 24 later "
+          f"control stars give {100 * ctl['floor']:.1f}% (68%: {100 * ctl['interval_68'][0]:.1f} to {100 * ctl['interval_68'][1]:.1f}%), "
+          "shown beside it, changing no verdict. HIPPARCHUS has not found Planet X.", ACC, 13, True)]
 text(s, lines, 6.5, 1.55, 6.3, 5.3, 13)
 text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness_current_floor.json).",
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
@@ -259,18 +264,18 @@ text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: 
 # 6. RELEVANCE
 s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · RESULTS ARE REAL, THE MAP IS SIMULATED")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
-        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star differs by 14% ± 9%)"),
+        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star: 14% ± 9%)"),
         ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no clear change"),
         ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
 for r, row in enumerate(rows):
     y = 1.65 + r * 0.62
     panel(s, 0.6, y, 7.6, 0.54, PANEL if r else _h("row"))
     for c, (v, x, w) in enumerate(zip(row, (0.75, 3.1, 4.2, 5.2), (2.3, 1.0, 1.0, 3.0))):
-        text(s, str(v), x, y + 0.06, w, 0.4, 13, bold=(r == 0), color=ACC if r == 0 else TXT)
-pic(s, ROOT / "report" / "figures" / "planetx_sensitivity_map.png", 0.6, 4.1, w=7.0)
+        text(s, str(v), x, y + 0.06, w, 0.4, 11 if (r and c == 3) else 13, bold=(r == 0), color=ACC if r == 0 else TXT)
+pic(s, ROOT / "report" / "figures" / "planetx_sensitivity_map.png", 0.6, 4.1, w=5.9)
 text(s, [("SIMULATED, not a detection limit: injected slow movers in the real RW Aur cutouts. The blind spot is geometry: a Planet-X-like mover has moved a whole cutout width after 19 to 50 days at the earliest, "
           "the accepted pairs are 182 to 371 days apart. HIPPARCHUS has not found Planet X.", WARN, 10),
-         ("Each challenge objective maps to a feature or an honest \"not done\" in the README table.", MUTED, 10)], 0.6, 6.35, 7.6, 0.6, 10)
+         ("Each challenge objective maps to a feature or an honest \"not done\" in the project documentation.", MUTED, 10)], 0.6, 5.92, 7.7, 0.9, 10)
 pic(s, TESTER / "02_rw_aur_result.png", 8.5, 1.65, w=4.3)
 text(s, f"RW Aurigae in the app: ×{best['flux_ratio']:.2f}, with its sentence and its limits." if "flux_ratio" in best else "RW Aurigae in the app.", 8.5, 4.6, 4.3, 0.6, 10, color=MUTED)
 vcol = {"Changed": OK, "Likely changed, not confirmed": WARN, "Not confirmed": WARN, "No clear change": MUTED, "We can't tell": WARN, "not measurable": WARN}
@@ -310,4 +315,5 @@ prs.save(OUT)
 assert len(prs.slides) == 7
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", str(OUT), "--outdir", str(HERE)], check=True,
                capture_output=True)
+pdf_stamps.blank(OUT.with_suffix(".pdf"))
 print(OUT, len(prs.slides), "slides")

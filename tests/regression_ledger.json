@@ -1283,6 +1283,36 @@
      "name": "test_a_small_negative_before_a_unit_keeps_its_sign"
     }
    ]
+  },
+  {
+   "id": "slides-current-wording",
+   "description": "The slides show the later control floor beside the published one, the current verdict words and no overflowing text",
+   "tests": [
+    {
+     "file": "backend/tests/test_deck_floor.py",
+     "name": "test_slides_show_the_later_control_floor_and_the_current_verdicts"
+    }
+   ]
+  },
+  {
+   "id": "bundle-reports-rebuilt",
+   "description": "The stored bundle reports carry the floor sentences, the noise marking, the blank-sky name and the no clear change wording",
+   "tests": [
+    {
+     "file": "backend/tests/test_bundle.py",
+     "name": "test_stored_bundle_reports_carry_the_current_wording"
+    }
+   ]
+  },
+  {
+   "id": "pdf-build-stamps",
+   "description": "Presentation-only PDFs carry no build timestamp",
+   "tests": [
+    {
+     "file": "backend/tests/test_pdf_stamps.py",
+     "name": "test_presentation_pdfs_have_no_build_timestamp"
+    }
+   ]
   }
  ]
 }

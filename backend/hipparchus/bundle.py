@@ -74,7 +74,7 @@ CASES = {
                      ".venv/bin/python -m hipparchus.bundle verify ../submission/bundles/barnard.zip"],
     },
     "wise0855": {
-        "title": "WISE 0855-0714: no change at the limit of the data",
+        "title": "WISE 0855-0714: no clear change, at the limit of the data",
         "kind": "change", "target_id": "wise0855",
         "evidence": "wise0855_spherex-d6.json", "graph": "graph_wise0855_spherex-d6.json",
         "code": _STATIC_CODE + ["scripts/reproduce_evidence.py", "scripts/reproduce_validation.py",

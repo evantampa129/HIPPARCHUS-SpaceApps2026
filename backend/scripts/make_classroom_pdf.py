@@ -6,11 +6,14 @@ docs/CLASSROOM_WORKSHEET.md (which adds screenshots) and says the same things th
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 # Repository root, the output PDF and the public address of the live app that the activity links to.
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+import pdf_stamps  # noqa: E402
 OUT = ROOT / "docs" / "classroom.pdf"
 APP = "https://evantampa129-hipparchus.hf.space"
 
@@ -47,6 +50,7 @@ def build() -> Path:
         h = Path(d) / "c.html"
         h.write_text(html(), encoding="utf-8")
         subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={OUT}", h.as_uri()], check=True, capture_output=True, timeout=120)
+        pdf_stamps.blank(OUT)
     return OUT
 
 

@@ -127,3 +127,16 @@ def test_prebuilt_bundles_match_published_evidence():
             pytest.skip("bundles not built yet")
         man = json.loads(zipfile.ZipFile(z).read(f"{case}/manifest.json"))
         assert man["evidence_files"][0]["sha256"] == _sha(EVID / spec["evidence"])
+
+
+def test_stored_bundle_reports_carry_the_current_wording():
+    import zipfile
+    from pathlib import Path
+    reports = Path(__file__).resolve().parents[2] / "submission" / "bundles" / "reports"
+    for name in ("rw_aur", "barnard", "wise0855"):
+        html = (reports / f"{name}.html").read_text()
+        assert "data-testid='report-floors'" in html and "3.1%" in html and "EXPERIMENTAL" in html, name
+    wise = (reports / "wise0855.html").read_text()
+    assert "no clear change" in wise and "no change at the limit" not in wise
+    assert "dominated by noise" in wise
+    assert "Blank-sky null test" in (reports / "rw_aur.html").read_text()

@@ -33,3 +33,13 @@ def test_slide_counts_come_from_the_evidence():
     assert f"{len(rw['comparisons'])} of {n * (n - 1) // 2:,} pairs pass" in t
     refused = sum(1 for _ in (ROOT / "submission" / "evidence" / "refused_pairs.csv").open()) - 1
     assert f"Download all {refused:,} refused pairs" in t
+
+
+def test_slides_show_the_later_control_floor_and_the_current_verdicts():
+    t = _text()
+    c = json.loads((ROOT / "submission" / "evidence" / "control_floor.json").read_text())["pooled_estimate"]
+    lo, hi = c["interval_68"]
+    assert f"EXPERIMENTAL: 24 later control stars give {100 * c['floor']:.1f}% (68%: {100 * lo:.1f} to {100 * hi:.1f}%)" in t
+    verdicts = {x["id"]: x for x in json.loads((ROOT / "submission" / "evidence" / "target_verdicts.json").read_text())["targets"]}
+    assert f"{verdicts['wise0855']['name']}: {verdicts['wise0855']['verdict']}" in t
+    assert "no significant change" not in t.lower() and "reviewed" not in t.lower()

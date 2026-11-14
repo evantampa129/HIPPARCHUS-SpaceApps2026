@@ -12,12 +12,15 @@ import html
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
 
 # Paths, button labels for each kind of result, evidence file of each case and the fixed zip file date.
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+import pdf_stamps  # noqa: E402
 OUT = ROOT / "docs"
 ZIP = OUT / "hipparchus_everything.zip"
 LABEL = {"likely": "Likely changed, not confirmed", "refused": "We can't tell: comparison refused", "notsig": "No clear change", "changed": "Changed"}
@@ -73,6 +76,7 @@ def build() -> Path:
             pdf = tmp / f"case_{c['id']}.pdf"
             subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", h.as_uri()],
                            check=True, capture_output=True, timeout=120)
+            pdf_stamps.blank(pdf)
             files[f"cases/{c['id']}_one_page.pdf"] = pdf
         files["report.pdf"] = ROOT / "report" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
         files["slides.pdf"] = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
