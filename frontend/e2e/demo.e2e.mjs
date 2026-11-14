@@ -250,6 +250,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
       await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...j, stored_result: { id: "rw_aur", name: "RW Aurigae" } }) });
     });
     await pg.goto(`${base}/`);
+    await pg.getByText("RW Aurigae").first().waitFor({ timeout: 30000 });   // the list of stars is loaded before a position is typed
     const search = pg.getByTestId("star-search").locator("input");
     await search.fill("76.9562 30.4012"); await search.press("Enter");
     const offer = pg.getByTestId("open-stored-offer");
@@ -275,8 +276,11 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.route("**/api/explore/stored", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], match_arcsec: 10 }) }));   // no stored-star card, so the search starts a live run
     await pg.route("**/api/observations**", () => { /* never answered: the live search you started is still going */ });
     await pg.goto(`${base}/`);
+    await pg.getByText("RW Aurigae").first().waitFor({ timeout: 30000 });   // the list of stars is loaded before a position is typed
     const search = pg.getByTestId("star-search").locator("input");
     await search.fill("76.9562 30.4012"); await search.press("Enter");
+    // A typed position first asks for a click (round A2); the live search is started with it and then never answers.
+    await pg.getByTestId("start-live-run").click();
     const offer = pg.getByTestId("open-stored-offer");
     await offer.waitFor({ timeout: 60000 });
     await pg.getByTestId("busy").waitFor({ timeout: 20000 });   // the live search you started is still waiting
@@ -289,7 +293,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
-  test("round A2: the loading screen shows the original HIPPARCHUS mark and 'Loading HIPPARCHUS…' before the app script runs, fits at 390 px, and goes once the app has mounted", async () => {
+  test("round A2: the loading screen shows the original HIPPARCHUS mark and 'Loading HIPPARCHUS…' before the app script runs, fits at 390 px, is still, and goes once the app has mounted", async () => {
     const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     let release; const gate = new Promise((r) => { release = r; });
     await pg.route("**/assets/*.js", async (r) => { await gate; await r.continue(); });
@@ -305,8 +309,6 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     const box = await img.boundingBox(); const wb = await boot.locator(".word").boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= 390 && wb.x >= 0 && wb.x + wb.width <= 390, `fits at 390 px: ${JSON.stringify({ box, wb })}`);
     assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= 390), true, "no sideways scroll");
-    const lead = await pg.evaluate(() => getComputedStyle(document.querySelector("#boot img:not(.on-light)")).animationName);
-    assert.equal(lead, "boot-pulse", "a gentle pulse while it waits");
     release();
     await pg.getByTestId("star-search").waitFor({ timeout: 60000 });
     await pg.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 5000 });

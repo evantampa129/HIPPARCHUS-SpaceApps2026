@@ -379,6 +379,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
   test("the embed layout shows no logo", async () => {
     await page.goto(`${base}/?embed=1`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    await page.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 5000 });   // the loading screen (it has the mark) is gone once the app is up
     assert.equal(await page.locator("img").count(), 0);
   });
 });
