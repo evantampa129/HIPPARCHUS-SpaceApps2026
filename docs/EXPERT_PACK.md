@@ -11,7 +11,7 @@ Can two SPHEREx exposures of the same star be compared at all, and if they can, 
 1. Cutouts of SPHEREx DR1 and QR3 from NASA/IPAC IRSA, with SHA-256 checksums, and a per-epoch record of the detector, the wavelength at the star and the flag planes.
 2. A pair is used only if both exposures are on the same detector, the wavelength at the star differs by at most half a channel, and neither has a flagged or saturated pixel in the aperture.
 3. Aperture photometry with a sky annulus, zodiacal light removed, with formal errors from the variance plane.
-4. A 5σ rule on the formal error, plus a calibration floor measured from control stars: a central and a conservative value (2.3% and 10.0%).
+4. A 5σ rule on the formal error, plus a calibration floor measured from control stars: a central and a conservative value (2.3% and 10.0%). EXPERIMENTAL: a later run on 24 control stars measured a pooled floor of 3.1% (68% interval 3.0% to 3.3%), beside the published 2.3%; no verdict changed ([`control_floor.json`](../submission/evidence/control_floor.json)).
 5. Self-challenge: the result is repeated with other apertures, sky annuli, masks, calibration choices and wavelength rules, and each pair is dropped in turn. The fraction of settings in which a claim holds is reported.
 
 ## Results (all from stored evidence in `submission/evidence/`)

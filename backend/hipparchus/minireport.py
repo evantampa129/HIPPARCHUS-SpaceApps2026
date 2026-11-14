@@ -24,7 +24,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from hipparchus import calibration_floor
+from hipparchus import calibration_floor, floor_text
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
 from hipparchus.display_verdict import report_word, verdict_sentence
 
@@ -205,7 +205,8 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
              "<b>change</b>" if c["changed"] else "no"] for c in comps]
     verdict = (f"{len(changed)} of {len(comps)} valid pairs differ by at least {_f(cfg['detection_sigma'], 1)}σ."
                if comps else "No pair passed the checks, so the tool makes no brightness claim for this target.")
-    s.append(("Measurement", f"<p><b>{_e(verdict)}</b> Aperture photometry, radius {_f(cfg['aperture_radius_px'], 1)} px, "
+    s.append(("Measurement", f"<p data-testid='report-floors'>{_e(floor_text.pair_sentence(comps))}</p><p>{_e(floor_text.control_sentence())}</p>"
+              f"<p><b>{_e(verdict)}</b> Aperture photometry, radius {_f(cfg['aperture_radius_px'], 1)} px, "
               f"sky annulus {_f(cfg['sky_annulus_px'][0], 1)}-{_f(cfg['sky_annulus_px'][1], 1)} px, after reprojecting one "
               f"epoch onto the other.</p>"
               + (_table(["epoch a", "epoch b", "dt (d)", "λ (µm)", "flux a", "flux b", "ratio b/a", "σ", "verdict"], rows) if rows else "")))
@@ -247,7 +248,7 @@ def _change_sections(case: str, evidence_dir: Path) -> list[tuple[str, str]]:
               "visits leaks into the ratio for small apertures (see the robustness grid).</li>"
               "<li>Only pairs at matching wavelength are compared, so most possible pairs are refused by design.</li>"
               "<li>Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.</li>"
-              "<li>Coordinates centre the cutout only; a fast-moving star is followed by re-centroiding.</li></ul>"))
+              "<li>Photometry is taken at one fixed sky position; a star that has moved out of the aperture is not followed.</li></ul>"))
 
     cut = [e["provenance"]["cutout"]["url"] for e in ev["epochs"] if e["provenance"].get("cutout")]
     s.append(("Links", "<ul>" + "".join(f"<li>{_link('https://doi.org/' + d, d)} ({_e(r)})</li>" for r, d in sorted(dois))

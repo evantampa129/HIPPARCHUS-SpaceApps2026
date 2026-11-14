@@ -36,7 +36,7 @@ from hipparchus import (
     target_evidence,
 )
 from hipparchus import fov as fovmod
-from hipparchus import calibration_floor, position
+from hipparchus import calibration_floor, floor_text, position
 from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
 from hipparchus.errors import CodedHTTPException, install as install_error_codes
@@ -441,6 +441,9 @@ def _finish_analysis(r: dict, size_deg: float, aid: str | None = None) -> str:
         if ep_a is not None:
             c["sr_per_pixel"] = float(u.Quantity(ep_a.wcs.proj_plane_pixel_area(), u.deg ** 2).to_value(u.sr))
     r["calibration_floor"] = ({k: floor[k] for k in ("floor", "interval_68", "upper_95", "n_ratios", "method", "label", "caveats")} if floor else None)
+    control = floor_text.control_floor()
+    if r["calibration_floor"] and control:
+        r["calibration_floor"]["control_floor"] = control   # optional field: the EXPERIMENTAL value shown beside the published one
     return aid
 
 
@@ -682,12 +685,30 @@ def analysis_checks(aid: str, target: str | None = Query(None, max_length=64)) -
     return _public(target_checks.build(analysis, rob))
 
 
+def _report_identity(r: dict, pub: dict) -> dict:
+    """Name a report of a preset position: the target and its coordinates, and "stored result" when every exposure came from the stored cutouts."""
+    if pub.get("target_evidence"):
+        return pub
+    ra, dec, det = pub.get("ra"), pub.get("dec"), pub.get("detector")
+    t = next((t for t in TARGETS + LIVE_PRESETS if (ra, dec, det) == (t["ra"], t["dec"], t["detector"])), None)
+    if t is None:
+        return pub
+    cap = pub.get("epoch_cap")
+    stored = (r.get("archive_status") != "live" and not pub.get("failed_downloads") and _stored_preset(ra, dec, det)
+              and not (cap and cap.get("available") is not None and cap["available"] > cap.get("used", 0)))
+    why = f"Stored result of the preset target {t['name']}." if stored else f"Live analysis of the preset target {t['name']}."
+    out = {**pub, "target": {"name": t["name"], "ra": ra, "dec": dec, "why": why}}
+    if stored:
+        out["target_evidence"] = {"name": t["name"]}
+    return out
+
+
 @app.get("/analysis/{aid}/report.tex.zip")
 def report_tex_zip(aid: str) -> Response:
     """The LaTeX source of this analysis as a zip (report.tex, figures, evidence.json). The PDF route compiles the same source when TeX is installed."""
     from hipparchus import minireport_tex
     r = _get(aid)
-    pub = json.loads(json.dumps(_public(r), allow_nan=False))
+    pub = _report_identity(r, json.loads(json.dumps(_public(r), allow_nan=False)))
     if not pub.get("comparisons") and not pub.get("epochs"):
         raise HTTPException(404, "This analysis has no epochs to report.")
     return Response(minireport_tex.live_source_zip(pub), media_type="application/zip",
@@ -699,7 +720,7 @@ def report_pdf(aid: str) -> Response:
     """The report of this analysis as a PDF, compiled on the server from the same report.tex the .tex.zip holds (no shell escape, time and size limits)."""
     from hipparchus import minireport, minireport_tex, pdf_compile
     r = _get(aid)
-    pub = json.loads(json.dumps(_public(r), allow_nan=False))
+    pub = _report_identity(r, json.loads(json.dumps(_public(r), allow_nan=False)))
     pub.pop("generated_at", None)
     if not pub.get("comparisons") and not pub.get("epochs"):
         raise HTTPException(404, "This analysis has no epochs to report.")

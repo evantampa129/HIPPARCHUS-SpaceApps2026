@@ -42,12 +42,14 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | zp.det2_scatter | 3.7% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
 | zp.det3_scatter | 3.9% | `zero_point_run.json` | experimental_real_observation | README, Judge Mode |
 | floor.n_control | N=6 | `floor_pair_table.json` | experimental_real_observation | README, Judge Mode, report, app, portal |
+| floor.control_pooled | 3.1% | `control_floor.json` | experimental_real_observation | README, Judge Mode |
+| floor.control_interval | 3.0% to 3.3% | `control_floor.json` | experimental_real_observation | README, Judge Mode |
 | rw_aur.sigma_central | 25.7σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | rw_aur.sigma_conservative | 6.1σ | `rw_aur_spherex-d1.json` | experimental_real_observation | README, Judge Mode, portal |
 | wise0855.max_sigma_2dp | 1.93σ | `wise0855_spherex-d6.json` | validated_real_observation | README, Judge Mode |
 | planetx.sim_half_recovery | 4 to 6 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
 | planetx.sim_full_recovery | 6 to 8 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode |
-| planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, report, app |
+| planetx.sim_motion | 0.6 to 1.4 | `planetx_sensitivity_map.json` | synthetic_test | README, Judge Mode, app |
 | blind.var_detected | 1 of 1 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |
 | blind.var_refused | 9 of 10 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |
 | blind.stable_flagged | 3 of 5 | `blind_test.json` | experimental_real_observation | README, Judge Mode, report, app |

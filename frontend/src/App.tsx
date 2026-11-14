@@ -1610,6 +1610,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
           95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}% ({fmtSize(floorMag(r.calibration_floor.upper_95) ?? NaN)} mag)), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
           "Significant with floor" is decided with the conservative value, the 95% upper limit; the central value is shown beside it. Both sit next to the
           statistical significance and replace nothing; the detection rule is unchanged.
+          {r.calibration_floor.control_floor && <span data-testid="control-floor-note"> EXPERIMENTAL: a later run on 24 control stars measured {(100 * r.calibration_floor.control_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.control_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.control_floor.interval_68[1]).toFixed(1)}%). It replaces no published number and changes no verdict.</span>}
         </p>
       )}
     </section>

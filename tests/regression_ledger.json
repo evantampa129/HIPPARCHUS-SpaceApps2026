@@ -925,6 +925,24 @@
      "name": "the aperture, the cutout and outside the cutout are told apart, and one day is singular"
     }
    ]
+  },
+  {
+   "id": "stored-report-identity",
+   "description": "Stored reports name their target, say stored result only for stored data, and show both floors and the experimental one",
+   "tests": [
+    {
+     "file": "backend/tests/test_stored_report_identity.py",
+     "name": "test_a_stored_preset_is_named_and_called_stored"
+    },
+    {
+     "file": "backend/tests/test_stored_report_identity.py",
+     "name": "test_every_stored_case_shows_both_floors_in_html_and_latex"
+    },
+    {
+     "file": "backend/tests/test_stored_report_identity.py",
+     "name": "test_a_live_run_of_a_preset_is_named_but_not_called_stored"
+    }
+   ]
   }
  ]
 }

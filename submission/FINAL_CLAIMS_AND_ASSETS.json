@@ -680,6 +680,45 @@
    ]
   },
   {
+   "id": "floor.control_pooled",
+   "status": "experimental_real_observation",
+   "claim": "EXPERIMENTAL pooled floor measured on 24 control stars, shown beside the published floor.",
+   "caveat": "The pairs share epochs; it replaces no published number.",
+   "value": 0.0313,
+   "display": "3.1%",
+   "evidence": "submission/evidence/control_floor.json",
+   "evidence_sha256": "6466c48bb5f8d9cad214324681d6f6c442a2601400a11ad8a72d744d77d33835",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.control_interval",
+   "status": "experimental_real_observation",
+   "claim": "68% interval of the control-star floor.",
+   "caveat": "Optimistic: the pairs share epochs.",
+   "value": [
+    0.0297,
+    0.0331
+   ],
+   "display": "3.0% to 3.3%",
+   "evidence": "submission/evidence/control_floor.json",
+   "evidence_sha256": "6466c48bb5f8d9cad214324681d6f6c442a2601400a11ad8a72d744d77d33835",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
    "id": "rw_aur.sigma_central",
    "status": "experimental_real_observation",
    "claim": "Significance of the largest RW Aur change with the central floor.",
@@ -743,7 +782,7 @@
    ],
    "display": "4 to 6",
    "evidence": "submission/evidence/planetx_sensitivity_map.json",
-   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "evidence_sha256": "c57733938afcc7edf84a50a418e3448a3d470a0b53b4c6bb462bdddaf197ebb6",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -764,7 +803,7 @@
    ],
    "display": "6 to 8",
    "evidence": "submission/evidence/planetx_sensitivity_map.json",
-   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "evidence_sha256": "c57733938afcc7edf84a50a418e3448a3d470a0b53b4c6bb462bdddaf197ebb6",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"
@@ -785,7 +824,7 @@
    ],
    "display": "0.6 to 1.4",
    "evidence": "submission/evidence/planetx_sensitivity_map.json",
-   "evidence_sha256": "28a260735f7a66f7bd96b48119ed41b0b68fbc535e0c959e70a5e2a31c9e919b",
+   "evidence_sha256": "c57733938afcc7edf84a50a418e3448a3d470a0b53b4c6bb462bdddaf197ebb6",
    "datasets": {
     "DR1": "10.26131/IRSA678",
     "QR3": "10.26131/IRSA662"

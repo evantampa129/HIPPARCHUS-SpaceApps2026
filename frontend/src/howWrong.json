@@ -9,7 +9,7 @@
  "rows": [
   {
    "problem": "The error allowance rests on very few stars.",
-   "why": "The calibration floor uses N=6 control ratios, all from one field.",
+   "why": "The calibration floor uses N=6 control ratios, all from one field. A later EXPERIMENTAL run on further control stars measured 3.1% (68% interval 3.0% to 3.3%), above the published central floor.",
    "type": "Improves with more data",
    "now": "We show a central floor (2.3%) and a cautious one (10.0%). Thresholds stay frozen.",
    "next": "More control stars from more SPHEREx fields.",

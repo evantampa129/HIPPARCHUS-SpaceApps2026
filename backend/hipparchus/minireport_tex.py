@@ -24,7 +24,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from hipparchus import calibration_floor, minireport
+from hipparchus import calibration_floor, floor_text, minireport
 from hipparchus.bundle import CASES, EVIDENCE, ROOT
 from hipparchus.display_verdict import report_word, run_verdict, verdict_sentence
 
@@ -228,6 +228,8 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     P.table("Pairs refused, by reason.", ["reason", "pairs"], [[esc(k), str(v)] for k, v in sorted(ev["refused_pairs"].items(), key=lambda kv: -kv[1])], "lr")
 
     P.section("Result")
+    P.p(esc(floor_text.pair_sentence(comps)).replace("σ", r"$\sigma$"))
+    P.p(esc(floor_text.control_sentence()))
     if comps:
         P.p(f"{num(len(changed))} of {num(len(comps))} valid pairs differ by at least {num(cfg['detection_sigma'], 1)}$\\sigma$.")
         rows = [[mono(c["a"]), mono(c["b"]), num(c["dt_days"]), num(c["lambda_a_um"], 3),
@@ -271,7 +273,7 @@ def _change_ev(ev: dict, P: _Paper, vt: dict | None, rob: dict | None, source: s
     P.items(["The aperture is a fixed circle, not a PSF fit; a change in PSF width between visits leaks into the ratio for small apertures (see the robustness grid).",
              "Only pairs at matching wavelength are compared, so most possible pairs are refused by design.",
              "Fluxes are in MJy/sr summed over aperture pixels; the ratio is the claim, not an absolute calibration.",
-             "Coordinates centre the cutout only; a fast-moving star is followed by re-centroiding."])
+             "Photometry is taken at one fixed sky position; a star that has moved out of the aperture is not followed."])
 
     cut = [e["provenance"]["cutout"]["url"] for e in ev["epochs"] if e["provenance"].get("cutout")]
     P.section("References")
@@ -362,6 +364,9 @@ def render_tex_live(ev: dict) -> str:
     sha = hashlib.sha256(json.dumps(ev, indent=1, sort_keys=True).encode()).hexdigest()
     pos = f"RA {ev['ra']:.4f}, Dec {ev['dec']:.4f}, {ev['detector']}"
     stored = stored_name(ev)
+    named = (ev.get("target") or {}).get("name")
+    if named and not stored:
+        return _wrap(f"HIPPARCHUS live analysis of {named}", "Live analysis of a preset target; not a published result and not recomputed here.", "evidence.json", sha, P.text())
     if stored:
         return _wrap(f"HIPPARCHUS: stored result of {stored}", f"This is the stored result of {stored}, built from checked stored files and not recomputed here.", "evidence.json", sha, P.text())
     return _wrap(f"HIPPARCHUS live analysis: {pos}", "Live analysis; not a published result and not recomputed here.", "evidence.json", sha, P.text())

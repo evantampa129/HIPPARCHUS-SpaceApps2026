@@ -85,7 +85,8 @@ export interface Analysis {
   // Present only when the analysis was asked for a non-default field of view (arcmin); absent means the default 3 arcmin.
   fov_arcmin?: number;
   // The calibration floor measured from the stored control stars (EXPERIMENTAL), with its interval and method; null when none is stored.
-  calibration_floor?: { floor: number; interval_68: [number, number]; upper_95: number; n_ratios: number; method: string; label: string; caveats: string[] } | null;
+  calibration_floor?: { floor: number; interval_68: [number, number]; upper_95: number; n_ratios: number; method: string; label: string; caveats: string[];
+    control_floor?: { floor: number; interval_68: [number, number]; label: string } | null } | null;
   epochs: Epoch[]; failed_downloads: unknown[];
   refused_pairs: Record<string, number>;
   comparisons: Pair[]; null_tests: Pair[];
