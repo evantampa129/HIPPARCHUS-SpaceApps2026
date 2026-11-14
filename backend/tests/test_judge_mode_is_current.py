@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-FILM = "hipparchus_aethenova_29s"
+FILM = "hipparchus_demo_30s"
+CAP = "hipparchus_aethenova_29s"  # the caption files keep their names (the first film's .en.srt name must stay removed)
 REBUILD = "rebuild with: cd backend && HIPPARCHUS_OFFLINE=1 HIPPARCHUS_PUBLIC=1 .venv/bin/python scripts/make_judge_site.py"
 
 # Judge Mode file  ->  the source it must be a byte-for-byte copy of.
@@ -28,7 +29,7 @@ ZIP_MEMBERS = {
     "report.pdf": "report/HIPPARCHUS_AETHENOVA_FINAL.pdf",
     "slides.pdf": "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf",
     f"film/{FILM}.mp4": f"video/{FILM}.mp4",
-    f"film/{FILM}.en.vtt": f"video/{FILM}.en.vtt",
+    f"film/{CAP}.en.vtt": f"video/{CAP}.en.vtt",
 }
 
 
@@ -49,11 +50,11 @@ def test_judge_mode_serves_the_current_report_slides_and_film():
 
 def test_judge_mode_captions_are_the_current_captions_of_the_film():
     # Judge Mode writes the .vtt from the .srt (same words, WebVTT header and decimal point), and the film's own .vtt is built from the same source.
-    srt = (ROOT / "video" / f"{FILM}.en.srt").read_text()
+    srt = (ROOT / "video" / f"{CAP}.en.srt").read_text()
     expect = "WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", srt)
-    got = (DOCS / "media" / f"{FILM}.en.vtt").read_text()
+    got = (DOCS / "media" / f"{CAP}.en.vtt").read_text()
     assert got == expect, "docs/media captions differ from video/*.en.srt. " + REBUILD
-    assert (ROOT / "video" / f"{FILM}.en.vtt").read_text() == got, "video/*.en.vtt differs from the captions Judge Mode serves. " + REBUILD
+    assert (ROOT / "video" / f"{CAP}.en.vtt").read_text() == got, "video/*.en.vtt differs from the captions Judge Mode serves. " + REBUILD
 
 
 def test_the_download_zip_carries_the_current_report_slides_film_captions_and_evidence():

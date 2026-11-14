@@ -106,7 +106,7 @@ const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.loca
 const REPO_URL = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 // The film and the two PDFs are the files Judge Mode serves (the PDFs are copies of the committed ones, made by backend/scripts/make_judge_site.py).
-const FILM = `${JUDGE_MODE}media/hipparchus_aethenova_29s.mp4`;
+const FILM = `${JUDGE_MODE}media/hipparchus_demo_30s.mp4`;
 const CLASSROOM_PDF = `${JUDGE_MODE}classroom.pdf`;
 const REPORT_PDF = `${JUDGE_MODE}report.pdf`, SLIDES_PDF = `${JUDGE_MODE}slides.pdf`;
 

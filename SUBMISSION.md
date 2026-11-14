@@ -7,7 +7,7 @@ NASA Space Apps Challenge 2026, "Planet X and SPHEREx". One line per item a judg
 | Item | Where | Facts |
 |---|---|---|
 | The app | <https://evantampa129-hipparchus.hf.space> | Live app on Hugging Face Spaces. Check a target, see every result with its refusals, and open the "Why not?" checklist under it. |
-| Demo film | [`video/hipparchus_aethenova_29s.mp4`](video/hipparchus_aethenova_29s.mp4) | A 29-second film (measured 29.4 seconds, limit 30). English subtitles are burned into the picture, and also given as [`.srt`](video/hipparchus_aethenova_29s.en.srt) and [`.vtt`](video/hipparchus_aethenova_29s.en.vtt). |
+| Demo film | [`video/hipparchus_demo_30s.mp4`](video/hipparchus_demo_30s.mp4) | A 29-second film (measured 29.4 seconds, limit 30). English subtitles are burned into the picture, and also given as [`.srt`](video/hipparchus_aethenova_29s.en.srt) and [`.vtt`](video/hipparchus_aethenova_29s.en.vtt). |
 | Slide deck | [`presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf`](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) and [`.pptx`](presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx) | 7 slides including the title slide (limit 7), in English. A test counts them. |
 | Scientific report | [`report/HIPPARCHUS_AETHENOVA_FINAL.tex`](report/HIPPARCHUS_AETHENOVA_FINAL.tex) and [`.pdf`](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) | The full report. A shorter one is [`report/hipparchus_scientific_report.tex`](report/hipparchus_scientific_report.tex) and [`.pdf`](report/hipparchus_scientific_report.pdf). |
 | Judge Mode | <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/> (source: [`docs/index.html`](docs/index.html)) | Three finished results, every check, the pre-registered blind test with its result, and the evidence one click away. |

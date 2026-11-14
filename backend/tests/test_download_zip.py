@@ -13,7 +13,7 @@ def test_zip_contents_and_checksums():
     assert ZIP.exists(), "run backend/scripts/make_judge_site.py (it builds the zip)"
     with zipfile.ZipFile(ZIP) as z:
         names = set(z.namelist())
-        for need in ("README.txt", "report.pdf", "slides.pdf", "film/hipparchus_aethenova_29s.mp4",
+        for need in ("README.txt", "report.pdf", "slides.pdf", "film/hipparchus_demo_30s.mp4",
                      "cases/rw_aur_one_page.pdf", "cases/wise0855_one_page.pdf", "cases/barnard_one_page.pdf",
                      "evidence/rw_aur_spherex-d1.json", "evidence/barnard_spherex-d6.json", "evidence/wise0855_spherex-d6.json", "evidence/blind_test.json"):
             assert need in names, need

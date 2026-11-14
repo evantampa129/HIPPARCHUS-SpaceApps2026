@@ -10,7 +10,7 @@ const JUDGE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 const EVIDENCE: Record<string, string> = {
   rw_aur: "submission/evidence/rw_aur_spherex-d1.json", barnard: "submission/evidence/barnard_spherex-d6.json", wise0855: "submission/evidence/wise0855_spherex-d6.json",
 };
-const FILM = `${JUDGE}media/hipparchus_aethenova_29s.mp4`;
+const FILM = `${JUDGE}media/hipparchus_demo_30s.mp4`;
 // Tour order = the order of the gallery cards (audit L4/Q17).
 const GALLERY_ORDER = ["rw_aur", "wise0855", "barnard"];
 const blob = (p: string) => `${REPO}/blob/main/${p}`;

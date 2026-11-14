@@ -5,7 +5,7 @@
 ## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
 
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
-[Watch the 29-second film](video/hipparchus_aethenova_29s.mp4) ·
+[Watch the 29-second film](video/hipparchus_demo_30s.mp4) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
@@ -25,14 +25,14 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 ## At a glance
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
-> 2. Play the [29-second film](video/hipparchus_aethenova_29s.mp4) at the top of that page.
+> 2. Play the [29-second film](video/hipparchus_demo_30s.mp4) at the top of that page.
 > 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out; 8 of 1,540 pairs pass the checks ([evidence](submission/evidence/rw_aur_spherex-d1.json));
 >    **Barnard's Star refused**, flagged pixels on the star in all 58 epochs (saturation and related flags) ([evidence](submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](submission/evidence/naive_baseline.json)).
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
-[29-second film](video/hipparchus_aethenova_29s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
+[29-second film](video/hipparchus_demo_30s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
 
 <p>
 <img src="docs/img/ui_first_run.png" width="32%" alt="The first-run hint: three steps above the target form">
@@ -634,7 +634,7 @@ it lives in the code and the file that shows it working.
 |---|---|---|
 | A public-facing web tool for SPHEREx images | React app with an offline Judge Mode on GitHub Pages | [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) |
 | Users enter RA and Dec | Position form and `/position`, `/analyze` (`backend/hipparchus/api_position.py`, `api.py`) | [`test_position.py`](backend/tests/test_position.py) |
-| A series of images of the patch, like a little video | Chronological playback of usable epochs, and blink of any valid pair (`frontend/src/App.tsx`, `PixelViewer.tsx`) | [29 s film](video/hipparchus_aethenova_29s.mp4) |
+| A series of images of the patch, like a little video | Chronological playback of usable epochs, and blink of any valid pair (`frontend/src/App.tsx`, `PixelViewer.tsx`) | [29 s film](video/hipparchus_demo_30s.mp4) |
 | Test on Barnard's Star, WISE 0855 and RW Aurigae | Full analyses: refused, no significant change, measured change | [`barnard`](submission/evidence/barnard_spherex-d6.json), [`wise0855`](submission/evidence/wise0855_spherex-d6.json), [`rw_aur`](submission/evidence/rw_aur_spherex-d1.json) |
 | Test on Epsilon Indi B and R Draconis | v1.0 EXPERIMENTAL checks on 23 cutouts (cross-identification, forced photometry, registration) | [`eps_ind_b_bayes_factor.json`](submission/evidence/eps_ind_b_bayes_factor.json), [`forced_photometry_gaia.json`](submission/evidence/forced_photometry_gaia.json) |
 | Proper motion from centroids (ADV-05, EXPERIMENTAL) | per-epoch PSF centroids in world coordinates, weighted line fit, injection test, comparison with Gaia DR3 or a DOI-checked paper | [`proper_motion.json`](submission/evidence/proper_motion.json), [`proper_motion.png`](report/figures/proper_motion.png) |

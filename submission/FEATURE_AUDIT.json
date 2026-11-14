@@ -512,7 +512,7 @@
     "video/remotion/scripts/build.sh"
    ],
    "evidence": [
-    "video/hipparchus_aethenova_29s.mp4",
+    "video/hipparchus_demo_30s.mp4",
     "video/qc/ffprobe.txt"
    ],
    "tests": [],

@@ -19,7 +19,7 @@ def test_the_served_pdfs_are_the_committed_pdfs():
 def test_the_app_footer_and_judge_mode_link_the_plain_names():
     for name in ("report.pdf", "slides.pdf"):
         assert name in APP and f"href='{name}'" in PAGE, name
-    assert "media/hipparchus_aethenova_29s.mp4" in APP and "media/hipparchus_aethenova_29s.mp4" in PAGE, "the app plays the file Judge Mode plays"
+    assert "media/hipparchus_demo_30s.mp4" in APP and "media/hipparchus_demo_30s.mp4" in PAGE, "the app plays the file Judge Mode plays"
     assert (ROOT / "docs" / "media" / "hipparchus_aethenova_29s.en.vtt").exists()
     assert "LaTeX source on GitHub" in APP, "the .tex stays on GitHub only"
     assert not re.search(r"href='[^']*\.tex'", PAGE)
