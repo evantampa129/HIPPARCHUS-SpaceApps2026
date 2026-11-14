@@ -771,3 +771,9 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .suggested { list-style: none; margin: 0 0 var(--s-2, 8px); padding: 0; }
 .suggested li { margin: 0; }
 .suggested .linkish { text-align: left; font: inherit; }
+
+/* Round A2: the original mark, small, above the text of a waiting card. The soft pulse is off under prefers-reduced-motion. */
+.busy-logo { display: flex; justify-content: center; margin: 0 0 18px; }
+.busy-logo .logo-mark { height: 26px; }
+@keyframes busy-pulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .busy-logo .logo-mark-wrap { animation: busy-pulse 2.2s ease-in-out infinite; } }

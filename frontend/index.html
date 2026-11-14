@@ -27,22 +27,29 @@
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
   </head>
   <body>
-    <!-- The first thing a visitor sees, painted before any script runs: the lockup as plain inline SVG and CSS, a few hundred bytes. It is removed (200 ms fade at most)
-         the moment the app has mounted: there is no minimum display time and no artificial delay. The symbol is AI-generated, so it carries its small "AI-generated" label. -->
+    <!-- The first thing a visitor sees, painted before any script runs: the original HIPPARCHUS mark (the same files as the header, src/assets/logos) and "Loading HIPPARCHUS...",
+         as plain HTML and CSS. It is a fixed layer over the page, so removing it moves nothing. It is removed (150 ms fade at most) the moment the app has mounted: there is no
+         minimum display time and no artificial delay. The mark is AI-generated, so it carries its small "AI-generated" label. The soft pulse stops under prefers-reduced-motion. -->
     <style>
       #boot { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #0b1426; color: #e6e9f0; transition: opacity 150ms ease-out; }
       html[data-theme="light"] #boot { background: #ffffff; color: #141824; }
       #boot.boot-out { opacity: 0; pointer-events: none; }
-      #boot .lock { display: flex; align-items: center; gap: 14px; }
+      #boot .lock { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 90vw; }
       #boot .sym { position: relative; display: inline-flex; }
-      #boot .ai { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-sans); font-weight: 600; font-size: 8px; line-height: 1.1; opacity: 0.75; }
-      #boot .word { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: 0.04em; }
+      #boot .sym img { display: block; height: 64px; width: auto; max-width: 70vw; }
+      #boot .sym .on-light { display: none; }
+      html[data-theme="light"] #boot .sym .on-light { display: block; }
+      html[data-theme="light"] #boot .sym .on-dark { display: none; }
+      #boot .ai { position: absolute; left: 0; top: 100%; margin-top: 2px; white-space: nowrap; font: 400 9px/1 Jost, system-ui, sans-serif; opacity: 0.7; }
+      #boot .word { font-family: Jost, Futura, "Century Gothic", system-ui, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.2; letter-spacing: 0.04em; text-align: center; }
+      @keyframes boot-pulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: no-preference) { #boot .sym img { animation: boot-pulse 2.2s ease-in-out infinite; } }
       @media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
     </style>
-    <div id="boot" aria-hidden="true" data-testid="boot">
+    <div id="boot" role="status" data-testid="boot">
       <div class="lock">
-        <span class="sym"><svg width="52" height="30" viewBox="0 0 52 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 5v20M31 5v20M17 15h14"/><ellipse cx="24" cy="15" rx="22" ry="9" transform="rotate(-18 24 15)" stroke-width="1.6" opacity=".8"/></svg><span class="ai">AI-generated</span></span>
-        <span class="word">HIPPARCHUS</span>
+        <span class="sym"><img class="on-dark" src="/src/assets/logos/hipparchus_mark_light.webp" alt="HIPPARCHUS logo" width="573" height="310" /><img class="on-light" src="/src/assets/logos/hipparchus_mark_dark.webp" alt="HIPPARCHUS logo" width="573" height="310" /><span class="ai">AI-generated</span></span>
+        <span class="word">Loading HIPPARCHUS…</span>
       </div>
     </div>
     <div id="root"></div>
