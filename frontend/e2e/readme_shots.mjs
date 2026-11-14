@@ -71,6 +71,18 @@ const shots = {
     await page.getByTestId("series-card").screenshot({ path: out + "ui_movers.png" });
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_movers_player.png" }); await page.close();
   },
+  async animation() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-series").click();
+    await page.getByTestId("download-animation").waitFor();
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-animation").click()]);
+    await dl.saveAs("../local/animation_check.gif");
+    await page.waitForTimeout(600);
+    await page.getByTestId("epoch-section").screenshot({ path: out + "ui_animation.png" }); await page.close();
+  },
   async suggested_pairs() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);

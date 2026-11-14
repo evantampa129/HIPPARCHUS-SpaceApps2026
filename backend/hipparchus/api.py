@@ -437,6 +437,30 @@ def epoch_image(aid: str, obs_id: str) -> Response:
     return Response(render.epoch_png(ep.image, ep.bad, ep.x, ep.y, r["_limits"]), media_type="image/png")
 
 
+@app.get("/analysis/{aid}/animation.{fmt}")
+def epoch_animation(aid: str, fmt: str, speed: float = 1.0, flagged: bool = True) -> Response:
+    """The image series of the player as a GIF (or an MP4 when ffmpeg is installed), built from the same epoch images with the date burned into each frame."""
+    from hipparchus import animation
+    if fmt not in ("gif", "mp4"):
+        raise HTTPException(404, "The animation is a GIF or an MP4.")
+    if fmt == "mp4" and not animation.ffmpeg_available():
+        raise HTTPException(501, "MP4 needs ffmpeg, which is not installed on this server; the GIF is available.")
+    r = _get(aid)
+    seq = animation.sequence(r["_epochs"], flagged)
+    if len(seq) < 2:
+        raise HTTPException(409, "An animation needs at least two frames; this series has fewer.")
+    if "_limits" not in r:
+        r["_limits"] = render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in r["_epochs"] if e.usable] or
+                                             [r["_epochs"][0].image])
+    frames = [animation.burn_label(render.epoch_png(e.image, e.bad, e.x, e.y, r["_limits"]), (e.date_obs or "")[:10], not e.usable) for e in seq]
+    try:
+        body = animation.build_gif(frames, speed) if fmt == "gif" else animation.build_mp4(frames, speed)
+    except RuntimeError as exc:
+        raise HTTPException(500, str(exc)) from exc
+    return Response(body, media_type="image/gif" if fmt == "gif" else "video/mp4",
+                    headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.{fmt}"'})
+
+
 @app.get("/analysis/{aid}/pair/{pid}/{kind}.png")
 def pair_image(aid: str, pid: int, kind: str) -> Response:
     r = _get(aid)

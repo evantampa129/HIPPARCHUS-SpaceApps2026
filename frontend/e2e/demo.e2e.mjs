@@ -130,6 +130,11 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // The series can be downloaded as an animation: a GIF with one frame per epoch of the series.
+    const [dl] = await Promise.all([ex.waitForEvent("download"), ex.getByTestId("download-animation").click()]);
+    const gif = await (await import("node:fs/promises")).readFile(await dl.path());
+    assert.equal(gif.subarray(0, 6).toString("latin1"), "GIF89a", "a real GIF is saved");
+    assert.match(dl.suggestedFilename(), /\.gif$/);
     // C2: Gaia DR3 positions at the frame's date (the answer is served by the test; no network)
     await ex.route("**/gaia", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ label: "x", catalogue: "Gaia DR3 (gaiadr3.gaia_source)", epoch_year: 2026.1, shape: [20, 20], status: "ok", reason: null,
       sources: [{ id: "1", g: 8, ra: 1, dec: 1, x: 10, y: 10, moves: true }, { id: "2", g: 13, ra: 1, dec: 1, x: 4, y: 5, moves: false }] }) }));
