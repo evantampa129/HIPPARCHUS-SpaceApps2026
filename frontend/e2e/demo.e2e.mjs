@@ -114,6 +114,25 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.match(main, /refused/i);
   });
 
+  test("Explore: one click opens the image series; a refused star (Barnard, flagged epochs) still plays its frames with date, caption, step and loop", async () => {
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await ex.goto(`${base}/?ra=269.4463&dec=4.7667&detector=SPHEREx-D6&autorun=1`);
+    await ex.getByTestId("open-series").waitFor({ timeout: 90000 });
+    assert.equal(await ex.getByTestId("epoch-section").count(), 0, "closed until the visitor asks");
+    await ex.getByTestId("open-series").click();
+    await ex.getByTestId("epoch-section").waitFor();
+    assert.match(await ex.getByTestId("frame-date").innerText(), /^\d{4}-\d{2}-\d{2}$/, "the date is drawn on the frame");
+    assert.match(await ex.getByTestId("frame-caption").innerText(), /^Frame 1 of \d+, \d{4}-\d{2}-\d{2} UTC/);
+    assert.equal(await ex.getByTestId("show-flagged").isChecked(), true, "flagged frames are part of the series");
+    assert.equal(await ex.getByTestId("player-loop").isChecked(), true);
+    const first = await ex.getByTestId("frame-caption").innerText();
+    await ex.getByTestId("step-forward").click();
+    assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
+    await ex.getByTestId("step-back").click();
+    assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    await ex.close();
+  });
+
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
     await page.getByRole("button", { name: "WISE 0855-0714" }).click();
     await page.getByRole("button", { name: "1. Search archive" }).click();

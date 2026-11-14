@@ -62,3 +62,17 @@ test("only an epoch with a flag plane on the target is called flagged; any other
   assert.match(T.epochStatusText(edge), /^rejected: image only, not a measurement/); assert.match(T.epochStatusText(ep("f", 1, false)), /^flagged: image only/);
   assert.match(T.REJECTED_BANNER, /REJECTED EPOCH/);
 });
+
+test("stepping, looping, date and caption helpers", () => {
+  const seq = [ep("a", 1, true), ep("b", 2, false), ep("c", 3, true)];
+  assert.equal(T.stepEpoch(seq, "a", 1, false).obs_id, "b");
+  assert.equal(T.stepEpoch(seq, "a", -1, false).obs_id, "a", "no loop: stays on the first frame");
+  assert.equal(T.stepEpoch(seq, "a", -1, true).obs_id, "c", "loop wraps back");
+  assert.equal(T.stepEpoch(seq, "c", 1, true).obs_id, "a");
+  assert.equal(T.stepEpoch(seq, "c", 1, false).obs_id, "c");
+  assert.equal(T.keepsPlaying(seq, "c", false), false);
+  assert.equal(T.keepsPlaying(seq, "c", true), true);
+  assert.equal(T.stepEpoch([], "a", 1, true), undefined);
+  assert.match(T.frameCaption(seq, seq[1]), /^Frame 2 of 3, .*UTC, flagged: shown as an image, not a measurement\.$/);
+  assert.match(T.frameCaption(seq, seq[0]), /^Frame 1 of 3, .*UTC\.$/);
+});

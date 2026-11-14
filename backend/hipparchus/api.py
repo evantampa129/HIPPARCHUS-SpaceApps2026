@@ -218,6 +218,32 @@ def motion_track(target_id: str) -> dict:
             "epochs": [{k: r[k] for k in keep} for r in t["epochs"] if r.get("fit")]}
 
 
+PROPER_MOTION_PARALLAX = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_motion_parallax.json"
+
+
+@app.get("/motion_summary/{target_id}")
+def motion_summary(target_id: str) -> dict:
+    """The motion-first summary of a mover: speed and direction of the parallax-corrected fit, the catalogue values with their sources, and the old fit for comparison.
+
+    Display data from the stored evidence file (submission/evidence/proper_motion_parallax.json, a separate path from the frozen proper_motion.json). Nothing is measured here.
+    404 when no such evidence exists for the target."""
+    key = PROPER_MOTION_IDS.get(target_id)
+    if key is None or not PROPER_MOTION_PARALLAX.exists():
+        raise HTTPException(404, f"No proper-motion summary for {target_id}.")
+    t = json.loads(PROPER_MOTION_PARALLAX.read_text())["targets"].get(key)
+    if not t or t["new_fit_with_parallax"].get("status") != "measured":
+        raise HTTPException(404, f"No proper-motion summary for {target_id}.")
+    f, old = t["new_fit_with_parallax"], t["old_fit_stored"]
+    cats = [{"label": c["catalogue"]["label"], "source": c["catalogue"]["source"], "reliable": c["catalogue"]["reliable"],
+             "speed_arcsec_yr": c["new_fit"]["catalogue_total_arcsec_yr"], "bearing_deg": c["new_fit"]["catalogue_bearing_deg"],
+             "difference_sigma": c["new_fit"]["diff_total_sigma"], "agrees": c["new_fit"]["agrees_within_3_sigma"]} for c in t["comparisons"]]
+    return {"name": t["name"], "label": "EXPERIMENTAL", "speed_arcsec_yr": f["mu_total_arcsec_yr"], "speed_err": f["mu_total_err"],
+            "bearing_deg": f["bearing_deg"], "compass": f["compass"], "baseline_days": f["baseline_days"], "n_epochs": f["n_selected"],
+            "parallax_mas": t["parallax"]["value_mas"], "parallax_source": t["parallax"]["source"],
+            "old_speed_arcsec_yr": old["mu_total_arcsec_yr"], "old_speed_err": old["mu_total_err"],
+            "catalogues": cats, "gaia_note": t.get("gaia_note")}
+
+
 @app.get("/observations")
 def observations(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  fov_arcmin: str | None = Query(None, max_length=64)) -> dict:

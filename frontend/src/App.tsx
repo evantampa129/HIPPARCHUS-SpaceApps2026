@@ -15,6 +15,7 @@ import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
 import MotionTrackPanel from "./MotionTrack";
+import MotionFirst from "./MotionFirst";
 import { maskNote } from "./maskNote";
 import { STORY } from "./story";
 import Term from "./Term";
@@ -63,7 +64,7 @@ import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import { overlaysPath } from "./overlays";
 import { DisabledPanel, EvidenceNotice, FlagExplainer, useFlagGlossary, useMotion } from "./TargetEvidence";
-import { PLAY_ALL_LABEL, PLAY_USABLE_LABEL, SHOW_FLAGGED_LABEL, canPlay, disabledReason, epochDetector, epochStatusText, evidencePresetAt, hasFlagged, isDisplayOnly, playbackEpochs } from "./targetEvidence";
+import { PLAY_ALL_LABEL, PLAY_USABLE_LABEL, SHOW_FLAGGED_LABEL, canPlay, disabledReason, epochDetector, epochStatusText, evidencePresetAt, frameCaption, frameDate, hasFlagged, isDisplayOnly, keepsPlaying, playbackEpochs, stepEpoch, FLAGGED_BANNER } from "./targetEvidence";
 
 // Plain-language meaning of every refusal code the backend can return. We show
 // it next to the counts, so a refusal is an explanation and not just a number.
@@ -144,6 +145,7 @@ export default function App() {
   const science = mode === "science";
   // Audit M8: "Show details" opens the full tables under this one result only. It never switches the app to Tools and is never remembered.
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [seriesOpen, setSeriesOpen] = useState(false);   // Explore: the image series (player, blink, add/subtract, motion track) opens with one click
   // Audit H5: the name the visitor searched for, kept with the position it resolved to, so the result keeps the name in its heading and sentences.
   const [searched, setSearched] = useState<{ name: string; ra: number; dec: number; official?: string } | null>(null);
   const showSci = science || detailsOpen;
@@ -181,6 +183,7 @@ export default function App() {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => { if (!error) setCapacity(null); }, [error]);
+  useEffect(() => { setSeriesOpen(false); }, [res?.analysis_id]);
   useEffect(() => {
     const on = () => setView(viewFromHash());
     window.addEventListener("hashchange", on);
@@ -679,6 +682,7 @@ export default function App() {
         <>
           <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
+          {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} />}
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
           <EvidenceNotice r={res} />
           <TargetChecks aid={res.analysis_id} target={storedPreset && !storedPreset.evidence ? storedPreset.id : null} open={showSci} />
@@ -700,6 +704,18 @@ export default function App() {
           {storedPreset && !storedPreset.evidence && <Stability id={storedPreset.id} live={res.epoch_cap ?? { used: res.n_epochs, available: res.n_epochs }} />}
           {storedPreset && !storedPreset.evidence && <TargetReport id={storedPreset.id} />}
           {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
+          </>}
+          {!science && (
+            <section className="card" data-testid="series-card">
+              <h2>Image series</h2>
+              <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}.</p>
+              <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>
+            </section>
+          )}
+          {!science && seriesOpen && <>
+            <Playback r={res} selected={epochSel} onSelect={setEpochSel} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} />
+            {!isDisplayOnly(res) && <EpochCompare r={res} refId={epochSel} onRef={setEpochSel} compat={compat} onPair={setPairSel} />}
+            {storedPreset && storedPreset.has_motion_track !== false && <MotionTrackPanel id={storedPreset.id} />}
           </>}
         </>
       )}
@@ -1061,7 +1077,8 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const [playing, setPlaying] = useState(false);
   const [inspect, setInspect] = useState(false);
   // An explicit, labelled option: flagged epochs are shown as images (never measured). "Usable" is not relaxed; the default is the usable epochs only.
-  const [showFlagged, setShowFlagged] = useState(false);
+  const [showFlagged, setShowFlagged] = useState(true);
+  const [loop, setLoop] = useState(true);
   const [showMotion, setShowMotion] = useState(true);
   const [speed, setSpeed] = useState<number>(1);
   const [crossfade, setCrossfade] = useState(true);
@@ -1073,18 +1090,19 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const ep: Epoch | undefined = r.epochs.find((e) => e.obs_id === selected) ?? usable[0] ?? r.epochs[0];
   const glossary = useFlagGlossary(flagged);
   const motion = useMotion(r, ep?.obs_id);
-  useEffect(() => { setShowFlagged(false); setPlaying(false); }, [r.analysis_id]);
+  useEffect(() => { setShowFlagged(true); setPlaying(false); }, [r.analysis_id]);
 
   // Chronological playback steps through usable epochs only, unless the flagged option is on: a rejected frame
   // would flash a saturated or flagged image and look like a real change, so then every flagged frame is labelled as such.
   useEffect(() => {
     if (!playing || sequence.length === 0) return;
     const id = setInterval(() => {
-      const i = sequence.findIndex((e) => e.obs_id === ep?.obs_id);
-      onSelect(sequence[(i + 1) % sequence.length].obs_id);
+      if (!keepsPlaying(sequence, ep?.obs_id, loop)) { setPlaying(false); return; }
+      const nx = stepEpoch(sequence, ep?.obs_id, 1, loop);
+      if (nx) onSelect(nx.obs_id);
     }, frameDelay(speed));
     return () => clearInterval(id);
-  }, [playing, sequence, ep, onSelect, speed]);
+  }, [playing, sequence, ep, onSelect, speed, loop]);
 
   // Native pixels for the inspector; fetched only when it is open.
   useEffect(() => {
@@ -1108,11 +1126,16 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
               meta={epochMetaLines(px.meta)} overlaysPath={overlaysPath(r.analysis_id, ep.obs_id)} />
           ) : (
             // The PNG keeps one brightness scale for all epochs, which is what playback needs.
+            <>
             <div className="cb-img" data-testid="epoch-frame">
               <CrossfadeImage src={`${API}/analysis/${r.analysis_id}/epoch/${ep.obs_id}.png`} alt={`SPHEREx cutout ${ep.obs_id}, ${ep.date_obs}, ${ep.usable ? "usable" : epochStatusText(ep)}`} className="sky"
                 fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0} />
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
+              <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
+              {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
+            <p className="hint" data-testid="frame-caption">{frameCaption(sequence.length ? sequence : [ep], ep)}</p>
+            </>
           )}
           {maskNote(ep.issues) && <p className="hint mask-note" data-testid="mask-note" role="note"><span className="dot bad" /> {maskNote(ep.issues)}</p>}
           <p className="hint" data-testid="epoch-fov">Field of view {fmtArcmin(fovArcmin)} (the cutout is this wide, centred on the position).</p>
@@ -1124,10 +1147,13 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
         </div>
         <div>
           <button onClick={() => { setPlaying(!playing); setInspect(false); }} disabled={!canPlay(r.epochs, showFlagged)}>{playing ? "Pause" : showFlagged ? PLAY_ALL_LABEL : PLAY_USABLE_LABEL}</button>{" "}
+          <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, -1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-back" aria-label="Previous frame">◀ Step</button>{" "}
+          <button onClick={() => { setPlaying(false); const x = stepEpoch(sequence, ep.obs_id, 1, loop); if (x) onSelect(x.obs_id); }} disabled={sequence.length < 2} data-testid="step-forward" aria-label="Next frame">Step ▶</button>{" "}
           <button aria-pressed={inspect} onClick={() => { setInspect(!inspect); setPlaying(false); }}>{inspect ? "Back to playback image" : "Inspect native pixels"}</button>
           <div className="player-opts">
             <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
               {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>
+            <label className="check"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} data-testid="player-loop" /> Loop</label>
             <label className="check"><input type="checkbox" checked={crossfade && !reducedMotion} disabled={reducedMotion} onChange={(e) => setCrossfade(e.target.checked)} data-testid="player-crossfade" /> Crossfade between frames{reducedMotion ? " (off: reduced motion)" : ""}</label>
           </div>
           {flagged && (

@@ -17,6 +17,10 @@ const TRACK = { label: "EXPERIMENTAL", name: "Synthetic mover", published: null,
   fit: { status: "measured", ref_ra_deg: 76.956, ref_dec_deg: 30.401, t0_mjd: 60000, mu_E_arcsec_yr: 2, mu_N_arcsec_yr: -1, mu_E_err: 0.1, mu_N_err: 0.1, n_selected: 5, baseline_days: 730 },
   epochs: [-1, -0.5, 0, 0.5, 1].map(at) };
 
+const SUMMARY = { name: "Synthetic mover", label: "EXPERIMENTAL", speed_arcsec_yr: 2.236, speed_err: 0.14, bearing_deg: 116.6, compass: "east-south-east", baseline_days: 730, n_epochs: 5,
+  parallax_mas: 100, parallax_source: "synthetic test value", old_speed_arcsec_yr: 2.3, old_speed_err: 0.15, gaia_note: null,
+  catalogues: [{ label: "Gaia DR3", source: "synthetic test row", reliable: true, speed_arcsec_yr: 2.25, bearing_deg: 116, difference_sigma: -0.1, agrees: true }] };
+
 describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required ? false : (missing ?? false) }, () => {
   let suite, base;
   before(async () => {
@@ -36,6 +40,8 @@ describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required
       await r.fulfill({ response: res, json: body });
     });
     await page.route("**/motion_track/*", (r) => (track ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(track) })
+      : r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "none" }) })));
+    await page.route("**/motion_summary/*", (r) => (track ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SUMMARY) })
       : r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "none" }) })));
     await page.goto(`${base}/?${PRESET}&autorun=0`);
     await page.getByRole("tab", { selected: true }).waitFor();
@@ -83,5 +89,16 @@ describe("Motion-track panel on the SYNTHETIC offline dataset", { skip: required
     const box = await page.getByTestId("motion-track-svg").boundingBox();
     assert.ok(box.width <= 390 && box.width > 200);
     await page.close();
+  });
+  test("motion first: the sentence with speed and direction, the catalogue value with its source and the earlier fit are on the page; a 404 draws nothing", async () => {
+    const page = await open({ width: 1300, height: 1000 }, TRACK);
+    await page.getByTestId("motion-first").waitFor();
+    assert.equal(await page.getByTestId("motion-sentence").innerText(), "Moves 2.2\u2033 per year toward east south east.");
+    assert.match(await page.getByTestId("motion-catalogues").innerText(), /Gaia DR3: 2\.25\u2033 per year \(agrees with the fit.*Source: synthetic test row/s);
+    assert.match(await page.getByTestId("motion-first").innerText(), /earlier fit gave 2\.30 \u00b1 0\.15.*kept for comparison/s);
+    await page.close();
+    const none = await open({ width: 1300, height: 1000 }, null);
+    assert.equal(await none.getByTestId("motion-first").count(), 0);
+    await none.close();
   });
 });
