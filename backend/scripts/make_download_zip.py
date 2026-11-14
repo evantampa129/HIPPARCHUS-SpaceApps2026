@@ -79,12 +79,14 @@ def build() -> Path:
             p = ROOT / "submission" / "evidence" / name
             if p.exists():
                 files[f"evidence/{name}"] = p
+        for ws in ("WORKSHEET_BARNARD_MOTION.md", "WORKSHEET_WHY_NOT_COMPARE.md", "WORKSHEET_FIND_THE_ASTEROID.md"):
+            files[f"classroom/{ws}"] = ROOT / "docs" / ws
         sums = {k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in files.items()}
         readme = ["HIPPARCHUS (team AETHENOVA): everything for judges in one file.", "Student project, not NASA. Method v2.1.", "",
                   "Every file below, with its sha256 (check with: sha256sum -c, or compare by hand):", ""]
         readme += [f"{sums[k]}  {k}" for k in sorted(sums)]
         readme += ["", "report.pdf          the research report", "slides.pdf          the seven slides", "film/               the 29-second film and its English captions",
-                   "cases/              one page per stored case (RW Aur, WISE 0855, Barnard's Star)", "evidence/           the evidence files behind those pages", ""]
+                   "cases/              one page per stored case (RW Aur, WISE 0855, Barnard's Star)", "evidence/           the evidence files behind those pages", "classroom/          three short worksheets with answer keys", ""]
         ZIP.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
             for name, data in [("README.txt", "\n".join(readme).encode())] + [(k, files[k].read_bytes()) for k in sorted(files)]:

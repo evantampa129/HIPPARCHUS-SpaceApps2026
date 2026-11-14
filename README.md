@@ -16,7 +16,7 @@
 - **Try it:** [open the live app](https://evantampa129-hipparchus.hf.space) and press a star card, or open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/), which needs no archive download.
 - **One result:** RW Aurigae is **likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out ([evidence](submission/evidence/rw_aur_spherex-d1.json)).
 - **Reproduce it:** `./reproduce.sh` re-runs the pipeline offline on the stored cutouts and compares the headline numbers with the published ones (see [Reproduce the results](#reproduce-the-results)).
-- **Teaching or testing it:** [classroom worksheet](docs/CLASSROOM_WORKSHEET.md) and [TESTER_KIT.md](docs/TESTER_KIT.md) (a 10-minute plan for anyone who tries the app).
+- **Teaching or testing it:** [classroom worksheet](docs/CLASSROOM_WORKSHEET.md), three short worksheets with answer keys ([Barnard's Star motion](docs/WORKSHEET_BARNARD_MOTION.md), [why two images must not be compared](docs/WORKSHEET_WHY_NOT_COMPARE.md), [find the asteroid](docs/WORKSHEET_FIND_THE_ASTEROID.md)) and [TESTER_KIT.md](docs/TESTER_KIT.md) (a 10-minute plan for anyone who tries the app).
 
 SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An ASAS-SN check found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); a re-run found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty). It confirms direction and order of magnitude only. Student project, not NASA.
 
@@ -405,7 +405,6 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ### Community and education
 
-- **Ready-made lessons**, such as measuring the motion of Barnard's Star or explaining why two images must not be compared, so teachers can use the tool in class without preparation.
 - **A Greek-language interface** for schools in Corinthia and across Greece, alongside the English one, so that language is not a barrier for younger students.
 - **More pilot groups and a structured feedback form**, with the results added to the evidence, so the tool improves from real use.
 - **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union**, added here when received.
