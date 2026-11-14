@@ -1,6 +1,7 @@
 """The run-once protocol of docs/PREREGISTRATION_BLIND_TEST_FINAL.md: no retry, no class label in the verdicts, hashes pinned first. Synthetic data only."""
 import inspect
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,17 +39,19 @@ def test_the_comparison_needs_committed_verdicts(tmp_path, monkeypatch):
         r2.cmd_report()
 
 
-def test_the_long_query_goes_to_the_asynchronous_endpoint_with_the_same_text(monkeypatch):
-    class R:
-        def __init__(self, code=200, text="", headers=None):
-            self.status_code, self.text, self.headers, self.content = code, text, headers or {}, text.encode()
+def test_a_query_the_archive_cuts_off_is_asked_in_slices_with_the_same_rows(monkeypatch):
+    ids = [5, 2 ** 55, 2 ** 60, 2 ** 61 + 3]
 
-    def sync_fails(q, retries=4):
-        raise RuntimeError("HTTP 408")
+    def fake(q, retries=4):
+        parts = re.findall(r"g\.source_id >= (\d+) AND g\.source_id < (\d+)", q)
+        lo, hi = map(int, parts[-1]) if parts else (0, r2.SOURCE_ID_END)
+        if hi - lo > 2 ** 60:
+            raise RuntimeError("HTTP 408")
+        return [{"source_id": str(i)} for i in ids if lo <= i < hi], "x"
 
-    sent = []
-    monkeypatch.setattr(r2, "_sync_tap", sync_fails)
-    monkeypatch.setattr(r2.httpx, "post", lambda url, data, timeout: sent.append((url, data["QUERY"])) or R(303, headers={"location": "job"}))
-    monkeypatch.setattr(r2.httpx, "get", lambda url, **kw: R(text="COMPLETED") if url.endswith("/phase") else R(text="a,b\n1,2\n"))
-    rows, sha = r2.tap("SELECT 1")
-    assert rows == [{"a": "1", "b": "2"}] and len(sha) == 64 and sent == [(r2.TAP_ASYNC, "SELECT 1")]
+    monkeypatch.setattr(r2, "_sync_tap", fake)
+    q = r2.adql_variables("vari_yso", "amplitude_g", 0.5)
+    rows, sha = r2.tap(q)
+    assert [int(r["source_id"]) for r in rows] == ids and len(sha) == 64
+    one = r2.sliced(q, 0, 10)
+    assert one.replace(" AND g.source_id >= 0 AND g.source_id < 10 AND v.source_id >= 0 AND v.source_id < 10", "") == q

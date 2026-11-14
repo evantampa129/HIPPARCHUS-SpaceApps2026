@@ -16,9 +16,7 @@ What differs is registered in the pre-registration and Amendment 1: Gaia DR4, 12
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
-import io
 import json
 import math
 import subprocess
@@ -27,7 +25,6 @@ import time
 from functools import partial
 from pathlib import Path
 
-import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -177,40 +174,45 @@ def isolated_dr4(row: dict) -> bool:
     return not any(bt.f(r["phot_g_mean_mag"], 99.0) <= g + bt.ISOLATION_DELTA_G for r in rows)
 
 
-TAP_ASYNC = "https://gea.esac.esa.int/tap-server/tap/async"
-RETRY_WAITS_S = (10, 20, 40, 80, 160, 300)   # as in round 1
+SOURCE_ID_END = 12 * 2 ** 59                  # every Gaia source_id is below this (12 HEALPix base pixels)
+MIN_SLICE = 2 ** 43                           # a slice this narrow that still fails stops the draw
+TOP, ORDER = 4000, " ORDER BY g.source_id"
 _sync_tap = bt.tap
 
 
+def sliced(adql: str, lo: int, hi: int) -> str:
+    """The same ADQL restricted to lo <= source_id < hi (on both sides of the join, so the archive can use both indexes)."""
+    aliases = ("g", "v") if " AS v " in adql else ("g",)
+    bounds = "".join(f" AND {a}.source_id >= {lo} AND {a}.source_id < {hi}" for a in aliases)
+    return adql.replace(ORDER, bounds + ORDER)
+
+
 def tap(adql: str, retries: int = 4) -> tuple[list[dict], str]:
-    """The same ADQL as before, sent as an asynchronous job when the synchronous endpoint cannot finish it (it stops long queries with HTTP 408).
-    Only the transport differs; the query text, and so the candidate list, is unchanged."""
+    """The archive stops an anonymous query after 60 seconds. A "TOP 4000 ... ORDER BY source_id" query that cannot finish is asked in ascending source_id
+    slices, halved until they finish, up to 4000 rows: the rows, their order, and so the candidate list are those of the single query."""
+    if f"TOP {TOP} " not in adql or not adql.endswith(ORDER):
+        return _sync_tap(adql, retries=retries)
     try:
         return _sync_tap(adql, retries=1)
-    except RuntimeError as e:
-        last = str(e)
-    for wait in RETRY_WAITS_S:
+    except RuntimeError:
+        pass
+    rows: list[dict] = []
+    shas: list[str] = []
+    todo = [(SOURCE_ID_END // 2, SOURCE_ID_END), (0, SOURCE_ID_END // 2)]
+    while todo and len(rows) < TOP:
+        lo, hi = todo.pop()
         try:
-            r = httpx.post(TAP_ASYNC, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "PHASE": "RUN", "QUERY": adql}, timeout=180)
-            job = r.headers.get("location")
-            if r.status_code not in (201, 303) or not job:
-                raise RuntimeError(f"job not accepted: HTTP {r.status_code}")
-            deadline = time.monotonic() + 45 * 60
-            while True:
-                phase = httpx.get(job + "/phase", timeout=180).text.strip()
-                if phase == "COMPLETED":
-                    break
-                if phase in ("ERROR", "ABORTED") or time.monotonic() > deadline:
-                    raise RuntimeError(f"job ended in phase {phase}")
-                time.sleep(15)
-            res = httpx.get(job + "/results/result", timeout=600, follow_redirects=True)
-            if res.status_code == 200 and not res.text.lstrip().startswith("<"):
-                return list(csv.DictReader(io.StringIO(res.text))), hashlib.sha256(res.content).hexdigest()
-            last = f"HTTP {res.status_code}: {res.text[:200]}"
-        except (RuntimeError, httpx.HTTPError) as e:
-            last = f"{type(e).__name__}: {e}"
-        time.sleep(wait)
-    raise RuntimeError(f"Gaia TAP failed (synchronous and asynchronous): {last}")
+            part, sha = _sync_tap(sliced(adql, lo, hi), retries=1 if hi - lo > MIN_SLICE else retries)
+        except RuntimeError:
+            if hi - lo <= MIN_SLICE:
+                raise
+            mid = (lo + hi) // 2
+            todo += [(mid, hi), (lo, mid)]
+            continue
+        rows += part
+        shas.append(sha)
+        print(f"slice {lo}..{hi}: {len(part)} rows, {len(rows)} in all", flush=True)
+    return rows[:TOP], hashlib.sha256("".join(shas).encode()).hexdigest()
 
 
 # Draw the second-round target list by the committed rule and write it; refuses to redraw.
