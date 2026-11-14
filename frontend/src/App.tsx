@@ -854,7 +854,7 @@ export default function App() {
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
               {citation && <>{" "}{citationButton}</>}
               {citationExtras}
-              {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
+              {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} shown={pairSel} onShow={setPairSel} />}
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
               {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
             </section>
@@ -1397,7 +1397,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
   );
 }
 
-function SuggestedPairs({ r, fovArcmin, unit }: { r: Analysis; fovArcmin: number; unit: FluxUnit }) {
+function SuggestedPairs({ r, fovArcmin, unit, shown, onShow }: { r: Analysis; fovArcmin: number; unit: FluxUnit; shown: Pair | null; onShow: (p: Pair) => void }) {
   const [sel, setSel] = useState<Pair | null>(null);
   const list = useMemo(() => suggestedPairs(r.comparisons, r.null_tests), [r.comparisons, r.null_tests]);
   const dates = useMemo(() => new Map(r.epochs.map((e) => [e.obs_id, e.date_obs.slice(0, 10)])), [r.epochs]);
@@ -1410,8 +1410,9 @@ function SuggestedPairs({ r, fovArcmin, unit }: { r: Analysis; fovArcmin: number
         : <ul className="suggested">
             {list.map((s) => (
               <li key={s.pair.pair_id}>
-                <button type="button" className="linkish" data-testid="suggested-pair" aria-pressed={sel?.pair_id === s.pair.pair_id}
-                  onClick={() => setSel(sel?.pair_id === s.pair.pair_id ? null : s.pair)}>{suggestedLabel(s, (id) => dates.get(id) ?? id)}</button>
+                {/* Round 1d: a valid pair becomes THE comparison shown above (its A and B dates change); a same-visit control keeps its own view under the list. */}
+                <button type="button" className="linkish" data-testid="suggested-pair" aria-pressed={s.valid ? shown?.pair_id === s.pair.pair_id : sel?.pair_id === s.pair.pair_id}
+                  onClick={() => { if (s.valid) { setSel(null); onShow(s.pair); document.querySelector('[data-testid="stage"]')?.scrollIntoView({ block: "center" }); } else setSel(sel?.pair_id === s.pair.pair_id ? null : s.pair); }}>{suggestedLabel(s, (id) => dates.get(id) ?? id)}</button>
               </li>
             ))}
           </ul>}
