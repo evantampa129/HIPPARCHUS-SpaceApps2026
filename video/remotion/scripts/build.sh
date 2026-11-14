@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 CUT=${1:-official}
 case "$CUT" in
-  official) ID=Hipparchus; D=29.4; CUTS="4 8 13 17.7 20 22.3 26"; WAV=ambient.wav; CAP=src/captions.ts; OUT=../hipparchus_aethenova_29s ;;
+  official) ID=Hipparchus; FILM=../hipparchus_demo_30s.mp4; D=29.4; CUTS="4 8 13 17.7 20 22.3 26"; WAV=ambient.wav; CAP=src/captions.ts; OUT=../hipparchus_aethenova_29s ;;
   extended) ID=Extended; D=80.8; CUTS="3.5 9.3 15.3 21.1 27.1 32.8 40.5 48.1 52.4 59.2 64.9 71.3 77.4"; WAV=ambient_extended.wav; CAP=src/captions_extended.ts; OUT=../hipparchus_aethenova_extended ;;
   vertical) ID=Vertical; D=18; CUTS="4 7 10 14.5"; WAV=ambient_vertical.wav; CAP=src/captions_vertical.ts; OUT=../hipparchus_aethenova_vertical ;;
   *) echo "unknown cut: $CUT" >&2; exit 2 ;;
@@ -18,7 +18,7 @@ M=$(ffmpeg -hide_banner -i out/raw_$CUT.mp4 -af loudnorm=I=-16:TP=-1.5:LRA=11:pr
 g(){ echo "$M" | sed -n "s/.*\"$1\" : \"\([^\"]*\)\".*/\1/p"; }
 ffmpeg -v error -y -i out/raw_$CUT.mp4 -c:v copy \
   -af "loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000" \
-  -c:a aac -b:a 192k -movflags +faststart "$OUT.mp4"
+  -c:a aac -b:a 192k -movflags +faststart "${FILM:-$OUT.mp4}"
 node scripts/make_srt.mjs "$OUT.en.srt" "$CAP"
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of compact "$OUT.mp4"
-ffmpeg -hide_banner -i "$OUT.mp4" -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p'
+ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of compact "${FILM:-$OUT.mp4}"
+ffmpeg -hide_banner -i "${FILM:-$OUT.mp4}" -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p'

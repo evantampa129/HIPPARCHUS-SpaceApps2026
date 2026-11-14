@@ -201,11 +201,13 @@ def test_m20_proper_motion(raw):
     from m20_proper_motion import numbers
     n = numbers()
     pm = raw("proper_motion.json")["targets"]["barnard"]
-    f, pub = pm["fit"], pm["published"]
+    f = pm["fit"]
+    px = raw("proper_motion_parallax.json")["targets"]["barnard"]   # the published fit: parallax removed
+    new, pub = px["new_fit_with_parallax"], px["comparisons"][0]["new_fit"]
     assert len(n["pts"]) == n["n_used"] == f["n_selected"] == sum(e["selected"] for e in pm["epochs"]) == 46
     assert n["n_loaded"] == pm["n_epochs_loaded"] == 58
-    assert n["mu_n"] == f["mu_N_arcsec_yr"] and n["mu_n_err"] == f["mu_N_err"]
-    assert n["gaia_mu_n"] == pub["published_mu_N_arcsec_yr"] and n["diff_sigma"] == pub["diff_N_sigma"]
+    assert n["mu_n"] == new["mu_N_arcsec_yr"] and n["mu_tot"] == new["mu_total_arcsec_yr"] and n["mu_tot_err"] == new["mu_total_err"]
+    assert n["gaia_mu_n"] == pub["catalogue_N_arcsec_yr"] and n["diff_sigma"] == pub["diff_total_sigma"]
     # Every plotted point is a stored selected epoch, inside the axes the scene draws.
     import m20_proper_motion as m
     assert all(m.T_RANGE[0] <= t <= m.T_RANGE[1] and m.Y_RANGE[0] <= y <= m.Y_RANGE[1] for t, y in n["pts"])

@@ -46,7 +46,7 @@ def numbers():
         f'statistical σ = √({n["err_a"]:.2f}² + {n["err_b"]:.2f}²) = {n["delta_err"]:.2f}',
         f'+ conservative floor {100 * floor:.1f}% (95% upper limit, N={n["n_ratios"]})',
         f'σ_cal = {floor:.3f} × b = {floor * n["fb"]:.2f}, carried by epoch b',
-        f'σ = √({n["delta_err"]:.2f}² + {floor * n["fa"]:.2f}²) = {s_tot:.2f}',
+        f'σ = √({n["delta_err"]:.2f}² + {floor * n["fb"]:.2f}²) = {s_tot:.2f}',
     ]
     n["final"] = [f'{n["sig"]:.0f}σ statistical → {n["sig_sys"]:.1f}σ with the conservative floor',
                   f'(central {100 * n["floor_central"]:.1f}%: {n["sig_central"]:.1f}σ): still above {n["threshold"]:g}σ']

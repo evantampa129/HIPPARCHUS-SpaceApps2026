@@ -34,7 +34,7 @@ def numbers():
                    "cells": [f'{r["n_epochs"]} epochs\n(detector D1)',
                              f'{r["n_usable"]} usable epochs\n{len(r["comparisons"])}/{npairs} pairs pass',
                              f'{c1["n_holding"]}/{c1["n_checks"]} checks hold\nePSF: {eps["within_2pct"]}/{eps["n_ratios"]} within 2%',
-                             f'SUPPORTED CHANGE\n×{top["flux_ratio"]:.2f} at {top["lambda_a_um"]:.2f} µm\n'
+                             f'LIKELY CHANGE,\nNOT CONFIRMED\n×{top["flux_ratio"]:.2f} at {top["lambda_a_um"]:.2f} µm\n'
                              f'{top["significance"]:.0f}σ formal\n'
                              f'{rp["sig_with_floor_central"]:.1f}σ with {100*rob_all["floors"]["central"]:.1f}% floor\n'
                              f'{rp["sig_with_floor_conservative"]:.1f}σ with {100*rob_all["floors"]["conservative"]:.1f}% floor']},
@@ -43,7 +43,7 @@ def numbers():
 
 def cell(text, colour, w=2.7, h=1.55, dim=False):
     lines = text.split("\n")
-    txt = VGroup(*[T(l, 15, TEXT if not dim else MUTED, weight=BOLD if i == 0 and colour != TEXT else "NORMAL")
+    txt = VGroup(*[T(l, 15, TEXT if not dim else MUTED, weight=BOLD if colour != TEXT and (i == 0 or l == "NOT CONFIRMED") else "NORMAL")
                    for i, l in enumerate(lines)]).arrange(DOWN, buff=0.06)
     box = RoundedRectangle(corner_radius=0.12, width=w, height=h, stroke_color=colour, stroke_width=2,
                            fill_color=PANEL, fill_opacity=1)

@@ -199,10 +199,10 @@ export const SceneChallenge: React.FC<{ quality?: boolean }> = ({ quality }) => 
 // Four cuts at 1× speed; times in seconds of the recording (see public/rec/marks.json, written by scripts/record_app.mjs).
 // The recording is the real app (Explore mode, local build of the deployed commit, stored presets with real cutouts); the waiting for the analysis is cut out.
 const SEGMENTS = [
-  { from: 2.78, len: 63, step: 0, ox: 960, oy: 760, z0: 1.0, z1: 1.12 }, // Home: the three cases
-  { from: 19.49, len: 52, step: 1, ox: 700, oy: 420, z0: 1.0, z1: 1.1 }, // RW Aurigae result: split view, one number
-  { from: 29.33, len: 70, step: 2, ox: 300, oy: 495, z0: 1.25, z1: 1.4 }, // Tools: the trust map, zoomed so the squares are readable (final fix round, item 12)
-  { from: 41.72, len: 55, step: 3, ox: 700, oy: 420, z0: 1.0, z1: 1.08 }, // Barnard's Star: a refusal is a result
+  { from: 2.56, len: 63, step: 0, ox: 960, oy: 760, z0: 1.0, z1: 1.12 }, // Home: the three cases
+  { from: 14.56, len: 52, step: 1, ox: 700, oy: 420, z0: 1.0, z1: 1.1 }, // RW Aurigae result: split view, one number
+  { from: 24.29, len: 70, step: 2, ox: 300, oy: 495, z0: 1.25, z1: 1.4 }, // Tools: the trust map, zoomed so the squares are readable (final fix round, item 12)
+  { from: 37.21, len: 55, step: 3, ox: 700, oy: 420, z0: 1.0, z1: 1.08 }, // Barnard's Star: a refusal is a result
 ];
 const STEPS = ["Cases", "Result", "Trust map", "Refusal"];
 const WX = 320, WY = 146, WW = 1280, WH = 720;

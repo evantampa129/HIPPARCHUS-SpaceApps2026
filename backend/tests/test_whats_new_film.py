@@ -1,4 +1,4 @@
-"""The What's new film: at most 60 s and 25 MB, linked from the README and Judge Mode, copied next to the Judge Mode page, and the older film untouched."""
+"""The What's new film: at most 60 s and 25 MB, kept in the repository but no longer promoted in the README or Judge Mode, its copy beside the page unchanged, and the older film untouched."""
 import hashlib
 import shutil
 import subprocess
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The What's new film.
 FILM = ROOT / "video" / "hipparchus_demo_60s.mp4"
 # SHA-256 of the older film, which must stay as it was.
-OLD_FILM_SHA256 = "a48fcf1fce2837af1d75f244bf3383ed3efe5a22a92e8f4bf1696235cfabbf3a"
+OLD_FILM_SHA256 = "da388d123f992b421d371d9691c39daaedfe0c0792c89c2fa4ef0a5f7bcb7b2c"
 
 
 def test_the_film_is_small_enough():
@@ -25,9 +25,9 @@ def test_the_film_is_at_most_sixty_seconds_without_a_sound_track():
     assert "audio" not in out
 
 
-def test_the_film_is_linked_from_the_readme_and_judge_mode_and_copied_beside_the_page():
-    assert "Demo film (60 s)" in (ROOT / "README.md").read_text()
-    assert "Demo film (60 s)" in (ROOT / "docs" / "index.html").read_text()
+def test_the_film_is_not_promoted_and_its_old_link_still_works():
+    for page in ("README.md", "docs/index.html"):
+        assert "hipparchus_demo_60s" not in (ROOT / page).read_text(), page
     assert (ROOT / "docs" / "media" / FILM.name).read_bytes() == FILM.read_bytes()
 
 

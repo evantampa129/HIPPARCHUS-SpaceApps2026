@@ -17,7 +17,7 @@ MUST_SHOW = {
     "M05Fingerprint": ["25/25", "19/25", "36/36", "rule-based labels, not probabilities"],
     "M06Kleopatra": ["residuals ×60 for display", "observed", "predicted", "fitted"],
     "M07ShiftStack": ["SIMULATED", "HIPPARCHUS has not found Planet X."],
-    "M08Falsification": ["COMPARISON REFUSED", "SUPPORTED CHANGE", "0/58", "×2.56", "25.7σ with 2.3% floor", "6.1σ with 10.0% floor"],
+    "M08Falsification": ["COMPARISON REFUSED", "LIKELY CHANGE", "NOT CONFIRMED", "0/58", "×2.56", "25.7σ with 2.3% floor", "6.1σ with 10.0% floor"],
     "M09CompatGraph": ["8 edges of 1540 pairs", "27 edges of 990 pairs"],
     "M10SpectralTime": ["never a coadd"],
     "M11ChangeReal": ["IS THIS CHANGE REAL?", "difference: later − earlier", "ratio ×2.56", "83.22 → 212.93",
@@ -29,7 +29,7 @@ MUST_SHOW = {
     "M17InjectionRecovery": ["SIMULATED", "S/N 1", "S/N 20", "14%", "100%"],
     "M18ForcedPhotometry": ["EXPERIMENTAL", "45/52", "15/55", "33/44", "R Draconis"],
     "M19RegistrationDiagnostic": ["EXPERIMENTAL", "0.07", "0.08", "0.22", "0.07–0.22 px", "9 stars", "46 stars"],
-    "M20ProperMotion": ["EXPERIMENTAL", "+10.28 ± 0.25", "Gaia DR3: +10.36", "-0.3σ", "46 of 58"],
+    "M20ProperMotion": ["EXPERIMENTAL", "10.29 ± 0.26", "Gaia DR3: 10.39", "-0.4σ", "46 of 58"],
     "M15Identity": ["HIPPARCHUS", "THE UNIVERSE IS NEVER STILL.", "AETHENOVA", "OBSERVE", "VERIFY", "CHALLENGE",
                     "EXPLAIN"],
 }

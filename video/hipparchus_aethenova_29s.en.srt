@@ -15,7 +15,7 @@ HIPPARCHUS refuses them and shows the few it can trust.
 Two dates, two wavelengths: not proof of real change.
 
 5
-00:00:13,200 --> 00:00:17,600
+00:00:13,200 --> 00:00:16,600
 RW Aurigae: only 8 of 1,540 pairs pass the checks.
 
 6
