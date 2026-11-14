@@ -11,6 +11,8 @@ import math
 import threading
 import time
 
+from astropy.wcs.utils import proj_plane_pixel_scales
+
 from hipparchus import archive, catalogs
 from hipparchus.predicted_motion import mjd_to_year
 
@@ -43,7 +45,7 @@ def build(ep) -> dict:
     if archive.OFFLINE:
         return {**base, "status": "unavailable", "reason": "This server does not make outgoing requests, so Gaia DR3 cannot be queried here.", "sources": []}
     ra0, dec0 = (float(v) for v in ep.wcs.pixel_to_world_values((nx - 1) / 2.0, (ny - 1) / 2.0))
-    scale = float(max(ep.wcs.proj_plane_pixel_scales())) * 3600.0          # arcsec per pixel
+    scale = float(max(proj_plane_pixel_scales(ep.wcs.celestial))) * 3600.0          # arcsec per pixel
     # The cone must reach the corners and also the 2016 position of a fast mover that has crossed the field by this frame's date (ten years of 10 arcsec).
     radius = 0.5 * math.hypot(nx, ny) * scale + 10.0 * (year - catalogs.GAIA_EPOCH if year > catalogs.GAIA_EPOCH else 0.0) + 2.0
     ans = _cone(ra0, dec0, min(radius, 600.0))
