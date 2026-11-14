@@ -667,13 +667,14 @@ export default function App() {
           </details>
         )}
         {autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote}</p>}
-        {science && <div className="share">
+        {/* RULE CHANGE (owner, challenge round C4): the complete share link, field size included, is also shown in Explore. */}
+        <div className="share">
           <button type="button" onClick={copyLink} data-testid="copy-link">Copy link</button>
           <label>Link to this view
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" aria-describedby="share-note" />
           </label>
-        </div>}
-        {science && <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "")}</p>}
+        </div>
+        <p className="hint linknote" id="share-note" role="status" data-testid="share-note">{linkNote || (detector === "all" ? "This link opens the position with detector D1. The stored-evidence view of all six detectors is not part of a link: pick the preset on that page to see it." : "")}</p>
       </section>
       )}
 
