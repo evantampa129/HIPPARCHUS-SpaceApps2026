@@ -319,7 +319,7 @@ function StageTimeline({ r, p, onPick, explore }: { r: Analysis; p: Pair | null;
   const nUse = eps.filter((e) => e.usable).length;
   return (
     <div className="strip" data-testid="stage-timeline">
-      <p className="hint">{explore ? `${eps.length} photos · ${nUse} good enough to use · pick one to compare` : `${eps.length} epochs · ${nUse} usable · pick one to compare`}</p>
+      {!r.stored_example && <p className="hint" data-testid="timeline-count">{explore ? `${eps.length} photos · ${nUse} good enough to use · pick one to compare` : `${eps.length} epochs · ${nUse} usable · pick one to compare`}</p>}
       <div className="strip-line" role="group" aria-label="Epochs in time">
         {eps.map((e, i) => {
           const on = !!p && (p.a === e.obs_id || p.b === e.obs_id);
