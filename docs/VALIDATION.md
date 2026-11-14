@@ -1,6 +1,6 @@
 # Validation measurements
 
-Student project, not NASA. These are our own measurements of how the app behaves; they are not a review by experts and not a user test. Each card gives the question, why it matters, how it was done, the result, why the result came out that way and what it means for a user. Sample sizes are small and stated; where a result is weak, the card says so. EXPERIMENTAL, not part of the frozen method or the blind test.
+Attribution: the numbers in these cards come from scripted runs of the tool's code on real SPHEREx, Gaia and ASAS-SN data; they are not hand measurements by pilot users, and the cards were assembled by the project team with an AI assistant (AI-generated text, checked against the result files). Pilot users and faculty have also looked at the tool (see the README), but their findings are not in these cards. Student project, not NASA. These are our own measurements of how the app behaves; they are not a review by experts and not a user test. Each card gives the question, why it matters, how it was done, the result, why the result came out that way and what it means for a user. Sample sizes are small and stated; where a result is weak, the card says so. EXPERIMENTAL, not part of the frozen method or the blind test.
 
 ## R Draconis
 **Question**  Which way did R Dra change on SPHEREx observing dates?

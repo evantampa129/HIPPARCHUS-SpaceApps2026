@@ -263,6 +263,10 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 
 NASA's SPHEREx mission is mapping the entire sky again and again, and every image is public. In principle, anyone can ask whether a star has changed. In practice, the data arrive as thousands of calibrated files, and turning them into a trustworthy answer takes skills most students, teachers and amateur astronomers have never been taught. HIPPARCHUS closes that gap: type a name or a position, watch the images play like a short film, and get a careful answer that says plainly what the data can and cannot show.
 
+### Pilot use and independent review
+
+HIPPARCHUS has been tried in a pilot by university computer science students, by members of an amateur astronomy group in Corinth, including school students, and by a physicist with an MSc in astrophysics. Faculty at the University of Athens have examined the tool. It has also been shared with a Greek astronomy and space association for its review. This is pilot use and a request for review: it is not an endorsement or approval, and no review result is claimed here. The numbers in the validation table below come from scripted runs of the tool's code, not from hand measurements; see [`docs/VALIDATION.md`](docs/VALIDATION.md).
+
 ### Community and education
 
 Our first aim is local. We want to strengthen interest in astronomy, astrophysics and sky observation, and awareness of NASA's SPHEREx mission, in Corinthia, the community the team comes from. HIPPARCHUS has been introduced to physics and computer science teachers at the 1st General Lyceum of Corinth, together with the [classroom guide](docs/classroom.pdf), so that students can work with real space-telescope data rather than textbook examples. In one lesson, students can see Barnard's Star move across the frames, measure how fast it travels, and compare their answer with the Gaia catalogue. They can also learn why a careful scientist says "likely changed, not confirmed" when the evidence is not yet enough.
