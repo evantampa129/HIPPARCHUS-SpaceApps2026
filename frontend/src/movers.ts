@@ -1,0 +1,31 @@
+// HIPPARCHUS: pure helpers for the moving-object search (R4). No runtime imports (tests/movers.test.mjs transpiles this file alone).
+export interface MoverFrame { x: number; y: number; detected: boolean }
+export interface MoverMatch { status: "matched" | "no_match" | "unavailable"; note: string; name?: string; separation_arcsec?: number }
+export interface MoverTrack {
+  id: number; n_detections: number; n_frames: number; n_visits: number; speed_arcsec_per_hour: number; bearing_deg: number; rms_arcsec: number;
+  first_date: string; last_date: string; frames: Record<string, MoverFrame>; match: MoverMatch;
+}
+export interface MoversAnswer { status: "ok" | "too_few_frames"; label: string; reason: string | null; n_frames: number; tracks: MoverTrack[] }
+
+export const moversPath = (aid: string) => `/explore/movers/${aid}`;
+
+export function validMovers(v: unknown): v is MoversAnswer {
+  const a = v as MoversAnswer | null;
+  return !!a && (a.status === "ok" || a.status === "too_few_frames") && Array.isArray(a.tracks) && typeof a.label === "string";
+}
+
+const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+export const bearingWord = (deg: number): string => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+
+/** One line per track: rate, direction, support, and the known-body note. */
+export function trackLine(t: MoverTrack): string {
+  const m = t.match.status === "matched" ? ` Matches a known small body: ${t.match.name} (${t.match.separation_arcsec} arcsec from the fitted position); a match, not a discovery.`
+    : t.match.status === "no_match" ? " No known small body within 12 arcsec in JPL's identification service; that does not make it new." : ` ${t.match.note}`;
+  return `Track ${t.id}: ${t.speed_arcsec_per_hour.toFixed(1)} arcsec per hour toward the ${bearingWord(t.bearing_deg)}, ${t.n_detections} detections in ${t.n_visits} visits.${m}`;
+}
+
+export function moversSummary(a: MoversAnswer): string {
+  if (a.status === "too_few_frames") return a.reason ?? "Too few usable frames for a search.";
+  const n = a.tracks.length;
+  return n === 0 ? `No moving track was found in these ${a.n_frames} frames. That is not proof that nothing moves here.` : `${n} moving track${n === 1 ? "" : "s"} found in ${a.n_frames} frames.`;
+}
