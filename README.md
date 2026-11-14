@@ -5,7 +5,7 @@
 ## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
 
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
-[Watch the 29-second film](video/hipparchus_demo_30s.mp4) ·
+[Watch the 29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true)) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [Slides (PDF)](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
 [SUBMISSION.md](SUBMISSION.md) (everything a judge needs, one line each)
@@ -32,7 +32,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 
 Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens) · *Ancient curiosity. Infinite discovery.*
 
-[29-second film](video/hipparchus_demo_30s.mp4) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
+[29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true)) · [7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Research report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) · [Reproduce](#reproduce-the-results) · [Data, credits & AI use](#data-credits-and-ai-use)
 
 <p>
 <img src="docs/img/ui_first_run.png" width="32%" alt="The first-run tour: four steps with Back, Next and Skip the tour, above the preset targets">

@@ -288,6 +288,30 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.close();
   });
 
+  test("round 1c: Find star never changes the view the visitor chose, and a stored-star link in Explore shows its note together with the result", async () => {
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await pg.goto(`${base}/`);
+    const search = pg.getByTestId("star-search").locator("input");
+    await pg.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "RW Aur", otype: null, resolver: "test", ra: 76.956, dec: 30.401, ra_j2000: 76.956, dec_j2000: 30.401, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
+    for (const q of ["RW Aur", "76.9562 30.4012"]) {
+      await search.fill(q); await search.press("Enter");
+      await pg.waitForTimeout(4000);
+      assert.equal(await pg.getByTestId("mode-explore").count(), 0, `still the simple view after searching "${q}"`);
+      assert.equal(await pg.evaluate(() => window.localStorage.getItem("hipparchus.mode")), "explore", "the remembered view is still the one the visitor chose");
+      assert.equal(new URL(pg.url()).hash, "", "no view was put in the address");
+      await pg.goto(`${base}/`);
+    }
+    await pg.goto(`${base}/`);
+    await pg.getByTestId("mode-science").waitFor();
+    assert.equal(await pg.getByTestId("mode-explore").count(), 0, "a reload of / is still the simple view");
+    // ?star=<preset> in Explore: the note stays above the result.
+    await pg.goto(`${base}/?star=rw_aur`);
+    await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
+    assert.match(await pg.getByTestId("autorun-note").innerText(), /Opened the stored result of RW Aurigae\. Nothing was requested from the archive\./);
+    assert.equal(await pg.getByTestId("mode-explore").count(), 0, "this is the Explore view");
+    await pg.close();
+  });
+
   test("a preset that is not in the demonstration shows an explicit unavailable state", async () => {
     await page.getByRole("button", { name: "WISE 0855-0714" }).click();
     await page.getByRole("button", { name: "1. Search archive" }).click();
