@@ -96,11 +96,11 @@
    "evidence": "docs/UI_CHECKS.md"
   },
   {
-   "problem": "A quiet star was flagged.",
-   "why": "WASP-18 is a stable star, yet 21 of 92 valid pairs pass the detection rule on photon noise alone.",
-   "type": "Improves with more data",
-   "now": "With either calibration floor, 0 pairs pass. The app still says \"Likely changed\", not confirmed. Thresholds stay frozen.",
-   "next": "Count it in round 2 and add control stars.",
+   "problem": "A quiet star was called Likely changed.",
+   "why": "WASP-18, a stable star, got that chip: 21 of 92 pairs passed on photon noise, 0 passed any floor.",
+   "type": "Fixed",
+   "now": "Fixed: the chip now needs one pair to pass the central floor. WASP-18 now says No clear change. Thresholds stay frozen.",
+   "next": "Test the rule again in round 2.",
    "evidence": "submission/evidence/fainter_stars.json"
   },
   {

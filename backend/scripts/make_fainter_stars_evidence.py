@@ -24,10 +24,27 @@ def ge(v):
     return v is not None and abs(v) >= RULE
 
 
-def kind_of(comps):
+def within_allowance(comps):
+    """Some pair reaches the rule on photon noise, every pair carries the central floor, and none passes the rule with it (frontend/src/verdict.ts)."""
+    return (bool(comps) and any(c["changed"] for c in comps) and all(c.get("significance_with_floor") is not None for c in comps)
+            and not any(ge(c["significance_with_floor"]) for c in comps))
+
+
+def kind_before_rule_change(comps):
+    """The chip until 2026-12-15: any pair at the rule on photon noise made the run Changed or Likely changed."""
     if not comps:
         return "refused"
     if not any(c["changed"] for c in comps):
+        return "notsig"
+    head = max(comps, key=lambda c: abs(c["significance"] or 0))
+    return "likely" if head.get("control_check") == "outside_floor" else "changed"
+
+
+def kind_of(comps):
+    """RULE CHANGE (owner 2026-12-16): Changed / Likely changed need at least one pair that passes the rule with the central floor."""
+    if not comps:
+        return "refused"
+    if not any(c["changed"] for c in comps) or within_allowance(comps):
         return "notsig"
     head = max(comps, key=lambda c: abs(c["significance"] or 0))
     return "likely" if head.get("control_check") == "outside_floor" else "changed"
@@ -49,6 +66,8 @@ def star(client, name):
         "flagged_conservative_floor": sum(ge(p.get("significance_with_floor_conservative")) for p in c),
         "floor_central": d["calibration_floor"]["floor"], "floor_conservative": d["calibration_floor"]["upper_95"],
         "app_verdict_kind": k, "app_chip": CHIP[k],
+        "chip_before_rule_change_2026_12_16": CHIP[kind_before_rule_change(c)],
+        "pairs": [{k2: p.get(k2) for k2 in ("changed", "significance", "significance_with_floor", "significance_with_floor_conservative", "control_check", "flux_ratio")} for p in c],
         "headline_pair": {"a": head["a"], "b": head["b"], "flux_ratio": head["flux_ratio"], "significance": head["significance"],
                           "significance_central_floor": head.get("significance_with_floor"),
                           "significance_conservative_floor": head.get("significance_with_floor_conservative"),
@@ -62,7 +81,7 @@ def main():
     client = TestClient(api.app)
     w18, w12 = star(client, "WASP-18"), star(client, "WASP-12")
     out = {
-        "what": "What the app shows today (live search, unchanged method v2.1, 5-sigma rule) for the two fainter stars with valid pairs.",
+        "what": "What the app shows (live search, unchanged method v2.1, 5-sigma rule, display rule of 2026-12-16) for the two fainter stars with valid pairs; the chip before that display rule is kept beside it.",
         "generated": datetime.now(UTC).date().isoformat(), "selection": "submission/experiments/fainter_stars/candidates_and_rule.md",
         "wasp18": w18, "wasp12": w12,
         "transit_check": {
@@ -75,8 +94,18 @@ def main():
         },
     }
     assert w18["flagged_abs_flux_change"]["min"] > 0.01
+    # The test fixture of the display rule: the same minimal pair fields for RW Aur (stored evidence, floor annotated as the server does), WASP-18 and WASP-12.
+    from hipparchus import calibration_floor
+    rw = json.loads((ROOT / "submission/evidence/rw_aur_spherex-d1.json").read_text())
+    for p in rw["comparisons"]:
+        calibration_floor.annotate(p, calibration_floor.load())
+    keep = ("changed", "significance", "significance_with_floor", "significance_with_floor_conservative", "control_check", "flux_ratio")
+    fx = {"what": "Minimal pair fields behind frontend/tests/verdict.test.mjs; written by backend/scripts/make_fainter_stars_evidence.py.",
+          "rw_aur": [{k: p.get(k) for k in keep} for p in rw["comparisons"]], "wasp18": w18["pairs"], "wasp12": w12["pairs"]}
+    (ROOT / "frontend/tests/fixtures").mkdir(exist_ok=True)
+    (ROOT / "frontend/tests/fixtures/verdict_pairs.json").write_text(json.dumps(fx) + "\n")
     (ROOT / "submission/evidence/fainter_stars.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: out[k] for k in ("wasp18", "wasp12")}, indent=1)[:1800])
+    print({n: (out[n]["app_chip"], out[n]["chip_before_rule_change_2026_12_16"], out[n]["flagged_no_floor"], out[n]["flagged_central_floor"]) for n in ("wasp18", "wasp12")})
 
 
 if __name__ == "__main__":

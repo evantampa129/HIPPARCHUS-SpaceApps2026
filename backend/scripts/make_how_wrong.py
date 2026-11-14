@@ -33,8 +33,8 @@ ROWS = [
      "Its motion fit is experimental and compared with the published value.", "More epochs would tighten it.", "submission/evidence/wise0855_position_check.json"),
     ("Automated checks found bugs in our app.", "Scripts click through the app in odd ways that people may not.", TYPES[0],
      "Each bug was fixed and its test kept. These runs are not user feedback.", "Real feedback once the form is live.", "docs/UI_CHECKS.md"),
-    ("A quiet star was flagged.", "WASP-18 is a stable star, yet {fainter.wasp18_flagged} of {fainter.wasp18_valid} valid pairs pass the detection rule on photon noise alone.", TYPES[1],
-     "With either calibration floor, {fainter.wasp18_central} pairs pass. The app still says \"Likely changed\", not confirmed. Thresholds stay frozen.", "Count it in round 2 and add control stars.", "submission/evidence/fainter_stars.json"),
+    ("A quiet star was called Likely changed.", "WASP-18, a stable star, got that chip: {fainter.wasp18_flagged} of {fainter.wasp18_valid} pairs passed on photon noise, {fainter.wasp18_central} passed any floor.", TYPES[0],
+     "Fixed: the chip now needs one pair to pass the central floor. WASP-18 now says No clear change. Thresholds stay frozen.", "Test the rule again in round 2.", "submission/evidence/fainter_stars.json"),
     ("The outside check of RW Aur is rough.", "ASAS-SN sees a different colour, and neighbours add {external.neighbour_percent} of the light in its aperture.", TYPES[2],
      "ASAS-SN saw RW Aur brighten the same way from September 2025 to September 2026 ({external.change_sep}); a re-run found nothing usable. Direction only.", "A colour closer to SPHEREx would help.", "submission/evidence/external_check_rw_aur.json"),
 ]

@@ -12,9 +12,19 @@ export const TOUR_BLIND = cases.tour.blind as {
 /** How far the pair's control star moved from 1, in whole percent (the number the control-star line shows). */
 export const controlPercent = (p: Pair): number => (p.control_star ? Math.round(Math.abs(p.control_star.ratio - 1) * 100) : 0);
 
+/** True when some pair reaches the rule on photon noise alone, every pair carries the central floor, and none passes the rule with it. (No floor on the pairs: false, the old rule applies.) */
+export function withinAllowance(r: Pick<Analysis, "comparisons">): boolean {
+  const c = r.comparisons;
+  if (c.length === 0 || !c.some((p) => p.changed)) return false;
+  if (!c.every((p) => p.significance_with_floor != null && Number.isFinite(p.significance_with_floor))) return false;
+  return !c.some((p) => Math.abs(p.significance_with_floor as number) >= 5);
+}
+
 /** The one sentence at the top of an Explore result. */
 export function plainAnswer(name: string, kind: ChipKind, p: Pair | null, r: Pick<Analysis, "comparisons">): string {
   if (kind === "refused") return `We cannot compare the photos of ${name} fairly, so we say nothing about the star.`;
+  // RULE CHANGE (owner 2026-12-16): a difference that only reaches the rule on photon noise is within the calibration allowance.
+  if (kind === "notsig" && withinAllowance(r)) return `${name}: the photos differ a little, but the difference is within the calibration allowance, so we see no clear change.`;
   if (kind === "notsig" || !p || p.flux_ratio == null) return `${name}: the photos show no clear change.`;
   const up = p.flux_ratio >= 1;
   const times = up ? p.flux_ratio : 1 / p.flux_ratio;
@@ -34,6 +44,7 @@ export function brightnessBars(p: Pair | null): { before: number; after: number 
 export function plainCount(r: Pick<Analysis, "comparisons" | "n_epochs" | "n_usable">, kind: ChipKind): string {
   const n = r.comparisons.length;
   if (kind === "refused") return r.n_usable === 0 ? "None of the photos passed our quality checks." : "No two photos can be compared fairly.";
+  if (kind === "notsig" && withinAllowance(r)) return `We could compare ${n} pairs of photos. Some differ a little, but within the calibration allowance.`;
   if (kind === "notsig") return `We could compare ${n} pairs of photos. None changed clearly.`;
   return `We could compare ${n} pairs of photos.`;
 }

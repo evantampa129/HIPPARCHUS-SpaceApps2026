@@ -57,12 +57,13 @@ const plainJs = ts.transpileModule(plainSrc.replace(/import cases from "\.\/home
   { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const plainM = await import("data:text/javascript;base64," + Buffer.from(plainJs).toString("base64"));
 const rv = await readFile(new URL("../src/ResultView.tsx", import.meta.url), "utf8");
+const vd = await readFile(new URL("../src/verdict.ts", import.meta.url), "utf8");   // RULE CHANGE (owner 2026-12-16): the run verdict moved from ResultView.tsx to verdict.ts
 
 test("C1: a change whose control star moved beyond the floor is 'likely', in the chip, headline, sentence and how-sure line", () => {
   const pair = { flux_ratio: 2.5586, dt_days: 371.2, control_check: "outside_floor", control_star: { ratio: 0.8649, significance: -1.44 }, significance: 175, changed: true };
   const s = plainM.plainAnswer("RW Aurigae", "likely", pair, { comparisons: [pair] });
   assert.equal(s, "RW Aurigae looks about 2.6 times brighter, but a comparison star also changed by about 14%, so we do not call it confirmed.");
-  assert.match(rv, /control_check === "outside_floor" \? "likely" : "changed"/);
+  assert.match(vd, /control_check === "outside_floor" \? "likely" : "changed"/);   // RULE CHANGE (owner 2026-12-16): same assertion, now on verdict.ts
   assert.match(rv, /likely \$\{down \? "fainter" : "brighter"\} — not confirmed/);
   assert.match(rv, /runVerdict\(r\) === "likely" \? "Not confirmed/);
   assert.match(rv, /kind === "likely"\) return `\$\{k\.stat\} of/);
