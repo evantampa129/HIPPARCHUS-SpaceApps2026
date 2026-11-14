@@ -143,6 +143,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.getByLabel("Star name").fill("279.23 38.78");
       await ex.getByTestId("star-search-go").click();
       await ex.waitForRequest((r) => r.url().includes("/api/observations"), { timeout: 30000 });
+      // Batch A item 2: the page says first that the box was read as a position.
+      assert.equal((await ex.getByTestId("typed-note").innerText()).trim(), "Read as a position: RA 279.23, Dec 38.78 (not a star name)");
     } finally { await ex.close(); }
     assert.equal(seen.some((u) => u.includes("/explore/resolve")), false, `a name resolver was called: ${seen.join(" ")}`);
     const obs = seen.find((u) => u.startsWith("/api/observations"));
