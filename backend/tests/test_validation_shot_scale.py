@@ -1,7 +1,6 @@
 """estimate_shot_scale on synthetic HDULists (engineering check only, no real data)."""
 import numpy as np
 from astropy.io import fits
-
 from hipparchus import validation as V
 
 

@@ -8,9 +8,9 @@ We check invariants that follow from the definition of the grid, not from the im
   * pixel_ratio grows with the square of the side.
 """
 import pytest
-from hypothesis import given, settings, strategies as st
-
 from hipparchus.fov import DEFAULT, MAX_FOV_ARCMIN, MIN_FOV_ARCMIN, FovError, parse_fov
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 steps = st.integers(min_value=int(MIN_FOV_ARCMIN * 10), max_value=int(MAX_FOV_ARCMIN * 10))
 
