@@ -13,7 +13,6 @@ import MotionTrackPanel from "./MotionTrack";
 import { maskNote } from "./maskNote";
 import { STORY } from "./story";
 import Term from "./Term";
-import { Lang, setLang, tr, useLang } from "./i18n";
 import TrustMap from "./TrustMap";
 import FirstRun from "./FirstRun";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
@@ -115,7 +114,6 @@ export default function App() {
   const [res, setRes] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
-  const lang = useLang();   // re-renders the page when the language changes
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
@@ -340,9 +338,7 @@ export default function App() {
           </div>
           <div className="hero-inner">
             <button type="button" className="theme-toggle" data-testid="theme-toggle" aria-label={toggleLabel(theme)} title={toggleLabel(theme)}
-              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? tr("Light theme") : tr("Dark theme")}</button>
-            <button type="button" className="theme-toggle lang-toggle" data-testid="lang-toggle" lang={lang === "en" ? "el" : "en"} aria-label={tr(lang === "en" ? "Switch to Greek" : "Switch to English")}
-              onClick={() => setLang((lang === "en" ? "el" : "en") as Lang)}>{lang === "en" ? "Ελληνικά" : "English"}</button>
+              onClick={() => { const t = otherTheme(theme); setTheme(t); applyTheme(t); }}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
             {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
                 at this size that mark is hard to read, so the line below them states it as text. */}
             <div className="brand">
@@ -353,7 +349,7 @@ export default function App() {
             <div className="hero-scrim">
               <h1>HIPPARCHUS</h1>
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
-              <p className="sub">{tr("Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.")}</p>
+              <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
               <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
               <p className="team">Team AETHENOVA · The universe is never still.</p>
             </div>
@@ -416,8 +412,8 @@ export default function App() {
               {targets.some((t) => t.evidence && String(t.ra) === ra.trim() && String(t.dec) === dec.trim()) && <option value="all">All six detectors (stored evidence)</option>}
             </select>
           </label>
-          <button onClick={() => submit("search")} disabled={!!busy}>{tr("1. Search archive")}</button>
-          <button onClick={() => submit("analyze")} disabled={!!busy} className={`primary${tourStep !== null && TOUR_TARGET[tourStep] === "analyze" ? " tour-focus" : ""}`}>{tr("2. Analyze epochs")}</button>
+          <button onClick={() => submit("search")} disabled={!!busy}>1. Search archive</button>
+          <button onClick={() => submit("analyze")} disabled={!!busy} className={`primary${tourStep !== null && TOUR_TARGET[tourStep] === "analyze" ? " tour-focus" : ""}`}>2. Analyze epochs</button>
         </div>
         <p className="hint" id="coord-help">
           RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53.
@@ -536,9 +532,9 @@ function Chip({ kind }: { kind: ChipKind }) {
 function NameStory() {
   return (
     <aside className="card story" aria-labelledby="story-h" data-testid="name-story">
-      <h2 id="story-h">{tr(STORY.title)}</h2>
-      {STORY.paragraphs.map((t) => <p key={t}>{tr(t)}</p>)}
-      <p className="hint">{tr("Source: ")}<a href={STORY.source.href} target="_blank" rel="noopener noreferrer">{STORY.source.label}</a>.</p>
+      <h2 id="story-h">{STORY.title}</h2>
+      {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
+      <p className="hint">{"Source: "}<a href={STORY.source.href} target="_blank" rel="noopener noreferrer">{STORY.source.label}</a>.</p>
     </aside>
   );
 }
@@ -646,7 +642,7 @@ function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null }: { 
       {waitUntil ? withoutWait(msg) : msg}
       {waitUntil && <RateCountdown until={waitUntil} />}
       {capacity && <p className="capacity" data-testid="capacity" data-kind={capacity.kind}><strong>Capacity:</strong> {capacity.limit} {capacity.resets} {capacity.works}</p>}
-      <p className="hint" data-testid="error-next">{tr("To try next: press one of the stored targets (they need no archive), or run the analysis again in a minute.")}</p>
+      <p className="hint" data-testid="error-next">To try next: press one of the stored targets (they need no archive), or run the analysis again in a minute.</p>
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
         <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
     </div>
@@ -691,9 +687,9 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
       <p className="hint"><RunTag info={runInfo(r)} /></p>
       <div className="stats" data-testid="run-stats">
         <div><b>{r.n_epochs}</b><span>{r.target_evidence ? "stored epochs" : "epochs downloaded"}</span></div>
-        <div><b>{r.n_usable}</b><span>{tr("passed quality checks")}</span></div>
-        <div><b>{r.comparisons.length}</b><span>{tr("valid comparisons")}</span></div>
-        <div><b>{changed}</b><span>{tr("changes ≥ 5")}<Term k="sigma">σ</Term></span></div>
+        <div><b>{r.n_usable}</b><span>passed quality checks</span></div>
+        <div><b>{r.comparisons.length}</b><span>valid comparisons</span></div>
+        <div><b>{changed}</b><span>changes ≥ 5<Term k="sigma">σ</Term></span></div>
         <div><b>{nullTestText(r).ran ? r.null_tests.length : "none"}</b><span>{nullTestText(r).ran ? "same-visit null tests" : "null test not possible"}</span></div>
       </div>
       {!nullTestText(r).ran && <p className="hint" data-testid="null-test-status">{nullTestText(r).detail}</p>}
@@ -729,7 +725,7 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   const byDate = (m: number) => new Date((m - 40587) * 86400000).toISOString().slice(0, 10);
   return (
     <section className="card">
-      <h2>{tr("Timeline")} <RunTag info={runInfo(r)} /></h2>
+      <h2>Timeline <RunTag info={runInfo(r)} /></h2>
       <svg viewBox={`0 0 ${W} ${H}`} className="timeline" data-testid="timeline" role="img" aria-label="Epochs over time">
         <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
         {r.epochs.map((e, i) => (
@@ -856,7 +852,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
   if (rows.length === 0 && r.null_tests.length === 0) return null;
   return (
     <section className="card">
-      <h2>{tr("Valid comparisons")} <RunTag info={runInfo(r)} /></h2>
+      <h2>Valid comparisons <RunTag info={runInfo(r)} /></h2>
       <fieldset className="unit-choice" data-testid="flux-unit">
         <legend>Unit of the flux columns</legend>
         <label className="check"><input type="radio" name="pair-unit" checked={unit === "native"} onChange={() => onUnit("native")} /> MJy/sr summed over pixels (as measured)</label>
@@ -958,7 +954,7 @@ function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: 
         )}
         <div className="verdict">
           <p className={`${verdictLine(p).tone === "bad" ? "badt" : verdictLine(p).tone === "ok" ? "okt" : "warn"} big`} data-testid="pair-verdict">{verdictLine(p).text}</p>
-          <div className="meaning" data-testid="pair-meaning"><b>{tr("What does this mean?")}</b>{meaningLines(p).map((t) => <p key={t}>{tr(t)}</p>)}</div>
+          <div className="meaning" data-testid="pair-meaning"><b>What does this mean?</b>{meaningLines(p).map((t) => <p key={t}>{t}</p>)}</div>
           {floorLine(p) && <p data-testid="pair-floor">{floorLine(p)}</p>}
           <p data-testid="pair-flux">Aperture sum {fmtFlux(inUnit(p.flux_a.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_a.flux_err, p.sr_per_pixel, unit), unit)} → {fmtFlux(inUnit(p.flux_b.flux, p.sr_per_pixel, unit), unit)} ± {fmtFlux(inUnit(p.flux_b.flux_err, p.sr_per_pixel, unit), unit)} ({unitLabel(unit)})</p>
           <p>Ratio later / earlier: ×{fmt(p.flux_ratio, 2)}</p>

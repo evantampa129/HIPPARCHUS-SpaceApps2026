@@ -2,7 +2,6 @@
 // Inputs: GET /explore/trust_map/{aid} (the production compatibility rule applied to every pair). Display only.
 import { useEffect, useState } from "react";
 import { observe } from "./api";
-import { tr } from "./i18n";
 import Term from "./Term";
 import WhyNot from "./WhyNot";
 import { KINDS, ResultMessage, TrustMapData, cellTitle, countsSentence } from "./trustMap";
@@ -20,8 +19,8 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
   const chosen = d ? d.cells.find((c) => c.kind === "refused" && sel === `${c.i}-${c.j}`) : undefined;
   return (
     <section className="card" aria-labelledby="trust-h" data-testid="trust-map">
-      <h2 id="trust-h">{tr("Trust map")}</h2>
-      {message && <p className={message.tone === "empty" ? "hint" : "refuse"} role="status" data-testid="result-message"><b>{tr(message.title)}</b> {tr(message.body)}</p>}
+      <h2 id="trust-h">Trust map</h2>
+      {message && <p className={message.tone === "empty" ? "hint" : "refuse"} role="status" data-testid="result-message"><b>{message.title}</b> {message.body}</p>}
       {err && <p className="hint" role="status">The trust map could not be loaded: {err}</p>}
       {d && d.n_epochs > 1 && (
         <>
@@ -36,9 +35,9 @@ export default function TrustMap({ aid, message, onHover }: { aid: string; messa
           </svg>
           {pairs.length > 0 && (
             <div className="why-pick">
-              <label htmlFor="why-select"><b>{tr("Why not?")}</b> {tr("Pick a refused pair (or click a refused square) to see why it was refused.")}</label>
+              <label htmlFor="why-select"><b>Why not?</b> Pick a refused pair (or click a refused square) to see why it was refused.</label>
               <select id="why-select" data-testid="why-select" value={sel} onChange={(e) => setSel(e.target.value)}>
-                <option value="">{tr("Choose a refused pair…")}</option>
+                <option value="">Choose a refused pair…</option>
                 {pairs.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
               </select>
             </div>
