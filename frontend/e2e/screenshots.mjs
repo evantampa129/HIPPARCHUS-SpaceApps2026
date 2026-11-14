@@ -10,6 +10,7 @@ const out = "../docs/img/";
 try {
   let page = await suite.newPage({ width: 1100, height: 760 });
   await page.goto(`${suite.base}/?autorun=0`);
+  await page.getByTestId("home-more").locator("summary").click();   // "How it works?" sits behind More since the easy front door
   await page.getByTestId("how-it-works").click();
   await page.getByTestId("first-run").waitFor();
   await page.screenshot({ path: out + "ui_first_run.png" });
@@ -36,6 +37,7 @@ try {
   await page.close();
   page = await suite.newPage({ width: 1100, height: 760 });
   await page.goto(`${suite.base}/?autorun=0`);
+  await page.getByTestId("home-more").locator("summary").click();   // "How it works?" sits behind More since the easy front door
   await page.getByTestId("how-it-works").click();
   await page.getByTestId("first-run").waitFor();
   await page.getByTestId("theme-toggle").click();
