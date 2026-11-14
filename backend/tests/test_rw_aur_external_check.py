@@ -4,6 +4,9 @@ R = pathlib.Path(__file__).resolve().parents[2]
 OLD = json.loads((R / "submission/evidence/external_check_rw_aur.json").read_text())      # ASAS-SN Sky Patrol V3, 2026-12-07
 NEW = json.loads((R / "submission/evidence/rw_aur_external_check.json").read_text())      # combined statement, 2026-12-15
 SENT = "An ASAS-SN check on 2026-12-07 found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); a re-run on 2026-12-15 found no usable rows (ZTF saturates on this star and the ASAS-SN catalogue list came back empty)."
+# RULE CHANGE (owner, round 1d): the texts of the README, the app table and Judge Mode no longer carry the dates of the check (development dates are not published there);
+# the frozen evidence file keeps its dated sentence, and the public texts say the same thing without the two dates.
+PUBLIC = SENT.replace(" on 2026-12-07", "").replace(" on 2026-12-15", "")
 
 
 def test_the_two_files_agree_and_the_new_one_is_dated_and_sourced():
@@ -17,7 +20,7 @@ def test_the_two_files_agree_and_the_new_one_is_dated_and_sourced():
 
 def test_every_text_says_the_same_and_none_says_nothing_was_found():
     for rel in ("README.md", "frontend/src/challenge.ts", "docs/index.html"):
-        assert SENT in (R / rel).read_text(), rel
+        assert PUBLIC in (R / rel).read_text(), rel
     hw = json.loads((R / "frontend/src/howWrong.json").read_text())["rows"][-1]
     assert "same way" in hw["now"] and hw["evidence"] == "submission/evidence/external_check_rw_aur.json"
     for rel in ("README.md", "docs/index.html", "frontend/src/howWrong.json", "frontend/src/challenge.ts", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/RESOURCES_AND_ATTRIBUTIONS.md"):
