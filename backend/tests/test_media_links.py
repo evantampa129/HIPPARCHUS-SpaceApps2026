@@ -45,3 +45,13 @@ def test_app_footer_and_readme_link_the_film_and_report():
     first = "\n".join((ROOT / "README.md").read_text().splitlines()[:20])
     for t in ("report/HIPPARCHUS_AETHENOVA_FINAL.pdf", "presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf", "video/hipparchus_demo_30s.mp4", "https://evantampa129-hipparchus.hf.space"):
         assert t in first, t
+
+
+def test_no_readme_link_opens_the_video_file_page():
+    """Owner (batch A, item 0): every README link to the film opens it in Judge Mode (#film); the only link to the file itself is the ?raw=true one."""
+    import re
+    text = (ROOT / "README.md").read_text() + (ROOT / "SUBMISSION.md").read_text()
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if "hipparchus_demo_30s.mp4" in target:
+            assert target.endswith("?raw=true"), target
+    assert "#film" in text
