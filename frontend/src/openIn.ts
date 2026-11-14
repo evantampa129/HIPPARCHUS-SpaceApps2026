@@ -23,4 +23,14 @@ export function simbadUrl(ra: number, dec: number, radiusArcmin = 1): string {
   return `https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=${d6(normRa(ra))}+${sign}${d6(Math.abs(d))}&Radius=${d6(radiusArcmin)}&Radius.unit=arcmin`;
 }
 
+// A star that moves fast (Barnard's Star has moved about 4.5 arcmin since 2000) is outside a 1 arcmin cone around its current position, so a preset is opened by its
+// SIMBAD name (sim-id, "Query by identifier") instead; free positions keep the cone search above.
+export function simbadIdUrl(mainId: string): string {
+  return `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(mainId.trim())}`;
+}
+
+export function simbadLink(ra: number, dec: number, mainId?: string | null): string {
+  return mainId && mainId.trim() ? simbadIdUrl(mainId) : simbadUrl(ra, dec);
+}
+
 export function validPosition(ra: number, dec: number): boolean { return Number.isFinite(ra) && Number.isFinite(dec) && Math.abs(dec) <= 90; }

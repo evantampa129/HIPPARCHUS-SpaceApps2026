@@ -376,8 +376,9 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
         assert.equal(await a.getAttribute("rel"), "noopener noreferrer");
       }
       const sb = new URL(await pg.getByTestId("open-simbad").getAttribute("href"));
-      assert.equal(sb.origin + sb.pathname, "https://simbad.cds.unistra.fr/simbad/sim-coo");
-      assert.match(sb.search, /^\?Coord=76\.9\d+\+%2B30\.4\d*&Radius=1&Radius\.unit=arcmin$/, sb.search);
+      // RULE CHANGE (owner, round A2): a preset star opens in SIMBAD by its name (sim-id), because a fast mover is outside a 1 arcmin cone around its current position.
+      assert.equal(sb.origin + sb.pathname, "https://simbad.cds.unistra.fr/simbad/sim-id");
+      assert.equal(sb.searchParams.get("Ident"), "V* RW Aur");
       const al = new URL(await pg.getByTestId("open-aladin").getAttribute("href"));
       assert.equal(al.origin + al.pathname, "https://aladin.cds.unistra.fr/AladinLite/");
       assert.ok(Math.abs(Number(al.searchParams.get("ra")) - 76.956) < 0.01 && Math.abs(Number(al.searchParams.get("dec")) - 30.401) < 0.01, al.href);
