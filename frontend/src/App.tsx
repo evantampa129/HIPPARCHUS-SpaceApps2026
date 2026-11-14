@@ -18,7 +18,7 @@ import MotionTrackPanel from "./MotionTrack";
 import MotionFirst from "./MotionFirst";
 import OpticalCheck from "./OpticalCheck";
 import GaiaOverlay from "./GaiaOverlay";
-import { GaiaFrame, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
+import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, validGaia } from "./gaiaFrame";
 import { maskNote } from "./maskNote";
 import { STORY } from "./story";
 import Term from "./Term";
@@ -1095,6 +1095,8 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
   const [showMotion, setShowMotion] = useState(true);
   const [showGaia, setShowGaia] = useState(false);
   const [gaia, setGaia] = useState<GaiaFrame | null>(null);
+  const [showWise, setShowWise] = useState(false);
+  const [wise, setWise] = useState<GaiaFrame | null>(null);
   const [speed, setSpeed] = useState<number>(1);
   const [crossfade, setCrossfade] = useState(true);
   const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -1126,6 +1128,13 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
     return observe<GaiaFrame>(gaiaPath(r.analysis_id, ep.obs_id), (v) => setGaia(validGaia(v) ? v : null), () => setGaia(null));
   }, [showGaia, ep?.obs_id, r.analysis_id]);
 
+  // CatWISE2020 positions at this frame's date (the WISE overlay of C2); same path as the Gaia overlay, fetched only when switched on.
+  useEffect(() => {
+    setWise(null);
+    if (!showWise || !ep) return;
+    return observe<GaiaFrame>(catwisePath(r.analysis_id, ep.obs_id), (v) => setWise(validGaia(v) ? v : null), () => setWise(null));
+  }, [showWise, ep?.obs_id, r.analysis_id]);
+
   // Native pixels for the inspector; fetched only when it is open.
   useEffect(() => {
     setPx(null); setPxErr(null);
@@ -1154,10 +1163,12 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
                 fadeMs={crossfade && playing ? fadeMs(speed, reducedMotion) : 0} />
               {te && showMotion && motion && ep.shape && <MotionOverlay motion={motion} shape={ep.shape} />}
               {showGaia && gaia && <GaiaOverlay gaia={gaia} />}
+              {showWise && wise && <GaiaOverlay gaia={wise} kind="catwise" />}
               <span className="frame-date" data-testid="frame-date">{frameDate(ep)}</span>
               {!ep.usable && <span className="frame-flag" data-testid="frame-flag">{FLAGGED_BANNER}</span>}
             </div>
             {showGaia && gaia && <p className="hint" data-testid="gaia-caption">{gaiaCaption(gaia)}</p>}
+            {showWise && wise && <p className="hint" data-testid="catwise-caption">{gaiaCaption(wise, "CatWISE2020")}</p>}
             <p className="hint" data-testid="frame-caption">{frameCaption(sequence.length ? sequence : [ep], ep)}</p>
             </>
           )}
@@ -1178,6 +1189,7 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
             <label>Speed <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} data-testid="player-speed" aria-label="Playback speed">
               {SPEEDS.map((v) => <option key={v} value={v}>{speedLabel(v)}</option>)}</select></label>
             <label className="check"><input type="checkbox" checked={showGaia} onChange={(e) => setShowGaia(e.target.checked)} data-testid="show-gaia" /> Show Gaia DR3 positions at this frame's date</label>
+            <label className="check"><input type="checkbox" checked={showWise} onChange={(e) => setShowWise(e.target.checked)} data-testid="show-catwise" /> Show CatWISE2020 positions at this frame's date</label>
             <label className="check"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} data-testid="player-loop" /> Loop</label>
             <label className="check"><input type="checkbox" checked={crossfade && !reducedMotion} disabled={reducedMotion} onChange={(e) => setCrossfade(e.target.checked)} data-testid="player-crossfade" /> Crossfade between frames{reducedMotion ? " (off: reduced motion)" : ""}</label>
           </div>

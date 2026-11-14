@@ -745,3 +745,5 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 /* Gaia DR3 marks on a player frame (challenge round, C2). */
 .gaia-mark { fill: none; stroke: #ffd24a; stroke-width: 0.18; vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
 .gaia-mark.moving { stroke: #ff7a59; }
+.wise-mark { fill: none; stroke: #5ad1ff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.wise-mark.moving { stroke: #b78cff; }
