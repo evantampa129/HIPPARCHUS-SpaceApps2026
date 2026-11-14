@@ -33,7 +33,7 @@ from astropy import units as u
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, catwise_frame, compare, cutouts, gaia_frame, name_table, neossat, overlays, quality
+from hipparchus import archive, catwise_frame, compare, cutouts, gaia_frame, mover_search, name_table, neossat, overlays, quality
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
@@ -694,6 +694,14 @@ def epoch_catwise(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_
     if ep is None:
         raise HTTPException(404, "No such epoch in this analysis.")
     return catwise_frame.build(ep)
+
+
+@router.get("/movers/{aid}")
+def movers(aid: str = AID) -> dict:
+    """The moving-object search of the loaded frames (EXPERIMENTAL; see hipparchus/mover_search.py). Display only: it reuses the validated track finder and changes no verdict. The answer is kept per analysis."""
+    api = _api()
+    r = api._get(aid)
+    return mover_search.cached(aid, r["_epochs"])
 
 
 @router.get("/neossat")

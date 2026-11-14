@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { freePort, findBrowser, pythonPath, root } from "./harness.mjs";
 const port = await freePort(), base = `http://127.0.0.1:${port}`;
-const env = { ...process.env, HIPPARCHUS_PUBLIC: "1", HIPPARCHUS_CACHE_DIR: join(root, "data", "cache") };
+const env = { ...process.env, HIPPARCHUS_CACHE_DIR: join(root, "data", "cache") };
 const srv = spawn(pythonPath(), ["-m", "uvicorn", "hipparchus.serve:app", "--host", "127.0.0.1", "--port", String(port)], { cwd: join(root, "backend"), env, stdio: "ignore" });
 const { chromium } = await import("playwright-core");
 let browser;
@@ -22,7 +22,7 @@ try {
   await page.getByTestId("open-series").click();
   await page.getByTestId("epoch-section").waitFor();
   for (const [id, mark, file] of [["show-gaia", "gaia-overlay", "ui_gaia_overlay.png"], ["show-catwise", "wise-overlay", "ui_catwise_overlay.png"]]) {
-    await page.getByTestId(id).check(); await page.waitForTimeout(6000);
+    await page.getByTestId(id).check(); await page.waitForTimeout(15000);
     console.log(id, "marks:", await page.locator(".gaia-mark, .wise-mark").count());
     await page.getByTestId("epoch-section").screenshot({ path: "../docs/img/" + file });
     await page.getByTestId(id).uncheck();

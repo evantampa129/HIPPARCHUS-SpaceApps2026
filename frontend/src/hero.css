@@ -28,3 +28,14 @@
   .blink { width: min(150px, 100%); }
   .blink figcaption { margin-top: 4px; }
 }
+
+/* Judge Mode hero, left side (owner 2026-12-17): the orbit and the star were drawn in the browser's default black on the dark page, so only a faint black line was left.
+   They use the text and sunrise-swoosh tokens (light on the dark theme, dark on the light theme). The app's own hero does not draw this art. */
+.hero-art { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 240px; overflow: hidden; }
+.hero-art .hero-orbit { width: 100%; height: auto; display: block; }
+.hero-art .hs-white { stop-color: var(--fg, var(--text)); }
+.hero-art .hs-red { stop-color: var(--id-swoosh); }
+.hero-art .hs-white-fill { fill: var(--fg, var(--text)); }
+.hero-art .hero-orbit { min-height: 240px; }
+.hero-art .hero-orbit path[stroke-width="3"] { stroke-width: 6; }
+.hero-art .hero-orbit path[stroke-width="5"] { stroke-width: 8; }
