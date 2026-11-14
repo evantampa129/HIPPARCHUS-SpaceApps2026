@@ -1,0 +1,365 @@
+{
+ "label": "EXPERIMENTAL; proper motion with a fixed catalogue parallax removed (new path; backend/hipparchus/motion_parallax.py)",
+ "method": "Straight line per axis as in the old fit (jitter to reduced chi2 1, one 4-sigma clip), after subtracting the annual parallax offset of the Earth's barycentric position (fixed parallax, not fitted: about 180 days cannot separate it from the motion). Parallax errors are far below the fit errors and are not propagated.",
+ "source_file": "submission/evidence/proper_motion.json (read only: per-epoch centroids and the old fit)",
+ "targets": {
+  "barnard": {
+   "comparisons": [
+    {
+     "catalogue": {
+      "label": "Gaia DR3",
+      "pmdec_err": 0.036070455,
+      "pmdec_mas_yr": 10362.394206546573,
+      "pmra_cosdec_mas_yr": -801.5509783684709,
+      "pmra_err": 0.031820867,
+      "reliable": true,
+      "source": "Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085, G 8.19"
+     },
+     "new_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": -0.8015509783684709,
+      "catalogue_N_arcsec_yr": 10.362394206546572,
+      "catalogue_bearing_deg": 355.5768696845821,
+      "catalogue_total_arcsec_yr": 10.393348722273943,
+      "diff_E_arcsec_yr": 0.1109376971022793,
+      "diff_E_sigma": 0.43306532779773166,
+      "diff_N_arcsec_yr": -0.09662064445497975,
+      "diff_N_sigma": -0.3777618723161479,
+      "diff_total_arcsec_yr": -0.10437143916169234,
+      "diff_total_sigma": -0.4080626291112232
+     },
+     "old_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": -0.8015509783684709,
+      "catalogue_N_arcsec_yr": 10.362394206546572,
+      "catalogue_bearing_deg": 355.5768696845821,
+      "catalogue_total_arcsec_yr": 10.393348722273943,
+      "diff_E_arcsec_yr": 0.16775097427247054,
+      "diff_E_sigma": 0.4210393308919322,
+      "diff_N_arcsec_yr": -0.08170598133706797,
+      "diff_N_sigma": -0.3300062157163659,
+      "diff_total_arcsec_yr": -0.09314227632571459,
+      "diff_total_sigma": -0.3750698479151976
+     }
+    }
+   ],
+   "name": "Barnard's Star",
+   "new_fit_with_parallax": {
+    "baseline_days": 370.0399684379954,
+    "bearing_deg": 356.1513182901691,
+    "chi2_red_E": 15.284220456142897,
+    "chi2_red_N": 18.052497830455884,
+    "compass": "north",
+    "jitter_E_arcsec": 0.6205848265980427,
+    "jitter_N_arcsec": 0.6211187688563877,
+    "mu_E_arcsec_yr": -0.6906132812661916,
+    "mu_E_err": 0.25616850189908685,
+    "mu_N_arcsec_yr": 10.265773562091592,
+    "mu_N_err": 0.25577129555653955,
+    "mu_total_arcsec_yr": 10.288977283112251,
+    "mu_total_err": 0.25577308648064867,
+    "n_selected": 46,
+    "n_used_E": 46,
+    "n_used_N": 46,
+    "parallax_arcsec_used": 0.5469759397309479,
+    "ref_dec_deg": 4.76900583097503,
+    "ref_ra_deg": 269.44620007271476,
+    "status": "measured",
+    "t0_mjd": 61122.03159341952
+   },
+   "old_fit_recomputed_without_parallax": {
+    "baseline_days": 370.0399684379954,
+    "bearing_deg": 356.4722046613697,
+    "chi2_red_E": 40.55777744653706,
+    "chi2_red_N": 16.902872395487588,
+    "compass": "north",
+    "jitter_E_arcsec": 0.9847379331071977,
+    "jitter_N_arcsec": 0.5999594713383962,
+    "mu_E_arcsec_yr": -0.6338000040960003,
+    "mu_E_err": 0.398421148404546,
+    "mu_N_arcsec_yr": 10.280688225209504,
+    "mu_N_err": 0.24758921674434092,
+    "mu_total_arcsec_yr": 10.300206445948229,
+    "mu_total_err": 0.24833314611183743,
+    "n_selected": 46,
+    "n_used_E": 46,
+    "n_used_N": 46,
+    "parallax_arcsec_used": 0.0,
+    "ref_dec_deg": 4.76900583097503,
+    "ref_ra_deg": 269.44620007271476,
+    "status": "measured",
+    "t0_mjd": 61122.03159341952
+   },
+   "old_fit_stored": {
+    "baseline_days": 370.0399684379954,
+    "mu_E_arcsec_yr": -0.6338000040960003,
+    "mu_E_err": 0.398421148404546,
+    "mu_N_arcsec_yr": 10.280688225209504,
+    "mu_N_err": 0.24758921674434092,
+    "mu_total_arcsec_yr": 10.300206445948229,
+    "mu_total_err": 0.24833314611183743,
+    "n_selected": 46
+   },
+   "parallax": {
+    "err_mas": 0.040116355,
+    "reliable": true,
+    "source": "Gaia DR3 4472832130942575872, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.085",
+    "value_mas": 546.975939730948
+   }
+  },
+  "eps_ind_b": {
+   "comparisons": [
+    {
+     "catalogue": {
+      "label": "Gaia DR3 (unreliable: RUWE 4.30, unresolved brown-dwarf binary)",
+      "pmdec_err": 0.6256827,
+      "pmdec_mas_yr": -2466.8318147663504,
+      "pmra_cosdec_mas_yr": 3981.97666296105,
+      "pmra_err": 0.6016568,
+      "reliable": false,
+      "source": "Gaia DR3 6412596012146801152, Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 4.30, G 18.03"
+     },
+     "new_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": 3.98197666296105,
+      "catalogue_N_arcsec_yr": -2.4668318147663504,
+      "catalogue_bearing_deg": 121.77818646328895,
+      "catalogue_total_arcsec_yr": 4.684164530277504,
+      "diff_E_arcsec_yr": -0.04964192346778251,
+      "diff_E_sigma": -0.45361904347735515,
+      "diff_N_arcsec_yr": -0.07856774080156326,
+      "diff_N_sigma": -0.6591739330162167,
+      "diff_total_arcsec_yr": 9.799448676428568e-05,
+      "diff_total_sigma": 0.0008718052078792244
+     },
+     "old_fit": {
+      "agrees_within_3_sigma": false,
+      "catalogue_E_arcsec_yr": 3.98197666296105,
+      "catalogue_N_arcsec_yr": -2.4668318147663504,
+      "catalogue_bearing_deg": 121.77818646328895,
+      "catalogue_total_arcsec_yr": 4.684164530277504,
+      "diff_E_arcsec_yr": -0.3318114429475556,
+      "diff_E_sigma": -3.076647748226727,
+      "diff_N_arcsec_yr": -0.30918711466918625,
+      "diff_N_sigma": -2.63820436387177,
+      "diff_total_arcsec_yr": -0.09831812748765589,
+      "diff_total_sigma": -0.8828469570237707
+     }
+    },
+    {
+     "catalogue": {
+      "label": "Chen et al. 2022 (orbit fit of the B system)",
+      "pmdec_err": 0.1,
+      "pmdec_mas_yr": -2505.35,
+      "pmra_cosdec_mas_yr": 3987.41,
+      "pmra_err": 0.12,
+      "reliable": true,
+      "source": "Chen, Li, Brandt, Dupuy, Cardoso, McCaughrean 2022, arXiv:2205.08077, Table 4"
+     },
+     "new_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": 3.9874099999999997,
+      "catalogue_N_arcsec_yr": -2.50535,
+      "catalogue_bearing_deg": 122.14176760344407,
+      "catalogue_total_arcsec_yr": 4.709163102993991,
+      "diff_E_arcsec_yr": -0.05507526050673217,
+      "diff_E_sigma": -0.5032752118785154,
+      "diff_N_arcsec_yr": -0.040049555567913675,
+      "diff_N_sigma": -0.3360154847619068,
+      "diff_total_arcsec_yr": -0.024900578229723358,
+      "diff_total_sigma": -0.22153042694403666
+     },
+     "old_fit": {
+      "agrees_within_3_sigma": false,
+      "catalogue_E_arcsec_yr": 3.9874099999999997,
+      "catalogue_N_arcsec_yr": -2.50535,
+      "catalogue_bearing_deg": 122.14176760344407,
+      "catalogue_total_arcsec_yr": 4.709163102993991,
+      "diff_E_arcsec_yr": -0.33724477998650526,
+      "diff_E_sigma": -3.127073881893957,
+      "diff_N_arcsec_yr": -0.27066892943553666,
+      "diff_N_sigma": -2.309571886072766,
+      "diff_total_arcsec_yr": -0.12331670020414354,
+      "diff_total_sigma": -1.1073374090162844
+     }
+    }
+   ],
+   "name": "Epsilon Indi B",
+   "new_fit_with_parallax": {
+    "baseline_days": 533.1549063310013,
+    "bearing_deg": 122.91497472764607,
+    "chi2_red_E": 7.324269197765736,
+    "chi2_red_N": 9.448827735921551,
+    "compass": "east-south-east",
+    "jitter_E_arcsec": 0.22525342927397135,
+    "jitter_N_arcsec": 0.25028382207154487,
+    "mu_E_arcsec_yr": 3.9323347394932675,
+    "mu_E_err": 0.10943361821661593,
+    "mu_N_arcsec_yr": -2.5453995555679136,
+    "mu_N_err": 0.11918957098197974,
+    "mu_total_arcsec_yr": 4.684262524764268,
+    "mu_total_err": 0.11240246141450805,
+    "n_selected": 10,
+    "n_used_E": 10,
+    "n_used_N": 10,
+    "parallax_arcsec_used": 0.2748431415216296,
+    "ref_dec_deg": -56.80081437834393,
+    "ref_ra_deg": 331.09683149424495,
+    "status": "measured",
+    "t0_mjd": 61053.4748128826
+   },
+   "old_fit_recomputed_without_parallax": {
+    "baseline_days": 533.1549063310013,
+    "bearing_deg": 127.25366780069504,
+    "chi2_red_E": 7.072850836921095,
+    "chi2_red_N": 9.120826227771847,
+    "compass": "south-east",
+    "jitter_E_arcsec": 0.22136839112223677,
+    "jitter_N_arcsec": 0.24545535926122147,
+    "mu_E_arcsec_yr": 3.6501652200134944,
+    "mu_E_err": 0.10784669117391278,
+    "mu_N_arcsec_yr": -2.7760189294355366,
+    "mu_N_err": 0.11719437378493999,
+    "mu_total_arcsec_yr": 4.585846402789848,
+    "mu_total_err": 0.1113631977017565,
+    "n_selected": 10,
+    "n_used_E": 10,
+    "n_used_N": 10,
+    "parallax_arcsec_used": 0.0,
+    "ref_dec_deg": -56.80081437834393,
+    "ref_ra_deg": 331.09683149424495,
+    "status": "measured",
+    "t0_mjd": 61053.4748128826
+   },
+   "old_fit_stored": {
+    "baseline_days": 533.1549063310013,
+    "mu_E_arcsec_yr": 3.6501652200134944,
+    "mu_E_err": 0.10784669117391278,
+    "mu_N_arcsec_yr": -2.7760189294355366,
+    "mu_N_err": 0.11719437378493999,
+    "mu_total_arcsec_yr": 4.585846402789848,
+    "mu_total_err": 0.1113631977017565,
+    "n_selected": 10
+   },
+   "parallax": {
+    "err_mas": 0.09561499,
+    "reliable": true,
+    "source": "Gaia DR3 6412595290592307840 (epsilon Indi A, the bright primary at the same distance), Gaia DR3 (gaiadr3.gaia_source, queried through the Gaia archive TAP service https://gea.esac.esa.int/tap-server/tap on 2026-12-17), ref_epoch 2016.0; RUWE 1.148, G 4.32. The Gaia DR3 row of epsilon Indi B itself (6412596012146801152) has RUWE 4.30 and a parallax of 270.658 +/- 0.690 mas, so it is not used",
+    "value_mas": 274.8431415216296
+   },
+   "parallax_sensitivity": {
+    "err_mas": 0.43,
+    "mu_E_arcsec_yr": 3.9324855094138536,
+    "mu_N_arcsec_yr": -2.545276325750737,
+    "mu_total_arcsec_yr": 4.684322134116857,
+    "source": "Chen et al. 2022, arXiv:2205.08077, Table 4 (orbit fit of the epsilon Indi B system)",
+    "value_mas": 274.99
+   }
+  },
+  "wise0855": {
+   "comparisons": [
+    {
+     "catalogue": {
+      "label": "Kirkpatrick et al. 2021",
+      "pmdec_err": 1.3,
+      "pmdec_mas_yr": 673.2,
+      "pmra_cosdec_mas_yr": -8123.7,
+      "pmra_err": 1.3,
+      "reliable": true,
+      "source": "Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5"
+     },
+     "new_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": -8.1237,
+      "catalogue_N_arcsec_yr": 0.6732,
+      "catalogue_bearing_deg": 274.7371995341568,
+      "catalogue_total_arcsec_yr": 8.151545861368872,
+      "diff_E_arcsec_yr": -0.015420019190210965,
+      "diff_E_sigma": -0.014654154297731693,
+      "diff_N_arcsec_yr": 0.5748944907189342,
+      "diff_N_sigma": 0.5111161479782305,
+      "diff_total_arcsec_yr": 0.08271272969722432,
+      "diff_total_sigma": 0.07847621057036379
+     },
+     "old_fit": {
+      "agrees_within_3_sigma": true,
+      "catalogue_E_arcsec_yr": -8.1237,
+      "catalogue_N_arcsec_yr": 0.6732,
+      "catalogue_bearing_deg": 274.7371995341568,
+      "catalogue_total_arcsec_yr": 8.151545861368872,
+      "diff_E_arcsec_yr": -1.8888722880958468,
+      "diff_E_sigma": -1.7904391681158325,
+      "diff_N_arcsec_yr": 1.0847599709046478,
+      "diff_N_sigma": 0.9573443057158093,
+      "diff_total_arcsec_yr": 2.014182203243518,
+      "diff_total_sigma": 1.904849862068652
+     }
+    }
+   ],
+   "gaia_note": "Gaia DR3 has no astrometric solution for this object: the only source within 10 arcsec (5756955854113730432, G 21.0) has no parallax or proper motion.",
+   "name": "WISE 0855-0714",
+   "new_fit_with_parallax": {
+    "baseline_days": 179.89741509300075,
+    "bearing_deg": 278.71811784061936,
+    "chi2_red_E": 1.4863912936690855,
+    "chi2_red_N": 1.5858264667836464,
+    "compass": "west",
+    "jitter_E_arcsec": 0.5934649279608164,
+    "jitter_N_arcsec": 0.6506151551889816,
+    "mu_E_arcsec_yr": -8.13912001919021,
+    "mu_E_err": 1.0522618439227531,
+    "mu_N_arcsec_yr": 1.2480944907189342,
+    "mu_N_err": 1.1247817331023413,
+    "mu_total_arcsec_yr": 8.234258591066096,
+    "mu_total_err": 1.053983954884514,
+    "n_selected": 21,
+    "n_used_E": 21,
+    "n_used_N": 21,
+    "parallax_arcsec_used": 0.439,
+    "ref_dec_deg": -7.241982344392359,
+    "ref_ra_deg": 133.75912349753955,
+    "status": "measured",
+    "t0_mjd": 61086.647419634995
+   },
+   "old_fit_recomputed_without_parallax": {
+    "baseline_days": 179.89741509300075,
+    "bearing_deg": 279.9582228793512,
+    "chi2_red_E": 1.4942862248733562,
+    "chi2_red_N": 1.6078751591318052,
+    "compass": "west",
+    "jitter_E_arcsec": 0.5979789209487898,
+    "jitter_N_arcsec": 0.6639928975252332,
+    "mu_E_arcsec_yr": -10.012572288095846,
+    "mu_E_err": 1.0549762804862381,
+    "mu_N_arcsec_yr": 1.7579599709046478,
+    "mu_N_err": 1.133092086610555,
+    "mu_total_arcsec_yr": 10.16572806461239,
+    "mu_total_err": 1.05739602953717,
+    "n_selected": 21,
+    "n_used_E": 21,
+    "n_used_N": 21,
+    "parallax_arcsec_used": 0.0,
+    "ref_dec_deg": -7.241982344392359,
+    "ref_ra_deg": 133.75912349753955,
+    "status": "measured",
+    "t0_mjd": 61086.647419634995
+   },
+   "old_fit_stored": {
+    "baseline_days": 179.89741509300075,
+    "mu_E_arcsec_yr": -10.012572288095846,
+    "mu_E_err": 1.0549762804862381,
+    "mu_N_arcsec_yr": 1.7579599709046478,
+    "mu_N_err": 1.133092086610555,
+    "mu_total_arcsec_yr": 10.16572806461239,
+    "mu_total_err": 1.05739602953717,
+    "n_selected": 21
+   },
+   "parallax": {
+    "err_mas": 2.4,
+    "reliable": true,
+    "source": "Kirkpatrick et al. 2021, ApJS 253, 7, arXiv:2011.11616, Table 5 (Spitzer astrometry)",
+    "value_mas": 439.0
+   }
+  }
+ }
+}
