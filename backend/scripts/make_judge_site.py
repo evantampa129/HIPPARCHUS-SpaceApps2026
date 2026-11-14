@@ -642,6 +642,18 @@ def who_helps_section() -> str:
 """
 
 
+def own_target_section() -> str:
+    """A short pointer to the README guide, with the one call that needs no data."""
+    return f"""<section class='case' id='own-target'>
+ <h2>Check your own target in 5 minutes</h2>
+ <p>Build the SYNTHETIC offline demonstration (generated pixels, not SPHEREx data, not evidence) to see the whole journey without a network,
+ then ask the pair rule about two of your own exposures with <code>check_pair(a, b)</code>: it answers comparison, null test or refused, and
+ gives the reason for every refusal.</p>
+ <p><a href='{REPO}#check-your-own-target-in-5-minutes'>Step-by-step guide in the README</a></p>
+</section>
+"""
+
+
 def planet_x_paragraph() -> str:
     """The Planet X feasibility paragraph and figure, from the injection-recovery evidence."""
     inj = json.loads((EVID / "injection_recovery_real_cutouts.json").read_text())["data"]["injection_real"]
@@ -884,7 +896,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{who_helps_section()}<section class='case'>
+{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
