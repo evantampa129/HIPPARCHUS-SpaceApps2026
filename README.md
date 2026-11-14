@@ -71,6 +71,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *"Try an example: a known asteroid" opens seven stored frames of (216) Kleopatra and runs the same finder. The track it found is drawn on the frames and follows the asteroid within a fraction of an arcsec against JPL Horizons positions stored with the example (a match with a known object, not a discovery).*
 
 <p>
+<img src="docs/img/ui_suggested_pairs.png" width="48%" alt="The image-series card of RW Aur with the list Suggested pairs at the same wavelength, five items, and the first one opened in the pair view below it">
+</p>
+
+*"Suggested pairs at the same wavelength" lists the pairs the existing pair check has already made, valid comparisons first and then the closest in wavelength, with the dates, the wavelength and how far apart the two wavelengths are. Each item opens that pair in the same pair view as the pair list in the Tools view. Pairs of the same visit are marked as controls. It suggests nothing the pair check has not already produced.*
+
+<p>
 <img src="docs/img/ui_coadds.png" width="49%" alt="The co-added image per detector card for RW Aur in the Tools view, with the median of the epochs of detector D1 and, for each of the other five detectors, the reason it has no image">
 <img src="docs/img/ui_motion_parallax.png" width="49%" alt="The motion card of Barnard's Star: its measured yearly motion after removing the parallax shift, the saturation note and the Gaia DR3 comparison">
 </p>
@@ -344,7 +350,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 - **A shift-and-stack search with a controlled false-alarm rate**, the step that turns HIPPARCHUS from a checking tool into a search tool for faint moving objects.
 
 **Features**
-- **Suggested image pairs** at the same wavelength, so that users find comparable exposures at once.
 - **NEOSSat images**, not only the list of observations from CADC.
 
 **Community and education**

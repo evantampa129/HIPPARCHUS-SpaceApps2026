@@ -71,6 +71,15 @@ const shots = {
     await page.getByTestId("series-card").screenshot({ path: out + "ui_movers.png" });
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_movers_player.png" }); await page.close();
   },
+  async suggested_pairs() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("suggested-pairs").waitFor();
+    await page.getByTestId("suggested-pair").first().click();
+    await page.waitForTimeout(2500);
+    await page.getByTestId("series-card").screenshot({ path: out + "ui_suggested_pairs.png" }); await page.close();
+  },
   async coadds() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
     await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);

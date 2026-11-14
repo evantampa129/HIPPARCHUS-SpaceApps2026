@@ -768,3 +768,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 /* The FLAGGED label hangs below the frame box and is not part of it: the overlays are drawn over the box, so a taller box would stretch them off the image. */
 .cb-img .frame-flag { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; box-sizing: border-box; }
 .cb-img:has(.frame-flag) { margin-bottom: 2.4rem; }
+.suggested { list-style: none; margin: 0 0 var(--s-2, 8px); padding: 0; }
+.suggested li { margin: 0; }
+.suggested .linkish { text-align: left; font: inherit; }
