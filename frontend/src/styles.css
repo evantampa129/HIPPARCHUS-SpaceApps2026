@@ -747,3 +747,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 .gaia-mark.moving { stroke: #ff7a59; }
 .wise-mark { fill: none; stroke: #5ad1ff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .wise-mark.moving { stroke: #b78cff; }
+
+.coadd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.coadd-grid img { width: 100%; image-rendering: pixelated; }

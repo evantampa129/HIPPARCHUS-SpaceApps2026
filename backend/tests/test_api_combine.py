@@ -299,3 +299,15 @@ def test_real_fixture_pair_agrees_with_the_existing_comparison():
     finally:
         with api._LOCK:
             api._RESULTS.pop(AID, None)
+
+
+def test_the_detector_coadd_lists_detectors_and_draws_a_median_png(three):
+    # C5: a median image per detector, from the usable epochs only; display only.
+    lst = get("/detector_coadds").json()
+    assert lst["detectors"] == [{"detector": 1, "n_epochs": 3}] and "not a brightness" in lst["note"]
+    r = get("/detector_coadd.png", detector=1)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
+
+
+def test_the_detector_coadd_refuses_a_detector_without_two_usable_epochs(three):
+    assert get("/detector_coadd.png", detector=2).status_code == 422
