@@ -84,6 +84,7 @@ const CODE_TEXT: Record<string, { what: string; next: string }> = {
   bad_name: { what: "That name has characters we cannot use.", next: "Use letters, numbers and spaces, or try one of the three stars above." },
   stored_only: { what: "This server only has the three stored stars.", next: "Open one of the three stars above." },
   offline: { what: "This server only has the three stored stars.", next: "Open one of the three stars above." },
+  stored_unavailable: { what: "The stored result is not available on this server.", next: "Run the position live instead, or open one of the three stars above." },
   fov_unavailable: { what: "This server cannot make photos of that size.", next: "Use the default size, or open one of the three stars above." },
   archive_down: { what: "The NASA photo archive did not answer.", next: "Try again in a minute, or open a ready example below." },
   rate_limited: { what: "You reached a limit for now.", next: "Wait a minute, or open a ready example below." },

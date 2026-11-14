@@ -469,7 +469,8 @@ def combine_image(aid: str = AID, epochs: str = Query(..., max_length=2000), op:
 @router.get("/{aid}/motion", response_model=Motion)
 def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), ref: str | None = Query(None, max_length=80),
            pm_ra: float | None = Query(None, ge=-100000, le=100000, allow_inf_nan=False), pm_dec: float | None = Query(None, ge=-100000, le=100000, allow_inf_nan=False),
-           at_year: float | None = Query(None, ge=1900, le=2100, allow_inf_nan=False)) -> Motion:
+           at_year: float | None = Query(None, ge=1900, le=2100, allow_inf_nan=False),
+           pm_source: str | None = Query(None, pattern=r"^stored$")) -> Motion:
     """Predicted positions (stored proper motion, straight line) of catalogued objects at each epoch, on the grid of `ref`.
 
     A live analysis (one with no stored record of its own) can also be asked for the path of its own target from a catalogue proper motion the person
@@ -490,10 +491,12 @@ def motion(aid: str = AID, epochs: str | None = Query(None, max_length=4000), re
     if pm_ra is not None and r.get("_motion_records") is None:
         # The target of this analysis, moved back to the catalogue epoch so that predicted_motion.predict() (which starts from J2000) reads it unchanged.
         ra0, dec0 = position.propagate(float(r["ra"]), float(r["dec"]), pm_ra, pm_dec, at_year, position.SIMBAD_EPOCH)
+        stored = pm_source == "stored"   # the page read this proper motion from /targets (stored in the repository for a known star), not from the form
         rec = {"id": "entered", "main_id": "the position analysed", "ra_j2000": ra0, "dec_j2000": dec0, "pm_ra": pm_ra, "pm_dec": pm_dec,
-               "evidence": "the catalogue proper motion given with the position"}
+               "evidence": "the proper motion stored in the repository for this star" if stored else "the catalogue proper motion given with the position"}
         out = predicted_motion.overlay(eps, refe, [rec])
-        out["label"] = "prediction from the proper motion given with the position, not a detection"
+        out["label"] = ("prediction from the stored proper motion of this star, not a detection" if stored
+                        else "prediction from the proper motion given with the position, not a detection")
         return Motion(**out)
     return Motion(**predicted_motion.overlay(eps, refe, r.get("_motion_records")))
 

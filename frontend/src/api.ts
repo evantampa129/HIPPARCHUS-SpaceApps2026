@@ -11,6 +11,10 @@ export interface Target {
   has_motion_track?: boolean;
   // True for the presets that are run live from the archive at the click (nothing stored): Epsilon Indi B and R Draconis where the operator cutouts are not available.
   live?: boolean;
+  // How many verified stored cutouts this server holds for the preset (absent when it does not hold them all): the stored result is then read from them, nothing is downloaded.
+  stored_epochs?: number;
+  // The proper motion already stored in the repository for this star, at the 2026.0 position of the preset (no lookup is made for it).
+  proper_motion?: { pm_ra: number; pm_dec: number; at_year: number; main_id: string };
 }
 
 export interface Issue { code: string; severity: "reject" | "warn"; message: string }
@@ -66,7 +70,7 @@ export interface TargetEvidence {
 
 export interface Analysis {
   analysis_id: string;
-  target_evidence?: TargetEvidence; stored_example?: { name: string; kind: string }; ra: number; dec: number; detector: string;
+  target_evidence?: TargetEvidence; stored_example?: { name: string; kind: string }; stored_result?: { id: string; name: string }; ra: number; dec: number; detector: string;
   archive_status: "live" | "partial" | "cached"; archive_errors?: string[]; generated_at: string;
   n_epochs: number; n_usable: number;
   // Present only when the server capped the analysis: `used` of the `available` exposures of this detector (first, last and an even spread), over first_date to last_date.

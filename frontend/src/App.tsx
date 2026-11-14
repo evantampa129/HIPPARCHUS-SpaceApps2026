@@ -24,7 +24,7 @@ const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
 const NeossatCard = lazyIn(() => import("./NeossatCard"));
 const MoverSearch = lazyIn(() => import("./MoverSearch"));
 import MoverOverlay from "./MoverOverlay";
-import { MoversAnswer, moverExamplePath, moverExampleAnalysisPath } from "./movers";
+import { MoversAnswer, moverExamplePath, moverExampleAnalysisPath, storedPresetAnalysisPath } from "./movers";
 const DetectorCoadds = lazyIn(() => import("./DetectorCoadds"));
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, overlayStatus, validGaia } from "./gaiaFrame";
@@ -76,7 +76,7 @@ import { VideoModal } from "./VideoModal";
 import { bestDetector, nameSearchPlan } from "./plain";
 import MotionOverlay, { MotionNotice } from "./MotionOverlay";
 import FrameCompass from "./FrameCompass";
-import { FORM_MOTION_CHECKBOX, formMotion, type FormMotion } from "./formMotion";
+import { FORM_MOTION_CHECKBOX, STORED_MOTION_CHECKBOX, formMotion, nearStored, storedMotion, type FormMotion } from "./formMotion";
 import { CITATION_FAILED, CITATION_LABEL, citationText } from "./citation";
 import { PLAYER_KEYS_HINT, playerKey, type PlayerKey } from "./playerKeys";
 import type { FrameGeometry } from "./frameCompass";
@@ -152,6 +152,9 @@ export default function App() {
   const fovParams = limitsState === "ok" ? fovQuery(fov, lim) : {};
   const embed = u.embed;
   const [autoNote, setAutoNote] = useState("");
+  // A searched position that lies within 10 arcsec of a star whose result this server stores: the visitor may open the stored result instead of the live run.
+  const [storedOffer, setStoredOffer] = useState<{ t: Target; epochs: number } | null>(null);
+  const [storedOfferNote, setStoredOfferNote] = useState<string | null>(null);
   const inputs: PositionInputs = { ra, dec, epoch, pmRa, pmDec };
   const position = usePosition(inputs, fovParams);
   const [obs, setObs] = useState<Observations | null>(null);
@@ -311,15 +314,31 @@ export default function App() {
       setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
     } catch (e) { setExampleNote(`The example could not be opened: ${String((e as Error).message)}`); }
   };
+  // The stored result of a preset star: read from the stored files of this server only (nothing is requested from the archive). The page changes only if it is found.
+  const openStoredResult = async (t: Target) => {
+    setStoredOfferNote(null);
+    try {
+      const r = await get<Analysis>(storedPresetAnalysisPath(t.id), {});
+      if (!r.stored_result || r.stored_result.id !== t.id) { setStoredOfferNote("The stored result is not available on this server, so nothing was opened."); return; }
+      startRequest();   // ends the live run still going: the stored result replaces what is on screen
+      setStoredOffer(null); setStoredHit(null); setAutoNote("");
+      if (new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
+      pick(t);
+      setRa(String(t.ra)); setDec(String(t.dec)); setDetector(t.detector);
+      setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
+      setRes(r);
+      setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
+    } catch (e) { setStoredOfferNote(`The stored result could not be opened: ${String((e as Error).message)}`); }
+  };
   const analyze = async (args?: { ra: string; dec: string; detector: string }) => {
     const signal = startRequest();
     // The stored-evidence presets are read from the operator's evidence directory (all six detectors together), never downloaded.
     const ev = evidencePresetAt(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
-    // Audit H3: a star with a stored result (the three cases) is read from the baked results, so it never says "Downloading photos from NASA".
-    const storedCase = !ev && !!matchPreset(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
+    // Audit H3 / round 1b: only a result that is really read from stored files says so. A stored-only server reads the baked result of a preset; any other server asks the archive, and says that this is a live run.
+    const storedCase = !ev && !!limits?.stored_only && !!matchPreset(targets, args?.ra ?? ra, args?.dec ?? dec, args?.detector ?? detector);
     setBusy(storedCase ? "Loading a stored result. This usually takes under a minute." : science ? (ev ? "Reading the stored cutouts and checking each file against its ledger. The first read of a target takes a few seconds."
-      : "Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.")
-      : (ev ? "Reading the stored photos. This takes a few seconds." : "Downloading photos from NASA, about 5 minutes."));
+      : "Live run, not a stored result. Downloading cutouts, checking quality and comparing epochs. The first run of a target can take a few minutes.")
+      : (ev ? "Reading the stored photos. This takes a few seconds." : "Live run, not a stored result. Downloading photos from NASA, about 5 minutes."));
     const previous = { res, pairSel, epochSel };
     setError(null); setWaitUntil(null); setRes(null); setPairSel(null); setEpochSel(null); setProgress(null);
     // A live analysis reports how far it is: the page makes up an id, sends it with the request and polls /progress/<id> until the answer arrives.
@@ -350,6 +369,7 @@ export default function App() {
 
   // From the sky map: we hand the position to the same real archive search as the form.
   const exploreHere = (r: number, d: number, motion?: Motion | null) => {
+    setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
     const pos = { ra: String(r), dec: String(d) };
     setRa(pos.ra); setDec(pos.dec);
     // A name resolved by the explorer comes with its proper motion: the form keeps it with the epoch of the position, so it does not say it has none.
@@ -361,7 +381,7 @@ export default function App() {
   // target would be outside the cutout. In that case nothing is sent until the person confirms ("anyway"). A server without /position keeps the old behaviour.
   const submit = async (kind: "search" | "analyze", force = false, quick = false) => {
     const signal = startRequest();
-    setError(null); setHeld(null); setStoredHit(null);
+    setError(null); setHeld(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
     let coords = { ra, dec };
     const fc = checkFov(fov, lim);
     if (!fc.ok) { setErrorCode(null); setError(fc.message); return; }
@@ -394,7 +414,7 @@ export default function App() {
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
-    setError(null); setStoredHit(null);
+    setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
     // Audit 2026-12-16: "279.23 38.78" was sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
     // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
@@ -420,7 +440,10 @@ export default function App() {
   // The part of the name search after a position is known (resolved from a name, or typed as numbers): a stored star opens its stored answer, anything else is a live run.
   const openPosition = async (at: Resolved, name: string, signal: AbortSignal, exact?: { ra: string; dec: string }, quick = false) => {
     const t = targets.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
-    if (t) { analyzeTarget(t); return; }
+    // A stored-only server, or a preset that only exists as stored evidence, has nothing else to run: the stored result opens. Anywhere else a searched position is run live, and a star stored within 10 arcsec is offered as a button next to it (never opened silently).
+    if (t && (limits?.stored_only || (t.evidence && !t.live))) { analyzeTarget(t); return; }
+    const near = nearStored(targets, at.ra, at.dec);
+    setStoredOffer(near && (near.stored_epochs ?? 0) > 0 ? { t: near, epochs: near.stored_epochs ?? 0 } : null); setStoredOfferNote(null); setAutoNote("");
     const shown = name.trim();
     const raText = exact?.ra ?? String(at.ra), decText = exact?.dec ?? String(at.dec);
     setSearched({ name: shown, ra: at.ra, dec: at.dec, official: at.oname || undefined });
@@ -462,6 +485,13 @@ export default function App() {
   // A link that carries a position may start work on load, by the rule written in urlstate.ts (a search for a stored preset or on a live server; an analysis
   // only for a stored preset on a stored-only server). Once per page load; the page always says what it did.
   // Minor (owner 2026-12-17): on a phone, a link with ?star= scrolls to the result once it is shown.
+  // A link that names a stored star. The sentence "Nothing was requested from the archive" is written only when that is true: on a stored-only server, for the stored-evidence presets,
+  // and when the stored result of this server (its own stored files) is opened. Any other case is a live run and says so.
+  const openStarFromLink = (t: Target, storedNote: string) => {
+    if (limits?.stored_only || (t.evidence && !t.live)) { setAutoNote(storedNote); analyzeTarget(t); return; }
+    if ((t.stored_epochs ?? 0) > 0) { setAutoNote(storedNote); void openStoredResult(t); return; }
+    setAutoNote(`Started a live run for ${t.name}: it asks the archive for its photos. This is not a stored result.`); analyzeTarget(t);
+  };
   const scrollToResult = useRef(false);
   useEffect(() => {
     if (!res || !scrollToResult.current) return;
@@ -474,13 +504,13 @@ export default function App() {
     // Item 13/15 (owner 2026-12-15): a stored star, named by ?star= or by its position, opens its stored result directly; no archive query is made.
     if (u.autorun && u.star) {
       const t = targets.find((x) => x.id === u.star);
-      if (t) { scrollToResult.current = true; setAutoNote(`Opened the stored result of ${t.name}. Nothing was requested from the archive.`); analyzeTarget(t); return; }
+      if (t) { scrollToResult.current = true; openStarFromLink(t, `Opened the stored result of ${t.name}. Nothing was requested from the archive.`); return; }
       setAutoNote(`The link names a star we do not store (${u.star}), so nothing was started.`);
     }
     const hit = fromUrl.hasPosition && u.autorun && view === "analysis" ? autorunPlan({ hasUrlPosition: true, autorun: true, view, storedOnly: false, ra, dec, detector, fov, linkDetector: u.detector, presets: targets.map((t) => ({ id: t.id, ra: t.ra, dec: t.dec, detector: t.detector })) }) : null;
     if (hit?.run === "preset") {
       const t = targets.find((x) => x.id === hit.presetId);
-      if (t) { setAutoNote(hit.reason); analyzeTarget(t); return; }
+      if (t) { openStarFromLink(t, hit.reason); return; }
     }
     if (limitsState === "missing") { if (fromUrl.hasPosition && u.autorun) setAutoNote("This server does not report its mode, so nothing was started from the link."); return; }
     const plan = autorunPlan({ hasUrlPosition: fromUrl.hasPosition, autorun: u.autorun, view, storedOnly: !!limits?.stored_only, ra, dec, detector, fov,
@@ -517,7 +547,7 @@ export default function App() {
   }, [ra, dec, epoch, pmRa, pmDec, detector, fov, view, shownStar?.id, !!res, !!obs, science]); // eslint-disable-line react-hooks/exhaustive-deps
   const link = shareLink(`${window.location.origin}${window.location.pathname}`, shareState);
   const [linkNote, setLinkNote] = useState("");
-  const formPm = res && !res.target_evidence ? formMotion(epoch, pmRa, pmDec) : null;   // any edit of the form clears the result, so these fields belong to the result shown
+  const formPm = res && !res.target_evidence ? (formMotion(epoch, pmRa, pmDec) ?? storedMotion(targets, res.ra, res.dec)) : null;   // any edit of the form clears the result, so these fields belong to the result shown
   const citation = res ? citationText(res.epochs, { ra: res.ra, dec: res.dec }) : null;
   const [citationNote, setCitationNote] = useState("");
   useEffect(() => { setCitationNote(""); }, [res?.analysis_id]);
@@ -526,6 +556,11 @@ export default function App() {
     try { await navigator.clipboard.writeText(citation); setCitationNote("Copied"); window.setTimeout(() => setCitationNote((n) => (n === "Copied" ? "" : n)), 3000); }
     catch { setCitationNote(CITATION_FAILED); }
   };
+  const citationButton = <button type="button" className="btn" onClick={() => void copyCitation()} data-testid="copy-citation" title="The data DOIs of this result, as text">{CITATION_LABEL}</button>;
+  const citationExtras = <>
+    {citationNote && <p className="hint" role="status" data-testid="citation-note">{citationNote}</p>}
+    {citationNote === CITATION_FAILED && citation && <textarea readOnly className="citation-text" data-testid="citation-text" aria-label="The citation, to select and copy" rows={Math.min(8, citation.split("\n").length + 1)} value={citation} onFocus={(e) => e.currentTarget.select()} />}
+  </>;
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -571,9 +606,17 @@ export default function App() {
   const pageBase = `${window.location.origin}${window.location.pathname}`;
   const resultLink = res ? (shownStar ? starLink(pageBase, shownStar.id) : positionLink(pageBase, res.ra, res.dec, res.detector)) : "";
   const clearResult = () => {
-    setStoredHit(null);
+    setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null);
     { const q = new URLSearchParams(window.location.search); if (q.has("star")) { q.delete("star"); const r = q.toString(); history.pushState(null, "", window.location.pathname + (r ? `?${r}` : "")); } }   // "All cases" is a step in the history too
     cancelRequest(); setDetailsOpen(false); setRes(null); setObs(null); setPairSel(null); setEpochSel(null); setError(null); };
+
+  // Round 1b: the searched position is a star whose result this server stores. The visitor chooses; nothing is opened for them.
+  const storedOfferEl = storedOffer && !res?.stored_result ? (
+    <p className="hint stored-offer" data-testid="stored-offer">
+      <button type="button" className="btn" data-testid="open-stored-offer" onClick={() => void openStoredResult(storedOffer.t)}>Open the stored result for {storedOffer.t.name} ({storedOffer.epochs} epochs)</button>
+      {" "}It reads this server's stored files; nothing is requested from the archive.
+      {storedOfferNote && <span role="status" data-testid="stored-offer-note"> {storedOfferNote}</span>}
+    </p>) : null;
 
   return (
     <div className={embed ? "page embed" : "page"} data-embed={embed ? "1" : undefined}>
@@ -649,6 +692,7 @@ export default function App() {
       {view === "spectral" && (
         <>
           {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+          {storedOfferEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
           <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
@@ -744,6 +788,7 @@ export default function App() {
       {science && <OfficialTargetsPanel onUse={useOfficial} />}
 
       {busy && <BusyCard text={busy} progress={progress} explore={!science} onExample={() => { const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
+      {storedOfferEl}
       {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
 
@@ -753,7 +798,7 @@ export default function App() {
             details={<ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />} />)}
       {res && (
         <>
-          <ResultView r={res} name={res.target_evidence?.name ?? res.stored_example?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
+          <ResultView r={res} name={res.target_evidence?.name ?? res.stored_example?.name ?? res.stored_result?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
           {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} live={!!storedPreset.live} />}
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
@@ -784,6 +829,7 @@ export default function App() {
           {!isDisplayOnly(res) && <section className="card" data-testid="coadd-card-tools"><h2>Co-added image per detector</h2><DetectorCoadds aid={res.analysis_id} detector={detector} /></section>}
           {/* RULE CHANGE (owner, final fix round 3): "Find moving objects" is reachable from the Tools view too, the same component; its tracks are drawn on the player above. */}
           {!isDisplayOnly(res) && <section className="card" data-testid="movers-card-tools"><h2>Moving objects</h2><MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} /></section>}
+          {citation && <section className="card" data-testid="citation-card-tools"><h2>Cite the data</h2><p className="hint">The data DOIs of this result, as text.</p>{citationButton}{citationExtras}</section>}
           </>}
           {!science && (
             <section className="card" data-testid="series-card">
@@ -791,9 +837,8 @@ export default function App() {
               <p className="hint">Play the SPHEREx images of this position in time order, step through them, blink or combine two of them{storedPreset && storedPreset.has_motion_track !== false ? ", and see the measured motion track" : ""}. Modelled on WiseView (Caselden et al. 2018, ascl:1806.004); our own code.</p>
               <button type="button" className="btn" aria-expanded={seriesOpen} onClick={() => setSeriesOpen(!seriesOpen)} data-testid="open-series">{seriesOpen ? "Hide the image series" : "Play the images"}</button>{" "}
               <button type="button" className="btn" onClick={() => go("spectral")} data-testid="open-coadd">Co-added spectrum</button>
-              {citation && <>{" "}<button type="button" className="btn" onClick={() => void copyCitation()} data-testid="copy-citation" title="The data DOIs of this result, as text">{CITATION_LABEL}</button></>}
-              {citationNote && <p className="hint" role="status" data-testid="citation-note">{citationNote}</p>}
-              {citationNote === CITATION_FAILED && citation && <textarea readOnly className="citation-text" data-testid="citation-text" aria-label="The citation, to select and copy" rows={Math.min(8, citation.split("\n").length + 1)} value={citation} onFocus={(e) => e.currentTarget.select()} />}
+              {citation && <>{" "}{citationButton}</>}
+              {citationExtras}
               {!isDisplayOnly(res) && <SuggestedPairs r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} unit={fluxUnit} />}
               {!isDisplayOnly(res) && <DetectorCoadds aid={res.analysis_id} detector={detector} plain />}
               {!isDisplayOnly(res) && <MoverSearch aid={res.analysis_id} answer={movers} onAnswer={setMovers} onExample={() => void openMoverExample()} exampleNote={exampleNote} />}
@@ -977,7 +1022,7 @@ function BusyCard({ text, progress, explore = false, onExample }: { text: string
       {step && <p className="hint" data-testid="progress-step">{step}</p>}
       {step && frac !== null && <progress className="bar" max={100} value={Math.round(frac * 100)} aria-label="Analysis progress" data-testid="progress-bar" />}
       {explore && (!step || frac === null) && <progress className="bar" aria-label="Working" data-testid="progress-bar-wait" />}
-      {explore && /^Downloading/.test(text) && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
+      {explore && /Downloading/.test(text) && <p className="hint" data-testid="busy-help">If the server has been resting, it may take about a minute to wake up. Meanwhile you can{" "}
         <button type="button" className="linkish" onClick={onExample} data-testid="busy-example">see a ready example</button>.</p>}
     </div>
   );
@@ -1293,7 +1338,7 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
           {pxErr && <p className="err-inline" role="alert">Pixel inspector unavailable ({pxErr}); showing the rendered image.</p>}
           {!te && !formPm && <p className="hint" data-testid="no-predicted-path">No predicted path is drawn: no proper motion is known for this position (give one in the form to see it).</p>}
           {(te || formPm) && motion && motion.objects.length > 0 && (
-            <label className="check"><input type="checkbox" checked={showMotion} onChange={(e) => setShowMotion(e.target.checked)} data-testid="show-motion" /> {te ? "Show the predicted position (stored proper motion)" : FORM_MOTION_CHECKBOX}</label>
+            <label className="check"><input type="checkbox" checked={showMotion} onChange={(e) => setShowMotion(e.target.checked)} data-testid="show-motion" /> {te || formPm?.source === "stored" ? STORED_MOTION_CHECKBOX : FORM_MOTION_CHECKBOX}</label>
           )}
         </div>
         <div>

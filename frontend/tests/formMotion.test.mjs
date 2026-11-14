@@ -16,3 +16,21 @@ test("a value that is not a number, or is absurd, gives no path", () => {
 test("the query carries the three numbers", () => {
   assert.equal(m.formMotionQuery({ pmRa: -8123.7, pmDec: 673.2, atYear: 2026 }), "&pm_ra=-8123.7&pm_dec=673.2&at_year=2026");
 });
+
+const stars = [
+  { id: "barnard", ra: 269.4463, dec: 4.7667, proper_motion: { pm_ra: -801.551, pm_dec: 10362.394, at_year: 2026 } },
+  { id: "wise0855", ra: 133.76, dec: -7.2424 },
+];
+test("a position within 10 arcsec of a stored example is that example; farther is not", () => {
+  assert.equal(m.nearStored(stars, 269.4463, 4.7667).id, "barnard");
+  assert.equal(m.nearStored(stars, 269.4463, 4.7667 + 9 / 3600).id, "barnard");
+  assert.equal(m.nearStored(stars, 269.4463, 4.7667 + 11 / 3600), null);
+  assert.equal(m.nearStored(stars, 10, 10), null);
+});
+test("the proper motion stored in the repository is used for a known star, and nothing is invented for the others", () => {
+  assert.deepEqual(m.storedMotion(stars, 269.4463, 4.7667), { pmRa: -801.551, pmDec: 10362.394, atYear: 2026, source: "stored" });
+  assert.equal(m.storedMotion(stars, 133.76, -7.2424), null);      // a stored example with no proper motion stored: the honest line stays
+  assert.equal(m.storedMotion(stars, 1, 1), null);
+  assert.match(m.formMotionQuery(m.storedMotion(stars, 269.4463, 4.7667)), /&pm_source=stored$/);
+  assert.doesNotMatch(m.formMotionQuery({ pmRa: 1, pmDec: 2, atYear: 2026 }), /pm_source/);
+});

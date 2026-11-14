@@ -35,7 +35,7 @@ from hipparchus import (
     target_evidence,
 )
 from hipparchus import fov as fovmod
-from hipparchus import calibration_floor
+from hipparchus import calibration_floor, position
 from hipparchus import guard as guardmod
 from hipparchus import progress as progressmod
 from hipparchus.errors import CodedHTTPException, install as install_error_codes
@@ -141,7 +141,22 @@ def targets() -> list[dict]:
     # The stored-evidence presets (Epsilon Indi B, R Draconis) are added only when the operator configured and verified the evidence directory; otherwise this is TARGETS.
     # has_motion_track tells the page whether /motion_track/{id} has anything to show, so it never asks (and logs a 404) for a target without that evidence.
     stored = target_evidence.presets()
-    return [{**t, "has_motion_track": _has_motion_track(t["id"])} for t in TARGETS + stored + _live_presets(stored)]
+    return [{**t, "has_motion_track": _has_motion_track(t["id"]), **_stored_facts(t)} for t in TARGETS + stored + _live_presets(stored)]
+
+
+def _stored_facts(t: dict) -> dict:
+    """What this server already holds for a preset, so the page can tell a stored result from a live run and can draw the path of the target without a lookup.
+
+    stored_epochs: the number of verified stored cutouts of the preset (only when every cutout of its listing is stored; absent otherwise).
+    proper_motion: the proper motion already stored in the repository for the preset (submission/evidence/catalog_match.json or target_catalog.json), at the 2026.0
+    position the preset is given at. Nothing is looked up; absent when nothing is stored."""
+    out: dict = {}
+    if any(t["id"] == b["id"] for b in TARGETS) and _stored_preset(t["ra"], t["dec"], t["detector"]):
+        out["stored_epochs"] = len(cutouts.preset_cutout_files([t]))
+    rec = position.stored_target(t)
+    if rec is not None:
+        out["proper_motion"] = {"pm_ra": rec["pm_ra"], "pm_dec": rec["pm_dec"], "at_year": position.REFERENCE_EPOCH, "main_id": rec["main_id"]}
+    return out
 
 
 ROBUSTNESS = archive.DATA_DIR.parent / "submission" / "evidence" / "robustness.json"

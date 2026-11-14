@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "..", "src");
 const out = join(here, "..", "node_modules", ".cache", "hipparchus-combine-tests");
 mkdirSync(out, { recursive: true });
-for (const f of ["combine.ts", "imaging.ts", "MotionOverlay.tsx", "CombinePanel.tsx", "CoaddSpectrum.tsx", "TargetEvidence.tsx", "api.ts", "targetEvidence.ts", "formMotion.ts"]) {
+for (const f of ["combine.ts", "imaging.ts", "MotionOverlay.tsx", "CombinePanel.tsx", "CoaddSpectrum.tsx", "TargetEvidence.tsx", "api.ts", "targetEvidence.ts", "formMotion.ts", "motionLabel.ts"]) {
   const code = readFileSync(join(src, f), "utf8").replace(/^import ["']\.\/[^"']+\.css["'];?$/gm, "");
   const js = ts.transpileModule(code, { fileName: f, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
     .replace(/from "\.\/([A-Za-z]+)"/g, 'from "./$1.mjs"');
@@ -144,7 +144,10 @@ test("motion overlay: label, track, arrow, accessible name; nothing without obje
   const svg = renderToStaticMarkup(h(Motion.default, { motion, shape: [21, 21] }));
   assert.match(svg, /prediction from stored proper motion, not a detection/);
   assert.match(svg, /polyline class="track"/); assert.match(svg, /polygon class="arrow"/); assert.match(svg, /role="img"/);
-  assert.equal((svg.match(/<circle/g) ?? []).length, 2);
+  // RULE CHANGE (owner, round 1b): the path also carries a start ring and an end dot with a minimum drawn size, and a short label with the predicted shift.
+  assert.equal((svg.match(/<circle class="pt"/g) ?? []).length, 2);
+  assert.equal((svg.match(/<circle class="start"/g) ?? []).length, 1); assert.equal((svg.match(/<circle class="end"/g) ?? []).length, 1);
+  assert.match(svg, /data-testid="motion-shift-label">predicted shift 8\.15″ over 1\.0 yr</);
   assert.equal(renderToStaticMarkup(h(Motion.default, { motion: { ...motion, objects: [] }, shape: [21, 21] })), "");
   const note = renderToStaticMarkup(h(Motion.MotionNotice, { motion }));
   assert.match(note, /Prediction from stored proper motion, not a detection/); assert.match(note, /-8123.7 mas\/yr/); assert.match(note, /8\.15 arcsec over 1\.00 years/);

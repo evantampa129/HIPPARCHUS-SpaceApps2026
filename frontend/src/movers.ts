@@ -12,6 +12,8 @@ export const moversPath = (aid: string) => `/explore/movers/${aid}`;
 export const moverExamplePath = "/explore/mover_example";
 /** The ordinary analysis of the seven stored frames of the example: built from the stored cutouts only, in any server mode (never /analyze, never the archive). */
 export const moverExampleAnalysisPath = "/explore/mover_example/analysis";
+// The stored result of a preset star, built only from the stored files of the server (no archive request).
+export const storedPresetAnalysisPath = (id: string): string => `/explore/stored_preset/${id}/analysis`;
 
 export function validMovers(v: unknown): v is MoversAnswer {
   const a = v as MoversAnswer | null;

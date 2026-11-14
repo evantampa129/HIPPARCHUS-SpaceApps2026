@@ -38,7 +38,9 @@ def test_the_app_logo_is_one_link_home_named_hipparchus_home():
 def test_judge_mode_logo_goes_to_the_top_of_the_page():
     assert "<header id='top'>" in INDEX
     assert re.search(r"<a class='brand' href='#top' aria-label='HIPPARCHUS, home'>", INDEX)
-    assert "</a>\n<div class='hero-scrim'>" in INDEX
+    # RULE CHANGE (owner, round 1b item 4): the logo is the first thing in the page header, at the top left, before the hero (it used to sit inside the hero text column).
+    assert re.search(r"<header id='top'>\s*<a class='brand' href='#top'", INDEX)
+    assert INDEX.index("<a class='brand' href='#top'") < INDEX.index("<div class='hero'")
 
 
 def test_feedback_links_are_hidden_when_the_address_is_empty_and_present_when_set():
