@@ -642,6 +642,20 @@ def verdicts_section() -> str:
 
 
 @_lazy
+def validation_section() -> str:
+    """The validation evidence table, read from the README table so there is one source (docs/VALIDATION.md has the full cards)."""
+    text = (ROOT / "README.md").read_text()
+    block = text.split("## Validation evidence table", 1)[1].split("\n## ", 1)[0]
+    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
+    head, body = rows[0], rows[1:]
+    th = "".join(f"<th>{esc(c)}</th>" for c in head)
+    tb = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in body)
+    return (f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2>"
+            f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
+            f"<p class='muted'>Small samples; not an expert review and not a user test. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
+
+
+@_lazy
 def false_colour_section() -> str:
     """The three-colour RW Aur image and what it shows, from false_colour.json."""
     f = json.loads((EVID / "false_colour.json").read_text())
@@ -1096,7 +1110,7 @@ so nothing here waits for a live archive download.</p>
 <a href='#reproduce'>Reproduce</a></nav>
 <p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#wrong'>How we can be wrong</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
-<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{false_colour_section()}
+<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{validation_section()}{false_colour_section()}
 <section id='papers' class='case media' aria-label='Slides and report'>
  <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
