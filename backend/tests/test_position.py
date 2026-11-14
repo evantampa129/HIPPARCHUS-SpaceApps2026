@@ -240,7 +240,7 @@ def test_existing_endpoints_keep_their_signature_and_defaults(client):
     assert names("/observations") == {"ra", "dec", "fov_arcmin"}
     assert names("/analyze") == {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}
     t = client.get("/targets").json()
-    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855"] and (t[2]["ra"], t[2]["dec"]) == (133.76, -7.2424)
+    assert [x["id"] for x in t] == ["rw_aur", "barnard", "wise0855", "eps_indi_b", "r_dra"] and (t[2]["ra"], t[2]["dec"]) == (133.76, -7.2424)   # RULE CHANGE (owner, challenge round): two live presets follow the three stored ones
     assert client.get("/observations", params={"ra": 400, "dec": 0}).status_code == 422        # decimal validation untouched
 
 
@@ -283,7 +283,8 @@ def test_the_reason_for_the_live_resolve_status_is_in_the_code(client, monkeypat
     # The two v1.0 measurement files list the D-31 cutout pairs by target label (r_draconis); they are not presets and do not feed the resolver.
     # target_verdicts.json (one verdict per target) and proper_motion.json (centroid proper motion) also name them: they are measurement files, not presets (as is eps_ind_b_systematics.json, the parallax check of the same centroids).
     d31_measurements = {"forced_photometry_gaia.json", "registration_diagnostic_wide.json", "target_verdicts.json", "proper_motion.json",
-                       "eps_ind_b_systematics.json"}
+                       "eps_ind_b_systematics.json",
+                       "proper_motion_parallax.json"}   # RULE CHANGE (owner, challenge round): the parallax-corrected fit of the same centroids is a measurement file too; the resolver never reads it (asserted below)
     # The exemption is only safe while the name resolver and the position check never read those files: we assert that instead of trusting the list.
     resolver_code = "".join((Path(m.__file__)).read_text() for m in (position, api_explore))
     assert not [n for n in d31_measurements if n in resolver_code], "an exempt measurement file is read by the resolver code"
