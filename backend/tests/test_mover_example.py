@@ -37,3 +37,47 @@ def test_the_stored_cutouts_give_one_track_that_follows_kleopatra():
     t = r["tracks"][0]
     assert t["n_visits"] >= 3 and 4.0 < t["speed_arcsec_per_hour"] < 5.5 and len(t["frames"]) == 7
     assert t["match"]["status"] == "matched" and t["match"]["name"] == "(216) Kleopatra" and t["match"]["separation_arcsec"] < 2.0
+
+
+# The Space opens the example through its own route, never through /analyze: it must not depend on the archive, on the server mode or on a network.
+def _client():
+    from fastapi.testclient import TestClient
+    from hipparchus.api import app
+    return TestClient(app)
+
+
+def _stored() -> bool:
+    return all((cutouts.CACHE_DIR / n).exists() for n in mover_example.cutout_files())
+
+
+@pytest.mark.parametrize("mode", ["public_stored_only", "live_space", "dev"])
+def test_the_example_analysis_is_built_from_the_seven_stored_frames_in_every_server_mode(mode, monkeypatch):
+    if not _stored():
+        pytest.skip("the seven stored cutouts are not in this cache (they are baked into the Space image)")
+    def no_network(*a, **k):
+        raise AssertionError("the example must never query the archive or download a file")
+    monkeypatch.setattr(archive.httpx, "get", no_network)
+    monkeypatch.setattr(cutouts.httpx, "stream", no_network, raising=False)
+    monkeypatch.setattr(archive, "OFFLINE", mode == "public_stored_only")
+    monkeypatch.setattr(archive, "PUBLIC_STORED_ONLY", mode == "public_stored_only")
+    r = _client().get("/explore/mover_example/analysis")
+    assert r.status_code == 200
+    a = r.json()
+    d = mover_example.definition()
+    assert len(a["epochs"]) == 7 and not a["failed_downloads"] and a["archive_status"] == "cached"
+    assert a["stored_example"]["name"] == d["object"] and (a["ra"], a["dec"], a["detector"]) == (d["ra"], d["dec"], d["detector"])
+    assert {e["obs_id"] for e in a["epochs"]} == {e["obs_id"] for e in d["exposures"]}
+    m = _client().get("/explore/mover_example").json()   # the track the page draws on these frames (the finder keeps the OUTLIER plane, as in the validation)
+    assert m["status"] == "ok" and m["n_frames"] == 7 and m["tracks"] and m["tracks"][0]["match"]["status"] == "matched"
+    assert (m["ra"], m["dec"], m["detector"]) == (a["ra"], a["dec"], a["detector"])
+    assert _client().get("/explore/mover_example/analysis").json()["analysis_id"] == a["analysis_id"]   # asked again: the same stored answer
+
+
+def test_a_missing_stored_cutout_is_refused_plainly_and_nothing_is_downloaded(tmp_path, monkeypatch):
+    def no_network(*a, **k):
+        raise AssertionError("nothing may be downloaded")
+    monkeypatch.setattr(archive.httpx, "get", no_network)
+    monkeypatch.setattr(cutouts, "CACHE_DIR", tmp_path)
+    r = _client().get("/explore/mover_example/analysis")
+    assert r.status_code == 503 and r.json()["code"] == "example_unavailable" and "not available on this server" in r.json()["detail"]
+    assert mover_example.missing_cutouts() and len(mover_example.missing_cutouts()) == 7

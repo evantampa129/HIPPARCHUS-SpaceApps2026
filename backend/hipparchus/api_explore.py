@@ -705,6 +705,40 @@ def epoch_catwise(aid: str = AID, obs_id: str = Path(..., pattern=r"^[A-Za-z0-9_
     return catwise_frame.build(ep)
 
 
+_EXAMPLE_KEY = ("stored_example", "kleopatra")
+_EXAMPLE_LOCK = threading.Lock()
+
+
+@router.get("/mover_example/analysis")
+def mover_example_analysis() -> dict:
+    """The ordinary analysis of the seven stored frames of the known-asteroid example, built only from the stored cutouts and the stored listing.
+
+    It never queries the archive and never downloads, in any server mode, and it is stored under its own key, so a live analysis at the same position is never
+    served for it (and it is never served for one). 503 "example_unavailable" says plainly when a stored cutout is missing; the page then changes nothing."""
+    api = _api()
+    missing = mover_example.missing_cutouts()
+    if missing:
+        raise CodedHTTPException(503, "example_unavailable", f"The stored example is not available on this server: {len(missing)} of its stored cutouts are missing, so it was not opened and nothing was downloaded.")
+    with _EXAMPLE_LOCK:
+        with api._LOCK:
+            hit = next((i for i in reversed(api._RESULTS.values()) if i.get("request") == _EXAMPLE_KEY and i["expires_at"] > time.monotonic()), None)
+        if hit is not None:
+            return hit["public"]
+        d = mover_example.definition()
+        r = api.analyze(d["ra"], d["dec"], d["detector"], None, size=d["size_deg"], query_archive=mover_example.stored_listing,
+                        fetch_cutout=mover_example.stored_cutout, all_if_cached=True)
+        if len(r["_epochs"]) != len(d["exposures"]) or r["failed_downloads"]:
+            raise CodedHTTPException(503, "example_unavailable", "The stored example could not be read completely on this server, so it was not opened.")
+        r["stored_example"] = {"name": d["object"], "kind": d["kind"]}
+        aid = api._finish_analysis(r, d["size_deg"])
+        pub = api._public(r)
+        with api._LOCK:
+            api._RESULTS[aid] = {"request": _EXAMPLE_KEY, "full": r, "public": pub, "expires_at": time.monotonic() + api._COMPLETE_TTL}
+            if len(api._RESULTS) > api._LOCAL_RESULT_LIMIT:
+                api._RESULTS.pop(next(iter(api._RESULTS)))
+        return pub
+
+
 @router.get("/mover_example")
 def mover_example_answer() -> dict:
     """The stored example of the moving-object search: the known asteroid (216) Kleopatra in seven stored cutouts (EXPERIMENTAL; hipparchus/mover_example.py). Read-only and offline."""

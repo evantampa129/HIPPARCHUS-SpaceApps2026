@@ -319,6 +319,27 @@ def _stored_preset(ra: float, dec: float, detector: str) -> bool:
     return False
 
 
+def _finish_analysis(r: dict, size_deg: float) -> str:
+    """The steps every finished analysis gets before it is stored: an id, the time, the configuration, the pair numbers and the calibration floor. Returns the id."""
+    aid = uuid4().hex[:16]
+    r["analysis_id"] = aid
+    r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    r["config"] = _config(size_deg)
+    # We number the pairs so the UI can ask for their images.
+    floor = calibration_floor.load()
+    for i, c in enumerate(r["comparisons"] + r["null_tests"]):
+        c["pair_id"] = i
+        # Next to the statistical significance, never instead of it: the floor measured from the stored control stars, the control-star check against it,
+        # and whether the source is barely detected (S/N < 3) in either epoch.
+        calibration_floor.annotate(c, floor)
+        # The pixel solid angle of the grid the pair was measured on (epoch a's), so the page can offer mJy in the aperture as the Spectral Explorer does.
+        ep_a = next((e for e in r["_epochs"] if e.obs_id == c["a"]), None)
+        if ep_a is not None:
+            c["sr_per_pixel"] = float(u.Quantity(ep_a.wcs.proj_plane_pixel_area(), u.deg ** 2).to_value(u.sr))
+    r["calibration_floor"] = ({k: floor[k] for k in ("floor", "interval_68", "upper_95", "n_ratios", "method", "label", "caveats")} if floor else None)
+    return aid
+
+
 @app.get("/analyze")
 def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  detector: str = Query(..., pattern=r"^SPHEREx-D[1-6]$"),
@@ -369,22 +390,7 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached and no cached listing exists for this position.")
         # A pair ID identifies an index within this particular result. Refreshing
         # the same request must not change what an already-open pair URL returns.
-        aid = uuid4().hex[:16]
-        r["analysis_id"] = aid
-        r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
-        r["config"] = _config(choice.size_deg)
-        # We number the pairs so the UI can ask for their images.
-        floor = calibration_floor.load()
-        for i, c in enumerate(r["comparisons"] + r["null_tests"]):
-            c["pair_id"] = i
-            # Next to the statistical significance, never instead of it: the floor measured from the stored control stars, the control-star check against it,
-            # and whether the source is barely detected (S/N < 3) in either epoch.
-            calibration_floor.annotate(c, floor)
-            # The pixel solid angle of the grid the pair was measured on (epoch a's), so the page can offer mJy in the aperture as the Spectral Explorer does.
-            ep_a = next((e for e in r["_epochs"] if e.obs_id == c["a"]), None)
-            if ep_a is not None:
-                c["sr_per_pixel"] = float(u.Quantity(ep_a.wcs.proj_plane_pixel_area(), u.deg ** 2).to_value(u.sr))
-        r["calibration_floor"] = ({k: floor[k] for k in ("floor", "interval_68", "upper_95", "n_ratios", "method", "label", "caveats")} if floor else None)
+        aid = _finish_analysis(r, choice.size_deg)
         pub = _public(r)
         complete = r["archive_status"] == "live" and not r["failed_downloads"]
         ttl = _COMPLETE_TTL if complete else _INCOMPLETE_TTL

@@ -39,6 +39,26 @@ def position() -> tuple[float, float, str]:
     return d["ra"], d["dec"], d["detector"]
 
 
+def stored_listing(ra: float, dec: float) -> dict:
+    """The listing of the example (the trimmed, tracked manifest of its seven exposures), never a request to the archive. Same shape as archive.query."""
+    path = archive.DATA_DIR / "manifests" / f"obs_{ra:.4f}_{dec:+.4f}.json"
+    m = json.loads(path.read_text())
+    m["archive_status"] = "cached"
+    m["errors"] = ["stored example: the listing is read from the tracked manifest, IRSA is not queried"]
+    return m
+
+
+def stored_cutout(access_url: str, ra: float, dec: float, size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
+    """A verified stored cutout; it never downloads (cutouts.fetch with offline=True)."""
+    return cutouts.fetch(access_url, ra, dec, size, offline=True)
+
+
+def missing_cutouts() -> list[str]:
+    """Names of the example's cutouts that are not stored (verified against their checksum) on this server; empty when all seven are there."""
+    d = definition()
+    return [e["obs_id"] for e in d["exposures"] if not cutouts.is_cached(e["access_url"], d["ra"], d["dec"], d["size_deg"])]
+
+
 def _load(d: dict):
     from astropy.io import fits
     out = []

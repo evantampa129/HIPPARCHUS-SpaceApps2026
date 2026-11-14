@@ -24,7 +24,7 @@ const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
 const NeossatCard = lazyIn(() => import("./NeossatCard"));
 const MoverSearch = lazyIn(() => import("./MoverSearch"));
 import MoverOverlay from "./MoverOverlay";
-import { MoversAnswer, moverExamplePath } from "./movers";
+import { MoversAnswer, moverExamplePath, moverExampleAnalysisPath } from "./movers";
 const DetectorCoadds = lazyIn(() => import("./DetectorCoadds"));
 import GaiaOverlay from "./GaiaOverlay";
 import { GaiaFrame, catwisePath, gaiaCaption, gaiaPath, overlayStatus, validGaia } from "./gaiaFrame";
@@ -296,10 +296,18 @@ export default function App() {
   const openMoverExample = async () => {
     setExampleNote(null);
     try {
+      // Both answers come from the stored files of this server. Nothing on the page changes until both have arrived: if the stored example is not there, the button only says so.
       const ex = await get<MoversAnswer>(moverExamplePath, {});
       if (ex.status !== "ok" || ex.ra == null || ex.dec == null || !ex.detector) { setExampleNote(ex.reason ?? "The example is not available on this server."); return; }
+      const r = await get<Analysis>(moverExampleAnalysisPath, {});
+      if (!r.stored_example || r.epochs.length !== ex.n_frames) { setExampleNote("The stored example is not available on this server, so nothing was opened."); return; }
+      startRequest();   // ends any request still running: the example replaces what is on screen
       pendingExample.current = ex;
-      await analyze({ ra: String(ex.ra), dec: String(ex.dec), detector: ex.detector });
+      // The form moves to the example too, so no other target's name (or ?star=) is left on a result that is not that target's.
+      setRa(String(ex.ra)); setDec(String(ex.dec)); setDetector(ex.detector); setEpoch(""); setPmRa(""); setPmDec(""); setHeld(null);
+      setSearched(null); setObs(null); setError(null); setWaitUntil(null); setBusy(null); setProgress(null); setEpochSel(null);
+      setRes(r);
+      setPairSel([...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0] ?? null);
     } catch (e) { setExampleNote(`The example could not be opened: ${String((e as Error).message)}`); }
   };
   const analyze = async (args?: { ra: string; dec: string; detector: string }) => {
@@ -513,7 +521,7 @@ export default function App() {
   useEffect(() => { setCitationNote(""); }, [res?.analysis_id]);
   const copyCitation = async () => {
     if (!citation) return;
-    try { await navigator.clipboard.writeText(citation); setCitationNote("Citation copied: the data DOIs of this result."); }
+    try { await navigator.clipboard.writeText(citation); setCitationNote("Copied"); window.setTimeout(() => setCitationNote((n) => (n === "Copied" ? "" : n)), 3000); }
     catch { setCitationNote(`Your browser did not allow copying. Select and copy this text: ${citation}`); }
   };
   const copyLink = async () => {
@@ -743,7 +751,7 @@ export default function App() {
             details={<ObsPanel obs={obs} detector={detector} onDetector={(value) => { cancelRequest(); setDetector(value); setRes(null); }} />} />)}
       {res && (
         <>
-          <ResultView r={res} name={res.target_evidence?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
+          <ResultView r={res} name={res.target_evidence?.name ?? res.stored_example?.name ?? preset?.name ?? (searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.name : "This position")} quickLook={quickLook} official={!res.target_evidence && !preset && searched && Math.abs(searched.ra - res.ra) < 0.01 && Math.abs(searched.dec - res.dec) < 0.01 ? searched.official : undefined} mode={showSci ? "science" : "explore"} pair={pairSel} onPair={setPairSel}
             runTag={<RunTag info={runInfo(res)} />} displayOnly={isDisplayOnly(res)} onNew={clearResult} onScience={goScience} onSimple={() => { setDetailsOpen(false); setMode("explore"); }} shareUrl={resultLink} starId={shownStar?.id} />
           {storedPreset && storedPreset.has_motion_track !== false && <MotionFirst id={storedPreset.id} live={!!storedPreset.live} />}
           {showSci && <Summary r={res} fovArcmin={res.fov_arcmin ?? lim.default_arcmin} defaultArcmin={lim.default_arcmin} />}
