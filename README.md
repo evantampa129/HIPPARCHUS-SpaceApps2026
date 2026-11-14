@@ -62,7 +62,13 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 <img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
 </p>
 
-*CatWISE2020 positions on the same frame, and the EXPERIMENTAL moving-object search on the loaded frames of RW Aur. It found no track there, and the app says that this is not proof that nothing moves; the stored Kleopatra frames are not in the app's cache, so no asteroid track is shown here.*
+*CatWISE2020 positions on the same frame, and the EXPERIMENTAL moving-object search on the loaded frames of RW Aur. It found no track there, and the app says that this is not proof that nothing moves.*
+
+<p>
+<img src="docs/img/ui_mover_example.png" width="48%" alt="The player after Try an example: a known asteroid. Seven stored frames of the asteroid Kleopatra, with the found track drawn as a line and a circle on the asteroid">
+</p>
+
+*"Try an example: a known asteroid" opens seven stored frames of (216) Kleopatra and runs the same finder. The track it found is drawn on the frames and follows the asteroid within a fraction of an arcsec against JPL Horizons positions stored with the example (a match with a known object, not a discovery).*
 
 <p>
 <img src="docs/img/ui_coadds.png" width="49%" alt="The co-added image per detector card for RW Aur in the Tools view, with the note that only one detector was loaded for this analysis">
@@ -273,7 +279,7 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | R1 | Public web tool, no login | Met | the live app link above | [`reproduce.sh`](reproduce.sh) |
 | R2 | Enter RA and Dec of a patch of sky | Met | Explore home: position boxes (decimal, sexagesimal, h/d/m/s) | [`typedPosition.ts`](frontend/src/typedPosition.ts) |
 | R3 | Series in time order like a little video | Met | Explore: "Play the images" (play, pause, step back and forward, loop, speed; date on every frame; flagged and saturated frames shown and labelled) | [`targetEvidence.ts`](frontend/src/targetEvidence.ts) |
-| R4 | Moving objects easy to spot | Met (EXPERIMENTAL) | image-series card: "Find moving objects in this field" runs the finder validated on three known asteroids ([`mover_search.py`](backend/hipparchus/mover_search.py), a wrapper around [`motion.py`](backend/hipparchus/motion.py)) on the frames already loaded, draws each track on the player and lists its rate, direction and any match with a known small body (JPL identification service; a match is not a discovery, no match does not make a track new); also Gaia and CatWISE positions at the frame's date, the motion card and the centroid track | [`motion_check.json`](submission/evidence/motion_check.json), [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) |
+| R4 | Moving objects easy to spot | Met (EXPERIMENTAL) | image-series card: "Find moving objects in this field" runs the finder validated on three known asteroids ([`mover_search.py`](backend/hipparchus/mover_search.py), a wrapper around [`motion.py`](backend/hipparchus/motion.py)) on the frames already loaded, draws each track on the player and lists its rate, direction and any match with a known small body (JPL identification service; a match is not a discovery, no match does not make a track new); "Try an example: a known asteroid" (in Explore and Tools) opens seven stored cutouts of (216) Kleopatra, runs the same finder and draws a real track that follows the asteroid against JPL Horizons positions stored with the example ([`mover_example.py`](backend/hipparchus/mover_example.py)); also Gaia and CatWISE positions at the frame's date, the motion card and the centroid track | [`motion_check.json`](submission/evidence/motion_check.json), [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) |
 | R5 | Barnard's Star motion against Gaia | Met | preset Barnard's Star: motion sentence 10.29 ± 0.26 arcsec per year toward the north, Gaia DR3 10.39 | [`proper_motion_parallax.json`](submission/evidence/proper_motion_parallax.json) |
 | R6 | Epsilon Indi B against Gaia or literature | Met (live run) | public preset, fetched live from IRSA; 4.68 ± 0.11 arcsec per year, Chen et al. 2022: 4.71 (Gaia DR3 row flagged unreliable) | same file |
 | R7 | WISE 0855-0714 against literature | Met | preset WISE 0855: 8.23 ± 1.05 arcsec per year toward the west, Kirkpatrick et al. 2021: 8.15; the older fit without parallax is kept and labelled | same file |
@@ -338,7 +344,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 - **A shift-and-stack search with a controlled false-alarm rate**, the step that turns HIPPARCHUS from a checking tool into a search tool for faint moving objects.
 
 **Features**
-- **A stored field with a known asteroid**, so that "Find moving objects" can show a real track to every visitor.
 - **Co-added images for every detector** that has usable epochs.
 - **Suggested image pairs** at the same wavelength, so that users find comparable exposures at once.
 - **NEOSSat images**, not only the list of observations from CADC.

@@ -1,0 +1,94 @@
+{
+ "object": "(216) Kleopatra",
+ "kind": "known asteroid",
+ "ra": 201.40624,
+ "dec": -8.194973,
+ "size_deg": 0.05,
+ "detector": "SPHEREx-D3",
+ "doi": "10.26131/IRSA678",
+ "listing_queried_at": "2026-12-17T06:38:57+00:00",
+ "horizons": {
+  "source": "JPL Horizons, observer 500@-163182 (SPHEREx), astrometric RA/Dec at each exposure's mid-time; copied from submission/evidence/motion_check.json (queried 2026-11-16)",
+  "api": "https://ssd.jpl.nasa.gov/api/horizons.api"
+ },
+ "note": "Seven stored 3-arcmin cutouts of three visits, centred halfway along the asteroid's path between the first and the third visit.",
+ "exposures": [
+  {
+   "obs_id": "2025W25_1B_0290_1",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.497847499995,
+   "utc_mid": "2025-06-17T11:56:54+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0290_1D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "893ceeefe8dec355489f416e.fits",
+   "horizons_ra": 201.400084308,
+   "horizons_dec": -8.212447945
+  },
+  {
+   "obs_id": "2025W25_1B_0290_2",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.49934,
+   "utc_mid": "2025-06-17T11:59:02+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0290_2D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "aa88bb7471ef98808cac69e6.fits",
+   "horizons_ra": 201.400110744,
+   "horizons_dec": -8.212274552
+  },
+  {
+   "obs_id": "2025W25_1B_0290_3",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.500832,
+   "utc_mid": "2025-06-17T12:01:11+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0290_3D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "3ea42904f50a9b58dabbc1a6.fits",
+   "horizons_ra": 201.400129133,
+   "horizons_dec": -8.212100606
+  },
+  {
+   "obs_id": "2025W25_1B_0290_4",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.502324500005,
+   "utc_mid": "2025-06-17T12:03:20+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0290_4D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "8099db2bef5d14c0003e48ba.fits",
+   "horizons_ra": 201.400139356,
+   "horizons_dec": -8.211928522
+  },
+  {
+   "obs_id": "2025W25_1B_0393_2",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.9740185,
+   "utc_mid": "2025-06-17T23:22:35+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0393_2D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "1829b791d46c72f98828f2ba.fits",
+   "horizons_ra": 201.404449161,
+   "horizons_dec": -8.197612952
+  },
+  {
+   "obs_id": "2025W25_1B_0393_3",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60843.975511,
+   "utc_mid": "2025-06-17T23:24:44+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0393_3D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "f64ab728d0c1c5dd4a4dcbd7.fits",
+   "horizons_ra": 201.404475458,
+   "horizons_dec": -8.1974408
+  },
+  {
+   "obs_id": "2025W25_1B_0570_1",
+   "detector": "SPHEREx-D3",
+   "release": "spherex_dr1",
+   "mjd_mid": 60844.65207,
+   "utc_mid": "2025-06-18T15:38:58+00:00",
+   "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W25_1B/l2b-v27-2026-213/3/level2_2025W25_1B_0570_1D3_spx_l2b-v27-2026-213.fits",
+   "cache_file": "553e99e670ea6f55dc2496ea.fits",
+   "horizons_ra": 201.412396049,
+   "horizons_dec": -8.177498779
+  }
+ ]
+}

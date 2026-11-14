@@ -128,7 +128,7 @@ def check_cards(tid: str, d: dict) -> None:
         assert (round(min(snr), 1), round(max(snr), 1)) == (0.1, 5.2)
 
 
-STATIC_IMAGES = ("pipeline.png", "results_at_a_glance.png", "ui_first_run.png", "ui_motion_track.png", "ui_trust_map.png", "ui_charts.png", "ui_light_tour.png", "ui_barnard_refusal.png", "ui_series_player.png", "ui_coadds.png", "ui_motion_parallax.png", "ui_gaia_overlay.png", "ui_catwise_overlay.png", "ui_movers.png", "ui_movers_player.png")
+STATIC_IMAGES = ("pipeline.png", "results_at_a_glance.png", "ui_first_run.png", "ui_motion_track.png", "ui_trust_map.png", "ui_charts.png", "ui_light_tour.png", "ui_barnard_refusal.png", "ui_series_player.png", "ui_coadds.png", "ui_motion_parallax.png", "ui_gaia_overlay.png", "ui_catwise_overlay.png", "ui_movers.png", "ui_movers_player.png", "ui_mover_example.png")
 FIGURE_IMAGES = ("false_colour_rw_aur.png", "planet_x_detectability.png")
 
 

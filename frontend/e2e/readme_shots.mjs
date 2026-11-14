@@ -46,6 +46,16 @@ const shots = {
     }
     await page.close();
   },
+  async mover_example() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("movers-example").click();
+    await page.getByTestId("movers-example-what").waitFor();
+    await page.getByTestId("mover-overlay").waitFor();
+    await page.waitForTimeout(600);
+    await page.getByTestId("epoch-section").screenshot({ path: out + "ui_mover_example.png" }); await page.close();
+  },
   async movers() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(60000);

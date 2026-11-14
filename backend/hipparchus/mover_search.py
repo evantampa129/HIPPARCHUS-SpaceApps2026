@@ -129,7 +129,7 @@ def search(epochs: list) -> dict:
                     "bearing_deg": round(float(math.degrees(math.atan2(vxi, veta)) % 360.0), 1), "rms_arcsec": round(float(tr.fit.rms_arcsec), 2),
                     "first_date": eps[int(epi[members[int(np.argmin(t[members]))]])].date_obs, "last_date": eps[int(epi[members[int(np.argmax(t[members]))]])].date_obs,
                     "frames": frames, "match": _known_match(float(mra), float(mdec), tm)})
-    return {**base, "status": "ok", "n_detections": len(dets), "n_static": int(static.sum()), "tracks": out,
+    return {**base, "status": "ok", "shape": [int(v) for v in eps[0].image.shape], "n_detections": len(dets), "n_static": int(static.sum()), "tracks": out,
             "reason": None if out else "No moving track was found in these frames."}
 
 

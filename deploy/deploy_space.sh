@@ -44,7 +44,7 @@ if [[ -n "${HIPPARCHUS_BAKE_TARGET_DIR:-}" ]]; then
   [[ -f "$HIPPARCHUS_BAKE_TARGET_DIR/retrieval_ledger.json" ]] || { echo "HIPPARCHUS_BAKE_TARGET_DIR has no retrieval_ledger.json" >&2; exit 1; }
   cp -r "$HIPPARCHUS_BAKE_TARGET_DIR"/. "$OUT/data/targets/"
 fi
-# The 159 stored cutouts of the three presets (RW Aur, Barnard's Star, WISE 0855) are baked into the image only when the operator names a directory that holds them
+# The 159 stored cutouts of the three presets (RW Aur, Barnard's Star, WISE 0855) and the 7 of the Kleopatra example of "Find moving objects" are baked into the image only when the operator names a directory that holds them
 # (HIPPARCHUS_BAKE_CACHE_DIR, e.g. data/cache; register L-31, approved by the owner 2026-12-09). Only the files named in deploy/cutouts_manifest.json are copied, each checked against its SHA-256.
 # Without it data/baked holds only .keep and the image build downloads the pinned files instead.
 mkdir -p "$OUT/data/baked"

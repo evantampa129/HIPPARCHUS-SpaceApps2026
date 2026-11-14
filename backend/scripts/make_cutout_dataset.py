@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from hipparchus import api, cutouts  # noqa: E402
+from hipparchus import api, cutouts, mover_example  # noqa: E402
 
 DATASET = "evantampa129/hipparchus-cutouts"
 ACK = ('This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), '
@@ -21,7 +21,7 @@ ACK = ('This publication makes use of data products from the Spectro-Photometer 
 
 def select() -> list[str]:
     """Keys (file stems) of the preset cutouts present in the local cache, in sorted order."""
-    names = cutouts.preset_cutout_files([t for t in api.TARGETS])
+    names = cutouts.preset_cutout_files([t for t in api.TARGETS]) | mover_example.cutout_files()
     return sorted(n[:-5] for n in names if (cutouts.CACHE_DIR / n).exists() and (cutouts.CACHE_DIR / (n[:-5] + ".json")).exists())
 
 
@@ -35,6 +35,7 @@ def manifest(keys: list[str]) -> dict:
     per = {}
     for t in api.TARGETS:
         per[t["id"]] = len(cutouts.preset_cutout_files([t]) & {f for f in files})
+    per["kleopatra_example"] = len(mover_example.cutout_files() & {f for f in files})
     return {"dataset": DATASET, "n_files": len(files), "total_bytes": sum(f["bytes"] for f in files.values()), "presets": per, "files": files}
 
 
