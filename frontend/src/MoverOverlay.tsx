@@ -13,8 +13,10 @@ export default function MoverOverlay({ movers, obsId, shape }: { movers: MoversA
       <g transform={`translate(${dx} ${dy})`}>
         {marks.map(({ t, f }) => {
           const [x, y] = gridToSvg(f.x, f.y, ny);
+          const line = Object.values(t.frames).map((q) => gridToSvg(q.x, q.y, ny).join(",")).join(" ");   // the track: its fitted position on every frame, in time order
           return (
             <g key={t.id}>
+              <polyline className="mover-line" points={line} />
               <title>{`Track ${t.id}, ${t.speed_arcsec_per_hour.toFixed(1)} arcsec per hour${f.detected ? ", detected on this frame" : ", fitted position (no detection on this frame)"}`}</title>
               <circle className={`mover-mark${f.detected ? " detected" : ""}`} cx={x} cy={y} r="2.6" />
               <text className="mover-id" x={x + 3.2} y={y - 3.2}>{t.id}</text>
