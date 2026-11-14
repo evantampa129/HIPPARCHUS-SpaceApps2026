@@ -64,7 +64,25 @@ test("the picker lists only refused pairs, with both dates and the reason in wor
     { i: 1, j: 2, kind: "refused", codes: ["flagged_pixels", "wavelength_mismatch"], reasons: ["y"] },
   ];
   const p = W.refusedPairs({ analysis_id: "a", n_epochs: 3, counts: {}, epochs, cells });
-  assert.deepEqual(p.map((x) => x.key), ["0-2", "1-2"]);
-  assert.equal(p[0].label, "2025-01-01 and 2025-01-03: wavelength mismatch");
-  assert.match(p[1].label, /flagged pixels, wavelength mismatch$/);
+  // RULE CHANGE (owner 2026-12-16): the list is sorted by reason, then date, so equal reasons sit together.
+  assert.deepEqual(p.map((x) => x.key), ["1-2", "0-2"]);
+  // RULE CHANGE (owner 2026-12-16, audit): a row names the two exposures with their dates (many rows had identical dates) and never repeats a reason.
+  assert.equal(p[1].label, "E1 (2025-01-01) and E3 (2025-01-03): wavelength mismatch");
+  assert.match(p[0].label, /E2 \(2025-01-02\) and E3 \(2025-01-03\): flagged pixels, wavelength mismatch$/);
+});
+
+
+test("a repeated reason is shown once, and 1,532 refusals can be narrowed to one reason", () => {
+  const epochs = Array.from({ length: 60 }, (_, n) => ({ obs_id: `E${n}`, date_obs: "2025-09-01T00:00:00", mjd: n, wavelength_um: 1, usable: true }));
+  const cells = [];
+  for (let i = 0; i < 60; i++) for (let j = i + 1; j < 60; j++) cells.push({ i, j, kind: "refused", codes: (i + j) % 3 === 0 ? ["flagged_pixels", "flagged_pixels"] : ["wavelength_mismatch"], reasons: [] });
+  const d = { analysis_id: "a", n_epochs: 60, counts: {}, epochs, cells };
+  const all = W.refusedPicker(d);
+  assert.equal(all.total, cells.length);
+  assert.equal(all.pairs.length, W.PICK_CAP);
+  assert.ok(all.pairs.every((p) => !/flagged pixels, flagged pixels/.test(p.label)));
+  assert.deepEqual(all.reasons.map((r) => r.reason).sort(), ["flagged pixels", "wavelength mismatch"]);
+  const one = W.refusedPicker(d, "flagged pixels");
+  assert.ok(one.total < all.total && one.pairs.every((p) => p.reason === "flagged pixels"));
+  assert.ok(new Set(all.pairs.map((p) => p.label)).size === all.pairs.length, "no two rows read the same");
 });

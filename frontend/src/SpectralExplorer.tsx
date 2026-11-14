@@ -91,7 +91,10 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
   const inChan = (p: SpecPoint) => lc != null && Math.abs(p.wavelength_um - lc) <= tol * p.bandwidth_um;
 
   const tr = useMemo<[number, number]>(() => pts.length ? pad(Math.min(...pts.map((p) => p.mjd)), Math.max(...pts.map((p) => p.mjd))) : [0, 1], [pts]);
-  const t01 = (m: number) => (m - tr[0]) / (tr[1] - tr[0] || 1);
+  // Audit 2026-12-16: the colour scale used the padded axis range and labelled itself 2025-08-10 to 2026-10-02 while the data run 2025-09-01 to 2026-09-09. The colour
+  // scale and its two date labels now use the date range of the exposures drawn.
+  const dr = useMemo<[number, number]>(() => pts.length ? [Math.min(...pts.map((p) => p.mjd)), Math.max(...pts.map((p) => p.mjd))] : [0, 1], [pts]);
+  const t01 = (m: number) => (m - dr[0]) / (dr[1] - dr[0] || 1);
 
   if (!res) {
     return (
@@ -209,9 +212,9 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
               })}
             </svg>
             <div className="datebar" aria-hidden="true">
-              <span>{mjdToDate(tr[0])}</span>
+              <span data-testid="datebar-first">{mjdToDate(dr[0])}</span>
               <i style={{ background: `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map(civ).join(", ")})` }} />
-              <span>{mjdToDate(tr[1])}</span>
+              <span data-testid="datebar-last">{mjdToDate(dr[1])}</span>
             </div>
             <figcaption>Each measured exposure at the wavelength where it saw the star. Vertical bars: 1σ formal error. Horizontal dashed bars:
               channel width (bandpass). Colour: date, from early (dark) to late (yellow). A spread here mixes the star's spectrum with any change in time.</figcaption>

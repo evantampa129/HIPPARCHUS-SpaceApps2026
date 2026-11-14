@@ -103,6 +103,22 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
     return () => { dead = true; };
   }, []);
 
+  // Wheel rule: scrolling the page over the map must not zoom it. The wheel zooms only after a click on the map, or while Ctrl is held (a trackpad
+  // pinch also arrives as Ctrl+wheel). Without either, the event is stopped before Aladin sees it, so the page scrolls as usual.
+  useEffect(() => {
+    const el = div.current;
+    if (!el || viewer !== "ready") return;
+    let active = false;
+    const down = () => { active = true; el.dataset.wheelActive = "true"; };
+    const leave = () => { active = false; el.dataset.wheelActive = "false"; };
+    const wheel = (e: WheelEvent) => { if (!active && !e.ctrlKey) e.stopPropagation(); };
+    el.dataset.wheelActive = "false";
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("wheel", wheel, { capture: true });
+    return () => { el.removeEventListener("pointerdown", down); el.removeEventListener("pointerleave", leave); el.removeEventListener("wheel", wheel, { capture: true }); };
+  }, [viewer]);
+
   // 3. Footprints of the three demonstration targets: the 0.05° cutout we analyse,
   // and the photometry aperture (2 px = 12.3″).
   useEffect(() => {
@@ -204,6 +220,7 @@ export default function SkyExplorer({ meta, frame, onFrame, onExplore, follow = 
       <div className="sky-layout">
         <div className="sky-view">
           <div ref={div} className="aladin" role="application" aria-label="Interactive sky map. Use the buttons below to pan and zoom with the keyboard." />
+          {viewer === "ready" && <p className="hint" data-testid="map-wheel-hint">Scroll moves the page. Click the map, or hold Ctrl, to zoom with the wheel.</p>}
           {viewer === "loading" && <div className="sky-overlay" role="status">Loading the sky viewer (Aladin Lite {ALADIN_VERSION})…</div>}
           {viewer === "error" && (
             <div className="sky-overlay err-inline" role="alert">

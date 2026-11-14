@@ -102,10 +102,10 @@ def null_test_status(n_run: int, same_visit: Counter) -> dict:
         wave = same_visit.get("wavelength_mismatch", 0)
         parts = []
         if wave:
-            parts.append(f"{wave} {'falls' if wave == 1 else 'fall'} at wavelengths further apart than half a channel")
+            parts.append(f"{wave} fall at wavelengths further apart than half a channel")
         other = n_pairs - wave
         if other:
-            parts.append(f"{other} {'has' if other == 1 else 'have'} flagged pixels or another refusal")
+            parts.append(f"{other} have flagged pixels or another refusal")
         reason = f"of {n_pairs} same-visit pairs, " + " and ".join(parts) + "; exposures of one visit see the star at different wavelengths, so none could be compared"
     return {"possible": False, "ran": 0, "same_visit_pairs": n_pairs, "reason": reason}
 

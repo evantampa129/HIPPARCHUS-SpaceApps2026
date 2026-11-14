@@ -40,7 +40,7 @@ import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
 import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
 import SeriesChart from "./SeriesChart";
-import { fluxSeries, wavelengthSeries } from "./series";
+import { beeswarm, fluxSeries, wavelengthSeries } from "./series";
 import { Progress, newProgressId, progressFraction, progressText } from "./progress";
 import { ApiError } from "./api";
 import { Motion, motionForCentre } from "./handoff";
@@ -432,12 +432,20 @@ export default function App() {
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
   const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy;
+  // Audit 2026-12-16: in Tools the Planet X, Feasibility, SIMULATED and "Why the name" blocks sit above the tool, so choosing a tab seemed to change nothing on screen.
+  // Choosing a tab there scrolls to the tool; with reduced motion the jump is instant.
+  const scrollToTool = () => {
+    const el = document.getElementById("main");
+    if (!el) return;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  };
   const tabsNav = (
     <nav className="tabs" role="tablist" aria-label="Views">
       {VIEWS.map((v, i) => (
         <button key={v.id} role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="main"
           tabIndex={view === v.id ? 0 : -1} ref={(el) => { tabs.current[i] = el; }}
-          onClick={() => go(v.id)} onKeyDown={(e) => onTabKey(e, i)}>{v.label}</button>
+          onClick={() => { go(v.id); if (science && !embed) window.setTimeout(scrollToTool, 60); }} onKeyDown={(e) => onTabKey(e, i)}>{v.label}</button>
       ))}
     </nav>
   );
@@ -579,9 +587,9 @@ export default function App() {
           <Info label="About the preset positions" text="Preset positions are approximate and only centre the cutout; the star is measured in the images." />
         </div>}
         <div className="row">
-          <label>RA (deg) <span className="lab-sub">or 08h55m10.8s</span><input className="wide" value={ra} onChange={editField(setRa)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
+          <label>RA (deg) <span className="lab-sub">or e.g. 12h30m00s</span><input className="wide" value={ra} onChange={editField(setRa)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
           <Info label="Coordinate formats" id="coord-help" text="RA: a plain number is read as degrees; written with h or as hh mm ss or hh:mm:ss it is read as hours (08h55m10.831s). Dec is always degrees: -7.2451, -7d14m42.53s or -07:14:42.53." />
-          <label>Dec (deg) <span className="lab-sub">or -7d14m42.5s</span><input className="wide" value={dec} onChange={editField(setDec)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
+          <label>Dec (deg) <span className="lab-sub">or e.g. -20d30m00s</span><input className="wide" value={dec} onChange={editField(setDec)} inputMode="text" autoComplete="off" spellCheck={false} aria-describedby="coord-help" /></label>
           <label>Detector
             <select value={detector} onChange={(e) => { cancelRequest(); setDetector(e.target.value); setRes(null); }}>
               {DETECTORS.map((d) => <option key={d}>{d}</option>)}
@@ -974,17 +982,22 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
     return <section className="card"><h2>Timeline</h2><p className="hint" role="status">No exposures to show: the archive returned no usable epochs for this detector and position.</p></section>;
   }
   // We place the epochs on a real time axis (MJD), so gaps between visits are visible.
-  const W = 900, H = 70, pad = 20;
+  const W = 900, pad = 20;
   const t0 = Math.min(...r.epochs.map((e) => e.mjd)), t1 = Math.max(...r.epochs.map((e) => e.mjd));
   const x = (m: number) => pad + ((m - t0) / Math.max(t1 - t0, 1)) * (W - 2 * pad);
+  // Audit 2026-12-16: 56 epochs fall in 3 visits, so the dots lay on top of each other and no epoch could be picked. Dots that would overlap are stacked
+  // above and below the axis (a beeswarm), so every dot keeps its true date and every dot can be clicked.
+  const lay = beeswarm(r.epochs.map((e) => x(e.mjd)), 11, 11);
+  const H = 70 + Math.max(0, lay.rows - 3) * 11;
+  const mid = H / 2 - 5;
   const byDate = (m: number) => new Date((m - 40587) * 86400000).toISOString().slice(0, 10);
   return (
     <section className="card">
       <h2>Timeline <RunTag info={runInfo(r)} /></h2>
       <svg viewBox={`0 0 ${W} ${H}`} className="timeline" data-testid="timeline" role="img" aria-label="Epochs over time">
-        <line x1={pad} x2={W - pad} y1={35} y2={35} className="axis" />
+        <line x1={pad} x2={W - pad} y1={mid} y2={mid} className="axis" />
         {r.epochs.map((e, i) => (
-          <circle key={e.obs_id} cx={x(e.mjd)} cy={35 + ((i % 3) - 1) * 8} r={selected === e.obs_id || highlighted.includes(e.obs_id) ? 7 : 5}
+          <circle key={e.obs_id} cx={x(e.mjd)} cy={mid + lay.offsets[i]} r={selected === e.obs_id || highlighted.includes(e.obs_id) ? 7 : 5}
             className={`${e.usable ? "ok" : "bad"} ${selected && verdict.has(e.obs_id) && !verdict.get(e.obs_id)!.comparable ? "dim" : ""} ${highlighted.includes(e.obs_id) ? "hl" : ""}`} onClick={() => onSelect(e.obs_id)}
             tabIndex={0} role="button" aria-pressed={selected === e.obs_id}
             aria-label={`Epoch ${e.obs_id}, ${e.date_obs}, ${epochDetector(e, r.detector)}, ${fmt(e.wavelength_um, 3)} micrometres, ${e.usable ? "usable" : "rejected"}${selected && verdict.has(e.obs_id) ? (verdict.get(e.obs_id)!.comparable ? ", comparable with the selected epoch" : ", cannot be compared with the selected epoch") : ""}`}

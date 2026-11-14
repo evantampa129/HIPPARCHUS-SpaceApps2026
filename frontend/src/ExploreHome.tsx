@@ -112,6 +112,7 @@ function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES
       ) : (
         <div role="status" data-testid="astro-answer">
           <p><b>{th.star}.</b> {PLAIN_SENTENCES[c.id]}</p>
+          <p className="hint" data-testid="astro-ring">The ring marks where the star should be. Its bright pixels can sit a little off the ring. That is normal.</p>
           <p><button type="button" className="btn" disabled={!t || busy} onClick={() => t && onOpen(t)}>Open this star</button> <button type="button" className="linkish" onClick={hide}>Do not show this again</button></p>
         </div>
       )}

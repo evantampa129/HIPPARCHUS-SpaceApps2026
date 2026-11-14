@@ -461,6 +461,12 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 
 /* ---- D1-D6: the Explore/Science layout of docs/design (mockups A, B, C). Tokens only; 320/390 px reflow; no motion beyond the existing transitions. ---- */
 .topbar { flex-wrap: wrap; justify-content: space-between; }
+/* Above the phone breakpoint the bar stays on one line at any width (e.g. 950 px): the brand and the tools keep their size, the tabs take the rest and scroll sideways if they must. */
+@media (min-width: 721px) {
+  .topbar { flex-wrap: nowrap; }
+  .top-brand, .top-tools { flex: 0 0 auto; }
+  .topbar .tabs { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
 .top-brand { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 .top-tools { order: 3; display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; margin-left: auto; }
 .top-tools .theme-toggle { float: none; margin: 0; }
@@ -721,3 +727,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
   .cx-cards td { border: 0; padding: 2px 0; }
   .cx-cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
 }
+
+/* Audit 2026-12-16: the refused-pair pickers use the full width, so the text of a pair is not cut off. */
+.why-pick select { width: 100%; max-width: 100%; margin-top: 6px; }

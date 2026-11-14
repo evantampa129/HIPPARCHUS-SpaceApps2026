@@ -107,7 +107,8 @@ def test_not_found_bad_name_and_service_down_have_codes(monkeypatch):
     def boom(*a, **k):
         raise httpx.ConnectTimeout("slow")
     monkeypatch.setattr(api_explore, "_fetch", boom)
-    r = client.get("/explore/resolve", params={"name": "RW Aur"})
+    # RULE CHANGE (owner 2026-12-16): "RW Aur" is now in the local name table and still resolves when the network is down, so the outage case uses a name that is not in the table.
+    r = client.get("/explore/resolve", params={"name": "Zeta Test Star"})
     assert (r.status_code, r.json()["code"]) == (504, "name_service_down")
 
 

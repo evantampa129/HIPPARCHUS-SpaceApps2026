@@ -92,7 +92,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | Target | Number | Shown | Source file | Found in |
 |---|---|---|---|---|
 | RW Aurigae | verdict | changed | `rw_aur_spherex-d1.json` | app, README, Judge Mode |
-| RW Aurigae | epochs | 56 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides |
+| RW Aurigae | epochs | 56 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app |
 | RW Aurigae | usable epochs | 18 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
 | RW Aurigae | pairs compared | 8 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
 | RW Aurigae | pairs flagged changed | 8 | `rw_aur_spherex-d1.json` | README, Judge Mode, report, slides, app, portal |
