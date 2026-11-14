@@ -30,6 +30,10 @@ const day = (e?: Epoch) => e?.date_obs.slice(0, 10) ?? "";
 
 export { headlinePair, runVerdict };
 
+/** Round 1d: the stored asteroid example is a moving object, so no sentence of it says "star" and no brightness verdict is given. */
+export const movingHeadline = (name: string, frames: number): string => `${name}: tracked across ${frames} frames; no brightness comparison is made for a moving object`;
+export const MOVING_SENTENCE = "This is a known moving object. The frames show it crossing the field, and the line follows it. No brightness comparison is made for a moving object.";
+
 /** Plain headline of the result, built from the pair numbers only. */
 export function resultTitle(name: string, kind: ChipKind, p: Pair | null): string {
   if (kind === "refused") return `${name}: no valid comparison`;
@@ -114,9 +118,10 @@ const STAGE_NOTE: Record<string, string> = { wise0855: "Too faint to see by eye;
 export const MAX_DLAMBDA_FRACTION = 0.5;
 
 export default function ResultView({ r, name, official, quickLook, mode, pair, onPair, runTag, displayOnly, onNew, onScience, onSimple, shareUrl, starId }: Props) {
-  const kind = displayOnly ? null : runVerdict(r);
+  const moving = !!r.stored_example;
+  const kind = displayOnly || moving ? null : runVerdict(r);
   const p = pair ?? headlinePair(r);
-  const title = displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
+  const title = moving ? movingHeadline(name, r.epochs.length) : displayOnly ? `${name}: images only` : resultTitle(name, kind!, p);
   const [note, setNote] = useState("");
   const [shareNote, setShareNote] = useState("");
   const share = async () => {
@@ -129,7 +134,7 @@ export default function ResultView({ r, name, official, quickLook, mode, pair, o
   const saveInfo = (): SaveInfo => {
     const link = shareUrl ?? window.location.href;
     const base = p ? `${new URL(API, window.location.href).href.replace(/\/$/, "")}/analysis/${r.analysis_id}/pair/${p.pair_id}` : "";
-    const answer = displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r);
+    const answer = moving ? MOVING_SENTENCE : displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r);
     const numbers: [string, string][] = [];
     if (p) {
       if (p.flux_ratio != null && kind !== "refused") numbers.push(["Brightness ratio (later / earlier)", `×${f2(p.flux_ratio)} at ${f2(p.lambda_a_um)} µm, two photos ${Math.round(p.dt_days)} days apart`]);
@@ -140,7 +145,7 @@ export default function ResultView({ r, name, official, quickLook, mode, pair, o
     numbers.push(["Photos", `${r.n_usable} usable of ${r.n_epochs}`]);
     const ob = ea?.provenance?.obs;
     const lc = document.querySelector('[data-testid="light-curve"] svg');
-    return { name, title, answer, kindLabel: displayOnly ? "Images only" : CHIPS[kind!].text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
+    return { name, title, answer, kindLabel: moving ? "Moving object" : displayOnly ? "Images only" : CHIPS[kind!].text, imageA: p ? `${base}/a.png` : undefined, imageB: p ? `${base}/b.png` : undefined,
       dateA: ea ? day(ea) : undefined, dateB: eb ? day(eb) : undefined, chartSvg: lc ? lc.outerHTML : undefined, numbers,
       source: ob ? `SPHEREx ${ob.release}, NASA/IPAC IRSA archive.` : "SPHEREx, NASA/IPAC IRSA archive.", dois: ob?.doi ? [ob.doi] : [], link, savedOn: new Date().toISOString().slice(0, 10) };
   };
@@ -184,7 +189,7 @@ export default function ResultView({ r, name, official, quickLook, mode, pair, o
       </div>
       <div className="result-grid">
         <div className="result-main">
-          {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} name={name} />}
+          {p ? <Stage r={r} p={p} ea={ea} eb={eb} explore={mode === "explore"} /> : <NoStage r={r} displayOnly={displayOnly} name={name} moving={moving} />}
           {starId && STAGE_NOTE[starId] && <p className="hint" data-testid="stage-caption">{STAGE_NOTE[starId]}</p>}
           <StageTimeline r={r} p={p} explore={mode === "explore"} onPick={(e) => {
             const mine = r.comparisons.filter((c) => c.a === e.obs_id || c.b === e.obs_id);
@@ -229,12 +234,14 @@ export function refusalSentence(r: Pick<Analysis, "n_epochs" | "n_usable">): str
     ? `We say no: the pixels on the star are flagged as unusable (overloaded or otherwise bad) in all ${r.n_epochs} photos (red marks the pixels we ignore), so any comparison would measure the camera, not the star.`
     : `We say no: no two of the ${r.n_epochs} photos can be compared fairly, so any comparison would measure the camera, not the star.`;
 }
-function NoStage({ r, displayOnly, name }: { r: Analysis; displayOnly: boolean; name: string }) {
+function NoStage({ r, displayOnly, name, moving = false }: { r: Analysis; displayOnly: boolean; name: string; moving?: boolean }) {
   const eps = [...r.epochs].sort((a, b) => a.mjd - b.mjd);
   const pair = eps.length >= 2 ? [eps[0], eps[eps.length - 1]] : [];
   return (
     <div className="stage stage-empty" data-testid="stage-empty">
-      {displayOnly
+      {moving
+        ? <p data-testid="moving-note">{MOVING_SENTENCE}</p>
+        : displayOnly
         ? <p>This star is shown as photos only: we make no comparison.</p>
         : <>
           {pair.length === 2 && (
@@ -248,7 +255,7 @@ function NoStage({ r, displayOnly, name }: { r: Analysis; displayOnly: boolean; 
           <p data-testid="refusal-why">{refusalSentence(r)}</p>
           <p className="hint" data-testid="refusal-legend">{IGNORED_LEGEND}</p>
         </>}
-      <p className="hint">{r.n_epochs} photos, {r.n_usable} usable.</p>
+      {!moving && <p className="hint">{r.n_epochs} photos, {r.n_usable} usable.</p>}
     </div>
   );
 }
@@ -335,6 +342,7 @@ function bigNumUnit(p: Pair, kind: ChipKind | null): string {
 }
 
 function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: { starId?: string; name: string; r: Analysis; p: Pair | null; kind: ChipKind | null; mode: Mode; displayOnly: boolean; onScience: (anchor?: string) => void }) {
+  const moving = !!r.stored_example;
   const refused = Object.entries(r.refused_pairs).sort((a, b) => b[1] - a[1]);
   const possible = (r.n_epochs * (r.n_epochs - 1)) / 2;
   const k = ruleCounts(r);
@@ -342,7 +350,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
   const num = p?.flux_ratio != null ? `×${f2(p.flux_ratio)}` : null;
   return (
     <aside className="side card" aria-label="This pair" data-testid="side-panel" data-mode={mode}>
-      <p className="eyebrow">{displayOnly ? "Images only" : "This pair"}</p>
+      <p className="eyebrow">{moving ? "Moving object" : displayOnly ? "Images only" : "This pair"}</p>
+      {moving && <p className="plain-answer" data-testid="plain-answer">{MOVING_SENTENCE}</p>}
       {mode === "explore" && (
         <div className="plain-card" data-testid="plain-card">
           {!displayOnly && kind && <p className="plain-answer" data-testid="plain-answer">{plainAnswer(name, kind, p, r)}</p>}
@@ -365,8 +374,8 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
           <p className="hint"><a href={evidence} target="_blank" rel="noreferrer" data-testid="how-evidence">Open the evidence file</a> (new tab): the raw numbers behind this answer, as one JSON file. Every check and number is also under Show details.</p>
         </details>
       )}
-      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={sureLine(r)} /></p>}
-      {mode === "science" && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={bhText(r)} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="sure-line"><Terms text={sureLine(r)} /></p>}
+      {mode === "science" && !moving && kind !== "refused" && <p className="hint" data-testid="bh-line"><Terms text={bhText(r)} /></p>}
       {mode === "science" && p && kind !== "refused" && (
         <details className="meaning-d" data-testid="side-meaning">
           <summary>What does this mean?</summary>
@@ -389,7 +398,7 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
           <p className="hint" data-testid="floor-note">{FLOOR_INFO.note}{significantWithFloor(p) === null ? " No floor was applied to this run." : ""}</p>
         </>
       )}
-      {mode === "science" && refused.length > 0 && (
+      {mode === "science" && !moving && refused.length > 0 && (
         <div className="whynot-bars" data-testid="whynot-bars">
           <p className="eyebrow">Why not the other {Math.max(possible - k.n, 0).toLocaleString("en-US")} pairs?</p>
           {refused.map(([code, n]) => (
@@ -402,10 +411,10 @@ function SidePanel({ r, p, kind, mode, displayOnly, onScience, name, starId }: {
         </div>
       )}
       <div className="side-actions">
-        {mode === "explore" && refused.length > 0 && <button type="button" className="btn" onClick={() => onScience("trust-h")} data-testid="why-others">Why not the others?</button>}
+        {mode === "explore" && !moving && refused.length > 0 && <button type="button" className="btn" onClick={() => onScience("trust-h")} data-testid="why-others">Why not the others?</button>}
         {mode === "science" && <><a className="btn" href={evidence} data-testid="stage-evidence">Evidence JSON</a><a className="btn" href={tex} data-testid="stage-latex">LaTeX report</a></>}
       </div>
-      {(displayOnly || kind) && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}
+      {(displayOnly || kind) && !moving && <ResultFeedback star={name} answer={displayOnly ? "This star has photos only, so we report no change." : plainAnswer(name, kind!, p, r)} />}
     </aside>
   );
 }
