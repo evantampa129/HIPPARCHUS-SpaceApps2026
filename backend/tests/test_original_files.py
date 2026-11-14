@@ -18,12 +18,23 @@ def test_every_protected_original_file_exists():
     assert not missing, f"protected original files missing: {missing}"
 
 
-REMOVED = ["submission/submission_text.md", "presentation/hipparchus_7_slides.pptx", "presentation/hipparchus_7_slides.pdf", "video/hipparchus_demo_30s.mp4",
-           "video/hipparchus_demo_30s.en.srt", "video/card_title.png", "video/card_end.png", "video/make_video.sh", "video/record_app.py"]
+REMOVED = ["submission/submission_text.md", "presentation/hipparchus_7_slides.pptx", "presentation/hipparchus_7_slides.pdf", "video/hipparchus_demo_30s.en.srt", "video/card_title.png", "video/card_end.png", "video/make_video.sh", "video/record_app.py"]
 
 
-def test_the_nine_removed_first_commit_files_are_recorded_with_one_line_each_and_stay_removed():
+# RULE CHANGE (owner 2026-12-17): video/hipparchus_demo_30s.mp4 is restored (the submitted portal links to it) and is protected, so it leaves this list of removed files.
+def test_the_eight_removed_first_commit_files_are_recorded_with_one_line_each_and_stay_removed():
     text = (ROOT / "docs" / "ORIGINAL_FILES.txt").read_text()
     for p in REMOVED:
         assert len([ln for ln in text.splitlines() if ln.startswith(f"# {p} :")]) == 1, p
         assert p not in _paths() and not (ROOT / p).exists(), p
+
+
+def test_the_film_linked_from_the_submitted_portal_exists_and_is_the_original():
+    """https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4 must not 404 (owner 2026-12-17)."""
+    import hashlib
+    f = ROOT / "video" / "hipparchus_demo_30s.mp4"
+    assert f.is_file(), "video/hipparchus_demo_30s.mp4 is missing; restore it with: git show a629b031^:video/hipparchus_demo_30s.mp4"
+    assert "video/hipparchus_demo_30s.mp4" in _paths()
+    assert f.stat().st_size == 842867
+    blob = b"blob 842867\0" + f.read_bytes()
+    assert hashlib.sha1(blob).hexdigest().startswith("407ed9cc")
