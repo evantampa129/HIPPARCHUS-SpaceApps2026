@@ -130,6 +130,10 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.notEqual(await ex.getByTestId("frame-caption").innerText(), first, "step forward changes the frame");
     await ex.getByTestId("step-back").click();
     assert.equal(await ex.getByTestId("frame-caption").innerText(), first, "step back returns to it");
+    // A compass (N, E) and a scale bar (arcsec) are drawn on every frame, from the WCS of that frame.
+    await ex.getByTestId("frame-compass").waitFor();
+    assert.match((await ex.getByTestId("frame-scalebar").textContent()), /^\d+″$/, "the bar is labelled in arcsec");
+    assert.match(await ex.getByTestId("frame-compass").getAttribute("aria-label"), /^Compass: north points .+, east .+\. Scale bar: \d+ arcsec\.$/);
     // The series can be downloaded as an animation: a GIF with one frame per epoch of the series.
     const [dl] = await Promise.all([ex.waitForEvent("download"), ex.getByTestId("download-animation").click()]);
     const gif = await (await import("node:fs/promises")).readFile(await dl.path());

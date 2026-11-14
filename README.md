@@ -63,6 +63,12 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 *"Download as animation" saves the frames of the player, in the same time order and at the speed chosen in the player, as a GIF with the date burned into every frame (and a banner on a flagged frame). The small MP4 link makes a video instead where the server has ffmpeg, and says so plainly where it does not. The frames are the images the player already shows; nothing is measured or fetched again.*
 
 <p>
+<img src="docs/img/ui_compass.png" width="24%" alt="One frame of the player with a compass, N and E arrows at the bottom right, and a scale bar of 60 arcsec at the bottom left">
+</p>
+
+*Every frame of the player carries a compass (north and east) and a scale bar in arcsec, drawn from the WCS of that frame, so they turn with a frame that is rotated. The bar is the longest round length that takes at most a third of the frame.*
+
+<p>
 <img src="docs/img/ui_catwise_overlay.png" width="32%" alt="The frame with CatWISE2020 positions at the date of the frame, drawn as blue diamonds and fast movers as purple squares">
 <img src="docs/img/ui_movers.png" width="32%" alt="The Find moving objects in this field button on RW Aur with its answer: no moving track was found, and the how-it-works and limits caption">
 <img src="docs/img/ui_movers_player.png" width="32%" alt="The player frame of RW Aur after the search, where a found track would be drawn over the frames; none was found here">
@@ -357,7 +363,6 @@ HIPPARCHUS answers the challenge today, and we see clear ways to make its answer
 
 **Features**
 - **NEOSSat images**, not only the list of observations from CADC.
-- **A compass (north and east) and a scale bar** on every frame.
 - **Keyboard shortcuts** in the image player.
 - **"Open this position in" links** to SIMBAD, Aladin Lite, the IRSA Viewer and WiseView.
 - **The predicted path of the target** drawn on the frames from its catalogue proper motion.

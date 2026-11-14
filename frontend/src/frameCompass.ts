@@ -1,0 +1,41 @@
+// HIPPARCHUS: the compass (north and east) and the scale bar drawn on every frame of the image player, from the WCS of each frame (display only).
+// Pure helpers, no runtime imports (tests/frameCompass.test.mjs transpiles this file alone). The server returns, per frame, the directions of north and east in
+// the pixel grid (x to the right, y upwards, as the PNGs) and the arcsec per pixel (GET /explore/frame_geometry/{aid}).
+export interface FrameGeometry { north: [number, number]; east: [number, number]; pixel_arcsec: number; shape: [number, number] }
+export interface CompassLayout {
+  /** Where the arrow of north and of east ends, in a 0-100 square (y downwards, as the screen), starting at `centre`. */
+  centre: [number, number]; north: [number, number]; east: [number, number];
+  /** The scale bar: its length in arcsec, its width in the 0-100 square, and the text. */
+  bar_arcsec: number; bar_width: number; bar_label: string;
+  label: string;
+}
+
+export const BAR_CHOICES_ARCSEC = [1, 2, 5, 10, 15, 20, 30, 60, 120, 300];
+const ARROW = 11;          // length of an arrow in the 0-100 square
+const MAX_BAR_FRACTION = 0.34;   // the bar never takes more than a third of the frame
+
+/** The longest round length that fits in a third of the frame; the smallest choice when even that does not fit. */
+export function barArcsec(frameArcsec: number): number {
+  const fit = BAR_CHOICES_ARCSEC.filter((v) => v <= frameArcsec * MAX_BAR_FRACTION);
+  return fit.length ? fit[fit.length - 1] : BAR_CHOICES_ARCSEC[0];
+}
+
+/** The picture is a square of side max(nx, ny) pixels with the grid centred in it, so the frame is that many pixels wide. */
+export function compassLayout(g: FrameGeometry): CompassLayout {
+  const side = Math.max(g.shape[0], g.shape[1]);
+  const frameArcsec = side * g.pixel_arcsec;
+  const bar = barArcsec(frameArcsec);
+  const centre: [number, number] = [86, 80];
+  const tip = (v: [number, number]): [number, number] => [centre[0] + v[0] * ARROW, centre[1] - v[1] * ARROW];   // y up in the grid, down on the screen
+  return {
+    centre, north: tip(g.north), east: tip(g.east), bar_arcsec: bar, bar_width: (bar / frameArcsec) * 100, bar_label: `${bar}″`,
+    label: `Compass: north points ${direction(g.north)}, east ${direction(g.east)}. Scale bar: ${bar} arcsec.`,
+  };
+}
+
+/** A direction of the grid in words (the eight compass points of the screen), for the screen-reader label. */
+export function direction(v: [number, number]): string {
+  const deg = (Math.atan2(v[1], v[0]) * 180) / Math.PI;         // 0 = right, 90 = up
+  const names = ["right", "up and right", "up", "up and left", "left", "down and left", "down", "down and right"];
+  return names[((Math.round(deg / 45) % 8) + 8) % 8];
+}

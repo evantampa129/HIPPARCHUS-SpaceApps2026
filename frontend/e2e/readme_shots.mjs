@@ -83,6 +83,16 @@ const shots = {
     await page.waitForTimeout(600);
     await page.getByTestId("epoch-section").screenshot({ path: out + "ui_animation.png" }); await page.close();
   },
+  async compass() {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    page.setDefaultTimeout(90000);
+    await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
+    await page.getByTestId("open-series").waitFor({ timeout: 120000 });
+    await page.getByTestId("open-series").click();
+    await page.getByTestId("frame-compass").waitFor();
+    await page.waitForTimeout(600);
+    await page.getByTestId("epoch-frame").screenshot({ path: out + "ui_compass.png" }); await page.close();
+  },
   async suggested_pairs() {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     page.setDefaultTimeout(90000);
