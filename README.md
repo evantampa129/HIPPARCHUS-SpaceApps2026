@@ -257,6 +257,19 @@ How each objective of the SPHEREx moving-object challenge is met, where to find 
 | C11 | IRSA services and tutorial notebooks cited | Met | live-run acknowledgement under the preset; credits below | credits below |
 | C12 | Partner data (NEOSSat / CADC) | Not done | not needed for the required objectives | none |
 
+## Validation evidence table
+
+Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](docs/VALIDATION.md). EXPERIMENTAL; small samples; no expert review and no user test.
+
+| Check | Result | Sample and limits |
+|---|---|---|
+| False alarms on quiet controls (P2) | zero "Changed" or "Likely changed" | 10 controls, 36 valid comparisons from only 3 stars; 7 of 10 were refused. A Gaia "not available" variability flag is not proof that a star is constant |
+| Recovering an added brightening (P4) | reliable from about +30% (35 of 42 pairs), about half at +20% (24 of 42), almost none below +10% (1 of 42 at +10%, 0 of 42 at +5%) | 42 pairs per amplitude that share five host stars; first valid pair per star: 0, 0, 1, 4, 4, 5 of 5 at the six added levels |
+| Same-day variables against optical data (P3) | 3 of 10 gave an answer; the two alerts pointed the opposite way to the optical change | 10 variables, 99 of 99 requested exposures loaded, 46 usable |
+| Useful and correct by brightness (P5) | no reliable magnitude range is established; nothing brighter than G 12 gave a valid comparison among the controls (0 of 7) | bins hold 1 to 12 stars; controls and variables had different epoch caps |
+| Motion of known asteroids (P7) | Kleopatra, Tamriko and Agnes recovered; unmatched tracks are not called false | three fields; shuffled times gave about as many short unmatched tracks as the real data did; Kleopatra and Eros not shuffled |
+| R Draconis against ASAS-SN (R9) | SPHEREx gives no measurement; the optical star faded by 4.66 mag, then brightened by 2.25 mag | 21 of 81 SPHEREx dates have clean optical data |
+
 ## Known limits
 
 - **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](submission/evidence/ensemble_star_count.json), [plan](docs/ENSEMBLE_PHOTOMETRY_PLAN.md)). The floor stays poorly constrained.
