@@ -29,7 +29,7 @@ RW Aurigae, the 8 valid pairs at 5σ: 8 of 8 on the statistical error, 7 of 8 wi
 - The calibration floor has N = 6 control ratios, all from one field: poorly constrained, labelled EXPERIMENTAL.
 - On a held-out benchmark fixed in advance, 3 of 3 known variables were found, but 2 of 4 stable stars were also flagged: the formal errors miss a calibration systematic.
 - RW Aurigae is a multiple system; the brightening cannot be assigned to one component.
-- No independent photometry (for example AAVSO or ASAS-SN) has been compared with these epochs yet.
+- One independent check exists and is EXPERIMENTAL: ASAS-SN g-band photometry within ±10 days of the three SPHEREx epoch groups also brightens (about ×1.34, then about ×1.98), and the rule fixed before the data were seen calls this consistent. It confirms direction and order of magnitude only (another band, an 8″ pixel with both stars and 57% neighbour light) and does not test the 5σ rule.
 - A live analysis on the free server is capped at 30 epochs, so it can show fewer valid pairs than the published all-epoch result.
 - Everything here is described in `docs/LIMITATIONS.md` and in the technical report AETHENOVA-TR-2026-01.
 
@@ -37,7 +37,14 @@ RW Aurigae, the 8 valid pairs at 5σ: 8 of 8 on the statistical error, 7 of 8 wi
 
 1. Is a floor from six control ratios a defensible way to express a calibration systematic, or would you require more independent stars before using it at all?
 2. Is "at most half a channel" the right wavelength-match rule for a linear variable filter, or would you use a different criterion for comparing two epochs?
-3. Which independent data would you accept as a check of the RW Aurigae brightening, and what agreement would you call a pass?
+3. The ASAS-SN check confirms only direction and order of magnitude. Which further independent data would you accept as a check of the RW Aurigae brightening, and what agreement would you call a pass?
+
+## How to look at it in the app (two minutes)
+
+Open the live app (link below). The Home page has three cards; press **Open the case →** on **A young star that brightened** (RW Aurigae): a split view of the two exposures with the measurement aperture, and one number with its sentence. Press **Science view** for the trust map (all 1,540 pairs of the 56 epochs: 8 compared, 1,532 refused, each with its reason on hover), the wavelength and flux charts, the error-model table and the evidence and LaTeX links. The card **Why we say no** (Barnard's Star) shows a refusal.
+
+![The RW Aurigae result](img/tester/02_rw_aur_result.png)
+![The trust map of RW Aurigae](img/tester/04_trust_map.png)
 
 ## Links
 
