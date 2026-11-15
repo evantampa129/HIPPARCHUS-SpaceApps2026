@@ -49,7 +49,7 @@ ingress that replaces or appends the client address itself.
 
 ## Privacy
 
-Privacy: to apply its rate limits this server keeps, in memory only, a salted hash of your address and the times of your recent requests, for at most one hour; the salt and the hashes are gone when the server restarts, and your address itself is not stored. The app sets no cookies, has no accounts or analytics and shares nothing with anyone. Your browser keeps your theme choice and whether you closed the tour. Positions you search and the public NASA cutouts downloaded for them are cached on the server with no link to you. The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does; Hugging Face, which hosts the Space, keeps its own server logs under its own policy.
+Privacy: to apply its rate limits this server keeps, in memory only, a salted hash of your address and the times of your recent requests, for at most one hour; the salt and the hashes are gone when the server restarts, and your address itself is not stored. The app sets no cookies, has no accounts or analytics and shares nothing with anyone. Your browser keeps your theme, mode (Explore or Science) and paper-view choices and whether you closed the tour. Positions you search and the public NASA cutouts downloaded for them are cached on the server with no link to you. The sky map loads its viewer from jsDelivr and its tiles from CDS, which see your address as any web server does; Hugging Face, which hosts the Space, keeps its own server logs under its own policy.
 
 ## Acknowledgement
 
