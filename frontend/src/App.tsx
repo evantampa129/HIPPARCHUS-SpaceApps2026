@@ -25,9 +25,7 @@ import OfflineDemo from "./OfflineDemo";
 import Provenance from "./Provenance";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
-import hipparchusLogo from "./assets/hipparchus-logo_ai_192.webp";   // 192 px high copy of presentation/assets/hipparchus-logo_ai.png (shown at most 96 px high)
-import aethenovaLogo from "./assets/aethenova-logo_ai_192.webp";
-import hipparchusMark from "./assets/hipparchus-mark_ai_192.webp";   // mark-only crop of the same original (H and orbit), with its own AI-generated strip
+import Logo from "./Logos";
 import heroArt from "./assets/hero_art.svg?raw";
 import "./hero.css";
 import CrossfadeImage from "./CrossfadeImage";
@@ -78,10 +76,10 @@ const VIEWS = [
   { id: "candidates", label: "Candidates" },
 ] as const;
 const viewFromHash = (): ViewId => (VIEWS.find((v) => `#${v.id}` === window.location.hash)?.id ?? "analysis");
+const REPO_URL = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 const JUDGE_MODE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
-const doiUrl = (doi: string) => `https://doi.org/${doi}`;
 
 // The Analysis-form position as numbers for the All-Sky map; null while the fields are empty or not numeric.
 function formPosition(ra: string, dec: string): { ra: number; dec: number } | null {
@@ -349,9 +347,11 @@ export default function App() {
         // U1.1/D5: the product first (mark and wordmark), the team second and muted; the pill tabs, the Explore/Science switch, the theme and the paper type are in the same bar.
         <div className="topbar" data-testid="topbar" role={isHome ? undefined : "banner"}>
           <div className="top-brand">
-            <img className="logo mark" src={hipparchusMark} alt="HIPPARCHUS logo mark (AI-generated)" width="53" height="35" />
-            {isHome ? <span className="wordmark">HIPPARCHUS</span> : <h1 className="wordmark">HIPPARCHUS</h1>}
-            <span className="byline">by AETHENOVA</span>
+            <span className="top-logos">
+              <Logo kind="mark" alt="" className="mark" />
+              {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
+              <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
+            </span>
           </div>
           {tabsNav}
           <div className="top-tools">
@@ -379,13 +379,6 @@ export default function App() {
             <span dangerouslySetInnerHTML={{ __html: heroArt }} />
           </div>
           <div className="hero-inner">
-            {/* The same brand block as Judge Mode (docs/index.html). The logos are AI-generated and say so in the image;
-                at this size that mark is hard to read, so the line below them states it as text. */}
-            <div className="brand">
-              <img src={hipparchusLogo} alt="HIPPARCHUS logo (AI-generated)" width="377" height="192" />
-              <img src={aethenovaLogo} alt="Team AETHENOVA logo (AI-generated)" width="259" height="192" />
-            </div>
-            <p className="ai">Logos are AI-generated.</p>
             <div className="hero-scrim">
               <h1>HIPPARCHUS</h1>
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
@@ -499,7 +492,7 @@ export default function App() {
           <EvidenceNotice r={res} />
           {capNotice(res.epoch_cap) && (
             <p className="notice" role="note" data-testid="epoch-cap-notice">
-              {capNotice(res.epoch_cap)} <a href={`${JUDGE_MODE}${preset ? `#${preset.id}` : ""}`}>Judge Mode{preset ? `, ${preset.name}` : ""}</a>.
+              {capNotice(res.epoch_cap)} Judge Mode{preset ? `, ${preset.name}` : ""} shows the full run.
             </p>
           )}
           {science && <>
@@ -538,6 +531,8 @@ export default function App() {
               <summary>Privacy</summary>
               <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
             </details>
+            {/* owner 2026-12-08: one AI disclosure, here; and the only outbound links of the page: the repository and Judge Mode. */}
+            <p className="foot-line" data-testid="foot-credits">Logos are AI-generated. · <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a></p>
           </>
         )}
       </footer>
@@ -551,7 +546,7 @@ function NameStory({ collapsed = false }: { collapsed?: boolean }) {
   const body = (
     <>
       {STORY.paragraphs.map((t) => <p key={t}>{t}</p>)}
-      <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.href ? <a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a> : x.label}</span>)}.</p>
+      <p className="hint" data-testid="story-sources">{"Sources: "}{STORY.sources.map((x, i) => <span key={x.label}>{i > 0 && "; "}{x.label}</span>)}.</p>
     </>
   );
   // Explore keeps the story one click away; Science shows it as before.
@@ -576,7 +571,7 @@ function ChallengePanel() {
             <tr key={r.objective}>
               <th scope="row">{r.objective}</th>
               <td>{r.feature}</td>
-              <td><a href={r.evidence.href} target="_blank" rel="noreferrer">{r.evidence.label}</a></td>
+              <td className="mono">{r.evidence.label}</td>
             </tr>
           ))}
         </tbody>
@@ -669,7 +664,7 @@ function ErrorCard({ msg, embed = false, waitUntil = null, capacity = null }: { 
       {capacity && <p className="capacity" data-testid="capacity" data-kind={capacity.kind}><strong>Capacity:</strong> {capacity.limit} {capacity.resets} {capacity.works}</p>}
       <p className="hint" data-testid="error-next">To try next: press one of the stored targets (they need no archive), or run the analysis again in a minute.</p>
       {archive && <p className="hint">This looks like an archive or network outage, not a problem with the data.{!embed && <> The static{" "}
-        <a href={JUDGE_MODE} target="_blank" rel="noreferrer">Judge Mode</a> page shows every result and image without live services.</>}</p>}
+        Judge Mode page (link in the footer) shows every result and image without live services.</>}</p>}
     </div>
   );
 }
@@ -690,7 +685,7 @@ function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: 
       <ul className="src">
         {(obs.sources ?? []).map((s) => (
           <li key={s.release}>
-            <a href={s.url} target="_blank" rel="noreferrer">{s.release} query</a>{" "}
+            <span>{s.release} query</span>{" "}
             <span className="mono">sha256 {s.sha256.slice(0, 12)}…</span>
           </li>
         ))}
@@ -858,8 +853,8 @@ function Playback({ r, selected, onSelect, fovArcmin }: { r: Analysis; selected:
             {ep.detector && <tr><th scope="row">Detector</th><td>{ep.detector}</td></tr>}
             <tr><th scope="row">Wavelength at star</th><td>{fmt(ep.wavelength_um, 4)} µm (channel width {fmt(ep.bandwidth_um, 4)} µm)</td></tr>
             <tr><th scope="row">Status</th><td className={ep.usable ? "okt" : "badt"}>{epochStatusText(ep)}</td></tr>
-            <tr><th scope="row">Release</th><td><a href={doiUrl(ep.provenance.obs.doi)} target="_blank" rel="noreferrer">{ep.provenance.obs.release} (doi:{ep.provenance.obs.doi})</a></td></tr>
-            <tr><th scope="row">Source file</th><td>{te ? <span>stored cutout</span> : <a href={ep.provenance.cutout.url} target="_blank" rel="noreferrer">IRSA cutout</a>} <span className="mono">sha256 {ep.provenance.cutout.sha256.slice(0, 12)}…</span></td></tr>
+            <tr><th scope="row">Release</th><td>{ep.provenance.obs.release} (doi:{ep.provenance.obs.doi})</td></tr>
+            <tr><th scope="row">Source file</th><td>{te ? <span>stored cutout</span> : <span>IRSA cutout</span>} <span className="mono">sha256 {ep.provenance.cutout.sha256.slice(0, 12)}…</span></td></tr>
           </tbody></table>
           <FlagExplainer e={ep} glossary={glossaryOf} stored={!!te} />
           {ep.issues.length > 0 && (

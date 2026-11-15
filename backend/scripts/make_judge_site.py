@@ -743,8 +743,11 @@ def main():
         shutil.copy(ROOT / "report" / "figures" / name, OUT / "img" / name)
     for logo in ("hipparchus-logo_ai.png", "aethenova-logo_ai.png"):
         shutil.copy(ROOT / "presentation" / "assets" / logo, OUT / "img" / logo)
-    for logo in ("hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp"):     # the small copies the page shows (the PNGs weigh 0.4 and 1.1 MB)
-        shutil.copy(ROOT / "frontend" / "src" / "assets" / logo, OUT / "img" / logo)
+    # owner 2026-12-08: the page shows the cut-out logos (same files as the app); the dark theme takes the *_light files, the light theme the *_dark files
+    (OUT / "img" / "logos").mkdir(exist_ok=True)
+    for k in ("hipparchus_mark", "hipparchus_wordmark", "aethenova_name"):
+        for v in ("light", "dark"):
+            shutil.copy(ROOT / "frontend" / "src" / "assets" / "logos" / f"{k}_{v}.webp", OUT / "img" / "logos" / f"{k}_{v}.webp")
     # We serve the newest film from the Pages site itself so it plays inline; the repo keeps the source.
     film = next(f for f in (ROOT / "video" / "hipparchus_aethenova_29s.mp4", ROOT / "video" / "hipparchus_demo_30s.mp4")
                 if f.exists())
@@ -879,11 +882,11 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc.ok{{border-top-color:var(--rc-ok)}} .rc.warn{{border-top-color:var(--rc-warn)}} .rc.neutral{{border-top-color:var(--rc-neutral)}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
-.brand{{display:flex;gap:14px;flex-wrap:wrap;align-items:center}} .brand img{{height:96px;width:auto;border-radius:6px}}
+.brand{{display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand .bw img{{height:15px}} .brand>picture img{{height:30px}} .brand .bn img{{height:11px;opacity:.7}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
 .media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
-@media (max-width:820px){{.media{{grid-template-columns:1fr}} .brand img{{height:64px}}}}
+@media (max-width:820px){{.media{{grid-template-columns:1fr}}}}
 .verdict{{font-weight:700;letter-spacing:.06em;font-size:13px}} .key{{font-weight:600}} .lim{{font-size:14px;color:var(--muted)}}
 .flowd{{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}}
 @media (max-width:820px){{.flowd{{grid-template-columns:1fr}}}}
@@ -895,8 +898,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 <header><div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
-<div class='brand'><img src='img/hipparchus-logo_ai_192.webp' alt='HIPPARCHUS logo' width='384' height='192'><img src='img/aethenova-logo_ai_192.webp' alt='Team AETHENOVA logo' width='288' height='192'></div>
-<p class='ai'>Logos are AI-generated.</p>
+<div class='brand'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='bw'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_wordmark_dark.webp'><img src='img/logos/hipparchus_wordmark_light.webp' alt='HIPPARCHUS' width='1162' height='81'></picture></span><span class='bn'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/aethenova_name_dark.webp'><img src='img/logos/aethenova_name_light.webp' alt='by AETHENOVA' width='1151' height='87'></picture></span></div>
 <div class='hero-scrim'>
 <h1>HIPPARCHUS</h1>
 <p class='tagline'>Ancient curiosity. Infinite discovery.</p>
@@ -979,7 +981,7 @@ so nothing here waits for a live archive download.</p>
 {''.join(sections)}
 <footer>Team AETHENOVA, NASA Space Apps Challenge 2026 (Planet X and SPHEREx). Data: NASA SPHEREx via NASA/IPAC
 Infrared Science Archive. Independent project, not endorsed by NASA. The images and numbers come from real SPHEREx
-data; simulated values are labelled SIMULATED wherever they appear. Its measurements are experimental: a flag or a significance is not a discovery.
+data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
 validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Built by <code>backend/scripts/make_judge_site.py</code> at commit {esc(commit)}.</footer>
 </main></body></html>

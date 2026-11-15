@@ -6,7 +6,6 @@ import Reproduction from "./Reproduction";
 import { EvidenceIndex, STATE_TEXT, parseEvidenceIndex } from "./evidence";
 
 // Data attribution shown at the bottom of every view, so a screenshot of any one view still carries it.
-const doiUrl = (doi: string) => `https://doi.org/${doi}`;
 
 // Status of the stored scientific modules (read-only). It lists what each module is allowed to claim, not how well it did.
 function EvidenceStatus() {
@@ -65,7 +64,7 @@ export default function Provenance({ dois, note, showEvidence }: { dois?: Record
         <b>Data: NASA/IPAC Infrared Science Archive (IRSA), SPHEREx.</b>{" "}
         {dois && Object.keys(dois).length > 0
           ? <>Releases: {Object.entries(dois).map(([rel, doi], i) => (
-              <span key={rel}>{i ? "; " : ""}{rel} <a href={doiUrl(doi)} target="_blank" rel="noreferrer">doi:{doi}</a></span>))}.</>
+              <span key={rel}>{i ? "; " : ""}{rel} <span className="mono">doi:{doi}</span></span>))}.</>
           : <>Release DOIs are listed in the evidence file and on the IRSA SPHEREx pages.</>}
       </p>
       <details className="prov-note" data-testid="prov-details">

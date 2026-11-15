@@ -6,20 +6,26 @@ import { test } from "node:test";
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 const judge = await readFile(new URL("../../docs/index.html", import.meta.url), "utf8");
 
-test("both logos are files in frontend/src/assets (the full PNGs and the 192 px copies the page shows), imported by the app and shown with alt text", async () => {
-  for (const f of ["hipparchus-logo_ai.png", "aethenova-logo_ai.png", "hipparchus-logo_ai_192.webp", "aethenova-logo_ai_192.webp"]) await access(new URL(`../src/assets/${f}`, import.meta.url));
-  assert.match(app, /import hipparchusLogo from "\.\/assets\/hipparchus-logo_ai_192\.webp"/);
-  assert.match(app, /import aethenovaLogo from "\.\/assets\/aethenova-logo_ai_192\.webp"/);
-  assert.match(app, /<img src=\{hipparchusLogo\} alt="HIPPARCHUS logo \(AI-generated\)"/);
-  assert.match(app, /<img src=\{aethenovaLogo\} alt="Team AETHENOVA logo \(AI-generated\)"/);
+test("the logos are the cut-out files of docs/design, imported by one component, with alt text", async () => {
+  // owner 2026-12-08: cut-out logos, one footer disclosure
+  const logos = await readFile(new URL("../src/Logos.tsx", import.meta.url), "utf8");
+  for (const k of ["hipparchus_mark", "hipparchus_wordmark", "aethenova_name"]) for (const v of ["light", "dark"]) {
+    await access(new URL(`../src/assets/logos/${k}_${v}.webp`, import.meta.url));
+    assert.ok(logos.includes(`./assets/logos/${k}_${v}.webp`), `${k}_${v}`);
+  }
+  assert.match(app, /import Logo from "\.\/Logos"/);
+  assert.ok(!/AI-generated\)/.test(app + logos), "no per-image AI-generated label");
 });
 
 test("the header carries the same visible lines as Judge Mode, in the same order", () => {
   const header = app.slice(app.indexOf('<header className="hero">'), app.indexOf("</header>"));
-  const order = ["Logos are AI-generated.", "<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN"];
+  const order = ["<h1>HIPPARCHUS</h1>", "Ancient curiosity. Infinite discovery.", 'className="sub"', "OBSERVE → VERIFY → CHALLENGE → EXPLAIN"];
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
+  // owner 2026-12-08: cut-out logos, one footer disclosure
+  assert.ok(!header.includes("AI-generated"), "the hero carries no logo label");
+  assert.ok(app.includes("Logos are AI-generated."), "the footer credits say it once");
   assert.ok(judge.includes("OBSERVE → VERIFY → CHALLENGE → EXPLAIN"), "Judge Mode lacks the flow line");
 });
 

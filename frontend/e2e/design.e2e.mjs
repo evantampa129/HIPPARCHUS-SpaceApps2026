@@ -37,11 +37,11 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
   });
   const bodyWords = (page) => visibleText(page).then(words);
 
-  test("Explore home: hero with the AI-generated logo note, one primary action, three cases, at most 180 words", async () => {
+  test("Explore home: hero without a logo label, one primary action, three cases, at most 180 words", async () => {
     const page = await home({ width: 1300, height: 1000 });
     assert.equal(await page.getByTestId("start-rw").count(), 1);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
-    assert.match(await page.locator(".hero").innerText(), /Logos are AI-generated\./);
+    assert.doesNotMatch(await page.locator(".hero").innerText(), /AI-generated/);   // owner 2026-12-08: cut-out logos, one footer disclosure
     assert.equal(await page.locator("h1").count(), 1);
     const n = await bodyWords(page);
     console.log(`Home (Explore, without footer): ${n} words`);
