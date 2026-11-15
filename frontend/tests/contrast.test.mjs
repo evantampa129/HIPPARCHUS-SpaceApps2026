@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-// WCAG 2.x contrast of the CSS colour tokens that carry text and focus indication (the AETHENOVA palette is not changed here).
+// WCAG 2.x contrast of the CSS colour tokens that carry text and focus indication (the palette is the one of Judge Mode: bg, card, line, accent).
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
 const tok = Object.fromEntries([...css.slice(0, css.indexOf("}")).matchAll(/--([a-z]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
 const lum = (hex) => {
@@ -28,4 +28,12 @@ test("the focus outline (warn colour) reaches 3:1 against both backgrounds, and 
 
 test("the input and button backgrounds keep AA contrast with the text colour", () => {
   for (const bg of ["#0e1426", "#1d2742", "#1f5f8b"]) assert.ok(ratio(tok.text, bg) >= 4.5, `text on ${bg}: ${ratio(tok.text, bg).toFixed(2)}`);
+});
+
+test("the core tokens equal the Judge Mode palette (docs/index.html), so both pages look like one product", async () => {
+  const judge = await readFile(new URL("../../docs/index.html", import.meta.url), "utf8");
+  const dark = judge.slice(judge.indexOf(":root{"), judge.indexOf("}", judge.indexOf(":root{"))); // the first :root block is the dark theme
+  const j = Object.fromEntries([...dark.matchAll(/--([a-z]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2].toLowerCase()]));
+  assert.equal(tok.bg.toLowerCase(), j.bg); assert.equal(tok.card.toLowerCase(), j.card);
+  assert.equal(tok.line.toLowerCase(), j.line); assert.equal(tok.accent.toLowerCase(), j.acc);
 });

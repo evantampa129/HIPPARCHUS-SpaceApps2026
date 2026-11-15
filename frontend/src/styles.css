@@ -1,8 +1,8 @@
 /* Dark, high-contrast theme: astronomers look at images on dark backgrounds,
    and a dark page keeps the eye on the sky cutouts. */
 :root {
-  --bg: #0b1020; --card: #131a2e; --line: #26304d; --text: #e6ebf5; --muted: #93a0bd;
-  --accent: #7fd4ff; --ok: #4fd18b; --bad: #ff6b6b; --warn: #ffc857;
+  --bg: #0d1220; --card: #151c2e; --line: #2a3550; --text: #e6e9f0; --muted: #9aa3b5;
+  --accent: #7cc4ff; --ok: #4fd18b; --bad: #ff6b6b; --warn: #ffc857;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -48,7 +48,7 @@ button.primary { background: #1f5f8b; border-color: #2b7bb3; }
 .refusals li { margin-bottom: 6px; }
 .timeline { width: 100%; height: auto; }
 .timeline .axis { stroke: var(--line); stroke-width: 2; }
-.timeline circle { cursor: pointer; stroke: #0b1020; stroke-width: 1; }
+.timeline circle { cursor: pointer; stroke: var(--bg); stroke-width: 1; }
 .timeline .ok, .dot.ok { fill: var(--ok); background: var(--ok); }
 .timeline .bad, .dot.bad { fill: var(--bad); background: var(--bad); }
 .tick { fill: var(--muted); font-size: 11px; }
@@ -166,10 +166,10 @@ canvas, img, video { max-width: 100%; }
 .plot .chan text { fill: var(--accent); }
 .plot .bw { stroke: #8b96b3; stroke-width: 1.5; stroke-dasharray: 3 2; opacity: 0.8; }
 .plot .eb { stroke: var(--text); stroke-width: 1.4; }
-.plot .ok { fill: var(--ok); stroke: #0b1020; }
+.plot .ok { fill: var(--ok); stroke: var(--bg); }
 .plot .ok.in { stroke: var(--text); stroke-width: 1.5; }
 .plot .rej { stroke: var(--bad); stroke-width: 2; fill: none; }
-.plot .fp { stroke: #0b1020; }
+.plot .fp { stroke: var(--bg); }
 .plot .pt { cursor: pointer; }
 .plot .pt.sel circle { stroke: var(--warn); stroke-width: 2.5; }
 .why { background: #0e1426; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
