@@ -40,11 +40,11 @@ def test_the_plan_reports_the_result():
     assert f"{EV['wavelength_shift_over_limit']['median']:.1f}" in PLAN
 
 
-def test_the_counts_can_be_reproduced_from_the_cache():
+def test_the_counts_can_be_reproduced_from_the_cache(monkeypatch):
     from hipparchus import cutouts
     cached = list((ROOT / "data" / "cache").glob("*.fits"))
     if len(cached) < 100:
         pytest.skip("the local cutout cache is not present")
-    cutouts.OFFLINE = True
+    monkeypatch.setattr(cutouts, "OFFLINE", True)   # restored after the test
     out = msg.build()
     assert out["pairs"] == EV["pairs"] and out["per_exact_code_set"] == EV["per_exact_code_set"]
