@@ -280,6 +280,15 @@ so nothing here waits for a live archive download.</p>
  <p class='small'><b>Held-out benchmark</b> (real SPHEREx DR1, split and detection rule |σ| ≥ 5 fixed before the run): known variables detected 3/3 (95% 44%–100%); stable stars flagged 2/4 (95% 15%–85%); stable pairs flagged 5/248 = 2.0% (object-level bootstrap 95% 0.0–4.1%); asteroids recovered 2/2; photometric bias on stable pairs -1.04% ± 0.22%; no saturated star fell in the held-out split; in the other splits 5/5 (95% 57%–100%) were refused. The false alarms are 6.5–8.7% changes at 5.0–7.0σ, the size of the calibration systematic. <i>Secondary check, not the benchmark rule:</i> with the 12.5% calibration floor measured earlier on RW Aur field stars, 0 stable stars are flagged and 2 of 3 variables are still detected. (<a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/benchmark/results.json'>results.json</a>, <a href='https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/submission/benchmark/stats.json'>stats.json</a>)</p>
 </section>
 <section class='case'>
+ <h2>Who this helps</h2>
+ <ul>
+  <li><b>SPHEREx researchers:</b> for RW Aur, 1,532 of 1,540 possible epoch pairs were refused, 1,480 of them because the exposures sampled different wavelengths, so they cannot appear as false variability.</li>
+  <li><b>Follow-up teams:</b> they learn whether a comparison is valid before spending telescope time, with the reason for each refusal.</li>
+  <li><b>Educators and amateurs:</b> Judge Mode, the offline demo and the notebooks show each step on real data.</li>
+  <li><b>Other missions with linear variable filters:</b> the pair rule could be adapted; we have only tested it on SPHEREx.</li>
+ </ul>
+</section>
+<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
@@ -298,6 +307,7 @@ so nothing here waits for a live archive download.</p>
    <li>Calibrating against many field stars with larger cutouts</li></ul>
    <p class='muted'>HIPPARCHUS has not found Planet X or any new object.</p></div>
  </div>
+ <p class='small'><img src='img/planet_x_detectability.png' alt='Simulated recovery against injected flux, and parallax motion against distance' style='max-width:100%'><br><b>Planet X as a limit (SIMULATED, feasibility only).</b> On real cutouts a fake point source is recovered at S/N &gt; 3 half of the time at about 3.8 times the local flux error and always from 10 times. We give no magnitude limit, because no calibrated zero point exists. A body 400–1000 AU away moves about 0.6–1.4 pixels per day by parallax, so a deeper limit needs a zero point and shift-and-stack, not yet done.</p>
 </section>
 
 <section class='case' id='rw_aur'>
