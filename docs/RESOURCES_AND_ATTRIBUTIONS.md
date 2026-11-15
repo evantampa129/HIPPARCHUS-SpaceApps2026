@@ -66,7 +66,7 @@ The versions come from `backend/.venv`, `visualizations/manim/requirements.txt` 
 ## Images
 
 - All SPHEREx imagery in the README, the report, the slides and the film comes from our own cutouts of public IRSA data.
-- The HIPPARCHUS and AETHENOVA logos are AI-generated. Every published copy carries a visible "AI-generated" label.
+- The HIPPARCHUS and AETHENOVA logos are AI-generated. The app and Judge Mode say so once, in the footer credits ("Logos are AI-generated.").
 - We use no NASA insignia or NASA-owned artwork. We follow the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and state that the project is not endorsed by NASA.
 
 ## Background literature (not used for any result)
