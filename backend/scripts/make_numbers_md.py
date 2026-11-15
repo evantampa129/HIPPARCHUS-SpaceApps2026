@@ -22,15 +22,12 @@ OUT = ROOT / "docs" / "NUMBERS.md"
 
 
 def _slides_text() -> str:
-    from pptx import Presentation
-    out = []
-    for s in Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")).slides:
-        for sh in s.shapes:
-            if sh.has_text_frame:
-                out.append(sh.text_frame.text)
-            if getattr(sh, "has_table", False) and sh.has_table:
-                out += [c.text for r in sh.table.rows for c in r.cells]
-    return "\n".join(out)
+    """The text of every slide, read from the .pptx package itself (a zip of XML), so no extra library is needed."""
+    import html
+    import zipfile
+    with zipfile.ZipFile(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx") as z:
+        names = sorted(n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n))
+        return "\n".join(html.unescape(t) for n in names for t in re.findall(r"<a:t>([^<]*)</a:t>", z.read(n).decode("utf-8")))
 
 
 def _surfaces() -> dict[str, str]:
