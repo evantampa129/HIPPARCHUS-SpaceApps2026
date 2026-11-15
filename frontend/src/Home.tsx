@@ -11,13 +11,14 @@ export const FLOOR_INFO = cases.floor as { rule_sigma: number; central: number; 
 export default function CaseCards({ targets, onOpen, focus }: { targets: Target[]; onOpen: (t: Target) => void; focus?: boolean }) {
   return (
     <section className="home-cases" aria-labelledby="cases-h" data-testid="home-cases">
-      <h2 id="cases-h" className="eyebrow">Guided cases · real SPHEREx data</h2>
+      <p className="eyebrow">Guided cases · real SPHEREx data</p>
+      <h2 id="cases-h" className="cases-h">Three stars, three honest answers</h2>
       <div className={`cases${focus ? " tour-focus" : ""}`}>
         {HOME_CASES.map((c) => {
           const t = targets.find((x) => x.id === c.id);
           return (
             <article key={c.id} className="case card" data-testid={`case-${c.id}`}>
-              <p className="eyebrow">{c.eyebrow}</p>
+              <p className="eyebrow">{c.eyebrow.split("µm")[0]}{c.eyebrow.includes("µm") && <span className="nu">µm</span>}</p>
               <h3>{c.title}</h3>
               <p><Chip kind={c.kind} /></p>
               <p className="case-key" title={c.detail} data-testid={`case-key-${c.id}`}>{c.key}</p>

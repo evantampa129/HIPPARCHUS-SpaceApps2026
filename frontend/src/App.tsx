@@ -122,6 +122,7 @@ export default function App() {
   const science = mode === "science";
   const [paper, setPaper] = useState<boolean>(loadPaper);
   const [tourOpen, setTourOpen] = useState(false);
+  const [edited, setEdited] = useState(false);   // Explore shows the "Read as ..." lines only for a position the visitor typed (or when there is a warning)
   const [fluxUnit, setFluxUnit] = useState<FluxUnit>("native");  // the unit of the aperture sums of the pairs
   const [tourStep, setTourStep] = useState<number | null>(null);  // the step of the first-visit tour, which marks the part of the page it is about
   const [hoverEpochs, setHoverEpochs] = useState<string[]>([]);  // the two exposures of the trust-map square under the pointer
@@ -268,7 +269,7 @@ export default function App() {
     }
     if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
   };
-  const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
+  const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { setEdited(true); cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
   // A new field of view makes the shown listing and analysis stale: they belong to the field they were asked for.
   const onFov = (v: string) => { cancelRequest(); setHeld(null); setFov(v); setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null); };
   const useOfficial = (u: UseOfficialCoordinates) => {
@@ -382,7 +383,7 @@ export default function App() {
             <div className="hero-scrim">
               <h1>HIPPARCHUS</h1>
               <p className="tagline">Ancient curiosity. Infinite discovery.</p>
-              <p className="sub">Compare real SPHEREx observations of the same star across time, and refuse when the comparison is not valid.</p>
+              <p className="sub">Has this star really changed? Compare NASA SPHEREx images of the same star across time, and get a clear “no” when the comparison is not valid.</p>
               <p className="flow">OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
               <div className="hero-actions">
                 <button type="button" className="primary" data-testid="start-rw" disabled={!targets.some((t) => t.id === "rw_aur")}
@@ -462,7 +463,7 @@ export default function App() {
             <label>PM Dec (mas/yr)<input value={pmDec} onChange={editField(setPmDec)} inputMode="decimal" placeholder="673.2" aria-describedby="pm-help" /></label>
           </div>
         </details>}
-        <PositionNotice res={position.res} err={position.err} held={held} onProceed={() => held && submit(held, true)}
+        <PositionNotice res={science || edited || (position.res?.warnings.length ?? 0) > 0 ? position.res : null} err={position.err} held={held} onProceed={() => held && submit(held, true)}
           onPreset={(id) => { const t = targets.find((x) => x.id === id); if (t) pick(t); }} />
         {science && (limitsState === "ok"
           ? <FovControl value={fov} onChange={onFov} limits={lim} storedOnly={!!limits?.stored_only} disabled={!!busy} />
@@ -525,14 +526,15 @@ export default function App() {
           "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
         ) : (
           <>
-            <p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p>
-            <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
-            <details className="privacy" data-testid="privacy-details">
-              <summary>Privacy</summary>
-              <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
-            </details>
-            {/* owner 2026-12-08: one AI disclosure, here; and the only outbound links of the page: the repository and Judge Mode. */}
-            <p className="foot-line" data-testid="foot-credits">Logos are AI-generated. · <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a></p>
+            <div className="foot-cols">
+              <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
+              <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
+                <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated.</p></section>
+              <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
+                <p className="foot-line" data-testid="foot-privacy">{PRIVACY_SUMMARY}</p>
+                <details className="privacy" data-testid="privacy-details"><summary>Privacy</summary><p data-testid="privacy-note">{PRIVACY_NOTE}</p></details></section>
+              <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
+            </div>
           </>
         )}
       </footer>

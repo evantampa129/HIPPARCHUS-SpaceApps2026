@@ -70,7 +70,7 @@ export default function ResultView({ r, name, mode, pair, onPair, runTag, displa
   const ea = p ? r.epochs.find((e) => e.obs_id === p.a) : undefined, eb = p ? r.epochs.find((e) => e.obs_id === p.b) : undefined;
   return (
     <section className="result" aria-labelledby="result-h" data-testid="result-view">
-      <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} µm` : ""}</p>
+      <p className="eyebrow">{name.toUpperCase()} · {r.detector.replace("SPHEREx-", "SPHEREx ")}{p ? ` · ${f2(p.lambda_a_um)} ` : ""}{p && <span className="nu">µm</span>}</p>
       <div className="result-head">
         <h2 id="result-h">{title}</h2>
         {kind && <Chip kind={kind} />}

@@ -65,7 +65,7 @@ export default function Provenance({ dois, note, showEvidence }: { dois?: Record
         {dois && Object.keys(dois).length > 0
           ? <>Releases: {Object.entries(dois).map(([rel, doi], i) => (
               <span key={rel}>{i ? "; " : ""}{rel} <span className="mono">doi:{doi}</span></span>))}.</>
-          : <>Release DOIs are listed in the evidence file and on the IRSA SPHEREx pages.</>}
+          : <>Release DOIs: see the evidence file.</>}
       </p>
       <details className="prov-note" data-testid="prov-details">
         <summary>Where these data come from</summary>

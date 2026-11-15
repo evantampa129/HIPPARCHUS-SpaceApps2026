@@ -29,7 +29,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
   };
   // Visible text of the page without the footer.
   const visibleText = (page) => page.evaluate(() => {
-    const hide = [...document.querySelectorAll("footer")];
+    const hide = [...document.querySelectorAll("footer, .skip")];   // the footer, and the skip link (off screen until focused)
     hide.forEach((n) => { n.dataset.d = n.style.display; n.style.display = "none"; });
     const t = document.body.innerText;   // live DOM: closed <details> and hidden nodes are not part of it
     hide.forEach((n) => { n.style.display = n.dataset.d; });
@@ -43,8 +43,9 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
     assert.doesNotMatch(await page.locator(".hero").innerText(), /AI-generated/);   // owner 2026-12-08: cut-out logos, one footer disclosure
     assert.equal(await page.locator("h1").count(), 1);
+    assert.match(await page.getByTestId("case-rw_aur").locator(".eyebrow").innerText(), /0\.76 µm$/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     const n = await bodyWords(page);
-    console.log(`Home (Explore, without footer): ${n} words`);
+    console.log(`Home (Explore, without footer): ${n} words`); if (n > 180) console.log(await visibleText(page));
     assert.ok(n <= 180, `Home has ${n} words, the budget is 180`);
     await page.close();
   });
