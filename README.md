@@ -195,6 +195,26 @@ is kept apart from the earlier results, which are unchanged. Details and command
   baselines the difference is p = 0.22 ([`release_mixing.json`](submission/benchmark/release_mixing.json)).
 - **Saturation check passed.** On BD+29 2091, 48 of 51 exposures were explicitly flagged, and no pair was scored.
 
+**v1.0 additions (3 Dec 2026, all EXPERIMENTAL, none independently reviewed).** These use 23 cutouts of ε Indi B and
+R Draconis (about 91 MB, one bounded download). Passing tests for this code is engineering verification only.
+
+- **ε Indi B, cross-identification Bayes factor.** For the 8 usable epochs, with the SIMBAD proper motion fixed, the
+  Bayes factor for "one object moving with the catalogue motion" against "unrelated sources" is ln B ≈ +57 at an assumed
+  1 arcsec systematic term. Against "a static object" it is ln B ≈ +42 at 1 arcsec and falls to +4.7 at 3 arcsec, so
+  the second comparison depends on an unknown systematic. A within-cluster bootstrap gives 95% intervals of
+  +56.4 to +57.0 and +35.7 to +48.9. These are lower bounds on the real spread, because the epochs share WCS
+  systematics. The cutouts were centred on the predicted position and there are only two epoch clusters, so this
+  is not a blind detection.
+- **Forced photometry at Gaia DR3 positions** (G < 19, proper motion propagated) recovers the expected brightness
+  order: the median Spearman ρ between −G and flux is 0.63 over 6 epochs (minimum 0.32). It is a recovery check, not
+  a calibration.
+- **Injection and recovery on real cutouts.** With an assumed Gaussian source (σ = 1.2 px, not the ePSF), the
+  measured-to-injected flux ratio is 0.73 at every amplitude, which mostly reflects the aperture's encircled
+  fraction. The fraction of injected sources with S/N > 3 rises from 0.14 at 1× the flux error to 1.00 at 10×.
+- **Wide-cutout registration diagnostic.** In 7 pairs of 99 × 99 px cutouts, the residual offset beyond the WCS is
+  0.08–0.22 px (median 0.10 px). That justifies an experimental registration candidate, which we have not
+  implemented. With 7 to 49 matched stars per pair, it is a diagnostic and not a correction.
+
 ## Run it
 
 ```bash

@@ -17,4 +17,8 @@ SCENES = [
     ("m13_uncertainty", "M13Uncertainty"),
     ("m14_barnard_refusal", "M14BarnardRefusal"),
     ("m15_identity", "M15Identity"),
+    ("m16_eps_ind_bayes", "M16EpsIndBayes"),
+    ("m17_injection_recovery", "M17InjectionRecovery"),
+    ("m18_forced_photometry", "M18ForcedPhotometry"),
+    ("m19_registration_diagnostic", "M19RegistrationDiagnostic"),
 ]

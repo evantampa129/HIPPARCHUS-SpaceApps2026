@@ -8,7 +8,7 @@ Each visit sees the star at a slightly different wavelength. Close pairs are com
 
 3
 00:00:12,366 --> 00:00:17,400
-The image's own WCS maps every pixel to right ascension and declination, so both images measure the same star.
+Before comparing epochs we check their registration: residual offsets of 0.07 to 0.22 pixel in seven pairs. Experimental.
 
 4
 00:00:18,133 --> 00:00:23,366
@@ -16,7 +16,7 @@ Aperture photometry sums the star's real pixels and subtracts the local sky.
 
 5
 00:00:24,100 --> 00:00:29,133
-A PSF model fitted on the native pixels cross-checks the aperture. It is still experimental.
+Forced aperture photometry at Gaia positions in the Epsilon Indi B field, image by image, on six usable images. Experimental.
 
 6
 00:00:29,866 --> 00:00:36,800
@@ -28,7 +28,7 @@ Formal errors give 175σ. With the 12.5% calibration floor it is 12.4σ, still a
 
 8
 00:00:45,100 --> 00:00:51,533
-The Stability Fingerprint repeats the claim under every analysis setting: it holds in 24 of 24.
+Epsilon Indi B: a proper-motion model scores higher than static or independent ones. Experimental, not a blind test.
 
 9
 00:00:52,266 --> 00:00:58,300
@@ -36,7 +36,7 @@ Barnard's Star is flagged in all 58 exposures, so HIPPARCHUS refuses to compare 
 
 10
 00:00:59,033 --> 00:01:04,666
-The compatibility graph links only exposures that can be compared fairly.
+Simulated test: synthetic sources injected into 57 real cutouts show how faint the aperture can still recover.
 
 11
 00:01:05,400 --> 00:01:11,133
