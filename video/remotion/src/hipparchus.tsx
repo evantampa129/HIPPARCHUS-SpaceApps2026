@@ -26,11 +26,10 @@
  *   8.0–13.0 s  3 THE PROBLEM           SceneChallenge: two real RW Aur observations with dates and wavelengths,
  *                                       the difference image, quality flags
  *  13.0–20.0 s  4 HIPPARCHUS            real app recording (search, archive answer, quality checks, comparison),
- *                                       then M05 stability fingerprint
+ *                                       then M18 forced photometry at Gaia positions (EXPERIMENTAL; v1.0 shot, replaces M05 at equal length)
  *  20.0–26.0 s  5 REAL RESULTS          M13 RW Aur x2.56 measured; M14 Barnard's Star 0/58 usable, refused;
  *                                       M06 Kleopatra vs JPL Horizons, "KNOWN ASTEROID, NOT PLANET X"
  *  26.0–29.4 s  6 IDENTITY              HIPPARCHUS, THE UNIVERSE IS NEVER STILL., AETHENOVA (logos labelled AI-generated)
- * The previous problem-first cut stays available as composition HipparchusV1 (src/hipparchus_v1.tsx).
  * Captions: src/captions.ts (burned in + .srt). Audio: synthesised ambient bed, no voice, no music.
  */
 import React from "react";
@@ -46,7 +45,7 @@ const OVERLAP = 10;
 const T = { ancient: 0, window: 120, problem: 240, app: 390, fingerprint: 530, errors: 600, barnard: 665, moving: 715, identity: 780 };
 const len = (a: number, b: number) => b - a + OVERLAP;
 // Where each Manim clip starts (frames into the clip), chosen by looking at the frames.
-const M = { m13: 122, m05: 30, m14: 150, m06: 142 };
+const M = { m13: 122, m18: 80, m14: 150, m06: 142 };
 
 export const Hipparchus: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
@@ -62,8 +61,8 @@ export const Hipparchus: React.FC = () => (
     <Sequence name="4a The app" from={T.app} durationInFrames={len(T.app, T.fingerprint)}>
       <SceneFade><SceneAction lens={[35, 35, 40, 30]} /></SceneFade>
     </Sequence>
-    <Sequence name="4b Stability fingerprint" from={T.fingerprint} durationInFrames={len(T.fingerprint, T.errors)}>
-      <SceneFade><SceneManim src="manim/m05_fingerprint.mp4" headline="DOES IT SURVIVE EVERY ANALYSIS CHOICE?" startFrom={M.m05} /></SceneFade>
+    <Sequence name="4b Forced photometry (v1.0, M18)" from={T.fingerprint} durationInFrames={len(T.fingerprint, T.errors)}>
+      <SceneFade><SceneManim src="manim/m18_forced_photometry.mp4" headline="DO THE GAIA POSITIONS CARRY FLUX?" startFrom={M.m18} note="experimental, forced aperture" /></SceneFade>
     </Sequence>
     <Sequence name="5a RW Aur" from={T.errors} durationInFrames={len(T.errors, T.barnard)}>
       <SceneFade><SceneManim src="manim/m13_uncertainty.mp4" headline="RW AUR BRIGHTENED ×2.56" startFrom={M.m13} note="measured, with errors" /></SceneFade>
