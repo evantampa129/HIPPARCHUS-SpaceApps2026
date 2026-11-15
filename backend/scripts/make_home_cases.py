@@ -27,7 +27,8 @@ def build() -> dict:
     best = max(rw["comparisons"], key=lambda p: p.get("flux_ratio") or 0)
     wise = _load("wise0855_spherex-d6.json")
     bar = _load("barnard_spherex-d6.json")
-    pm = _load("proper_motion.json")["targets"]["wise0855"]["fit"]
+    pm_t = _load("proper_motion.json")["targets"]["wise0855"]
+    pm, pub = pm_t["fit"], pm_t["published"]
     sn = [c[k]["flux"] / c[k]["flux_err"] for c in wise["comparisons"] for k in ("flux_a", "flux_b")]
     um = lambda d: f"{statistics.median(e['wavelength_um'] for e in d['epochs']):.1f} µm"
     rw_n, wise_n, bar_n = verdicts["rw_aur"]["numbers"], verdicts["wise0855"]["numbers"], verdicts["barnard"]["numbers"]
@@ -46,7 +47,7 @@ def build() -> dict:
         {"id": "wise0855", "kind": "notsig", "label": "NOT SIGNIFICANT", "eyebrow": f"WISE 0855-0714 · D6 · {um(wise)}",
          "title": "Our coldest neighbour",
          "key": f"{wise_n['n_comparisons']} valid pairs, no change ≥{rule}σ",
-         "detail": f"Largest change {wise_n['max_abs_significance']:.1f}σ; median S/N {statistics.median(sn):.1f} in the {len(sn)} aperture sums, so faint; measured motion {pm['mu_total_arcsec_yr']:.1f} ± {pm['mu_total_err']:.1f}″ per year (experimental)"},
+         "detail": f"Largest change {wise_n['max_abs_significance']:.1f}σ; median S/N {statistics.median(sn):.1f} in the {len(sn)} aperture sums, so faint; measured motion {pm['mu_total_arcsec_yr']:.1f} ± {pm['mu_total_err']:.1f}″ per year (experimental), published {pub['published_mu_total_arcsec_yr']:.1f}″ per year (Luhman 2014)"},
     ]
     floor_info = {"rule_sigma": floor["rule_sigma"], "central": floor["floor_central"], "conservative": floor["floor_conservative"], "n_control_ratios": floor["n_control_ratios"],
                   "note": f"The floor rests on N = {floor['n_control_ratios']} control-star ratios, so it is poorly constrained. The {rule}σ rule is unchanged."}

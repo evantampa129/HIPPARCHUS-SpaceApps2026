@@ -80,6 +80,10 @@ We reran all four on the author's machine: each log has exactly the SHA-256 reco
 | ε Indi B centroid proper motion against Gaia DR3 (EXPERIMENTAL): the 3.1σ / 2.6σ offset becomes 0.5σ / 0.7σ when the Gaia parallax (270.66 mas) is subtracted from the same 10 centroids; a per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not remove it | `submission/evidence/eps_ind_b_systematics.json` (part `eps_ind_systematics`) | `python scripts/eps_ind_systematics.py --data DIR --check` | The v1.0 cutouts |
 | The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all five) | none | `pytest tests/test_v1_scripts.py` | Offline |
 
+## Known difference: `max_abs_z` in the frozen RW Aur file
+
+`submission/evidence/rw_aur_spherex-d1.json` is frozen and is not edited. Recomputing the eight RW Aur pairs from the cached cutouts (`backend/tests/test_analysis_matches_stored_evidence.py`) reproduces every published number within a relative 1e-6 (refused-pair counts, fluxes, flux errors, ratios, significances, control stars, centroid shifts), with one exception: the field `max_abs_z`, the largest pixel of the per-pixel significance map of each pair. The stored values (67.7, 90.4, 85.6, 131.5, 48.6, 68.2, 95.7, 111.6) are lower than a fresh run gives (71.4, 138.5, 128.5, 209.5, 54.1, 90.8, 142.9, 145.9), by +5.5% to +59% (the fresh value is larger in all eight pairs). The difference is already there on the code before any speed change; the stored file comes from an earlier version of the map. `max_abs_z` is not a verdict number: verdicts, the 175σ and the 8 of 8 use the aperture significance, which matches exactly. The test names the field as a known difference and asserts all the others.
+
 ## Figures and pages
 
 | What | Command | Needs |

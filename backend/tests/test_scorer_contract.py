@@ -43,7 +43,7 @@ def test_fixture_intervals_equal_an_independent_clopper_pearson_reference():
 
 def test_pilot_size_anchor_zero_of_eight_is_about_point_37():
     lo, hi = clopper_pearson(0, 8)
-    assert lo == 0.0 and 0.36 < hi < 0.38  # PROTOCOL.md section 5: "περίπου 0.37"
+    assert lo == 0.0 and 0.36 < hi < 0.38  # PROTOCOL.md section 5: "about 0.37"
 
 
 def test_paired_outcome_hand_oracle():
