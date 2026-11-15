@@ -475,7 +475,7 @@ or test one on fairly.
 ![HIPPARCHUS pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](docs/img/pipeline.png)
 
 <details>
-<summary><b>How hipparchus meets the challenge (objective by objective)</b></summary>
+<summary id="how-hipparchus-meets-the-challenge-objective-by-objective"><b>How hipparchus meets the challenge (objective by objective)</b></summary>
 
 Each objective and suggested consideration of the
 [*Planet X and SPHEREx* challenge](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/), where
