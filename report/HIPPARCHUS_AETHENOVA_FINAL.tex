@@ -772,7 +772,12 @@ straight line plus an epoch-scatter term is fitted in time. The rules were fixed
 centroid error $\le0.8$\,px). Table~\ref{tab:pm} compares the result with Gaia~DR3 \parencite{gaiadr3} or, for WISE~0855,
 with \textcite{luhman2014}. An injection test with known motion shows a bias below 0.1\,arcsec\,yr$^{-1}$, but Barnard's Star
 is saturated in all 58 epochs and its epochs scatter far more than their fit errors, and $\epsilon$~Indi~B differs from
-Gaia by about $3\sigma$ with only two epoch groups, so its quoted errors are probably too small.
+Gaia by about $3\sigma$ in this straight-line fit. A follow-up check (\texttt{eps\_ind\_b\_systematics.json}, EXPERIMENTAL)
+shows that the straight line ignores parallax: subtracting the Gaia~DR3 parallax (270.66\,mas) from the same 10 centroids
+moves the offset to $0.5\sigma$ and $0.7\sigma$. A per-detector WCS offset from field stars (6 of 10 cutouts) does not
+remove it, and on the 4-epoch subset that has such offsets the result is mixed ($-1.1\sigma$ in E but $+2.7\sigma$ in N with
+both corrections), so we do not claim the subset confirms it. The quoted errors stay probably too small (reduced
+$\chi^2$ 7 and 9, only two epoch groups), and the cutouts were centred on the predicted position, so this is not a blind detection.
 \begin{table}[h]\centering\small
 \begin{tabular}{lrll}
 \hline
