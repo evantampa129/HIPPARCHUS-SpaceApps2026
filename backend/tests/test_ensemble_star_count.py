@@ -30,10 +30,10 @@ def test_the_plan_reports_the_outcome_and_that_it_stopped():
     assert str(EV["n_pairs_with_enough"]) in PLAN and f"{max(p['n_stars'] for p in EV['pairs'])}" in PLAN
 
 
-def test_the_count_can_be_reproduced_from_the_cache():
+def test_the_count_can_be_reproduced_from_the_cache(monkeypatch):
     from hipparchus import cutouts
     cached = [c for c in (ROOT / "data" / "cache").glob("*.fits")]
     if len(cached) < 100:
         pytest.skip("the local cutout cache is not present")
-    cutouts.OFFLINE = True
+    monkeypatch.setattr(cutouts, "OFFLINE", True)   # restored after the test, so it cannot leak into other test files in the same worker
     assert mes.build()["pairs"] == EV["pairs"]
