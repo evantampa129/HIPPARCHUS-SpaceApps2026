@@ -259,6 +259,33 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
     await page.setViewportSize({ width: 1300, height: 1000 });
   });
 
+  test("the refusal stage text (Barnard's Star) meets WCAG AA contrast (4.5:1) in both themes", async () => {
+    const ratioOf = () => page.evaluate(() => {
+      const parse = (c) => c.match(/[\d.]+/g).map(Number);
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      const box = document.querySelector("[data-testid=stage-empty]");
+      const bg = parse(getComputedStyle(box).backgroundColor);
+      return [...box.querySelectorAll("p")].map((p) => {
+        const fg = parse(getComputedStyle(p).color);
+        const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        return { text: p.textContent.slice(0, 30), ratio: (a + 0.05) / (b + 0.05) };
+      });
+    });
+    await page.setViewportSize({ width: 1300, height: 900 });
+    for (const theme of ["dark", "light"]) {
+      await page.addInitScript(() => localStorage.setItem("hipparchus.mode", "explore"));
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`${base}/?autorun=0`);
+      await page.evaluate((th) => { document.documentElement.dataset.theme = th; }, theme);
+      await page.getByTestId("case-barnard").getByRole("button").click();
+      await page.getByTestId("stage-empty").waitFor({ timeout: 60000 });
+      const rows = await ratioOf();
+      assert.ok(rows.length >= 2);
+      for (const r of rows) assert.ok(r.ratio >= 4.5, `${theme} theme: "${r.text}" has contrast ${r.ratio.toFixed(2)}, AA needs 4.5`);
+    }
+  });
+
   test("theme toggle: the light theme changes the colours, is remembered, labelled by what it does, and the header still fits at 320 px", async () => {
     await page.setViewportSize({ width: 1300, height: 1000 });
     // With no saved choice the system setting decides (index.html, before the first paint); this test starts from a dark system. The light-system case is

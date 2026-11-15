@@ -493,7 +493,8 @@ footer .privacy { margin: 10px 0 0; max-width: 90ch; }
 @media (max-width: 820px) { .result-grid { grid-template-columns: minmax(0, 1fr); } }
 .result-main { min-width: 0; }
 .stage { position: relative; background: var(--canvas-bg); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; line-height: 0; }
-.stage-empty { padding: var(--sp-4); line-height: 1.4; }
+.stage-empty { padding: var(--sp-4); line-height: 1.4; color: var(--png-text); }   /* the stage is always dark (--canvas-bg), so its text uses the light tokens in both themes */
+.stage-empty .hint { color: var(--png-credit); }
 .stage .sky { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .stage .sky.top { position: absolute; inset: 0; }
 .stage-tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--hero-scrim); color: var(--hero-text); font-family: var(--font-mono); font-size: 12px; line-height: 1.4; }
