@@ -48,3 +48,22 @@ test("offline navigation keeps the page usable", async () => {
   await page.getByTestId("foot-method").waitFor();
   await page.close();
 });
+
+test("Back restores the previous tools tab", async () => {
+  const page = await suite.newPage();
+  await page.goto(suite.base + "/?autorun=0");
+  await page.locator("#tab-candidates").click();
+  await page.locator("#tab-spectral").click();
+  await page.goBack();
+  await page.locator("#tab-candidates[aria-selected=true]").waitFor();
+  await page.close();
+});
+
+test("repeated Method link moves focus and scrolls to the top", async () => {
+  const page = await suite.newPage({width:390,height:600}, {mode:"explore"});
+  await page.goto(suite.base + "/?autorun=0#method");
+  await page.getByTestId("method-page").waitFor();
+  await page.getByTestId("foot-method").click();
+  assert.ok(await page.evaluate(() => scrollY === 0 && document.activeElement.id === "mp-h"));
+  await page.close();
+});

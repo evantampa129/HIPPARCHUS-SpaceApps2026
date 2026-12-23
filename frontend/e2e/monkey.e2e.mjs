@@ -98,9 +98,14 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
             const selected = await el.evaluate((e) => e.getAttribute("aria-pressed") === "true" || e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-current") != null).catch(() => false);
             lastClickKey = key;
             await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+            const samePage = await el.evaluate(a => a.matches("footer a[href^='#']") && a.hash === location.hash);
+            const scrollBefore = await page.evaluate(() => scrollY);
             await el.click({ timeout: 2500, trial: false }).catch((e) => { label += ` (not clickable: ${String(e.message).split("\n")[0].slice(0, 60)})`; });
             await page.waitForTimeout(350);
-            if (!label.includes("not clickable") && (await signature(page)) === before) {
+            if (samePage) {
+              const returned = await page.evaluate(() => scrollY === 0 && document.activeElement.matches("main h1, main h2"));
+              if (!returned || scrollBefore === 0) problems.push("repeated footer link did not scroll to the heading");
+            } else if (!label.includes("not clickable") && (await signature(page)) === before) {
               await page.waitForTimeout(900);
               if ((await signature(page)) === before) { if (repeatOfLast || selected) repeats.push(`${c.tag} "${c.id || c.text}" (${repeatOfLast ? "same control clicked twice" : "already selected"})`); else problems.push(`dead control: ${c.tag} "${c.id || c.text}" in [${c.within}] mode=${c.mode} previous action: "${actions[actions.length - 1] ?? "none"}"`); }
             }

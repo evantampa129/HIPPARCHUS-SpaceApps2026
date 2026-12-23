@@ -1051,7 +1051,7 @@ EXPERIMENTAL: a later run on 24 control stars measured
 3.0
 –
 3.3
-%). It replaces no published number and changes no verdict.
+%). All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. It replaces no published number and changes no verdict.
 Comparison
 2026W10_2B_0591_3
 →

@@ -252,7 +252,8 @@ export default function App() {
     const q = new URLSearchParams(window.location.search);
     q.delete("view");
     const search = q.toString() ? `?${q}` : "";
-    history.replaceState(null, "", window.location.pathname + search + (v === "analysis" ? "" : `#${v}`));
+    const next = window.location.pathname + search + (v === "analysis" ? "" : `#${v}`);
+    if (next !== location.pathname + location.search + location.hash) history.pushState(null, "", next);
   }, []);
   // Tabs follow the WAI-ARIA pattern: arrow keys move between them, Home/End jump.
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -323,7 +324,17 @@ export default function App() {
       if (!a || (a.target && a.target !== "_self")) return;
       const h = a.getAttribute("href") ?? "";
       const pg = pageFromHash(h);
-      if (!pg || window.location.hash === h) return;
+      if (!pg) return;
+      if (window.location.hash === h) {
+        e.preventDefault();
+        const heading = document.querySelector<HTMLElement>("main h2, main h1");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
       e.preventDefault();
       flushSync(() => showPage(pg));
       history.pushState(null, "", window.location.pathname + window.location.search + h);
@@ -752,14 +763,14 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       {!embed && (
         // The product first (mark and wordmark), the team second and muted; the pill tabs, the Explore/Science switch, the theme and the paper type are in the same bar.
-        <div className="topbar" data-testid="topbar" role={isHome ? undefined : "banner"}>
+        <div className="topbar" data-testid="topbar" role="banner">
           <div className="top-brand">
             <span className="top-logos">
               {/* The mark and the wordmark are one link to the Explore front door from every view; it never reloads the page. */}
               <a className="brand-home" href={window.location.pathname} aria-label="AI-generated HIPPARCHUS by AETHENOVA, home" data-testid="brand-home" onClick={goHome}>
-                <Logo kind="mark" alt="" className="mark" />
+                <Logo kind="mark" alt="" className="mark" />{" "}
                 {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
-                <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
+                {" "}<span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
               </a>
             </span>
           </div>
@@ -786,7 +797,7 @@ export default function App() {
           {tabsNav}
         </>
       ) : isHome && (
-        <header className="hero" data-testid="hero">
+        <header className="hero" role="region" aria-label="Introduction" data-testid="hero">
           <div className="hero-copy">
             <h1>Has this star really changed?</h1>
             <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
@@ -1611,7 +1622,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
           95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}% ({fmtSize(floorMag(r.calibration_floor.upper_95) ?? NaN)} mag)), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
           "Significant with floor" is decided with the conservative value, the 95% upper limit; the central value is shown beside it. Both sit next to the
           statistical significance and replace nothing; the detection rule is unchanged.
-          {r.calibration_floor.control_floor && <span data-testid="control-floor-note"> EXPERIMENTAL: a later run on 24 control stars measured {(100 * r.calibration_floor.control_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.control_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.control_floor.interval_68[1]).toFixed(1)}%). It replaces no published number and changes no verdict.</span>}
+          {r.calibration_floor.control_floor && <span data-testid="control-floor-note"> EXPERIMENTAL: a later run on 24 control stars measured {(100 * r.calibration_floor.control_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.control_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.control_floor.interval_68[1]).toFixed(1)}%). All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. It replaces no published number and changes no verdict.</span>}
         </p>
       )}
     </section>
