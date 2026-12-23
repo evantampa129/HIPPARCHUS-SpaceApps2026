@@ -1,6 +1,6 @@
 # Blind test, the run-once version: pre-registration
 
-**Status: reviewed (self-review of the owner's day run). NOT RUN: open points O1 to O3 below need the owner's decision first. Nothing has been drawn, downloaded or looked at for this test.** The rules below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
+**Status: reviewed (self-review of the owner's day run). NOT RUN: open points O1 to O3 below need the owner's decision first. [The list was drawn once on 23 December 2026](BLIND_TEST_STATUS.md). No measurement was made.** The rules below are fixed when this file is committed. A later commit may add the outcome and a Deviations entry; it may not change a rule.
 
 ## How this file relates to round 2
 
@@ -72,3 +72,5 @@ Round 2 and its Amendment 1, and the calibration and deep-field results they cit
 - *The defect.* The registered rule takes, for each variable, the stable candidate with the lowest `source_id` **in the same sky cell**. The draw script instead keeps only the first stable candidates in `source_id` order, about 3,000 of them, and matches inside that set. A Gaia `source_id` encodes the position on the sky, so all of them lie in one small patch (the controls found are near right ascension 45°, declination 0°). The list has 24 variables and only 3 controls, all in one cell.
 - *What follows.* The design condition (controls in at least 5 cells) is not met, and with 3 controls S2 could only be inconclusive. Running the download once on this list would use up the single run on a test that cannot pass or fail its second criterion.
 - *State.* **NOT RUN.** The list and its SHA-256 are committed as drawn (`submission/blind_test_round2/`). Whether to correct the script and draw the controls again (which would be a second draw, recorded as such), to run the list as it is, or to leave the test unrun is the owner's decision.
+
+**2. Exclusion radius (23 December 2026).** Stored control 24434069751936 is 0.119° and 0.148° from previously measured controls 73392401372800 and 72915660589952, respectively, inside the 0.15° exclusion radius. The search missed the control-star list. This was discovered after the draw. The list and the registered rules remain unchanged. No measurement was made.
