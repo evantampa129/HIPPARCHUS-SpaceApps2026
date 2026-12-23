@@ -14,7 +14,7 @@
 #    those two limits belong to the reverse proxy in front (nginx.conf.example); the application adds its own 431 above HIPPARCHUS_MAX_HEADER_BYTES.
 
 # First image: build the web page.
-FROM node:20-slim AS web
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS web
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -22,7 +22,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # Final image: the Python API, which also serves the built page.
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MPLCONFIGDIR=/tmp/mpl HOME=/tmp \
     HIPPARCHUS_PUBLIC=1
