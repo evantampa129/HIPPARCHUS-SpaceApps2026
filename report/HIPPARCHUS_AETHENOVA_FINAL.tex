@@ -785,7 +785,7 @@ control star stable only within the floor, says ``no control star, calibration n
 words a source detected at S/N below 3 as ``barely detected''. The frozen thresholds and the frozen evidence files are
 unchanged. \textbf{EXPERIMENTAL:} a later, pre-registered but not blind measurement on 24 control stars
 (\texttt{control\_floor.json}) gave a pooled floor of 3.1\% (68\% interval 3.0 to 3.3\%), so the published central 2.3\%
-lies below that interval. It is reported beside the published floor, replaces no published number and changes no verdict.
+lies below that interval. All 24 stars occupy one $1.1^\circ$ patch. The estimate cannot represent the whole sky. It is reported beside the published floor, replaces no published number and changes no verdict.
 The motivation was a test of the live demonstration (AETHENOVA-TR-2026-03, Section~6.2), which found that a
 control star at $\times0.90$ had been called stable.
 
@@ -816,7 +816,7 @@ $\epsilon$~Indi~B & 10 of 12 & $(+3.65\pm0.11,\ -2.78\pm0.12)$ & $(+3.98,\ -2.47
 
 \paragraph{One verdict per target (\texttt{target\_verdicts.json}).}
 A script derives one verdict per target from the stored evidence only. Display rule (owner decision 2026-12-16, thresholds and method unchanged): the chip \emph{changed} or \emph{likely changed} is shown only when at least one valid pair still passes the $5\sigma$ rule with the central calibration floor (2.3\%); pairs that reach $5\sigma$ on photon noise alone, with none passing the central floor, give \emph{no clear change}. RW~Aur keeps \emph{likely changed} (7 of 8 pairs pass the central floor). RW~Aur: \emph{likely changed, not confirmed} (8 of 8 valid pairs differ, up
-to $\times2.56$, 175$\sigma$ formal; 1532 of 1540 pairs refused; the control star of the strongest pair differs by 14\%~$\pm$~9\%, outside the 2.3\% central floor of the rule, so a calibration shift cannot be ruled out). WISE~0855: \emph{no clear change} (largest
+to $\times2.56$, 175$\sigma$ formal; 1532 of 1540 pairs refused; the control star of the strongest pair differs by 14\%~$\pm$~9\% ($1.4\sigma$ from no change), outside the 2.3\% central floor of the rule, so a calibration shift cannot be ruled out). WISE~0855: \emph{no clear change} (largest
 1.93$\sigma$ in 27 pairs; too faint to prove it constant). Barnard's Star: \emph{refused} (0 of 58 epochs usable).
 $\epsilon$~Indi~B and R~Draconis: \emph{not measurable} for brightness (no valid pair, and all 4 stored R~Dra cutouts fail
 the quality loader).
@@ -897,8 +897,8 @@ discovery, and should be confirmed independently, for example against other surv
 SPHEREx is the core data. Other surveys are used only to check it. The same list is in the application and in Judge Mode; every number comes from the claims registry.
 Secondary check, pre-registered for round 2 (Benjamini--Hochberg at $q=0.05$ over a star's pairs; the main verdict is unchanged): RW Aur, 8 pairs: change flagged; WISE 0855, 27 pairs: no change flagged; Barnard's Star, no pair to test.
 \begin{itemize}
-\item \textbf{The error allowance rests on very few stars.} (Improves with more data). The calibration floor uses N=6 control ratios, all from one field. We show a central floor (2.3\%) and a cautious one (10.0\%). Thresholds stay frozen. More control stars from more SPHEREx fields.
-\item \textbf{Our first blind test failed.} (Improves with more data). Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor. We published the failure as it was. Round 2 is pre-registered. Run round 2 on new data.
+\item \textbf{The error allowance rests on very few stars.} (Improves with more data). The calibration floor uses N=6 control ratios, all from one field. Five errors are 9--10\%. Without $0.974\pm0.012$ the 68\% interval is 0--10.3\%. We show a central floor (2.3\%) and a cautious one (10.0\%). Thresholds stay frozen. More control stars from more SPHEREx fields.
+\item \textbf{Our first blind test failed.} (Improves with more data). Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor. We published the failure as it was. \href{https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/docs/BLIND_TEST_STATUS.md}{Round 2} was drawn once. The control rule failed. No measurement or result.
 \item \textbf{Many pairs give many chances for a false alarm.} (Fixed). The false-alarm rate rises (5.3 to 15.6 per cent) as pairs grow from 3 to 66. Show details adds a Benjamini--Hochberg check beside the verdict. The verdict itself is unchanged. Use it as the main rule only if round 2 supports it.
 \item \textbf{Bright stars saturate the detector.} (Limit of the instrument or data). Bright red giants and Barnard's Star are too bright. 9 of 10 blind-test variables were refused. We refuse them and say so. Refusing is the correct answer. Nothing to fix.
 \item \textbf{Few photos of the same colour per star.} (Improves with more data). Of 1540 RW Aur pairs, only 8 could be compared. 1,532 were refused. We keep only fair pairs and list every refusal with its reason. Each new SPHEREx release adds visits.

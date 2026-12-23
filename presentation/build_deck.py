@@ -254,9 +254,9 @@ lines = [(f'Stability fingerprint: "RW Aur ×1.5 at ≥5σ" holds in {c15["n_hol
          (f"SIMULATED stars injected into {c6['n_pairs']} real pairs: {100 * c6['completeness']:.0f}% recovered at formal S/N 6.", TXT, 13),
          (f"Held-out benchmark (fixed in advance): {bm['completeness']['k']}/{bm['completeness']['n']} variables found, but "
           f"{fs['k']}/{fs['n']} stable stars flagged. Formal errors miss the calibration systematic.", WARN, 13),
-         (f"One published floor everywhere; it rests on N = 6 control ratios and is poorly constrained. EXPERIMENTAL: 24 later "
+         (f"Published floor: N = 6 control ratios, poorly constrained. EXPERIMENTAL: 24 later "
           f"control stars give {100 * ctl['floor']:.1f}% (68%: {100 * ctl['interval_68'][0]:.1f} to {100 * ctl['interval_68'][1]:.1f}%), "
-          "shown beside it, changing no verdict. HIPPARCHUS has not found Planet X.", ACC, 13, True)]
+          "one 1.1° patch only. No verdict changed. HIPPARCHUS has not found Planet X.", ACC, 13, True)]
 text(s, lines, 6.5, 1.55, 6.3, 5.3, 13)
 text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: strongest ratio and significance (robustness_current_floor.json).",
      0.6, 5.2, 5.6, 0.5, 10, color=MUTED)
@@ -264,7 +264,7 @@ text(s, "Green: claim holds. Grey: not evaluated (a pair was refused). Numbers: 
 # 6. RELEVANCE
 s = slide("Relevance: the challenge, on real NASA data", "6 · RELEVANCE · RESULTS ARE REAL, THE MAP IS SIMULATED")
 rows = [("Target", "Epochs", "Usable", "What the data allow"),
-        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control star: 14% ± 9%)"),
+        ("RW Aurigae", rw["n_epochs"], rw["n_usable"], f"{len(rw['comparisons'])} valid pairs: likely a change, not confirmed (control: 14% ± 9%, 1.4σ, inconclusive)"),
         ("WISE 0855", wi["n_epochs"], wi["n_usable"], f"{len(wi['comparisons'])} valid pairs: faint, no clear change"),
         ("Barnard's Star", bar["n_epochs"], bar["n_usable"], "none: saturation flags in every epoch")]
 for r, row in enumerate(rows):
