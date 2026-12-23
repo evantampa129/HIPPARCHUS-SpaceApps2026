@@ -17,7 +17,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (At
 
 ## What it does
 
-SPHEREx photographs the same patch of sky again and again, each time through a different slice of a changing filter. Subtracting one photo from another therefore often compares two colours, or pixels the pipeline has flagged. HIPPARCHUS takes a position, finds the exposures, and for every pair either measures the difference with its uncertainty or refuses it and says why.
+SPHEREx revisits the sky at different wavelengths. HIPPARCHUS checks each pair, measures the difference with uncertainty or explains why the comparison fails.
 
 ## Why the checks matter
 
@@ -42,7 +42,7 @@ The thresholds and the measurement were frozen before the runs. The rule that tu
 
 | Target | Verdict | Why | Evidence |
 |---|---|---|---|
-| RW Aurigae | **likely changed, not confirmed** | ×2.56 brighter at 0.76 µm over 371 days; 8 of 1,540 pairs pass; 25.7σ with the 2.3% central floor, 6.1σ with the conservative 10.0% floor; the comparison star differs by 14% ± 9%, outside the central floor, so a calibration shift cannot be ruled out | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
+| RW Aurigae | **likely changed, not confirmed** | ×2.56 brighter at 0.76 µm over 371 days; 8 of 1,540 pairs pass; 25.7σ with the 2.3% central floor, 6.1σ with the conservative 10.0% floor; the comparison star differs by 14% ± 9%, outside the central floor but only 1.4σ from no change. It can neither confirm nor exclude a calibration shift | [`rw_aur_spherex-d1.json`](submission/evidence/rw_aur_spherex-d1.json) |
 | WISE 0855 | **No clear change** | largest 1.93σ in 27 pairs; too faint to say it is constant | [`wise0855_spherex-d6.json`](submission/evidence/wise0855_spherex-d6.json) |
 | Barnard's Star | **We can't tell** (refused) | flagged pixels on the star in all 58 epochs | [`barnard_spherex-d6.json`](submission/evidence/barnard_spherex-d6.json) |
 | Epsilon Indi B, R Draconis | **not measurable** (stored evidence) | no valid brightness pair | [details](docs/DETAILS.md#results) |
@@ -54,7 +54,7 @@ An independent ASAS-SN check of RW Aur found the same direction in the g band; i
 ## Known limits
 
 - **The first blind test did not pass.** Stable stars flagged without a calibration floor: 3 of 5. Variables with a valid pair: 1 of 10, so that part is inconclusive ([details](docs/DETAILS.md#blind-test-pre-registered-real-data-it-did-not-pass)).
-- **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. It was public before any cutout was measured; the cutouts had already been downloaded when the method was approved.
+- **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. It was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. Five errors are 9–10%. Removing the precise ratio 0.974 ± 0.012 widens the 68% interval to 0–10.3%.
 - **RW Aur A and B are unresolved** (about 1.49″ apart, SPHEREx pixels 6.15″), and RW Aur is a known variable. The change is a measurement of the pair, not a discovery.
 - **No photometric zero point**, so there is no limiting magnitude, only limits in flux-error units.
 - **The second blind test has not been run.** Its list was drawn once, but the draw script did not follow the registered control rule, so nothing has been downloaded or measured ([Deviations](docs/PREREGISTRATION_BLIND_TEST_FINAL.md#deviations)).
@@ -64,8 +64,11 @@ All limits: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). Status of every result
 ## Reproduce the results
 
 ```bash
-./reproduce.sh                                   # offline, on the stored cutouts
-cd backend && python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]" && pytest
+python3 -m venv backend/.venv && . backend/.venv/bin/activate
+python -m pip install -e "backend[dev]"
+python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache  # 166 files, 659 MB once
+./reproduce.sh
+cd backend && pytest
 cd ../frontend && npm install && npm run build
 cd ../backend && uvicorn hipparchus.serve:app --port 8080
 ```
@@ -74,7 +77,7 @@ cd ../backend && uvicorn hipparchus.serve:app --port 8080
 
 ## What was submitted and what came later
 
-The hackathon submission is the public `main` branch as it stood at the hackathon deadline (commit `53515c5` in the public repository's activity log). Everything added after it is an experimental continuation, and that includes the current film, the later tests and most of this page. Commit dates in this repository were set artificially and do not show when work was done; the activity log of the public repository is the record. For the blind test, the order of rule, list and run rests on our local record.
+The project records reference `53515c5` at the deadline. The current film and later tests are experimental follow-up. Commit dates were set artificially and cannot verify development chronology. The order of the blind test steps rests on local records.
 
 ## Data, credits and AI use
 
@@ -82,13 +85,7 @@ The hackathon submission is the public `main` branch as it stood at the hackatho
 
 **Tools we build on.** The image-series viewer is modelled on WiseView (Caselden, Westin, Meisner, Kuchner and Colin; ascl:1806.004) of Backyard Worlds: Planet 9, with our own code; cutouts and listings come from the IRSA SPHEREx services, following the IRSA SPHEREx tutorial notebooks. Software, assets and licences: [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](docs/RESOURCES_AND_ATTRIBUTIONS.md), [`video/credits.txt`](video/credits.txt).
 
-**Acknowledgement (NEOSSat, CADC).** Based on data from the NEOSSat satellite, a joint mission of the Canadian Space Agency (CSA) and Defence Research and Development Canada (DRDC), with contributions from Microsat Systems Canada Inc. (MSCI), the University of Calgary, Bishop's University, and the National Research Council of Canada (NRC).
-
-**Acknowledgement (ASAS-SN).** The independent RW Aur check and the R Draconis optical card use light curves from ASAS-SN Sky Patrol V3. ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205 and AST-2407206. We cite Shappee et al. (2014, ApJ 788, 48), Kochanek et al. (2017, PASP 129, 104502) and the Sky Patrol V3 paper (in preparation); the photometry rows are not redistributed here.
-
-**Acknowledgement (requested by SPHEREx).** This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Canonical papers: Bock et al. (2026), Akeson et al. (2026), Crill et al. (2025), Korngut et al. (2026).
-
-**Acknowledgements (other data and software, in each provider's requested wording).** This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology. This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France (Wenger et al. 2000), and of the VizieR catalogue access tool, CDS, Strasbourg, France (doi:10.26093/cds/vizier; Ochsenbein et al. 2000). This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium); funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement. This publication makes use of data products from the Two Micron All Sky Survey, which is a joint project of the University of Massachusetts and the Infrared Processing and Analysis Center/California Institute of Technology, funded by the National Aeronautics and Space Administration and the National Science Foundation. This research made use of Astropy (http://www.astropy.org), a community-developed core Python package and an ecosystem of tools and resources for astronomy (Astropy Collaboration 2013, 2018, 2022). HIPPARCHUS is an independent student project; it is not a NASA product and is not endorsed by NASA, JPL, Caltech/IPAC, CDS or ESA.
+[Full acknowledgements](docs/RESOURCES_AND_ATTRIBUTIONS.md#full-acknowledgements)
 
 **References.** [`report/HIPPARCHUS_AETHENOVA_REFERENCES.bib`](report/HIPPARCHUS_AETHENOVA_REFERENCES.bib) and the end of the [report](report/HIPPARCHUS_AETHENOVA_FINAL.pdf).
 
@@ -105,7 +102,7 @@ describe how it used them). The use was as follows:
 
 - **Code.** AI helped with parts of brainstorming, better understanding of unknown functions, styling some comments and helped us build some scripts for running the tests.
 
-- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were hardr to understand at first.
+- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were harder to understand at first.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,

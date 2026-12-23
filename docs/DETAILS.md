@@ -16,7 +16,7 @@ The full text behind the short [README](../README.md): every result, table and l
 
 - **What it is:** a student project (not NASA) that compares real NASA SPHEREx infrared photos of the same star taken at different times, and refuses the comparisons it cannot trust.
 - **Try it:** [open the live app](https://evantampa129-hipparchus.hf.space) and press a star card, or open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/), which needs no archive download.
-- **One result:** RW Aurigae is **likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out ([evidence](../submission/evidence/rw_aur_spherex-d1.json)).
+- **One result:** RW Aurigae is **likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9% (1.4σ from no change), so it can neither confirm nor exclude a calibration shift ([evidence](../submission/evidence/rw_aur_spherex-d1.json)).
 - **Reproduce it:** `./reproduce.sh` re-runs the pipeline offline on the stored cutouts and compares the headline numbers with the published ones (see [Reproduce the results](#reproduce-the-results)).
 - **Teaching or testing it:** [classroom worksheet](CLASSROOM_WORKSHEET.md), three short worksheets with answer keys ([Barnard's Star motion](WORKSHEET_BARNARD_MOTION.md), [why two images must not be compared](WORKSHEET_WHY_NOT_COMPARE.md), [find the asteroid](WORKSHEET_FIND_THE_ASTEROID.md)) and [TESTER_KIT.md](TESTER_KIT.md) (a 10-minute plan for anyone who tries the app).
 
@@ -36,7 +36,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 > **Judge path (60 seconds)**
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
 > 2. Play the [29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) at the top of that page.
-> 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9%, so a calibration shift cannot be ruled out; 8 of 1,540 pairs pass the checks ([evidence](../submission/evidence/rw_aur_spherex-d1.json));
+> 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9% (1.4σ from no change), so it can neither confirm nor exclude a calibration shift; 8 of 1,540 pairs pass the checks ([evidence](../submission/evidence/rw_aur_spherex-d1.json));
 >    **Barnard's Star refused**, flagged pixels on the star in all 58 epochs (saturation and related flags) ([evidence](../submission/evidence/barnard_spherex-d6.json));
 >    **plain differencing is fooled**, 143 of 153 clean RW Aur pairs called "changed" at 5σ ([evidence](../submission/evidence/naive_baseline.json)).
 
@@ -683,7 +683,7 @@ A second blind test has written pre-registrations ([`docs/BLIND_TEST_ROUND2_PRER
 
 ## A floor measured on 24 control stars (pre-registered, not blind, EXPERIMENTAL)
 
-The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](CONTROL_STARS_SELECTION_RULE.md)) and the method and criteria ([`docs/PREREGISTRATION_CONTROL_FLOOR.md`](PREREGISTRATION_CONTROL_FLOOR.md)) were committed before any cutout was measured, and that version was public before the run. The cutouts had already been downloaded when the method was approved; no flux had been read. The 24 quiet Gaia stars are spread over the sky; their 720 cutouts (2.9 GB) went through the unchanged pipeline, with no outlier rejection ([`control_floor.json`](../submission/evidence/control_floor.json)).
+The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](CONTROL_STARS_SELECTION_RULE.md)) and the method and criteria ([`docs/PREREGISTRATION_CONTROL_FLOOR.md`](PREREGISTRATION_CONTROL_FLOOR.md)) were committed before any cutout was measured, and that version was public before the run. The cutouts had already been downloaded when the method was approved; no flux had been read. All 24 quiet Gaia stars occupy one 1.1° patch in one of 12 cells, so the estimate cannot represent the whole sky; their 720 cutouts (2.9 GB) went through the unchanged pipeline, with no outlier rejection ([`control_floor.json`](../submission/evidence/control_floor.json)).
 
 - **The floor is measurable.** 15 of the 24 stars gave at least 10 valid pairs, 247 pairs in all. The pooled floor is 3.1% (68% interval 3.0% to 3.3%, one-sided 95% upper limit 3.4%).
 - **The published 2.3% floor is below that interval.** By the pre-registered rule it is "too low" on this sample. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor (3.1%, 68% interval 3.0% to 3.3%) is reported as it is, beside the published 2.3%.
@@ -877,7 +877,7 @@ describe how it used them). The use was as follows:
 
 - **Code.** AI helped with parts of brainstorming, better understanding of unknown functions, styling some comments and helped us build some scripts for running the tests.
 
-- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were hardr to understand at first.
+- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were harder to understand at first.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,
