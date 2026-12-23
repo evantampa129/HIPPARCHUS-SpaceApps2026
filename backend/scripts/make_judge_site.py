@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 _CF = json.loads((ROOT / "submission" / "evidence" / "control_floor.json").read_text())["pooled_estimate"]
 # One plain sentence on the control-floor result (EXPERIMENTAL): the numbers are read from the stored evidence.
-CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
+CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars in one 1.1° patch (not representative of the whole sky) the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
                           "The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).")
 RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app\'s live quick-look limit, not the number of exposures the archive holds.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
 
@@ -87,7 +87,7 @@ LIMITS = {
     "rw_aur": ["The 175σ value is the formal statistical significance. With the control-star calibration floor "
                "it is 25.7σ (central 2.3% (0.025 mag)) and 6.1σ (conservative 10.0% (0.10 mag)). Of the " + str(_FLOOR["n_pairs"]) + " valid pairs, " + str(_FLOOR["n_at_or_above_rule"]["stat"]) + " of " + str(_FLOOR["n_pairs"])
                + " reach 5σ on the statistical error, " + str(_FLOOR["n_at_or_above_rule"]["central"]) + " of " + str(_FLOOR["n_pairs"]) + " with the central floor and "
-               + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. The floor changes the significance, not the measured size (×2.5); the change stays likely, not confirmed.",
+               + str(_FLOOR["n_at_or_above_rule"]["conservative"]) + " of " + str(_FLOOR["n_pairs"]) + " with the conservative floor. The floor rests on N=6 control ratios, all from one field, and is poorly constrained. Five errors are 9–10%. Removing the precise ratio 0.974 ± 0.012 widens the 68% interval to 0–10.3%. The floor changes the significance, not the measured size (×2.5); the change stays likely, not confirmed.",
                "SPHEREx pixels are 6.15″, so the aperture holds both stars of the RW Aur binary (about 1.49″ apart, from Gaia DR3 positions) and a "
                "faint G = 18.8 star: this is the combined light of the system. That it is a close binary is from Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f.",
                "Historical note: the first submission used a 12.5% field-star floor (0–2 reference stars per cutout). It is retired and is not a current value; the floors above are the only ones.",
@@ -121,7 +121,7 @@ SUMMARY = {
 # The 15-second overview. Every number is copied from the evidence files (checked in main()).
 CARDS = [
     ("rw_aur", "RW Aurigae", "LIKELY CHANGE, NOT CONFIRMED", "warn", "img/rw_aur_diff.png", "difference image, real SPHEREx data",
-     "The young star looks brighter one year later at the same wavelength, but a control star in the same images differs by about 14% ± 9%, so a calibration shift cannot be ruled out and we call it likely, not confirmed.",
+     "The young star looks brighter one year later at the same wavelength, but a control star in the same images differs by about 14% ± 9% (1.4σ from no change), so it can neither confirm nor exclude a calibration shift and we call it likely, not confirmed.",
      "×2.56 at 0.763/0.770 µm · 25.7σ central floor, 6.1σ conservative floor · 175σ is statistical only",
      "Both stars of the binary are inside one 6.15″ pixel; RW Aur is a known variable, so this is a measurement, not a discovery."),
     ("barnard", "Barnard's Star", "WE CAN'T TELL", "warn", "img/barnard_epoch.png", "one real epoch, flagged pixels marked",
@@ -815,7 +815,7 @@ def blind_test_section() -> str:
             f"<li><b>S2, unflagged stars: not met.</b> Flagged without a floor: {c['blind.stable_flagged']} (at most 25% allowed). "
             f"Refused: {c['blind.stable_refused']}.</li>"
             f"<li><b>With the calibration floor</b> (secondary): flagged {c['blind.stable_floor_flagged']}. The three flagged stars had 12 to 24σ before the floor.</li>"
-            "<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; for a second, pre-registered round its target list has been drawn once, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.</li></ul>"
+            f"<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; for a second, pre-registered round <a href='{REPO}/blob/main/docs/BLIND_TEST_STATUS.md'>its target list has been drawn once</a>, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.</li></ul>"
             "<table class='small'><tr><th>Class</th><th>Gaia DR3 source_id</th><th>RP mag</th><th>Valid pairs</th><th>Outcome</th><th>Max σ</th><th>Central floor</th></tr>"
             + "".join(rows) + "</table></section>")
 
@@ -980,7 +980,7 @@ def planetx_framing_section() -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
             h = m.group(2)
-            href = h if h.startswith("http") else (f"{REPO}#{h[1:]}" if h.startswith("#") else f"{REPO}/blob/main/{h}")
+            href = h if h.startswith("http") else (f"{REPO}/blob/main/docs/DETAILS.md{h}" if h.startswith("#") else f"{REPO}/blob/main/{h}")
             out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
             last = m.end()
         out += esc(c[last:])
@@ -1011,7 +1011,7 @@ def glance_section() -> str:
 def fold_sections(page: str) -> str:
     """Item 20: the long sections between the first long section and the footer become <details> blocks (closed), with a short table of contents in the <!--TOC--> marker.
     The first heading of a section is its summary; an address that points inside a closed block opens it (small script at the end of the page)."""
-    start = page.index("<section class='case'>\n <h2>How the science is challenged")
+    start = page.index("<!--FOLD-START-->")
     end = page.index("<footer>Team AETHENOVA")
     body, out, toc, i, n = page[start:end], [], [], 0, 0
     tag = re.compile(r"<section\b[^>]*>|</section>")
@@ -1061,6 +1061,16 @@ def typeset_minus(page: str) -> str:
 
     parts = re.split(r"(<(?:script|style|code|pre)\b.*?</(?:script|style|code|pre)>|<[^>]*>)", page, flags=re.S)
     return "".join(p if i % 2 else re.sub(r"(?<![\w.\-/\u2212])-(\d+(?:\.\d+)?)(?![\dA-Za-z_\-]|\.\d)", fix, p) for i, p in enumerate(parts))
+
+
+def render_markup(page: str) -> str:
+    """Format the same accessible markup for sections and the complete document."""
+    def scroll_table(match):
+        label = re.sub("<[^>]+>", " ", match.group()).strip().split()
+        return ("<div class='table-scroll' tabindex='0' role='region' aria-label='"
+                + esc(" ".join(label[:6])) + "'>" + match.group() + "</div>")
+    page = re.sub(r"<table\b.*?</table>", scroll_table, page, flags=re.S)
+    return typeset_minus(page)
 
 
 def main():
@@ -1195,7 +1205,7 @@ def main():
     HERO_CSS = (ROOT / "frontend" / "src" / "hero.css").read_text()   # the same file the app imports
     HERO_ART = (ROOT / "frontend" / "src" / "assets" / "hero_art.svg").read_text()
     page = f"""<!doctype html><html lang='en'><head><meta charset='utf-8'>
-<meta name='viewport' content='width=device-width,initial-scale=1'><title>HIPPARCHUS Judge Mode</title>
+<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='description' content='Compare SPHEREx images of three stars, inspect the evidence and see why HIPPARCHUS rejects unreliable comparisons.'><title>HIPPARCHUS Judge Mode</title>
 <style>
 {TOKENS_CSS}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-sans)}}
@@ -1228,7 +1238,7 @@ footer{{color:var(--muted);font-size:13px;margin:24px 0}}
 .rc h2{{margin:0;font-size:20px}} .rc p{{margin:4px 0}} .cimg img{{width:100%;max-width:200px;display:block;margin:0 auto;image-rendering:pixelated;border:1px solid var(--line)}}
 .team{{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
 header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px){{header#top>.brand{{padding-top:10px}}}}
-.brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-12px;font-size:9px;line-height:1;letter-spacing:0;padding:0;background:none;color:var(--muted);white-space:nowrap}}
+.brand{{color:inherit;text-decoration:none;display:flex;gap:10px;flex-wrap:nowrap;align-items:center}} .brand img{{display:block;width:auto;max-width:100%}} .brand svg{{display:block;width:auto;overflow:visible}} .brand .bw svg{{height:15px}} .brand .bn svg{{height:11px;opacity:.7}} .brand .mk{{position:relative;display:inline-block}} .brand .mk img{{height:30px}} .brand .aiwm{{position:absolute;left:0;bottom:-12px;font-size:12px;line-height:1;letter-spacing:0;padding:0;background:none;color:var(--muted);white-space:nowrap}}
 .ai{{margin:4px 0 0;font-size:12px;color:var(--muted)}}
 .media{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center}}
 .media video{{width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--black)}}
@@ -1242,12 +1252,16 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 .check-list{{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}} .check{{display:flex;gap:10px;align-items:flex-start;border-left:4px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:6px}}
 .check-passed{{border-left-color:var(--ok)}} .check-refused{{border-left-color:var(--bad,#b3261e)}} .check-caution{{border-left-color:var(--warn)}} .check-na{{border-left-color:var(--muted)}}
 .check-mark{{font-weight:700;width:1.2em;text-align:center}} .check-body{{min-width:0;flex:1;overflow-wrap:anywhere}} .check-head{{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}}
-.check .chip{{font-size:11px;font-weight:600;letter-spacing:.05em;padding:1px 7px;border-radius:12px;border:1px solid var(--line)}}
+.check .chip{{font-size:12px;font-weight:600;letter-spacing:.05em;padding:1px 7px;border-radius:12px;border:1px solid var(--line)}}
 .check-bar{{height:8px;margin:4px 0;background:var(--line);border-radius:10px;overflow:hidden}} .check-bar span{{display:block;height:100%;background:var(--acc)}} .check-value,.check-why{{font-size:14px}}
+.brand .mk{{flex:none;width:56px}} .brand{{flex-wrap:wrap;row-gap:16px}}
+body small{{font-size:12px}}
+table th,table td{{font-size:max(12px,1em)}} footer a{{display:inline-block;min-height:24px}}
+.table-scroll{{overflow-x:auto;max-width:100%}} .table-scroll table{{display:table;overflow:visible}}
 </style></head><body><main>
 
 <header id='top'>
-<a class='brand' href='#top' aria-label='HIPPARCHUS, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span><span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span><span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
+<a class='brand' href='#top' aria-label='AI-generated HIPPARCHUS by AETHENOVA, home'><span class='mk' data-ai-image='true'><picture><source media='(prefers-color-scheme: light)' srcset='img/logos/hipparchus_mark_dark.webp'><img src='img/logos/hipparchus_mark_light.webp' alt='' width='573' height='310'></picture><span class='aiwm'>AI-generated</span></span> <span class='bw'><svg viewBox='0 0 215 22' role='img' aria-label='HIPPARCHUS' height='15'><text x='0' y='17' textLength='215' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>HIPPARCHUS</text></svg></span> <span class='bn'><svg viewBox='0 0 250 22' role='img' aria-label='by AETHENOVA' height='11'><text x='0' y='17' textLength='250' lengthAdjust='spacing' fill='currentColor' font-family="Jost,Futura,'Century Gothic',system-ui,sans-serif" font-weight='600' font-size='17'>by AETHENOVA</text></svg></span></a>
 <div class='hero'>
 <div class='hero-art' aria-hidden='true'><div class='hero-stars'></div><div class='hero-limb'></div><div class='hero-sun'></div>{HERO_ART}</div>
 <div class='hero-inner'>
@@ -1285,7 +1299,13 @@ so nothing here waits for a live archive download.</p>
 <a href='#reproduce'>Reproduce</a></nav>
 <p class='morelinks'><a href='{REPO}'>Code</a> · <a href='#wrong'>How we can be wrong</a> · <a href='#explorers'>Explorers</a> · <a href='#scenes'>Scenes</a> · <a href='{REPO}#data-credits-and-ai-use'>Data, credits &amp; AI use</a> · <a href='https://huggingface.co/spaces/evantampa129/hipparchus'>Space page</a></p>
 </header>
-<span id='cases'></span>{verdicts_section()}{wrong_section()}{proper_motion_section()}{objectives_section()}{validation_section()}{false_colour_section()}
+<span id='cases'></span><section class='cards' aria-label='Results at a glance'>
+{''.join(f"""<article class='rc {cls}'><a class='cimg' href='#{tid}'><img src='{img}' alt='{esc(alt)}'></a>
+ <div><p class='verdict'>{esc(v)}</p><h2>{esc(name)}</h2><p>{esc(s)}</p><p class='key'>{esc(k)}</p>
+ <p class='lim'><b>Limitation:</b> {esc(lim)}</p><a href='#{tid}'>Detailed evidence →</a></div></article>"""
+          for tid, name, v, cls, img, alt, s, k, lim in CARDS)}
+</section>
+{blind_test_section()}{wrong_section()}<!--FOLD-START-->{verdicts_section()}{proper_motion_section()}{objectives_section()}{validation_section()}{false_colour_section()}
 <section id='papers' class='case media' aria-label='Slides and report'>
  <div><h2>Slides and report</h2>
  {"<p>Also: " + other + " (same scenes and numbers, English captions).</p>" if other else ""}
@@ -1296,12 +1316,7 @@ so nothing here waits for a live archive download.</p>
  <a href='{REPO}#reproduce-the-results'>Reproduce every number</a> ·
  <a href='{REPO}/blob/main/docs/API.md'>API (example calls with real responses)</a></p></div>
 </section>
-<section class='cards' aria-label='Results at a glance'>
-{''.join(f"""<article class='rc {cls}'><a class='cimg' href='#{tid}'><img src='{img}' alt='{esc(alt)}'></a>
- <div><p class='verdict'>{esc(v)}</p><h2>{esc(name)}</h2><p>{esc(s)}</p><p class='key'>{esc(k)}</p>
- <p class='lim'><b>Limitation:</b> {esc(lim)}</p><a href='#{tid}'>Detailed evidence →</a></div></article>"""
-          for tid, name, v, cls, img, alt, s, k, lim in CARDS)}
-</section>
+
 
 <section class='case'>
  <h2>How the science is challenged, step by step</h2>
@@ -1313,7 +1328,7 @@ so nothing here waits for a live archive download.</p>
   <li><b>CHALLENGE</b><span>Repeat with other apertures, sky annuli, masks, calibration, wavelength rules; drop each pair.</span>
    <em>RW Aur “×1.5 at ≥5σ”: holds 25/25 → robust · “brighter in every pair”: 19/25 → sensitive (current floors)</em></li>
   <li><b>EXPLAIN</b><span>Report the result with its formal and systematic uncertainty, limitations and evidence chain.</span>
-   <em>25.7σ (central floor 2.3% (0.025 mag)) → 6.1σ (conservative floor 10.0% (0.10 mag)); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9%</em></li>
+   <em>25.7σ (central floor 2.3% (0.025 mag)) → 6.1σ (conservative floor 10.0% (0.10 mag)); 175σ is statistical only; binary unresolved; control star differs by 14% ± 9% (1.4σ from no change, inconclusive for calibration)</em></li>
  </ol>
 </section>
 
@@ -1326,7 +1341,7 @@ so nothing here waits for a live archive download.</p>
 {explorers_section()}
 {manim_section()}
 {repro_section()}
-{live_qa_findings.html(esc)}{challenge_section()}{blind_test_section()}{lessons_section()}{who_helps_section()}{own_target_section()}<section class='case'>
+{live_qa_findings.html(esc)}{challenge_section()}{lessons_section()}{who_helps_section()}{own_target_section()}<section class='case'>
  <h2>Why this matters for “Planet X and SPHEREx”</h2>
  <p>SPHEREx sees every part of the sky many times, each time at a slightly different wavelength. A distant moving
  or changing object is found by comparing those epochs, and most apparent differences are instrumental: wavelength
@@ -1352,12 +1367,12 @@ Infrared Science Archive. Independent project, not endorsed by NASA. The images 
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The hackathon submission is the public main branch at the deadline; this page continues the project experimentally. Commit dates in the repository were set artificially and do not show when work was done. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This page shows experimental follow-up work. The original submission URL has not been independently verified. Commit dates in the repository were set artificially and do not show when work was done. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
 </main></body></html>
 """
     page = fold_sections(page)
     page = _light_images(page)
-    (OUT / "index.html").write_text(typeset_minus(page))
+    (OUT / "index.html").write_text(render_markup(page))
     print("wrote", OUT / "index.html", sorted(p.name for p in (OUT / "img").iterdir()))
 
 
