@@ -3,6 +3,7 @@
 // OFFLINE: the app runs on the SYNTHETIC dataset under the e2e guard; Judge Mode (docs/index.html) is served by a local static server.
 // Backgrounds that are images or gradients cannot be resolved by a DOM audit; such elements are reported in the run output and not counted as passes.
 //   npm run build && node --test e2e/style_parity.e2e.mjs      (HIPPARCHUS_SHOTS=0 skips writing the screenshots)
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -20,7 +21,7 @@ const out = mkdtempSync(join(tmpdir(), "hipparchus-style-"));
 // Set HIPPARCHUS_SHOTS=0 to skip writing screenshots.
 const shots = process.env.HIPPARCHUS_SHOTS !== "0";
 // The two window sizes checked.
-const SIZES = { "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
+const SIZES = { "320": { width: 320, height: 568 }, "1366": { width: 1366, height: 768 }, "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
 // Content types for the local static server that serves Judge Mode.
 const MIME = { ".html": "text/html", ".png": "image/png", ".woff": "font/woff", ".css": "text/css", ".json": "application/json", ".vtt": "text/vtt" };
 
@@ -133,6 +134,26 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     await settle(page, which === "app" ? scheme : null);
     return { page, ctx };
   };
+
+  for (const which of ["app", "judge"]) for (const size of ["390", "1366"]) for (const scheme of ["dark", "light"]) {
+    test(`axe: ${which} ${size} ${scheme}`, async () => {
+      const { page, ctx } = await open(which, size, scheme);
+      await page.addScriptTag({path: createRequire(import.meta.url).resolve("axe-core/axe.min.js")});
+      const issues = await page.evaluate(async () => (await window.axe.run()).violations
+        .filter(v => ["serious", "critical"].includes(v.impact))
+        .map(v => [v.id, v.nodes.map(n => n.target)]));
+      await ctx.close();
+      assert.deepEqual(issues, []);
+    });
+  }
+  test("Judge Mode keeps the mark and readable text at 320px", async () => {
+    const { page, ctx } = await open("judge", "320", "light");
+    assert.ok((await page.locator(".brand .mk img").boundingBox()).width >= 40);
+    assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll("body *"))
+      .filter(el => el.offsetWidth && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        && parseFloat(getComputedStyle(el).fontSize) < 12).map(el => el.outerHTML.slice(0,70))), []);
+    await ctx.close();
+  });
 
   // One check per page, size and colour scheme.
   for (const which of ["app", "judge"]) for (const size of ["1300", "390"]) for (const scheme of ["dark", "light"]) {

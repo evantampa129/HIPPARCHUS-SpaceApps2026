@@ -853,3 +853,5 @@ body { font-family: var(--font-sans); font-size: var(--fs-2, 1rem); line-height:
 
 /* Nothing a visitor reads is smaller than 12 px. */
 small, sup, sub { font-size: max(12px, 0.85em); }
+
+.site-footer a { display: inline-flex; align-items: center; min-height: 24px; }
