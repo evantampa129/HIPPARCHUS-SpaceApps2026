@@ -25,3 +25,19 @@ so that a correction exists for each column and the shapes agree. This changes w
 4. A new pre-registration if it is to be a round-2 verdict (round 2 keeps the central floor as the primary verdict and v2.1, with SysRem switched off, as a secondary one).
 
 SysRem is Tamuz, Mazeh and Zucker 2005, MNRAS 356, 1466.
+
+## Proposed checks for a future method
+
+No verdict uses these proposals. Before any new measurements, register the
+sample, uncertainty model, decision limits and treatment of shared epochs.
+
+Compare log flux ratios for positive, well-measured fluxes. Reversing the
+epochs changes the sign of ln R and leaves its absolute value unchanged.
+Propagate errors and covariance in log space. Test false alarms separately
+for brightening and fading.
+
+For the comparison star, compare an uncertainty interval with a registered
+calibration tolerance. Return inconclusive when it overlaps the boundary.
+Report agreement only when the interval is wholly within tolerance and a
+possible shift only when it lies wholly outside. Validate coverage on
+independent fields before considering adoption.

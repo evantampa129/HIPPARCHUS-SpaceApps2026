@@ -12,6 +12,7 @@ export default function Method({ onBack }: { onBack: () => void }) {
       <h3>How a pair is judged</h3>
       <p className="mono" data-testid="method-formula">{m.formula.text}</p>
       <p>{m.formula.where} <a href={m.formula.code} target="_blank" rel="noreferrer">Code</a></p>
+      <p>With negligible statistical error and a floor of 0.1003, a factor of 1.8 gives 4.4σ for brightening and 8.0σ for fading. The 5σ limits are factors of 2.01 and 1.50 respectively because the floor scales with the ratio.</p>
       <h3>Three verdict levels</h3>
       <ul>{m.levels.map(([a, b]) => <li key={a}><b>{floorsInMag(a)}.</b> {b}</li>)}</ul>
       <p data-testid="method-rule">{m.rule} <a href={m.rule_code} target="_blank" rel="noreferrer">Code</a></p>
