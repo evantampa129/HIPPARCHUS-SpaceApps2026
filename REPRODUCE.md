@@ -1,6 +1,14 @@
 # Reproducing the numbers in the README
 
-> **One command.** `./reproduce.sh` (from the repository root, after `pip install -e "backend[dev]"`) re-runs the real pipeline on the three preset stars from the stored cutouts in `data/cache/` with the archive switched off, recomputes the headline numbers (RW Aur ×2.56, 175σ, 8 of 1540 pairs, 1,532 refused; Barnard's Star 58 epochs, 0 usable; WISE 0855 27 pairs, 1.9σ; the floors 2.3% and 10.0%, with 25.7σ and 6.1σ; 18 numbers) and compares each with `docs/NUMBERS.md`. It prints PASS or FAIL per number and the run time (about 20 s) and exits with 1 if any differs. In Docker, with no network: `docker build -f deploy/Dockerfile.reproduce -t hipparchus-reproduce . && docker run --rm --network none -v "$PWD/data/cache:/app/data/cache:ro" hipparchus-reproduce`. The 159 cutouts come from `python scripts/fetch_cutouts.py` (run in `backend/`). The command lists the other 19 numbers (validation, injection tests, Kleopatra, ASAS-SN, follow-up) as NOT RECOMPUTED with their own scripts below; it never counts them as passes. A pass is engineering verification of the stored pipeline, not independent scientific acceptance.
+From the repository root, install the backend and fetch 166 verified files (659 MB) once before the offline run.
+
+```bash
+python -m pip install -e "backend[dev]"
+python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache
+./reproduce.sh
+```
+
+> **Offline run.** `./reproduce.sh` (from the repository root, after `pip install -e "backend[dev]"`) re-runs the real pipeline on the three preset stars from the stored cutouts in `data/cache/` with the archive switched off, recomputes the headline numbers (RW Aur ×2.56, 175σ, 8 of 1540 pairs, 1,532 refused; Barnard's Star 58 epochs, 0 usable; WISE 0855 27 pairs, 1.9σ; the floors 2.3% and 10.0%, with 25.7σ and 6.1σ; 24 numbers) and compares each with `docs/NUMBERS.md`. It prints PASS or FAIL per number and the run time (about 20 s) and exits with 1 if any differs. In Docker, with no network: `docker build -f deploy/Dockerfile.reproduce -t hipparchus-reproduce . && docker run --rm --network none -v "$PWD/data/cache:/app/data/cache:ro" hipparchus-reproduce`. The manifest contains the 159 preset cutouts plus 7 for Kleopatra. The command lists the other numbers (validation, injection tests, Kleopatra, ASAS-SN, follow-up) as NOT RECOMPUTED with their own scripts below; it never counts them as passes. A pass is engineering verification of the stored pipeline, not independent scientific acceptance.
 
 Every number in the README comes from a file in this repository. This page lists, for each group of numbers, the
 file that holds it and the command that writes that file again. Run the commands from `backend/` after

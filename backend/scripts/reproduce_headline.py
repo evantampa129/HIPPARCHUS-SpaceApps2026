@@ -54,7 +54,7 @@ def fresh_evidence(cache: Path | None) -> tuple[dict, float]:
         n = out[f"{t['id']}_{t['detector'].lower()}.json"]["n_epochs"]
         print(f"  re-ran {t['name']}: {n} epochs", flush=True)
         if n == 0:
-            sys.exit(f"FAIL: no epochs for {t['name']}: the stored listing or the cutouts in data/cache are missing (python backend/scripts/fetch_cutouts.py fetches them).")
+            sys.exit(f"FAIL: no epochs for {t['name']}: the stored listing or the cutouts in data/cache are missing (from the project root run python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache).")
     run = out["rw_aur_spherex-d1.json"]
     fl = json.loads((cf.EVIDENCE / cf.FLOOR_FILE).read_text())
     pairs = [{k: round(cf.significance_with_floor(c["flux_ratio"], c["delta_flux_err"], c["flux_a"]["flux"], f), 2) for k, f in

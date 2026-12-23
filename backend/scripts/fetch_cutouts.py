@@ -33,5 +33,7 @@ def fetch_all(manifest_path: Path, dest: Path, base: str | None = None, opener=u
 
 
 if __name__ == "__main__":
+    if len(sys.argv) not in (3, 4):
+        sys.exit("Usage: python scripts/fetch_cutouts.py ../deploy/cutouts_manifest.json ../data/cache [BASE_URL] (from backend/)")
     n = fetch_all(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
     print(f"verified {n} cutouts")
