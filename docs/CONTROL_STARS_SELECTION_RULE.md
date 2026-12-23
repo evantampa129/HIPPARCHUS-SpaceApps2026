@@ -24,3 +24,7 @@ The error floor says how far a quiet star's measured brightness moves when nothi
 ## What is not decided here
 
 How the error floor is computed from the 24 stars, and what counts as agreement with the current floor, is set in a separate pre-registration before the first cutout is downloaded. Measurement needs hours of downloads and is not started by this commit.
+
+## Deviations recorded on 23 December 2026
+
+The original selector stopped after 422 rows ordered by Gaia source ID. The round robin received candidates from just one of 12 cells. All 24 stars occupy one 1.1° patch (maximum separation 1.125°). This limits the estimate to that field. The recorded list, measurements and registered text are preserved. Future selection code queries each cell separately.

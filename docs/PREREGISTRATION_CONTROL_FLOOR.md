@@ -49,3 +49,7 @@ Exactly the 24 stars of [`submission/control_stars/targets.json`](../submission/
 
 - The run happens once, after "approved", with the SHA-256 of this file written to the run log first.
 - Whatever the outcome, it is published as it comes out, EXPERIMENTAL, beside the published floor. Nothing is rerun to improve it.
+
+## Deviations recorded on 23 December 2026
+
+The original selector stopped after 422 rows ordered by Gaia source ID. The round robin received candidates from just one of 12 cells. All 24 stars occupy one 1.1° patch (maximum separation 1.125°). This limits the estimate to that field. The recorded list, measurements and registered text are preserved. Future selection code queries each cell separately.
