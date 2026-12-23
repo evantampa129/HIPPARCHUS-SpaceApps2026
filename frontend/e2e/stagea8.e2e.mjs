@@ -289,6 +289,10 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await open(pg);
       await pg.waitForTimeout(900);
       await openEverything(pg);
+      // The golden text records the later blink frame, which alternates every 650 ms.
+      if (mode === "science" && name === "rw_aur") {
+        await pg.locator(".pv").getByText("2026W37_1A_0234_2 · zoom ×1.0", { exact: true }).waitFor();
+      }
       const bad = checkGolden(`page_${mode}_${name}`, await visibleText(pg));
       if (bad) problems.push(bad);
       await pg.close();

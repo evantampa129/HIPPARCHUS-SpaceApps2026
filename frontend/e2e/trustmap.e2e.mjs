@@ -326,6 +326,7 @@ describe("Trust map and first-run hint on the SYNTHETIC offline dataset", { skip
     await tour.waitFor();
     const status = page.getByTestId("tour-status");
     assert.equal(await status.innerText(), "Step 1 of 4");
+    await page.locator(".presets.tour-focus").waitFor();
     assert.equal(await page.locator(".presets.tour-focus").count(), 1, "step 1 marks the preset targets");
     assert.equal(await page.getByTestId("tour-back").isDisabled(), true);
     assert.equal(await tour.locator("li[aria-current=step]").count(), 1);
