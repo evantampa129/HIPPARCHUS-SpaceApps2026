@@ -1,8 +1,8 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
-const HowWrong = lazy(() => import("./HowWrong"));
-const Method = lazy(() => import("./Method"));
-const Story = lazy(() => import("./Story"));
+const HowWrong = lazyIn(() => import("./HowWrong"));
+const Method = lazyIn(() => import("./Method"));
+const Story = lazyIn(() => import("./Story"));
 
 import { RATIO_NA, ratioNoiseDominated } from "./noiseNote";
 import { useChartWidth } from "./useChartWidth";
@@ -10,16 +10,16 @@ import ShiftStackPanel from "./ShiftStackPanel";
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { lazyIn } from "./lazyIn";
 import { Chip } from "./Chip";
 import Info from "./Info";
 import type { View } from "./PixelViewer";
 const PixelViewer = lazyIn(() => import("./PixelViewer"));
-const SkyExplorer = lazy(() => import("./SkyExplorer"));
-const SpectralExplorer = lazy(() => import("./SpectralExplorer"));
-const CandidateExplorer = lazy(() => import("./CandidateExplorer"));
+const SkyExplorer = lazyIn(() => import("./SkyExplorer"));
+const SpectralExplorer = lazyIn(() => import("./SpectralExplorer"));
+const CandidateExplorer = lazyIn(() => import("./CandidateExplorer"));
 import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
@@ -40,7 +40,7 @@ import Term from "./Term";
 const TrustMap = lazyIn(() => import("./TrustMap"));
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
-const JudgeTour = lazy(() => import("./JudgeTour"));
+const JudgeTour = lazyIn(() => import("./JudgeTour"));
 import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
 import ResultView, { headlinePair, ruleCounts } from "./ResultView";
@@ -811,11 +811,11 @@ export default function App() {
       <main>
       <div id="main" role="tabpanel" aria-labelledby={`tab-${view}`} tabIndex={-1}>
       {view === "sky" && <>
-        <Suspense fallback={null}><SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} follow={formPosition(ra, dec)} embed={embed} /></Suspense>
+        <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} follow={formPosition(ra, dec)} embed={embed} />
         <Provenance dois={meta?.release_dois} note="The map is the official SPHEREx DR1 all-sky HiPS cube from IRSA (a visual mosaic, not a time series); context layers come from 2MASS, AllWISE and DSS2 and are not SPHEREx." />
       </>}
       {view === "candidates" && <>
-        <Suspense fallback={null}><CandidateExplorer /></Suspense>
+        <CandidateExplorer />
         <Provenance dois={meta?.release_dois} note="Candidates are measured on real SPHEREx cutouts from IRSA."  showEvidence/>
       </>}
       {view === "spectral" && (
@@ -824,13 +824,13 @@ export default function App() {
           {typedNoteEl}{storedOfferEl}{liveOfferEl}{positionOfferEl}{cancelNoteEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
-          <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
-            onOpenChannel={(f) => { setFrame(f); go("sky"); }} /></Suspense>
+          <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
+            onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
         </>
       )}
       {view === "analysis" && <>
-      {isHome && judgeTour && <Suspense fallback={null}><JudgeTour onExit={closePage} /></Suspense>}
+      {isHome && judgeTour && <JudgeTour onExit={closePage} />}
       {isHome && science && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
@@ -839,7 +839,7 @@ export default function App() {
         </div>
       )}
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
-      {!embed && wrong && <Suspense fallback={null}><HowWrong onBack={closePage} /></Suspense>}
+      {!embed && wrong && <HowWrong onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
           <p><button type="button" className="btn" data-testid="privacy-back" onClick={closePage}>← Back</button></p>
@@ -847,8 +847,8 @@ export default function App() {
           <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
         </section>
       )}
-      {!embed && method && <Suspense fallback={null}><Method onBack={closePage} /></Suspense>}
-      {!embed && story && <Suspense fallback={null}><Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} /></Suspense>}
+      {!embed && method && <Method onBack={closePage} />}
+      {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
       {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
