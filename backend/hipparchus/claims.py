@@ -257,7 +257,7 @@ SPEC = [
      "Number of control ratios the floor rests on.", "All from one field."),
     ("floor.control_pooled", "experimental_real_observation", "control_floor.json",
      lambda f: f["pooled_estimate"]["floor"], lambda x: f"{100 * x:.1f}%", ["readme", "site"],
-     "EXPERIMENTAL pooled floor measured on 24 control stars, shown beside the published floor.", "The pairs share epochs; it replaces no published number."),
+     "EXPERIMENTAL pooled floor measured on 24 control stars, shown beside the published floor.", "All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. The pairs share epochs. No verdict changed."),
     ("floor.control_interval", "experimental_real_observation", "control_floor.json",
      lambda f: tuple(f["pooled_estimate"]["interval_68"]), lambda x: f"{100 * x[0]:.1f}% to {100 * x[1]:.1f}%", ["readme", "site"],
      "68% interval of the control-star floor.", "Optimistic: the pairs share epochs."),

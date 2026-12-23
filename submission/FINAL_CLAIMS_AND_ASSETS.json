@@ -683,7 +683,7 @@
    "id": "floor.control_pooled",
    "status": "experimental_real_observation",
    "claim": "EXPERIMENTAL pooled floor measured on 24 control stars, shown beside the published floor.",
-   "caveat": "The pairs share epochs; it replaces no published number.",
+   "caveat": "All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. The pairs share epochs. No verdict changed.",
    "value": 0.0313,
    "display": "3.1%",
    "evidence": "submission/evidence/control_floor.json",

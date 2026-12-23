@@ -9,7 +9,7 @@
  "rows": [
   {
    "problem": "The error allowance rests on very few stars.",
-   "why": "The floor uses N=6 control ratios from one field. A later EXPERIMENTAL run measured 3.1% (68% interval 3.0% to 3.3%), higher.",
+   "why": "The floor uses N=6 ratios. EXPERIMENTAL: 3.1% (3.0% to 3.3%) from one 1.1° patch of 24 stars cannot represent the whole sky.",
    "type": "Improves with more data",
    "now": "We show a central floor (2.3%) and a cautious one (10.0%). Thresholds stay frozen.",
    "next": "More control stars from more SPHEREx fields.",
@@ -19,8 +19,8 @@
    "problem": "Our blind test (pre-registered, real data) failed.",
    "why": "Only 1 of 1 variable had a valid pair. 3 of 5 quiet stars were flagged without a floor.",
    "type": "Improves with more data",
-   "now": "We published the failure as it was. Round 2 is pre-registered.",
-   "next": "Run round 2 on new data.",
+   "now": "We published the failure as it was. Round 2 was drawn once, but the control rule failed. No measurements or result.",
+   "next": "Review the deviations.",
    "evidence": "submission/evidence/blind_test.json"
   },
   {
@@ -40,8 +40,8 @@
    "evidence": "submission/evidence/blind_test.json"
   },
   {
-   "problem": "Our own control star moved.",
-   "why": "A comparison star in the same two RW Aur photos differs by about 14% ± 9%, so a calibration shift cannot be ruled out.",
+   "problem": "The comparison star is inconclusive.",
+   "why": "The RW Aur comparison star differs by 14% ± 9% (1.4σ from no change). It can neither confirm nor exclude a calibration shift.",
    "type": "Improves with more data",
    "now": "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.",
    "next": "More control stars from more SPHEREx fields.",

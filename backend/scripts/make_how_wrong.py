@@ -9,17 +9,17 @@ ROOT = Path(__file__).resolve().parents[2]
 TYPES = ("Fixed", "Improves with more data", "Limit of the instrument or data")
 INTRO = "SPHEREx is the core data. Other surveys are used only to check it."
 ROWS = [
-    ("The error allowance rests on very few stars.", "The floor uses {floor.n_control} control ratios from one field. A later EXPERIMENTAL run measured {floor.control_pooled} (68% interval {floor.control_interval}), higher.", TYPES[1],
+    ("The error allowance rests on very few stars.", "The floor uses {floor.n_control} ratios. EXPERIMENTAL: {floor.control_pooled} ({floor.control_interval}) from one 1.1° patch of 24 stars cannot represent the whole sky.", TYPES[1],
      "We show a central floor ({floor.central}) and a cautious one ({floor.conservative}). Thresholds stay frozen.", "More control stars from more SPHEREx fields.",
      "submission/evidence/floor_pair_table.json"),
     ("Our blind test (pre-registered, real data) failed.", "Only {blind.var_detected} variable had a valid pair. {blind.stable_flagged} quiet stars were flagged without a floor.", TYPES[1],
-     "We published the failure as it was. Round 2 is pre-registered.", "Run round 2 on new data.", "submission/evidence/blind_test.json"),
+     "We published the failure as it was. Round 2 was drawn once, but the control rule failed. No measurements or result.", "Review the deviations.", "submission/evidence/blind_test.json"),
     ("Many pairs give many chances for a false alarm.", "The false-alarm rate rises ({multi.any_pair_rate}) as pairs grow from 3 to 66.", TYPES[0],
      "Show details adds a Benjamini–Hochberg check beside the verdict. The verdict itself is unchanged.", "Use it as the main rule only if round 2 supports it.",
      "submission/evidence/multiplicity_by_pairs.json"),
     ("Bright stars saturate the detector.", "Bright red giants and Barnard's Star are too bright. {blind.var_refused} blind-test variables were refused.", TYPES[2],
      "We refuse them and say so. Refusing is the correct answer.", "Nothing to fix.", "submission/evidence/blind_test.json"),
-    ("Our own control star moved.", "A comparison star in the same two RW Aur photos differs by about {rw_aur.control_deviation} ± {rw_aur.control_error}, so a calibration shift cannot be ruled out.", TYPES[1],
+    ("The comparison star is inconclusive.", "The RW Aur comparison star differs by {rw_aur.control_deviation} ± {rw_aur.control_error} (1.4σ from no change). It can neither confirm nor exclude a calibration shift.", TYPES[1],
      "We call RW Aur \"Likely changed\", not confirmed, and say why. Thresholds stay frozen.", "More control stars from more SPHEREx fields.", "submission/evidence/rw_aur_spherex-d1.json"),
     ("A random sample mostly said we cannot tell.", "Of {random.sampled} stars drawn at random, {random.no_usable} had no usable epoch and only {random.valid_pairs} could be compared.", TYPES[1],
      "We say we cannot tell. This was a random sample, not a blind test.", "More epochs per star in the live mode.", "submission/evidence/random_search_summary.json"),
