@@ -10,7 +10,7 @@ export default function HowWrong({ onBack }: { onBack: () => void }) {
     <section className="card how-wrong" data-testid="how-wrong" aria-labelledby="hw-h">
       <div className="about-bar"><button type="button" className="btn" data-testid="wrong-back" onClick={onBack}>← Back</button></div>
       <h2 id="hw-h">{data.title}</h2>
-      <p>{data.intro}</p>
+      <p>{data.intro} <a href={REPO + "docs/BLIND_TEST_STATUS.md"}>Round 2 status</a></p>
       <table className="wrong-table">
         <thead><tr>{COLS.map(([, l]) => <th key={l} scope="col">{l}</th>)}</tr></thead>
         <tbody>

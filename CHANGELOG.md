@@ -22,7 +22,7 @@ number in CITATION.cff and .zenodo.json changes only on release day, together wi
 - One public film (29-second, English subtitles burned in, .vtt and .srt alongside); the longer cuts are kept out of the public repository.
 - The original first-generation logo files stay at their original paths, and a test protects every original file name.
 - Faster tests: the backend suite runs in parallel and one analysis asks for each verdict once.
-- Blind test, round 1, reported as it came out: overall FAILED (S1 inconclusive; S2 not met, 3 of 5 stable stars flagged by the statistical rule, 0 of 5 with the 2.3% central floor, secondary). Round 2 is pre-registered as a design only (Gaia DR4 selection, central-floor primary verdict, secondary Benjamini-Hochberg verdicts); no draw has been made.
+- Blind test, round 1, reported as it came out: overall FAILED (S1 inconclusive; S2 not met, 3 of 5 stable stars flagged by the statistical rule, 0 of 5 with the 2.3% central floor, secondary). [Round 2](docs/BLIND_TEST_STATUS.md) was drawn once on 23 December 2026. The control rule failed, so it was not run.
 - Multiple comparisons: the false-change rate of the central floor rises from 5.3% (3 pairs per star) to 15.6% (66 pairs) from existing calibration tables (backend/scripts/multiplicity_by_pairs.py). Benjamini-Hochberg at q = 0.05 is more liberal than the 5-sigma rule, so it is reported as a secondary verdict, not as a correction.
 - Gaia DR4 recorded as a stored comparison for RW Aurigae; the DR4 DOI is noted as resolving through the Gaia@AIP mirror.
 - A planned, unreleased fix note for the SysRem shape defect in the frozen ensemble v2.1 (docs/METHOD_V2_2_PLAN.md); v2.1 itself is unchanged.
