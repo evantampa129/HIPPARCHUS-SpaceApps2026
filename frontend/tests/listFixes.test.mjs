@@ -41,7 +41,7 @@ test("3.3: a pair that fails only the cautious allowance is 'not significant onc
 test("3.1/3.2: one pair's reason speaks of 'this pair'; the comparison star is named only when it is outside its floor", async () => {
   const rv = await text("ResultView.tsx");
   assert.match(rv, /This pair changes by \$\{rule\}σ or more on photon noise alone/);
-  assert.match(rv, /c\.control_star && c\.control_check === "outside_floor"/);
+  assert.match(await text("verdict.ts"), /c\.control_star && c\.control_check === "outside_floor"/);
   assert.match(rv, /no comparison star could confirm the calibration/);
   const bh = await load("bh.ts");
   assert.match(bh.bhLine([1, 2], false), /this star's 2 pairs/);

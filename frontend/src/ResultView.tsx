@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Epoch, Pair } from "./api";
 import { Chip, ChipKind, chipFor } from "./Chip";
 import { MEANING } from "./whatItMeans";
-import { headlinePair, likelyBecause, pairView, runVerdict, withinAllowance } from "./verdict";
+import { controlOutsideFloor, headlinePair, likelyBecause, pairView, runVerdict, withinAllowance } from "./verdict";
 import { scopeNote } from "./liveScope";
 import { FLOOR_INFO } from "./Home";
 import { meaningLines, significantWithFloor } from "./calibration";
@@ -94,7 +94,9 @@ export function explainSentence(r: Pick<Analysis, "comparisons" | "n_usable" | "
   if (kind === "notsig") return `None of the ${k.n} comparable pairs changes by ${FLOOR_INFO.rule_sigma}σ or more.`;
   // "likely" also covers a change that holds with the central floor but not with the cautious one.
   if (kind === "likely" && likelyBecause(r) === "cautious") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone and ${k.central ?? 0} still ${(k.central ?? 0) === 1 ? "does" : "do"} with the ${(FLOOR_INFO.central * 100).toFixed(1)}% calibration allowance, but none does with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% allowance, so the change is not confirmed.`;
-  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but ${r.comparisons.some((c) => c.control_check === "outside_floor") ? "a comparison star in the same photos differs by more than the calibration floor (about 1.4σ from no change)" : "no comparison star in these photos could check the calibration"}, so a calibration shift cannot be ruled out and the change is not confirmed.`;
+  const controlSigma = controlOutsideFloor(r)?.control_star?.significance;
+  const offset = controlSigma == null ? "" : ` (${Math.abs(controlSigma).toFixed(1)}σ from no change, insufficient on its own to confirm a calibration shift)`;
+  if (kind === "likely") return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone, but ${r.comparisons.some((c) => c.control_check === "outside_floor") ? "a comparison star in the same photos differs by more than the calibration floor" + offset : "no comparison star in these photos could check the calibration"}, so a calibration shift cannot be ruled out and the change is not confirmed.`;
   const tail = k.conservative != null ? `; ${k.conservative} of ${k.n} still ${k.conservative === 1 ? "does" : "do"} with the cautious ${(FLOOR_INFO.conservative * 100).toFixed(0)}% calibration allowance` : "";
   return `${k.stat} of ${k.n} comparable pairs ${k.stat === 1 ? "changes" : "change"} by ${FLOOR_INFO.rule_sigma}σ or more on photon noise alone${tail}.`;
 }
@@ -111,9 +113,12 @@ export function bhText(r: Pick<Analysis, "comparisons">): string {
 function likelyLevel(r: Pick<Analysis, "comparisons">): string {
   if (likelyBecause(r) === "cautious") return "Not confirmed, the change does not hold with the cautious calibration allowance";
   // A comparison star is named as a reason only when it really differs (outside its floor); 5% ± 10% is no difference.
-  const cp = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0)).find((c) => c.control_star && c.control_check === "outside_floor");
+  const cp = controlOutsideFloor(r);
   const how = cp?.control_star ? `a comparison star differs by about ${controlPercent(cp)}% ± ${controlErrorPercent(cp)}%` : "no comparison star could confirm the calibration";
-  return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;
+  const significance = cp?.control_star?.significance;
+  const note = significance == null ? "" : ` (${Math.abs(significance).toFixed(1)}σ from no change)`;
+  if (!note) return `Not confirmed, ${how}, so a calibration shift cannot be ruled out`;
+  return `Not confirmed, ${how}${note}. This comparison alone can neither confirm nor exclude a calibration shift.`;
 }
 
 // The "How sure are we" line, built from the counts the result already holds.

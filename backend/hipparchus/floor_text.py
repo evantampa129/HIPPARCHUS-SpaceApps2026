@@ -26,7 +26,7 @@ def control_sentence() -> str:
         return ""
     lo, hi = c["interval_68"]
     return (f"EXPERIMENTAL: a later measurement on 24 control stars gave a pooled floor of {100 * c['floor']:.1f}% (68% interval "
-            f"{100 * lo:.1f} to {100 * hi:.1f}%). It is shown beside the published floor, replaces no published number and changes no verdict.")
+            f"{100 * lo:.1f} to {100 * hi:.1f}%). All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. It is shown beside the published floor, replaces no published number and changes no verdict.")
 
 
 def pair_sentence(pairs: list[dict]) -> str:

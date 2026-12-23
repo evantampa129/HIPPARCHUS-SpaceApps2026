@@ -64,3 +64,10 @@ const rule = JSON.parse(await readFile(new URL("./fixtures/verdict_rule_cases.js
 for (const c of rule.cases) {
   test(`one display rule: ${c.name}`, () => assert.equal(V.runVerdict(run(c.pairs)), c.chip));
 }
+
+test("the comparison-star significance belongs to this result, even outside RW Aur", () => {
+  const first = { significance: 7, control_check: "outside_floor", control_star: {significance: 0.6} };
+  const second = { significance: -10, control_check: "outside_floor", control_star: {significance: -2.1} };
+  assert.equal(V.controlOutsideFloor({comparisons: [first, second]}), second);
+  assert.equal(V.controlOutsideFloor({comparisons: []}), undefined);
+});

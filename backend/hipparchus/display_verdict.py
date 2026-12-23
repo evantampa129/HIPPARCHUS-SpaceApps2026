@@ -106,8 +106,14 @@ def verdict_sentence(pairs: list[dict[str, Any]], sigma: float = SIGMA) -> str:
         return (f"{stat} of {n} comparable pairs {verb} by {rule} or more on photon noise alone and {central or 0} still {'does' if central == 1 else 'do'} with the "
                 f"{_pct(fc) if fc is not None else 'central'} calibration allowance, but none does with the cautious {_pct(fk) if fk is not None else ''} allowance, so the change is not confirmed.")
     if kind == "likely":
-        star = ("a comparison star in the same photos differs by more than the calibration floor" if any(p.get("control_check") == "outside_floor" for p in pairs)
-                else "no comparison star in these photos could check the calibration")
+        controls = [p for p in pairs if p.get("control_check") == "outside_floor"]
+        star = "no comparison star in these photos could check the calibration"
+        if controls:
+            strongest = max(controls, key=lambda p: abs(p.get("significance") or 0))
+            significance = (strongest.get("control_star") or {}).get("significance")
+            star = "a comparison star in the same photos differs by more than the calibration floor"
+            if _ok(significance):
+                star += f" ({abs(significance):.1f}σ from no change, insufficient on its own to confirm a calibration shift)"
         return f"{stat} of {n} comparable pairs {verb} by {rule} or more on photon noise alone, but {star}, so a calibration shift cannot be ruled out and the change is not confirmed."
     tail = f"; {cons} of {n} still {'does' if cons == 1 else 'do'} with the cautious {_pct(fk) if fk is not None else ''} calibration allowance" if cons is not None else ""
     return f"{stat} of {n} comparable pairs {verb} by {rule} or more on photon noise alone{tail}."
