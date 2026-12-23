@@ -1,11 +1,12 @@
-// Visual parity of the app and Judge Mode: screenshots at 1300 px and 390 px, dark and light, saved to docs/img/style_*.png, with two checks on each:
+// Visual parity of the app and Judge Mode: screenshots at 1300 px and 390 px, dark and light, saved to a temporary directory, with two checks on each:
 // nothing overflows sideways, and every piece of visible text reaches WCAG AA (4.5:1, 3:1 for large text) against its resolved background.
 // OFFLINE: the app runs on the SYNTHETIC dataset under the e2e guard; Judge Mode (docs/index.html) is served by a local static server.
 // Backgrounds that are images or gradients cannot be resolved by a DOM audit; such elements are reported in the run output and not counted as passes.
 //   npm run build && node --test e2e/style_parity.e2e.mjs      (HIPPARCHUS_SHOTS=0 skips writing the screenshots)
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, root, startSuite } from "./harness.mjs";
@@ -15,7 +16,7 @@ const missing = missingPrerequisite();
 // The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 // Where the screenshots are written.
-const out = join(root, "docs", "img");
+const out = mkdtempSync(join(tmpdir(), "hipparchus-style-"));
 // Set HIPPARCHUS_SHOTS=0 to skip writing screenshots.
 const shots = process.env.HIPPARCHUS_SHOTS !== "0";
 // The two window sizes checked.
