@@ -4,14 +4,12 @@
 
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change can be trusted, or why the comparison cannot.
 
-Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* (Athens). A student project, not a NASA product.
+Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* - Athens. This is a student project and not a NASA product.
 
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [Watch the 29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true)) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[SUBMISSION.md](SUBMISSION.md) ·
-[Every result in detail](docs/DETAILS.md)
+[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) .
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
@@ -113,7 +111,6 @@ the stability checks and the pre-registered benchmark, all run on our machines. 
 methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
 reviewed and ran all code before using it, and we are responsible for every claim.
 
-Every claim and its status: [CLAIMS.md](CLAIMS.md).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).
