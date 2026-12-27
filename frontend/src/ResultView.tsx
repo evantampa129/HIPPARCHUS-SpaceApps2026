@@ -21,6 +21,7 @@ import { simpleMagLine } from "./simpleMag";
 import { NOISE_LINE, brightnessBarsWithError, controlErrorPercent, controlPercent, plainAnswer, plainCount, withinNoise } from "./plain";
 import SeriesChart from "./SeriesChart";
 import { lightCurve } from "./series";
+import { lightCurveChange } from "./lightCurveNote";
 import { IGNORED_LEGEND } from "./ExploreHome";
 import { ResultFeedback } from "./Feedback";
 import { abLine, deltaMagText, floorMag, floorsInMag, fmtSize, magLine } from "./magnitude";
@@ -265,7 +266,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
             onPair(keep ?? [...mine].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0]);
           }} />
           <p className="hint" role="status" data-testid="stage-note">{note}</p>
-          {mode === "explore" && !displayOnly && kind && kind !== "refused" && <LightCurveCard r={r} p={p} kind={kind} name={name} />}
+          {mode === "explore" && !displayOnly && kind && kind !== "refused" && <LightCurveCard r={r} p={p} pkind={pkind ?? kind} pr={pr} name={name} />}
           {!displayOnly && kind && kind !== "refused" && <MagLightCurve r={r} p={p} name={name} />}
           {mode === "science" && !displayOnly && kind && kind !== "refused" && <DmLambda r={r} />}
         </div>
@@ -541,21 +542,13 @@ function BeforeAfter({ p, kind }: { p: Pair; kind: ChipKind | null }) {
 }
 
 /** "Brightness over time": the points the pairs already hold at the shown pair's wavelength, with their errors, the calibration allowance as a light band, and a text alternative. */
-function LightCurveCard({ r, p, kind, name }: { r: Analysis; p: Pair | null; kind: ChipKind; name: string }) {
+function LightCurveCard({ r, p, pkind, pr, name }: { r: Analysis; p: Pair | null; pkind: ChipKind; pr: Pick<Analysis, "comparisons">; name: string }) {
   const lc = useMemo(() => lightCurve(r.epochs, r.comparisons, p), [r, p]);
   if (!lc) return null;
   const mid = [...lc.points].map((q) => q.y).sort((a, b) => a - b)[Math.floor(lc.points.length / 2)];
   const band = lc.floor != null && mid !== 0 ? { lo: mid - Math.abs(mid) * lc.floor, hi: mid + Math.abs(mid) * lc.floor, label: floorsInMag(`Calibration allowance, ${(lc.floor * 100).toFixed(1)}% of the brightness`, [lc.floor]) } : undefined;
   const lam = lc.lamMax - lc.lamMin < 0.01 ? `${lc.lamMin.toFixed(2)} µm` : `${lc.lamMin.toFixed(2)} to ${lc.lamMax.toFixed(2)} µm`;
-  const times = p?.flux_ratio != null ? (p.flux_ratio >= 1 ? p.flux_ratio : 1 / p.flux_ratio).toFixed(2) : "";
-  const dir = p?.flux_ratio != null && p.flux_ratio >= 1 ? "brighter" : "fainter";
-  // A likely change is never written as a plain "the change is": the comparison star differs, so a calibration shift cannot be ruled out and it is not confirmed.
-  const change = ratioNoiseDominated(p?.snr_a, p?.snr_b) && (kind === "changed" || kind === "likely") ? "the ratio of its brightest pair is dominated by noise"
-    : kind === "changed" && p?.flux_ratio != null ? `the change is ×${times} ${dir}`
-    // A pair that fails the cautious floor is not called "likely"; the caption follows the chip and the headline.
-    : kind === "likely" && p?.flux_ratio != null && likelyBecause(r) === "cautious" ? `×${times} ${dir} in this pair, not significant once the cautious calibration allowance is counted${p.significance_with_floor_conservative != null ? ` (${Math.abs(p.significance_with_floor_conservative).toFixed(1)}σ)` : ""}: not confirmed`
-    : kind === "likely" && p?.flux_ratio != null ? `the likely change is ×${times} ${dir}, not confirmed`
-    : "there is no clear change";
+  const change = lightCurveChange(p, pkind, pr);
   const text = `${lc.points.length} measurements of ${name} from ${lc.first} to ${lc.last}, all at ${lam}; ${change}.`;
   return (
     <section className="lightcurve" data-testid="light-curve" aria-labelledby="lc-h">

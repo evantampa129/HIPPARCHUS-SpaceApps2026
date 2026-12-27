@@ -20,7 +20,7 @@ test("the peak parallax rate of the old per-day constants (0.6 to 1.4 px/day for
   assert.equal(px(1000).toFixed(1), "0.6");
   assert.equal(Math.round(CUT / px(400)), 20);   // README: 21 (it rounds the 400 AU end up); both are within a day
   assert.ok(Math.abs(CUT / px(1000) - 50) < 3);
-  assert.match(readme, /0\.6 to 1\.5 px\/day/);   // README (corrected model, parallax plus orbital motion)
+  assert.match(readme, /0\.6 to 1\.5 (px\/day|pixels per day)/);   // README (corrected model, parallax plus orbital motion)
 });
 
 test("the recovery table is the stored one", () => {

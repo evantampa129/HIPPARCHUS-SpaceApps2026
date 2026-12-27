@@ -126,6 +126,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     if (which === "app") {
       await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
       await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
+      await page.getByTestId("sky-frame").waitFor();   // RULE CHANGE (sky film): the film loads after the page and moves the hero down; measure after it
     } else {
       await page.goto(`${siteBase}/index.html`);
       await page.waitForLoadState("load");
@@ -175,7 +176,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     test(`hero text on pixels: ${which} at ${size} px, ${scheme}: every text box reaches AA at its brightest background pixel`, async () => {
       const { page, ctx } = await open(which, size, scheme);
       // One box per LINE of text (the rectangles of the text itself, not of its block, which can be wider than the words).
-      const boxes = await page.evaluate(() => [...document.querySelectorAll(".hero h1, .hero p, .hero button")].filter((e) => !e.closest(".brand") && e.getBoundingClientRect().width > 0).flatMap((e) => {
+      const boxes = await page.evaluate(() => [...document.querySelectorAll(".hero h1, .hero h2, .hero p, .hero button")].filter((e) => !e.closest(".brand") && e.getBoundingClientRect().width > 0).flatMap((e) => {
         const cs = getComputedStyle(e), rg = document.createRange(); rg.selectNodeContents(e);
         return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ name: `${e.tagName.toLowerCase()}.${e.className || "-"}: ${e.textContent.trim().slice(0, 24)}`, x: r.x, y: r.y, w: r.width, h: r.height,
           color: cs.color, px: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700 }));
@@ -183,7 +184,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
       assert.ok(boxes.length >= 5, "the hero has no text");
       await page.addStyleTag({ content: ".hero, .hero * { color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }" });
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const png = (await page.screenshot({ fullPage: false })).toString("base64");
+      const png = (await page.screenshot({ fullPage: true })).toString("base64");   // the sky film sits above the hero, so the hero can start below the first screen
       const res = await page.evaluate(async ({ png, boxes }) => {
         const img = new Image(); img.src = "data:image/png;base64," + png; await img.decode();
         const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;

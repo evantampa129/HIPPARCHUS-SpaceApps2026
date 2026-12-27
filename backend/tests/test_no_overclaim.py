@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = ["README.md", "docs/EXPERT_PACK.md", "submission/portal_texts.md", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "docs/index.html", "docs/DETAILS.md"]
+DOCS = ["README.md", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "docs/index.html"]
 
 
 def test_stored_verdicts_are_the_display_rule_words():

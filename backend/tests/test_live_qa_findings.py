@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import live_qa_findings as f  # noqa: E402
 
 from public_docs import readme_and_details
+from removed_docs import needs  # noqa: E402
 
 README = readme_and_details()
 JUDGE = (ROOT / "docs" / "index.html").read_text()
@@ -22,6 +23,7 @@ def test_the_registry_has_the_fourteen_anomalies_with_the_counts_of_the_report()
     assert "14 issues: 3 high, 5 medium, 6 low" in f.INTRO
 
 
+@needs("docs/DETAILS.md")
 def test_the_readme_block_is_exactly_the_generated_one():
     block = README.split("<!-- live-qa:start -->\n")[1].split("<!-- live-qa:end -->")[0]
     assert block == f.markdown()

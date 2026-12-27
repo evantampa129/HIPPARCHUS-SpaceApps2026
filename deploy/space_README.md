@@ -14,17 +14,10 @@ short_description: Has this star changed? NASA SPHEREx photos compared fairly.
 
 *Both team logos are AI-generated.*
 
-Interactive version of HIPPARCHUS: search any position in the SPHEREx DR1/QR3
-archive at IRSA, download the cutouts, run the quality checks and compare
-epochs. Everything is read-only and uses public NASA data.
+Interactive version of HIPPARCHUS with saved results only: this copy downloads nothing from the archive, so it opens the
+prepared targets and their sky films and refuses a new position. Everything is read-only and uses public NASA data.
 
-The three stored stars open from saved results with no archive download. On a live server the first analysis of another
-position downloads its cutouts and takes 1-4 minutes; after that it is cached. If IRSA is slow or returns errors, the saved listing
-for the preset targets is used and labelled as cached.
-
-This is a shared free server, so it has limits: a few analyses per visitor per
-hour, at most two running at once, and at most 60 epochs per analysis. If you
-see "busy" or "too many requests", wait a minute and try again.
+The three stored stars open from saved results. To search any position, use a live server or run the code yourself.
 
 Judge Mode (static results page, no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/
 Source (GitHub repository): https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026

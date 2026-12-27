@@ -48,11 +48,12 @@ import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
-const Provenance = lazyIn(() => import("./Provenance"));
+const Provenance = lazyIn(() => import("./Provenance"), true);
 import { fovResultNote } from "./fovNote";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
+import SkyPlayer from "./SkyPlayer";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
@@ -790,6 +791,14 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* The film is the first thing on the home page (the challenge: see how a patch of sky changes); the verdict tool follows it. */}
+      {isHome && !science && <SkyPlayer canMeasure={(f) => {
+        if (!limits) return false;
+        if (!limits.stored_only) return true;
+        const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
+        const t = near && targets.find((x) => x.id === near.id);
+        return !!t && (!!t.evidence || (t.stored_epochs ?? 0) > 0);
+      }} />}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <>
@@ -799,10 +808,10 @@ export default function App() {
       ) : isHome && (
         <header className="hero" role="region" aria-label="Introduction" data-testid="hero">
           <div className="hero-copy">
-            <h1>Has this star really changed?</h1>
+            {science ? <h1>Has this star really changed?</h1> : <h2>Has this star really changed?</h2>}
             <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
             <div className="hero-actions">
-              <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
+              <button type="button" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
             <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
           </div>

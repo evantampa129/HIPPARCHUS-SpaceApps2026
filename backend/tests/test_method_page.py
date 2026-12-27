@@ -3,6 +3,7 @@ import inspect, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 import make_method_page as mmp
 from hipparchus import calibration_floor, compare, quality
+from removed_docs import existed  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[2]
 PAGE = json.loads((R / "frontend/src/methodPage.json").read_text())
@@ -33,7 +34,7 @@ def test_code_links_point_at_real_lines():
         path, ln = re.search(r"main/(.+)#L(\d+)", url).groups()
         assert 0 < int(ln) <= len((R / path).read_text().splitlines())
     for _, p in PAGE["evidence"]:
-        assert (R / p).exists(), p
+        assert existed(p), p
 
 
 def test_the_display_rule_is_described_in_full_and_not_called_preregistered():

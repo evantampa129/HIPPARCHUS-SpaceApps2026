@@ -33,9 +33,9 @@ test("3.4: the too-bright line says SPHEREx cannot measure a change here, not th
 });
 
 test("3.3: a pair that fails only the cautious allowance is 'not significant once ... is counted (x.xσ)'", async () => {
-  const rv = await text("ResultView.tsx");
-  assert.match(rv, /not significant once the cautious calibration allowance is counted/);
-  assert.doesNotMatch(rv, /within the cautious calibration allowance: not confirmed/);
+  const note = await text("lightCurveNote.ts"), rv = await text("ResultView.tsx");   // the caption clause lives in lightCurveNote.ts
+  assert.match(note, /not significant once the cautious calibration allowance is counted/);
+  assert.doesNotMatch(rv + note, /within the cautious calibration allowance: not confirmed/);
 });
 
 test("3.1/3.2: one pair's reason speaks of 'this pair'; the comparison star is named only when it is outside its floor", async () => {

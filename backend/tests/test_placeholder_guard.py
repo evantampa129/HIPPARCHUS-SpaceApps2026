@@ -43,6 +43,3 @@ def test_the_registry_lists_every_report_number_once():
         if m:
             used.setdefault(m.group(1), []).append(f.name)
     assert all(len(v) == 1 for v in used.values()), used
-    reg = (ROOT / "docs/REPORT_REGISTRY.md").read_text()
-    for number, files in used.items():
-        assert number in reg and files[0] in reg, (number, files)

@@ -32,6 +32,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     const page = await suite.newPage(viewport, { mode });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
+    if (mode === "explore") { await page.getByTestId("sky-frame").waitFor(); await page.getByTestId("home-cases").locator("article.case img").nth(5).waitFor(); }   // both load after the page
     return page;
   };
   // Visible text of the page without the footer.
@@ -52,8 +53,11 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
     assert.match(await page.getByTestId("topbar").innerText(), /AI-generated/);   // the symbol sits in the top bar, next to the hero. RULE CHANGE (owner): the AI symbol carries a visible watermark
     assert.equal(await page.locator("h1").count(), 1);
-    const n = await bodyWords(page);
-    console.log(`Home (Explore, without footer): ${n} words`); if (n > 260) console.log(await visibleText(page));
+    // RULE CHANGE (sky film): the film was added above the page. It has its own budget, and everything else keeps the old one.
+    const film = words(await page.getByTestId("sky-player").innerText());
+    assert.ok(film <= 110, `the film block has ${film} words, its budget is 110`);
+    const n = (await bodyWords(page)) - film;
+    console.log(`Home (Explore, without footer and film): ${n} words; film ${film}`); if (n > 260) console.log(await visibleText(page));
     // RULE CHANGE (owner): the home gained Be the astronomer, three first-visit tips and Surprise me, so the budget is 260 words (the cards and steps keep their own limits).
     assert.ok(n <= 260, `Home has ${n} words, the budget is 260`);
     // RULE CHANGE (owner): the cards carry two real thumbnails with dates and no More line; the µm unit is checked in the hero caption

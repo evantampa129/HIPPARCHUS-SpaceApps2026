@@ -1,6 +1,7 @@
 """docs/NUMBERS.md is generated from the evidence and the real public files; it must not drift."""
 import importlib.util
 from pathlib import Path
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,11 +14,13 @@ def _gen():
     return m
 
 
+@needs("docs/NUMBERS.md")
 def test_numbers_doc_is_current():
     m = _gen()
     assert (ROOT / "docs" / "NUMBERS.md").read_text() == m.build(), "run: python backend/scripts/make_numbers_md.py"
 
 
+@needs("docs/NUMBERS.md")
 def test_every_headline_number_is_quoted_somewhere_public():
     text = (ROOT / "docs" / "NUMBERS.md").read_text()
     for needle in ("| rw_aur.flux_ratio | 2.56 |", "| rw_aur.formal_sigma | 175 |", "| floor.central | 2.3% |", "| floor.conservative | 10.0% |"):

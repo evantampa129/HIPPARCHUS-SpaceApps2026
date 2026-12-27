@@ -1,0 +1,398 @@
+// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// HIPPARCHUS: the front door's film. A position goes in; SPHEREx pictures of that patch, one per visit and all north up, play like a short video.
+// Pipeline stage: Explain (display only, never a measurement). Inputs: a position or a name. Outputs: frames with dates and wavelengths.
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { API, ApiError, get, type PositionResult, type Resolved } from "./api";
+import { EMPTY_INPUTS, archiveCoords, positionParams } from "./position";
+import { download } from "./imaging";
+import { positionLink } from "./urlstate";
+import { newProgressId, progressText, type Progress } from "./progress";
+import { parseTypedPosition } from "./typedPosition";
+import {
+  ALL_EXPOSURES, CHALLENGE_TARGETS, DETECTORS, QUICK_EXPOSURES, FIELDS_ARCMIN, SPEEDS, frameRecord, filmLimit, filmNotice, filmQuery, movedWarning, frameDates, gaiaOnFrame, knownOnFrame, knownWords, KNOWN_WAIT_MS, KNOWN_TRIES, type Known, frameWavelength, framesOf, parseFilmQuery, stepIndex,
+  wavelengthCaution, movedFrom, canAddExposures, ZOOMS, clampPan, scaleBar, offsetWords, type Film, type Prepared, type Step,
+} from "./skyFilm";
+
+interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
+
+const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const asset = (name: string) => `${import.meta.env.BASE_URL}sky/${name}.json`;
+
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw new Error("The prepared pictures could not be loaded.");
+  return r.json();
+}
+
+// canMeasure: whether this server can run the measurement at a film's position (always on a live server; only stored targets otherwise).
+export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: number; dec: number; detector: string }) => boolean }) {
+  const [prepared, setPrepared] = useState<Prepared[]>([]);
+  const [film, setFilm] = useState<Film | null>(null);
+  const [label, setLabel] = useState("");
+  const [want, setWant] = useState<Want | null>(null);
+  const [offer, setOffer] = useState<Want | null>(null);   // a shared link to a position with no prepared film: fetched only after a click
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>("visits");
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<number>(SPEEDS[1].ms);
+  const [change, setChange] = useState(false);
+  const [mark, setMark] = useState(true);
+  const [stars, setStars] = useState(false);   // Gaia catalogue positions drawn over the picture
+  const [known, setKnown] = useState<{ key: string; answer: Known } | null>(null);   // JPL predictions, for one frame only
+  const knownRun = useRef(0);
+  const [stale, setStale] = useState<{ id: string | null; text: string } | null>(null);   // the typed position is out of date for a known target
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const [detector, setDetector] = useState("SPHEREx-D3");
+  const [fov, setFov] = useState<number>(6);
+  const request = useRef<AbortController | null>(null);
+  const shown = useRef<Want | null>(null);      // what the picture on screen was asked for
+  const job = useRef<string | null>(null);      // the progress id of a run the server is still working on
+
+  // Leaving a request is not enough: the server is told to stop, so it downloads no more and the visitor's one live slot is free again.
+  const stopServer = useCallback(async () => {
+    const id = job.current;
+    job.current = null;
+    if (id) await fetch(`${API}/cancel/${id}`, { method: "POST" }).catch(() => { /* the run then ends by itself */ });
+  }, []);
+  // After a stop or a failure the selectors describe the picture on screen again.
+  const restore = useCallback(() => { const s = shown.current; if (s) { setDetector(s.detector); setFov(s.fov); } }, []);
+
+  const show = useCallback((f: Film, w: Want) => {
+    shown.current = w; setFilm(f); setWant(w); setLabel(w.label); setDetector(w.detector); setFov(w.fov); setOffer(null);
+    setZoom(1); setPan({ x: 0, y: 0 });
+    setStep("visits"); setFrame(0); setPlaying(f.visits.length > 1 && !reducedMotion());
+  }, []);
+
+  // A prepared film answers at once; any other position is fetched from the archive by the server.
+  const load = useCallback(async (w: Want, list: Prepared[], share: boolean) => {
+    request.current?.abort();
+    const ac = new AbortController();
+    request.current = ac;
+    setError(null); setOffer(null); setStale(null); setPlaying(false);
+    const done = (f: Film) => {
+      show(f, w);
+      if (share) window.history.replaceState(null, "", window.location.pathname + filmQuery(w.ra, w.dec, w.detector, w.fov) + window.location.hash);
+    };
+    await stopServer();
+    if (ac.signal.aborted) return;
+    const hit = list.find((p) => Math.abs(p.ra - w.ra) < 1e-3 && Math.abs(p.dec - w.dec) < 1e-3 && p.detector === w.detector && p.fov_arcmin === w.fov);
+    let poll = 0;
+    try {
+      if (hit && !w.limit) {
+        setBusy("Loading the pictures.");
+        const f = await getJson<Film>(asset(hit.id), ac.signal);
+        if (!ac.signal.aborted) done(f);
+      } else {
+        const pid = newProgressId();
+        job.current = pid;
+        setBusy("Asking NASA's archive for pictures. The first time can take a few minutes.");
+        poll = window.setInterval(() => {
+          get<Progress>(`/progress/${pid}`, {}, ac.signal).then((p) => { const t = progressText(p); if (t && !ac.signal.aborted) setBusy(t); }).catch(() => { /* progress is optional */ });
+        }, 2000);
+        // A stopped run can take a while to let go of the visitor's one live slot: wait for it rather than fail.
+        let f: Film;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            f = await get<Film>("/sky/frames", { ra: w.ra, dec: w.dec, detector: w.detector, fov_arcmin: w.fov, limit: w.limit ?? QUICK_EXPOSURES, progress_id: pid }, ac.signal);
+            break;
+          } catch (e) {
+            if (!(e instanceof ApiError && e.code === "request_running") || attempt >= 8 || ac.signal.aborted) throw e;
+            setBusy("Waiting for your last request to stop.");
+            await new Promise((r) => window.setTimeout(r, 5000));
+            if (ac.signal.aborted) return;
+          }
+        }
+        if (!ac.signal.aborted) { job.current = null; done(f); }
+      }
+    } catch (e) {
+      if (!ac.signal.aborted) {
+        setError(String((e as Error).message));
+        // A refusal of more exposures or another setting leaves the picture of this position on screen; another position's picture must not stand in.
+        if (shown.current && shown.current.ra === w.ra && shown.current.dec === w.dec) restore();
+        else { shown.current = null; setFilm(null); setWant(w); setLabel(w.label); }
+      }
+    } finally {
+      window.clearInterval(poll);
+      if (!ac.signal.aborted) setBusy(null);
+    }
+  }, [show, stopServer, restore]);
+
+  // On arrival: the film named in the link, else the first prepared film, so the first picture needs no click at all.
+  useEffect(() => {
+    const ac = new AbortController();
+    const asked = parseFilmQuery(window.location.search);
+    getJson<Prepared[]>(asset("index"), ac.signal).then((list) => {
+      if (ac.signal.aborted) return;
+      setPrepared(list);
+      if (request.current) return;          // the visitor was quicker than the list of prepared films
+      if (asked) {
+        const w = { ...asked, label: `RA ${asked.ra.toFixed(5)}°, Dec ${asked.dec.toFixed(5)}°` };
+        const hit = list.find((p) => Math.abs(p.ra - w.ra) < 1e-3 && Math.abs(p.dec - w.dec) < 1e-3 && p.detector === w.detector && p.fov_arcmin === w.fov);
+        if (hit) void load({ ...w, label: CHALLENGE_TARGETS.find((t) => t.id === hit.id)?.name ?? w.label }, list, false);
+        else { setOffer(w); setDetector(w.detector); setFov(w.fov); }
+      } else {
+        const first = list[0];
+        if (first) void load({ ra: first.ra, dec: first.dec, detector: first.detector, fov: first.fov_arcmin, label: CHALLENGE_TARGETS.find((t) => t.id === first.id)?.name ?? first.id }, list, false);
+      }
+    }).catch(() => {
+      if (!ac.signal.aborted && asked) setOffer({ ...asked, label: `RA ${asked.ra.toFixed(5)}°, Dec ${asked.dec.toFixed(5)}°` });
+    });
+    return () => { ac.abort(); request.current?.abort(); request.current = null; void stopServer(); };
+  }, [load, stopServer]);
+
+  const frames = film ? framesOf(film, step) : [];
+  const i = Math.min(frame, Math.max(frames.length - 1, 0));
+  const now = frames[i];
+
+  useEffect(() => {
+    if (!playing || frames.length < 2) return;
+    const t = window.setInterval(() => setFrame((v) => stepIndex(v, 1, frames.length)), speed);
+    return () => window.clearInterval(t);
+  }, [playing, speed, frames.length]);
+
+  const chooseStep = async (next: Step) => {
+    if (next === "days" && film?.days_file && film.days.length === 0 && film.id) {
+      const of = film, asked = request.current;
+      try {
+        const days = await getJson<Film["days"]>(asset(`${film.id}.days`));
+        if (request.current !== asked) return;      // another picture was chosen while these were on their way
+        setFilm((f) => (f === of ? { ...of, days } : f));
+      } catch (e) {
+        setError(String((e as Error).message));
+        return;
+      }
+    }
+    setStep(next); setFrame(0);
+  };
+  const move = (by: number) => { setPlaying(false); setFrame(stepIndex(i, by, frames.length)); };
+
+  const zoomTo = (z: number) => { setZoom(z); setPan((p) => clampPan(z, p.x, p.y)); };
+  const shift = (x: number, y: number) => setPan((p) => clampPan(zoom, p.x + x, p.y + y));
+  // Arrow keys move the view (not the sky): right shows what lies to the right.
+  const panKeys = (e: React.KeyboardEvent) => {
+    const by: Record<string, [number, number]> = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
+    const d = by[e.key];
+    if (zoom === 1 || !d) return;
+    e.preventDefault(); shift(d[0], d[1]);
+  };
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom === 1) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { px: e.clientX, py: e.clientY, x: pan.x, y: pan.y };
+  };
+  const moveDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const width = e.currentTarget.clientWidth * zoom;
+    setPan(clampPan(zoom, d.x + ((e.clientX - d.px) / width) * 100, d.y + ((e.clientY - d.py) / width) * 100));
+  };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = text.trim();
+    if (!q) { setError("Type a position (RA and Dec) or a star name."); return; }
+    request.current?.abort();
+    const ac = new AbortController();
+    request.current = ac;
+    setError(null); setBusy("Reading the position.");
+    await stopServer();
+    if (ac.signal.aborted) return;
+    try {
+      const typed = parseTypedPosition(q);
+      let ra: number, dec: number, name: string;
+      let moved: ReturnType<typeof movedWarning> = null;
+      if (typed) {
+        const pos = await get<PositionResult>("/position", { ...positionParams({ ...EMPTY_INPUTS, ...typed }), fov_arcmin: fov }, ac.signal);
+        moved = movedWarning(pos.warnings);
+        const c = archiveCoords({ ...EMPTY_INPUTS, ...typed }, pos);
+        ra = Number(c.ra); dec = Number(c.dec); name = `RA ${c.ra}°, Dec ${c.dec}°`;
+      } else {
+        const r = await get<Resolved>("/explore/resolve", { name: q }, ac.signal);
+        ra = r.ra; dec = r.dec; name = r.oname ?? q;
+      }
+      if (ac.signal.aborted) return;
+      const done = load({ ra, dec, detector, fov, label: name }, prepared, true);
+      setStale(moved);          // after load has cleared the last one; shown at once, while the pictures are still on their way
+      await done;
+    } catch (err) {
+      if (!ac.signal.aborted) { setBusy(null); setError(String((err as Error).message)); }
+    }
+  };
+
+  const pick = (id: string, name: string) => {
+    const p = prepared.find((x) => x.id === id);
+    if (p) void load({ ra: p.ra, dec: p.dec, detector: p.detector, fov: p.fov_arcmin, label: name }, prepared, true);
+  };
+  const reload = (next: Partial<Want>) => {
+    const base = want ? { ...want, limit: undefined } : offer;
+    if (next.detector) setDetector(next.detector);
+    if (next.fov) setFov(next.fov);
+    if (base) void load({ ...base, ...next }, prepared, true);
+  };
+  const cancel = () => { request.current?.abort(); setBusy(null); restore(); void stopServer(); };
+
+  const limit = film ? filmLimit(film, step) : "";
+  const here = want ? prepared.find((p) => Math.abs(p.ra - want.ra) < 1e-3 && Math.abs(p.dec - want.dec) < 1e-3) : undefined;
+  const gone = want && !here ? movedFrom(prepared, want.ra, want.dec) : undefined;
+  const bar = film ? scaleBar(film, zoom) : null;
+  const marks = stars && film?.gaia?.status === "ok" && now ? gaiaOnFrame(film, now.mjd) : [];
+  // The predictions belong to one day's picture: another frame, film or view hides them.
+  const knownKey = film && now ? `${film.ra},${film.dec},${film.fov_arcmin},${now.mjd}` : "";
+  const found = known && known.key === knownKey && step === "days" ? known.answer : null;
+  const rocks = film && found?.status === "ok" ? knownOnFrame(film, found.objects) : [];
+  const askKnown = async () => {
+    if (!film || !now) return;
+    const run = ++knownRun.current;
+    const params = { ra: film.ra, dec: film.dec, fov_arcmin: film.fov_arcmin, mjd: now.mjd };
+    const unavailable: Known = { status: "unavailable", objects: [], limit_mag: 0, source: "" };
+    const keep = (answer: Known) => setKnown({ key: knownKey, answer });
+    setPlaying(false);
+    keep({ ...unavailable, status: "working" });
+    for (let n = 0; n < KNOWN_TRIES; n += 1) {
+      let answer: Known;
+      try { answer = await get<Known>("/sky/known", params); }
+      catch { answer = unavailable; }
+      if (run !== knownRun.current) return;
+      keep(answer);
+      if (answer.status !== "working") return;
+      await new Promise((resolve) => setTimeout(resolve, KNOWN_WAIT_MS));
+      if (run !== knownRun.current) return;
+    }
+    keep(unavailable);
+  };
+
+  return (
+    <section className="card sky-player" aria-labelledby="sky-h" data-testid="sky-player">
+      <h1 id="sky-h">Watch the sky change</h1>
+      <p className="hint">NASA's SPHEREx photographs the sky again and again. See any place as a short video.</p>
+      <form className="row sky-form" onSubmit={submit}>
+        <label className="sky-where">RA and Dec, or a name
+          <input data-testid="sky-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="08h55m10.8s -07d14m42s" maxLength={64} autoComplete="off" />
+        </label>
+        <button type="submit" className="primary" data-testid="sky-go">Show pictures</button>
+      </form>
+      {prepared.length > 0 && (
+        <div className="presets" role="group" aria-label="Ready-made examples">
+          {CHALLENGE_TARGETS.filter((t) => prepared.some((p) => p.id === t.id)).map((t) => (
+            <button key={t.id} type="button" className="preset" data-testid={`sky-target-${t.id}`} title={t.tip} aria-pressed={label === t.name} onClick={() => pick(t.id, t.name)}>{t.name}</button>
+          ))}
+        </div>
+      )}
+      {offer && !busy && (
+        <p data-testid="sky-offer">This link points to {offer.label}. <button type="button" onClick={() => void load(offer, prepared, false)}>Load its pictures</button></p>
+      )}
+      {busy && <p className="hint" role="status" data-testid="sky-busy">{busy} <button type="button" onClick={cancel}>Stop</button></p>}
+      {error && <p className="warn" role="alert" data-testid="sky-error">{error}</p>}
+      {stale && (
+        <p className="warn" data-testid="sky-stale">{stale.text}{" "}
+          {prepared.some((x) => x.id === stale.id) && <button type="button" onClick={() => pick(stale.id!, CHALLENGE_TARGETS.find((t) => t.id === stale.id)?.name ?? stale.id!)}>Show it where it is now</button>}</p>
+      )}
+      {film && filmNotice(film) && <p className="warn" data-testid="sky-partial">{filmNotice(film)}</p>}
+      {here?.note && !busy && <p className="hint" data-testid="sky-note">{here.note}</p>}
+      {gone && !busy && (
+        <p data-testid="sky-moved">{CHALLENGE_TARGETS.find((t) => t.id === gone.id)?.name} has moved since it was at this position.{" "}
+          <button type="button" onClick={() => pick(gone.id, CHALLENGE_TARGETS.find((t) => t.id === gone.id)?.name ?? gone.id)}>Show it where it is now</button></p>
+      )}
+      {film && limit && <p className="warn" data-testid="sky-limit">{limit}</p>}
+      {film && want && !busy && canAddExposures(film, want.limit !== undefined) && (
+        <p className="hint" data-testid="sky-quick">A quick look: {film.n_exposures} of {film.n_available} exposures.{" "}
+          <button type="button" onClick={() => void load({ ...want, limit: ALL_EXPOSURES }, prepared, false)}>Add more, up to {ALL_EXPOSURES} (slower)</button></p>
+      )}
+      {film && want?.limit !== undefined && film.limit < Math.min(ALL_EXPOSURES, film.n_available) && (
+        <p className="hint">This server shows at most {film.limit} exposures of a new position.</p>
+      )}
+      {film && now && (
+        <div className="sky-stage">
+          <figure>
+            <div className={zoom > 1 ? "film-view zoomed" : "film-view"} data-testid="sky-view" role="group" tabIndex={zoom > 1 ? 0 : -1}
+              aria-label={zoom > 1 ? `Picture magnified ${zoom} times. Arrow keys or dragging move the view.` : "Picture"}
+              onKeyDown={panKeys} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+              <div className="film-zoom" data-testid="sky-zoomed" style={{ transform: `scale(${zoom}) translate(${pan.x}%, ${pan.y}%)`, ["--z" as string]: zoom }}>
+                <img className="sky" data-testid="sky-frame" draggable={false} src={change ? now.change_png : now.png}
+                  alt={`${label} on ${frameDates(now)}, ${frameWavelength(now)}${change ? ", showing what differs from the first picture" : ""}`} />
+                {mark && <span className="sky-mark" aria-hidden="true" />}
+                {marks.map((g) => (
+                  <span key={g.id} className={g.fast ? "gaia-star fast" : "gaia-star"} data-testid="sky-gaia-star" style={{ left: `${g.left}%`, top: `${g.top}%` }}
+                    title={`Gaia DR3 ${g.id}${g.g !== null ? `, G ${g.g.toFixed(1)}` : ""}`} aria-hidden="true" />
+                ))}
+                {rocks.map((o) => (
+                  <span key={o.name} className="known-object" data-testid="sky-known-object" style={{ left: `${o.left}%`, top: `${o.top}%` }} title={o.name} aria-hidden="true" />
+                ))}
+              </div>
+              <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
+              {bar && <span className="sky-scale" style={{ width: `${bar.percent}%` }} aria-hidden="true">{bar.label}</span>}
+            </div>
+            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · {i + 1} of {frames.length}</figcaption>
+          </figure>
+          <div className="sky-controls">
+            <div className="row" role="group" aria-label="Playback">
+              <button type="button" onClick={() => move(-1)} disabled={frames.length < 2} aria-label="Previous picture">◀</button>
+              <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)} disabled={frames.length < 2}>{playing ? "Pause" : "Play"}</button>
+              <button type="button" onClick={() => move(1)} disabled={frames.length < 2} aria-label="Next picture">▶</button>
+              <label>Speed
+                <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s) => <option key={s.ms} value={s.ms}>{s.label}</option>)}</select>
+              </label>
+            </div>
+            <div className="row" role="group" aria-label="Magnification">
+              {ZOOMS.map((z) => <button key={z} type="button" data-testid={`sky-zoom-${z}`} aria-pressed={zoom === z} onClick={() => zoomTo(z)}>{z}×</button>)}
+            </div>
+            <label>Time
+              <input type="range" data-testid="sky-scrub" min={0} max={Math.max(frames.length - 1, 0)} value={i} aria-valuetext={frameDates(now)}
+                onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }} />
+            </label>
+            <label>One picture per
+              <select data-testid="sky-step" value={step} onChange={(e) => void chooseStep(e.target.value as Step)}>
+                <option value="visits">visit</option>
+                <option value="days">day (hours to days apart)</option>
+              </select>
+            </label>
+            <label className="sky-check"><input type="checkbox" data-testid="sky-change" checked={change} onChange={(e) => setChange(e.target.checked)} /> Show what changed</label>
+            {change && <p className="hint">Orange appeared since the first picture. Blue went away.</p>}
+            <label className="sky-check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark the chosen place</label>
+            {film.gaia?.status === "ok" && <label className="sky-check"><input type="checkbox" data-testid="sky-gaia" checked={stars} onChange={(e) => setStars(e.target.checked)} /> Show catalogued stars (Gaia)</label>}
+            {stars && <p className="hint">Squares: where the Gaia catalogue puts its brightest stars on this date. A star that moves fast has a dashed square. Gaia sees visible light, so faint red objects are missing. Star positions: ESA/Gaia/DPAC.</p>}
+            {step === "days" && <button type="button" data-testid="sky-known" disabled={found?.status === "working"} onClick={() => void askKnown()}>Find known asteroids on this day</button>}
+            {found && <p className="hint" role="status" data-testid="sky-known-status">{knownWords(found, rocks.length)}</p>}
+            {rocks.length > 0 && <ul data-testid="sky-known-list">{rocks.map((o) => <li key={o.name}>{o.name}{o.v !== null ? `, V ${o.v.toFixed(1)}` : ""}{o.rate_arcsec_h !== null ? `, moving ${o.rate_arcsec_h.toFixed(0)} arcsec an hour` : ""}</li>)}</ul>}
+            {stars && marks.length > 0 && (
+              <details data-testid="sky-gaia-list"><summary>The {marks.length} squares as a list</summary>
+                <ul>{marks.map((g) => <li key={g.id}>{g.g !== null ? `G ${g.g.toFixed(1)}` : "brightness unknown"}: {offsetWords(film, g)} of the centre{g.fast ? ", moves fast" : ""}</li>)}</ul>
+              </details>
+            )}
+            {canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
+          </div>
+        </div>
+      )}
+      {(film || offer || error) && (
+        <details className="sky-more">
+          <summary>More choices and where this comes from</summary>
+          <div className="row">
+            <label>Width of the picture
+              <select data-testid="sky-fov" value={fov} onChange={(e) => reload({ fov: Number(e.target.value) })}>{FIELDS_ARCMIN.map((f) => <option key={f} value={f}>{f} arcminutes</option>)}</select>
+            </label>
+            <label>Infrared colour (wavelength)
+              <select data-testid="sky-detector" value={detector} onChange={(e) => reload({ detector: e.target.value })}>{DETECTORS.map((d) => <option key={d.id} value={d.id}>{d.um} µm</option>)}</select>
+            </label>
+          </div>
+          {film && (
+            <p className="hint" data-testid="sky-provenance">
+              {film.n_exposures} exposures of {film.n_available} listed{film.n_failed ? `, ${film.n_failed} could not be downloaded` : ""}. {film.data.source}. DOI: {film.data.doi.join(", ")}.
+              The pictures are turned so north is up and resampled for viewing. They are not measurements.{film.days_truncated ? ` The day view shows ${film.days.length} of the days, spread over the whole time.` : ""}
+            </p>
+          )}
+          {film && now && <button type="button" onClick={() => {
+            const record = frameRecord(film, step, now, change);
+            download(new Blob([JSON.stringify(record, null, 2)], {type: "application/json"}),
+              `hipparchus-${film.detector}-${now.mjd}.json`);
+          }}>Save this frame’s sources (JSON)</button>}
+        </details>
+      )}
+      {film?.centre_no_data && now && <p className="hint" data-testid="sky-saturated">Part of the middle of the picture has no data. A very bright star that saturates the camera can cause this; so can a bad pixel or the edge of a cutout.</p>}
+      {film && wavelengthCaution(frames) && <p className="hint" data-testid="sky-wavelength">Wavelengths differ between pictures: trust movement more than brightness.</p>}
+    </section>
+  );
+}

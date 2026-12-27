@@ -25,8 +25,8 @@ The first analysis of any other position downloads its cutouts (1-4 minutes, abo
 after that it is cached. If IRSA is slow or returns errors, the saved listing
 for the preset targets is used and labelled as cached.
 
-This is a shared free server, so it has limits: a few analyses per visitor per
-hour, at most two running at once, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
+This is a shared free server, so it has limits: at most 10 analyses per visitor per
+hour, one running at a time, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
 see "busy" or "too many requests", wait a minute and try again.
 
 Judge Mode (static results page, no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/

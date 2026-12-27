@@ -161,9 +161,14 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.ok(!before.equals(shown), "the canvas changes when the map is on");
     assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1σ values/);
     // the hover read-out names the quantity and unit
-    const b = await canvas.boundingBox();
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read").innerText(), /1σ [0-9.e-]+ MJy\/sr/);
+    // The canvas can still be redrawing and the page shifting (the legend has just appeared): hover where it now is until the read-out answers.
+    const read = page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read");
+    for (let attempt = 0; attempt < 10 && !/1σ/.test(await read.innerText()); attempt++) {
+      await page.mouse.move(0, 0);
+      await canvas.hover();
+      await page.waitForTimeout(200);
+    }
+    assert.match(await read.innerText(), /1σ [0-9.e-]+ MJy\/sr/);
     await page.getByTestId("ov-sigma").uncheck();
     assert.equal(await canvas.getAttribute("aria-label"), plain);
     assert.equal((await status(page).innerText()).trim(), "");

@@ -3,6 +3,77 @@ AI-generated
 HIPPARCHUS
 by AETHENOVA
 Tools
+Watch the sky change
+NASA's SPHEREx photographs the sky again and again. See any place as a short video.
+RA and Dec, or a name
+Show pictures
+Barnard's Star
+Epsilon Indi B
+WISE 0855
+RW Aurigae
+R Draconis
+N ↑ ← E
+1′
+Barnard's Star
+·
+2025-08-15 to 2025-08-27
+·
+4.41–5.00 µm
+·
+1
+of
+4
+◀
+Play
+▶
+Speed
+Slow
+Normal
+Fast
+1
+×
+2
+×
+4
+×
+Time
+One picture per
+visit
+day (hours to days apart)
+Show what changed
+Mark the chosen place
+Show catalogued stars (Gaia)
+More choices and where this comes from
+Width of the picture
+3
+arcminutes
+6
+arcminutes
+12
+arcminutes
+Infrared colour (wavelength)
+0.75–1.1
+µm
+1.1–1.6
+µm
+1.6–2.4
+µm
+2.4–3.8
+µm
+3.8–4.4
+µm
+4.4–5.0
+µm
+58
+exposures of
+58
+listed
+.
+NASA/IPAC Infrared Science Archive, SPHEREx Level-2 spectral images
+. DOI:
+10.26131/IRSA678, 10.26131/IRSA662
+. The pictures are turned so north is up and resampled for viewing. They are not measurements.
+Wavelengths differ between pictures: trust movement more than brightness.
 Has this star really changed?
 We line up NASA's photos of a star from different dates and tell you plainly what we see.
 Pick a star

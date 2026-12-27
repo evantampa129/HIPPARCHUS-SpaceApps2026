@@ -1,7 +1,7 @@
 import { floorsInMag } from "./magnitude";
 import m from "./methodPage.json";
+import { blob } from "./repoLinks";
 
-const REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/";
 
 /** "Method in one page" for experts: every constant is read from the code by backend/scripts/make_method_page.py. */
 export default function Method({ onBack }: { onBack: () => void }) {
@@ -25,7 +25,7 @@ export default function Method({ onBack }: { onBack: () => void }) {
       <h3>What is frozen</h3>
       <ul>{m.frozen.map((t) => <li key={t}>{t}</li>)}</ul>
       <h3>Evidence</h3>
-      <ul>{m.evidence.map(([l, p]) => <li key={p}><a href={REPO + p} target="_blank" rel="noreferrer">{l}</a></li>)}</ul>
+      <ul>{m.evidence.map(([l, p]) => <li key={p}><a href={blob(p)} target="_blank" rel="noreferrer">{l}</a></li>)}</ul>
     </section>
   );
 }

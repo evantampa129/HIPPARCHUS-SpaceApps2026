@@ -152,7 +152,7 @@ within the same visit, minutes apart, where only the wavelength differs
 
 ## Proof
 
-Every public number has a row in [CLAIMS.md](../CLAIMS.md): where it is stated, the evidence file and field it comes from, and the test that guards it.
+The main public numbers are listed in [NUMBERS.md](NUMBERS.md), with the evidence file each one is read from.
 
 - **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show a likely change (×2.56 at 0.76 µm, photos 371 days apart; SPHEREx does not separate RW Aur A and B, so the measurement includes both). A comparison star in the same two photos differs by 14% ± 9% (outside the 2.3% central floor, which is what the rule checks it against; with ±9% it is only about 1.4σ from no change). A comparison star shows whether two photos are on the same brightness scale, so a calibration shift cannot be ruled out and we call it likely, not confirmed. The other 1,532 pairs are refused with a reason ([`rw_aur_spherex-d1.json`](../submission/evidence/rw_aur_spherex-d1.json)).
 - **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](../submission/evidence/external_check_rw_aur.json), [proposal](EXTERNAL_CHECK_PROPOSAL.md)). ASAS-SN is acknowledged below.
@@ -885,7 +885,7 @@ the stability checks and the pre-registered benchmark, all run on our machines. 
 methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
 reviewed and ran all code before using it, and we are responsible for every claim.
 
-What is finished and what is experimental: [CLAIMS.md](../CLAIMS.md) (every claim with its status) and [docs/LIMITATIONS.md](LIMITATIONS.md).
+What is finished and what is experimental: [docs/LIMITATIONS.md](LIMITATIONS.md).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).

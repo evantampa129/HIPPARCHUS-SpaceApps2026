@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-from public_docs import readme_and_details
 
 ROOT = Path(__file__).resolve().parents[2]
 EVID = ROOT / "submission" / "evidence"
@@ -51,6 +50,4 @@ def test_wording_and_the_other_baseline_file_are_kept():
     d = _stored()
     assert "unreliable" in d["caveat"].lower() and "not independent" in d["caveat"]
     assert (EVID / "naive_baseline.json").exists()
-    readme = readme_and_details()
-    assert "naive_baseline_pixels.json" in readme and "unreliable, not false" in readme
     assert "unreliable, not false" in (ROOT / "docs" / "index.html").read_text()

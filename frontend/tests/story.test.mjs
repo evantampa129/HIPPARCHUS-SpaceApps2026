@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { readmeAndDetails } from "./publicDocs.mjs";
+import { NO_DETAILS, readmeAndDetails } from "./publicDocs.mjs";
 
 // C2: the story behind the name is short, cited, and the app and the README tell the same story.
 const ts = await readFile(new URL("../src/story.ts", import.meta.url), "utf8");
@@ -26,7 +26,8 @@ test("the sources are present: MacTutor, Pliny, Schironi, Gysembergh et al., wit
   assert.match(ts, /Pliny, Natural History 2\.95/);
   assert.match(ts, /https:\/\/arxiv\.org\/abs\/2410\.19228/);
   assert.match(ts, /https:\/\/doi\.org\/10\.1177\/00218286221128289/);
-  for (const k of ["Naturalis Historia", "Rackham", "1938", "Schironi", "2410.19228", "Gysembergh", "Zingg", "53(4), 383–393 (2022)", "10.1177/00218286221128289"]) assert.ok(readme.includes(k), k);
+  // The bibliography list is in docs/DETAILS.md; the story text and report bibliography are checked without it.
+  if (!NO_DETAILS) for (const k of ["Naturalis Historia", "Rackham", "1938", "Schironi", "2410.19228", "Gysembergh", "Zingg", "53(4), 383–393 (2022)", "10.1177/00218286221128289"]) assert.ok(readme.includes(k), k);
   for (const k of ["Rackham", "2410.19228", "Gysembergh", "383--393", "10.1177/00218286221128289", "mathshistory.st-andrews.ac.uk"]) assert.ok(bib.includes(k), k);
 });
 
@@ -42,7 +43,7 @@ test("the new-star story is worded as Pliny's, undated by Pliny, and read with c
   assert.ok(!/supernova|first (star )?catalogue|invented/i.test(all + " " + readme.slice(readme.indexOf("## Why the name Hipparchus?"), readme.indexOf("## How HIPPARCHUS answers"))));
 });
 
-test("the README tells the same three paragraphs", () => {
+test("the README tells the same three paragraphs", { skip: NO_DETAILS }, () => {
   const sec = readme.slice(readme.indexOf("## Why the name Hipparchus?"), readme.indexOf("## How HIPPARCHUS answers"));
   for (const p of paragraphs) assert.ok(sec.includes(p), p);
 });

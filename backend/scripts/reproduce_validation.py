@@ -12,6 +12,7 @@ We go through the API, as the web app does, so the timings are the ones a user
 sees. Cutouts come from the verified cache; we query the archive listing live.
 """
 
+import argparse
 import json
 import subprocess
 import sys
@@ -38,7 +39,8 @@ def pct(xs):
 
 
 # Run every target through the API and write the validation report with timings.
-def main():
+def main(output_dir=OUT):
+    output_dir.mkdir(parents=True, exist_ok=True)
     client = TestClient(api.app)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     report = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "code_commit": commit,
@@ -73,7 +75,7 @@ def main():
                                  "bandwidth_um": e.bandwidth_um, "flux": p["flux"], "flux_err": p["flux_err"]})
 
         g = graph.build(pub)
-        (OUT / f"graph_{t['id']}_{t['detector'].lower()}.json").write_text(json.dumps(g, indent=1))
+        (output_dir / f"graph_{t['id']}_{t['detector'].lower()}.json").write_text(json.dumps(g, indent=1))
 
         # API latency for the requests the app makes after the analysis.
         usable = [e.obs_id for e in full["_epochs"]][:10]
@@ -100,9 +102,11 @@ def main():
 
     report["all_targets"] = {"null_test": V.null_summary(all_z), "injection_SIMULATED": V.recovery_curve(all_inj),
                              "api_latency": {k: pct(v) for k, v in lat.items() if v}}
-    (OUT / "validation.json").write_text(json.dumps(report, indent=1))
+    (output_dir / "validation.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report["all_targets"], indent=1))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=OUT, help="directory for graphs, timings and validation results")
+    main(parser.parse_args().output_dir)

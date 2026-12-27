@@ -16,7 +16,7 @@ Slides (PDF)
 seven slides
 Open the live app
 pick a star
-⬇ Download everything (zip, 9.0 MB)
+⬇ Download everything (zip, 9.6 MB)
 : report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.
 For teachers and testers:
 classroom worksheet (PDF)
@@ -455,6 +455,13 @@ What is next:
 A colour closer to SPHEREx would help.
 Evidence:
 external_check_rw_aur.json
+The significance has a ceiling that depends on the order of the two exposures.
+The score is S = (R − 1) / √(σ
+R
+2
++ (f·R)
+2
+), so it can never exceed |R − 1| / (f·R), however good the data are. With f = 0.10 a ×2 change reaches at most 5σ and a ×½ change at most 10σ. The same pair of measurements can therefore score differently when the exposures swap places. This changes no published verdict.
 Secondary check (Benjamini–Hochberg, q = 0.05, pre-registered for round 2; the main verdict is unchanged): RW Aur, 8 pairs: change flagged; WISE 0855, 27 pairs: no change flagged; Barnard's Star, no pair to test.
 One verdict per target
 One verdict per target
@@ -1373,7 +1380,7 @@ control star
 * Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 8 pairs tested, the chance of any false 5σ event is 4.6e-06 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
-On 24 further control stars in one 1.1° patch (not representative of the whole sky) the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
+On 24 further control stars in one 1.1° patch (not representative of the whole sky, so the interval that follows does not describe all of it) the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
 Challenged: stability fingerprint
 robust
 brightened by at least ×1.5 at ≥ 5σ in some pair
@@ -1774,7 +1781,7 @@ n/a (S/N<5)
 * Formal error plus the control-star calibration floor (central 2.3% (0.025 mag), conservative 10.0% (0.10 mag); N=6 control ratios, poorly constrained); blank where the pair has no usable flux. Blank control star: none passed the criteria in that pair.
 Uncertainty
 Each σ is the formal error from the SPHEREx variance planes, propagated through sky subtraction and reprojection (checked: blank-sky null test spread 0.91, ideal 1). The calibration floors (central 2.3%, conservative 10.0%, from control stars) are shown separately. With 27 pairs tested, the chance of any false 5σ event is 1.5e-05 if the tests were independent with Gaussian errors. They are not fully independent (pairs share epochs), so this is a rough guide; formal σ values also leave out calibration systematics.
-On 24 further control stars in one 1.1° patch (not representative of the whole sky) the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
+On 24 further control stars in one 1.1° patch (not representative of the whole sky, so the interval that follows does not describe all of it) the pooled floor measured 3.1% (68% interval 3.0% to 3.3%), above the published 2.3%. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).
 Challenged: stability fingerprint
 robust
 no pair changes by ≥ 5σ

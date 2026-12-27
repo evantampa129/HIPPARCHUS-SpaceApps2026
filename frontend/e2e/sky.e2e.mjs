@@ -1,0 +1,194 @@
+// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// The sky film on the front door, on the shipped films of the five challenge targets, offline: first picture without a click, playback controls,
+// a moved object's position, a shared link, an honest refusal, and an axe check in both themes and on a phone.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { root, startSuite } from "./harness.mjs";
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core"), "utf8");
+
+describe("the sky film (offline, shipped films)", () => {
+  let suite;
+  before(async () => {
+    assert.ok(existsSync(join(root, "frontend", "dist", "sky", "index.json")), "the prepared films are not in the build");
+    suite = await startSuite({ probePath: "/api/targets" });
+  });
+  after(async () => { await suite?.stop(); });
+
+  const open = async (path = "/?autorun=0", viewport = { width: 1300, height: 1000 }) => {
+    const page = await suite.newPage(viewport, { mode: "explore" });
+    await page.goto(suite.base + path);
+    return page;
+  };
+  const date = (page) => page.getByTestId("sky-date").innerText();
+
+  test("a film is playing on arrival, with no click, and can be paused and stepped", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    const first = await date(page);
+    await page.waitForFunction((d) => document.querySelector('[data-testid="sky-date"]').textContent !== d, first);
+    await page.getByTestId("sky-play").click();
+    assert.equal(await page.getByTestId("sky-play").innerText(), "Play");
+    await page.getByTestId("sky-scrub").fill("0");
+    const a = await date(page), src = await page.getByTestId("sky-frame").getAttribute("src");
+    await page.getByRole("button", { name: "Next picture" }).click();
+    assert.notEqual(await date(page), a);
+    await page.getByTestId("sky-change").check();
+    assert.notEqual(await page.getByTestId("sky-frame").getAttribute("src"), src);
+    assert.match(await page.getByTestId("sky-frame").getAttribute("alt"), /what differs from the first picture/);
+    await page.close();
+  });
+
+  test("catalogued Gaia stars can be drawn over the film, and Barnard's Star's own square follows it", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    assert.equal(await page.getByTestId("sky-gaia-star").count(), 0);
+    await page.getByTestId("sky-gaia").check();
+    assert.ok((await page.getByTestId("sky-gaia-star").count()) >= 5);
+    await page.getByTestId("sky-play").click();
+    const tops = [];
+    for (const i of ["0", "3"]) {
+      await page.getByTestId("sky-scrub").fill(i);
+      tops.push(parseFloat(await page.locator(".gaia-star.fast").first().evaluate((n) => n.style.top)));
+    }
+    assert.ok(tops[1] < tops[0] - 1, `the fast star moves north between the first and last visit: ${tops}`);
+    await page.getByTestId("sky-target-r_dra").click();
+    await page.getByTestId("sky-saturated").waitFor();
+    await page.close();
+  });
+
+  test("an out-of-date position typed in is named, and the star can be shown where it is now", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    await page.getByTestId("sky-input").fill("269.452077 4.693365");     // Barnard's Star, J2000
+    await page.getByTestId("sky-go").click();
+    assert.match(await page.getByTestId("sky-stale").innerText(), /old coordinates for Barnard's Star/);
+    await page.getByTestId("sky-stale").getByRole("button").click();
+    await page.getByTestId("sky-stale").waitFor({ state: "detached" });
+    assert.match(await page.getByTestId("sky-caption").innerText(), /Barnard's Star/);
+    await page.close();
+  });
+
+  test("the picture can be magnified and moved with the keyboard, the stars read as a list, and the position taken to the measurement", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    await page.getByTestId("sky-play").click();
+    const at = () => page.getByTestId("sky-zoomed").evaluate((e) => e.style.transform);
+    await page.getByTestId("sky-zoom-4").click();
+    assert.match(await at(), /scale\(4\) translate\(0%, 0%\)/);
+    await page.getByTestId("sky-view").focus();
+    await page.keyboard.press("ArrowRight");
+    assert.match(await at(), /translate\(-10%, 0%\)/);
+    await page.getByTestId("sky-zoom-1").click();
+    assert.match(await at(), /scale\(1\) translate\(0%, 0%\)/);
+    await page.getByTestId("sky-gaia").check();
+    await page.getByTestId("sky-gaia-list").locator("summary").click();
+    assert.match(await page.getByTestId("sky-gaia-list").locator("li").first().innerText(), /G \d+\.\d: \d+″ (east|west), \d+″ (north|south) of the centre/);
+    const href = await page.getByTestId("sky-measure").getAttribute("href");
+    assert.match(href, /ra=269\.4463&dec=4\.7667&detector=SPHEREx-D6$/);
+    await page.getByTestId("sky-measure").click();
+    await page.waitForURL(/detector=SPHEREx-D6/);
+    await page.close();
+  });
+
+  test("the day view is fetched only when chosen, and then has more pictures than the visit view", async () => {
+    const page = await open();
+    const asked = [];
+    page.on("request", (r) => asked.push(r.url()));
+    await page.reload();
+    await page.getByTestId("sky-frame").waitFor();
+    assert.ok(!asked.some((u) => u.includes(".days.json")));
+    const count = async () => Number((await page.getByTestId("sky-caption").innerText()).match(/of (\d+)/)[1]);
+    const visits = await count();
+    await page.getByTestId("sky-step").selectOption("days");
+    await page.waitForFunction((n) => Number(document.querySelector('[data-testid="sky-caption"]').textContent.match(/of (\d+)/)?.[1]) > n, visits);
+    assert.ok(asked.some((u) => u.includes("barnard.days.json")));
+    await page.close();
+  });
+
+  test("known asteroids: an offline server says unavailable; a prediction is circled, listed, labelled as not a detection and gone on another day", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    assert.equal(await page.getByTestId("sky-known").count(), 0);                      // day view only
+    await page.getByTestId("sky-step").selectOption("days");
+    await page.getByTestId("sky-known").click();
+    await page.waitForFunction(() => /unavailable/.test(document.querySelector('[data-testid="sky-known-status"]')?.textContent ?? ""));
+    assert.equal(await page.getByTestId("sky-known-object").count(), 0);
+    await page.route("**/api/sky/known*", (route) => {
+      const q = new URL(route.request().url()).searchParams;                            // a made-up answer: one object at the centre
+      return route.fulfill({ json: { status: "ok", limit_mag: 19, source: "test",
+        objects: [{ name: "Test object", ra: Number(q.get("ra")), dec: Number(q.get("dec")), v: 12.8, rate_arcsec_h: 17 }] } });
+    });
+    await page.getByTestId("sky-known").click();
+    await page.getByTestId("sky-known-object").waitFor();
+    assert.match(await page.getByTestId("sky-known-status").innerText(), /not a detection/);
+    assert.match(await page.getByTestId("sky-known-list").innerText(), /Test object, V 12\.8, moving 17 arcsec an hour/);
+    await page.getByRole("button", { name: "Next picture" }).click();
+    assert.equal(await page.getByTestId("sky-known-object").count(), 0);
+    await page.close();
+  });
+
+  test("with reduced motion the film waits for the person", async () => {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${suite.base}/?autorun=0`);
+    await page.getByTestId("sky-frame").waitFor();
+    assert.equal(await page.getByTestId("sky-play").innerText(), "Play");
+    await page.close();
+  });
+
+  test("each of the five challenge targets plays, and the link to it can be shared", async () => {
+    const page = await open();
+    for (const id of ["barnard", "eps_indi_b", "wise0855", "rw_aur", "r_dra"]) {
+      await page.getByTestId(`sky-target-${id}`).click();
+      await page.waitForFunction((i) => document.querySelector(`[data-testid="sky-target-${i}"]`).getAttribute("aria-pressed") === "true", id);
+      assert.match(await page.getByTestId("sky-caption").innerText(), /1 of \d/);
+    }
+    assert.match(page.url(), /sky=248\.167233,66\.755024,D3,6/);
+    const again = await open(new URL(page.url()).search);
+    await again.getByTestId("sky-frame").waitFor();
+    assert.match(await again.getByTestId("sky-caption").innerText(), /R Draconis/);
+    await page.close();
+    await again.close();
+  });
+
+  test("the challenge's own WISE 0855 position: the page says the object has moved and shows where it is now", async () => {
+    const page = await open("/?autorun=0&sky=133.795129,-7.245147,D6,6");
+    await page.getByTestId("sky-offer").waitFor();
+    await page.getByRole("button", { name: "Load its pictures" }).click();
+    await page.getByTestId("sky-moved").waitFor();
+    await page.getByRole("button", { name: "Show it where it is now" }).click();
+    await page.getByTestId("sky-note").waitFor();
+    assert.match(await page.getByTestId("sky-caption").innerText(), /WISE 0855/);
+    await page.close();
+  });
+
+  test("a position this offline server cannot fetch is refused in words, with no picture standing in for it", async () => {
+    const page = await open();
+    await page.getByTestId("sky-frame").waitFor();
+    await page.getByTestId("sky-input").fill("10.0 20.0");
+    await page.getByTestId("sky-go").click();
+    await page.getByTestId("sky-error").waitFor({ timeout: 30000 });
+    assert.equal(await page.getByTestId("sky-frame").count(), 0);
+    await page.close();
+  });
+
+  for (const [theme, width] of [["light", 1300], ["dark", 1300], ["light", 390], ["dark", 390]]) {
+    test(`axe finds no violation in the film block; no sideways scroll (${theme}, ${width} px)`, async () => {
+      const page = await open("/?autorun=0", { width, height: 900 });
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await page.getByTestId("sky-frame").waitFor();
+      await page.getByTestId("sky-play").click();
+      await page.locator(".sky-more summary").click();
+      await page.addScriptTag({ content: axeSource });
+      const bad = await page.evaluate(async () => (await window.axe.run(document.querySelector('[data-testid="sky-player"]'))).violations
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`));
+      assert.deepEqual(bad, []);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "sideways scroll");
+      await page.close();
+    });
+  }
+});

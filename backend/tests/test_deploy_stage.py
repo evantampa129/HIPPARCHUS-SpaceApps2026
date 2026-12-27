@@ -70,6 +70,46 @@ def test_every_file_the_candidates_and_evidence_routes_read_is_staged(tmp_path):
         assert not missing, f"{mode}: not staged: {missing}"
 
 
+def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
+    """The script copies whole folders. A held-back file present in the working tree must not reach the public image. Uses a copy of the repository
+    with made-up contents, so no real held-back file is read or written."""
+    import shutil
+
+    repo = tmp_path / "repo"
+    # Stage in a small fixture. Keep private benchmark inputs and the local science cache out of it.
+    repo.mkdir()
+    for name in ("backend", "deploy", "frontend", "data", "submission"):
+        (repo / name).mkdir()
+    for name in ("LICENSE", ".gitignore", "backend/pyproject.toml", "backend/scripts", "backend/hipparchus",
+                 "data/manifests", "submission/evidence", "submission/bundles", "frontend/src", "frontend/public",
+                 "frontend/index.html", "frontend/combine-host.html", "frontend/package.json", "frontend/package-lock.json",
+                 "frontend/tsconfig.json", "frontend/vite.config.ts"):
+        if (ROOT / name).is_dir():
+            shutil.copytree(ROOT / name, repo / name, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copyfile(ROOT / name, repo / name)
+    for name in ("deploy_space.sh", "constraints.txt", "cutouts_manifest.json", "Dockerfile", "Dockerfile.live",
+                 ".dockerignore", "space_README.md", "space_README_live.md"):
+        shutil.copyfile(ROOT / "deploy" / name, repo / "deploy" / name)
+    benchmark = repo / "submission/benchmark"
+    benchmark.mkdir()
+    (benchmark / "manifest.json").write_text("{}")
+    patterns = [p.lstrip("/") for p in (ROOT / ".gitignore").read_text().splitlines() if re.match(r"/?submission/benchmark/", p)]
+    assert any("calibration_coverage" in p for p in patterns)
+    planted = [p.replace("*", "planted") for p in patterns]
+    for p in planted:
+        (repo / p).parent.mkdir(parents=True, exist_ok=True)
+        (repo / p).write_text("{}")
+    for mode in ("stored", "live"):
+        target = tmp_path / mode
+        target.mkdir()
+        r = subprocess.run(["bash", str(repo / "deploy" / "deploy_space.sh"), "--stage", str(target)], capture_output=True, text=True,
+                           env={"PATH": "/usr/bin:/bin", "HIPPARCHUS_SPACE_MODE": mode}, timeout=300)
+        assert r.returncode == 0, r.stderr[-500:]
+        assert not [p for p in planted if (target / p).exists()], mode
+        assert (target / "submission" / "benchmark" / "manifest.json").is_file()
+
+
 def test_the_live_image_copies_what_the_routes_read_and_names_the_target_directory():
     docker = (ROOT / "deploy" / "Dockerfile.live").read_text()
     assert "COPY submission/benchmark submission/benchmark" in docker
@@ -185,3 +225,9 @@ def test_the_stored_only_image_bakes_the_preset_cutouts_like_the_live_image():
         assert "fetch_cutouts.py /tmp/cutouts_manifest.json data/cache" in d, name
     stored = (ROOT / "deploy" / "Dockerfile").read_text()
     assert "HIPPARCHUS_PUBLIC=1" in stored and "HIPPARCHUS_PUBLIC_LIVE" not in stored      # still stored-only: baking adds data, not outgoing access
+
+
+def test_a_docker_build_from_the_working_copy_leaves_held_back_files_out():
+    """Dockerfile.live copies whole folders under submission/, so the root .dockerignore must name every file .gitignore holds back there."""
+    held = {p.lstrip("/") for p in (ROOT / ".gitignore").read_text().splitlines() if re.match(r"/?submission/", p)}
+    assert held and held <= set((ROOT / ".dockerignore").read_text().splitlines())

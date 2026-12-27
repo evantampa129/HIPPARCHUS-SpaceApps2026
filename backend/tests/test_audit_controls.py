@@ -23,7 +23,7 @@ def test_extent_and_exclusions():
     stars = json.loads((ROOT/'submission/control_stars/targets.json').read_text())['stars']
     assert len(stars) == 24 and {cell_of(x['ra'], x['dec']) for x in stars} == {4}
     assert max(sep(a,b) for a,b in itertools.combinations(stars,2)) == pytest.approx(1.12515, abs=.00001)
-    details = (ROOT/'docs/DETAILS.md').read_text()
+    details = (ROOT/'README.md').read_text()
     assert 'one 1.1° patch' in details and 'stars are spread over the sky' not in details
     path = ROOT/'submission/blind_test_round2/targets.json'
     assert hashlib.sha256(path.read_bytes()).hexdigest() == '6e31cde5f270d2316dea4953a674fa64608715ad9a61acc4dec4e56287e1aa49'
@@ -82,20 +82,18 @@ def test_container_versions():
 
 def test_status_and_anchors():
     import re
-    pinned = ROOT / 'docs/BLIND_TEST_ROUND2_PREREGISTRATION.md'
-    assert hashlib.sha256(pinned.read_bytes()).hexdigest() == 'c44c7888051156d02ca945cdc825ebdbd4210b16b74de241f46f614ac533b742'
-    for name in ['CHANGELOG.md','docs/ROUND2_PLAN_FOR_EXPERTS.md','docs/PREREGISTRATION_BLIND_TEST_FINAL.md','docs/LIMITATIONS.md']:
-        text = (ROOT/name).read_text()
-        assert 'BLIND_TEST_STATUS.md' in text
-        assert not re.search(r'no draw has been made|nothing has been drawn', text, re.I)
+    from removed_docs import sha256_of
+    from hipparchus.repo_links import DOCS_COMMIT
+    assert sha256_of('docs/BLIND_TEST_ROUND2_PREREGISTRATION.md') == 'c44c7888051156d02ca945cdc825ebdbd4210b16b74de241f46f614ac533b742'
     html = (ROOT/'docs/index.html').read_text()
     assert "name='description'" in html and '{REPO}' not in html
     assert 'HIPPARCHUS-SpaceApps2026#how-hipparchus' not in html
-    fragments = re.findall(r'/blob/main/docs/DETAILS.md#(how-hipparchus[-a-z]+)',html)
+    assert 'drawn once' in (ROOT/'README.md').read_text()
+    fragments = re.findall(rf'/blob/{DOCS_COMMIT}/docs/DETAILS.md#(how-hipparchus[-a-z]+)', html)
     assert len(fragments) >= 3
-    titles = re.findall(r'^#+ (.+)$',(ROOT/'docs/DETAILS.md').read_text(),re.M)
-    anchors = {re.sub(r'[^a-z0-9 -]', '', title.lower()).replace(' ', '-') for title in titles}
-    assert set(fragments) <= anchors
+    # These are the two heading IDs in the immutable archived edition.
+    assert set(fragments) == {'how-hipparchus-helps-the-search-for-planet-x',
+                              'how-hipparchus-answers-the-planet-x-and-spherex-challenge'}
 
 
 def test_film_pair_and_text():

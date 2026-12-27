@@ -25,7 +25,7 @@ export default function MoverSearch({ aid, answer, onAnswer, onExample, exampleN
         {answer.example && <p className="hint" data-testid="movers-example-what"><b>Example, stored frames.</b> {answer.what ?? ""}</p>}
         <p className="hint" role="status" data-testid="movers-summary">{moversSummary(answer)} <span className="tag">EXPERIMENTAL</span></p>
         {answer.tracks.length > 0 && <ul className="hint" data-testid="movers-list">{answer.tracks.map((t) => <li key={t.id}>{trackLine(t)}</li>)}</ul>}
-        <p className="hint" data-testid="movers-how">How it works: it finds point sources in every usable frame, removes the ones that stay put, and keeps those that move along a straight, steady line over at least three visits. Limits: a short series may have too few visits, saturated or flagged stars and their frames are skipped, and a crowded field can link chance alignments. {answer.label}</p>
+        <p className="hint" data-testid="movers-how">How it works: it finds point sources in every usable frame, removes the ones that stay put, and keeps those that move along a straight, steady line over at least three visits. Limits: a short series may have too few visits, saturated or flagged stars and their frames are skipped, and a crowded field can link chance alignments. Tested with artificial movers on six short series, it missed about 1 in 4 even of the clear ones (signal-to-noise 12 to 25). The asteroid example keeps one kind of flagged pixel (OUTLIER) that this search skips, so on the example's seven frames this search does not find that asteroid. {answer.label}</p>
       </>}
     </div>
   );

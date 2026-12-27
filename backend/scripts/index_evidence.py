@@ -26,6 +26,7 @@ WRITER = {
     "zero_point_2mass_stars.json": "backend/scripts/zero_point_2mass.py",
     "zero_point_gaia_xp.json": "backend/scripts/zero_point_gaia_xp.py",
     "zero_point_gaia_xp_stars.json": "backend/scripts/zero_point_gaia_xp.py",
+    "zero_point_run_protocol.txt": None,   # written by hand before the run; the run recorded its SHA-256
     "shift_stack_real.json": "backend/scripts/shift_stack_real.py",
     "planetx_sensitivity_map.json": "backend/scripts/make_planetx_map.py",
     "assoc_graph_comparison.json": "backend/scripts/compare_graph_association.py",

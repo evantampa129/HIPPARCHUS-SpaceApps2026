@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from hipparchus import ui_checks
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 # The text of every TypeScript source file of the frontend.
@@ -56,6 +57,7 @@ def test_a_check_that_did_not_run_is_never_reported_as_passed(monkeypatch):
     assert cell["ran"] == 0 and cell["not_possible"] is None and "tripped" not in cell     # the registry has no reason: the test above would fail it
 
 
+@needs("docs/UI_CHECKS.md")
 def test_the_published_table_matches_the_stored_runs():
     t = ui_checks.table(ROOT)
     text = DOC.read_text()

@@ -11,7 +11,7 @@ REPORTS = ("report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientifi
 
 
 def test_the_dr4_release_paper_is_cited_by_its_arxiv_number():
-    for p in ("report/references.bib", "docs/RESOURCES_AND_ATTRIBUTIONS.md"):
+    for p in ("report/references.bib",):
         assert "2612.06191" in read(p) and "in preparation" not in read(p) and '"in prep."' not in read(p)
 
 
@@ -29,14 +29,13 @@ def test_cut_author_lists_say_and_others():
 
 
 def test_the_register_names_the_catalogues_and_both_nsf_awards():
-    reg, res = read("docs/RESOURCES_AND_ATTRIBUTIONS.md"), json.dumps(json.loads(read("submission/resources.json")))
+    res = json.dumps(json.loads(read("submission/resources.json")))
     for doi in ("10.3847/1538-4365/abd805", "10.3847/1538-4365/abd107", "10.3847/1538-3881/ac66d2"):
-        assert doi in reg and doi in res
-    assert "NEOSSat" in reg and "NEOSSat" in res and "Acknowledgement (NEOSSat, CADC)" in readme_and_details()
+        assert doi in res
+    assert "NEOSSat" in res and "Acknowledgement (NEOSSat, CADC)" in readme_and_details()
     for p in ("README.md", "report/hipparchus_scientific_report.tex", "backend/scripts/make_external_check.py"):
         assert "AST-2407206" in (readme_and_details() if p == "README.md" else read(p)), p
 
 
 def test_the_year_of_the_new_star_has_a_source():
-    for p in ("README.md", "frontend/src/story.ts"):
-        assert "mathshistory.st-andrews.ac.uk/BEA/hipparchus_bea.pdf" in (readme_and_details() if p == "README.md" else read(p)), p
+    assert "mathshistory.st-andrews.ac.uk/BEA/hipparchus_bea.pdf" in read("frontend/src/story.ts")

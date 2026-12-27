@@ -288,10 +288,16 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res }); });
       await open(pg);
       await pg.waitForTimeout(900);
-      await openEverything(pg);
+        await openEverything(pg);
       // The golden text records the later blink frame, which alternates every 650 ms.
       if (mode === "science" && name === "rw_aur") {
         await pg.locator(".pv").getByText("2026W37_1A_0234_2 · zoom ×1.0", { exact: true }).waitFor();
+      }
+      // The sky film plays by itself, so its caption would differ from run to run: it is paused on its first picture before the text is read.
+      if (name === "home" && mode === "explore") {
+        await pg.getByTestId("sky-play").waitFor();
+        if ((await pg.getByTestId("sky-play").innerText()) === "Pause") await pg.getByTestId("sky-play").click();
+        await pg.getByTestId("sky-scrub").fill("0");
       }
       const bad = checkGolden(`page_${mode}_${name}`, await visibleText(pg));
       if (bad) problems.push(bad);
@@ -323,7 +329,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await pg.getByTestId("movers-example").first().click();
       await pg.getByTestId("target-checks-moving").waitFor({ timeout: 30000 });
       await pg.waitForTimeout(900);
-      await openEverything(pg);
+        await openEverything(pg);
       const bad = checkGolden("page_science_kleopatra_example", await visibleText(pg));
       if (bad) problems.push(bad);
       await pg.close();

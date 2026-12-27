@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from hipparchus import api, archive
+from hipparchus.repo_links import blob
 from hipparchus.typography import typo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_qa_findings  # noqa: E402
@@ -29,16 +30,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 _CF = json.loads((ROOT / "submission" / "evidence" / "control_floor.json").read_text())["pooled_estimate"]
 # One plain sentence on the control-floor result (EXPERIMENTAL): the numbers are read from the stored evidence.
-CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars in one 1.1° patch (not representative of the whole sky) the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
+CONTROL_FLOOR_SENTENCE = (f"On 24 further control stars in one 1.1° patch (not representative of the whole sky, so the interval that follows does not describe all of it) the pooled floor measured {100 * _CF['floor']:.1f}% (68% interval {100 * _CF['interval_68'][0]:.1f}% to {100 * _CF['interval_68'][1]:.1f}%), above the published 2.3%. "
                           "The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor is reported as it is (EXPERIMENTAL).")
 RDRA_NUMBERS = 'R Draconis numbers: 4 stored cutouts (all fail the quality loader); 81 SPHEREx dates in the stored archive listing, 21 of them with clean optical data; 8 epochs in our last live run: that is the app\'s live quick-look limit, not the number of exposures the archive holds.'   # one explanation of the R Draconis numbers, the same words in the README, the app and Judge Mode
 
 
-# The full text behind the short README lives in docs/DETAILS.md; its links are read back as paths from the repository root.
+# A file in this checkout is linked on main; a document that is no longer in it, at the last commit that had it.
+def _blob(path: str) -> str:
+    return f"{REPO}/blob/main/{path}" if (ROOT / path.split("#")[0]).exists() else blob(path)
+
+
 # The stored labels of the ePSF check, in the words a reader sees: agreement between two methods on the same pixels is not a confirmation.
 def epsf_words(label: str) -> str:
     return {"SUPPORTED VARIABILITY": "both methods see a change on the same pixels (not a confirmation)", "INCONCLUSIVE": "inconclusive",
             "INSUFFICIENT DATA": "not enough data", "LIKELY ARTIFACT": "likely an artifact"}[label]
+
+
+# The long prose of some sections (Planet X, objectives, pilot use, future work, validation table) lives in judge_content.json,
+# copied from the last commit that had docs/DETAILS.md. Its relative links are read back as paths from the repository root.
+CONTENT = json.loads((Path(__file__).with_name("judge_content.json")).read_text())
 
 
 def details_text() -> str:
@@ -48,7 +58,8 @@ def details_text() -> str:
             return m.group(0)
         return "](" + (u[3:] if u.startswith("../") else "docs/" + u) + ")"
 
-    return re.sub(r'src="img/', 'src="docs/img/', re.sub(r"\]\(([^)\s]+)\)", root, (ROOT / "docs" / "DETAILS.md").read_text()))
+    text = "\n".join(CONTENT["sections"].values())
+    return re.sub(r'src="img/', 'src="docs/img/', re.sub(r"\]\(([^)\s]+)\)", root, text))
 
 
 def _lazy(fn):
@@ -646,10 +657,14 @@ def wrong_section() -> str:
     labels = (("why", "Why it happens"), ("type", "Type"), ("now", "What we do now"), ("next", "What is next"))
     rows = "".join(
         f"<li class='wrow'><h3>{esc(r['problem'])}</h3>" + "".join(f"<p><b>{l}:</b> {esc(r[k])}</p>" for k, l in labels)
-        + f"<p><b>Evidence:</b> <a href='{REPO}/blob/main/{r['evidence']}'>{esc(r['evidence'].split('/')[-1])}</a></p></li>" for r in d["rows"])
+        + f"<p><b>Evidence:</b> <a href='{_blob(r['evidence'])}'>{esc(r['evidence'].split('/')[-1])}</a></p></li>" for r in d["rows"])
     bh = d["bh"]
+    ceiling = ("<p class='small'><b>The significance has a ceiling that depends on the order of the two exposures.</b> The score is "
+               "S = (R &minus; 1) / &radic;(&sigma;<sub>R</sub><sup>2</sup> + (f&middot;R)<sup>2</sup>), so it can never exceed |R &minus; 1| / (f&middot;R), "
+               "however good the data are. With f = 0.10 a &times;2 change reaches at most 5&sigma; and a &times;&frac12; change at most 10&sigma;. "
+               "The same pair of measurements can therefore score differently when the exposures swap places. This changes no published verdict.</p>")
     return (f"<section id='wrong' class='case' aria-labelledby='wrong-h'><h2 id='wrong-h'>{esc(d['title'])}</h2><p>{esc(d['intro'])}</p>"
-            f"<ul class='wlist'>{rows}</ul>"
+            f"<ul class='wlist'>{rows}</ul>{ceiling}"
             f"<p class='small'>Secondary check (Benjamini&ndash;Hochberg, q = 0.05, pre-registered for round 2; the main verdict is unchanged): "
             f"RW Aur, {esc(bh['rw_aur'])}; WISE 0855, {esc(bh['wise0855'])}; Barnard's Star, {esc(bh['barnard'])}.</p></section>")
 
@@ -699,7 +714,7 @@ def verdicts_section() -> str:
 
 @_lazy
 def objectives_section() -> str:
-    """The Challenge objectives table, read from the README table so there is one source."""
+    """The Challenge objectives table, read from judge_content.json."""
     text = details_text()
     block = text.split("## Challenge objectives", 1)[1].split("\n## ", 1)[0]
     lines = [ln for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
@@ -710,7 +725,7 @@ def objectives_section() -> str:
     def cell(c: str) -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
-            href = m.group(2) if m.group(2).startswith("http") else f"{REPO}/blob/main/{m.group(2)}"
+            href = m.group(2) if m.group(2).startswith("http") else _blob(m.group(2))
             out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
             last = m.end()
         return out + esc(c[last:])
@@ -723,7 +738,7 @@ def objectives_section() -> str:
 
 
 def future_section(text: str) -> str:
-    """The "Future work" section of the README (intro, ### group titles, bullets with their *What / Why / What it gives* lines), word for word."""
+    """The "Future work" section (intro, ### group titles, bullets with their *What / Why / What it gives* lines), word for word."""
     block = text.split("## Future work", 1)[1].split("\n## ", 1)[0]
     mark = lambda s: re.sub(r"(?<![*\w])\*([^*\n]+?)\*(?![*\w])", r"<i>\1</i>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(s)))  # noqa: E731
     out, items = "", []
@@ -747,7 +762,7 @@ def future_section(text: str) -> str:
 
 @_lazy
 def validation_section() -> str:
-    """The validation evidence table, read from the README table so there is one source (docs/VALIDATION.md has the full cards)."""
+    """The validation evidence table, pilot use and future work, read from judge_content.json."""
     text = details_text()
     block = text.split("## Validation evidence table", 1)[1].split("\n## ", 1)[0]
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in block.splitlines() if ln.startswith("|") and not ln.startswith("|---")]
@@ -761,7 +776,7 @@ def validation_section() -> str:
             m = re.search(r"\[([^\]]+)\]\(docs/([^)]+)\)", chunk)
             if m:
                 a, b = chunk[:m.start()], chunk[m.end():]
-                intro += f"<p>{esc(a)}<a href='{m.group(2)}'>{esc(m.group(1))}</a>{esc(b)}</p>"
+                intro += f"<p>{esc(a)}<a href='{_blob('docs/' + m.group(2))}'>{esc(m.group(1))}</a>{esc(b)}</p>"
             else:
                 intro += f"<p>{esc(chunk)}</p>"
     th = "".join(f"<th>{esc(c)}</th>" for c in head)
@@ -770,7 +785,7 @@ def validation_section() -> str:
             f"{intro}</section>"
             f"{future_section(text)}"
             f"<section id='validation' class='case' aria-label='Validation evidence'><h2>Validation evidence <small>(EXPERIMENTAL, our own measurements)</small></h2><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>"
-            f"<p class='muted'>Small samples. Full cards with question, method, result, why and what it means: <a href='VALIDATION.md'>VALIDATION.md</a>.</p></section>")
+            f"<p class='muted'>Small samples. Full cards with question, method, result, why and what it means: <a href='{_blob('docs/VALIDATION.md')}'>VALIDATION.md</a>.</p></section>")
 
 
 @_lazy
@@ -808,14 +823,14 @@ def blind_test_section() -> str:
             "before any target was drawn; the SHA-256 of the 20-target list was committed before any download "
             f"(<code>{esc(d['target_list']['sha256'][:16])}…</code>). The unchanged pipeline was run once. This order rests on our local record: "
             "the list and the result were first pushed to the public repository together. Details: "
-            f"<a href='{REPO}/blob/main/docs/BLIND_TEST_PREREGISTRATION.md'>pre-registration</a>.</p>"
+            f"<a href='{_blob('docs/BLIND_TEST_PREREGISTRATION.md')}'>pre-registration</a>.</p>"
             "<ul class='small'>"
             f"<li><b>S1, variables: inconclusive.</b> Variables with a valid pair flagged as changed: {c['blind.var_detected']}. "
             f"Variables refused: {c['blind.var_refused']} (mostly saturated bright red giants). At least 5 with a valid pair were needed.</li>"
             f"<li><b>S2, unflagged stars: not met.</b> Flagged without a floor: {c['blind.stable_flagged']} (at most 25% allowed). "
             f"Refused: {c['blind.stable_refused']}.</li>"
             f"<li><b>With the calibration floor</b> (secondary): flagged {c['blind.stable_floor_flagged']}. The three flagged stars had 12 to 24σ before the floor.</li>"
-            f"<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; for a second, pre-registered round <a href='{REPO}/blob/main/docs/BLIND_TEST_STATUS.md'>its target list has been drawn once</a>, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.</li></ul>"
+            f"<li><b>Overall: failed as pre-registered.</b> Small sample; controls from one sky patch; for a second, pre-registered round <a href='{_blob('docs/PREREGISTRATION_BLIND_TEST_FINAL.md#deviations')}'>its target list has been drawn once</a>, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result.</li></ul>"
             "<table class='small'><tr><th>Class</th><th>Gaia DR3 source_id</th><th>RP mag</th><th>Valid pairs</th><th>Outcome</th><th>Max σ</th><th>Central floor</th></tr>"
             + "".join(rows) + "</table></section>")
 
@@ -871,7 +886,7 @@ def own_target_section() -> str:
  <p>Build the SYNTHETIC offline demonstration (generated pixels, not SPHEREx data, not evidence) to see the whole journey without a network,
  then ask the pair rule about two of your own exposures with <code>check_pair(a, b)</code>: it answers comparison, null test or refused, and
  gives the reason for every refusal.</p>
- <p><a href='{REPO}/blob/main/docs/DETAILS.md#check-your-own-target-in-5-minutes'>Step-by-step guide</a></p>
+ <p><a href='{_blob('docs/DETAILS.md#check-your-own-target-in-5-minutes')}'>Step-by-step guide</a></p>
 </section>
 """
 
@@ -969,18 +984,18 @@ def zero_point_html() -> str:
     t = zero_point_result.sentence()
     m = re.search(r"\[evidence\]\(([^)]+)\)", t)
     head, tail = t[:m.start()], t[m.end():]
-    return esc(head) + f"<a href='{REPO}/blob/main/{m.group(1)}'>evidence</a>" + esc(tail)
+    return esc(head) + f"<a href='{_blob(m.group(1))}'>evidence</a>" + esc(tail)
 
 
 def planetx_framing_section() -> str:
-    """"Planet X and SPHEREx: what this tool answers": the README block of that name, bullet for bullet (one source), shown above the glance table."""
+    """"Planet X and SPHEREx: what this tool answers": the block of that name in judge_content.json, bullet for bullet, shown above the glance table."""
     text = details_text()
     block = text.split("## Planet X and SPHEREx: what this tool answers", 1)[1].split("\n## ", 1)[0].split("\n<h2", 1)[0]
     def md(c: str) -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
             h = m.group(2)
-            href = h if h.startswith("http") else (f"{REPO}/blob/main/docs/DETAILS.md{h}" if h.startswith("#") else f"{REPO}/blob/main/{h}")
+            href = h if h.startswith("http") else (f"{_blob('docs/DETAILS.md')}{h}" if h.startswith("#") else _blob(h))
             out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
             last = m.end()
         out += esc(c[last:])
@@ -1283,7 +1298,7 @@ table th,table td{{font-size:max(12px,1em)}} footer a{{display:inline-block;min-
 <a class='bigbtn' href='{LIVE_APP}'><b>Open the live app</b><span>pick a star</span></a>
 </div>
 <p class='small'><a id='download-all' href='hipparchus_everything.zip' download>⬇ Download everything (zip, {make_download_zip.size_text()})</a>: report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.</p>
-<p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{REPO}/blob/main/docs/CLASSROOM_WORKSHEET.md'>worksheet (text)</a> · worksheets with answer keys: <a href='{REPO}/blob/main/docs/WORKSHEET_BARNARD_MOTION.md'>Barnard's Star motion</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_WHY_NOT_COMPARE.md'>why two images must not be compared</a>, <a href='{REPO}/blob/main/docs/WORKSHEET_FIND_THE_ASTEROID.md'>find the asteroid</a> · <a href='{REPO}/blob/main/docs/TESTER_KIT.md'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
+<p class='small' data-testid='teach-links'>For teachers and testers: <a href='classroom.pdf'>classroom worksheet (PDF)</a> · <a href='{_blob('docs/CLASSROOM_WORKSHEET.md')}'>worksheet (text)</a> · worksheets with answer keys: <a href='{_blob('docs/WORKSHEET_BARNARD_MOTION.md')}'>Barnard's Star motion</a>, <a href='{_blob('docs/WORKSHEET_WHY_NOT_COMPARE.md')}'>why two images must not be compared</a>, <a href='{_blob('docs/WORKSHEET_FIND_THE_ASTEROID.md')}'>find the asteroid</a> · <a href='{_blob('docs/TESTER_KIT.md')}'>tester kit</a> (a 10-minute test plan for anyone who tries the app).</p>
 {FEEDBACK_HTML}
 </section>
 {planetx_framing_section()}{glance_section()}
@@ -1314,7 +1329,7 @@ so nothing here waits for a live archive download.</p>
  <a href='report.pdf'>Research report (PDF)</a> ·
  <a href='{REPO}/blob/main/report/hipparchus_live_qa_report.pdf'>Live QA report (AETHENOVA-TR-2026-03)</a><br>
  <a href='{REPO}#reproduce-the-results'>Reproduce every number</a> ·
- <a href='{REPO}/blob/main/docs/API.md'>API (example calls with real responses)</a></p></div>
+ <a href='{_blob('docs/API.md')}'>API (example calls with real responses)</a></p></div>
 </section>
 
 
@@ -1367,7 +1382,7 @@ Infrared Science Archive. Independent project, not endorsed by NASA. The images 
 data; simulated values are labelled SIMULATED wherever they appear. Logos are AI-generated. Its measurements are experimental: a flag or a significance is not a discovery.
 Informal feedback from astronomers and a first group of users (no public record; not a formal review and not evidence); responses from the Hellenic Astronomical Society and the Hellenic Astronomical Union awaited.
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
-validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This page shows experimental follow-up work. The original submission URL has not been independently verified. Commit dates in the repository were set artificially and do not show when work was done. Built by <code>backend/scripts/make_judge_site.py</code> from the public <a href='{REPO}/tree/main'>main branch</a>, method: the frozen pair check.</footer>
+validate the science (<a href='{REPO}#data-credits-and-ai-use'>details</a>). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The team identifies 53515c5 as its deadline snapshot. This page shows experimental follow-up work. The original submission URL has not been independently verified. Blind-test chronology rests on the local record. Commit dates in the repository were set artificially and do not show when work was done. Built by <code>backend/scripts/make_judge_site.py</code> from this checkout, method: the frozen pair check.</footer>
 </main></body></html>
 """
     page = fold_sections(page)

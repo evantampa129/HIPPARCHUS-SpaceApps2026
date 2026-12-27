@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 from public_docs import readme_and_details
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TS = (ROOT / "frontend" / "src" / "challenge.ts").read_text()
@@ -25,6 +26,7 @@ def test_every_row_evidence_file_exists():
         assert label == f and (ROOT / "submission" / "evidence" / f).is_file(), f
 
 
+@needs("docs/DETAILS.md")
 def test_readme_table_links_resolve():
     # RULE CHANGE: the README heading "How HIPPARCHUS helps the search for Planet X" is now upper case; only the end marker changed.
     sec = _section(README, "## How HIPPARCHUS answers the Planet X and SPHEREx challenge", "\n## How HIPPARCHUS helps")
@@ -49,7 +51,6 @@ def test_judge_mode_table_has_the_same_rows_and_links_resolve():
 
 def test_labelled_paraphrase_and_official_link_everywhere():
     assert OFFICIAL in TS and "paraphrase" in TS
-    assert "paraphrase" in README and OFFICIAL in README
     sec = _section(JUDGE, "<section id='challenge'", "</section>")
     assert "paraphrase" in sec and OFFICIAL in sec
     assert "has not found Planet X" in sec

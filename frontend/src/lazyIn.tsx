@@ -12,11 +12,13 @@ export function recoverPreload() {
   window.location.reload();
 }
 
-export class LoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class LoadBoundary extends Component<{ children: ReactNode; secondary?: boolean }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
     if (!this.state.failed) return this.props.children;
+    // A secondary section sits beside a main one that offers the retry: one button for one reload.
+    if (this.props.secondary) return <p role="note">A supporting section could not load.</p>;
     return <div role="alert">
       <p>This section could not load. Check your connection and reload the page.</p>
       <button type="button" onClick={() => window.location.reload()}>Try again</button>
@@ -24,10 +26,10 @@ export class LoadBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 }
 
-export function lazyIn<T extends ComponentType<any>>(loader: () => Promise<{ default: T }>): T {
+export function lazyIn<T extends ComponentType<any>>(loader: () => Promise<{ default: T }>, secondary = false): T {
   const Section = lazy(loader) as ComponentType<any>;
   const Wrapped = (props: any) => (
-    <LoadBoundary><Suspense fallback={null}><Section {...props} /></Suspense></LoadBoundary>
+    <LoadBoundary secondary={secondary}><Suspense fallback={null}><Section {...props} /></Suspense></LoadBoundary>
   );
   return Wrapped as unknown as T;
 }

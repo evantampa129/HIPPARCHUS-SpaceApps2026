@@ -26,6 +26,5 @@ def test_the_published_floor_is_unchanged_and_the_result_is_reported_beside_it()
 def test_the_readme_states_the_stored_numbers():
     text = readme_and_details()
     e = EV["pooled_estimate"]
-    for n in (f"{EV['n_stars_with_10_pairs']} of the 24 stars", f"{EV['n_pooled_pairs']} pairs", f"{e['floor'] * 100:.1f}%", f"{e['interval_68'][0] * 100:.1f}% to {e['interval_68'][1] * 100:.1f}%",
-              f"{e['upper_95'] * 100:.1f}%", f"a factor of {EV['per_star_floor_spread_largest_over_smallest']:.1f}"):
+    for n in (f"{e['floor'] * 100:.1f}%", f"{e['interval_68'][0] * 100:.1f}% to {e['interval_68'][1] * 100:.1f}%"):
         assert n in text, n

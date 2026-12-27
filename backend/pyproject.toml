@@ -12,6 +12,7 @@ dependencies = [
     "reproject>=0.13",  # puts one epoch on the pixel grid of another before subtracting
     "scipy>=1.11",      # needed by reproject's interpolation
     "matplotlib>=3.8",  # renders the blink, difference and significance images
+    "pillow>=11",       # writes the PNG frames of the sky film and the animations
 ]
 
 [project.optional-dependencies]

@@ -36,6 +36,15 @@ def test_robust_floor_ignores_a_few_wild_outliers():
     assert A.robust_floor(d2, e, fa, fb) == pytest.approx(clean, rel=0.05)
 
 
+@pytest.mark.parametrize("names", [["fit", "reserved"], ["unregistered"]])
+def test_fit_stars_refuses_invalid_membership(tmp_path, monkeypatch, names):
+    monkeypatch.setattr(A, "BENCH", tmp_path)
+    (tmp_path / "calibration_photometric_feasibility.json").write_text(json.dumps({"fit": {"feasible_names": names}}))
+    (tmp_path / "calibration_coverage_v3.json").write_text(json.dumps({"proposed_split": {"fit": ["fit"], "holdout": ["reserved"]}}))
+    with pytest.raises(ValueError, match="registered fit split"):
+        A.fit_stars()
+
+
 @pytest.mark.skipif(not (A.BENCH / "calibration_coverage_v3.json").exists(),
                     reason="calibration_coverage_v3.json is git-ignored (names protected stars); absent in a clean clone")
 def test_the_fit_star_list_never_contains_a_protected_holdout_star():

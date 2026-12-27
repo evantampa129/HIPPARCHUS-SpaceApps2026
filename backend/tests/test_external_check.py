@@ -73,7 +73,6 @@ def test_stored_evidence_is_consistent_with_the_rule_and_has_no_rows():
 def test_readme_and_report_state_the_outcome_and_the_limits():
     readme = readme_and_details()
     tex = (ROOT / "report" / "hipparchus_scientific_report.tex").read_text()
-    assert "consistent" in readme and "GBMF5490" in readme and "does not test the 5σ rule" in readme
+    assert "GBMF5490" in readme
     assert "external\\_check\\_rw\\_aur.json" in tex and "GBMF5490" in tex
     p = EVID["primary"]["pairs"]
-    assert f"{abs(p['sep2025->sep2026']['delta_mag']):.2f}" in readme

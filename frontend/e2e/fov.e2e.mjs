@@ -257,17 +257,19 @@ describe("Field of view and shareable addresses (offline)", { skip: required ? f
     const before = await page.evaluate(() => history.length);
     await form(page).ra.fill("10.5");
     await page.waitForFunction(() => location.search.includes("ra=10.5"));
+    assert.equal(await page.evaluate(() => history.length), before, "typing pushed nothing: the form only replaces the address");
     await page.getByRole("tab", { name: "Spectral Explorer" }).click();
     await page.waitForFunction(() => location.hash === "#spectral");
     assert.match(page.url(), /ra=10\.5/);
-    assert.equal(await page.evaluate(() => history.length), before, "nothing was pushed: the Back button is not touched");
+    // RULE CHANGE: a tab change is one history step, so that Back returns to the previous tab (recovery.e2e, "Back restores the previous tools tab")
+    assert.equal(await page.evaluate(() => history.length), before + 1, "the tab change added exactly one entry");
     await page.reload();
     await page.getByRole("tab", { selected: true, name: "Spectral Explorer" }).waitFor();
     await page.getByRole("tab", { name: "Analysis" }).click();
     assert.equal(await form(page).ra.inputValue(), "10.5");
     assert.doesNotMatch(page.url(), /#/);
     await page.goBack();
-    assert.equal(page.url(), "about:blank", "Back leaves the page: it had added no entry of its own");
+    await page.getByRole("tab", { selected: true, name: "Spectral Explorer" }).waitFor();
     await page.close();
   });
 

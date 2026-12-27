@@ -3,7 +3,6 @@ import json
 import re
 from pathlib import Path
 
-from public_docs import readme_and_details
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = json.loads((ROOT / "submission" / "evidence" / "multiplicity_by_pairs.json").read_text())
@@ -30,13 +29,13 @@ def test_as_measured_groups_match_the_validation_evidence():
 def test_the_three_cases_have_8_0_and_27_pairs():
     ft = json.loads((ROOT / "submission" / "evidence" / "floor_pair_table.json").read_text())
     assert ft["n_pairs"] == 8                                               # RW Aur valid pairs
-    numbers = (ROOT / "docs" / "NUMBERS.md").read_text()
-    assert "0 of 1,653 possible pairs can be compared" in numbers           # Barnard's Star
-    assert "27 valid pairs" in numbers                                      # WISE 0855
+    pairs = {t: json.loads((ROOT / "submission" / "evidence" / n).read_text())["comparisons"] for t, n in (("barnard", "barnard_spherex-d6.json"), ("wise", "wise0855_spherex-d6.json"))}
+    assert len(pairs["barnard"]) == 0 and len(pairs["wise"]) == 27
 
 
-def test_the_note_is_in_limitations_readme_report_and_judge_mode():
-    for f in ("docs/LIMITATIONS.md", "README.md", "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/index.html"):
-        t = (readme_and_details() if f == "README.md" else (ROOT / f).read_text())
+def test_the_note_is_in_report_and_judge_mode():
+    assert re.search(r"8 valid RW Aur pairs", (ROOT / "README.md").read_text())
+    for f in ("report/HIPPARCHUS_AETHENOVA_FINAL.tex", "docs/index.html"):
+        t = (ROOT / f).read_text()
         assert re.search(r"multiplicity correction", t), f
         assert re.search(r"8 valid pairs|8, 0 and 27|has 8 valid pairs", t), f

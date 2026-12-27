@@ -58,3 +58,16 @@ test("A8 item 10: on the stored RW Aurigae pairs (8 pairs at 182, 184, 188, 371,
   assert.deepEqual(groups.map((g) => [g.label, g.points.length]), [["182\u2013188 days", 6], ["371 days", 2]]);
   assert.equal(D.defaultBaseline(groups, "p6|p6x").fellBack, true);
 });
+
+test("brighter is plotted up: a brightening pair sits above zero, a fading pair below, and the label says so", () => {
+  const [bright, faded] = D.dmPoints([pr("a", "b", 1, 1.25), pr("c", "d", 2, 0.8)]);
+  assert.ok(bright.dm < 0 && faded.dm > 0);
+  const y = (m) => D.dmY(m, -0.5, 0.5, 10, 210);   // SVG y grows downwards
+  assert.ok(y(bright.dm) < y(0) && y(faded.dm) > y(0));
+  assert.equal(y(-0.5), 10); assert.equal(y(0.5), 210); assert.equal(y(0), 110);
+  assert.match(D.DM_Y_LABEL, /\(brighter is up\)$/);
+});
+test("the calibration band of this plot has its own fill rule (without one an SVG rect renders black)", async () => {
+  const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.dm-lambda \.band\s*\{[^}]*fill:\s*var\(--accent\)/);
+});

@@ -43,13 +43,14 @@ from hipparchus.errors import CodedHTTPException, install as install_error_codes
 from hipparchus.typography import typo_deep
 from hipparchus.pipeline import analyze
 
+from hipparchus.repo_links import blob as _blob  # noqa: E402
 from hipparchus.method_info import PRIMARY_METHOD_VERSION as _METHOD_VERSION  # noqa: E402  (the primary method version named in the API description)
 
 API_DESCRIPTION = (
     "HIPPARCHUS compares SPHEREx observations of the same sky position taken at different times and reports whether a source changed, with a verdict that follows one fixed display rule. "
     f"Method version {_METHOD_VERSION}. Student project, not NASA. This page lists every route; the three read-only stored routes below (the target list, the stored result of one star "
     "and how to reproduce it) have a one-line description and one example built from stored data. Worked calls with real responses: "
-    "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/docs/API.md"
+    f"{_blob('docs/API.md')}"
 )
 app = FastAPI(title="HIPPARCHUS", version=__version__, description=API_DESCRIPTION)
 install_error_codes(app)
@@ -773,3 +774,8 @@ app.include_router(api_target_evidence.router)
 from hipparchus import api_combine
 
 app.include_router(api_combine.router)
+
+# The north-up film of a position (display only). The public guard limits it exactly like /analyze.
+from hipparchus import api_sky
+
+app.include_router(api_sky.router)
