@@ -131,6 +131,31 @@ describe("the sky film (offline, shipped films)", () => {
     await page.close();
   });
 
+  for (const theme of ["light", "dark"]) {
+    test(`the known-asteroid list on a phone: axe finds no violation and nothing scrolls sideways (${theme})`, async () => {
+      const page = await open("/?autorun=0", { width: 390, height: 900 });
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await page.route("**/api/sky/known*", (route) => {
+        const q = new URL(route.request().url()).searchParams;                          // a made-up answer with a long name
+        return route.fulfill({ json: { status: "ok", limit_mag: 19, source: "test",
+          objects: [{ name: "216 Kleopatra (A880 GB) test object with a long name", ra: Number(q.get("ra")), dec: Number(q.get("dec")), v: 12.8, rate_arcsec_h: 17 }] } });
+      });
+      await page.getByTestId("sky-frame").waitFor();
+      await page.getByTestId("sky-step").selectOption("days");
+      await page.getByTestId("sky-known").click();
+      await page.getByTestId("sky-known-object").waitFor();
+      await page.addScriptTag({ content: axeSource });
+      const bad = await page.evaluate(async () => (await window.axe.run(document.querySelector('[data-testid="sky-player"]'))).violations
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`));
+      assert.deepEqual(bad, []);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "sideways scroll");
+      const box = await page.getByTestId("sky-known").boundingBox();
+      assert.ok(box.height >= 24, `the button is ${box.height} px tall`);
+      await page.screenshot({ path: `${process.env.SKY_SHOTS ?? "/tmp"}/known_390_${theme}.png`, fullPage: false, clip: await page.getByTestId("sky-player").boundingBox() });
+      await page.close();
+    });
+  }
+
   test("with reduced motion the film waits for the person", async () => {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await page.emulateMedia({ reducedMotion: "reduce" });
