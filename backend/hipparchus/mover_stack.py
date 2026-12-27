@@ -9,7 +9,7 @@ signal of all frames along a trial trajectory before it decides anything:
   3. trial linear trajectories from pairs of weak (SEED_SNR) peaks in different visits;
   4. along each trajectory the matched-filter sums of all frames are added; the best trajectories are refined;
   5. a track is kept if the combined S/N reaches THRESHOLD, stays above LOO_THRESHOLD when the strongest visit is left
-     out, and at least MIN_VISITS visits contribute positive signal.
+     out, at least MIN_VISITS visits contribute positive signal, and the flux agrees between the visits.
 
 Frames are used whenever some of their pixels are good: a flag at the field centre does not remove a frame, and the
 OUTLIER plane is not masked (load), because the archive sets it on real moving objects. An empty answer means "none
@@ -41,11 +41,13 @@ SUB = 3                            # sub-pixel samples per pixel and axis
 MODEL_ERROR = 0.2                  # noise added per unit of static-sky surface brightness
 SEED_SNR = 2.0
 SEEDS_PER_FRAME = 25
-THRESHOLD = 7.0                    # combined S/N of a track
-LOO_THRESHOLD = 4.0                # combined S/N without the strongest visit
+THRESHOLD = 8.5                    # combined S/N of a track
+LOO_THRESHOLD = 5.0                # combined S/N without the strongest visit
 VISIT_SNR = 0.5                    # a visit "contributes" above this
 MAX_FRAME_SHARE_SNR = 8.0          # per-frame cap, in S/N, used only for the leave-one-visit-out test
-REFINE = 60
+REFINE = 40
+FLUX_SCATTER = 0.3                 # fractional flux variation between visits allowed on top of the noise
+MAX_FLUX_CHI2 = 4.0                # reduced chi-square of the visit fluxes about their mean
 MAX_TRACKS = 10
 
 
@@ -99,9 +101,11 @@ class _Geometry:
         return out[..., 0], out[..., 1]
 
     def pixel(self, xi, eta):
-        far = np.hypot(xi - self.centre[0], eta - self.centre[1]) > self.radius   # the fit is not valid out there
-        out = _design(xi / self.s, eta / self.s) @ self.to_pix_c
-        return np.where(far, -1e6, out[..., 0]), np.where(far, -1e6, out[..., 1])
+        far = (xi - self.centre[0]) ** 2 + (eta - self.centre[1]) ** 2 > self.radius ** 2   # the fit is not valid out there
+        a, b = xi / self.s, eta / self.s
+        x, y = (c[0] + a * (c[1] + a * (c[3] + a * c[6] + b * c[7]) + b * (c[4] + b * c[8])) + b * (c[2] + b * (c[5] + b * c[9]))
+                for c in self.to_pix_c.T)
+        return np.where(far, -1e6, x), np.where(far, -1e6, y)
 
 
 def _kernels(sigma_px):
@@ -195,6 +199,13 @@ def _scores(p, t_h, geo, maps, vis_onehot):
     r = np.arange(len(p))
     loo = (capped.sum(1) - capped[r, best]) / np.sqrt(np.maximum(dv.sum(1) - dv[r, best], 1e-300))
     loo = np.where(dv.sum(1) - dv[r, best] > 0, loo, 0.0)
+    # A real object shows up in every visit that looks at it: the visit fluxes must agree with their weighted mean.
+    seen = dv > 0
+    flux = np.where(seen, nv / np.maximum(dv, 1e-300), 0.0)
+    mean = num.sum(1) / np.maximum(den.sum(1), 1e-300)
+    var = 1.0 / np.maximum(dv, 1e-300) + (FLUX_SCATTER * mean[:, None]) ** 2
+    chi2 = np.sum(np.where(seen, (flux - mean[:, None]) ** 2 / var, 0.0), axis=1) / np.maximum(seen.sum(1) - 1, 1)
+    loo = np.where(chi2 <= MAX_FLUX_CHI2, loo, -np.inf)
     speed = np.hypot(p[:, 2], p[:, 3])
     total = np.where((speed >= V_MIN) & (speed <= V_MAX), total, -np.inf)
     return total, loo, n_vis
