@@ -113,7 +113,7 @@ describe how it used them). The use was as follows:
 - **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
   references, and to draft text for the README, report and slides.
 
-**After the submission.** Since the 15 November 2026 submission, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.
+**After the submission.** Since the submission at the hackathon deadline, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,

@@ -12,7 +12,7 @@ short_description: Has this star changed? NASA SPHEREx photos compared fairly.
 
 ![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)
 
-*Both team logos are AI-generated. Since the 15 November 2026 submission, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.*
+*Both team logos are AI-generated. Since the submission at the hackathon deadline, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.*
 
 Interactive version of HIPPARCHUS with saved results only: this copy downloads nothing from the archive, so it opens the
 prepared targets and their sky films and refuses a new position. Everything is read-only and uses public NASA data.

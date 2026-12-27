@@ -1029,7 +1029,7 @@ export default function App() {
             <div className="foot-cols">
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
-                <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated. Most code added after 15 November 2026 was written by AI coding assistants.</p>
+                <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated. Most code added after the hackathon deadline was written by AI coding assistants.</p>
                 {feedbackOn && <p className="foot-line" data-testid="foot-media"><FeedbackLink testid="foot-feedback" /></p>}</section>
               <section aria-labelledby="fc-judges" data-testid="foot-judges"><p className="foot-h" id="fc-judges">For judges &amp; experts</p>
                 <p className="foot-line"><a href={REPORT_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a></p>
