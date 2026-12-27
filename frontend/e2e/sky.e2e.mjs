@@ -156,6 +156,22 @@ describe("the sky film (offline, shipped films)", () => {
     });
   }
 
+  test("a slow download shows how far it is, and Stop cancels it on the server", async () => {
+    const page = await open("/?autorun=0");
+    await page.getByTestId("sky-frame").waitFor();
+    const cancelled = [];
+    await page.route("**/api/sky/frames*", () => { /* never answered: the download is still running */ });
+    await page.route("**/api/progress/*", (route) => route.fulfill({ json: { stage: "download", n: 12, downloaded: 3, checked: 3 } }));
+    await page.route("**/api/cancel/*", (route) => { cancelled.push(route.request().method()); return route.fulfill({ json: {} }); });
+    await page.goto(`${suite.base}/?autorun=0&sky=10.5,20.25,D3,6`);
+    await page.getByRole("button", { name: /Load its pictures/ }).click();             // a shared link with autorun off waits for the person
+    await page.waitForFunction(() => /downloading cutouts, 3 of 12/.test(document.querySelector('[data-testid="sky-busy"]')?.textContent ?? ""));
+    await page.getByTestId("sky-busy").getByRole("button", { name: "Stop" }).click();
+    await page.getByTestId("sky-busy").waitFor({ state: "detached" });
+    assert.deepEqual(cancelled, ["POST"]);
+    await page.close();
+  });
+
   test("with reduced motion the film waits for the person", async () => {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await page.emulateMedia({ reducedMotion: "reduce" });
