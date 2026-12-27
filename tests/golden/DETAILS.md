@@ -152,7 +152,7 @@ within the same visit, minutes apart, where only the wavelength differs
 
 ## Proof
 
-Every public number has a row in [CLAIMS.md](../CLAIMS.md): where it is stated, the evidence file and field it comes from, and the test that guards it.
+The main public numbers are listed in [NUMBERS.md](NUMBERS.md), with the evidence file each one is read from.
 
 - **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show a likely change (×2.56 at 0.76 µm, photos 371 days apart; SPHEREx does not separate RW Aur A and B, so the measurement includes both). A comparison star in the same two photos differs by 14% ± 9% (outside the 2.3% central floor, which is what the rule checks it against; with ±9% it is only about 1.4σ from no change). A comparison star shows whether two photos are on the same brightness scale, so a calibration shift cannot be ruled out and we call it likely, not confirmed. The other 1,532 pairs are refused with a reason ([`rw_aur_spherex-d1.json`](../submission/evidence/rw_aur_spherex-d1.json)).
 - **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](../submission/evidence/external_check_rw_aur.json), [proposal](EXTERNAL_CHECK_PROPOSAL.md)). ASAS-SN is acknowledged below.
@@ -873,11 +873,17 @@ describe how it used them). The use was as follows:
 
 - **Images.** The HIPPARCHUS symbol is AI-generated and carries a visible "AI-generated" watermark wherever it is shown (favicon under 64 px excepted); the wordmarks are typeset text. The footer credits also say "Logos are AI-generated." once. Each AI image is listed with its hash and review in [`docs/design/AI_ASSETS.json`](design/AI_ASSETS.json). No NASA insignia appears with them.
 
-- **Video.** AI was used to help with understanding manim library, remotion (that assembles the videos) and respective functions. The footage is real screen recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
+- **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
+  recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
+  FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
 
-- **Code.** AI helped with parts of brainstorming, better understanding of unknown functions, styling some comments and helped us build some scripts for running the tests.
+- **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
+  consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
 
-- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were harder to understand at first.
+- **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
+  references, and to draft text for the README, report and slides.
+
+**After the submission.** Since the 15 November 2026 submission, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,
@@ -885,7 +891,7 @@ the stability checks and the pre-registered benchmark, all run on our machines. 
 methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
 reviewed and ran all code before using it, and we are responsible for every claim.
 
-What is finished and what is experimental: [CLAIMS.md](../CLAIMS.md) (every claim with its status) and [docs/LIMITATIONS.md](LIMITATIONS.md).
+What is finished and what is experimental: [docs/LIMITATIONS.md](LIMITATIONS.md).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).

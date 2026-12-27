@@ -16,7 +16,7 @@ Slides (PDF)
 seven slides
 Open the live app
 pick a star
-⬇ Download everything (zip, 9.6 MB)
+⬇ Download everything (zip, 9.1 MB)
 : report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.
 For teachers and testers:
 classroom worksheet (PDF)
@@ -1877,8 +1877,6 @@ Informal feedback from astronomers and a first group of users (no public record;
 The hero art is drawn in CSS and SVG after the AI-generated AETHENOVA banner. AI tools helped with the logos, the video edit, code, method review and writing; they produced no measurement and did not
 validate the science (
 details
-). This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. This page shows experimental follow-up work. The original submission URL has not been independently verified. Commit dates in the repository were set artificially and do not show when work was done. Built by
+). Since the 15 November 2026 submission, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents. This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. The team identifies 53515c5 as its deadline snapshot. This page shows experimental follow-up work. The original submission URL has not been independently verified. Blind-test chronology rests on the local record. Commit dates in the repository were set artificially and do not show when work was done. Built by
 backend/scripts/make_judge_site.py
-from the public
-main branch
-, method: the frozen pair check.
+from this checkout, method: the frozen pair check.

@@ -103,11 +103,17 @@ describe how it used them). The use was as follows:
 
 - **Images.** The HIPPARCHUS symbol is AI-generated and carries a visible "AI-generated" watermark wherever it is shown (favicon under 64 px excepted); the wordmarks are typeset text. The footer credits also say "Logos are AI-generated." once. Each AI image is listed with its hash and review in [`docs/design/AI_ASSETS.json`](docs/design/AI_ASSETS.json). No NASA insignia appears with them.
 
-- **Video.** AI was used to help with understanding manim library, remotion (that assembles the videos) and respective functions. The footage is real screen recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
+- **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
+  recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
+  FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
 
-- **Code.** AI helped with parts of brainstorming, better understanding of unknown functions, styling some comments and helped us build some scripts for running the tests.
+- **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
+  consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
 
-- **Science.** AI was used to better organize the respective scientific references and understand parts of the theory that were harder to understand at first.
+- **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
+  references, and to draft text for the README, report and slides.
+
+**After the submission.** Since the 15 November 2026 submission, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.
 
 AI did not produce any measurement and did not validate the science. Every number comes from running our code on real
 SPHEREx images. The validation consists of the automated tests, the null tests, the SIMULATED injection-recovery tests,
