@@ -27,6 +27,7 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 // canMeasure: whether this server can run the measurement at a film's position (always on a live server; only stored targets otherwise).
 export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: number; dec: number; detector: string }) => boolean }) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
+  const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
   const [film, setFilm] = useState<Film | null>(null);
   const [label, setLabel] = useState("");
   const [want, setWant] = useState<Want | null>(null);
@@ -129,6 +130,7 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
     getJson<Prepared[]>(asset("index"), ac.signal).then((list) => {
       if (ac.signal.aborted) return;
       setPrepared(list);
+      if (!asked && !list.length) setArriving(false);
       if (request.current) return;          // the visitor was quicker than the list of prepared films
       if (asked) {
         const w = { ...asked, label: `RA ${asked.ra.toFixed(5)}°, Dec ${asked.dec.toFixed(5)}°` };
@@ -140,6 +142,7 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
         if (first) void load({ ra: first.ra, dec: first.dec, detector: first.detector, fov: first.fov_arcmin, label: CHALLENGE_TARGETS.find((t) => t.id === first.id)?.name ?? first.id }, list, false);
       }
     }).catch(() => {
+      if (!ac.signal.aborted) setArriving(false);
       if (!ac.signal.aborted && asked) setOffer({ ...asked, label: `RA ${asked.ra.toFixed(5)}°, Dec ${asked.dec.toFixed(5)}°` });
     });
     return () => { ac.abort(); request.current?.abort(); request.current = null; void stopServer(); };
@@ -265,8 +268,9 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
     keep(unavailable);
   };
 
+  // Until the first pictures (or a reason there are none) arrive, the block keeps a screenful, so what follows does not jump down the page.
   return (
-    <section className="card sky-player" aria-labelledby="sky-h" data-testid="sky-player">
+    <section className={arriving && !film && !offer && !error ? "card sky-player waiting" : "card sky-player"} aria-labelledby="sky-h" data-testid="sky-player">
       <h1 id="sky-h">Watch the sky change</h1>
       <p className="hint">NASA's SPHEREx photographs the sky again and again. See any place as a short video.</p>
       <form className="row sky-form" onSubmit={submit}>
