@@ -3,6 +3,11 @@ import json, math
 from pathlib import Path
 import numpy as np
 from scipy import stats
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend" / "scripts"))
+import dr4_relabel
+from hipparchus import ensemble_v2 as ev2
+dr4_relabel.sysrem_off()      # as the stored deep-field run did
 
 HERE = Path(__file__).resolve().parent
 SUB = HERE.parents[1]
@@ -41,6 +46,8 @@ for name, evidence, tables in (("calibration_4_fields", "method_v2_validation.js
     for field in ev["fields"]:
         t = np.load(tables / f"field_{field['field']}.npz")
         late = np.argsort(np.argsort(t["mjd"])) >= len(t["mjd"]) // 2
+        lf, sg = ev2.log_table(t["flux"], t["err"])
+        rows = ev2.false_change_rate(lf, sg, t["mjd"], ev2.pairs_from_times(t["mjd"], list(range(len(t["mjd"])))))["rows"]
         for s in field["stable_columns"]:
             for k, f in F.items():
                 got = flag(t["flux"][:, s], t["err"][:, s], f)
@@ -48,7 +55,7 @@ for name, evidence, tables in (("calibration_4_fields", "method_v2_validation.js
                     continue
                 false[k][0] += got
                 false[k][1] += 1
-                for x in step:
+                for x in step if rows[s]["verdict"] != "refused" else ():
                     changed = np.where(late, t["flux"][:, s] * float(x), t["flux"][:, s])
                     step[x][k][0] += flag(changed, t["err"][:, s], f)
                     step[x][k][1] += 1
