@@ -25,6 +25,7 @@ def html() -> str:
 <style>@page{{size:A4;margin:14mm}}body{{font-size:11pt;line-height:1.4;font-family:var(--f);color:CanvasText}}:root{{--f:system-ui,sans-serif}}
 h1{{font-size:18pt;margin:0 0 4pt}}h2{{font-size:12pt;margin:10pt 0 3pt}}li{{margin-bottom:3pt}}.s{{font-size:9pt;color:GrayText}}</style>
 <h1>Has this star really changed? A 15-minute activity</h1>
+<p><b>DRAFT: no teacher has reviewed or tried this activity yet.</b></p>
 <p class='s'>For students aged about 14 and over. One browser per pair (a phone is fine). No account and nothing to install.</p>
 <h2>Before you start (2 minutes, read aloud)</h2>
 <p>SPHEREx is a NASA infrared telescope that photographs the same star many times. HIPPARCHUS compares those photos over time. It refuses to compare two photos when the comparison would be unfair, and it says why. This is a student project, not NASA.</p>

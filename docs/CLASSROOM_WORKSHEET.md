@@ -1,5 +1,7 @@
 # Classroom activity: has this star really changed? (15 minutes)
 
+**DRAFT: no teacher has reviewed or tried this activity yet.**
+
 For students aged about 14 and over, 15 minutes, one browser per pair (a phone is fine). No account and nothing to install. This is the same activity as the one-page PDF ([classroom.pdf](classroom.pdf), the "For teachers" link in the app), with screenshots. The teacher fills in **[FORM LINK]** (optional feedback form) and **[YOUR NAME]** before handing it out.
 
 Open the app: <https://evantampa129-hipparchus.hf.space>. If it is busy or asleep, use Judge Mode, a static page with the same stored results: <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/>.

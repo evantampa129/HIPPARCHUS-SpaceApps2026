@@ -6,6 +6,12 @@ Judge Mode: the evidence behind HIPPARCHUS
 Precomputed results for three stars, nothing waits for a live archive download.
 OBSERVE → VERIFY → CHALLENGE → EXPLAIN
 Student project by team AETHENOVA, not NASA.
+It moves
+Barnard's Star, SPHEREx D6, 2025-08-15 and 2026-08-16. Gaia measures 10.4 arcseconds a year.
+Likely changed, not confirmed
+RW Aurigae, SPHEREx D1, 2025-09-02 and 2026-09-08, same scale.
+No brightness answer
+R Draconis, SPHEREx D3: too bright for the camera.
 Start here
 Play
 0:00 / 0:00
