@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Independent replication of the headline numbers: needs git and Docker, nothing else. See REPLICATE.md.
-#   ./replicate.sh [CUTOUT_FOLDER]      (default: data/cache; missing files are downloaded and every file is checked)
+# Independent replication of the headline numbers: needs git and Docker, nothing else. See docs/REPLICATE.md.
+#   ./deploy/replicate.sh [CUTOUT_FOLDER]      (default: data/cache; missing files are downloaded and every file is checked)
 # Writes replication_result.md, a result form with the run's output already in it. Nothing is sent anywhere.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 CACHE="$(mkdir -p "${1:-data/cache}" && cd "${1:-data/cache}" && pwd)"
 IMAGE=hipparchus-reproduce
 LOG="$(mktemp)"

@@ -11,6 +11,9 @@ case "$CUT" in
   vertical) ID=Vertical; D=18; CUTS="4 7 10 14.5"; WAV=ambient_vertical.wav; CAP=src/captions_vertical.ts; OUT=../hipparchus_aethenova_vertical ;;
   *) echo "unknown cut: $CUT" >&2; exit 2 ;;
 esac
+# The Manim clips are copied from their one place in the repository. The screen recording is not stored: scripts/record_app.mjs makes it.
+mkdir -p public/manim && cp ../../visualizations/manim/renders/*.mp4 public/manim/
+[ -f public/rec/app.mp4 ] || { echo "public/rec/app.mp4 is missing: run node scripts/record_app.mjs first" >&2; exit 3; }
 D=$D CUTS="$CUTS" OUT=public/audio/$WAV ./scripts/make_ambient.sh
 npx remotion render "$ID" out/raw_$CUT.mp4 --concurrency=4 --timeout=120000 --codec=h264 --crf=16 --audio-codec=aac --audio-bitrate=192k
 # Pass 1 measures, pass 2 applies the measured values (linear mode); the picture is copied untouched.

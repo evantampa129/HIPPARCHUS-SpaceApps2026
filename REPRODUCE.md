@@ -1,6 +1,6 @@
 # Reproducing the numbers in the README
 
-Someone outside the project who only wants to check the headline numbers: [REPLICATE.md](REPLICATE.md) (one command, Docker).
+Someone outside the project who only wants to check the headline numbers: [docs/REPLICATE.md](docs/REPLICATE.md) (one command, Docker).
 
 From the repository root, install the backend and fetch 166 verified files (659 MB) once before the offline run.
 

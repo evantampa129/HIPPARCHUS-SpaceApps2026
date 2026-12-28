@@ -187,10 +187,6 @@
    "sha256": "65d466e65d31c8c98b6ca7d75b42e697489cf5d05f10074cf987b17b24322583",
    "nasa_branding": "none"
   },
-  "presentation/assets/aithenova-logo.png": {
-   "sha256": "0d2e37691411708ab7e0beb2a424624dbe3f71c2e315bf51aea5a453b0dc0567",
-   "nasa_branding": "none"
-  },
   "presentation/assets/aithenova-logo_ai.png": {
    "sha256": "a710c94beb072a5bcb4763ffda5c3077a403d96777f30e47998c99acbcf4638c",
    "nasa_branding": "none"
