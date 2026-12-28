@@ -289,9 +289,10 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await open(pg);
       await pg.waitForTimeout(900);
         await openEverything(pg);
-      // The golden text records the later blink frame, which alternates every 650 ms.
+      // The golden text records the later blink frame, which alternates every 650 ms. We wait for the earlier one first, so that the later one has just
+      // appeared when it is found and the text is read well inside its 650 ms.
       if (mode === "science" && name === "rw_aur") {
-        await pg.locator(".pv").getByText("2026W37_1A_0234_2 · zoom ×1.0", { exact: true }).waitFor();
+        for (const frame of ["2026W10_2B_0591_3", "2026W37_1A_0234_2"]) await pg.locator(".pv").getByText(`${frame} · zoom ×1.0`, { exact: true }).waitFor();
       }
       // The sky film plays by itself, so its caption would differ from run to run: it is paused on its first picture before the text is read.
       if (name === "home" && mode === "explore") {
