@@ -9,8 +9,7 @@ Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* - A
 [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) ·
 [Watch the 29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true)) ·
 [Research report (PDF)](report/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) ·
-[SUBMISSION.md](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/SUBMISSION.md)
+[7-slide presentation](presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf)
 
 ![The RW Aurigae result in the app: a split view of two exposures, ×2.56, with its sentence and its limits](docs/img/tester/02_rw_aur_result.png)
 
@@ -76,7 +75,7 @@ Evidence: [`submission/evidence`](submission/evidence). Or use the [live app](ht
 
 Later: [AI-written film](docs/SKY_FILM.md).
 
-The project records reference `53515c5` at the deadline. The submitted URL has not been independently verified. The sky film and later tests are experimental follow-up. Commit dates were set artificially. The order of blind-test steps rests on local records.
+The project records reference `53515c5` at the deadline. The submitted URL has not been independently verified. The sky film and later tests are experimental follow-up. Commit dates were set artificially. The order of blind-test steps rests on local records. Item by item: [SUBMISSION.md](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/SUBMISSION.md).
 
 ## Data, credits and AI use
 
