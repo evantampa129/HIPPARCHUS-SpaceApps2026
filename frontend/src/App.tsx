@@ -1,6 +1,7 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
 const HowWrong = lazyIn(() => import("./HowWrong"));
+const Fooled = lazyIn(() => import("./Fooled"));
 const Method = lazyIn(() => import("./Method"));
 const Story = lazyIn(() => import("./Story"));
 
@@ -124,8 +125,8 @@ const VIEWS = [
   { id: "candidates", label: "Candidates" },
 ] as const;
 // Every inner page has its own address, so it can be linked, shared and left with the browser's Back button.
-type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy";
-const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy" };
+type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy" | "fooled";
+const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy", fooled: "#false-discovery" };
 // Reads which inner page the address hash names, or null for the front door.
 const pageFromHash = (h: string): Page | null => ((Object.keys(PAGE_HASH) as Page[]).find((k) => PAGE_HASH[k] === h) ?? null);
 // Reads which top-level view (Explore or Tools) the address hash names; Analysis is the default.
@@ -203,6 +204,7 @@ export default function App() {
   const [wrong, setWrong] = useState(() => pageFromHash(window.location.hash) === "wrong");   // "How we can be wrong" page
   const [about, setAbout] = useState(() => pageFromHash(window.location.hash) === "about");
   const [privacy, setPrivacy] = useState(() => pageFromHash(window.location.hash) === "privacy");   // "About the name" page (Explore); in Tools it is inline
+  const [fooled, setFooled] = useState(() => pageFromHash(window.location.hash) === "fooled");
   const [tourOpen, setTourOpen] = useState(false);
   const [film, setFilm] = useState(false);   // the in-app video window
   const filmOpener = useRef<HTMLElement | null>(null);
@@ -310,7 +312,7 @@ export default function App() {
 
   // Show one inner page (or none). The address does the navigating; this only follows it.
   const showPage = (p: Page | null) => {
-    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy");
+    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy"); setFooled(p === "fooled");
     if (p) { cancelRequest(); setRes(null); setObs(null); setError(null); setMode("explore"); setView("analysis"); window.scrollTo({ top: 0 }); }
   };
   // Leaving a page puts the plain address back as a new history entry, so Back returns to the page that was left.
@@ -685,7 +687,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy && !fooled;
   // In Tools the Planet X, Feasibility, SIMULATED and "Why the name" blocks sit above the tool, so choosing a tab seemed to change nothing on screen.
   // Choosing a tab there scrolls to the tool; with reduced motion the jump is instant.
   const scrollToTool = () => {
@@ -799,6 +801,7 @@ export default function App() {
         const t = near && targets.find((x) => x.id === near.id);
         return !!t && (!!t.evidence || (t.stored_epochs ?? 0) > 0);
       }} />}
+      {isHome && !science && <p className="fooled-open"><a className="btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Make a false discovery (1 minute)</a></p>}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <>
@@ -860,6 +863,7 @@ export default function App() {
       )}
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
+      {!embed && fooled && <Fooled onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
           <p><button type="button" className="btn" data-testid="privacy-back" onClick={closePage}>← Back</button></p>
@@ -869,7 +873,7 @@ export default function App() {
       )}
       {!embed && method && <Method onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
@@ -1022,6 +1026,7 @@ export default function App() {
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
               <a className="linkish" href={PAGE_HASH.about} data-testid="foot-about">About the name</a>
               <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
+              <a className="linkish" href={PAGE_HASH.fooled} data-testid="foot-fooled">Make a false discovery</a>
               <a className="linkish" href={PAGE_HASH.method} data-testid="foot-method">Method in one page</a>
               <a className="linkish" href={PAGE_HASH.tour} data-testid="judge-tour-open">60-second tour</a>
               <a className="linkish" href="/api/docs" target="_blank" rel="noopener noreferrer" data-testid="foot-api">API</a>

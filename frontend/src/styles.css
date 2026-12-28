@@ -883,3 +883,14 @@ small, sup, sub { font-size: max(12px, 0.85em); }
 .gaia-star { position: absolute; width: calc(14px / var(--z, 1)); height: calc(14px / var(--z, 1)); transform: translate(-50%, -50%); border: calc(1px / var(--z, 1)) solid var(--hero-text); pointer-events: auto; }
 .known-object { position: absolute; width: calc(20px / var(--z, 1)); height: calc(20px / var(--z, 1)); transform: translate(-50%, -50%); border: calc(2px / var(--z, 1)) solid var(--hero-text); border-radius: 50%; pointer-events: auto; }
 .gaia-star.fast { border-style: dashed; border-width: calc(2px / var(--z, 1)); }
+
+/* "Make a false discovery": two pictures side by side, also on a phone. */
+.fooled { max-width: 720px; }
+.fooled h3:focus { outline: none; }
+.fooled-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 12px; }
+.fooled-pictures figure { margin: 0; }
+.fooled-pictures img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; }
+.fooled-pictures figcaption { color: var(--muted); font-size: 0.85rem; }
+.fooled-big { font-size: 1.15rem; }
+.fooled button, .fooled-open .btn { min-height: 44px; }
+.fooled-open .btn { display: inline-flex; align-items: center; }

@@ -1,0 +1,35 @@
+{
+ "star": "RW Aurigae",
+ "refused": {
+  "a": "2025W36_1A_0446_3",
+  "b": "2025W36_1A_0446_4",
+  "minutes_apart": 2,
+  "wavelength_a_um": 0.819,
+  "wavelength_b_um": 0.838,
+  "percent": 30,
+  "sigma": 52.4,
+  "reason": "wavelength_mismatch"
+ },
+ "passing": {
+  "a": "2025W36_1A_0233_3",
+  "b": "2026W37_1A_0234_3",
+  "days_apart": 371,
+  "wavelength_a_um": 0.763,
+  "wavelength_b_um": 0.77,
+  "ratio": 2.56,
+  "brighter": "second",
+  "control_percent": 14
+ },
+ "counts": {
+  "clean_pairs": 153,
+  "naive_changes": 143,
+  "naive_changes_in_refused_pairs": 135,
+  "naive_changes_in_comparison_pairs": 8,
+  "comparison_pairs": 8
+ },
+ "evidence": [
+  "submission/evidence/rw_aur_spherex-d1.json",
+  "submission/evidence/naive_baseline.json",
+  "submission/evidence/validation.json"
+ ]
+}
