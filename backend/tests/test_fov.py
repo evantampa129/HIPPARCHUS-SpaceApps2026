@@ -187,7 +187,7 @@ def test_the_api_refuses_a_bad_field_with_422_and_the_message(client, value, par
 
 def test_the_field_limits_endpoint_tells_the_page_what_it_may_ask(client, stored_only):
     d = client.get("/fov").json()
-    assert d == {"default_arcmin": 3.0, "min_arcmin": 2.0, "max_arcmin": 12.0, "step_arcmin": 0.1, "stored_arcmin": [3.0], "stored_only": True, "non_default_needs_live": True}
+    assert d == {"default_arcmin": 3.0, "min_arcmin": 2.0, "max_arcmin": 12.0, "step_arcmin": 0.1, "stored_arcmin": [3.0], "stored_only": True, "non_default_needs_live": True, "classroom": False}
 
 
 # ---------------------------------------------------------------- stored-only: unavailable, nothing downloaded, nothing attempted
