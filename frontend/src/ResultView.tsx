@@ -31,6 +31,8 @@ import { ReproduceResult } from "./ReproduceResult";
 import { DownloadData } from "./DownloadData";
 import { MagLightCurve } from "./MagLightCurve";
 import { ResultSummary } from "./ResultSummary";
+import { ruleCounts } from "./ruleCounts";
+export { ruleCounts };
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
@@ -62,17 +64,6 @@ export function resultTitle(name: string, kind: ChipKind, p: Pair | null, cautio
   if (kind === "likely" && cautious) return `${name}: statistically different, but not once the cautious calibration allowance is counted. Not confirmed`;
   if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
   return `${name} ${down ? "faded" : "brightened"}`;
-}
-/** How many valid pairs reach the 5σ rule under each error model (statistical only, central floor, conservative floor); the floors count only pairs that carry one. */
-export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat: number; central: number | null; conservative: number | null } {
-  const rule = FLOOR_INFO.rule_sigma, c = r.comparisons;
-  const ge = (v: number | null | undefined) => v != null && Math.abs(v) >= rule;
-  const has = (k: "significance_with_floor" | "significance_with_floor_conservative") => c.length > 0 && c.every((p) => p[k] != null);
-  return {
-    n: c.length, stat: c.filter((p) => ge(p.significance)).length,
-    central: has("significance_with_floor") ? c.filter((p) => ge(p.significance_with_floor)).length : null,
-    conservative: has("significance_with_floor_conservative") ? c.filter((p) => ge(p.significance_with_floor_conservative)).length : null,
-  };
 }
 /** The reason of ONE pair picked from the list, in the same terms as the star's sentence but about "this pair". */
 function singlePairSentence(r: Pick<Analysis, "comparisons">, kind: ChipKind): string {

@@ -7,24 +7,14 @@ import { API, Analysis, Compat, CompatRow, Pair, observe } from "./api";
 import { prefersReducedMotion } from "./imaging";
 import CombinePanel from "./CombinePanel";
 import { words } from "./typography";
+import { useCompat } from "./useCompat";
+export { useCompat };
 
 // Compare any two epochs of an analysis. Whether two exposures may be compared is
 // decided by the backend (compare.compatibility); this file only shows its answer.
 
 // Formats a number to fixed decimals, or "n/a" when it is missing.
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
-
-// Compatibility of every other epoch with the reference epoch; null while loading or without a reference.
-export function useCompat(r: Analysis | null, ref: string | null) {
-  const [data, setData] = useState<Compat | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  useEffect(() => {
-    setData(null); setErr(null);
-    if (!ref || !r) return;
-    return observe<Compat>(`/explore/compat/${r.analysis_id}/${encodeURIComponent(ref)}`, setData, setErr);
-  }, [r?.analysis_id, ref]);
-  return { data, err };
-}
 
 // The three ways two images can be compared.
 type Mode = "side" | "blink" | "slider";

@@ -8,7 +8,7 @@ const Story = lazyIn(() => import("./Story"));
 
 import { RATIO_NA, ratioNoiseDominated } from "./noiseNote";
 import { useChartWidth } from "./useChartWidth";
-import ShiftStackPanel from "./ShiftStackPanel";
+const ShiftStackPanel = lazyIn(() => import("./ShiftStackPanel"), true);
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
@@ -22,9 +22,10 @@ const PixelViewer = lazyIn(() => import("./PixelViewer"));
 const SkyExplorer = lazyIn(() => import("./SkyExplorer"));
 const SpectralExplorer = lazyIn(() => import("./SpectralExplorer"));
 const CandidateExplorer = lazyIn(() => import("./CandidateExplorer"));
-import EpochCompare, { useCompat } from "./EpochCompare";
+const EpochCompare = lazyIn(() => import("./EpochCompare"));
+import { useCompat } from "./useCompat";
 import ExposureLinks from "./ExposureLinks";
-import { TargetReport } from "./Reproduction";
+const TargetReport = lazyIn(() => import("./Reproduction").then((m) => ({ default: m.TargetReport })), true);
 const MotionTrackPanel = lazyIn(() => import("./MotionTrack"));
 const MotionFirst = lazyIn(() => import("./MotionFirst"));
 const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
@@ -45,11 +46,14 @@ import FirstRun from "./FirstRun";
 const JudgeTour = lazyIn(() => import("./JudgeTour"));
 import { Gallery, HeroBlink, HowItWorks } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
-import ResultView, { headlinePair, ruleCounts } from "./ResultView";
+// The result view is large and the first screen has no result: it is loaded a little after the page, and at once when a result is asked for.
+const loadResultView = () => import("./ResultView");
+const ResultView = lazyIn(loadResultView);
+import { ruleCounts } from "./ruleCounts";
 import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
-import OfflineDemo from "./OfflineDemo";
+const OfflineDemo = lazyIn(() => import("./OfflineDemo"), true);
 const Provenance = lazyIn(() => import("./Provenance"), true);
 import { fovResultNote } from "./fovNote";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
@@ -505,6 +509,7 @@ export default function App() {
     setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
   };
+  useEffect(() => { const t = window.setTimeout(() => void loadResultView().catch(() => {}), 2500); return () => window.clearTimeout(t); }, []);
   const [simTool, setSimTool] = useState(false);   // Tools: the film with the SIMULATED body is built once asked for
   const pickAStar = () => { const el = document.getElementById("pick-a-star"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
@@ -569,6 +574,7 @@ export default function App() {
     await analyze({ ra: raText, dec: decText, detector: plan.detector });
   };
   const analyzeTarget = (t: Target, push = true) => {
+    void loadResultView().catch(() => { /* the section says so itself */ });
     // Opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
     if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector", "example"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
     // A preset whose result this (not stored-only) server stores opens through the stored route, whatever way it is opened (gallery, ready example, ?star= link, Back/Forward); only a real live run says "Live run".

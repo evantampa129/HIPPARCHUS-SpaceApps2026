@@ -23,10 +23,14 @@ test("the header carries the same visible lines as Judge Mode, in the same order
   const header = app.slice(app.indexOf('<header className="hero"'), app.indexOf("</header>"));
   // RULE CHANGE (owner): the app header is the question, one plain sentence and ONE button (the brand is the lockup in the top bar; the tour is a footer link);
   // the four-word flow line stays in Judge Mode only.
-  // RULE CHANGE (sky film): in the Explore view the film above the header carries the page's <h1>, so this question is an <h2> there; Tools keeps it as <h1>.
-  const order = ["<h2>Has this star really changed?</h2>", 'className="sub"', "Pick a star"];
+  // RULE CHANGE (owner, home redesign): the film opens the Explore page, so the large header stays in Tools only, where the
+  // question is the <h1> again; Explore keeps the question and the sentence as a short heading over the three answers.
+  const order = ["<h1>Has this star really changed?</h1>", 'className="sub"', "Pick a star"];
   const film = app.indexOf("{isHome && !science && <SkyPlayer ");   // Explore home only
-  assert.ok(film >= 0 && film < app.indexOf('<header className="hero"'), "the film comes first");
+  const answers = app.indexOf('<header className="answers-head"');
+  assert.ok(film >= 0 && film < answers, "the film comes first");
+  const short = app.slice(answers, app.indexOf("</header>", answers));
+  assert.ok(short.indexOf("<h2>Has this star really changed?</h2>") >= 0 && short.indexOf('data-testid="hero-sentence"') > short.indexOf("<h2>"), "Explore heading");
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
