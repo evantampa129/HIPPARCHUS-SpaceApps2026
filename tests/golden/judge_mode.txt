@@ -16,7 +16,7 @@ Slides (PDF)
 seven slides
 Open the live app
 pick a star
-⬇ Download everything (zip, 9.1 MB)
+⬇ Download everything (zip, 9.6 MB)
 : report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.
 For teachers and testers:
 classroom worksheet (PDF)

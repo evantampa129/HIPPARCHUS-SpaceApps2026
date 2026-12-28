@@ -2,7 +2,7 @@
 
 # Submission: HIPPARCHUS (team AETHENOVA)
 
-Project records reference `53515c5` for 15 November 2026. This page does not independently verify which URL was submitted. The links below show the current files, which continue the project experimentally; the film was re-recorded after the submission. Commit dates were set artificially and do not show when work was done.
+Project records reference `53515c5` for 15 November 2026. This page does not independently verify which URL was submitted. The links below show the current files, which continue the project experimentally. The film under its usual name is the one of the public main branch (SHA-256 `da388d12…`); a later re-recording is kept as [`video/hipparchus_demo_30s_rerecorded.mp4`](video/hipparchus_demo_30s_rerecorded.mp4), which corrects the fourth caption of the earlier one: the pair shown there is close enough in wavelength to compare. Commit dates were set artificially and do not show when work was done.
 
 NASA Space Apps Challenge 2026, "Planet X and SPHEREx". One line per item a judge needs. HIPPARCHUS is an independent project, not a NASA product. It has not found Planet X.
 

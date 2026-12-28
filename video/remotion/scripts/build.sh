@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 CUT=${1:-official}
 case "$CUT" in
-  official) ID=Hipparchus; FILM=../hipparchus_demo_30s.mp4; D=29.4; CUTS="2 8 13 17.7 20 22.3 26"; WAV=ambient.wav; CAP=src/captions.ts; OUT=../hipparchus_aethenova_29s ;;
+  official) ID=Hipparchus; FILM=../hipparchus_demo_30s_rerecorded.mp4; D=29.4; CUTS="2 8 13 17.7 20 22.3 26"; WAV=ambient.wav; CAP=src/captions.ts; OUT=../hipparchus_demo_30s_rerecorded ;;
   extended) ID=Extended; D=80.8; CUTS="3.5 9.3 15.3 21.1 27.1 32.8 40.5 48.1 52.4 59.2 64.9 71.3 77.4"; WAV=ambient_extended.wav; CAP=src/captions_extended.ts; OUT=../hipparchus_aethenova_extended ;;
   vertical) ID=Vertical; D=18; CUTS="4 7 10 14.5"; WAV=ambient_vertical.wav; CAP=src/captions_vertical.ts; OUT=../hipparchus_aethenova_vertical ;;
   *) echo "unknown cut: $CUT" >&2; exit 2 ;;
