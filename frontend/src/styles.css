@@ -895,3 +895,9 @@ small, sup, sub { font-size: max(12px, 0.85em); }
 .fooled-big { font-size: 1.15rem; }
 .fooled button, .fooled-open .btn { min-height: 44px; }
 .fooled-open .btn { display: inline-flex; align-items: center; }
+
+/* The SIMULATED body on the sky film: a dashed diamond that always carries its word, small dots for the other dates, and a badge that stays while it is on. */
+.sim-body { position: absolute; width: calc(16px / var(--z, 1)); height: calc(16px / var(--z, 1)); transform: translate(-50%, -50%) rotate(45deg); border: calc(2px / var(--z, 1)) dashed var(--sw-target); pointer-events: none; }
+.sim-body b { position: absolute; left: 50%; top: 50%; transform: rotate(-45deg) translate(calc(14px / var(--z, 1)), -50%); transform-origin: 0 0; font: calc(12px / var(--z, 1)) var(--font-mono); color: var(--hero-text); background: var(--hero-scrim); padding: 0 calc(3px / var(--z, 1)); white-space: nowrap; }
+.sim-dot { position: absolute; width: calc(5px / var(--z, 1)); height: calc(5px / var(--z, 1)); transform: translate(-50%, -50%) rotate(45deg); background: var(--sw-target); pointer-events: none; }
+.sim-badge { position: absolute; left: 8px; top: 8px; font: 700 12px var(--font-mono); color: var(--hero-text); background: var(--hero-scrim); border: 1px dashed var(--sw-target); padding: 2px 6px; pointer-events: none; }

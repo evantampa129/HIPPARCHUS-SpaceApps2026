@@ -58,7 +58,7 @@ function maxChord(gapDays: number): number {
 export type Displacement = { parallaxArcsec: number; orbitalArcsec: number; actualArcsec: number; maxArcsec: number; actualPx: number; maxPx: number; projection: number };
 
 /** Earth's heliocentric ecliptic (x, y) in AU at a phase in days into the table's year (linear between rows). */
-function earthAt(phase: number): [number, number] {
+export function earthAt(phase: number): [number, number] {
   const p = ((phase % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS;
   const i = Math.floor(p), f = p - i;
   const a = EARTH_XY[i % EARTH_XY.length], b = EARTH_XY[(i + 1) % EARTH_XY.length];

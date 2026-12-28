@@ -43,6 +43,7 @@ day (hours to days apart)
 Show what changed
 Mark the chosen place
 Show catalogued stars (Gaia)
+Add a SIMULATED Planet X
 More choices and where this comes from
 Width of the picture
 3

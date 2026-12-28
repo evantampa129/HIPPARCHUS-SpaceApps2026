@@ -10,7 +10,7 @@ import { newProgressId, progressText, type Progress } from "./progress";
 import { parseTypedPosition } from "./typedPosition";
 import {
   ALL_EXPOSURES, CHALLENGE_TARGETS, DETECTORS, QUICK_EXPOSURES, FIELDS_ARCMIN, SPEEDS, frameRecord, filmLimit, filmNotice, filmQuery, movedWarning, frameDates, gaiaOnFrame, knownOnFrame, knownWords, KNOWN_WAIT_MS, KNOWN_TRIES, type Known, frameWavelength, framesOf, parseFilmQuery, stepIndex,
-  wavelengthCaution, movedFrom, canAddExposures, ZOOMS, clampPan, scaleBar, offsetWords, type Film, type Prepared, type Step,
+  wavelengthCaution, movedFrom, canAddExposures, ZOOMS, clampPan, scaleBar, offsetWords, placeOnPicture, type Film, type Prepared, type Step,
 } from "./skyFilm";
 
 interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
@@ -44,6 +44,9 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
   const [stars, setStars] = useState(false);   // Gaia catalogue positions drawn over the picture
   const [known, setKnown] = useState<{ key: string; answer: Known } | null>(null);   // JPL predictions, for one frame only
   const knownRun = useRef(0);
+  const [simOn, setSimOn] = useState(false);   // the SIMULATED Planet X drawn over the film
+  const [simAu, setSimAu] = useState(1000);
+  const [sim, setSim] = useState<typeof import("./planetX") | null>(null);   // the model is fetched only when asked for
   const [stale, setStale] = useState<{ id: string | null; text: string } | null>(null);   // the typed position is out of date for a known target
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -247,6 +250,19 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
   const knownKey = film && now ? `${film.ra},${film.dec},${film.fov_arcmin},${now.mjd}` : "";
   const found = known && known.key === knownKey && step === "days" ? known.answer : null;
   const rocks = film && found?.status === "ok" ? knownOnFrame(film, found.objects) : [];
+  // Where the simulated body would be on every picture of the film, about the film's centre at its mean date.
+  const simTrack = simOn && sim && film && frames.length ? (() => {
+    const mid = film.visits.reduce((t, v) => t + v.mjd, 0) / film.visits.length;
+    return frames.map((f) => {
+      const o = sim.planetXOffset(film.ra, film.dec, simAu, f.mjd, mid);
+      return { ...o, at: placeOnPicture(film, film.ra + o.east / 3600 / Math.cos((film.dec * Math.PI) / 180), film.dec + o.north / 3600) };
+    });
+  })() : null;
+  const simNow = simTrack?.[i] ?? null;
+  const toggleSim = (on: boolean) => {
+    setSimOn(on);
+    if (on && !sim) void import("./planetX").then(setSim).catch(() => setSimOn(false));
+  };
   const askKnown = async () => {
     if (!film || !now) return;
     const run = ++knownRun.current;
@@ -323,14 +339,17 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
                   <span key={g.id} className={g.fast ? "gaia-star fast" : "gaia-star"} data-testid="sky-gaia-star" style={{ left: `${g.left}%`, top: `${g.top}%` }}
                     title={`Gaia DR3 ${g.id}${g.g !== null ? `, G ${g.g.toFixed(1)}` : ""}`} aria-hidden="true" />
                 ))}
+                {simTrack?.map((s, n) => s.at && n !== i && <span key={n} className="sim-dot" style={{ left: `${s.at.left}%`, top: `${s.at.top}%` }} aria-hidden="true" />)}
+                {simNow?.at && <span className="sim-body" data-testid="sky-sim-body" style={{ left: `${simNow.at.left}%`, top: `${simNow.at.top}%` }} aria-hidden="true"><b>SIMULATED</b></span>}
                 {rocks.map((o) => (
                   <span key={o.name} className="known-object" data-testid="sky-known-object" style={{ left: `${o.left}%`, top: `${o.top}%` }} title={o.name} aria-hidden="true" />
                 ))}
               </div>
+              {simNow && <span className="sim-badge" data-testid="sky-sim-badge">SIMULATED Planet X</span>}
               <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
               {bar && <span className="sky-scale" style={{ width: `${bar.percent}%` }} aria-hidden="true">{bar.label}</span>}
             </div>
-            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · {i + 1} of {frames.length}</figcaption>
+            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · {i + 1} of {frames.length}{simNow && <> · <b>includes a SIMULATED body</b></>}</figcaption>
           </figure>
           <div className="sky-controls">
             <div className="row" role="group" aria-label="Playback">
@@ -359,6 +378,17 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
             <label className="sky-check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark the chosen place</label>
             {film.gaia?.status === "ok" && <label className="sky-check"><input type="checkbox" data-testid="sky-gaia" checked={stars} onChange={(e) => setStars(e.target.checked)} /> Show catalogued stars (Gaia)</label>}
             {stars && <p className="hint">Squares: where the Gaia catalogue puts its brightest stars on this date. A star that moves fast has a dashed square. Gaia sees visible light, so faint red objects are missing. Star positions: ESA/Gaia/DPAC.</p>}
+            <label className="sky-check"><input type="checkbox" data-testid="sky-sim" checked={simOn} onChange={(e) => toggleSim(e.target.checked)} /> Add a SIMULATED Planet X</label>
+            {simOn && sim && (
+              <div data-testid="sky-sim-controls">
+                <label>Distance of the SIMULATED body: {simAu} AU
+                  <input type="range" data-testid="sky-sim-au" min={sim.PLANET_X_AU.min} max={sim.PLANET_X_AU.max} step={sim.PLANET_X_AU.step} value={simAu} aria-valuetext={`${simAu} astronomical units, simulated`}
+                    onChange={(e) => setSimAu(Number(e.target.value))} />
+                </label>
+                {simNow && <p className="hint" data-testid="sky-sim-words">SIMULATED: on this date the body is {Math.abs(simNow.east / 60).toFixed(1)}′ {simNow.east >= 0 ? "east" : "west"}, {Math.abs(simNow.north / 60).toFixed(1)}′ {simNow.north >= 0 ? "north" : "south"} of the centre{simNow.at ? "" : ", outside this picture"}.</p>}
+                <p className="hint">Most of its back-and-forth is Earth's own motion (parallax): up to {(sim.planetXSwing(simAu) / 60).toFixed(1)}′ either side at this distance. The nearer the body, the larger the swing. It is drawn on top and is not in the data: no such body has been found, and this does not show that SPHEREx could see one.</p>
+              </div>
+            )}
             {step === "days" && <button type="button" data-testid="sky-known" disabled={found?.status === "working"} onClick={() => void askKnown()}>Find known asteroids on this day</button>}
             {found && <p className="hint" role="status" data-testid="sky-known-status">{knownWords(found, rocks.length)}</p>}
             {rocks.length > 0 && <ul data-testid="sky-known-list">{rocks.map((o) => <li key={o.name}>{o.name}{o.v !== null ? `, V ${o.v.toFixed(1)}` : ""}{o.rate_arcsec_h !== null ? `, moving ${o.rate_arcsec_h.toFixed(0)} arcsec an hour` : ""}</li>)}</ul>}
