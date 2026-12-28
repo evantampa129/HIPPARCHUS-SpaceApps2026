@@ -30,3 +30,4 @@ include = ["hipparchus*"]
 # We put backend/ on sys.path so the tests can import the top-level helper packages (scripts)
 # that the editable install does not expose; this makes a plain `pytest backend/tests` work from any directory.
 pythonpath = ["."]
+markers = ["shipped: the test keeps the wavelength tables shipped with the package"]

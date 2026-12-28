@@ -4,13 +4,14 @@
 An IRSA cutout is about 4 MB, and most of it is the point-spread-function cube (EPSF) that the film never reads. The image service ignores HTTP Range
 requests, but the file is sent in order: image, flags, variance, zodiacal model, EPSF, wavelength table. So the stream is closed after the four image
 planes (about 90 kB). The one thing lost that the film needs is the small wavelength table (WCS-WAVE) at the very end. That table is a property of the
-detector and of the processing version, not of the position, so it is taken once from a full cutout (one already in the cache, else the first download)
-and attached to the later short ones.
+detector, not of the position. One table per detector is shipped with the package (wave_tables/, copied byte for byte from one cutout, with its source
+address and checksum): in 3050 cached cutouts of processing versions 196 to 306 each detector had exactly one table. For a version of the same family
+(l2b-v27) with no table in the cache the shipped one is attached; for any other family the whole file is downloaded and its own table is used.
 
 Rules:
 - Film only. A short file is stored under <cache>/film/ and is never read by the analysis, which needs the EPSF cube.
 - A verified full cutout in the normal cache is always used first.
-- When the detector or processing version cannot be read from the address, or no table is stored for them yet, the whole file is downloaded on the same
+- When the detector or processing version cannot be read from the address, or no table is stored or shipped for them, the whole file is downloaded on the same
   connection, stored in the normal cache, and its table is kept.
 - The reported sha256 of a short file is that of the bytes received: the first `prefix_bytes` bytes of the file at `url`.
 - Offline mode, the size limit and the live download budget are those of cutouts.py.
@@ -35,6 +36,8 @@ from hipparchus.cache_io import atomic_write
 BLOCK = 2880
 PLANES = ("IMAGE", "FLAGS", "VARIANCE", "ZODI")
 TABLE = "WCS-WAVE"
+# One table per detector, valid for this family of processing versions only.
+SHIPPED = Path(__file__).resolve().parent / "wave_tables"
 # .../l2b-v27-2026-232/1/level2_2025W36_1A_0095_1D1_spx_l2b-v27-2026-232.fits
 _ADDRESS = re.compile(r"D([1-6])_spx_(l2b-v\d+-\d{4}-\d+)\.fits(?:$|[?#])")
 
@@ -120,6 +123,24 @@ def _table_from_cache(directory: Path, table_path: Path) -> tuple[bytes, dict] |
     return None
 
 
+def _shipped_table(access_url: str) -> tuple[bytes, dict] | None:
+    """The table shipped for this detector, only for the family it was checked on and only when its checksum matches."""
+    found = _ADDRESS.search(access_url)
+    if not found:
+        return None
+    try:
+        index = json.loads((SHIPPED / "index.json").read_text())
+        if not found[2].startswith(index["family"] + "-"):
+            return None
+        entry = index["tables"][f"D{found[1]}"]
+        data = (SHIPPED / f"D{found[1]}.hdu").read_bytes()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if hashlib.sha256(data).hexdigest() != entry.get("file_sha256"):
+        return None
+    return data, {"url": entry["url"]}
+
+
 def _store(path: Path, data: bytes, meta: dict) -> None:
     atomic_write(path, data)
     atomic_write(path.with_name(path.name + ".json"), json.dumps(meta | {"file_sha256": hashlib.sha256(data).hexdigest()}).encode())
@@ -143,7 +164,7 @@ def fetch(access_url: str, ra: float, dec: float, size: float = cutouts.DEFAULT_
         table = _read_checked(table_path) if table_path else None
         short.parent.mkdir(parents=True, exist_ok=True)
         if table_path and table is None:
-            table = _table_from_cache(directory, table_path)
+            table = _shipped_table(access_url) or _table_from_cache(directory, table_path)
         data, url, end = _download(access_url, ra, dec, size, retries, timeout, stop_early=table is not None)
         if end is not None:
             sha = hashlib.sha256(data[:end]).hexdigest()

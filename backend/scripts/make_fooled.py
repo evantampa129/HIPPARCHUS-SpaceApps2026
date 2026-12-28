@@ -40,15 +40,18 @@ def pairs() -> dict:
     best = max(ev["comparisons"], key=lambda c: max(c["flux_ratio"], 1 / c["flux_ratio"]))
     base = json.loads((EVIDENCE / "naive_baseline.json").read_text())["targets"]["rw_aur"]["naive_on_clean_epochs"]
     ratio = best["flux_ratio"]
+    day = lambda obs_id: by_id[obs_id]["date_obs"][:10]
+    release = lambda *ids: " and ".join(sorted({by_id[i]["provenance"]["obs"]["release"].replace("spherex_", "").upper() for i in ids}))
     return {
         "star": "RW Aurigae",
+        "detector": ev["detector"].split("-")[-1],
         "refused": {
-            "a": a["obs_id"], "b": b["obs_id"], "minutes_apart": round(v["dt_days"] * 24 * 60),
+            "a": a["obs_id"], "b": b["obs_id"], "date_a": day(a["obs_id"]), "date_b": day(b["obs_id"]), "release": release(a["obs_id"], b["obs_id"]), "minutes_apart": round(v["dt_days"] * 24 * 60),
             "wavelength_a_um": round(a["wavelength_um"], 3), "wavelength_b_um": round(b["wavelength_um"], 3),
             "percent": round(100 * abs(b["flux"] / a["flux"] - 1)), "sigma": round(score, 1), "reason": "wavelength_mismatch",
         },
         "passing": {
-            "a": best["a"], "b": best["b"], "days_apart": round(best["dt_days"]),
+            "a": best["a"], "b": best["b"], "date_a": day(best["a"]), "date_b": day(best["b"]), "release": release(best["a"], best["b"]), "days_apart": round(best["dt_days"]),
             "wavelength_a_um": round(best["lambda_a_um"], 3), "wavelength_b_um": round(best["lambda_b_um"], 3),
             "ratio": round(max(ratio, 1 / ratio), 2), "brighter": "second" if ratio > 1 else "first",
             "control_percent": round(100 * abs(best["control_star"]["ratio"] - 1)) if best.get("control_star") else None,

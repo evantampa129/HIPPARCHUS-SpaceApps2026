@@ -13,6 +13,7 @@ import io
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -153,26 +154,31 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
     sources = []
     errors = []
     blocked = LISTING_GATE is not None and not OFFLINE and not LISTING_GATE(ra, dec)
-    for release in () if (OFFLINE or blocked) else COLLECTIONS:
+    def ask(release: str) -> tuple[list[Observation], dict | None, str | None]:
         params = {"COLLECTION": release, "POS": pos, "RESPONSEFORMAT": "VOTABLE"}
         for attempt in range(retries + 1):
             try:
                 r = httpx.get(SIA_URL, params=params, timeout=timeout)
                 r.raise_for_status()
-                observations += _parse(r.content, release)
                 # The checksum of the raw VOTable lets anyone confirm later that
                 # the manifest really matches what the archive returned.
-                sources.append({
-                    "release": release,
-                    "url": str(r.request.url),
-                    "sha256": hashlib.sha256(r.content).hexdigest(),
-                })
-                break
+                return _parse(r.content, release), {"release": release, "url": str(r.request.url), "sha256": hashlib.sha256(r.content).hexdigest()}, None
             except (httpx.HTTPError, ValueError) as e:
                 if attempt == retries:
-                    errors.append(f"{release}: {e}")
-                else:
-                    time.sleep(2 * (attempt + 1))  # IRSA sometimes returns 502s, so we back off briefly
+                    return [], None, f"{release}: {e}"
+                time.sleep(2 * (attempt + 1))  # IRSA sometimes returns 502s, so we back off briefly
+        raise AssertionError("unreachable")
+
+    # The releases are asked at the same time (one slow query no longer waits for the other); answers are read in the order of COLLECTIONS.
+    releases = () if (OFFLINE or blocked) else COLLECTIONS
+    if releases:
+        with ThreadPoolExecutor(len(releases)) as pool:
+            for found, source, error in pool.map(ask, releases):
+                observations += found
+                if source:
+                    sources.append(source)
+                if error:
+                    errors.append(error)
 
     if OFFLINE:
         errors = errors or ["offline mode: IRSA is not queried"]

@@ -509,7 +509,6 @@ export default function App() {
     setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
   };
-  useEffect(() => { const t = window.setTimeout(() => void loadResultView().catch(() => {}), 2500); return () => window.clearTimeout(t); }, []);
   const [simTool, setSimTool] = useState(false);   // Tools: the film with the SIMULATED body is built once asked for
   const pickAStar = () => { const el = document.getElementById("pick-a-star"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.

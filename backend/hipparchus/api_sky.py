@@ -12,6 +12,7 @@ Outputs: frames with dates and provenance, or an honest refusal. Nothing is synt
 from __future__ import annotations
 
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from threading import Lock
 from typing import Literal
@@ -72,7 +73,7 @@ class Exposure(BaseModel):
     obs_id: str
     url: str
     sha256: str                   # of the first prefix_bytes bytes of the file at url; of the whole file when prefix_bytes is null
-    prefix_bytes: int | None
+    prefix_bytes: int | None = None   # absent in a prepared film made from whole files
     release: str | None = None
     wavelength_table_url: str | None = None
     wavelength_table_sha256: str | None = None
@@ -197,6 +198,8 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
     if tracker:
         with api._LOCK:
             api._JOB_KEY[progress_id] = ("film", *key)      # so that POST /cancel/<id> finds this run
+    stars = ThreadPoolExecutor(1)          # the Gaia list is asked while the pictures download, not after them
+    pending = stars.submit(_gaia, ra, dec, fov.arcmin)
     try:
         try:
             loaded = _load(ra, dec, detector, cap, fov.size_deg, progress_id, tracker)
@@ -206,6 +209,7 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
             tracker.stage("cancelled")
             raise CodedHTTPException(409, "cancelled", "This run was cancelled.") from None
     finally:
+        stars.shutdown(wait=False)
         if tracker:
             with api._LOCK:
                 api._JOB_KEY.pop(progress_id, None)
@@ -224,7 +228,7 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
     ids = {i for f in film["visits"] for i in f["obs_ids"]}
     out = {**film, "ra": ra, "dec": dec, "detector": detector, "fov_arcmin": fov.arcmin, "archive_status": status,
            "n_available": loaded["n_available"], "limit": cap, "n_failed": len(loaded["failed"]), "per_detector": counts,
-           "gaia": _gaia(ra, dec, fov.arcmin),
+           "gaia": pending.result(),
            "exposures": [{"obs_id": i, "url": p["cutout"]["url"], "sha256": p["cutout"]["sha256"],
                           "prefix_bytes": None, **loaded.get("film_sources", {}).get(p["cutout"]["url"], {}), "release": p["obs"].get("release")}
                          for i, p in sorted(loaded["provenance"].items()) if i in ids],

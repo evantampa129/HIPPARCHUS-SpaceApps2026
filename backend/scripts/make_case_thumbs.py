@@ -83,7 +83,7 @@ def build() -> tuple[dict, dict[str, bytes]]:
             files[f"{tid}_{tag}_clean.webp"] = _webp(render.epoch_png(filled, np.zeros_like(e.bad), e.x, e.y, lim))
         meta[tid] = {"star": STAR[tid], "a": {"file": f"{tid}_a.webp", "date": ea["date_obs"][:10], "obs_id": ea["obs_id"]},
                      "b": {"file": f"{tid}_b.webp", "date": eb["date_obs"][:10], "obs_id": eb["obs_id"]},
-                     "wavelength_um": round(ea["wavelength_um"], 3), "detector": t["detector"].split("-")[-1], "note": note,
+                     "wavelength_um": round(ea["wavelength_um"], 3), "detector": t["detector"].split("-")[-1], "release": "+".join(sorted({x["provenance"]["obs"]["release"].replace("spherex_", "").upper() for x in (ea, eb)})), "note": note,
                      "clean": {"a": f"{tid}_a_clean.webp", "b": f"{tid}_b_clean.webp"}}
     return meta, files
 

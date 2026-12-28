@@ -15,6 +15,7 @@
       },
       "wavelength_um": 0.763,
       "detector": "D1",
+      "release": "DR1+QR3",
       "note": "the pair the card talks about",
       "clean": {
         "a": "rw_aur_a_clean.webp",
@@ -35,6 +36,7 @@
       },
       "wavelength_um": 4.629,
       "detector": "D6",
+      "release": "DR1",
       "note": "the pair the card talks about",
       "clean": {
         "a": "wise0855_a_clean.webp",
@@ -55,6 +57,7 @@
       },
       "wavelength_um": 4.923,
       "detector": "D6",
+      "release": "DR1+QR3",
       "note": "first and last exposure; flagged pixels are marked",
       "clean": {
         "a": "barnard_a_clean.webp",
@@ -63,3 +66,4 @@
     }
   }
 }
+

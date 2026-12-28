@@ -751,6 +751,18 @@ The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](CONTROL_
 What we did not do: no machine-learning ranking. With three targets and no labelled examples there is nothing to train
 or test one on fairly.
 
+## Other sky archives: what is used, and why
+
+SPHEREx is the only source of the measurements. Other archives are context, and their numbers are never compared with SPHEREx fluxes: they observe other wavelengths, at other dates, with other pixel sizes.
+
+| Archive | Decision | What it is used for, and why not more |
+|---|---|---|
+| WISE / NEOWISE (2010 to 2024) | used as history | One consistency check of the motion of WISE 0855, partly circular and said so ([result](../submission/experiments/neowise_positions/RESULT.md)). Its 3.4 and 4.6 µm bands are not SPHEREx channels. |
+| CatWISE2020 | used as an overlay | Catalogue positions at the date of the frame, drawn on the picture. A position, not a detection and not a brightness comparison. |
+| SIMBAD | used for names | A name becomes a position. No measurement is taken from it. |
+| NEOSSat (CADC) | listed only | Date, exposure, link and the raw preview. The preview is unprocessed, so nothing is measured on it. |
+| Pan-STARRS | not used | Visible-light images from 2009 to 2014. Comparing them with 0.75 to 5 µm SPHEREx pixels would need a colour model this tool does not have. |
+
 ## What it does
 
 **Observe → Verify → Challenge → Explain.**

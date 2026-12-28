@@ -33,7 +33,7 @@ export function HowItWorks() {
 }
 
 // The real pictures: two exposures from the stored SPHEREx cutouts (backend/scripts/make_case_thumbs.py). Never synthetic, never AI-made.
-type Thumb = { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; detector: string; note: string; clean?: { a: string; b: string } };
+type Thumb = { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; detector: string; release: string; note: string; clean?: { a: string; b: string } };
 const THUMBS = thumbs.cases as unknown as Record<string, Thumb>;
 const IMG = import.meta.glob("./assets/cases/*.webp", { eager: true, import: "default" }) as Record<string, string>;
 // Finds the bundled image for a case card by file name.
@@ -127,7 +127,7 @@ export function Gallery({ targets, surpriseFrom, onOpen, busy = false, storyHref
                 <figure><img src={src(thumbFile(th, "a", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.a.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.a.date}</figcaption></figure>
                 <figure><img src={src(thumbFile(th, "b", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.b.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.b.date}</figcaption></figure>
               </div>
-              <p className="hint case-source" data-testid={`case-source-${c.id}`}>SPHEREx {th.detector} · {th.wavelength_um.toFixed(2)} µm · same scale</p>
+              <p className="hint case-source" data-testid={`case-source-${c.id}`}>SPHEREx {th.release} {th.detector} · {th.wavelength_um.toFixed(2)} µm · same scale</p>
               <h3><Chip kind={c.kind} /></h3>
               <p className="case-star" data-testid={`case-star-${c.id}`}>{c.star}</p>
               <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>

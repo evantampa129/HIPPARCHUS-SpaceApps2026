@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 // "Make a false discovery": two real stored pairs of RW Aurigae. Every number comes from public/fooled/data.json
 // (backend/scripts/make_fooled.py reads it from the stored evidence).
 
-type Pair = { wavelength_a_um: number; wavelength_b_um: number };
+type Pair = { a: string; b: string; date_a: string; date_b: string; release: string; wavelength_a_um: number; wavelength_b_um: number };
 export type FooledData = {
+  detector: string;
   star: string;
   refused: Pair & { minutes_apart: number; percent: number; sigma: number };
   passing: Pair & { days_apart: number; ratio: number; brighter: "first" | "second"; control_percent: number };
@@ -40,13 +41,13 @@ export default function Fooled({ onBack }: { onBack: () => void }) {
       <h2 id="fooled-h">Make a false discovery</h2>
       {failed && <p role="alert">The stored pictures could not be loaded.</p>}
       {data && pair && <>
-        <p className="hint" data-testid="fooled-step">Step {step + 1} of 4 · {data.star}, real SPHEREx pictures</p>
+        <p className="hint" data-testid="fooled-step">Step {step + 1} of 4 · {data.star}, real SPHEREx {pair.release} pictures, detector {data.detector}</p>
         <h3 ref={head} tabIndex={-1}>{TITLES[step]}</h3>
         <div className="fooled-pictures">
           {(["a", "b"] as const).map((side, i) => (
             <figure key={kind + side}>
               <img src={file(`${kind}_${side}.png`)} width={320} height={320} alt={`${data.star}, ${i ? "second" : "first"} picture: the star inside the blue ring`} />
-              <figcaption>{i ? "Second" : "First"} picture, {(i ? pair.wavelength_b_um : pair.wavelength_a_um).toFixed(3)} µm</figcaption>
+              <figcaption>{i ? "Second" : "First"} picture, {(i ? pair.wavelength_b_um : pair.wavelength_a_um).toFixed(3)} µm · {i ? pair.date_b : pair.date_a} · <span className="mono">{i ? pair.b : pair.a}</span></figcaption>
             </figure>
           ))}
           {(step === 1 || step === 2) && (

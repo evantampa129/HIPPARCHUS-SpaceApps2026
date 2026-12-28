@@ -49,8 +49,10 @@ Day-by-day frames of the prepared films are downloaded only when that view is ch
 ## Downloads
 
 A whole IRSA cutout is about 4 MB, mostly the point-spread-function cube, which the film does not read. The film closes the stream after the image, flag,
-variance and zodiacal planes (about 0.1 MB) and attaches the wavelength table, which depends only on the detector and the processing version and is taken from
-one full cutout. These short files are kept apart (`<cache>/film/`) and the analysis never reads them. For such an exposure the answer's `sha256` covers the
+variance and zodiacal planes (about 0.1 MB) and attaches the wavelength table of the detector. In 3050 cached cutouts of processing versions 196 to 306
+each of the six detectors had exactly one such table, so one copy per detector is shipped with the package (`backend/hipparchus/wave_tables/`, with the
+source address and checksum of each) and used for versions of the same family (l2b-v27) that have no table in the cache; any other family downloads a whole
+file first. These short files are kept apart (`<cache>/film/`) and the analysis never reads them. For such an exposure the answer's `sha256` covers the
 first `prefix_bytes` bytes of the file at its address.
 
 Measured once on 2026-12-27 (RW Aurigae, D1, 8 exposures, 0.1 deg, six at a time): 34.5 s and 32 MB for whole files; 3.5 to 3.7 s and 1.0 MB when a table
