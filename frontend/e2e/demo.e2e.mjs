@@ -87,6 +87,8 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   test("Analyze: 4 epochs, 3 comparable pairs; the numbers equal the manifest, nothing is invented", async () => {
     await page.getByRole("button", { name: "2. Analyze epochs" }).click();
     await page.getByRole("heading", { name: "Timeline" }).waitFor({ timeout: 60000 });
+    // The comparison section loads when it is first needed: wait for its selector before reading the page.
+    await page.getByLabel(/First epoch/).first().waitFor();
     const main = await page.locator("main").innerText();
     assert.match(main, /4\s+epochs downloaded/);
     assert.match(main, /4\s+passed quality checks/);
