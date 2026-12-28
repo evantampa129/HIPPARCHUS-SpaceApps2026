@@ -66,7 +66,7 @@ def build() -> dict:
         "rw_aur": (f"RW Aurigae looks {rw_n['max_flux_ratio']:.1f} times brighter. This is not confirmed. A comparison star differs by {ctrl_pct:.0f}% ± {ctrl_err:.0f}%, so the readings may have shifted."
                    if rw_kind == "likely" else f"A young star got {rw_n['max_flux_ratio']:.2f} times brighter in {round(best['dt_days'])} days, at one infrared colour."),
         "barnard": "A very bright star. Its photos are overloaded, so we refuse to compare them.",
-        "wise0855": "A faint, cold star. None of its photos shows a clear change.",
+        "wise0855": "A very cold, faint brown dwarf, not a star. None of its photos shows a clear change.",
     }
     tour = {"blind": {"variables_total": 10, "variables_refused": blind["counts"]["known_variable"]["refused"],
                       "steady_flagged": sc["S2_stable_flagged"]["k"], "steady_n": sc["S2_stable_flagged"]["n"],

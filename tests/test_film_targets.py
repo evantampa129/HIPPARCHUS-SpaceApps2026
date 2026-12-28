@@ -34,7 +34,7 @@ def test_barnard_quotes_gaia_and_our_own_measurement():
     gaia = barnard["comparisons"][0]["new_fit"]["catalogue_total_arcsec_yr"]
     ours = barnard["new_fit_with_parallax"]
     assert f"Gaia measures it moving {gaia:.1f} arcseconds a year, toward the {ours['compass']}" in words("barnard")["see"]
-    assert words("barnard")["label"] == f"Our own measurement: {ours['mu_total_arcsec_yr']:.1f} ± {ours['mu_total_err']:.1f}"
+    assert words("barnard")["label"] == f"Our own measurement: {ours['mu_total_arcsec_yr']:.1f} ± {ours['mu_total_err']:.1f}″/yr"  # RULE CHANGE: the label now says its unit
 
 
 def test_brightness_lines_follow_the_stored_verdicts():

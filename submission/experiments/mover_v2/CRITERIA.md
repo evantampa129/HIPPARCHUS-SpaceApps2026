@@ -3,6 +3,10 @@
 All movers are SYNTHETIC, injected into real SPHEREx cutouts. "Old" and "new" are the two preregistered definitions of a usable
 frame and an eligible trial; v2 had to pass under both. The finder is not connected to the app or the API.
 
+**Then, on real asteroids (2026-12-28): FAILED.** The locked known-asteroid test (`known_asteroids/RESULT.md`): time-shuffled runs
+gave a track in 188 of 1650 (limit 0.05), and 6 of 33 targets had a track matching no listed object (limit 0.10). Read every pass
+on synthetic sources in this table together with this.
+
 | Mark | Limit | Definition | Result | 95% Wilson (per trial) | 95% by position (POST HOC) | Independent positions | Worst position |
 |---|---|---|---|---|---|---|---|
 | C1: recovered at S/N 12 and 25 | at least 0.80 | old | 0.981 (568/579) | 0.966 to 0.989 | 0.956 to 0.997 | 11 | 0.773 |

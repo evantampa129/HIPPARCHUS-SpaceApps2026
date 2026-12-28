@@ -12,7 +12,7 @@ export const FILM_WORDS: Record<string, FilmWords> = {
   barnard: {
     see: "Watch the star leave its circle: Gaia measures it moving 10.4 arcseconds a year, toward the north.",
     motion: "measured (EXPERIMENTAL)", brightness: "cannot be measured, saturated",
-    evidence: { label: "Our own measurement: 10.3 ± 0.3", href: PARALLAX },
+    evidence: { label: "Our own measurement: 10.3 ± 0.3″/yr", href: PARALLAX },
   },
   eps_indi_b: {
     see: "The dot slides out of its circle toward the lower left: two brown dwarfs, seen here as one.",

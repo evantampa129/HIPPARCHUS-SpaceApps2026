@@ -5,6 +5,7 @@ Set HIPPARCHUS_GOLDEN_WRITE=1 to record. No value is masked here: nothing in the
 from __future__ import annotations
 
 import difflib
+import hashlib
 import html
 import os
 import re
@@ -53,19 +54,31 @@ def _compare(name: str, now: str) -> None:
         pytest.fail(f"{name} differs from its golden file (a change needs a commit that says RULE CHANGE: golden {name}):\n{d}")
 
 
-@needs("tests/golden/README.md")
+# The three whole pages are pinned by SHA-256 in tests/golden/pages.sha256 (a full copy repeated the page itself).
+def _compare_hash(rel: str) -> None:
+    f = GOLD / "pages.sha256"
+    now = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+    pins = dict(reversed(line.split(maxsplit=1)) for line in f.read_text().splitlines()) if f.is_file() else {}
+    if os.environ.get("HIPPARCHUS_GOLDEN_WRITE") == "1":
+        pins[rel] = now
+        f.write_text("".join(f"{h}  {name}\n" for name, h in sorted(pins.items())))
+        return
+    assert pins.get(rel) == now, f"{rel} differs from its pinned hash (a change needs a commit that says RULE CHANGE: golden pages.sha256)"
+
+
+@needs("tests/golden/pages.sha256")
 def test_readme_matches_golden():
-    _compare("README.md", (ROOT / "README.md").read_text(encoding="utf-8"))
+    _compare_hash("README.md")
 
 
 @needs("docs/DETAILS.md")
 def test_details_page_matches_golden():
-    _compare("DETAILS.md", (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8"))
+    _compare_hash("docs/DETAILS.md")
 
 
 @needs("docs/API.md")
 def test_api_page_matches_golden():
-    _compare("API.md", (ROOT / "docs" / "API.md").read_text(encoding="utf-8"))
+    _compare_hash("docs/API.md")
 
 
 def test_judge_mode_text_matches_golden():

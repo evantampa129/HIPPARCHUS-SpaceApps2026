@@ -8,6 +8,10 @@ One validation run on synthetic sources (2026-12-27/28, 7604 s). All preregister
 The shipped finder (v1) fails C1 and C2 on the same validation trials. The result holds for synthetic sources in this sample (below);
 it is not a measured completeness for real asteroids.
 
+**Then, on real asteroids (2026-12-28): FAILED.** The locked known-asteroid test (`known_asteroids/RESULT.md`): time-shuffled runs
+gave a track in 188 of 1650 (limit 0.05), and 6 of 33 targets had a track matching no listed object (limit 0.10). Read every pass
+on synthetic sources below together with this.
+
 ## Why v1 failed (development data, the six old sequences, the same 1071 trials)
 Each miss is assigned to the first stage that loses it (causes.py, causes_dev.json).
 
@@ -16,6 +20,8 @@ Each miss is assigned to the first stage that loses it (causes.py, causes_dev.js
 | S/N 12+25 (117) | 71 (61%) | 22 (19%) | 24 (21%) | 0 |
 | S/N 8 (80) | 31 (39%) | 48 (60%) | 1 | 0 |
 | S/N 4+6 (392) | 123 (31%) | 267 (68%) | 2 | 0 |
+
+Misses of eligible trials: 117 of 430 (S/N 12+25), 80 of 213 (S/N 8), 392 of 428 (S/N 4+6), recounted from causes_dev.json.
 
 - RW Aur (bright static sources): 63 of its 90 bright trials were missed (21 flags, 22 detection, 20 static). It gives 20 of the 24 static removals.
 - Flags: OUTLIER is 439 of 816 masked pixels (54%) in the WISE development frames; in RW Aur it is 35 of 545 (HALO and CROSSTALK dominate) (flags_dev.py).
@@ -110,7 +116,7 @@ On the 22 uninjected validation sequences neither finder returned a track, so th
 
 ## Added after the run
 - CRITERIA.md: one table per pass mark, with intervals that resample whole positions (cluster_bootstrap.py, POST HOC).
-- KNOWN_ASTEROID_TEST_PLAN.md: a test on real known asteroids, written and not run.
+- KNOWN_ASTEROID_TEST_PLAN.md: a test on real known asteroids. Run once on 2026-12-28: failed (known_asteroids/RESULT.md).
 
 ## Reproduce
 ```
