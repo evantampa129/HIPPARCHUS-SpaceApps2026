@@ -23,7 +23,7 @@ ROWS = [
     ("AN-05", "medium", "“Stable, so the calibration agrees” was said of a 10% control-star offset, and a near non-detection was called “no change”.",
      "A calibration floor measured from the stored control stars is shown beside the statistical significance; the wording for stability and low S/N was corrected.", FIXED),
     ("AN-06", "medium", "The same-visit null test ran zero times on all three targets but was presented as a working check.",
-     "The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.md lists what each check did.", FIXED),
+     "The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.txt lists what each check did.", FIXED),
     ("AN-07", "medium", "Deployment and development text was shown to visitors, and two official targets showed no data.",
      "The evidence directory is now set inside the image, so the deployment message no longer appears for the stored targets.", PARTLY),
     ("AN-08", "medium", "After the name resolver applied Vega’s proper motion, the Analysis form said no proper motion was known.",

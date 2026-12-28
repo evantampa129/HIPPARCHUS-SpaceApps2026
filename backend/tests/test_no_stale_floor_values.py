@@ -15,11 +15,11 @@ STAYS = {
     "report/hipparchus_live_retest_report.tex": "TR-2026-04 is a dated record of what the live re-test found on 2026-12-09 (NF-01); its finding is closed by robustness_current_floor.json",
     "report/hipparchus_live_qa_report.tex": "dated QA record",
 }
-FILES = (["README.md", "REPRODUCE.md", "CLAIMS.md", "docs/index.html", "docs/NUMBERS.md", "docs/LIMITATIONS.md", "docs/EXPERT_PACK.md", "submission/portal_texts.md",
-          "submission/benchmark/README.md", "video/credits.txt", "FINAL_IMPLEMENTATION_CHECKLIST.md",
+FILES = (["README.md", "CLAIMS.md", "docs/index.html", "docs/NUMBERS.txt", "docs/DETAILS.md", "docs/EXPERIMENTS.md", "docs/EXPERT_PACK.txt", "submission/portal_texts.md",
+          "submission/benchmark/README.txt", "video/credits.txt", "FINAL_IMPLEMENTATION_CHECKLIST.md",
           "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "frontend/src/App.tsx", "frontend/src/homeCases.json",
           "backend/scripts/make_judge_site.py", "presentation/build_deck.py"]
-         + [str(p.relative_to(ROOT)) for pat in ("video/remotion/src/*.ts*", "video/*.srt", "video/*.vtt", "docs/media/*.vtt", "visualizations/manim/scenes/*.py", "docs/*.md")
+         + [str(p.relative_to(ROOT)) for pat in ("video/remotion/src/*.ts*", "video/*.srt", "video/*.vtt", "docs/media/*.vtt", "visualizations/manim/scenes/*.py", "docs/*.md", "docs/*.txt", "submission/preregistrations/*.txt")
             for p in ROOT.glob(pat)])
 
 

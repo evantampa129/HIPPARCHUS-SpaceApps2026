@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = [ROOT / n for n in ("README.md", "REPRODUCE.md", "CLAIMS.md", "CHANGELOG.md")] + sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs" / "design").glob("*.md"))
+FILES = [ROOT / n for n in ("README.md", "CLAIMS.md", "CHANGELOG.txt", "SUBMISSION.md", "NOTICE")] + sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs").glob("*.txt")) + sorted((ROOT / "docs" / "design").glob("*.txt"))
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
 
@@ -24,6 +24,6 @@ def test_relative_links_and_anchors_resolve():
             target = f if not path else (f.parent / path)
             if not target.exists():
                 bad.append(f"{f.relative_to(ROOT)}: {u} (no such file)")
-            elif frag and target.suffix == ".md" and frag not in _anchors(target.read_text()):
+            elif frag and target.suffix in (".md", ".txt") and frag not in _anchors(target.read_text()):
                 bad.append(f"{f.relative_to(ROOT)}: {u} (no such anchor)")
     assert not bad, "\n".join(bad)

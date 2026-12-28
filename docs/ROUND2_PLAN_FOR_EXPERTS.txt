@@ -1,6 +1,6 @@
 # HIPPARCHUS: plan for blind round 2 (two pages for expert comment)
 
-HIPPARCHUS compares SPHEREx exposures of the same star at the same wavelength and says "changed" or "not changed" only when it can, with a calibration floor that stops small systematic differences from counting as change. Where it cannot compare, it refuses and says why. This historical plan predates [the single draw and its deviations](BLIND_TEST_STATUS.md). Round 2 was not run. Full rules: [`BLIND_TEST_ROUND2_PREREGISTRATION.md`](BLIND_TEST_ROUND2_PREREGISTRATION.md).
+HIPPARCHUS compares SPHEREx exposures of the same star at the same wavelength and says "changed" or "not changed" only when it can, with a calibration floor that stops small systematic differences from counting as change. Where it cannot compare, it refuses and says why. This historical plan predates [the single draw and its deviations](BLIND_TEST_STATUS.txt). Round 2 was not run. Full rules: [`BLIND_TEST_ROUND2_PREREGISTRATION.md`](../submission/preregistrations/BLIND_TEST_ROUND2_PREREGISTRATION.txt).
 
 ## Round 1 (published as it ran; it did not pass)
 

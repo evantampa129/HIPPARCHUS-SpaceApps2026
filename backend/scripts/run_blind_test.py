@@ -40,7 +40,7 @@ OUT = ROOT / "submission" / "blind_test"
 TARGETS = OUT / "targets.json"
 TARGETS_SHA = OUT / "targets.sha256"
 EVIDENCE = ROOT / "submission" / "evidence" / "blind_test.json"
-PREREG = ROOT / "docs" / "BLIND_TEST_PREREGISTRATION.md"
+PREREG = ROOT / "submission" / "preregistrations" / "BLIND_TEST_PREREGISTRATION.txt"
 CACHE = archive.DATA_DIR / "cache" / "blind_test"
 TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
 

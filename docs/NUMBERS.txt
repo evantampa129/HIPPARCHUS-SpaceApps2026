@@ -82,7 +82,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | followup.empty_sky_snr6 | 94% | `injection_completeness.json` | synthetic_test | README/DETAILS, slides |
 | followup.empty_sky_snr7 | 99.5% | `injection_completeness.json` | synthetic_test | README/DETAILS |
 | followup.empty_sky_null_robust_sd | 0.37 | `injection_completeness.json` | experimental_real_observation | report |
-| followup.field_sources_ge5 | 22 of 62 | `injection_completeness.json` | experimental_real_observation | report |
+| followup.field_sources_ge5 | 22 of 62 | `injection_completeness.json` | experimental_real_observation | README/DETAILS, report |
 | followup.holdout_stars | 3 | `calibration_followup_result.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, slides, app, portal |
 | fainter.wasp18_valid | 92 | `fainter_stars.json` | experimental_real_observation | Judge Mode, report, app |
 | fainter.wasp18_flagged | 21 | `fainter_stars.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, app |
@@ -108,7 +108,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | RW Aurigae | refused: flagged_pixels | 1,387 | `rw_aur_spherex-d1.json` | Judge Mode, report |
 | WISE 0855 | verdict | No clear change | `wise0855_spherex-d6.json` | app, README/DETAILS, Judge Mode |
 | WISE 0855 | epochs | 45 | `wise0855_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app |
-| WISE 0855 | usable epochs | 37 | `wise0855_spherex-d6.json` | Judge Mode, report, slides, app |
+| WISE 0855 | usable epochs | 37 | `wise0855_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app |
 | WISE 0855 | pairs compared | 27 | `wise0855_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app, portal |
 | WISE 0855 | pairs flagged changed | 0 | `wise0855_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app, portal |
 | WISE 0855 | largest significance | 1.93σ | `wise0855_spherex-d6.json` | README/DETAILS, Judge Mode, report, app, portal |
@@ -119,8 +119,8 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | Barnard's Star | usable epochs | 0 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app, portal |
 | Barnard's Star | pairs compared | 0 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app, portal |
 | Barnard's Star | pairs flagged changed | 0 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, report, slides, app, portal |
-| Barnard's Star | refused: wavelength_mismatch | 1,579 | `barnard_spherex-d6.json` | Judge Mode |
-| Barnard's Star | refused: flagged_pixels | 1,653 | `barnard_spherex-d6.json` | Judge Mode, app |
+| Barnard's Star | refused: wavelength_mismatch | 1,579 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode |
+| Barnard's Star | refused: flagged_pixels | 1,653 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, app |
 | Barnard's Star | refused: bad_variance | 57 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, report, app |
 | Barnard's Star | refused: nan_pixels | 57 | `barnard_spherex-d6.json` | README/DETAILS, Judge Mode, report, app |
 | Epsilon Indi B | verdict | not measurable | `eps_ind_b_bayes_factor.json`, `forced_photometry_gaia.json` | app, README/DETAILS, Judge Mode |
@@ -146,7 +146,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 
 ## 4. Home cards (`frontend/src/homeCases.json`, built by `make_home_cases.py`)
 
-Each line's evidence field is in [`docs/design/CARD_SOURCES.md`](design/CARD_SOURCES.md).
+Each line's evidence field is in [`docs/design/CARD_SOURCES.txt`](design/CARD_SOURCES.txt).
 
 | Card | Line | Text |
 |---|---|---|

@@ -115,7 +115,7 @@ def build() -> None:
         "scientific_status": "EXPERIMENTAL",
         "not_a_validation": "The data only let the application run offline. Nothing here validates a method.",
         "provenance": {"archive": "NASA/IPAC Infrared Science Archive (IRSA), SPHEREx", "dois": archive.RELEASE_DOI,
-                       "acknowledgment": "This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/IPAC Infrared Science Archive (IRSA); see docs/RESOURCES_AND_ATTRIBUTIONS.md for the full wording."},
+                       "acknowledgment": "This work is based on data from SPHEREx, a NASA mission, obtained from the NASA/IPAC Infrared Science Archive (IRSA); see NOTICE for the full wording."},
         "redistribution": {"status": "UNVERIFIED",
                            "note": "IRSA lists the data as public and asks for the acknowledgment above. No explicit redistribution licence was found while preparing this package, so the package stays local and is not staged until the maintainer confirms the terms."},
         "selection": {"rw_aur": "4 D1 epochs forming 3 comparable pairs (time baselines 183 to 371 days); the smallest set with several pairs and a time baseline",

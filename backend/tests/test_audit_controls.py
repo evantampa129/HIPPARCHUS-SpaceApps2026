@@ -1,5 +1,6 @@
 """Public historical geometry and synthetic catalogue checks. No target selection."""
 import hashlib
+from public_docs import section
 import itertools
 import json
 import math
@@ -82,11 +83,11 @@ def test_container_versions():
 
 def test_status_and_anchors():
     import re
-    pinned = ROOT / 'docs/BLIND_TEST_ROUND2_PREREGISTRATION.md'
+    pinned = ROOT / 'submission/preregistrations/BLIND_TEST_ROUND2_PREREGISTRATION.txt'
     assert hashlib.sha256(pinned.read_bytes()).hexdigest() == 'c44c7888051156d02ca945cdc825ebdbd4210b16b74de241f46f614ac533b742'
-    for name in ['CHANGELOG.md','docs/ROUND2_PLAN_FOR_EXPERTS.md','docs/PREREGISTRATION_BLIND_TEST_FINAL.md','docs/LIMITATIONS.md']:
-        text = (ROOT/name).read_text()
-        assert 'BLIND_TEST_STATUS.md' in text
+    texts = [(ROOT/n).read_text() for n in ['CHANGELOG.txt','docs/ROUND2_PLAN_FOR_EXPERTS.txt','submission/preregistrations/PREREGISTRATION_BLIND_TEST_FINAL.txt']]
+    for text in [*texts, section('limitations')]:
+        assert re.search(r'BLIND_TEST_STATUS\.(md|txt)', text)
         assert not re.search(r'no draw has been made|nothing has been drawn', text, re.I)
     assert 'drawn once' in (ROOT/'README.md').read_text()
     html = (ROOT/'docs/index.html').read_text()

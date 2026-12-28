@@ -4,8 +4,8 @@ from pathlib import Path
 from removed_docs import skip_module  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-skip_module("docs/JOINT_MODEL_PLAN.md")
-PLAN = (ROOT / "docs" / "JOINT_MODEL_PLAN.md").read_text()
+skip_module("docs/JOINT_MODEL_PLAN.txt")
+PLAN = (ROOT / "docs" / "JOINT_MODEL_PLAN.txt").read_text()
 RUN = json.loads((ROOT / "submission" / "evidence" / "rw_aur_spherex-d1.json").read_text())
 
 

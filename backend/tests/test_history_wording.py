@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import pytest
+from public_docs import section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +41,6 @@ def test_removed_files_list_quotes_no_commit_dates():
     assert not re.search(r"removed in [0-9a-f]{7} \(20\d\d-", read("docs/ORIGINAL_FILES.txt"))
 
 
-@needs("docs/LIMITATIONS.md")
+@needs("docs/DETAILS.md")
 def test_limitations_names_both_reasons_of_the_first_blind_test():
-    assert "Two separate reasons" in read("docs/LIMITATIONS.md")
+    assert "Two separate reasons" in section("limitations")

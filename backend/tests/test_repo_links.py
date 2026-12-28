@@ -1,10 +1,10 @@
 """Every link to the public repository points at a file that exists, and follows the one rule of hipparchus/repo_links.py:
-a document (.md) is read at the recorded commit, everything else on main."""
+the documents that left main are read inside docs/DETAILS.md, NOTICE or at the archive commit, everything else on main."""
 import json
 import re
 from pathlib import Path
 
-from hipparchus.repo_links import DOCS_COMMIT, blob
+from hipparchus.repo_links import ARCHIVE_COMMIT, MOVED, ON_MAIN, blob
 
 from removed_docs import COMMIT, RECORD
 
@@ -13,25 +13,59 @@ LINK = re.compile(r"github\.com/evantampa129/HIPPARCHUS-SpaceApps2026/(blob|tree
 PAGES = ["README.md", "docs/index.html", "frontend/src/challenge.ts", "frontend/src/App.tsx", "frontend/src/homeCases.json",
          "frontend/src/howWrong.json", "frontend/src/methodPage.json", "backend/hipparchus/api.py", "deploy/space_README.md", "deploy/space_README_live.md"]
 
+# Documents written after the record of removed documents was made; the archive commit has them.
+ARCHIVE_ONLY = [
+    "docs/BLIND_TEST_STATUS.md",
+    "submission/experiments/mover_injection/AMENDMENT.md",
+    "submission/experiments/mover_injection/PLAN.md",
+    "submission/experiments/mover_injection/RESULT.md",
+    "submission/experiments/mover_v2/CRITERIA.md",
+    "submission/experiments/mover_v2/FAILURE_CAUSES.md",
+    "submission/experiments/mover_v2/KNOWN_ASTEROID_TEST_PLAN.md",
+    "submission/experiments/mover_v2/PREREGISTRATION.md",
+    "submission/experiments/mover_v2/RESULT.md",
+    "submission/experiments/mover_v2/SAMPLE_RULE.md",
+    "submission/experiments/mover_v2/known_asteroids/ADDENDUM.md",
+    "submission/experiments/mover_v2/known_asteroids/RESULT.md",
+    "submission/experiments/neowise_positions/PREREGISTRATION.md",
+    "submission/experiments/neowise_positions/RESULT.md",
+    "submission/experiments/skymovers/PLAN.md",
+    "submission/experiments/symmetric_score/RESULT.md",
+    "submission/experiments/symmetric_score/RULE.md",
+    "submission/experiments/wise_blind/RESULT.md",
+    "submission/experiments/wise_blind/RULE.md",
+]
+
 
 def _bad(where: str, kind: str, ref: str, path: str) -> str | None:
     path = path.rstrip("/.,;:")
-    if path.endswith(".md") and not (ROOT / path).exists():
-        return None if ref == COMMIT and path in RECORD["documents"] else f"{where}: {path} is a removed document and must be read at {COMMIT[:7]}"
-    if ref != "main":
-        return f"{where}: {path} is linked at {ref[:12]}, only removed documents are"
-    return None if (ROOT / path).exists() else f"{where}: {path} does not exist"
+    if ref == "main":
+        return None if (ROOT / path).exists() else f"{where}: {path} does not exist"
+    if ref == ARCHIVE_COMMIT:   # CI has a shallow clone, so the list of that commit is the record of removed documents
+        return None if path.endswith(".md") and path not in ON_MAIN and path in RECORD["documents"] + ARCHIVE_ONLY else f"{where}: {path} is not a document of the archive"
+    if ref == COMMIT and path in RECORD["documents"] and not (ROOT / path).exists():
+        return None
+    return f"{where}: {path} is linked at {ref[:12]}"
 
 
-def test_the_commit_is_the_same_in_python_typescript_and_the_record():
+def test_python_and_typescript_have_the_same_rule():
     ts = (ROOT / "frontend" / "src" / "repoLinks.ts").read_text()
-    assert DOCS_COMMIT == COMMIT and f'"{COMMIT}"' in ts
+    assert f'"{ARCHIVE_COMMIT}"' in ts
+    assert all(f'"{k}": "{v}"' in ts for k, v in MOVED.items()) and all(f'"{x}"' in ts for x in ON_MAIN)
 
 
 def test_the_rule():
-    assert blob("docs/API.md").endswith(f"/blob/{COMMIT}/docs/API.md")
-    assert blob("docs/DETAILS.md#results").endswith(f"/blob/{COMMIT}/docs/DETAILS.md#results")
+    assert blob("docs/UI_CHECKS.md").endswith(f"/blob/{ARCHIVE_COMMIT}/docs/UI_CHECKS.md")
+    assert blob("docs/API.md").endswith("/blob/main/docs/DETAILS.md#api-example-calls")
+    assert blob("docs/DETAILS.md#results").endswith("/blob/main/docs/DETAILS.md#results")
     assert blob("submission/evidence/blind_test.json").endswith("/blob/main/submission/evidence/blind_test.json")
+
+
+def test_moved_documents_point_at_a_heading_that_exists():
+    heads = {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s+(.*)$", (ROOT / "docs" / "DETAILS.md").read_text(), re.M)}
+    for target in MOVED.values():
+        path, _, frag = target.partition("#")
+        assert (ROOT / path).exists() and (not frag or frag in heads), target
 
 
 def test_every_written_out_link_resolves():

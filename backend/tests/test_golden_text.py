@@ -1,17 +1,17 @@
-"""Round A8, guard G5 (files): README.md, docs/API.md, the text of the built Judge Mode page and the stored check rows of the stored results equal their golden files under tests/golden/.
+"""Round A8, guard G5 (files): README.md, docs/DETAILS.md, its API section, the text of the built Judge Mode page and the stored check rows of the stored results equal their golden files under tests/golden/.
 
 A golden file is changed only in a commit whose message contains "RULE CHANGE: golden <file> — <why>", only for text an item of the current round changed on purpose.
 Set HIPPARCHUS_GOLDEN_WRITE=1 to record. No value is masked here: nothing in these files is volatile."""
 from __future__ import annotations
 
 import difflib
-import hashlib
 import html
 import os
 import re
 from pathlib import Path
 
 import pytest
+from public_docs import section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,31 +54,19 @@ def _compare(name: str, now: str) -> None:
         pytest.fail(f"{name} differs from its golden file (a change needs a commit that says RULE CHANGE: golden {name}):\n{d}")
 
 
-# The three whole pages are pinned by SHA-256 in tests/golden/pages.sha256 (a full copy repeated the page itself).
-def _compare_hash(rel: str) -> None:
-    f = GOLD / "pages.sha256"
-    now = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-    pins = dict(reversed(line.split(maxsplit=1)) for line in f.read_text().splitlines()) if f.is_file() else {}
-    if os.environ.get("HIPPARCHUS_GOLDEN_WRITE") == "1":
-        pins[rel] = now
-        f.write_text("".join(f"{h}  {name}\n" for name, h in sorted(pins.items())))
-        return
-    assert pins.get(rel) == now, f"{rel} differs from its pinned hash (a change needs a commit that says RULE CHANGE: golden pages.sha256)"
-
-
-@needs("tests/golden/pages.sha256")
+@needs("tests/golden/README.txt")
 def test_readme_matches_golden():
-    _compare_hash("README.md")
+    _compare("README.txt", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 @needs("docs/DETAILS.md")
 def test_details_page_matches_golden():
-    _compare_hash("docs/DETAILS.md")
+    _compare("DETAILS.txt", (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8"))
 
 
-@needs("docs/API.md")
+@needs("docs/DETAILS.md")
 def test_api_page_matches_golden():
-    _compare_hash("docs/API.md")
+    _compare("API.txt", section("api"))
 
 
 def test_judge_mode_text_matches_golden():

@@ -48,7 +48,7 @@ def main() -> None:
     bad_files = {f for f, h in expected.items() if not (CACHE / "cutouts" / f).is_file() or sha(CACHE / "cutouts" / f) != h}
     log = {"started": subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip(),
            "git_head": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-           "sha256": {"run_control_floor.py": sha(Path(__file__)), "PREREGISTRATION_CONTROL_FLOOR.md": sha(ROOT / "docs" / "PREREGISTRATION_CONTROL_FLOOR.md"),
+           "sha256": {"run_control_floor.py": sha(Path(__file__)), "PREREGISTRATION_CONTROL_FLOOR.md": sha(ROOT / "submission" / "preregistrations" / "PREREGISTRATION_CONTROL_FLOOR.txt"),
                       "calibration_floor.py": sha(ROOT / "backend" / "hipparchus" / "calibration_floor.py"), "pipeline.py": sha(ROOT / "backend" / "hipparchus" / "pipeline.py"),
                       "cutout_hash_list": HASH_LIST_SHA, "targets.json": TARGETS_SHA},
            "cutout_files_checked": len(expected), "cutout_files_mismatching": sorted(bad_files)}

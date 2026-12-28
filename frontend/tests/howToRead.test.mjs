@@ -14,4 +14,4 @@ test("every card has what it is and what it does not mean", () => {
   for (const c of H.READ_CARDS) { assert.ok(c.title && c.is.length > 20 && c.isNot.length > 10, c.id); }
   assert.equal(new Set(H.READ_CARDS.map((c) => c.id)).size, H.READ_CARDS.length);
 });
-test("the link goes to docs/LIMITATIONS.md at the last commit that had it", () => assert.match(H.LIMITATIONS_URL, /\/blob\/474e80f8e4d3446a0c249ddbe333582631133cee\/docs\/LIMITATIONS\.md$/));
+test("the link goes to the known limits, now a section of docs/DETAILS.md", () => assert.match(H.LIMITATIONS_URL, /\/blob\/main\/docs\/DETAILS\.md#known-limits$/));

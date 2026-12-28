@@ -1152,7 +1152,7 @@ Fixed and deployed; not seen in the later live audit
 AN-06
 medium
 The same-visit null test ran zero times on all three targets but was presented as a working check.
-The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.md lists what each check did.
+The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.txt lists what each check did.
 Fixed and deployed; not seen in the later live audit
 AN-07
 medium

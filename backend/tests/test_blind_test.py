@@ -12,7 +12,7 @@ from removed_docs import needs  # noqa: E402
 from removed_docs import sha256_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-PREREG = ROOT / "docs" / "BLIND_TEST_PREREGISTRATION.md"
+PREREG = ROOT / "submission" / "preregistrations" / "BLIND_TEST_PREREGISTRATION.txt"
 TARGETS = ROOT / "submission" / "blind_test" / "targets.json"
 EVID = ROOT / "submission" / "evidence" / "blind_test.json"
 
@@ -26,7 +26,7 @@ def _script():
     return m
 
 
-@needs("docs/BLIND_TEST_PREREGISTRATION.md")
+@needs("submission/preregistrations/BLIND_TEST_PREREGISTRATION.txt")
 def test_the_registration_has_every_required_part():
     t = PREREG.read_text()
     for h in ("## Selection rule", "## Prediction per class", "## Success criteria", "## Code and settings that are frozen", "## Limits fixed in advance", "## What this test cannot show"):

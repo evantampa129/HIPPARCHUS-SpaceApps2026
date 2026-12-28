@@ -11,7 +11,7 @@ import make_ensemble_star_count as mes  # noqa: E402
 from removed_docs import needs  # noqa: E402
 
 EV = json.loads((ROOT / "submission" / "evidence" / "ensemble_star_count.json").read_text())
-PLAN_FILE = ROOT / "docs" / "ENSEMBLE_PHOTOMETRY_PLAN.md"
+PLAN_FILE = ROOT / "docs" / "ENSEMBLE_PHOTOMETRY_PLAN.txt"
 PLAN = PLAN_FILE.read_text() if PLAN_FILE.exists() else ""
 
 
@@ -27,7 +27,7 @@ def test_the_pairs_are_the_valid_rw_aur_pairs():
     assert [(p["a"], p["b"]) for p in EV["pairs"]] == [(c["a"], c["b"]) for c in run["comparisons"]]
 
 
-@needs("docs/ENSEMBLE_PHOTOMETRY_PLAN.md")
+@needs("docs/ENSEMBLE_PHOTOMETRY_PLAN.txt")
 def test_the_plan_reports_the_outcome_and_that_it_stopped():
     assert "Step 1 was run" in PLAN and ("stops here" in PLAN or "stopped" in PLAN)
     assert str(EV["n_pairs_with_enough"]) in PLAN and f"{max(p['n_stars'] for p in EV['pairs'])}" in PLAN

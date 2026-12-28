@@ -20,3 +20,10 @@ def details_text() -> str:
 
 def readme_and_details() -> str:
     return (ROOT / "README.md").read_text(encoding="utf-8") + "\n" + details_text()
+
+
+def section(name: str) -> str:
+    """One former document inside docs/DETAILS.md, between its <!-- doc:name --> markers, with its links written as seen from the root."""
+    text = details_text()
+    start, end = f"<!-- doc:{name} -->", f"<!-- /doc:{name} -->"
+    return text.split(start, 1)[1].split(end, 1)[0].strip("\n") + "\n" if start in text and end in text else ""

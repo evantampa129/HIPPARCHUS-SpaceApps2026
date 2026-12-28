@@ -30,7 +30,7 @@ FIG = ROOT / "report" / "figures"
 EVID = ROOT / "submission" / "evidence"
 SCR = HERE / "screens"
 ASSETS = HERE / "assets"
-OUT = HERE / "HIPPARCHUS_AETHENOVA_FINAL.pptx"
+OUT = HERE / "HIPPARCHUS_AETHENOVA_CORRECTED.pptx"
 DEMO = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/"
 REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026"
 # Colours and type come from design/tokens.json (dark theme), the same file the app and Judge Mode use.

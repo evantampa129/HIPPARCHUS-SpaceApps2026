@@ -1,8 +1,48 @@
 # HIPPARCHUS in detail
 
-The full text behind the short [README](../README.md): every result, table and limit.
+The full text behind the short [README](../README.md): every result, table and limit. Each experiment, failures included, is one section of [Experiments](EXPERIMENTS.md).
 
 **Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change is real, or why the comparison can't be trusted.
+
+## Contents
+
+- [Start here (60 seconds)](#start-here-60-seconds)
+- [Planet X and SPHEREx: what this tool answers](#planet-x-and-spherex-what-this-tool-answers)
+- [The problem](#the-problem)
+- [Our idea](#our-idea)
+- [How it works: data flow and the app](#how-it-works-data-flow-and-the-app)
+- [Proof](#proof)
+- [Try it](#try-it)
+- [Results](#results)
+- [Why the name Hipparchus?](#why-the-name-hipparchus)
+- [How HIPPARCHUS answers the Planet X and SPHEREx challenge](#how-hipparchus-answers-the-planet-x-and-spherex-challenge)
+- [How HIPPARCHUS helps the search for Planet X](#how-hipparchus-helps-the-search-for-planet-x)
+- [Challenge objectives](#challenge-objectives)
+- [Pilot use, review and community impact](#pilot-use-review-and-community-impact)
+- [Future work](#future-work)
+- [Validation evidence table](#validation-evidence-table)
+- [Known limits](#known-limits)
+- [What the live QA found and what we fixed](#what-the-live-qa-found-and-what-we-fixed)
+- [Reproduce the results](#reproduce-the-results)
+- [API: example calls](#api-example-calls)
+- [Run our numbers yourself](#run-our-numbers-yourself)
+- [The sky film](#the-sky-film)
+- [Run it](#run-it)
+- [Check your own target in 5 minutes](#check-your-own-target-in-5-minutes)
+- [What we found, in pictures](#what-we-found-in-pictures)
+- [What was submitted and what came later](#what-was-submitted-and-what-came-later)
+- [Blind test (pre-registered, real data): it did not pass](#blind-test-pre-registered-real-data-it-did-not-pass)
+- [Calibration round (not blind): lessons after the blind test](#calibration-round-not-blind-lessons-after-the-blind-test)
+- [A floor measured on 24 control stars (pre-registered, not blind, EXPERIMENTAL)](#a-floor-measured-on-24-control-stars-pre-registered-not-blind-experimental)
+- [How we know it works](#how-we-know-it-works)
+- [Other sky archives: what is used, and why](#other-sky-archives-what-is-used-and-why)
+- [What it does](#what-it-does)
+- [Who this helps](#who-this-helps)
+- [Repository layout](#repository-layout)
+- [How it was built](#how-it-was-built)
+- [Cite this work](#cite-this-work)
+- [Data, credits and AI use](#data-credits-and-ai-use)
+- [Also said in the longer README before December 2026](#also-said-in-the-longer-readme-before-december-2026)
 
 ## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
 
@@ -18,7 +58,7 @@ The full text behind the short [README](../README.md): every result, table and l
 - **Try it:** [open the live app](https://evantampa129-hipparchus.hf.space) and press a star card, or open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/), which needs no archive download.
 - **One result:** RW Aurigae is **likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9% (1.4σ from no change), so it can neither confirm nor exclude a calibration shift ([evidence](../submission/evidence/rw_aur_spherex-d1.json)).
 - **Reproduce it:** `./reproduce.sh` re-runs the pipeline offline on the stored cutouts and compares the headline numbers with the published ones (see [Reproduce the results](#reproduce-the-results)).
-- **Teaching or testing it:** [classroom worksheet](CLASSROOM_WORKSHEET.md), three short worksheets with answer keys ([Barnard's Star motion](WORKSHEET_BARNARD_MOTION.md), [why two images must not be compared](WORKSHEET_WHY_NOT_COMPARE.md), [find the asteroid](WORKSHEET_FIND_THE_ASTEROID.md)) and [TESTER_KIT.md](TESTER_KIT.md) (a 10-minute plan for anyone who tries the app).
+- **Teaching or testing it:** [classroom worksheet](CLASSROOM_WORKSHEET.txt), three short worksheets with answer keys ([Barnard's Star motion](WORKSHEET_BARNARD_MOTION.txt), [why two images must not be compared](WORKSHEET_WHY_NOT_COMPARE.txt), [find the asteroid](WORKSHEET_FIND_THE_ASTEROID.txt)) and [TESTER_KIT.md](TESTER_KIT.txt) (a 10-minute plan for anyone who tries the app).
 
 SPHEREx photographs the same star many times. Most comparisons between those photographs are unfair. HIPPARCHUS refuses those and shows the few it can trust. It has not found Planet X. An ASAS-SN check found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); two other attempts found no usable rows and are recorded only as attempts, not as results (a ZTF query, because RW Aur saturates ZTF, and the older ASAS-SN client, whose catalogue list came back empty). The ASAS-SN Sky Patrol V3 check is the result. It confirms direction and order of magnitude only. Student project, not NASA.
 
@@ -152,12 +192,12 @@ within the same visit, minutes apart, where only the wavelength differs
 
 ## Proof
 
-The main public numbers are listed in [NUMBERS.md](NUMBERS.md), with the evidence file each one is read from.
+The main public numbers are listed in [NUMBERS.md](NUMBERS.txt), with the evidence file each one is read from.
 
 - **8 of 1,540** RW Aur epoch pairs pass the checks, and those 8 show a likely change (×2.56 at 0.76 µm, photos 371 days apart; SPHEREx does not separate RW Aur A and B, so the measurement includes both). A comparison star in the same two photos differs by 14% ± 9% (outside the 2.3% central floor, which is what the rule checks it against; with ±9% it is only about 1.4σ from no change). A comparison star shows whether two photos are on the same brightness scale, so a calibration shift cannot be ruled out and we call it likely, not confirmed. The other 1,532 pairs are refused with a reason ([`rw_aur_spherex-d1.json`](../submission/evidence/rw_aur_spherex-d1.json)).
-- **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](../submission/evidence/external_check_rw_aur.json), [proposal](EXTERNAL_CHECK_PROPOSAL.md)). ASAS-SN is acknowledged below.
+- **An independent telescope agrees on the direction (EXPERIMENTAL).** ASAS-SN Sky Patrol V3 g-band photometry of RW Aur, taken within ±10 days of the three SPHEREx epoch groups, brightens by 0.32 mag (about ×1.34) from September 2025 to March 2026 and by 0.74 mag (about ×1.98) to September 2026. The rule fixed before the data were seen calls this *consistent*. It confirms direction and order of magnitude only: another band, an 8″ pixel that holds both stars and 57% neighbour light, and it does not test the 5σ rule ([`external_check_rw_aur.json`](../submission/evidence/external_check_rw_aur.json), [proposal](EXTERNAL_CHECK_PROPOSAL.txt)). ASAS-SN is acknowledged below.
 - **4,148 of 4,183** pairs of the three stars are refused, each with its reason code: [CSV](../submission/evidence/refused_pairs.csv), [VOTable](../submission/evidence/refused_pairs.vot).
-- **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra (31 detections in 7 visits), (2052) Tamriko (6 visits) and (433) Eros (3 visits) were linked and match JPL Horizons ([`motion_check.json`](../submission/evidence/motion_check.json), [`motion_followup.json`](../submission/evidence/motion_followup.json)). IRSA's Moving Object Search Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search, and 31 of those 36 carry our own measurement ([`irsa_tools_check.json`](../submission/evidence/irsa_tools_check.json)). The other 2 exposures (one exposure on two detectors) are not on IRSA's list: our quality check marked them off_edge, because the asteroid's position is too close to the edge of the detector for our aperture, so we did not measure them. In a separate test in three fresh fields (P7, [`docs/VALIDATION.md`](VALIDATION.md)) Kleopatra, Tamriko and (641) Agnes were recovered. Four different asteroids in all. Which number belongs to which experiment: the blind search over the 38 exposures linked (216) Kleopatra with 31 detections in 7 visits; the P7 test in three fresh fields found Kleopatra again (its counts are in the validation table below); and the in-app example, which reads seven stored Kleopatra frames, finds 7 detections in 3 visits. These are three separate runs, not one count.
+- **Known asteroids found blind:** in 38 real exposures, (216) Kleopatra (31 detections in 7 visits), (2052) Tamriko (6 visits) and (433) Eros (3 visits) were linked and match JPL Horizons ([`motion_check.json`](../submission/evidence/motion_check.json), [`motion_followup.json`](../submission/evidence/motion_followup.json)). IRSA's Moving Object Search Tool lists 36 Kleopatra images, all among the 38 exposures of our blind search, and 31 of those 36 carry our own measurement ([`irsa_tools_check.json`](../submission/evidence/irsa_tools_check.json)). The other 2 exposures (one exposure on two detectors) are not on IRSA's list: our quality check marked them off_edge, because the asteroid's position is too close to the edge of the detector for our aperture, so we did not measure them. In a separate test in three fresh fields (P7, [`docs/VALIDATION.txt`](VALIDATION.txt)) Kleopatra, Tamriko and (641) Agnes were recovered. Four different asteroids in all. Which number belongs to which experiment: the blind search over the 38 exposures linked (216) Kleopatra with 31 detections in 7 visits; the P7 test in three fresh fields found Kleopatra again (its counts are in the validation table below); and the in-app example, which reads seven stored Kleopatra frames, finds 7 detections in 3 visits. These are three separate runs, not one count.
 
 ## Try it
 
@@ -197,7 +237,7 @@ The thresholds and the measurement were frozen before the runs. The rule that tu
 | Epsilon Indi B | **not measurable** (brightness, stored evidence); a live run shows "Not confirmed" (it passes the central 2.3% floor but not the cautious 10.0% one) | no valid pair in the stored evidence; its motion is in the proper-motion table below (EXPERIMENTAL, not blind). A live run applies the same display rule as for every star: a pair that passes the central 2.3% floor but not the cautious 10.0% one shows "Not confirmed", never "Changed" | [`eps_ind_b_bayes_factor.json`](../submission/evidence/eps_ind_b_bayes_factor.json) |
 | R Draconis | **not measurable** | all 4 stored cutouts are unusable (every epoch is saturated or flagged), so it stays an abstention (the other R Draconis counts are explained under "R Draconis against ASAS-SN") | [`forced_photometry_gaia.json`](../submission/evidence/forced_photometry_gaia.json) |
 
-**R Draconis against ASAS-SN (optical context, not a confirmation).** SPHEREx gives no measurement of R Draconis: every stored epoch is saturated or flagged, so the app abstains. The ASAS-SN Sky Patrol V3 g-band light curve (clean matches on 21 SPHEREx dates; star id, counts and dates are in the validation table below and in [`docs/VALIDATION.md`](VALIDATION.md)) shows the star fading by 4.66 mag and then brightening by 2.25 mag. This neither confirms nor contradicts a SPHEREx result, because there is none; ASAS-SN is optical and SPHEREx is 0.75 to 5 µm, so the optical amplitude cannot be turned into an infrared one. Evidence: [`rdra_optical.json`](../submission/evidence/rdra_optical.json) (written by [`make_rdra_optical.py`](../backend/scripts/make_rdra_optical.py)); the app shows the curve under the R Draconis preset. The R Draconis counts (stored cutouts, archive dates, live epochs) are explained once, in the validation table below.
+**R Draconis against ASAS-SN (optical context, not a confirmation).** SPHEREx gives no measurement of R Draconis: every stored epoch is saturated or flagged, so the app abstains. The ASAS-SN Sky Patrol V3 g-band light curve (clean matches on 21 SPHEREx dates; star id, counts and dates are in the validation table below and in [`docs/VALIDATION.txt`](VALIDATION.txt)) shows the star fading by 4.66 mag and then brightening by 2.25 mag. This neither confirms nor contradicts a SPHEREx result, because there is none; ASAS-SN is optical and SPHEREx is 0.75 to 5 µm, so the optical amplitude cannot be turned into an infrared one. Evidence: [`rdra_optical.json`](../submission/evidence/rdra_optical.json) (written by [`make_rdra_optical.py`](../backend/scripts/make_rdra_optical.py)); the app shows the curve under the R Draconis preset. The R Draconis counts (stored cutouts, archive dates, live epochs) are explained once, in the validation table below.
 
 <img src="img/results_at_a_glance.png" width="100%" alt="Table of questions HIPPARCHUS answers, with verdict, key number and evidence file">
 
@@ -263,7 +303,7 @@ HIPPARCHUS has not found Planet X and does not claim to. It is a checking tool: 
 |---|---|---|
 | **Follow a faint point that moves between visits** | A blind search over 38 real exposures linked three known asteroids (Kleopatra, Tamriko, Eros) and matched JPL Horizons; three fresh fields recovered Kleopatra, Tamriko and Agnes. Motion of a star is measured from its centroids. | [`motion_check.json`](../submission/evidence/motion_check.json) |
 | **Know when two images can be compared at all** | The pair check refuses mismatched wavelength, flagged or missing pixels and different detectors, and gives the reason. For RW Aur 8 of 1,540 pairs pass. | [`rw_aur_spherex-d1.json`](../submission/evidence/rw_aur_spherex-d1.json) |
-| **Say how sure a change is** | Every change carries its statistical significance and, beside it, a calibration floor measured from control stars. The floor rests on six ratios, so it is poorly constrained. | [`floor_pair_table.json`](../submission/evidence/floor_pair_table.json) One display rule for every target, live and stored: "Changed" only if at least one valid pair passes 5σ with the cautious (10%) floor and the comparison star agrees; "▲ Likely changed" if a pair passes with both floors but its comparison star does not agree; "≈ Not confirmed" if a pair passes with the central floor (2.3%) but not the cautious one; otherwise "No clear change" ([wording of the two cases](DISPLAY_RULE_WORDING.md)). Nothing about the method or the thresholds changes. |
+| **Say how sure a change is** | Every change carries its statistical significance and, beside it, a calibration floor measured from control stars. The floor rests on six ratios, so it is poorly constrained. | [`floor_pair_table.json`](../submission/evidence/floor_pair_table.json) One display rule for every target, live and stored: "Changed" only if at least one valid pair passes 5σ with the cautious (10%) floor and the comparison star agrees; "▲ Likely changed" if a pair passes with both floors but its comparison star does not agree; "≈ Not confirmed" if a pair passes with the central floor (2.3%) but not the cautious one; otherwise "No clear change" ([wording of the two cases](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/e4c9089c51f192d98b9a628144b3a8affa0c17ad/docs/DISPLAY_RULE_WORDING.md)). Nothing about the method or the thresholds changes. |
 | **Say how faint a source can be and still be seen** | Simulated point sources injected into real cutouts are found a third of the time at 3 times the local flux error and every time from 10 times. There is no calibrated limiting magnitude yet, only limits in flux-error units. | [`injection_recovery_real_cutouts.json`](../submission/evidence/injection_recovery_real_cutouts.json) |
 | **Check a result against something independent** | An ASAS-SN check found the same direction in the g band (about ×1.98 from September 2025 to September 2026, the dates of the largest SPHEREx pair, and about ×1.34 from September 2025 to March 2026); two other attempts found no usable rows and are recorded only as attempts, not as results (a ZTF query, because RW Aur saturates ZTF, and the older ASAS-SN client, whose catalogue list came back empty). The ASAS-SN Sky Patrol V3 check is the result. It confirms direction and order of magnitude only. | [`external_check_rw_aur.json`](../submission/evidence/external_check_rw_aur.json) |
 | **Let anyone try it and see the refusals** | A web app with coordinates in the link, a field-of-view choice, a trust map of every refused pair, and an offline Judge Mode that reruns the stored evidence. | [`refused_pairs.csv`](../submission/evidence/refused_pairs.csv) |
@@ -290,7 +330,7 @@ HIPPARCHUS does not find Planet X and does not claim to. A search for it needs t
 - **Where a stack is possible, it recovers SIMULATED movers.** On two visit windows that the pair check does not accept (11 frames over 2.6 days; 5 frames over 6.1 days) half of the injected movers at 0 to 1.4 px/day are recovered at 3.0 to 4.6 single-frame matched-filter flux errors and 90% at 5.2 to 5.8 (about 4.6 to 7.1 and 8.0 to 8.9 in the aperture units of the injection-recovery table, dividing by the measured ratio 0.65). A single frame alone needs 5.8 in the 5-frame window.
 - **The false-alarm level is not controlled on this field.** Noise-only searches never reach the S/N 6 threshold (0 of 304), but real frames with shuffled times do in 100 of 100 searches, in both windows: the best peak is a static residual of RW Aur itself (a bright, variable, extended source) that stacks the same in any order. An exploratory exclusion of a disc around the star (added after seeing this) removes it for the 5-frame window at 6 pixels (0 of 100) but not for the 11-frame window (34 of 100 remain at 8 pixels). A recovery at S/N 6 here is therefore not a detection claim.
 
-**Numbers shown inside the films.** The Kleopatra clip shows 31 detections in 7 visits whose fitted rates agree with JPL Horizons within 0.74σ ([`motion_check.json`](../submission/evidence/motion_check.json)); the Barnard's Star proper-motion clip (EXPERIMENTAL) uses 46 of 58 stored exposures ([`proper_motion.json`](../submission/evidence/proper_motion.json)). Both are listed in [docs/NUMBERS.md](NUMBERS.md), and the Manim tests tie each clip to the same files.
+**Numbers shown inside the films.** The Kleopatra clip shows 31 detections in 7 visits whose fitted rates agree with JPL Horizons within 0.74σ ([`motion_check.json`](../submission/evidence/motion_check.json)); the Barnard's Star proper-motion clip (EXPERIMENTAL) uses 46 of 58 stored exposures ([`proper_motion.json`](../submission/evidence/proper_motion.json)). Both are listed in [docs/NUMBERS.txt](NUMBERS.txt), and the Manim tests tie each clip to the same files.
 
 **Two thousand years of proper motion (education only).** A collapsed panel in the name story shows, for Arcturus, Sirius and Aldebaran, the position in Ptolemy's catalogue (epoch 137 AD, errors stated), today's Hipparcos proper motion and the expected motion in between (70, 41 and 6 arcmin), after Halley (E. Halley 1717, "Considerations on the Change of the Latitudes of Some of the Principal Fixt Stars", Philosophical Transactions 30, 736-738; volume for 1717-1719). Sources: Verbunt & van Gent 2012, A&A 544, A31 (CDS J/A+A/544/A31) and van Leeuwen 2007 (Hipparcos, new reduction); rows in [docs/data/](data/ancient_proper_motion_sources.json), computed by `backend/scripts/make_ancient_pm.py`. It is used in no result.
 
@@ -436,7 +476,7 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
 
 ## Validation evidence table
 
-Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.md`](VALIDATION.md).
+Our own measurements of how the app behaves, in plain words, with the sample size beside each. Full cards (question, method, result, why, what it means): [`docs/VALIDATION.txt`](VALIDATION.txt).
 
 | Check | Result | Sample and limits |
 |---|---|---|
@@ -449,7 +489,7 @@ Our own measurements of how the app behaves, in plain words, with the sample siz
 
 ## Known limits
 
-- **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](../submission/evidence/ensemble_star_count.json), [plan](ENSEMBLE_PHOTOMETRY_PLAN.md)). The floor stays poorly constrained.
+- **A better calibration floor from many field stars is not possible at this cutout size.** We counted the reference stars in each of the 8 valid RW Aur pairs, offline on the stored cutouts: none has 10 or more (at most 2), so the ensemble method of the plan fails its own criterion and was stopped ([`ensemble_star_count.json`](../submission/evidence/ensemble_star_count.json), [plan](ENSEMBLE_PHOTOMETRY_PLAN.txt)). The floor stays poorly constrained.
 - **RW Aur A and B are unresolved, so the likely brightening cannot be assigned to either star.** They are about 1.49″ apart (from Gaia DR3 positions) and SPHEREx pixels are 6.15″, so both fall in the aperture and a joint PSF fit cannot separate them (report Section 8.1). That RW Aur is a close binary is from [Rodriguez et al. 2018, ApJ 859, 150, DOI 10.3847/1538-4357/aac08f](https://doi.org/10.3847/1538-4357/aac08f); the separation above is from Gaia DR3, not from that paper. The change is a measurement of the pair. RW Aur is also a known variable, so a change between two epochs is expected; what we test is the method, not a discovery.
 - **ε Indi B differs from Gaia DR3 by about 3σ** in proper motion in the frozen fit, which ignores parallax. Subtracting the parallax of the Gaia row of B itself (270.66 mas; the later fit and the app use ε Indi A's 274.84 mas because that row has RUWE 4.30) brings it to 0.5σ and 0.7σ ([`eps_ind_b_systematics.json`](../submission/evidence/eps_ind_b_systematics.json), EXPERIMENTAL), but its quoted errors are still probably too small (reduced χ² 7 and 9), it has only two epoch groups, and its cutouts were centred on the predicted position, so it is not a blind detection.
 - **Shift-and-stack is not a search.** The in-app panel only shows the stored study. On the stored RW Aur cutouts the stack recovers SIMULATED movers, but the false-alarm rate is not controlled (the static residual of RW Aur), and the pair-check-accepted pairs are too far apart in time to test Planet-X-like rates ([`shift_stack_real.json`](../submission/evidence/shift_stack_real.json), EXPERIMENTAL).
@@ -459,11 +499,79 @@ Our own measurements of how the app behaves, in plain words, with the sample siz
 - **The held-out calibration list is not public.**
 - **For developers: six `backend/tests/test_gradio_lab.py` tests fail only in a checkout that has the preset cutouts but not the private survey file.** Those six tests run only when the preset cutouts are in `data/cache` (`needs_cache`). The lab then checks the position against the held-out calibration stars, which it reads from `submission/benchmark/calibration_coverage_v3.json`; that file is git-ignored, so it is absent from a public clone and from the author's machine, and the lab fails closed (`The list of protected positions could not be read, so positions are refused`). In CI there is no cache, so the six tests skip and the other 15 pass or skip. Checked with a clean environment (`env -i`, no `HIPPARCHUS_*` variable set): with the local cache 6 fail, 11 pass, 4 skip; with an empty cache directory 0 fail, 11 pass, 10 skip. The tests are unchanged.
 
-The status of every other result, including what is EXPERIMENTAL or NOT ADOPTED, is in the table under [How we know it works](#how-we-know-it-works) and in [`docs/LIMITATIONS.md`](LIMITATIONS.md).
+The status of every other result, including what is EXPERIMENTAL or NOT ADOPTED, is in the table under [How we know it works](#how-we-know-it-works) and in the [full table of limitations](#limitations-and-root-causes) below.
 
 - **WISE 0855: detection or noise, epoch by epoch.** At the propagated position the source is detected (amplitude S/N at least 5 and centroid within 3.5 pixels) in 21 of 45 stored epochs ([`wise0855_position_check.json`](../submission/evidence/wise0855_position_check.json), EXPERIMENTAL, read from the stored per-epoch fits only). In the other 24 the position is consistent with noise, so an aperture flux there is not a measurement of the object, and "No clear change" for WISE 0855 means "too faint to say", not "constant".
 - **Systematics, tested and not tested.** Tested: a colour term (ruled out), the sub-pixel position (ruled out), six pair-quality metrics (none explains the scatter), and the resampling bias (about 1%, measured). Not tested: a seasonal residual of the zodiacal-light model (the pipeline's model is subtracted, nothing more is checked), non-linearity of stars just below the saturation flag (flagged stars are refused, near-flag stars are not examined separately), and how the PSF changes at the edges of the linear variable filters (the ePSF check covers only the 8 RW Aur pairs and is EXPERIMENTAL).
 - **Planet X.** SPHEREx data and checks like these could help a search for Planet X, by saying which exposures may be compared and by stacking only epochs that pass. They have not found it, and nothing here is a detection limit in magnitudes.
+
+
+<!-- doc:limitations -->
+
+### Limitations and root causes
+
+Status: everything below is EXPERIMENTAL or NEGATIVE unless stated otherwise. Passing tests is engineering verification, not independent scientific
+acceptance. A cause is listed as a hypothesis unless an experiment isolates it. No result here is described as resolved, and no detection, calibrated
+significance or Planet X claim is made.
+
+### Results that failed, were inconclusive or were not adopted
+
+| # | Result | What was measured | Most likely cause | What would resolve it |
+|---|---|---|---|---|
+| 1 | Native-grid photometry (negative) | Failed its pre-registered acceptance on five standard stars; bias changes were mixed. | Hypothesis: an undersampled PSF and wavelength smearing of the linear variable filter on 29x29 px cutouts limit any resampling gain. Not isolated. | Wider cutouts with more stars, to separate PSF-model error from noise. |
+| 2 | Field-star adequacy (insufficient sample) | Review revised adequacy to INSUFFICIENT_SAMPLE; 0-6 usable stars per small cutout. | The star count is measured. That the count limits the result is a hypothesis. | About 100x100 px cutouts with more fit stars. |
+| 3 | Retired 12.5% field-star floor and its follow-up (blocked) | Several validation checks failed. A wavelength-dependent floor and a detector-row floor cannot be told apart: none of 291 exposures discriminates. | Measured: the data do not identify the floor. Physical origin unknown (hypothesis: pixel-level systematics of the filter). | Repeat observations of one calibrator field across detectors. |
+| 4 | Candidate extraction under stress (negative) | No tested threshold met the target of 0.25 false positives per image (0.338 on the candidate test, 1.00 on the null stress test). A calibration from the development null did not transfer to the stress null. | Supported: the calibration does not transfer across noise models. Hypothesis: real residuals are correlated and synthetic ones are not, so the method over-extracts on real cutouts. | Null fields with real noise; a noise model fitted to real residuals. |
+| 5 | Radon streak flag (negative) | Two attempts. Clean-image flag rate 22-72%, streak recall 19-62%, and the mask removed about 20% of real detections. No further tuning was done, because that would be tuning on the outcome. | Hypothesis: correlated residuals and point sources dominate the line statistic. | Remove point sources before the line search; real streak examples (the test images contain none). |
+| 6 | Registration diagnostic on 29x29 px cutouts (inconclusive) | 11 same-detector pairs, 2 usable, at most 3 matched stars. A 3-star affine fit has no degrees of freedom. | Measured: the cutouts hold too few stars. | Larger cutouts (see the update below). |
+| 7 | Set-packing selection (negative) | Packing correct on brute-force instances, but the retained set fell from 31/50 to 5/38 on the full grid. | The objective as configured is unsuitable, not the solver. | An objective redesign and a comparison with other association methods; no new data needed. |
+| 8 | Edge-pixel change (not promoted) | A half-pixel rim affects 57 px on one tested pair, none inside aperture or annulus, but changes the set of null-test positions (7 to 4). The stored null cannot be recomputed from the stored products. | A change-control issue, not a failure of physics. | Owner decision and re-review; new data to recompute the null. |
+| 9 | Blind test round 1 (failed its pre-registered criteria) | Only 1 of 10 variables had a valid pair (sensitivity criterion inconclusive); 3 of 5 stable stars with a valid pair were flagged by the statistical rule (the criterion allows at most 25%: not met); 0 of 5 with the 2.3% central floor (secondary). | Two separate reasons. The stable stars failed because formal errors miss a calibration systematic (the controls came from one sky patch). The variables could not be judged because 9 of 10 were saturated bright red giants that the pipeline refuses. | [Round 2](BLIND_TEST_STATUS.txt) was drawn once. The control rule failed. No measurements or result. |
+| 10 | Many epochs need a multiplicity correction (open) | The any-pair 5σ rule with the 2.3% central floor flagged 5.3% to 15.6% of the same deep-field stable stars as the epochs grew from 3 to 12 (3 to 66 pairs). A Benjamini-Hochberg step at q = 0.05 over each star's pairs flags 28.1% (more liberal); at the 5σ tail probability 9.4%. The three cases have 8, 0 and 27 pairs and are not affected. | Hypothesis: the number of tests; neighbour confusion in the same fields may add to it and cannot be separated with these data. | Round 2 secondary verdicts; more epochs on isolated stars. |
+| 11 | The published central floor is probably too low (open) | EXPERIMENTAL, pre-registered, not blind: 24 control stars gave a pooled floor of 3.1% (68% interval 3.0% to 3.3%), above the published 2.3% ([`control_floor.json`](../submission/evidence/control_floor.json)). | All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. Five errors are 9–10%. Removing the precise ratio 0.974 ± 0.012 widens the 68% interval to 0–10.3%. | A new pre-registered floor under a new method version; the published number and verdicts stay until then. |
+| 12 | The verdict words come from a rule changed after results were seen (open) | The thresholds, the pair checks and the floors were fixed before the runs they judge. The display rule that turns pairs into Changed, Likely changed or No clear change was revised after the stored results had been examined. | A display rule is easier to tune to results than a threshold; it was not pre-registered. | A future blind test that fixes the display rule before any data. |
+
+### Common thread (hypothesis, not proven)
+
+Rows 1, 2, 4, 5 and 6 point at the same limit: 29x29 px cutouts with very few stars, correlated real residuals and an undersampled filter PSF.
+This is a pattern in the evidence, not a single tested cause. Rows 3, 7 and 8 have different causes (identifiability, objective, change control).
+
+### Update from the wider cutouts (EXPERIMENTAL)
+
+- Registration, 7 same-detector pairs, each with at least 7 matched stars (median 9): residual RMS 0.16-0.24 px; offset beyond the WCS median 0.10 px,
+  maximum 0.22 px. The earlier inconclusive result was therefore a cutout-size limit. Offsets of 0.1 px or more appear in about half of the pairs, so a
+  registration correction is worth testing. It is not implemented or validated, and no bias correction is claimed.
+- Forced photometry at Gaia DR3 positions: 6 of 14 cutouts usable; median Spearman correlation between -G and flux 0.63 (minimum 0.32). This is a
+  recovery check, not a calibration or a detection. One target (R Draconis) has every epoch saturated or flagged and stays an abstention. Why four
+  epochs of the other target also fail has not been diagnosed.
+
+### Bayes-factor result for epsilon Indi B (EXPERIMENTAL, not independently reviewed)
+
+lnB(proper motion vs static) ranges from +4.7 to +157.7 over systematic-floor choices of 0.5 to 3.0 arcsec; the sign is positive in every resample.
+The intervals are lower bounds on the real spread: only two epoch clusters exist, so resampling is within clusters and treats epochs as independent,
+although they share WCS systematics. The cutouts were centred on the predicted position, so the test is not blind. These numbers are not a calibrated
+significance.
+
+### Closure-estimator and tail-rival simulations (synthetic only)
+
+- An event is reliably separated from a heavy-tail rival only from about 8σ (82% at 6σ, 48% at 5σ). The result depends strongly on the
+  assumed tail scale, which is a real sensitivity.
+- The simulated variability was a per-epoch exposure offset, which cancels in loops. The closure estimator is therefore not shown to absorb real
+  per-pair variability. This is open.
+
+### General caveats
+
+- Agreement between methods that share the same pixels is not independent confirmation.
+- Review-pending methods keep their experimental labels; thresholds are never changed silently.
+- Data are limited to the SPHEREx cutouts retrieved so far; conclusions about other fields are not supported.
+
+### Direction matters for the floor
+
+In the limit of negligible statistical error the frozen statistic is (R − 1)/(f R).
+With f = 0.1003, a factor of 1.8 gives 4.4σ for brightening and −8.0σ for fading.
+The 5σ limits are factors of 2.01 up and 1.50 down. See the [future proposal](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/e4c9089c51f192d98b9a628144b3a8affa0c17ad/docs/METHOD_V2_2_PLAN.md).
+
+<!-- /doc:limitations -->
 
 <!-- live-qa:start -->
 ## What the live QA found and what we fixed
@@ -477,7 +585,7 @@ We tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It 
 | AN-03 | high | The rate limit stopped a visitor after about 2 analyses, counted cached results too, wiped the result on screen and its countdown did not move. | Cached results no longer count, about 10 live analyses per hour are allowed, the result stays on a 429, and the countdown runs. | Fixed and deployed; not seen in the later live audit |
 | AN-04 | medium | The robustness table (stored 56-epoch run, ×2.56) sat under a live result (×1.67) with no word on why they differ. | Every table of numbers now names the run it was computed on (id, stored or live, epochs). | Fixed and deployed; not seen in the later live audit |
 | AN-05 | medium | “Stable, so the calibration agrees” was said of a 10% control-star offset, and a near non-detection was called “no change”. | A calibration floor measured from the stored control stars is shown beside the statistical significance; the wording for stability and low S/N was corrected. | Fixed and deployed; not seen in the later live audit |
-| AN-06 | medium | The same-visit null test ran zero times on all three targets but was presented as a working check. | The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.md lists what each check did. | Fixed and deployed; not seen in the later live audit |
+| AN-06 | medium | The same-visit null test ran zero times on all three targets but was presented as a working check. | The page now says “null test not possible, because …” and never counts it as a pass; docs/UI_CHECKS.txt lists what each check did. | Fixed and deployed; not seen in the later live audit |
 | AN-07 | medium | Deployment and development text was shown to visitors, and two official targets showed no data. | The evidence directory is now set inside the image, so the deployment message no longer appears for the stored targets. | Partly fixed: the file staging is fixed; the stored cutouts of ε Indi B and R Dra are not redistributed, so those two stay without stored data |
 | AN-08 | medium | After the name resolver applied Vega’s proper motion, the Analysis form said no proper motion was known. | The resolver’s proper motion is carried over to the Analysis form. | Fixed and deployed; not seen in the later live audit |
 | AN-09 | low | The “Read as” line mixed the input degrees with the proper-motion-corrected sexagesimal position. | Both positions are shown and labelled, with their epoch. | Fixed and deployed; not seen in the later live audit |
@@ -490,35 +598,138 @@ We tested our own public Space as a black box (report AETHENOVA-TR-2026-03). It 
 
 ## Reproduce the results
 
-[`REPRODUCE.md`](../REPRODUCE.md) maps each group of numbers in this README to its evidence file, the command that writes it and what the command needs (offline, cache or network); a test checks that every file and command it names exists.
+<!-- doc:reproduce -->
+
+Someone outside the project who only wants to check the headline numbers: [Run our numbers yourself](#run-our-numbers-yourself) (one command, Docker).
+
+From the repository root, install the backend and fetch 166 verified files (659 MB) once before the offline run.
 
 ```bash
-cd backend
-python scripts/reproduce_evidence.py     # submission/evidence/*.json
-python scripts/reproduce_validation.py   # null test, SIMULATED injection-recovery, evidence graphs
-python scripts/reproduce_catalogs.py     # SIMBAD + Gaia DR3 match (needs network)
-python scripts/reproduce_robustness.py   # stability fingerprint (~30 s)
-python scripts/reproduce_epsf.py         # experimental ePSF check (~12 s)
-python scripts/reproduce_wavecal.py      # wavelength audit against CWAVE/CBAND (~70 s)
-python scripts/reproduce_compat.py       # pair rule vs spectral overlap, compatibility graph (~5 s)
-python scripts/reproduce_pair_check.py   # naive-differencing baseline, refused-pair CSV/VOTable (~5 s)
-python scripts/compare_irsa_tools.py    # vs IRSA Source Discovery Tool and MOST (needs network, own venv)
-python scripts/reproduce_motion.py       # Kleopatra vs JPL Horizons + SIMULATED movers (~16 min)
-python scripts/make_judge_site.py        # docs/index.html (Judge Mode)
-cd ../report && ./reproduce_report.sh    # report PDF
-cd .. && backend/.venv/bin/python presentation/build_deck.py   # seven-slide deck
+python -m pip install -e "backend[dev]"
+python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache
+./reproduce.sh
 ```
 
-**API.** The app serves its own interactive API reference at `/api/docs` (on the public demonstration, add `/api/docs` to the app address). [`docs/API.md`](API.md) shows three example calls with real responses from stored data (the target list, the stored result of one star, how to reproduce it); none of them starts a live run. `python scripts/make_api_page.py` rewrites it.
+> **Offline run.** `./reproduce.sh` (from the repository root, after `pip install -e "backend[dev]"`) re-runs the real pipeline on the three preset stars from the stored cutouts in `data/cache/` with the archive switched off, recomputes the headline numbers (RW Aur ×2.56, 175σ, 8 of 1540 pairs, 1,532 refused; Barnard's Star 58 epochs, 0 usable; WISE 0855 27 pairs, 1.9σ; the floors 2.3% and 10.0%, with 25.7σ and 6.1σ; 24 numbers) and compares each with `docs/NUMBERS.txt`. It prints PASS or FAIL per number and the run time (about 20 s) and exits with 1 if any differs. In Docker, with no network: `docker build -f deploy/Dockerfile.reproduce -t hipparchus-reproduce . && docker run --rm --network none -v "$PWD/data/cache:/app/data/cache:ro" hipparchus-reproduce`. The manifest contains the 159 preset cutouts plus 7 for Kleopatra. The command lists the other numbers (validation, injection tests, Kleopatra, ASAS-SN, follow-up) as NOT RECOMPUTED with their own scripts below; it never counts them as passes. A pass is engineering verification of the stored pipeline, not independent scientific acceptance.
 
-To check your own pair of exposures with the same rule (fields as stored in our evidence files):
+Every number in the README comes from a file in this repository. This page lists, for each group of numbers, the
+file that holds it and the command that writes that file again. Run the commands from `backend/` after
+`pip install -e ".[dev]"`. Passing a command is engineering verification, not independent scientific acceptance.
 
-```python
-from hipparchus.pair_check import check_pair
-a = {"wavelength_um": 0.7454, "bandwidth_um": 0.0175, "mjd": 60920.03}   # two RW Aur exposures
-b = {"wavelength_um": 0.7390, "bandwidth_um": 0.0170, "mjd": 61107.68}
-print(check_pair(a, b)["kind"])   # "comparison", "null_test" (same visit) or "refused", with reasons
-```
+**What each command needs.** *Offline*: only files in this repository. *Cache*: the SPHEREx cutouts in `data/cache/`
+(local cache, not in the repository); a missing cutout is downloaded again from IRSA (about 7 minutes for RW Aur), and with
+`HIPPARCHUS_OFFLINE=1` nothing is downloaded and a missing cutout is an error. *Network*: a live query of IRSA, SIMBAD,
+Gaia or JPL. Times are the ones the scripts or the README state on the machine that built them.
+
+### Results of the three target stars
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| RW Aur ×2.56, 175σ, 8 of 1540 pairs; WISE 0855 27 pairs, largest 1.9σ; Barnard's Star: flagged pixels on the star in all 58 epochs (saturation and related flags) | `submission/evidence/rw_aur_spherex-d1.json`, `wise0855_spherex-d6.json`, `barnard_spherex-d6.json`, `evidence_manifest.json` | `python scripts/reproduce_evidence.py` | Cache or network |
+| Null spread 0.91 (n = 93); SIMULATED recovery 44% at S/N 5 and 99% at S/N 7 on one pair; evidence graphs | `submission/evidence/validation.json`, `graph_*.json` | `python scripts/reproduce_validation.py` | Cache |
+| 12.4σ with the retired 12.5% field-star floor stored in this frozen file (the current floors, 2.3% central and 10.0% conservative, are in `calibration_floor.json`); 24/24, 18/24 and 34/34 stability settings; control stars ×0.86–1.07 | `submission/evidence/robustness.json` | `python scripts/reproduce_robustness.py` (about 30 s) | Cache |
+| NF-01: the same stability checks with the CURRENT floors (2.3% central, 10.0% conservative): RW Aur 25/25 and 19/25, WISE 0855 36/36, same labels as the frozen run; this is what the app panel and Judge Mode show | `submission/evidence/robustness_current_floor.json` | `python scripts/reproduce_robustness.py --current-floor` (about 30 s; never writes `robustness.json`) | Cache |
+| Pair rule equals top-hat overlap ≥ 0.5; no refused usable pair reaches 70% overlap; 1,532 of 1,540 refused, 1,480 for wavelength | `submission/evidence/compat_check.json` | `python scripts/reproduce_compat.py` (about 5 s) | Offline |
+| SIMBAD and Gaia DR3 match of the three targets | `submission/evidence/catalog_match.json` | `python scripts/reproduce_catalogs.py` | Network |
+| Same answer as IRSA's Source Discovery Tool (0.02%, 0.4%) and the 36 Kleopatra images of the Moving Object Search Tool | `submission/evidence/irsa_tools_check.json` | `python scripts/compare_irsa_tools.py` | Network, own virtualenv |
+| Wavelength audit against CWAVE and CBAND | `submission/evidence/wavecal_check.json`, `wavecal_robustness_*.json` | `python scripts/reproduce_wavecal.py` (about 70 s) | Cache |
+| ePSF reproduces all 8 RW Aur ratios within 2% (EXPERIMENTAL) | `submission/evidence/epsf_check.json` | `python scripts/reproduce_epsf.py` (about 12 s) | Cache |
+| PSF-matched and ZOGY subtraction failed the pre-set rule (NOT ADOPTED) | `submission/evidence/psfsub_check.json` | `python scripts/reproduce_psfsub.py` | Cache |
+| Joint fit cannot separate RW Aur A and B (NOT ADOPTED) | `submission/evidence/jointpsf_check.json` | `python scripts/reproduce_jointpsf.py` | Cache |
+
+### Moving objects
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| Kleopatra across 7 visits, 0.15″ and 0.18″ rms against JPL Horizons, rates within 0.8σ; SIMULATED movers recovered in 75–100% | `submission/evidence/motion_check.json` | `python scripts/reproduce_motion.py` (about 16 min) | Cache and network (Horizons) |
+| Tamriko (0.54″/0.56″), Eros (≈72″/h, 0.15″/0.20″) and the second-track vetting | `submission/evidence/motion_followup.json` | `python scripts/reproduce_motion_followup.py` (about 1 h) | Cache and network |
+
+### The held-out benchmark and the follow-up experiments
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| 32 objects, 15 held-out: 3/3 variables, 2/2 asteroids, 0/3 Y dwarfs; 2 of 4 stable stars flagged; 5 of 248 pairs (2.0%) | `submission/benchmark/results.json`, `stats.json`, `pairs.json` | `python scripts/benchmark_stats.py` rebuilds the statistics; `python scripts/run_benchmark.py --online` reruns the survey | Offline for the statistics; network for the survey |
+| 38% at S/N 5, 94% at S/N 6, 99.5% at S/N 7 over 100 real pairs (SIMULATED) | `submission/benchmark/injection_completeness.json` | `python scripts/run_injection_completeness.py` | Cache |
+| Blank-sky robust spread 1.12 | `submission/benchmark/aperture_error_blank_sky.json` | `python scripts/diagnose_aperture_errors.py` | Cache |
+| Field stars reaching \|z\| ≥ 5 in 22 of 62 cases; p = 0.49 and p = 0.08 | `submission/benchmark/field_source_diagnosis.json` | `python scripts/diagnose_field_sources.py` | Cache |
+| Pixel-area correction failed its test | `submission/benchmark/pixel_area_native.json` | `python scripts/diagnose_pixel_area.py` | Cache |
+| Cross-release pairs, p = 0.10 and p = 0.22 | `submission/benchmark/release_mixing.json` | `python scripts/audit_release_mixing.py` | Cache |
+
+The other benchmark files and their commands are listed in [`submission/benchmark/README.txt`](../submission/benchmark/README.txt).
+
+### Added after the submission
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| Plain differencing calls 143 of 153 clean RW Aur pairs a change at 5σ, 13 of 14 within one visit (up to 52σ); the rule keeps 8; 4,183 pairs, 35 admitted, 4,148 refused | `submission/evidence/naive_baseline.json` | `python scripts/reproduce_pair_check.py` (about 5 s) | Offline |
+| 4,148 refused pairs in the CSV and VOTable downloads | `submission/evidence/refused_pairs.csv`, `submission/evidence/refused_pairs.vot` | `python scripts/reproduce_pair_check.py` | Offline |
+| Plain differencing on the cutout pixels: 3,062 detections at 5σ in 4,183 pairs, 3,054 of them on refused pairs (called unreliable, not false) | `submission/evidence/naive_baseline_pixels.json` | `python scripts/naive_baseline_pixels.py --cache ../data/cache --cache DIR` (about 1 min; stops if the pair counts differ from the published ones) | Cache (RW Aur from the repository's own cache, the rest from the larger one) |
+| EXPERIMENTAL graph association on SIMULATED fields (15 fields, 45 movers): default linking completes 43/45, graph-pruned 43/45, chains-only 0/45, no false tracklets in any; real-field comparison not made | `submission/evidence/assoc_graph_comparison.json` | `python scripts/compare_graph_association.py` (about 15 s, offline) | None |
+| No zero point could be derived: of 3,612 2MASS sources in the 71 cached cutouts, 18 are usable and isolated with clean photometry, all at 0.74 to 1.09 µm, outside the 1.15 to 2.30 µm 2MASS range | `submission/evidence/zero_point.json`, `submission/evidence/zero_point_2mass_stars.json` | `python scripts/zero_point_2mass.py` (about 1 min, offline from the stored star list; `--fetch` re-reads 2MASS from IRSA, about 8 min) | The repository's cache (71 cutouts) |
+| No zero point from Gaia DR3 XP either (EXPERIMENTAL): of 1,832 Gaia sources in the cached cutouts, 13 distinct stars (70 star–cutout pairs) have G ≤ 17, an XP spectrum and no VARIABLE flag; 1 star is isolated under the 20 arcsec rule fixed in advance and 7 under an exploratory contrast rule; the 14 usable star–cutout pairs were observed at 4.4 to 5.0 µm, none at 0.75 to 0.90 µm, so nothing was measured | `submission/evidence/zero_point_gaia_xp.json`, `submission/evidence/zero_point_gaia_xp_stars.json` | `python scripts/zero_point_gaia_xp.py` (about 1 min, offline from the stored Gaia list; `--fetch` re-reads Gaia DR3 with read-only catalogue queries, no image data) | The repository's cache |
+| Shift-and-stack on the stored RW Aur cutouts (EXPERIMENTAL, SIMULATED movers, ADV-17): the 8 pair-check-accepted pairs are 182 to 371 days apart, while a body at 400 to 1000 AU, moving at most 0.6 to 1.5 px/day, has moved a whole 29 px cutout width after 19 to 50 days at the earliest, so no accepted pair can test those rates; on two ungated visit windows (11 frames over 2.6 days, 5 frames over 6.1 days) half of the SIMULATED movers are recovered at 3.0 to 4.6 single-frame flux errors; noise-only searches give 0 false positives at S/N 6 in 304, time-shuffled real frames 100 of 100 (the static residual of RW Aur) | `submission/evidence/shift_stack_real.json`, `report/figures/shift_stack_recovery.png` | `python scripts/shift_stack_real.py --cache ../data/cache --write` (about 15 min on 4 cores, offline; `--quick` is a quarter-size check) | The repository's cache |
+| Per-channel counts: Barnard 0 of 58, WISE 0855 37 of 45, RW Aur 18 of 56 usable | `submission/evidence/channel_reliability.json`, `report/figures/channel_reliability.png` | `python scripts/make_channel_reliability.py` | Offline |
+| One verdict per target (changed, no significant change, refused, not measurable) | `submission/evidence/target_verdicts.json` | `python scripts/make_target_verdicts.py` | Offline |
+| Proper motion from centroids (EXPERIMENTAL): Barnard 46 of 58 epochs, WISE 0855 21 of 45, Epsilon Indi B 10 of 12; injection test; comparison with Gaia DR3 and Luhman 2014 | `submission/evidence/proper_motion.json`, `report/figures/proper_motion.png` | `python scripts/proper_motion.py --cache DIR --eps-cutouts DIR` | Cache (the larger cache; the repository's own `data/cache` (local cache, not in the repository) holds only RW Aur and part of Barnard) |
+| False-colour image of RW Aur (display only; three stated wavelength ranges) | `submission/evidence/false_colour.json`, `report/figures/false_colour_rw_aur.png` | `python scripts/make_false_colour.py --cache DIR` | Cache |
+| `check_pair` example: wavelength mismatch, 0.91 of a channel | none (computed from `rw_aur_spherex-d1.json`) | `pytest tests/test_pair_check.py` | Offline |
+| Every public number with its source file and where it is quoted | `docs/NUMBERS.txt` | `python scripts/make_numbers_md.py` (`--check` exits 1 when the file is stale) | Offline |
+| Every evidence file and its SHA-256 | `submission/evidence/evidence_manifest.json` (key `files`) | `python scripts/index_evidence.py` | Offline |
+
+### The v1.0 measurements on ε Indi B and R Draconis
+
+These four scripts read 51 cutouts and two retrieval ledgers that are not in the repository (about 90 MB). Give the folder
+that holds `targets/` and `targets_d31/` with `--data DIR` or `HIPPARCHUS_V1_DATA=DIR`. Each script first checks the
+SHA-256 of every cutout against the one its evidence file recorded, writes its log to `--out` (default
+`data/cache/v1_rerun`, a local cache, not in the repository, never into `submission/evidence/`) and, with `--check`, compares the log with the stored file.
+We reran all four on the author's machine: each log has exactly the SHA-256 recorded in its evidence file.
+
+| README numbers | File | Command | Needs |
+|---|---|---|---|
+| ε Indi B: ln B ≈ +57 for the SIMBAD motion against independent sources (1″ systematic, 180″ window) and the free-motion fit | `submission/evidence/eps_ind_b_bayes_factor.json` (part `eps_ind_bayes`) | `python scripts/eps_ind_bayes.py --data DIR --check` (about 3 s) | The v1.0 cutouts |
+| Forced photometry at Gaia DR3 positions, rank correlation of −G with flux | `submission/evidence/forced_photometry_gaia.json` | `python scripts/forced_phot_gaia.py --data DIR --check` (about 5 s) | The v1.0 cutouts |
+| SIMULATED injection-recovery on the real wide cutouts | `submission/evidence/injection_recovery_real_cutouts.json` | `python scripts/injection_real.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
+| Registration offsets beyond the WCS, 0.07–0.22 px | `submission/evidence/registration_diagnostic_wide.json` | `python scripts/registration_diag_wide.py --data DIR --check` (about 4 s) | The v1.0 cutouts |
+| ε Indi B centroid proper motion against Gaia DR3 (EXPERIMENTAL): the 3.1σ / 2.6σ offset becomes 0.5σ / 0.7σ when the parallax of the Gaia row of B itself (270.66 mas; the later fit and the app use ε Indi A's 274.84 mas, because that row has RUWE 4.30) is subtracted from the same 10 centroids; a per-detector WCS offset from field stars (6 of 10 cutouts) and the two-group geometry do not remove it | `submission/evidence/eps_ind_b_systematics.json` (part `eps_ind_systematics`) | `python scripts/eps_ind_systematics.py --data DIR --check` | The v1.0 cutouts |
+| The tests of these scripts (no local paths, no protected names; with `HIPPARCHUS_V1_DATA` set they rerun all five) | none | `pytest tests/test_v1_scripts.py` | Offline |
+
+### Known difference: `max_abs_z` in the frozen RW Aur file
+
+`submission/evidence/rw_aur_spherex-d1.json` is frozen and is not edited. Recomputing the eight RW Aur pairs from the cached cutouts (`backend/tests/test_analysis_matches_stored_evidence.py`) reproduces every published number within a relative 1e-6 (refused-pair counts, fluxes, flux errors, ratios, significances, control stars, centroid shifts), with one exception: the field `max_abs_z`, the largest pixel of the per-pixel significance map of each pair. The stored values (67.7, 90.4, 85.6, 131.5, 48.6, 68.2, 95.7, 111.6) are lower than a fresh run gives (71.4, 138.5, 128.5, 209.5, 54.1, 90.8, 142.9, 145.9), by +5.5% to +59% (the fresh value is larger in all eight pairs). The difference is already there on the code before any speed change; the stored file comes from an earlier version of the map. `max_abs_z` is not a verdict number: verdicts, the 175σ and the 8 of 8 use the aperture significance, which matches exactly. The test names the field as a known difference and asserts all the others.
+
+### Figures and pages
+
+| What | Command | Needs |
+|---|---|---|
+| Report figures, including the Planet X panel and the parallax curve (3548 / distance in AU) | `python ../report/figures/make_figures.py` | Offline |
+| Judge Mode page | `python scripts/make_judge_site.py` (it rewrites `docs/img` and `docs/media`, so check `git status` after) | Offline, and `ffmpeg` |
+| Report PDF | `cd ../report && ./reproduce_report.sh` | LaTeX |
+| Live QA report, AETHENOVA-TR-2026-03 (test completion report of the live Space; its tables quote the stored evidence and the raw test observations) | `report/hipparchus_live_qa_report.tex`, `report/live_qa_references.bib`; built to `report/hipparchus_live_qa_report.pdf` by the same script | LaTeX |
+| Seven-slide deck | `python ../presentation/build_deck.py` | Offline |
+| A fresh virtualenv, the tests, and a value-by-value comparison with the published files | `scripts/reproduce_clean_env.sh [WORKDIR]` | Cache; it shows determinism on one machine, not replication by someone else |
+
+### Deploying: staging first
+
+Deploy to the staging Space before the public one, and re-run the live QA after each deploy:
+
+1. `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push evantampa129/hipparchus-staging`
+2. Run the live QA against the staging URL (https://evantampa129-hipparchus-staging.hf.space). The automated live QA script is not written yet; until it exists, repeat the test cases of `report/hipparchus_live_qa_report.tex` by hand.
+3. Only when staging passes: `HIPPARCHUS_SPACE_MODE=live deploy/deploy_space.sh --push` (the public Space is the default target), then run the live QA again against the public URL.
+
+`HIPPARCHUS_DRY_RUN=1` prints the target without pushing.
+
+After a publish, the owner can check the live Space read-only (GET requests only, PASS or FAIL per line): from `backend/`: `python scripts/live_smoke.py` (add `--base URL` for another address; `--help` lists the options).
+
+### Not reproducible from this repository alone
+
+- **The bootstrap variant on ε Indi B** (`eps_ind_bayes_robust`, the second part of `eps_ind_b_bayes_factor.json`) is written
+  by a script that is not in this repository, so that part can be read and checked against its SHA-256 but not regenerated here.
+- **Timings and memory** of the container: measured once by hand on the author's machine; `python -m hipparchus.deploycheck`
+  checks the settings, not these numbers.
+- **Anything that needs a live archive** can change when IRSA reprocesses its data; the evidence files record the
+  release, the DOI and the checksum of each cutout so a change can be seen.
+
+<!-- /doc:reproduce -->
 
 <details>
 <summary><b>More reproduction tools</b></summary>
@@ -535,7 +746,7 @@ print(check_pair(a, b)["kind"])   # "comparison", "null_test" (same visit) or "r
   pair measurements in `submission/benchmark/pairs.json` and writes `data/cache/benchmark/stats.rerun.json`.
   These secondary statistics cover the archive-scored stable controls and known variables; the primary results
   also include the development cases scored from published evidence.
-- See [benchmark follow-ups](../submission/benchmark/README.md) for native-pixel injections, the independent calibration
+- See [benchmark follow-ups](../submission/benchmark/README.txt) for native-pixel injections, the independent calibration
   experiment, and the moving-object false-alarm estimator.
 - `scripts/reproduce_clean_env.sh [WORKDIR]` builds a fresh virtualenv from `backend/requirements-lock.txt`, runs the
   tests, reruns the offline statistics and the cache-based diagnostics, and compares them with the published files
@@ -544,6 +755,379 @@ print(check_pair(a, b)["kind"])   # "comparison", "null_test" (same visit) or "r
 - `visualizations/manim/`: twenty short scenes whose on-screen numbers come from the evidence files (`./render.sh`).
 
 </details>
+
+## API: example calls
+
+<!-- doc:api -->
+
+The app is a plain web API. The interactive reference (every route, its parameters and its answer) is served by the app itself at `/api/docs`
+(OpenAPI document: `/api/openapi.json`). On the public demonstration that is [https://evantampa129-hipparchus.hf.space/api/docs](https://evantampa129-hipparchus.hf.space/api/docs).
+
+The three examples below call only **read-only stored routes**: they read files this server already holds and never start a live run or ask the archive.
+The responses are real; long lists are cut to their first two items (the text says how many were left out), and the two fields that change on every call are replaced by a note.
+Nothing here is a claim about a star: the verdict of each result is the one the app shows.
+
+Base address: the address of the app (for example `https://evantampa129-hipparchus.hf.space`, or `http://localhost:8000` when you run it yourself).
+
+### 1. The targets
+
+```bash
+curl "$BASE/api/targets"
+```
+
+The list has 5 entries; the first one:
+
+```json
+{
+  "dec": 30.401,
+  "detector": "SPHEREx-D1",
+  "has_motion_track": false,
+  "id": "rw_aur",
+  "name": "RW Aurigae",
+  "proper_motion": {
+    "at_year": 2026.0,
+    "main_id": "V* RW Aur",
+    "pm_dec": -20.33,
+    "pm_ra": 7.23
+  },
+  "ra": 76.956,
+  "stored_epochs": 56,
+  "why": "Young star known to vary; unsaturated in detector 1, so a real comparison is possible."
+}
+```
+
+### 2. The stored result of one star (Barnard's Star)
+
+```bash
+curl "$BASE/api/explore/stored_preset/barnard/analysis"
+```
+
+Built only from this server's stored listing and stored cutouts. `stored_result` marks it as stored; `comparisons` holds every compared pair.
+
+```json
+{
+  "analysis_id": "<a new id on every call>",
+  "archive_errors": [
+    "stored result: the listing is read from the stored manifest, IRSA is not queried"
+  ],
+  "archive_queries": [
+    {
+      "release": "spherex_dr1",
+      "sha256": "23cc26bfc22962c6c12802e3bfec6d84c096efc368a1cd93a2a93d7457171c17",
+      "url": "https://irsa.ipac.caltech.edu/SIA?COLLECTION=spherex_dr1&POS=CIRCLE+269.4463+4.7667+0.001&RESPONSEFORMAT=VOTABLE"
+    },
+    {
+      "release": "spherex_qr3",
+      "sha256": "9e5a4e0988c3b5011cd71e5d04211b649a8733b8574ffecd42ebc5e53adfb9f5",
+      "url": "https://irsa.ipac.caltech.edu/SIA?COLLECTION=spherex_qr3&POS=CIRCLE+269.4463+4.7667+0.001&RESPONSEFORMAT=VOTABLE"
+    }
+  ],
+  "archive_status": "cached",
+  "calibration_floor": {
+    "caveats": [
+      "The comparisons share epochs, so the ratios are not independent and the interval is optimistic.",
+      "Only RW Aur has control stars in the stored evidence; the floor is a measurement on that field and is not shown to hold for others.",
+      "... 1 more items not shown"
+    ],
+    "control_floor": {
+      "floor": 0.0313,
+      "interval_68": [
+        0.0297,
+        0.0331
+      ],
+      "label": "EXPERIMENTAL"
+    },
+    "floor": 0.0234,
+    "interval_68": [
+      0.0088,
+      0.0588
+    ],
+    "label": "EXPERIMENTAL: a calibration floor measured from the control stars of the stored comparisons. It is reported beside the statistical significance and replaces nothing; the frozen thresholds and the frozen evidence files are unchanged.",
+    "method": "For each stored comparison with a control star: d = ratio - 1 and sigma = |d / significance| (the statistical error of the ratio, recovered from the stored values). Model d ~ Normal(0, sigma^2 + f^2); f is the maximum-likelihood value on a grid of 0.0001 from 0 to 0.5. Interval: profile likelihood, 68 % two-sided where -2 ln L rises by 1 and a one-sided 95 % upper limit where it rises by 2.71. With the floor, S_f = (R - 1) / sqrt(sigma_R^2 + (f R)^2).",
+    "n_ratios": 6,
+    "upper_95": 0.1003
+  },
+  "comparisons": [],
+  "config": {
+    "aperture_radius_px": 2.0,
+    "bad_flag_planes": [
+      "BLOOM",
+      "COLD",
+      "... 16 more items not shown"
+    ],
+    "collections": [
+      "spherex_dr1",
+      "spherex_qr3"
+    ],
+    "cutout_size_deg": 0.05,
+    "default_wavelength_source": "wcs",
+    "detection_sigma": 5.0,
+    "max_wavelength_shift_fraction_of_bandwidth": 0.5,
+    "same_visit_days": 0.5,
+    "sky_annulus_px": [
+      4.0,
+      7.0
+    ],
+    "software": {
+      "astropy": "8.0.2",
+      "hipparchus": "0.1.0",
+      "numpy": "2.5.4",
+      "python": "3.12.3",
+      "reproject": "0.21.0"
+    },
+    "warning_flag_planes": [
+      "DICHROIC",
+      "PHANMISS"
+    ],
+    "zodi_subtracted": true
+  },
+  "dec": 4.7667,
+  "detector": "SPHEREx-D6",
+  "epochs": [
+    {
+      "bandwidth_um": 0.03694871486906019,
+      "date_obs": "2025-08-15T20:45:11.337",
+      "issues": [
+        {
+          "code": "flagged_pixels",
+          "message": "Pixels on the target are flagged: BLOOM (12 px), OVERFLOW (2 px), SUR_ERROR (2 px), TRANSIENT (10 px).",
+          "severity": "reject"
+        }
+      ],
+      "mjd": 60902.865380738,
+      "obs_id": "2025W33_2C_0321_1",
+      "provenance": {
+        "cutout": {
+          "cached": true,
+          "sha256": "9e8f145c8f2a306f207add2702eb15231b40ee093f82eff5aca57a53caea932b",
+          "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W33_2C/l2b-v27-2026-228/6/level2_2025W33_2C_0321_1D6_spx_l2b-v27-2026-228.fits?center=269.4463%2C4.7667&size=0.05"
+        },
+        "obs": {
+          "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W33_2C/l2b-v27-2026-228/6/level2_2025W33_2C_0321_1D6_spx_l2b-v27-2026-228.fits",
+          "detector": "SPHEREx-D6",
+          "doi": "10.26131/IRSA678",
+          "em_max_um": 5.009600000000001,
+          "em_min_um": 4.4115,
+          "exptime_s": 113.5826,
+          "mjd_end": 60902.866047,
+          "mjd_mid": 60902.865381,
+          "mjd_start": 60902.864715,
+          "obs_id": "2025W33_2C_0321_1",
+          "publisher_did": "ivo://irsa.ipac/spherex_dr1?2025W33_2C_0321_1/D6",
+          "release": "spherex_dr1",
+          "release_date": "2026-10-04 05:45:39",
+          "utc_mid": "2025-08-15T20:46:08+00:00"
+        }
+      },
+      "usable": false,
+      "wavelength_source": "wcs",
+      "wavelength_um": 4.922886442845558
+    },
+    {
+      "bandwidth_um": 0.036899178757618445,
+      "date_obs": "2025-08-15T20:47:20.267",
+      "issues": [
+        {
+          "code": "flagged_pixels",
+          "message": "Pixels on the target are flagged: BLOOM (8 px), OVERFLOW (4 px), TRANSIENT (4 px).",
+          "severity": "reject"
+        }
+      ],
+      "mjd": 60902.866872983,
+      "obs_id": "2025W33_2C_0321_2",
+      "provenance": {
+        "cutout": {
+          "cached": true,
+          "sha256": "0c69a2d0387f77bd44d985e97f14a7c8f229d545c325e8d74bd4dbed7f5705d9",
+          "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W33_2C/l2b-v27-2026-228/6/level2_2025W33_2C_0321_2D6_spx_l2b-v27-2026-228.fits?center=269.4463%2C4.7667&size=0.05"
+        },
+        "obs": {
+          "access_url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W33_2C/l2b-v27-2026-228/6/level2_2025W33_2C_0321_2D6_spx_l2b-v27-2026-228.fits",
+          "detector": "SPHEREx-D6",
+          "doi": "10.26131/IRSA678",
+          "em_max_um": 5.009600000000001,
+          "em_min_um": 4.4115,
+          "exptime_s": 113.5826,
+          "mjd_end": 60902.867539,
+          "mjd_mid": 60902.866873,
+          "mjd_start": 60902.866207,
+          "obs_id": "2025W33_2C_0321_2",
+          "publisher_did": "ivo://irsa.ipac/spherex_dr1?2025W33_2C_0321_2/D6",
+          "release": "spherex_dr1",
+          "release_date": "2026-10-04 05:45:39",
+          "utc_mid": "2025-08-15T20:48:17+00:00"
+        }
+      },
+      "usable": false,
+      "wavelength_source": "wcs",
+      "wavelength_um": 4.9592130625342605
+    },
+    "... 56 more items not shown"
+  ],
+  "failed_downloads": [],
+  "generated_at": "<the time of the call>",
+  "n_epochs": 58,
+  "n_usable": 0,
+  "null_test_status": {
+    "possible": false,
+    "ran": 0,
+    "reason": "of 98 same-visit pairs, 98 fall at wavelengths further apart than half a channel; exposures of one visit see the star at different wavelengths, so none could be compared",
+    "same_visit_pairs": 98
+  },
+  "null_tests": [],
+  "ra": 269.4463,
+  "refused_pairs": {
+    "bad_variance": 57,
+    "flagged_pixels": 1653,
+    "nan_pixels": 57,
+    "wavelength_mismatch": 1579
+  },
+  "stored_result": {
+    "id": "barnard",
+    "name": "Barnard's Star"
+  },
+  "wavelength_source": "wcs"
+}
+```
+
+### 3. How to reproduce that result
+
+```bash
+curl "$BASE/api/explore/stored_preset/barnard/reproduce"
+```
+
+The method version, the repository commit (`null` when the server does not know it) and the SHA-256 of every stored input file, with the commands of the README.
+
+```json
+{
+  "commands": [
+    "./reproduce.sh",
+    "cd backend",
+    "... 1 more items not shown"
+  ],
+  "id": "barnard",
+  "inputs": [
+    {
+      "bytes": 3962880,
+      "file": "0104dc97cb842146909654c7.fits",
+      "sha256": "7af02021da8ae40fd7c53dcdb2079e25a5b7e95bac3b36714a5f32f48039fe93"
+    },
+    {
+      "bytes": 3962880,
+      "file": "0142d1c6f0d30fd020f879d7.fits",
+      "sha256": "0f770b6e6616ce350c6a673abf29d0a7f9fd073c3156843fd7f1eb221cc37748"
+    },
+    "... 56 more items not shown"
+  ],
+  "method_version": "the frozen pair check",
+  "name": "Barnard's Star",
+  "repo_commit": "<the commit this server was built from, or null>"
+}
+```
+
+<!-- /doc:api -->
+
+## Run our numbers yourself
+
+<!-- doc:replicate -->
+
+One command recomputes the 24 headline numbers of HIPPARCHUS on your own computer and compares them with the published ones.
+Nobody outside the project has reported a run yet.
+
+**You need:** git, Docker, about 2 GB of free disk and a network connection for the first two steps.
+
+```bash
+git clone https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026.git
+cd HIPPARCHUS-SpaceApps2026
+./deploy/replicate.sh
+```
+
+It builds a container, downloads 166 SPHEREx image cutouts (about 660 MB) from the project's public dataset on Hugging Face,
+checks every file against the checksum pinned in this repository, and then recomputes with the container's network switched off.
+
+**Read the result.** Each number gets one line, `PASS` or `FAIL`. The last lines say how many of 24 matched. The exit code is 0 only
+if all of them did.
+
+**Send the result.** The script writes `replication_result.md`. Fill in its four blank lines and attach the file to an issue on the
+repository, or send it to whoever asked you. Nothing is sent automatically. The script records the commit, the date, the operating
+system, the processor type and the Docker version; it records no name, no address and no file paths.
+
+**What a pass means, and what it does not.** The same code on the same files gives the same numbers on your machine. It does not
+show that the method is right, that the cutouts are free of errors, or that any star changed. The numbers that need other scripts
+are listed by the run as NOT RECOMPUTED; see [Reproduce the results](#reproduce-the-results) for them.
+
+<!-- /doc:replicate -->
+
+## The sky film
+
+<!-- doc:sky-film -->
+
+Added after the hackathon deadline; it is not part of the submitted snapshot.
+
+The first thing on the app's home page: give a position (RA and Dec) or a name, and SPHEREx's pictures of that patch play in order.
+
+### What it does to the images
+
+SPHEREx sees a position with the detector turned differently on different visits (about 180 degrees between some), so raw frames jump around. Each exposure is
+moved onto one grid with north up and east left (3.075 arcsec per grid pixel, half the native 6.15; no detail is added), its median sky level is removed, and the
+exposures of one visit, or one day, are combined by the median of unflagged pixels. Where every exposure flags a pixel, as on a saturated star, the flagged values
+are used, so the star is not erased. All frames of one film share one brightness scale. "Show what changed" is each frame minus the first.
+
+**It is a picture, not a measurement.** Exposures differ in wavelength, so brightness can differ for that reason alone. The verdicts of the analysis tool do not
+use these frames.
+
+### What is drawn on it
+
+- **Catalogued stars (Gaia DR3), on request.** Squares mark up to 15 catalogue stars at their position on the date of the frame, proper motion applied; a
+  dashed square marks a fast mover (over 0.5 arcsec a year). If the catalogue cannot be reached, the film says nothing about stars; it never reports "no stars".
+  A square can sit on empty sky, for example inside the halo of a very bright star.
+- **A saturation note** where the middle of the picture has pixels the camera could not record.
+- **Known asteroids, on request (day view).** "Find known asteroids on this day" asks JPL where catalogued asteroids and comets brighter than V 19 would be at
+  the frame's mean time, seen from SPHEREx, and circles them. These are predictions from orbits, not detections. The lookup takes one to two minutes, runs one
+  at a time, and needs the hosts `ssd.jpl.nasa.gov` and `ssd-api.jpl.nasa.gov`; a server whose outbound allowlist lacks them answers "unavailable".
+- Known asteroids are not marked in the visit view: combining a visit's exposures by the median removes most moving objects. "Find moving objects" in the tools searches for them.
+- There is no automatic search for new movers in the film.
+
+### Looking closer
+
+The picture can be magnified 2 or 4 times and moved by dragging or with the arrow keys (this enlarges the same pixels; it adds no detail). The catalogue
+squares can also be read as a list of offsets from the centre. "Is a change real? Measure this position" opens the measurement tool at the same position and
+detector; that tool, not the film, decides what may be claimed, and it can refuse. A server that serves only stored results offers
+this only for the targets it has stored.
+
+### Motion: do not measure it from the pictures
+
+The pictures are stretched, 8-bit, resampled and saturated on bright stars, and a position read from them can be badly wrong. For a measurement use the
+original exposures; their addresses and checksums come with each film.
+
+### Route
+
+`GET /api/sky/frames?ra=&dec=&detector=SPHEREx-D3&fov_arcmin=6&limit=12`. It uses the same archive route and cache as an analysis, at a wider field (6 arcmin, so larger cutouts), and has the same
+rate limit, daily allowance and exposure cap; on a server with a lower cap the film is made with that many exposures.
+The films of the five targets are prepared files in `frontend/public/sky/`, made by `backend/scripts/make_sky_frames.py`.
+
+Day-by-day frames of the prepared films are downloaded only when that view is chosen. The page fetches 12 exposures of a new position first and up to 60 on request. Stop, or choosing something else, stops the downloads that have not started; those already under way finish first.
+
+### Downloads
+
+A whole IRSA cutout is about 4 MB, mostly the point-spread-function cube, which the film does not read. The film closes the stream after the image, flag,
+variance and zodiacal planes (about 0.1 MB) and attaches the wavelength table of the detector. In 3050 cached cutouts of processing versions 196 to 306
+each of the six detectors had exactly one such table, so one copy per detector is shipped with the package (`backend/hipparchus/wave_tables/`, with the
+source address and checksum of each) and used for versions of the same family (l2b-v27) that have no table in the cache; any other family downloads a whole
+file first. These short files are kept apart (`<cache>/film/`) and the analysis never reads them. For such an exposure the answer's `sha256` covers the
+first `prefix_bytes` bytes of the file at its address.
+
+Measured once on 2026-12-27 (RW Aurigae, D1, 8 exposures, 0.1 deg, six at a time): 34.5 s and 32 MB for whole files; 3.5 to 3.7 s and 1.0 MB when a table
+is at hand. The first film of a detector on an empty cache downloads whole files (26.5 s and 49.5 s in two runs, the archive's speed varies).
+
+### AI assistance
+
+The sky film (its code, tests, prepared-film script and this page) was written mostly by an AI coding assistant, Anthropic's Claude, after the hackathon
+deadline. The team is responsible for it. The pictures are SPHEREx data processed by that code; no image content is generated by AI.
+
+Under **More choices and where this comes from**, save the source record for the displayed frame. A difference view includes both dates and their exposure IDs. For shortened downloads the record identifies the prefix length and SHA-256, plus the source URL and HDU hash of the wavelength table. Missing exposure records are listed explicitly.
+
+<!-- /doc:sky-film -->
 
 ## Run it
 
@@ -659,9 +1243,44 @@ wavelength and flux of every exposure.
 
 The hackathon submission is the public `main` branch as it stood at the hackathon deadline (commit `53515c5` in the public repository's activity log). Everything added after it is an experimental continuation, and that includes the current film, the later tests and most of this page. Commit dates in this repository were set artificially and do not show when work was done; the activity log of the public repository is the record.
 
+<!-- doc:submission -->
+
+**Open the app: https://evantampa129-hipparchus.hf.space**
+
+Project records reference `53515c5` for 15 November 2026. This page does not independently verify which URL was submitted. The links below show the current files, which continue the project experimentally. The film under its usual name is the one of the public main branch (SHA-256 `da388d12…`); a later re-recording is kept as [`video/hipparchus_demo_30s_rerecorded.mp4`](../video/hipparchus_demo_30s_rerecorded.mp4), which corrects the fourth caption of the earlier one: the pair shown there is close enough in wavelength to compare.
+
+NASA Space Apps Challenge 2026, "Planet X and SPHEREx". One line per item a judge needs. HIPPARCHUS is an independent project, not a NASA product. It has not found Planet X.
+
+| Item | Where | Facts |
+|---|---|---|
+| The app | <https://evantampa129-hipparchus.hf.space> | Live app on Hugging Face Spaces. Check a target, see every result with its refusals, and open the "Why not?" checklist under it. |
+| Demo film | [Film in Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) ([raw file](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/video/hipparchus_demo_30s.mp4?raw=true), `video/hipparchus_demo_30s.mp4`) | A 29-second film (measured 29.4 seconds, limit 30). English subtitles are burned into the picture, and also given as [`.srt`](../video/hipparchus_aethenova_29s.en.srt) and [`.vtt`](../video/hipparchus_aethenova_29s.en.vtt). |
+| Slide deck | [`presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf`](../presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) and [`.pptx`](../presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx) | 7 slides including the title slide (limit 7), in English. A test counts them. |
+| Scientific report | [`report/HIPPARCHUS_AETHENOVA_FINAL.tex`](../report/HIPPARCHUS_AETHENOVA_FINAL.tex) and [`.pdf`](../report/HIPPARCHUS_AETHENOVA_FINAL.pdf) | The full report. A shorter one is [`report/hipparchus_scientific_report.tex`](../report/hipparchus_scientific_report.tex) and [`.pdf`](../report/hipparchus_scientific_report.pdf). |
+| Judge Mode | <https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/> (source: [`docs/index.html`](index.html)) | Three finished results, every check, the pre-registered blind test with its result, and the evidence one click away. |
+| Reproduce | `./reproduce.sh` ([`reproduce.sh`](../reproduce.sh), details in [Reproduce the results](#reproduce-the-results)) | First fetch 166 cutouts (659 MB) with `python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache`. The subsequent run is offline. |
+| NASA data used | SPHEREx Level-2 spectral images, DR1 ([doi:10.26131/IRSA678](https://doi.org/10.26131/IRSA678)) and QR3 ([doi:10.26131/IRSA662](https://doi.org/10.26131/IRSA662)), from the NASA/IPAC Infrared Science Archive | Every epoch, release and cutout checksum is in [`submission/evidence/`](../submission/evidence). JPL Horizons is used for the asteroid check only. |
+| References (code, text, images, tools, even if open source) | [`NOTICE`](../NOTICE), [`report/HIPPARCHUS_AETHENOVA_REFERENCES.bib`](../report/HIPPARCHUS_AETHENOVA_REFERENCES.bib), [`video/credits.txt`](../video/credits.txt), [`NOTICE`](../NOTICE) | Every external resource, what it was used for, its version and licence. |
+| AI-use statement | [AI use, below](#data-credits-and-ai-use) and [`docs/design/HIPPARCHUS_logos_cutout/LOGOS.txt`](design/HIPPARCHUS_logos_cutout/LOGOS.txt) | The HIPPARCHUS symbol is AI-generated and carries a visible "AI-generated" watermark wherever it appears (favicon under 64 px excepted); every AI image is listed in [`docs/design/AI_ASSETS.json`](design/AI_ASSETS.json). The wordmarks are typeset text. AI tools helped with code, review and writing; since the submission at the hackathon deadline, AI coding assistants wrote most of the new code, tests and documents. AI produced no measurement. |
+| Numbers behind the claims | [`docs/NUMBERS.txt`](NUMBERS.txt) | Each number is read from a frozen evidence file; a test fails if a page and the evidence disagree. |
+| Honest limits | [Known limits](#known-limits) | Including the pre-registered blind test that did not pass. |
+
+<!-- /doc:submission -->
+
+### Slides and report: which version is which
+
+**Slides.** [`HIPPARCHUS_AETHENOVA_FINAL`](../presentation/HIPPARCHUS_AETHENOVA_FINAL.pdf) (PDF and PPTX) is byte for byte the version on the public main branch. A corrected copy is beside it, [`HIPPARCHUS_AETHENOVA_CORRECTED`](../presentation/HIPPARCHUS_AETHENOVA_CORRECTED.pdf). Two sentences differ:
+
+| Slide | As first published | Corrected | Why |
+|---|---|---|---|
+| 5 | "One published floor everywhere; it rests on N = 6 control ratios and is poorly constrained. EXPERIMENTAL: 24 later control stars give 3.1% (68%: 3.0 to 3.3%), shown beside it, changing no verdict." | "Published floor: N = 6 control ratios, poorly constrained. EXPERIMENTAL: 24 later control stars give 3.1% (68%: 3.0 to 3.3%), one 1.1° patch only. No verdict changed." | All 24 stars lie in one patch of sky, so the 3.1% does not describe the whole sky. |
+| 6 | "8 valid pairs: likely a change, not confirmed (control star: 14% ± 9%)" | "8 valid pairs: likely a change, not confirmed (control: 14% ± 9%, 1.4σ, inconclusive)" | A 14% ± 9% difference is only 1.4σ from no change, so the control star settles nothing. |
+
+**Report.** [`report/HIPPARCHUS_AETHENOVA_FINAL.pdf`](../report/HIPPARCHUS_AETHENOVA_FINAL.pdf) is a newer version than the first one. [The earlier report](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/acf63ae339c3687256101f44aa7dac1b57c37a0e/report/HIPPARCHUS_AETHENOVA_FINAL.pdf) stays on the public main branch at commit `acf63ae3`.
+
 ## Blind test (pre-registered, real data): it did not pass
 
-We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_TEST_PREREGISTRATION.md`](BLIND_TEST_PREREGISTRATION.md)), committed the SHA-256 of the 20-target list before downloading anything ([`submission/blind_test/targets.json`](../submission/blind_test/targets.json)), and then ran the unchanged pipeline once ([`blind_test.json`](../submission/evidence/blind_test.json)). This order rests on our local record: the list and the result were first pushed to the public repository together. The targets are 10 Gaia DR3 long-period variables with amplitude of at least 1 mag and 10 unflagged stars of similar brightness. This is not the protected held-out set, and the check against that private list could not be run on the machine that made the draw (`check-private` is provided for the owner).
+We wrote the rule and the pass criteria before drawing any target ([`submission/preregistrations/BLIND_TEST_PREREGISTRATION.txt`](../submission/preregistrations/BLIND_TEST_PREREGISTRATION.txt)), committed the SHA-256 of the 20-target list before downloading anything ([`submission/blind_test/targets.json`](../submission/blind_test/targets.json)), and then ran the unchanged pipeline once ([`blind_test.json`](../submission/evidence/blind_test.json)). This order rests on our local record: the list and the result were first pushed to the public repository together. The targets are 10 Gaia DR3 long-period variables with amplitude of at least 1 mag and 10 unflagged stars of similar brightness. This is not the protected held-out set, and the check against that private list could not be run on the machine that made the draw (`check-private` is provided for the owner).
 
 - **Variables (S1): inconclusive.** Variables with a valid pair that the pipeline flagged: 1 of 1. Variables refused: 9 of 10 (almost all are bright red giants that saturate or have flagged pixels in SPHEREx). The pre-registration needs at least 5 variables with a valid pair, so S1 cannot be judged.
 - **Stable stars (S2): not met.** Unflagged stars with a valid pair that the pipeline flagged as changed without a calibration floor: 3 of 5 (the criterion allowed at most 25%). Stable stars refused: 5 of 10.
@@ -670,7 +1289,7 @@ We wrote the rule and the pass criteria before drawing any target ([`docs/BLIND_
 
 ## Calibration round (not blind): lessons after the blind test
 
-After the blind test we tested the floor and a new experimental method on data that are not blind ([`docs/METHOD_V2.md`](METHOD_V2.md), [`docs/EXPERIMENTS_DATA.md`](EXPERIMENTS_DATA.md)). The numbers below are REAL SPHEREx data, except the steps, which are SIMULATED. Labels are Gaia DR3 stable stars.
+After the blind test we tested the floor and a new experimental method on data that are not blind ([`docs/METHOD_V2.txt`](METHOD_V2.txt), [`docs/EXPERIMENTS_DATA.txt`](EXPERIMENTS_DATA.txt)). The numbers below are REAL SPHEREx data, except the steps, which are SIMULATED. Labels are Gaia DR3 stable stars.
 
 - **The 2.3% central floor holds on 4 other fields.** It was set on RW Aur only. On Gaia-stable stars in 4 other fields it flagged 2 of 85 stars as changed, and it recovered 40 of 43 SIMULATED ×2 steps ([`method_v2_validation.json`](../submission/evidence/method_v2_validation.json)).
 - **The new experimental verdict (ensemble-v2.1) does not beat the floor.** It called 2 of 43 stable stars changed and recovered 16 of 43 SIMULATED ×2 steps, and it refused 48 of 91 stars. It stays EXPERIMENTAL and is never the primary verdict.
@@ -679,11 +1298,11 @@ After the blind test we tested the floor and a new experimental method on data t
 - **RW Aur in Gaia DR4 agrees.** Gaia DR4 flags 2 of 2 bright Gaia sources at RW Aur as variable and classifies both as young stellar objects ([`rw_aur_dr4.json`](../submission/evidence/rw_aur_dr4.json)). DR4 epochs run from 2014 to 2020, before SPHEREx, so this shows that RW Aur is a strongly variable star, not that the SPHEREx change is real.
 - **More epochs need a multiplicity correction.** The rule "any pair at 5σ" flags more stable stars when a star has more pairs. On the deep-field stars, random subsets of 3 to 12 epochs (3 to 66 pairs) give a central-floor false-change rate of 5.3 to 15.6 per cent. A Benjamini-Hochberg step at q = 0.05 over each star's pairs flags 28.1 per cent of the same stars with 66 pairs, so at that level it is more liberal than the 5σ rule and is not a correction; the same step at the 5σ tail probability flags 9.4 per cent. Round 2 reports both as secondary verdicts; no threshold changed. The three cases are not affected: RW Aur has 8 valid pairs, Barnard's Star 0 (refused) and WISE 0855 27 ([`multiplicity_by_pairs.json`](../submission/evidence/multiplicity_by_pairs.json)).
 
-A second blind test has written pre-registrations ([`docs/BLIND_TEST_ROUND2_PREREGISTRATION.md`](BLIND_TEST_ROUND2_PREREGISTRATION.md), a draft, and the run-once version [`docs/PREREGISTRATION_BLIND_TEST_FINAL.md`](PREREGISTRATION_BLIND_TEST_FINAL.md)); its target list has been drawn once, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result ([Deviations](PREREGISTRATION_BLIND_TEST_FINAL.md#deviations)).
+A second blind test has written pre-registrations ([`submission/preregistrations/BLIND_TEST_ROUND2_PREREGISTRATION.txt`](../submission/preregistrations/BLIND_TEST_ROUND2_PREREGISTRATION.txt), a draft, and the run-once version [`submission/preregistrations/PREREGISTRATION_BLIND_TEST_FINAL.txt`](../submission/preregistrations/PREREGISTRATION_BLIND_TEST_FINAL.txt)); its target list has been drawn once, but the draw script did not follow the registered control rule (3 controls in one sky patch), so nothing has been downloaded or measured and there is no result ([Deviations](../submission/preregistrations/PREREGISTRATION_BLIND_TEST_FINAL.txt)).
 
 ## A floor measured on 24 control stars (pre-registered, not blind, EXPERIMENTAL)
 
-The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](CONTROL_STARS_SELECTION_RULE.md)) and the method and criteria ([`docs/PREREGISTRATION_CONTROL_FLOOR.md`](PREREGISTRATION_CONTROL_FLOOR.md)) were committed before any cutout was measured, and that version was public before the run. The cutouts had already been downloaded when the method was approved; no flux had been read. All 24 quiet Gaia stars occupy one 1.1° patch in one of 12 cells, so the estimate cannot represent the whole sky; their 720 cutouts (2.9 GB) went through the unchanged pipeline, with no outlier rejection ([`control_floor.json`](../submission/evidence/control_floor.json)).
+The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.txt`](CONTROL_STARS_SELECTION_RULE.txt)) and the method and criteria ([`submission/preregistrations/PREREGISTRATION_CONTROL_FLOOR.txt`](../submission/preregistrations/PREREGISTRATION_CONTROL_FLOOR.txt)) were committed before any cutout was measured, and that version was public before the run. The cutouts had already been downloaded when the method was approved; no flux had been read. All 24 quiet Gaia stars occupy one 1.1° patch in one of 12 cells, so the estimate cannot represent the whole sky; their 720 cutouts (2.9 GB) went through the unchanged pipeline, with no outlier rejection ([`control_floor.json`](../submission/evidence/control_floor.json)).
 
 - **The floor is measurable.** 15 of the 24 stars gave at least 10 valid pairs, 247 pairs in all. The pooled floor is 3.1% (68% interval 3.0% to 3.3%, one-sided 95% upper limit 3.4%).
 - **The published 2.3% floor is below that interval.** By the pre-registered rule it is "too low" on this sample. The published verdicts are unchanged because the thresholds were frozen before this run, not because this result was set aside; the measured floor (3.1%, 68% interval 3.0% to 3.3%) is reported as it is, beside the published 2.3%.
@@ -733,7 +1352,7 @@ The rule that chose the stars ([`docs/CONTROL_STARS_SELECTION_RULE.md`](CONTROL_
 
 </details>
 
-**Status of each result.** Reasons come from the evidence files and [`docs/LIMITATIONS.md`](LIMITATIONS.md).
+**Status of each result.** Reasons come from the evidence files and [Known limits](#known-limits).
 
 | Result | Status | Reason |
 |---|---|---|
@@ -757,7 +1376,7 @@ SPHEREx is the only source of the measurements. Other archives are context, and 
 
 | Archive | Decision | What it is used for, and why not more |
 |---|---|---|
-| WISE / NEOWISE (2010 to 2024) | used as history | One consistency check of the motion of WISE 0855, partly circular and said so ([result](../submission/experiments/neowise_positions/RESULT.md)). Its 3.4 and 4.6 µm bands are not SPHEREx channels. |
+| WISE / NEOWISE (2010 to 2024) | used as history | One consistency check of the motion of WISE 0855, partly circular and said so ([result](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/e4c9089c51f192d98b9a628144b3a8affa0c17ad/submission/experiments/neowise_positions/RESULT.md)). Its 3.4 and 4.6 µm bands are not SPHEREx channels. |
 | CatWISE2020 | used as an overlay | Catalogue positions at the date of the frame, drawn on the picture. A position, not a detection and not a brightness comparison. |
 | SIMBAD | used for names | A name becomes a position. No measurement is taken from it. |
 | NEOSSat (CADC) | listed only | Date, exposure, link and the raw preview. The preview is unprocessed, so nothing is measured on it. |
@@ -778,7 +1397,7 @@ SPHEREx is the only source of the measurements. Other archives are context, and 
 4. **Explain.** Each result comes with formal and systematic errors, the reasons for any refusal, and an evidence file
    that rebuilds it.
 
-**Also in the app (display only; none of it changes a result).** The result card opens with the verdict in one word and one sentence, with "Why?" and "How sure are we?" folds. A short reading guide and a link to the limitations sit under it, and a stored result has a "Reproduce this result" card with the exact commands. A live run shows its four stages with an honest time left only once the run's own pace means something. The light curve is also drawn in AB magnitudes (brighter up, error bars, the calibration allowance as a band, flagged epochs marked, a table of the same numbers), can be played as sound on request only (never automatically), and the per-epoch photometry downloads as CSV or VOTable. A result can be saved as a picture made in the browser (nothing is uploaded). In Tools mode, an EXPERIMENTAL plot shows the change in magnitude against wavelength; it is a look at the data, not at the cause. The API has an example page with real responses: [`docs/API.md`](API.md).
+**Also in the app (display only; none of it changes a result).** The result card opens with the verdict in one word and one sentence, with "Why?" and "How sure are we?" folds. A short reading guide and a link to the limitations sit under it, and a stored result has a "Reproduce this result" card with the exact commands. A live run shows its four stages with an honest time left only once the run's own pace means something. The light curve is also drawn in AB magnitudes (brighter up, error bars, the calibration allowance as a band, flagged epochs marked, a table of the same numbers), can be played as sound on request only (never automatically), and the per-epoch photometry downloads as CSV or VOTable. A result can be saved as a picture made in the browser (nothing is uploaded). In Tools mode, an EXPERIMENTAL plot shows the change in magnitude against wavelength; it is a look at the data, not at the cause. The API has an example page with real responses: [`docs/DETAILS.md`](#api-example-calls).
 
 ![HIPPARCHUS pipeline from archive query to cutouts, comparison, challenge tests and evidence JSON](img/pipeline.png)
 
@@ -872,7 +1491,7 @@ and at the end of the [report](../report/HIPPARCHUS_AETHENOVA_FINAL.pdf).
 runtime, not bundled) and the SPHEREx DR1 HiPS from IRSA; Manim Community (MIT) for the scenes; python-pptx, qrcode, Pillow (deck); Remotion (video, free licence
 for teams of up to 3) and FFmpeg; DejaVu fonts. Per-asset sources for the film are in
 [`video/credits.txt`](../video/credits.txt). The full register (what each resource was used for, versions, DOIs and
-licences, used versus background) is [`docs/RESOURCES_AND_ATTRIBUTIONS.md`](RESOURCES_AND_ATTRIBUTIONS.md).
+licences, used versus background) is [`NOTICE`](../NOTICE).
 
 ### Use of AI
 
@@ -903,7 +1522,7 @@ the stability checks and the pre-registered benchmark, all run on our machines. 
 methods. We treated its findings as suggestions and checked each one by rerunning the code before acting on it. We
 reviewed and ran all code before using it, and we are responsible for every claim.
 
-What is finished and what is experimental: [docs/LIMITATIONS.md](LIMITATIONS.md).
+What is finished and what is experimental: [Known limits](#known-limits).
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).

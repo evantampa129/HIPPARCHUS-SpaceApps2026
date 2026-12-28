@@ -14,15 +14,15 @@ def _gen():
     return m
 
 
-@needs("docs/NUMBERS.md")
+@needs("docs/NUMBERS.txt")
 def test_numbers_doc_is_current():
     m = _gen()
-    assert (ROOT / "docs" / "NUMBERS.md").read_text() == m.build(), "run: python backend/scripts/make_numbers_md.py"
+    assert (ROOT / "docs" / "NUMBERS.txt").read_text() == m.build(), "run: python backend/scripts/make_numbers_md.py"
 
 
-@needs("docs/NUMBERS.md")
+@needs("docs/NUMBERS.txt")
 def test_every_headline_number_is_quoted_somewhere_public():
-    text = (ROOT / "docs" / "NUMBERS.md").read_text()
+    text = (ROOT / "docs" / "NUMBERS.txt").read_text()
     for needle in ("| rw_aur.flux_ratio | 2.56 |", "| rw_aur.formal_sigma | 175 |", "| floor.central | 2.3% |", "| floor.conservative | 10.0% |"):
         row = next(line for line in text.splitlines() if line.startswith(needle))
         assert "README" in row and "Judge Mode" in row, row

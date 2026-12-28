@@ -1,6 +1,6 @@
-"""REPRODUCE.md and the evidence manifest must agree with the repository.
+"""The reproduction guide (docs/DETAILS.md) and the evidence manifest must agree with the repository.
 
-Every file and every command named in REPRODUCE.md has to exist (commands are run from backend/), and every file in
+Every file and every command named in the guide has to exist (commands are run from backend/), and every file in
 submission/evidence/ has to be listed in evidence_manifest.json with the checksum it has now.
 """
 
@@ -9,13 +9,13 @@ import importlib.util
 import json
 import re
 from pathlib import Path
+from public_docs import section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
-# Text of REPRODUCE.md.
-GUIDE = ROOT / "REPRODUCE.md"
-DOC = GUIDE.read_text() if GUIDE.exists() else ""
+# The reproduction guide: the section of docs/DETAILS.md that was REPRODUCE.md.
+DOC = section("reproduce")
 # Every inline code span in the document.
 SPANS = re.findall(r"`([^`\n]+)`", DOC)
 # Shape of a repository path written in a code span.
@@ -42,14 +42,14 @@ def _is_local_cache(p: str) -> bool:
     return p == LOCAL_CACHE or p.startswith(LOCAL_CACHE + "/")
 
 
-@needs("REPRODUCE.md")
+@needs("docs/DETAILS.md")
 def test_every_path_in_the_doc_exists():
     # Every tracked path is checked strictly. The only exception is the git-ignored local cache, which is absent on a fresh clone or on CI.
     missing = [p for p in _repo_paths() if not _is_local_cache(p) and not (ROOT / p).exists()]
     assert not missing, missing
 
 
-@needs("REPRODUCE.md")
+@needs("docs/DETAILS.md")
 def test_paths_under_the_local_cache_are_marked_as_such_and_ignored_by_git():
     ignored = [l.strip() for l in (ROOT / ".gitignore").read_text().splitlines()]
     assert LOCAL_CACHE + "/" in ignored or LOCAL_CACHE in ignored, "data/cache must be in .gitignore"
@@ -58,12 +58,12 @@ def test_paths_under_the_local_cache_are_marked_as_such_and_ignored_by_git():
         assert any(f"`{p}`" in para and LOCAL_CACHE_NOTE in para for para in paragraphs), f"{p} is not marked '{LOCAL_CACHE_NOTE}'"
 
 
-@needs("REPRODUCE.md")
+@needs("docs/DETAILS.md")
 def test_doc_names_files_and_commands():
     assert len(_repo_paths()) >= 20 and len(_commands()) >= 20
 
 
-@needs("REPRODUCE.md")
+@needs("docs/DETAILS.md")
 def test_every_command_target_exists():
     bad = []
     for c in _commands():

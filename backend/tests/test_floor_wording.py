@@ -16,7 +16,7 @@ COUNTS = {"statistical": T["n_at_or_above_rule"]["stat"], "central": T["n_at_or_
 CENTRAL, CONSERVATIVE = f"{T['floor_central'] * 100:.1f}%", f"{T['floor_conservative'] * 100:.1f}%"
 
 # Files that quote the floor as a number (the percentages). Each must carry all three counts and the N=6 sentence somewhere in the same file.
-PUBLIC = ["README.md", "docs/EXPERT_PACK.md", "docs/TESTER_KIT.md", "docs/index.html", "docs/GLOSSARY.md",
+PUBLIC = ["README.md", "docs/EXPERT_PACK.txt", "docs/TESTER_KIT.txt", "docs/DETAILS.md", "docs/index.html", "docs/GLOSSARY.md",
           "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "report/hipparchus_live_qa_report.tex"]
 
 

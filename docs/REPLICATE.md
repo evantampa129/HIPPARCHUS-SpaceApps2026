@@ -23,4 +23,4 @@ system, the processor type and the Docker version; it records no name, no addres
 
 **What a pass means, and what it does not.** The same code on the same files gives the same numbers on your machine. It does not
 show that the method is right, that the cutouts are free of errors, or that any star changed. The numbers that need other scripts
-are listed by the run as NOT RECOMPUTED; see [REPRODUCE.md](../REPRODUCE.md) for them.
+are listed by the run as NOT RECOMPUTED; see [docs/DETAILS.md](DETAILS.md#reproduce-the-results) for them.

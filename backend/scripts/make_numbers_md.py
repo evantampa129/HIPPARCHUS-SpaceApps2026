@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import claims  # noqa: E402
 
 EV = ROOT / "submission" / "evidence"
-OUT = ROOT / "docs" / "NUMBERS.md"
+OUT = ROOT / "docs" / "NUMBERS.txt"
 
 
 def _slides_text() -> str:
@@ -39,7 +39,7 @@ def _surfaces() -> dict[str, str]:
         "report": (ROOT / "report" / "HIPPARCHUS_AETHENOVA_FINAL.tex").read_text(),
         "slides": _slides_text(),
         "app": app,
-        "portal": (ROOT / "submission" / "portal_texts.md").read_text(),
+        "portal": (ROOT / "submission" / "portal_texts.txt").read_text(),
     }
 
 
@@ -112,7 +112,7 @@ def build() -> str:
         L.append(f"| {label} | {shown} | {_found([shown, shown.replace('N=', 'N = ')], surf)} |")
 
     L += ["", "## 4. Home cards (`frontend/src/homeCases.json`, built by `make_home_cases.py`)", "",
-          "Each line's evidence field is in [`docs/design/CARD_SOURCES.md`](design/CARD_SOURCES.md).", "",
+          "Each line's evidence field is in [`docs/design/CARD_SOURCES.txt`](design/CARD_SOURCES.txt).", "",
           "| Card | Line | Text |", "|---|---|---|"]
     for c in hc["cases"]:
         for k in ("eyebrow", "title", "key", "detail"):

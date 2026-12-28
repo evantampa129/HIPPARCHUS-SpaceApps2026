@@ -26,7 +26,7 @@ def test_it_is_the_first_link_of_the_readme_and_lists_every_required_item():
     assert top.index("Open the live app") < top.index("Judge Mode") and "SUBMISSION.md" not in top
     assert "[SUBMISSION.md](" in readme
     for needle in ("evantampa129-hipparchus.hf.space", "29.4 seconds", "English subtitles", "7 slides", ".tex", ".pdf", "Judge Mode",
-                   "./reproduce.sh", "SPHEREx", "RESOURCES_AND_ATTRIBUTIONS", "AI-use statement"):
+                   "./reproduce.sh", "SPHEREx", "NOTICE", "AI-use statement"):
         assert needle in TEXT, needle
 
 
