@@ -1,7 +1,7 @@
 # Moving-object finder v2: result
 
 All injected movers are SYNTHETIC. Preregistration: PREREGISTRATION.md (SHA-256 a04d543b...97ccdf), sample rule: SAMPLE_RULE.md.
-One validation run (2026-12-27/28, 7604 s). All preregistered hashes still matched after the run. No tuning after it.
+One validation run on synthetic sources (2026-12-27/28, 7604 s). All preregistered hashes still matched after the run. No tuning after it.
 
 ## Verdict
 `mover_stack` 2.0 passes all five original pass marks under both the old and the new definition of usable frame and eligible trial.
@@ -28,7 +28,7 @@ Static reference from other visits subtracted; PSF matched filter on a sub-pixel
 trajectories from weak peak pairs; signal summed along each; thresholds on combined S/N, leave-strongest-visit-out S/N and flux agreement between
 visits. Per-pixel masks only (no field-centre gate); OUTLIER not masked. No machine learning, no catalogue.
 
-## Validation
+## Validation on synthetic sources
 22 sequences, 398 cutouts (1.58 GB) at 11 ecliptic positions, none used in development (see Corrections). 4300 injection trials, 3021 eligible; 1760 null runs.
 Wilson 95% intervals; they ignore clustering by sequence, so they are too narrow.
 

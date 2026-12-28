@@ -52,7 +52,7 @@ An independent ASAS-SN check of RW Aur found the same direction in the g band; i
 ## Known limits
 
 - **The first blind test did not pass.** Stable stars flagged without a calibration floor: 3 of 5. Variables with a valid pair: 1 of 10, so that part is inconclusive ([evidence](submission/evidence/blind_test.json), [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#blind-test)).
-- **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. It was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch, so the interval does not cover the sky ([evidence](submission/evidence/control_floor.json)).
+- **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. The selection rule was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch, so the interval does not cover the sky ([evidence](submission/evidence/control_floor.json)).
 - **Significance has a ceiling.** It cannot exceed |R − 1| / (f·R): with f = 0.10, ×2 gives at most 5σ, ×½ at most 10σ, so exposure order matters. No verdict changes.
 - **RW Aur A and B are unresolved** (about 1.49″ apart, SPHEREx pixels 6.15″), and RW Aur is a known variable. The change is a measurement of the pair, not a discovery.
 - **No photometric zero point**, so there is no limiting magnitude, only limits in flux-error units.
@@ -73,7 +73,7 @@ Evidence: [`submission/evidence`](submission/evidence). Or use the [live app](ht
 
 ## What was submitted and what came later
 
-Later: [AI-written film](docs/SKY_FILM.md).
+Later: the sky view shows real SPHEREx images; its code was written mostly by AI after the submission ([details](docs/SKY_FILM.md)).
 
 The project records reference `53515c5` at the deadline. The submitted URL has not been independently verified. The sky film and later tests are experimental follow-up. Commit dates were set artificially. The order of blind-test steps rests on local records. Item by item: [SUBMISSION.md](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/SUBMISSION.md).
 
