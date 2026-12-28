@@ -1,7 +1,7 @@
 # HIPPARCHUS
 See whether a star really changed, or whether the picture is fooling you.
 
-![The RW Aurigae result in the app: two exposures side by side, ×2.56](docs/img/tester/02_rw_aur_result.png)
+![RW Aurigae in the app, ×2.56](docs/img/tester/02_rw_aur_result.png)
 ## [▶ Open the live app](https://evantampa129-hipparchus.hf.space)
 
 HIPPARCHUS compares real NASA SPHEREx images of one star taken at different times, and says whether the change can be trusted, or why not.
@@ -40,15 +40,15 @@ cd ../frontend && npm install && npm run build
 cd ../backend && uvicorn hipparchus.serve:app --port 8080
 ```
 
-Evidence: [`submission/evidence`](submission/evidence); or use the [live app](https://evantampa129-hipparchus.hf.space). With Docker only: [run our numbers yourself](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/docs/REPLICATE.md).
+Evidence: [`submission/evidence`](submission/evidence); or use the [live app](https://evantampa129-hipparchus.hf.space). [Run our numbers yourself](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/main/docs/REPLICATE.md).
 
 ## Known limits
 
 - **The first blind test did not pass.** Stable stars flagged without a calibration floor: 3 of 5. Variables with a valid pair: 1 of 10, so that part is inconclusive ([evidence](submission/evidence/blind_test.json)).
-- **The calibration floor is poorly constrained.** 2.3% rests on six control ratios. Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. The selection rule was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch ([evidence](submission/evidence/control_floor.json)).
+- **The calibration floor is poorly constrained.** 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. The selection rule was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch ([evidence](submission/evidence/control_floor.json)).
 - **RW Aur A and B are unresolved** (about 1.49″ apart, SPHEREx pixels 6.15″), and RW Aur is a known variable. The change is not a discovery.
 - **No photometric zero point**, so there is no limiting magnitude.
-- **The second blind test has not been run.**
+- **The second blind test has not been run.** Its list was drawn once, not by the registered rule.
 
 ## What was submitted and what came later
 
