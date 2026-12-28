@@ -23,7 +23,7 @@ const remember = (code: string, step: number) => {
   try { window.localStorage.setItem(storageKey(code), String(step)); } catch { /* storage blocked: the count is then not protected from a reload */ }
 };
 
-export default function Classroom({ onBack }: { onBack: () => void }) {
+export default function Classroom({ on, onBack }: { on: boolean; onBack: () => void }) {
   const [role, setRole] = useState<"choose" | "teacher" | "pupil">("choose");
   const [typed, setTyped] = useState("");
   const [state, setState] = useState<ClassState | null>(null);
@@ -73,7 +73,9 @@ export default function Classroom({ onBack }: { onBack: () => void }) {
       <h2 id="class-h">Classroom mode</h2>
       {error && <p className="warn" role="alert" data-testid="class-error">{error}</p>}
 
-      {role === "choose" && <>
+      {!on && <p data-testid="class-off">Classroom mode is not turned on on this server.</p>}
+
+      {on && role === "choose" && <>
         <p>A class answers one question, votes on a real case, sees why, and answers the question again. No names, no accounts and no typed answers. The server keeps only counts, for at most 24 hours.</p>
         <p><button type="button" className="btn primary" data-testid="class-start" disabled={busy} onClick={() => void start()}>I am the teacher: start a class</button></p>
         <form onSubmit={join}>

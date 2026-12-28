@@ -11,6 +11,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -23,11 +24,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils   # test_media_links needs ffprobe, the old-wording test needs pdftotext
       - run: python -m pip install -c deploy/constraints.txt -e 'backend[dev]'
       # test_m5_anchor_faults starts several writer processes and is flaky only under xdist: it runs alone and serial in the next step (same assertions, no skip, no retry)
-      - run: python -m pytest -q -n auto --dist loadfile backend/tests --ignore=backend/tests/test_m5_anchor_faults.py
-      - run: python -m pytest -q backend/tests/test_m5_anchor_faults.py
+      # The slowest tests are listed at the end of the log. A test that runs for 10 minutes has its stack printed while it still hangs, so a job that
+      # reaches its time limit shows which test it was.
+      - run: python -m pytest -q -n auto --dist loadfile --durations=25 -o faulthandler_timeout=600 backend/tests --ignore=backend/tests/test_m5_anchor_faults.py
+      - run: python -m pytest -q --durations=10 -o faulthandler_timeout=600 backend/tests/test_m5_anchor_faults.py
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
@@ -47,6 +51,7 @@ jobs:
   # HIPPARCHUS_E2E_REQUIRED=1 turns a missing browser, build or virtualenv into a failure instead of a skip.
   e2e-offline:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       HIPPARCHUS_E2E_REQUIRED: "1"
       HIPPARCHUS_CHROME: /usr/bin/google-chrome
@@ -87,12 +92,14 @@ jobs:
   # something that decides the live image changes (deploy/, Dockerfile*, the cutout fetch script, the manifest) and on a manual start.
   deploy-parity-stored:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - run: deploy/parity_check.sh stored
 
   deploy-parity-live:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
@@ -119,6 +126,7 @@ jobs:
   # P3: Lighthouse, mobile, on the built Home page. Fails below accessibility 95, best practices 95, performance 80.
   lighthouse:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -137,6 +145,7 @@ jobs:
 
   reproduce-headlines:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

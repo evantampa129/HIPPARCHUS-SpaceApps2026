@@ -17,7 +17,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from hipparchus import archive, coords, position, target_evidence
+from hipparchus import api_class, archive, coords, position, target_evidence
 from hipparchus import fov as fovmod
 
 router = APIRouter(tags=["position"])
@@ -202,6 +202,7 @@ class FovLimits(BaseModel):
     stored_arcmin: list[Finite]
     stored_only: bool
     non_default_needs_live: bool
+    classroom: bool                # classroom mode is turned on (hipparchus/api_class.py)
 
 
 @router.get("/fov", response_model=FovLimits)
@@ -209,4 +210,4 @@ def field_of_view() -> dict:
     """The fields of view of the image series the page may ask for (hipparchus.fov says why these bounds), and which of them this server holds stored cutouts for."""
     return {"default_arcmin": fovmod.DEFAULT_FOV_ARCMIN, "min_arcmin": fovmod.MIN_FOV_ARCMIN, "max_arcmin": fovmod.MAX_FOV_ARCMIN,
             "step_arcmin": fovmod.STEP_ARCMIN, "stored_arcmin": [fovmod.DEFAULT_FOV_ARCMIN], "stored_only": archive.OFFLINE,
-            "non_default_needs_live": True}
+            "non_default_needs_live": True, "classroom": api_class.enabled()}

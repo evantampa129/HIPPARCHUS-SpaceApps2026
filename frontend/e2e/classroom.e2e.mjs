@@ -12,7 +12,7 @@ const shots = process.env.CLASS_SHOTS;
 
 describe("classroom mode (offline)", () => {
   let suite;
-  before(async () => { suite = await startSuite({ probePath: "/api/targets" }); });
+  before(async () => { suite = await startSuite({ probePath: "/api/targets", env: { HIPPARCHUS_CLASSROOM: "1" } }); });
   after(async () => { await suite?.stop(); });
 
   const open = async (theme, width, height) => {
@@ -75,6 +75,27 @@ describe("classroom mode (offline)", () => {
     await page.getByTestId("class-code-input").fill("ZZZZZZ");
     await page.getByTestId("class-join").click();
     assert.match(await page.getByTestId("class-error").innerText(), /no class with this code/);
+    await page.close();
+  });
+});
+
+describe("classroom mode is off by default (offline)", () => {
+  let suite;
+  before(async () => { suite = await startSuite({ probePath: "/api/targets" }); });
+  after(async () => { await suite?.stop(); });
+
+  test("no footer link, no buttons, and the write routes answer 404", async () => {
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    await page.goto(suite.base + "/?autorun=0");
+    await page.getByTestId("foot-classroom").waitFor();
+    await page.waitForLoadState("networkidle");
+    assert.equal(await page.getByTestId("foot-class").count(), 0);
+    await page.goto(suite.base + "/?autorun=0#classroom");
+    await page.getByTestId("class-off").waitFor();
+    for (const id of ["class-start", "class-join", "class-code-input"]) assert.equal(await page.getByTestId(id).count(), 0, id);
+    const codes = await page.evaluate(async () => [(await fetch("/api/class", { method: "POST" })).status,
+      (await fetch("/api/class/ABC234/answer?q=before&choice=0", { method: "POST" })).status]);
+    assert.deepEqual(codes, [404, 404]);
     await page.close();
   });
 });

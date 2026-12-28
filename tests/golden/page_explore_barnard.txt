@@ -423,7 +423,6 @@ CREDITS
 . Logos are AI-generated. Most code added after the hackathon deadline was written by AI coding assistants.
 For judges & experts
 For teachers
-Classroom mode: a class votes on a real case
 PRIVACY
 No cookies, no accounts, no analytics.
 Privacy

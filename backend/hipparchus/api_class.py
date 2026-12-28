@@ -5,20 +5,34 @@ Inputs : a random class code and a choice number. No request body, no name, no a
 Outputs: counts per choice; percentages only from MIN_FOR_PERCENT answers.
 
 Everything is held in memory and deleted after LIFETIME_S (24 hours), or at once when the server restarts.
+OFF unless HIPPARCHUS_CLASSROOM=1: every route here then answers 404 and the page offers no button.
 """
 from __future__ import annotations
 
+import os
 import secrets
 import threading
 import time
 from typing import Literal
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel
 
 from hipparchus.errors import CodedHTTPException
+from hipparchus.guard import environment_flag
 
-router = APIRouter(tags=["classroom"])
+
+def enabled() -> bool:
+    return environment_flag(os.environ, "HIPPARCHUS_CLASSROOM")
+
+
+def _require_enabled() -> None:
+    """Runs before the parameters are checked, so a server with classroom mode off answers 404 to anything."""
+    if not enabled():
+        raise CodedHTTPException(404, "classroom_off", "Classroom mode is not turned on on this server.")
+
+
+router = APIRouter(tags=["classroom"], dependencies=[Depends(_require_enabled)])
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O or 1/I: the code is read aloud and typed
 CODE_LENGTH = 6

@@ -866,7 +866,7 @@ export default function App() {
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
       {!embed && fooled && <Fooled onBack={closePage} />}
-      {!embed && classroom && <Classroom onBack={closePage} />}
+      {!embed && classroom && limitsState !== "loading" && <Classroom on={!!limits?.classroom} onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
           <p><button type="button" className="btn" data-testid="privacy-back" onClick={closePage}>← Back</button></p>
@@ -1046,7 +1046,7 @@ export default function App() {
                 <p className="foot-line"><a className="small" href={`${REPO_URL}/tree/main/report`} target="_blank" rel="noopener noreferrer" data-testid="foot-latex">LaTeX source on GitHub</a></p></section>
               <section aria-labelledby="fc-teachers" data-testid="foot-teachers"><p className="foot-h" id="fc-teachers">For teachers</p>
                 <p className="foot-line"><a href={CLASSROOM_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-classroom">Classroom activity, 15 minutes (PDF)</a></p>
-                <p className="foot-line"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p></section>
+                {limits?.classroom && <p className="foot-line"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}</section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
               <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>

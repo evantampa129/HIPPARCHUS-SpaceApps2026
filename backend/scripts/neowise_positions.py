@@ -164,7 +164,7 @@ def evaluate(allwise: list[dict], neowise: list[dict]) -> dict:
     shifts = [(0, CONTROL_SHIFT_ARCSEC), (0, -CONTROL_SHIFT_ARCSEC), (CONTROL_SHIFT_ARCSEC, 0), (-CONTROL_SHIFT_ARCSEC, 0)]
     controls = [len(matches(good, e, n)) for e, n in shifts]
     per_visit = visits(on_track)
-    result = {"criterion": "PREREGISTRATION.md", "reference": {**REF, "source": SOURCE}, "barnard": barnard_check(allwise),
+    result = {"criterion": "PREREGISTRATION.md", "kind": "consistency check, partly circular", "reference": {**REF, "source": SOURCE}, "barnard": barnard_check(allwise),
               "rows_in_cone": len(neowise), "rows_after_quality_cuts": len(good), "detections_on_track": len(on_track),
               "control_detections": controls, "counted_visits": len(per_visit),
               "visits": [{k: v[k] for k in ("mjd", "ra", "dec", "sx_px", "sy_px", "n")} for v in per_visit]}

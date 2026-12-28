@@ -572,6 +572,11 @@ class PublicGuard:
             # Classroom mode: the only other writes, both to counts held in memory for 24 hours (hipparchus.api_class). Nothing a visitor types is stored.
             if len(scope.get("query_string", b"")) > self.s.max_query_len:
                 return await self._send_json(send, 414, "Query string too long.", code="query_too_long")
+            headers = scope.get("headers", [])
+            if sum(len(k) + len(v) + 4 for k, v in headers) > self.s.max_header_bytes:
+                return await self._send_json(send, 431, "Request header fields too large.", code="headers_too_large")
+            if any(k == b"transfer-encoding" or (k == b"content-length" and v.strip() != b"0") for k, v in headers):
+                return await self._send_json(send, 413, "This request takes no body.", code="body_not_accepted")
             bucket = "class_new" if scope["path"] == CLASS_NEW_PATH else "other"
             wait = self.limiter.check(self.client_key(scope), bucket)
             return await (self._rate_refused(send, wait) if wait else self.app(scope, receive, send))

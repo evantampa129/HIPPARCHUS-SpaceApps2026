@@ -5,7 +5,7 @@ Numbers: [result.json](result.json). Rerun without a network: `python backend/sc
 
 **Barnard's Star was dropped.** AllWISE gives W1 = 4.36 and W2 = 3.66 mag, far past the saturation onset (8.0 and 7.0).
 
-**WISE 0855 passed.** 252 single-exposure detections in 21 visits over about 10 years.
+**WISE 0855: consistency check, partly circular; it met the criterion.** This is not a confirmation of the motion. 252 single-exposure detections in 21 visits over about 10 years.
 
 | | this check | published | difference |
 |---|---|---|---|
