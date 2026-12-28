@@ -901,3 +901,16 @@ small, sup, sub { font-size: max(12px, 0.85em); }
 .sim-body b { position: absolute; left: 50%; top: 50%; transform: rotate(-45deg) translate(calc(14px / var(--z, 1)), -50%); transform-origin: 0 0; font: calc(12px / var(--z, 1)) var(--font-mono); color: var(--hero-text); background: var(--hero-scrim); padding: 0 calc(3px / var(--z, 1)); white-space: nowrap; }
 .sim-dot { position: absolute; width: calc(5px / var(--z, 1)); height: calc(5px / var(--z, 1)); transform: translate(-50%, -50%) rotate(45deg); background: var(--sw-target); pointer-events: none; }
 .sim-badge { position: absolute; left: 8px; top: 8px; font: 700 12px var(--font-mono); color: var(--hero-text); background: var(--hero-scrim); border: 1px dashed var(--sw-target); padding: 2px 6px; pointer-events: none; }
+
+/* Classroom mode. */
+.classroom { max-width: 720px; }
+.classroom h3:focus { outline: none; }
+.classroom form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.classroom input { width: 10ch; box-sizing: content-box; font: 20px var(--font-mono); text-transform: uppercase; min-height: 44px; }
+.classroom button { min-height: 44px; }
+.class-code { font: 700 40px var(--font-mono); letter-spacing: 0.15em; margin: 0; }
+.class-choices { display: flex; flex-direction: column; gap: 8px; }
+.class-table { border-collapse: collapse; margin-bottom: 12px; width: 100%; }
+.class-table caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
+.class-table th, .class-table td { text-align: left; border-top: 1px solid var(--line); padding: 4px 8px 4px 0; font-weight: 400; }
+.class-table td { white-space: nowrap; width: 7em; }

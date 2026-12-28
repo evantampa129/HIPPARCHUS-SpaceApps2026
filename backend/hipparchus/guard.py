@@ -18,7 +18,8 @@ visitor, or a bot, using up the CPU, the disk or our share of IRSA. So:
   and a cap on how many epochs one analysis may download;
 - a size cap on the cutout cache with least-recently-used eviction, and a cap
   on finished analyses kept in memory;
-- GET/HEAD only, and cross-origin reads only from listed origins.
+- GET/HEAD only (but a visitor may stop their own run, and classroom mode may start a class and count an answer, neither with a request body
+  that is read), and cross-origin reads only from listed origins.
 
 It is plain ASGI (not BaseHTTPMiddleware) so a timed-out request can answer
 504 while the real work finishes in the background and still holds its slot.
@@ -117,6 +118,8 @@ def rate_key(address: str) -> str:
 
 SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search", "/api/sky/frames": "analyze"}
 CANCEL_PATH_RE = re.compile(r"/api/cancel/[0-9a-fA-F]{8,32}")
+CLASS_NEW_PATH = "/api/class"                                                  # classroom mode: start a class
+CLASS_ANSWER_PATH_RE = re.compile(r"/api/class/[A-HJ-NP-Z2-9]{6}/answer")      # classroom mode: count one answer
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
 ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
 
@@ -143,7 +146,7 @@ def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
 @dataclass
 class Settings:
     rates: dict[str, tuple[int, int]] = field(default_factory=lambda: {
-        "analyze": (10, 3600), "search": (30, 600), "other": (600, 60)})
+        "analyze": (10, 3600), "search": (30, 600), "other": (600, 60), "class_new": (20, 3600)})
     max_analyses: int = 2          # free CPU Spaces have 2 vCPU / 16 GB
     max_searches: int = 4
     analyze_timeout_s: float = 420.0
@@ -165,6 +168,7 @@ class Settings:
             "analyze": _rate(os.environ.get("HIPPARCHUS_RATE_ANALYZE", ""), s.rates["analyze"]),
             "search": _rate(os.environ.get("HIPPARCHUS_RATE_SEARCH", ""), s.rates["search"]),
             "other": _rate(os.environ.get("HIPPARCHUS_RATE_OTHER", ""), s.rates["other"]),
+            "class_new": _rate(os.environ.get("HIPPARCHUS_RATE_CLASS_NEW", ""), s.rates["class_new"]),
         }
         s.max_analyses = max(1, _env_int("HIPPARCHUS_MAX_ANALYSES", s.max_analyses))
         s.max_searches = max(1, _env_int("HIPPARCHUS_MAX_SEARCHES", s.max_searches))
@@ -563,6 +567,13 @@ class PublicGuard:
             # The one write the public demo accepts: a visitor stopping their own live run (the page's random progress id is the job id). It changes no data and
             # without it the run goes on and holds the visitor's slot until it ends. Counted against the light budget like any other route.
             wait = self.limiter.check(self.client_key(scope), "other")
+            return await (self._rate_refused(send, wait) if wait else self.app(scope, receive, send))
+        if scope["method"] == "POST" and (scope["path"] == CLASS_NEW_PATH or CLASS_ANSWER_PATH_RE.fullmatch(scope["path"])):
+            # Classroom mode: the only other writes, both to counts held in memory for 24 hours (hipparchus.api_class). Nothing a visitor types is stored.
+            if len(scope.get("query_string", b"")) > self.s.max_query_len:
+                return await self._send_json(send, 414, "Query string too long.", code="query_too_long")
+            bucket = "class_new" if scope["path"] == CLASS_NEW_PATH else "other"
+            wait = self.limiter.check(self.client_key(scope), bucket)
             return await (self._rate_refused(send, wait) if wait else self.app(scope, receive, send))
         if scope["method"] not in ("GET", "HEAD"):
             return await self._send_json(send, 405, "This public demo is read-only.",
