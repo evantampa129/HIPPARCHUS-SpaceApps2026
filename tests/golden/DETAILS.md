@@ -895,3 +895,53 @@ What is finished and what is experimental: [docs/LIMITATIONS.md](LIMITATIONS.md)
 Independent work by team AETHENOVA. NASA has not endorsed it, and it uses no NASA logos or insignia.
 
 MIT licence (see `LICENSE`).
+
+## Also said in the longer README before December 2026
+
+**Has this star really changed?** HIPPARCHUS compares real NASA SPHEREx infrared images of the same star taken at different times, and tells you whether the change can be trusted, or why the comparison cannot.
+
+Team **AETHENOVA** · NASA Space Apps Challenge 2026, *Planet X and SPHEREx* - Athens. This is a student project and not a NASA product.
+
+SPHEREx photographs the same patch of sky again and again, each time through a different slice of a changing filter. Subtracting one photo from another therefore often compares two colours, or pixels the pipeline has flagged. HIPPARCHUS takes a position, finds the exposures, and for every pair either measures the difference with its uncertainty or refuses it and says why.
+
+Plain differencing is fooled: it called 143 of 153 clean RW Aur pairs "changed" at 5σ ([evidence](../submission/evidence/naive_baseline.json)). A result is only reported when quality flags, the wavelength rule, pair compatibility, the statistical significance, the calibration floors and a comparison star have all been looked at. A check that cannot run says so.
+
+- **What SPHEREx sees.** Only reflected sunlight from such a body: its own heat peaks far beyond the 5 µm that SPHEREx reaches.
+
+- **Why two photos cannot catch it.** A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day. At the earliest it is outside the 2-pixel measuring aperture after 2 to 4 days, outside a 29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50 days. The accepted pairs are 182 to 371 days apart, and the pair check measures at one fixed position.
+
+- **What the tool does instead.** A search sensitivity map (SIMULATED, [evidence](../submission/evidence/planetx_sensitivity_map.json)); moving-object scripts, not the app's button (it missed Kleopatra), checked on Kleopatra, Tamriko, Eros and Agnes ([evidence](../submission/evidence/motion_check.json), [follow-up](../submission/evidence/motion_followup.json)); and an EXPERIMENTAL shift-and-stack whose false-alarm level is not controlled on the one field tested.
+
+Judge Mode: [the search for Planet X](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#planetx-answer) · [challenge objectives](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#objectives).
+
+The [live app](https://evantampa129-hipparchus.hf.space) runs on free hardware ([Space page](https://huggingface.co/spaces/evantampa129/hipparchus)). If the app shows "waking up", wait about a minute; Judge Mode opens at once. The three cases (RW Aur, Barnard's Star, WISE 0855) open at once from the baked image, which holds their stored cutouts; any other target still downloads its cutouts (about 7 minutes for a large one), and a live analysis of such a target uses at most 8 epochs, so it can give a different verdict from the published all-epoch result. The server accepts at most 30 epochs per analysis.
+
+The thresholds and the measurement were frozen before the runs. The rule that turns pair results into one word is a display rule that was changed after results had been seen, so it is not pre-registered.
+
+Motion (EXPERIMENTAL, parallax removed): Barnard's Star 10.29 ± 0.26 arcsec per year (Gaia DR3 10.39), Epsilon Indi B 4.68 ± 0.11 (Chen et al. 2022: 4.71), WISE 0855 8.23 ± 1.05 (Kirkpatrick et al. 2021: 8.15) ([evidence](../submission/evidence/proper_motion_parallax.json)).
+
+An independent ASAS-SN check of RW Aur found the same direction in the g band; it confirms direction and order of magnitude only ([evidence](../submission/evidence/external_check_rw_aur.json)).
+
+- **The first blind test did not pass.** Stable stars flagged without a calibration floor: 3 of 5. Variables with a valid pair: 1 of 10, so that part is inconclusive ([evidence](../submission/evidence/blind_test.json), [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#blind-test)).
+
+- **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. The selection rule was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch, so the interval does not cover the sky ([evidence](../submission/evidence/control_floor.json)).
+
+- **Significance has a ceiling.** It cannot exceed |R − 1| / (f·R): with f = 0.10, ×2 gives at most 5σ, ×½ at most 10σ, so exposure order matters. No verdict changes.
+
+- **RW Aur A and B are unresolved** (about 1.49″ apart, SPHEREx pixels 6.15″), and RW Aur is a known variable. The change is a measurement of the pair, not a discovery.
+
+- **No photometric zero point**, so there is no limiting magnitude, only limits in flux-error units.
+
+- **The second blind test has not been run.** Its list was drawn once, but the draw script did not follow the registered control rule, so nothing has been downloaded or measured ([Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#blind-test)).
+
+More: [How we can be wrong](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#wrong). Measurements: [validation evidence](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#validation).
+
+Evidence: [`submission/evidence`](../submission/evidence). Or use the [live app](https://evantampa129-hipparchus.hf.space). [Check your own target](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#own-target) and the [classroom worksheet (PDF)](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/classroom.pdf).
+
+**Data.** SPHEREx Level-2 spectral images, DR1 (doi:10.26131/IRSA678) and QR3 (doi:10.26131/IRSA662), from the NASA/IPAC Infrared Science Archive; SIMBAD, Gaia DR3, CatWISE2020, JPL Horizons, ASAS-SN and CADC (NEOSSat) as named below. Each epoch keeps its observation ID, release, DOI and SHA-256; synthetic data is labelled SIMULATED.
+
+**Tools we build on.** The image-series viewer is modelled on WiseView (Caselden, Westin, Meisner, Kuchner and Colin; ascl:1806.004) of Backyard Worlds: Planet 9, with our own code; cutouts and listings come from the IRSA SPHEREx services, following the IRSA SPHEREx tutorial notebooks. Film assets and credits: [`video/credits.txt`](../video/credits.txt).
+
+**Acknowledgement (requested by SPHEREx).** This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration. Canonical papers: Bock et al. (2026), Akeson et al. (2026), Crill et al. (2025), Korngut et al. (2026).
+
+**References.** [`report/HIPPARCHUS_AETHENOVA_REFERENCES.bib`](../report/HIPPARCHUS_AETHENOVA_REFERENCES.bib) and the end of the [report](../report/HIPPARCHUS_AETHENOVA_FINAL.pdf).
