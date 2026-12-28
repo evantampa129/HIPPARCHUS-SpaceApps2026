@@ -779,3 +779,8 @@ app.include_router(api_combine.router)
 from hipparchus import api_sky
 
 app.include_router(api_sky.router)
+
+# Classroom mode: a random class code and anonymous counts per choice, in memory for 24 hours. No request body, no identity.
+from hipparchus import api_class
+
+app.include_router(api_class.router)

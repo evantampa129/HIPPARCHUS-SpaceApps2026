@@ -304,5 +304,5 @@ export interface OfficialTargets { targets: OfficialTarget[]; statuses: string[]
 // ---- Field of view of the image series (backend/hipparchus/fov.py, api_position.py /fov) ----
 export interface FovLimits {
   default_arcmin: number; min_arcmin: number; max_arcmin: number; step_arcmin: number;
-  stored_arcmin: number[]; stored_only: boolean; non_default_needs_live: boolean;
+  stored_arcmin: number[]; stored_only: boolean; non_default_needs_live: boolean; classroom: boolean;
 }

@@ -159,3 +159,6 @@ data/cache_random_search/
 
 # A link to a cache kept elsewhere is not matched by a folder rule.
 /data/cache
+
+# The filled result form of ./replicate.sh
+replication_result.md

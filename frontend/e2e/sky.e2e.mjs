@@ -139,6 +139,48 @@ describe("the sky film (offline, shipped films)", () => {
     await page.close();
   });
 
+  for (const theme of ["light", "dark"]) for (const [width, height] of [[390, 844], [1300, 1000]]) {
+    test(`a SIMULATED Planet X moves with Earth's parallax, says SIMULATED on the picture and passes axe (${theme}, ${width} px)`, async () => {
+      const page = await suite.newPage({ width, height }, { mode: "explore" });
+      await page.addInitScript((t) => window.localStorage.setItem("hipparchus.theme", t), theme);
+      await page.goto(suite.base + "/?autorun=0");
+      await page.getByTestId("sky-frame").waitFor();
+      await page.getByTestId("sky-play").click();
+      assert.equal(await page.getByTestId("sky-sim-badge").count(), 0);
+      await page.getByTestId("sky-sim").check();
+      await page.getByTestId("sky-sim-badge").waitFor();
+      await page.getByTestId("sky-sim-au").fill("2000");
+      const words = () => page.getByTestId("sky-sim-words").innerText();
+      const seen = new Set();
+      const count = Number((await page.getByTestId("sky-caption").innerText()).match(/of (\d+)/)[1]);
+      for (let n = 0; n < count; n++) {
+        await page.getByTestId("sky-scrub").fill(String(n));
+        assert.match(await words(), /^SIMULATED: on this date the body is [\d.]+′ (east|west), [\d.]+′ (north|south) of the centre/);
+        assert.equal(await page.getByTestId("sky-sim-badge").innerText(), "SIMULATED Planet X");
+        assert.match(await page.getByTestId("sky-caption").innerText(), /includes a SIMULATED body/);
+        seen.add(await words());
+      }
+      assert.ok(seen.size > 1, "the body moves from picture to picture");
+      assert.equal(await page.getByTestId("sky-sim-body").innerText(), "SIMULATED");
+      assert.match(await page.getByTestId("sky-sim-controls").innerText(), /up to 1\.7′ either side/);
+      assert.match(await page.getByTestId("sky-sim-controls").innerText(), /not in the data: no such body has been found/);
+      await page.addScriptTag({ content: axeSource });
+      const bad = await page.evaluate(async () => (await window.axe.run('[data-testid="sky-player"]')).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`));
+      assert.deepEqual(bad, []);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll");
+      if (process.env.SKY_SHOTS) await page.locator(".sky-stage").screenshot({ path: join(process.env.SKY_SHOTS, `sim-${theme}-${width}.png`) });
+      await page.getByTestId("sky-sim-au").fill("400");
+      assert.match(await page.getByTestId("sky-sim-controls").innerText(), /up to 8\.6′ either side/);
+      let outside = 0;
+      for (let n = 0; n < count; n++) { await page.getByTestId("sky-scrub").fill(String(n)); if (/outside this picture/.test(await words())) outside++; }
+      assert.ok(outside > 0, "at 400 AU the body leaves a 6 arcminute picture on some dates, and the page says so");
+      await page.getByTestId("sky-sim").uncheck();
+      assert.equal(await page.getByTestId("sky-sim-badge").count(), 0);
+      assert.equal(await page.getByTestId("sky-sim-body").count(), 0);
+      await page.close();
+    });
+  }
+
   test("the day view is fetched only when chosen, and then has more pictures than the visit view", async () => {
     const page = await open();
     const asked = [];

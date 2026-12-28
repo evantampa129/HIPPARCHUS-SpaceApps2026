@@ -43,6 +43,7 @@ day (hours to days apart)
 Show what changed
 Mark the chosen place
 Show catalogued stars (Gaia)
+Add a SIMULATED Planet X
 More choices and where this comes from
 Width of the picture
 3
@@ -75,6 +76,7 @@ NASA/IPAC Infrared Science Archive, SPHEREx Level-2 spectral images
 . The pictures are turned so north is up and resampled for viewing. They are not measurements.
 Save this frame’s sources (JSON)
 Wavelengths differ between pictures: trust movement more than brightness.
+Make a false discovery (1 minute)
 Has this star really changed?
 We line up NASA's photos of a star from different dates and tell you plainly what we see.
 Pick a star
@@ -146,6 +148,7 @@ You see the answer
 Brighter, fainter, or no change. Or a clear no.
 About the name
 How we can be wrong
+Make a false discovery
 Method in one page
 60-second tour
 API

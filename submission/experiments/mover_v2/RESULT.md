@@ -29,7 +29,7 @@ trajectories from weak peak pairs; signal summed along each; thresholds on combi
 visits. Per-pixel masks only (no field-centre gate); OUTLIER not masked. No machine learning, no catalogue.
 
 ## Validation on synthetic sources
-22 sequences, 398 cutouts (1.58 GB) at 12 ecliptic positions, none used in development. 4300 injection trials, 3021 eligible; 1760 null runs.
+22 sequences, 398 cutouts (1.58 GB) at 11 ecliptic positions, none used in development (see Corrections). 4300 injection trials, 3021 eligible; 1760 null runs.
 Wilson 95% intervals; they ignore clustering by sequence, so they are too narrow.
 
 ### Old definition (21 sequences; v1-usable frames define eligibility; 1444 eligible)
@@ -102,6 +102,15 @@ On the 22 uninjected validation sequences neither finder returned a track, so th
 - The asteroid fetch first counted network errors as "did not qualify" (numbers 506-512). It was stopped and repeated from 506 with retries
   (fetch_ast_attempt1.log).
 - No evaluator or finder change after preregistration.
+
+## Corrections
+- An earlier version of this file said 12 ecliptic positions. The sample rule lists 12, but the 22 sequences come from 11: the last
+  position (longitude 345 deg) had qualifying exposures and was left out by the rule's 400-cutout limit (fetch.log, 398 used).
+  PREREGISTRATION.md carries the same wrong count and is left unchanged, because its hash is the record. No result or mark changes.
+
+## Added after the run
+- CRITERIA.md: one table per pass mark, with intervals that resample whole positions (cluster_bootstrap.py, POST HOC).
+- KNOWN_ASTEROID_TEST_PLAN.md: a test on real known asteroids, written and not run.
 
 ## Reproduce
 ```
