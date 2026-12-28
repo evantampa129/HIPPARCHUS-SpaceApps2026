@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { LoadBoundary, recoverPreload } from "./lazyIn";
 import "./styles.css";
 import { loadTheme } from "./theme";
 
@@ -24,9 +25,10 @@ function BootGone() {
 }
 
 // Mount the app, with the boot-screen remover beside it.
+window.addEventListener("vite:preloadError", recoverPreload);
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <LoadBoundary><App /></LoadBoundary>
     <BootGone />
   </React.StrictMode>,
 );

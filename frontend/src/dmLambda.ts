@@ -29,6 +29,10 @@ export function enough(points: DmPoint[]): boolean {
   return points.length >= DM_MIN_POINTS && new Set(points.map((p) => p.lam.toFixed(2))).size >= 2;
 }
 
+// Vertical axis of the plot: brighter is up. A brightening is a NEGATIVE change in magnitude, so smaller values sit higher (smaller SVG y).
+export const DM_Y_LABEL = "Change in AB magnitude (brighter is up)";
+export const dmY = (m: number, yMin: number, yMax: number, top: number, bottom: number): number => top + ((m - yMin) / (yMax - yMin)) * (bottom - top);
+
 /** The shared floor band half-height in magnitudes: the central floor of the pairs, or null when none is stored. */
 export function bandHalf(points: DmPoint[]): number | null {
   const f = points.map((p) => p.floor).filter((x): x is number => x !== null);

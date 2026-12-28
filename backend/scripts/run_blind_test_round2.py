@@ -225,7 +225,8 @@ def cmd_select() -> None:
         sys.exit("the pre-registration is missing")
     OUT.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(parents=True, exist_ok=True)
-    excl = bt.measured_positions()
+    from control_windows import candidates, prior_positions, require_coverage
+    excl = bt.measured_positions() + list(prior_positions(ROOT))
     budget = rb.Budget(60 * 60)
     lpv, sha_l = bt.tap(adql_variables("vari_long_period_variable", "epoch_flux_range", LPV_AMP_MIN))
     yso, sha_y = bt.tap(adql_variables("vari_yso", "amplitude_g", YSO_AMP_MIN))
@@ -247,20 +248,19 @@ def cmd_select() -> None:
             t.update({"cell": c, "dr4_class": k, "dr4_catalogue": "gaiadr4"})
             variables.append(t)
             print("variable", t["gaia_source_id"], c, k, t["detector"], t["n_exposures_listed"], flush=True)
-    stable_rows, st_sha, lo = [], [], 0
-    while len(stable_rows) < 3000 and lo < 7_000_000_000_000_000_000:
-        rows, sha = bt.tap(adql_stable(lo, lo + bt.WINDOW))
-        sc = scatter_ok([int(x["source_id"]) for x in rows])
-        stable_rows += [x for x in rows if sc.get(int(x["source_id"]), 9.9) <= SCATTER_MAX]
-        st_sha.append(sha)
-        lo += bt.WINDOW
+    st_sha, stable_ids = [], set()
     stables, used, cs = [], set(), dict(counts)
     for v in variables:
         found = None
-        for r in stable_rows:
+        mag = v["phot_rp_mean_mag"]
+        window = (mag - bt.MATCH_MAG, mag + bt.MATCH_MAG)
+        for r in candidates(adql_stable, bt.tap, CELLS[v["cell"]], window, st_sha):
             sid = int(r["source_id"])
             if sid in used or cell_of(float(r["ra"]), float(r["dec"])) != v["cell"] or abs(bt.f(r["phot_rp_mean_mag"]) - v["phot_rp_mean_mag"]) > bt.MATCH_MAG:
                 continue
+            if scatter_ok([sid]).get(sid, 9.9) > SCATTER_MAX:
+                continue
+            stable_ids.add(sid)
             used.add(sid)
             t = bt.evaluate(r, "stable_control", excl, budget, cs)
             if t:
@@ -270,10 +270,11 @@ def cmd_select() -> None:
         stables.append(found or {"class": "stable_control", "matched_to_variable": v["gaia_source_id"], "gaia_source_id": None,
                                  "note": "no stable candidate passed every check"})
     cells_used = sorted({s["cell"] for s in stables if s.get("gaia_source_id")})
+    require_coverage(cells_used, OUT / "selection_failure.json")
     doc = {"title": "Blind test round 2 target list (drawn once; see docs/BLIND_TEST_ROUND2_PREREGISTRATION.md)", "drawn_utc": bt.now(), "code": bt.code_hash(),
            "prereg_sha256": bt.sha256_file(PREREG),
            "selection": {"rp_range": RP_RANGE, "lpv_amplitude_min": LPV_AMP_MIN, "yso_amplitude_min": YSO_AMP_MIN, "scatter_max": SCATTER_MAX,
-                         "tap_answer_sha256": {"lpv": sha_l, "yso": sha_y, "stable": st_sha}, "n_candidates": {"lpv": len(lpv), "yso": len(yso), "stable": len(stable_rows)},
+                         "tap_answer_sha256": {"lpv": sha_l, "yso": sha_y, "stable": st_sha}, "n_candidates": {"lpv": len(lpv), "yso": len(yso), "stable": len(stable_ids)},
                          "evaluated_variables": evaluated, "rejected_by_reason": {"variables": counts, "stable": cs},
                          "control_cells": cells_used, "control_cells_condition_met": len(cells_used) >= 5},
            "private_set_check": ("performed" if variables and all(t.get("private_set_check") == "ok" for t in variables) else

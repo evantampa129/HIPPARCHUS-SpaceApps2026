@@ -67,27 +67,32 @@ def cmd_select() -> None:
 
     if TARGETS.exists():
         sys.exit("targets.json already exists: the list is fixed once drawn")
-    excl = bt.measured_positions()
-    rows, shas, seen = [], [], 0
-    lo = 0
-    while len(rows) < 400 and lo < 8_000_000_000_000_000_000:
-        q = bt.ADQL_STABLE.format(lo=lo, hi=lo + bt.WINDOW)
-        got, sha = bt.tap(q)
-        shas.append(sha)
-        for r in got:
+    from control_windows import candidates, prior_positions
+
+    excl = bt.measured_positions() + list(prior_positions(ROOT))
+    chosen, shas, seen = [], [], 0
+
+    def query(lo, hi):
+        return bt.ADQL_STABLE.format(lo=lo, hi=hi)
+
+    streams = [candidates(query, bt.tap, cell, RP_RANGE, shas, limit=3000) for cell in CELLS]
+    while streams and len(chosen) < N_STARS:
+        for stream in streams.copy():
+            r = next(stream, None)
+            if r is None:
+                streams.remove(stream)
+                continue
             seen += 1
             ra, dec = bt.propagate(r)
             if any(bt.sep_deg(ra, dec, a, b) <= bt.EXCLUDE_DEG for a, b in excl) or bt.private_check(ra, dec) == "protected":
                 continue
-            rows.append(r)
-        lo += bt.WINDOW
-    chosen = []
-    for r in pick(rows, len(rows)):  # full round-robin order; a star that is not isolated is skipped, the next one in that order is tried
-        if len(chosen) >= N_STARS:
-            break
-        if bt.isolated(r):
-            chosen.append({"gaia_source_id": int(r["source_id"]), "ra": float(r["ra"]), "dec": float(r["dec"]),
-                           "phot_g_mean_mag": bt.f(r["phot_g_mean_mag"]), "phot_rp_mean_mag": bt.f(r["phot_rp_mean_mag"])})
+            if bt.isolated(r):
+                chosen.append({"gaia_source_id": int(r["source_id"]), "ra": float(r["ra"]), "dec": float(r["dec"]),
+                               "phot_g_mean_mag": bt.f(r["phot_g_mean_mag"]), "phot_rp_mean_mag": bt.f(r["phot_rp_mean_mag"])})
+                if len(chosen) == N_STARS:
+                    break
+    if len(chosen) != N_STARS:
+        sys.exit("Not enough isolated control stars")
     OUT.mkdir(parents=True, exist_ok=True)
     TARGETS.write_text(json.dumps({"rule": "docs/CONTROL_STARS_SELECTION_RULE.md", "catalogue_answers_sha256": shas,
                                    "rows_read": seen, "stars": chosen}, indent=1))

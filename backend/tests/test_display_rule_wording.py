@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from public_docs import readme_and_details
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs").glob("*.md"))]
@@ -28,6 +29,7 @@ def test_no_sentence_pairs_central_with_likely_changed():
     assert not bad, bad
 
 
+@needs("docs/DETAILS.md")
 def test_readme_states_both_cases():
     t = readme_and_details()
     assert "▲ Likely changed" in t and "≈ Not confirmed" in t

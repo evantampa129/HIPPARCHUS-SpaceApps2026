@@ -9,9 +9,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_blind_test_round2 as r2  # noqa: E402
+from removed_docs import sha256_of  # noqa: E402
 
 
-def test_run_log_pins_the_three_scripts_and_both_preregistrations():
+def test_run_log_pins_the_three_scripts_and_both_preregistrations(monkeypatch):
+    real = r2.bt.sha256_file
+    # The two registrations are no longer in the repository; their recorded SHA-256 stands in for the file.
+    monkeypatch.setattr(r2.bt, "sha256_file", lambda p: real(p) if p.exists() else sha256_of(f"docs/{p.name}"))
     assert sorted(r2.pinned_hashes()) == sorted(["run_blind_test_round2.py", "run_blind_test.py", "run_benchmark.py",
                                                  "BLIND_TEST_ROUND2_PREREGISTRATION.md", "PREREGISTRATION_BLIND_TEST_FINAL.md"])
 

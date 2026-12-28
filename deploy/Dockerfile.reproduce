@@ -2,8 +2,8 @@
 #   docker build -f deploy/Dockerfile.reproduce -t hipparchus-reproduce .
 #   docker run --rm --network none -v "$PWD/data/cache:/app/data/cache:ro" hipparchus-reproduce
 # The cutouts are NOT in the image: mount data/cache (the 159 stored cutouts of the three presets; backend/scripts/fetch_cutouts.py fetches them).
-# Prints PASS or FAIL per number against docs/NUMBERS.md and the run time; exit code 1 if any recomputed number differs.
-FROM python:3.12-slim
+# Prints PASS or FAIL per number against backend/scripts/headline_expected.json and the run time; exit code 1 if any recomputed number differs.
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 MPLCONFIGDIR=/tmp/mpl HOME=/tmp HIPPARCHUS_OFFLINE=1 HIPPARCHUS_PUBLIC=1
 WORKDIR /app
 COPY deploy/constraints.txt /tmp/constraints.txt
@@ -12,9 +12,9 @@ COPY backend/hipparchus backend/hipparchus
 RUN pip install -c /tmp/constraints.txt -e backend
 COPY backend/scripts backend/scripts
 COPY data/manifests data/manifests
-COPY submission submission
-COPY docs/NUMBERS.md docs/NUMBERS.md
-RUN mkdir -p data/cache data/runtime
+COPY submission/evidence/calibration_floor.json submission/evidence/calibration_floor.json
+RUN mkdir -p data/cache data/runtime && chown 1000:1000 data/runtime
+USER 1000:1000
 # Run the reproduction from the backend folder.
 WORKDIR /app/backend
 ENTRYPOINT ["python", "scripts/reproduce_headline.py"]

@@ -32,12 +32,21 @@ fi
 copy() { mkdir -p "$OUT/$(dirname "$1")" && cp -r "$ROOT/$1" "$OUT/$1"; }
 # The allowlist of paths that go into the public image.
 for f in LICENSE backend/pyproject.toml backend/hipparchus data/manifests \
-         submission/evidence submission/bundles submission/benchmark \
-         frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
+                  frontend/index.html frontend/combine-host.html frontend/package.json frontend/package-lock.json \
          frontend/tsconfig.json frontend/vite.config.ts frontend/src frontend/public \
          deploy/constraints.txt deploy/cutouts_manifest.json backend/scripts/fetch_cutouts.py; do
   copy "$f"
 done
+# Exclude held-back inputs before reading or writing any submission data. An
+# interrupted staging run must never leave those inputs in a partial context.
+exclusions=()
+while IFS= read -r pattern; do
+  case "${pattern#/}" in
+    submission/*) exclusions+=("--exclude=${pattern#/}") ;;
+  esac
+done < "$ROOT/.gitignore"
+tar -C "$ROOT" "${exclusions[@]}" -cf - submission/evidence submission/bundles submission/benchmark |
+  tar -C "$OUT" -xf -
 # data/targets is read through HIPPARCHUS_TARGET_EVIDENCE_DIR (Dockerfile.live). It is always created and always holds a .keep file, so the image builds either way, and it holds the
 # stored cutouts of Epsilon Indi B and R Draconis only when the operator names the directory that holds them (retrieval_ledger.json, MANIFEST.sha256,
 # cutouts/*.fits, obs_*.json). Baking them in is the operator's decision (their redistribution terms); nothing is copied by default.

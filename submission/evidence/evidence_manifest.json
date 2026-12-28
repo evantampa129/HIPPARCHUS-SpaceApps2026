@@ -520,6 +520,12 @@
    "sha256": "63453aa9d7a4b321a0dabd6a28fd9f4f41c7c1e7840c3373856100b24f849abd",
    "bytes": 16910,
    "written_by": "backend/scripts/record_zero_point_files.py"
+  },
+  {
+   "file": "submission/evidence/zero_point_run_protocol.txt",
+   "sha256": "d1639fc1d9ed8bb84cd531d26e785b29d53669f1fe38fd2c8b914937b7377c57",
+   "bytes": 12890,
+   "written_by": null
   }
  ]
 }

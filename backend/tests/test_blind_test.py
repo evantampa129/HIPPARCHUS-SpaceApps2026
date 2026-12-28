@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from removed_docs import needs  # noqa: E402
+from removed_docs import sha256_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "docs" / "BLIND_TEST_PREREGISTRATION.md"
@@ -24,6 +26,7 @@ def _script():
     return m
 
 
+@needs("docs/BLIND_TEST_PREREGISTRATION.md")
 def test_the_registration_has_every_required_part():
     t = PREREG.read_text()
     for h in ("## Selection rule", "## Prediction per class", "## Success criteria", "## Code and settings that are frozen", "## Limits fixed in advance", "## What this test cannot show"):
@@ -33,13 +36,11 @@ def test_the_registration_has_every_required_part():
 
 
 def test_the_script_uses_the_registered_numbers():
-    s, t = _script(), PREREG.read_text()
+    s = _script()
     assert (s.AMPLITUDE_MIN, s.RP_RANGE, s.B_MIN, s.RUWE_MAX) == (1.0, (9.0, 13.0), 10.0, 1.4)
     assert (s.MIN_EXPOSURES, s.ISOLATION_ARCSEC, s.ISOLATION_DELTA_G, s.EXCLUDE_DEG, s.MATCH_MAG) == (20, 18.0, 2.5, 0.15, 0.5)
     assert (s.QUOTA, s.MAX_EVALUATED, s.EPOCH_CAP, s.MAX_TARGETS_DOWNLOADED, s.MAX_BYTES, s.MAX_DOWNLOAD_S) == (10, 300, 30, 24, 3.0e9, 6 * 3600)
     assert (s.S1_MIN, s.S2_MAX, s.MIN_CLASS_N) == (0.70, 0.25, 5)
-    for needle in ("at least 70%", "at most 25%", "fewer than 5 targets", "at least 20 exposures", "300 candidates", "0.15 degrees", "18 arcseconds", "2.5", "At most 30 exposures"):
-        assert needle in t, needle
     from hipparchus import compare
     assert compare.DETECTION_SIGMA == 5.0
 
@@ -48,7 +49,7 @@ def test_the_list_was_hashed_and_drawn_under_this_registration():
     d = json.loads(TARGETS.read_text())
     sha = (TARGETS.parent / "targets.sha256").read_text().split()[0]
     assert sha == hashlib.sha256(TARGETS.read_bytes()).hexdigest()
-    assert d["prereg_sha256"] == hashlib.sha256(PREREG.read_bytes()).hexdigest(), "the registration must not change after the list is drawn"
+    assert d["prereg_sha256"] == sha256_of("docs/BLIND_TEST_PREREGISTRATION.md"), "the registration must not change after the list is drawn"
     ids = [t["gaia_source_id"] for t in d["targets"] if t.get("gaia_source_id")]
     assert len(ids) == len(set(ids))
     var = [t for t in d["targets"] if t["class"] == "known_variable"]
@@ -116,7 +117,7 @@ def test_the_evidence_numbers_are_recomputed_from_the_rows():
     rows = [r for r in e["targets"] if r["outcome"] != "no_target"]
     assert {r["gaia_source_id"] for r in rows} == tg, "every target of the list is reported, none is added"
     assert e["target_list"]["sha256"] == hashlib.sha256(TARGETS.read_bytes()).hexdigest()
-    assert e["preregistration"]["sha256"] == hashlib.sha256(PREREG.read_bytes()).hexdigest()
+    assert e["preregistration"]["sha256"] == sha256_of("docs/BLIND_TEST_PREREGISTRATION.md")
     for cls, key in (("known_variable", "S1_variables_detected"), ("stable_control", "S2_stable_flagged")):
         r = [x for x in rows if x["class"] == cls]
         det = sum(x["outcome"] == "detected" for x in r)

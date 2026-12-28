@@ -59,7 +59,9 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     const page = await home({ width: 1300, height: 1000 });
     assert.equal(await page.getByTestId("pick-star").count(), 1);
     assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
-    assert.equal(await page.locator(".hero-actions button.primary").count(), 1, "one primary button on the front door");
+    // RULE CHANGE (sky film): the film is the front door, so its "Show pictures" is the one primary button; "Pick a star" below it is a plain button.
+    assert.equal(await page.locator("button.primary, a.primary").count(), 1, "one primary button on the front door");
+    assert.equal(await page.locator(".sky-form button.primary").count(), 1, "the primary button is the film's");
     assert.equal(await page.getByTestId("how-it-works-steps").locator("li").count(), 3);
     const text = await page.evaluate(() => [document.querySelector(".hero")?.innerText ?? "", document.querySelector("main")?.innerText ?? ""].join("\n"));
     const hit = text.match(BANNED);

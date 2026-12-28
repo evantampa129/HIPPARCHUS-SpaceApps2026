@@ -156,3 +156,6 @@ video/hipparchus_aethenova_vertical.mp4
 FINAL_IMPLEMENTATION_CHECKLIST.md
 data/cache_f1/
 data/cache_random_search/
+
+# A link to a cache kept elsewhere is not matched by a folder rule.
+/data/cache

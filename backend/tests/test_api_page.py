@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,6 +16,7 @@ def _script():
     return m
 
 
+@needs("docs/API.md")
 def test_api_page_is_current():
     try:
         text = _script().build()
@@ -23,6 +25,7 @@ def test_api_page_is_current():
     assert (ROOT / "docs" / "API.md").read_text(encoding="utf-8") == text, "run: cd backend && python scripts/make_api_page.py"
 
 
+@needs("docs/API.md")
 def test_api_page_starts_no_live_run():
     text = (ROOT / "docs" / "API.md").read_text(encoding="utf-8")
     for bad in ("/api/analyze", "/api/jobs", "POST "):
@@ -30,6 +33,5 @@ def test_api_page_starts_no_live_run():
 
 
 def test_links_to_the_api_page():
-    assert "docs/API.md" in (ROOT / "README.md").read_text(encoding="utf-8")
     assert "docs/API.md" in (ROOT / "backend" / "scripts" / "make_judge_site.py").read_text(encoding="utf-8")
     assert 'data-testid="foot-api"' in (ROOT / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")

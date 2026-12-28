@@ -1,17 +1,11 @@
-"""CLAIMS.md is the generated table of public numbers, and a headline number of the README without a row fails the build."""
+"""Every claim says where its number is read, and a headline number of the README without a claim fails the build."""
 import re
-import sys
 from pathlib import Path
 
 from hipparchus import claims
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend" / "scripts"))
-import make_claims_md  # noqa: E402
-
-from public_docs import readme_and_details
-
-README = readme_and_details()
+README = (ROOT / "README.md").read_text()
 
 # Numbers in the headline text that are not results: counts of stored items named in the same sentence, or the 5 sigma rule itself.
 # Each entry says why; a new unexplained number is a failure, not an addition to this list.
@@ -20,6 +14,8 @@ NOT_A_RESULT = {
     "3": "three targets / three results (a count of the targets)",
     "2025": "a year: the date of the SPHEREx epoch group, not a result",
     "2026": "a year: the date of the SPHEREx epoch group, not a result",
+    "2021": "a year: the citation Kirkpatrick et al. 2021",
+    "2022": "a year: the citation Chen et al. 2022",
 }
 
 
@@ -31,22 +27,17 @@ def _numbers(text):
     return out
 
 
-# Collect the numbers quoted in the README proof and results sections, leaving out names that only contain digits.
+# Collect the numbers of the README results table and the lines under it, leaving out names that only contain digits.
 def _headline():
-    proof = README.split("## Proof")[1].split("## Try it")[0]
-    results = README.split("## Results")[1].split("results_at_a_glance")[0]
-    text = proof + "\n" + results
-    text = re.sub(r"WISE 0855(-0714)?", "WISE", text)               # a name, not a number
+    text = README.split("Results at a glance</h2>")[1].split("\n## ")[0]
+    text = re.sub(r"\]\([^)]*\)", "]", text)                          # link addresses are not results
+    text = re.sub(r"WISE 0855(-0714)?", "WISE", text)                   # a name, not a number
     return re.sub(r"\((\d+)\) (Kleopatra|Tamriko|Eros)|\((\d+)\)", " asteroid ", text)  # asteroid designations, e.g. (216) Kleopatra
 
 
 # Numbers that the claims registry has registered for display.
 def _registered():
     return set().union(*[_numbers(c["display"] + " ") | {n for n in re.findall(r"\d+(?:\.\d+)?", c["display"].replace(",", ""))} for c in claims.build()["claims"]])
-
-
-def test_claims_md_is_the_generated_file():
-    assert (ROOT / "CLAIMS.md").read_text() == make_claims_md.render()
 
 
 def test_every_claim_says_which_field_it_is_read_from():

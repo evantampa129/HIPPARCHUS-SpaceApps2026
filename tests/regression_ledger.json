@@ -870,7 +870,7 @@
   },
   {
    "id": "zero-point-run-result",
-   "description": "The zero point run is stated the same way in the evidence, README and Judge Mode",
+   "description": "The zero point run is stated the same way in the evidence and Judge Mode (the README no longer states it since the documents were removed)",
    "tests": [
     {
      "file": "backend/tests/test_zero_point_run.py",
@@ -886,7 +886,7 @@
     },
     {
      "file": "backend/tests/test_zero_point_run.py",
-     "name": "test_readme_and_judge_mode_state_the_run_in_the_same_words"
+     "name": "test_judge_mode_states_the_run_in_the_same_words"
     }
    ]
   },
@@ -1038,7 +1038,7 @@
     },
     {
      "file": "backend/tests/test_zero_point_status.py",
-     "name": "test_the_portal_note_names_a_readme_section_that_exists"
+     "name": "test_the_readme_has_the_submitted_and_later_section"
     }
    ]
   },
@@ -1226,11 +1226,11 @@
   },
   {
    "id": "readme-short",
-   "description": "The README was too long to read; the full text moved to docs/DETAILS.md",
+   "description": "The README was too long to read: it stays short and keeps the sections readers and old links need",
    "tests": [
     {
      "file": "backend/tests/test_readme_short.py",
-     "name": "test_the_readme_is_short_and_links_to_the_full_text"
+     "name": "test_the_readme_is_short_and_keeps_its_sections"
     }
    ]
   },

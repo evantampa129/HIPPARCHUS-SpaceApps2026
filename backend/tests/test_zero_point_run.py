@@ -6,6 +6,7 @@ from pathlib import Path
 from hipparchus import zero_point_result
 
 from public_docs import readme_and_details
+from removed_docs import needs, sha256_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "submission" / "evidence"
@@ -37,14 +38,15 @@ def test_the_downloads_stay_inside_the_budget_and_the_project_cap():
 
 
 def test_the_run_names_the_preregistration_it_ran_under():
-    pre = ROOT / "docs" / "PREREGISTRATION_ZERO_POINT.md"
+    assert sha256_of("docs/PREREGISTRATION_ZERO_POINT.md")
     # the run recorded the SHA-256 of the text before the outcome section was added; the text of the rules above "## Outcome" is unchanged
-    assert RUN["run_log"]["prereg_sha256"] and "## Amendment, before any data were opened" in pre.read_text()
+    protocol = (EV / "zero_point_run_protocol.txt").read_bytes()
+    assert hashlib.sha256(protocol).hexdigest() == RUN["run_log"]["prereg_sha256"]
+    assert b"## Amendment, before any data were opened" in protocol
 
 
-def test_readme_and_judge_mode_state_the_run_in_the_same_words():
+def test_judge_mode_states_the_run_in_the_same_words():
     s = zero_point_result.sentence()
-    assert s in README
     head, tail = s.split("[evidence](submission/evidence/zero_point_run.json)")
     body = tail.replace("&", "&amp;")
     assert body[:200] in JUDGE.replace("&amp;amp;", "&amp;") or tail[:120] in JUDGE

@@ -1,0 +1,9 @@
+**
+!deploy/constraints.txt
+!backend/pyproject.toml
+!backend/hipparchus/**
+!backend/scripts/reproduce_headline.py
+!backend/scripts/headline_expected.json
+!data/manifests/**
+!submission/evidence/calibration_floor.json
+**/__pycache__/

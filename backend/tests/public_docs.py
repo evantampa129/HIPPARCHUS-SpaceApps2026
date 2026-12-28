@@ -13,6 +13,8 @@ def details_text() -> str:
             return m.group(0)
         return "](" + (u[3:] if u.startswith("../") else "docs/" + u) + ")"
 
+    if not (ROOT / "docs" / "DETAILS.md").exists():   # removed from the repository; only the README is left
+        return ""
     return re.sub(r'src="img/', 'src="docs/img/', re.sub(r"\]\(([^)\s]+)\)", root, (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8")))
 
 

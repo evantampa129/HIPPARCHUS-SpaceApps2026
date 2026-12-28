@@ -21,8 +21,8 @@
  * STORYBOARD (frames at 30 fps; scenes overlap by 10 frames for cross-fades)
  * Six beats, from the old question to the identity. Manim explains, the real app demonstrates,
  * real SPHEREx numbers prove. Every Manim clip carries its own DATA-DRIVEN label and source line.
- *   0.0– 4.0 s  1 THE ANCIENT QUESTION  SceneAncient: dark celestial sphere, coordinate rings, ecliptic (illustration)
- *   4.0– 8.0 s  2 THE MODERN OBSERVATORY SceneWindow: RA/Dec chart zooms in, real SPHEREx cutouts (RW Aur, WISE 0855, Barnard)
+ *   0.0– 2.0 s  1 THE ANCIENT QUESTION  SceneAncient: dark celestial sphere, coordinate rings, ecliptic (illustration)
+ *   2.0– 8.0 s  2 THE APP              Stored cases and RW Aurigae in the recorded app
  *   8.0–13.0 s  3 THE PROBLEM           SceneChallenge: two real RW Aur observations with dates and wavelengths,
  *                                       the difference image, quality flags
  *  13.0–20.0 s  4 HIPPARCHUS            real app recording (search, archive answer, quality checks, comparison),
@@ -34,16 +34,16 @@
  * Captions: src/captions.ts (burned in + .srt). Audio: synthesised ambient bed, no voice, no music.
  */
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { Captions, SceneFade } from "./ui";
-import { SceneAction, SceneAncient, SceneChallenge, SceneIdentity, SceneManim, SceneWindow } from "./scenes";
+import { SceneAction, SceneAncient, SceneChallenge, SceneIdentity, SceneManim } from "./scenes";
 
 export const FPS = 30;
 export const DURATION = 882; // 29.4 s
 const OVERLAP = 10;
 
 // Scene start frames on the 30 fps timeline (each scene runs until the next one + OVERLAP).
-const T = { ancient: 0, window: 120, problem: 240, app: 390, fingerprint: 530, errors: 600, barnard: 665, moving: 715, identity: 780 };
+const T = { ancient: 0, window: 60, problem: 240, app: 390, fingerprint: 530, errors: 600, barnard: 665, moving: 715, identity: 780 };
 const len = (a: number, b: number) => b - a + OVERLAP;
 // Where each Manim clip starts (frames into the clip), chosen by looking at the frames.
 const M = { m13: 161, m20: 80, m14: 150, m06: 142 };
@@ -53,8 +53,8 @@ export const Hipparchus: React.FC = () => (
     <Sequence name="1 Ancient question" from={T.ancient} durationInFrames={len(T.ancient, T.window)}>
       <SceneFade inF={1}><SceneAncient /></SceneFade>
     </Sequence>
-    <Sequence name="2 Modern observatory" from={T.window} durationInFrames={len(T.window, T.problem)}>
-      <SceneFade><SceneWindow /></SceneFade>
+    <Sequence name="2 Stored examples" from={T.window} durationInFrames={len(T.window, T.problem)}>
+      <SceneFade><AbsoluteFill style={{justifyContent: "center"}}><OffthreadVideo src={staticFile("rec/app.mp4")} trimBefore={78} muted style={{width: "100%"}} /></AbsoluteFill></SceneFade>
     </Sequence>
     <Sequence name="3 Apparent change" from={T.problem} durationInFrames={len(T.problem, T.app)}>
       <SceneFade><SceneChallenge quality /></SceneFade>

@@ -1,5 +1,6 @@
 """Owner 2026-12-16 (B4): the captions of the 29-second film never say RW Aur brightened or changed without "likely" or "not confirmed", and the title cards of the
-film say the same. The .srt and .vtt are the burned-in text of video/remotion/src/captions.ts, cue for cue."""
+film say the same. video/remotion/ is the source of the re-recorded film: its .srt and .vtt are the burned-in text of captions.ts, cue for cue.
+The film under the usual name is the earlier recording; its own subtitles are held to the same wording rule."""
 import json
 import re
 from pathlib import Path
@@ -40,8 +41,15 @@ def test_no_caption_of_the_film_says_rw_aur_brightened_or_changed_without_likely
 
 def test_the_srt_and_vtt_carry_exactly_the_burned_in_text():
     ts = _cues_ts()
-    assert _cues_srt("hipparchus_aethenova_29s.en.srt") == ts
-    assert _cues_srt("hipparchus_aethenova_29s.en.vtt") == ts
+    assert _cues_srt("hipparchus_demo_30s_rerecorded.en.srt") == ts
+    assert _cues_srt("hipparchus_demo_30s_rerecorded.en.vtt") == ts
+
+
+def test_the_subtitles_of_the_earlier_film_agree_and_make_no_bare_claim():
+    cues = _cues_srt("hipparchus_aethenova_29s.en.srt")
+    assert len(cues) >= 9 and cues == _cues_srt("hipparchus_aethenova_29s.en.vtt")
+    for c in cues:
+        assert not _bad(c), c
 
 
 def test_the_title_cards_of_the_film_say_likely_and_not_confirmed():

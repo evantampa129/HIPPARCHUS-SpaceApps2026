@@ -37,7 +37,8 @@ def test_the_app_logo_is_one_link_home_named_hipparchus_home():
 
 def test_judge_mode_logo_goes_to_the_top_of_the_page():
     assert "<header id='top'>" in INDEX
-    assert re.search(r"<a class='brand' href='#top' aria-label='HIPPARCHUS, home'>", INDEX)
+    # RULE CHANGE: the accessible name starts with the visible text (WCAG 2.5.3), the same name as the app's logo link.
+    assert re.search(r"<a class='brand' href='#top' aria-label='AI-generated HIPPARCHUS by AETHENOVA, home'>", INDEX)
     # RULE CHANGE (owner): the logo is the first thing in the page header, at the top left, before the hero (it used to sit inside the hero text column).
     assert re.search(r"<header id='top'>\s*<a class='brand' href='#top'", INDEX)
     assert INDEX.index("<a class='brand' href='#top'") < INDEX.index("<div class='hero'")

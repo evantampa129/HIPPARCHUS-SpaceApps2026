@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { readmeAndDetails } from "./publicDocs.mjs";
+import { NO_DETAILS, readmeAndDetails } from "./publicDocs.mjs";
 
 // The AETHENOVA identity of Judge Mode (docs/index.html) in the web app: logos, readable AI label, flow and team lines, footer.
 const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
@@ -23,7 +23,10 @@ test("the header carries the same visible lines as Judge Mode, in the same order
   const header = app.slice(app.indexOf('<header className="hero"'), app.indexOf("</header>"));
   // RULE CHANGE (owner): the app header is the question, one plain sentence and ONE button (the brand is the lockup in the top bar; the tour is a footer link);
   // the four-word flow line stays in Judge Mode only.
-  const order = ["<h1>Has this star really changed?</h1>", 'className="sub"', "Pick a star"];
+  // RULE CHANGE (sky film): in the Explore view the film above the header carries the page's <h1>, so this question is an <h2> there; Tools keeps it as <h1>.
+  const order = ["<h2>Has this star really changed?</h2>", 'className="sub"', "Pick a star"];
+  const film = app.indexOf("{isHome && !science && <SkyPlayer ");   // Explore home only
+  assert.ok(film >= 0 && film < app.indexOf('<header className="hero"'), "the film comes first");
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");
@@ -44,7 +47,8 @@ test("the footer names the team; the credits line of Judge Mode stays there, and
   }
   assert.ok(app.includes("Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA."));
   const readme = await readmeAndDetails();
-  assert.ok(readme.includes("AI tools helped with the logos, the video edit, code, method review and writing."));
+  // That sentence is in docs/DETAILS.md; it is checked only when that file is there.
+  if (!NO_DETAILS) assert.ok(readme.includes("AI tools helped with the logos, the video edit, code, method review and writing."));
 });
 
 test("the page title and the favicon come from index.html", async () => {

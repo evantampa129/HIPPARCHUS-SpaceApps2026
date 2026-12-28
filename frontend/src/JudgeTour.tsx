@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { FeedbackLink } from "./Feedback";
 import { HOME_CASES } from "./Home";
 import { PLAIN_SENTENCES, TOUR_BLIND } from "./plain";
+import { blob } from "./repoLinks";
 
-const REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 const JUDGE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/";
 const EVIDENCE: Record<string, string> = {
   rw_aur: "submission/evidence/rw_aur_spherex-d1.json", barnard: "submission/evidence/barnard_spherex-d6.json", wise0855: "submission/evidence/wise0855_spherex-d6.json",
@@ -13,8 +13,6 @@ const EVIDENCE: Record<string, string> = {
 const FILM = `${JUDGE}media/hipparchus_demo_30s.mp4`;
 // Tour order = the order of the gallery cards.
 const GALLERY_ORDER = ["rw_aur", "wise0855", "barnard"];
-// Builds the link to a file in the repository.
-const blob = (p: string) => `${REPO}/blob/main/${p}`;
 
 // The Judge Mode tour: links, the film and the evidence in the order of the gallery.
 export default function JudgeTour({ onExit }: { onExit: () => void }) {

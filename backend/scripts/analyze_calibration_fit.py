@@ -65,7 +65,8 @@ def fit_stars() -> list[str]:
     split = json.loads((BENCH / "calibration_coverage_v3.json").read_text())["proposed_split"]
     stars = list(probe["fit"]["feasible_names"])
     holdout = set(split["holdout"])
-    assert not (set(stars) & holdout), "a holdout star reached the fit list"
+    if set(stars) & holdout or not set(stars) <= set(split["fit"]):
+        raise ValueError("calibration sample violates the registered fit split")
     return stars
 
 

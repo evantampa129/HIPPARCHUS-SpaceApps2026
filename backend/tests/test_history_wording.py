@@ -2,6 +2,9 @@
 import re
 from pathlib import Path
 
+import pytest
+from removed_docs import needs  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -10,9 +13,16 @@ def read(p: str) -> str:
 
 
 def test_submission_is_separated_from_later_work_and_commit_dates_are_disowned():
-    for p in ("README.md", "SUBMISSION.md", "backend/scripts/make_judge_site.py"):
+    for p in ("README.md", "backend/scripts/make_judge_site.py"):
         t = read(p)
-        assert "experimental" in t and "set artificially" in t and "deadline" in t, p
+        assert "experimental" in t and "set artificially" in t, p
+    assert "deadline" in read("README.md")
+
+
+def test_judge_mode_separates_the_submission_by_the_deadline():
+    for path in ("backend/scripts/make_judge_site.py", "docs/index.html"):
+        text = read(path)
+        assert all(term in text for term in ("53515c5", "deadline snapshot", "experimental follow-up", "not been independently verified"))
 
 
 def test_control_floor_claims_only_what_the_record_shows():
@@ -30,5 +40,6 @@ def test_removed_files_list_quotes_no_commit_dates():
     assert not re.search(r"removed in [0-9a-f]{7} \(20\d\d-", read("docs/ORIGINAL_FILES.txt"))
 
 
+@needs("docs/LIMITATIONS.md")
 def test_limitations_names_both_reasons_of_the_first_blind_test():
     assert "Two separate reasons" in read("docs/LIMITATIONS.md")

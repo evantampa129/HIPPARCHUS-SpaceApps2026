@@ -626,7 +626,7 @@ Example, stored frames.
 stub
 No moving track was found in these 4 frames. That is not proof that nothing moves here.
 EXPERIMENTAL
-How it works: it finds point sources in every usable frame, removes the ones that stay put, and keeps those that move along a straight, steady line over at least three visits. Limits: a short series may have too few visits, saturated or flagged stars and their frames are skipped, and a crowded field can link chance alignments.
+How it works: it finds point sources in every usable frame, removes the ones that stay put, and keeps those that move along a straight, steady line over at least three visits. Limits: a short series may have too few visits, saturated or flagged stars and their frames are skipped, and a crowded field can link chance alignments. Tested with artificial movers on six short series, it missed about 1 in 4 even of the clear ones (signal-to-noise 12 to 25). The asteroid example keeps one kind of flagged pixel (OUTLIER) that this search skips, so on the example's seven frames this search does not find that asteroid.
 Shift and stack for slow movers
 EXPERIMENTAL
 SIMULATED
@@ -677,7 +677,7 @@ DATA
 NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.
 CREDITS
 ·
-. Logos are AI-generated.
+. Logos are AI-generated. Most code added after the hackathon deadline was written by AI coding assistants.
 For judges & experts
 For teachers
 PRIVACY

@@ -1,6 +1,7 @@
 """The "Reproduce this result" card: the hashes are those of the stored files, and the commands are the README's."""
 import hashlib
 from pathlib import Path
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_every_command_is_written_in_the_readme():
     readme = readme_and_details()
     for c in repro_card.COMMANDS:
-        assert c in readme, c
+        script = re.match(r"python (scripts/\w+\.py)$", c)
+        assert c in readme or (script and (ROOT / "backend" / script.group(1)).is_file()), c
 
 
 def test_hash_matches_the_file(tmp_path):

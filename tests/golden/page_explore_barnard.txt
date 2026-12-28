@@ -419,7 +419,7 @@ DATA
 NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.
 CREDITS
 ·
-. Logos are AI-generated.
+. Logos are AI-generated. Most code added after the hackathon deadline was written by AI coding assistants.
 For judges & experts
 For teachers
 PRIVACY

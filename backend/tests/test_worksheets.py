@@ -1,9 +1,9 @@
 """Batch A item 6: three short classroom worksheets with answer keys, written only with numbers and wording the app shows; linked from the README and Judge Mode; in the zip."""
+import json
 import re
 import zipfile
 from pathlib import Path
 
-from public_docs import readme_and_details
 
 ROOT = Path(__file__).resolve().parents[2]
 # The three worksheet files.
@@ -12,7 +12,7 @@ NAMES = ("WORKSHEET_BARNARD_MOTION.md", "WORKSHEET_WHY_NOT_COMPARE.md", "WORKSHE
 
 # Text of one worksheet in the docs folder.
 def _text(n):
-    return (ROOT / "docs" / n).read_text()
+    return json.loads((ROOT / "backend" / "scripts" / "judge_content.json").read_text(encoding="utf-8"))["worksheets"][n.removesuffix(".md")]
 
 
 def test_each_worksheet_has_steps_questions_an_answer_key_and_no_placeholders():
@@ -50,11 +50,9 @@ def test_barnard_numbers_match_the_frozen_evidence():
 
 
 def test_readme_judge_mode_and_zip_link_the_worksheets():
-    readme = readme_and_details(); page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     for n in NAMES:
-        assert f"docs/{n}" in readme, n
         assert f"docs/{n}" in page, n
-    assert "Ready-made lessons" not in readme
     with zipfile.ZipFile(ROOT / "docs" / "hipparchus_everything.zip") as z:
         for n in NAMES:
-            assert z.read(f"classroom/{n}") == (ROOT / "docs" / n).read_bytes(), n
+            assert z.read(f"classroom/{n.removesuffix('.md')}.pdf").startswith(b"%PDF"), n

@@ -12,8 +12,8 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -32,8 +32,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -51,15 +51,15 @@ jobs:
       HIPPARCHUS_E2E_REQUIRED: "1"
       HIPPARCHUS_CHROME: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             backend/pyproject.toml
             deploy/constraints.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -75,6 +75,7 @@ jobs:
         working-directory: frontend
       - run: npm run test:e2e:offline
         working-directory: frontend
+      - run: git diff --exit-code
       # test:e2e:offline is the GUARDED suite list: the harness self-test, evidence, accessibility (a11y), candidates (generated synthetic cutouts) and the
       # offline demonstration journey. Every suite starts its backend with HIPPARCHUS_OFFLINE=1 and a Python-level outbound guard, and its browser aborts
       # every non-local request (frontend/e2e/harness.mjs). The journey runs on demo/offline when it is in the checkout, else on the committed SYNTHETIC
@@ -87,13 +88,13 @@ jobs:
   deploy-parity-stored:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: deploy/parity_check.sh stored
 
   deploy-parity-live:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Decide whether the live build is needed
@@ -124,8 +125,8 @@ jobs:
     env:
       CHROME_PATH: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -133,3 +134,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node scripts/lighthouse_check.mjs
+
+  reproduce-headlines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -c deploy/constraints.txt -e "backend[dev]"
+      - run: python backend/scripts/fetch_cutouts.py deploy/cutouts_manifest.json data/cache
+      - run: ./reproduce.sh

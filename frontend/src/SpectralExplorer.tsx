@@ -5,6 +5,7 @@ import { Analysis, HipsStatus, SpecPoint, Spectrum, Target, get, observe } from 
 import { lut } from "./imaging";
 import CoaddSpectrum from "./CoaddSpectrum";
 import { words } from "./typography";
+import { archiveNote } from "./archiveNote";
 
 // Spectral Explorer: where in wavelength each single SPHEREx exposure caught the
 // star, and what it measured there. Every point is one exposure; nothing here
@@ -150,13 +151,7 @@ export default function SpectralExplorer({ res, targets, busy, onAnalyzeTarget, 
       {!spec && !err && <p role="status">Measuring each epoch…</p>}
       {spec && (
         <>
-          {res.archive_status !== "live" && (
-            <p className="err-inline">Archive answer: <b>{res.archive_status}</b>. {res.archive_status === "partial"
-              ? "One SPHEREx release could not be queried (IRSA returned an error), so exposures from it are missing here."
-              : res.archive_errors?.some((e) => /offline mode/i.test(e))
-                ? "Offline mode: IRSA is not queried; these exposures come from a stored listing."
-                : "IRSA was unreachable; these exposures come from a listing saved earlier."}</p>
-          )}
+          {archiveNote(res) && <p className="err-inline">Archive answer: <b>{res.archive_status}</b>. {archiveNote(res)}</p>}
           {res.target_evidence && (
             <p className="notice" data-testid="spectrum-evidence-note"><b>Stored evidence, {res.target_evidence.name}.</b> The points come from exposures on different detectors taken on different dates (up to {Math.round(Math.max(...pts.map((p) => p.mjd)) - Math.min(...pts.map((p) => p.mjd)))} days apart),
               so they are not a simultaneous spectrum, and the values are not a validated flux calibration. {allPts.length - allPts.filter((p) => p.measured).length} flagged epochs are listed without flux.</p>

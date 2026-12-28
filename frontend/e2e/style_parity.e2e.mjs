@@ -1,11 +1,13 @@
-// Visual parity of the app and Judge Mode: screenshots at 1300 px and 390 px, dark and light, saved to docs/img/style_*.png, with two checks on each:
+// Visual parity of the app and Judge Mode: screenshots at 1300 px and 390 px, dark and light, saved to a temporary directory, with two checks on each:
 // nothing overflows sideways, and every piece of visible text reaches WCAG AA (4.5:1, 3:1 for large text) against its resolved background.
 // OFFLINE: the app runs on the SYNTHETIC dataset under the e2e guard; Judge Mode (docs/index.html) is served by a local static server.
 // Backgrounds that are images or gradients cannot be resolved by a DOM audit; such elements are reported in the run output and not counted as passes.
 //   npm run build && node --test e2e/style_parity.e2e.mjs      (HIPPARCHUS_SHOTS=0 skips writing the screenshots)
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { makeSyntheticDataset, missingPrerequisite, required, root, startSuite } from "./harness.mjs";
@@ -15,11 +17,11 @@ const missing = missingPrerequisite();
 // The generated offline dataset this suite serves (no real data, no network).
 const demoDir = missing ? null : makeSyntheticDataset();
 // Where the screenshots are written.
-const out = join(root, "docs", "img");
+const out = mkdtempSync(join(tmpdir(), "hipparchus-style-"));
 // Set HIPPARCHUS_SHOTS=0 to skip writing screenshots.
 const shots = process.env.HIPPARCHUS_SHOTS !== "0";
 // The two window sizes checked.
-const SIZES = { "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
+const SIZES = { "320": { width: 320, height: 568 }, "1366": { width: 1366, height: 768 }, "1300": { width: 1300, height: 900 }, "390": { width: 390, height: 844 } };
 // Content types for the local static server that serves Judge Mode.
 const MIME = { ".html": "text/html", ".png": "image/png", ".woff": "font/woff", ".css": "text/css", ".json": "application/json", ".vtt": "text/vtt" };
 
@@ -124,6 +126,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     if (which === "app") {
       await page.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=0`);
       await page.getByTestId("topbar").waitFor();   // RULE CHANGE (owner): the explorer tabs are in Tools only, so "ready" is the top bar
+      await page.getByTestId("sky-frame").waitFor();   // RULE CHANGE (sky film): the film loads after the page and moves the hero down; measure after it
     } else {
       await page.goto(`${siteBase}/index.html`);
       await page.waitForLoadState("load");
@@ -132,6 +135,26 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     await settle(page, which === "app" ? scheme : null);
     return { page, ctx };
   };
+
+  for (const which of ["app", "judge"]) for (const size of ["390", "1366"]) for (const scheme of ["dark", "light"]) {
+    test(`axe: ${which} ${size} ${scheme}`, async () => {
+      const { page, ctx } = await open(which, size, scheme);
+      await page.addScriptTag({path: createRequire(import.meta.url).resolve("axe-core/axe.min.js")});
+      const issues = await page.evaluate(async () => (await window.axe.run()).violations
+        .filter(v => ["serious", "critical"].includes(v.impact))
+        .map(v => [v.id, v.nodes.map(n => n.target)]));
+      await ctx.close();
+      assert.deepEqual(issues, []);
+    });
+  }
+  test("Judge Mode keeps the mark and readable text at 320px", async () => {
+    const { page, ctx } = await open("judge", "320", "light");
+    assert.ok((await page.locator(".brand .mk img").boundingBox()).width >= 40);
+    assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll("body *"))
+      .filter(el => el.offsetWidth && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        && parseFloat(getComputedStyle(el).fontSize) < 12).map(el => el.outerHTML.slice(0,70))), []);
+    await ctx.close();
+  });
 
   // One check per page, size and colour scheme.
   for (const which of ["app", "judge"]) for (const size of ["1300", "390"]) for (const scheme of ["dark", "light"]) {
@@ -153,7 +176,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
     test(`hero text on pixels: ${which} at ${size} px, ${scheme}: every text box reaches AA at its brightest background pixel`, async () => {
       const { page, ctx } = await open(which, size, scheme);
       // One box per LINE of text (the rectangles of the text itself, not of its block, which can be wider than the words).
-      const boxes = await page.evaluate(() => [...document.querySelectorAll(".hero h1, .hero p, .hero button")].filter((e) => !e.closest(".brand") && e.getBoundingClientRect().width > 0).flatMap((e) => {
+      const boxes = await page.evaluate(() => [...document.querySelectorAll(".hero h1, .hero h2, .hero p, .hero button")].filter((e) => !e.closest(".brand") && e.getBoundingClientRect().width > 0).flatMap((e) => {
         const cs = getComputedStyle(e), rg = document.createRange(); rg.selectNodeContents(e);
         return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ name: `${e.tagName.toLowerCase()}.${e.className || "-"}: ${e.textContent.trim().slice(0, 24)}`, x: r.x, y: r.y, w: r.width, h: r.height,
           color: cs.color, px: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700 }));
@@ -161,7 +184,7 @@ describe("Style parity of the app and Judge Mode", { skip: required ? false : (m
       assert.ok(boxes.length >= 5, "the hero has no text");
       await page.addStyleTag({ content: ".hero, .hero * { color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }" });
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const png = (await page.screenshot({ fullPage: false })).toString("base64");
+      const png = (await page.screenshot({ fullPage: true })).toString("base64");   // the sky film sits above the hero, so the hero can start below the first screen
       const res = await page.evaluate(async ({ png, boxes }) => {
         const img = new Image(); img.src = "data:image/png;base64," + png; await img.decode();
         const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;

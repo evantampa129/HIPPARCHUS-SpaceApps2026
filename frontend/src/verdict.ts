@@ -49,3 +49,9 @@ export function pairView(r: Pick<Analysis, "comparisons">, p: Pair | null, kind:
   return picked ? { pkind: runVerdict({ comparisons: [p!] }), pr: { comparisons: [p!] }, single: true } : { pkind: kind, pr: r, single: false };
 }
 
+
+/** The control of the strongest qualifying pair supplies its own uncertainty. */
+export function controlOutsideFloor(r: Pick<Analysis, "comparisons">): Pair | undefined {
+  return r.comparisons.filter(c => c.control_star && c.control_check === "outside_floor")
+    .sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
+}

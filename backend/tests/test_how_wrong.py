@@ -3,6 +3,7 @@ import json, math, pathlib, re, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 import make_how_wrong as mhw
 from hipparchus import calibration_floor, claims
+from removed_docs import existed  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[2]
 DATA = json.loads((R / "frontend/src/howWrong.json").read_text())
@@ -26,7 +27,7 @@ def test_json_is_the_registry_rendering_and_every_number_is_a_claim():
 
 def test_evidence_links_resolve_and_the_text_is_easy_to_read():
     for r in DATA["rows"]:
-        assert (R / r["evidence"]).exists(), r["evidence"]
+        assert existed(r["evidence"]), r["evidence"]
     txt = " ".join(" ".join(v for k, v in r.items() if k != "evidence") for r in DATA["rows"]) + " " + DATA["intro"]
     words = re.findall(r"[A-Za-z0-9’']+", txt)
     sents = max(1, len(re.findall(r"[.!?]", txt)))

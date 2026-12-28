@@ -147,7 +147,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     const page = await open();
     const canvas = page.locator(EPOCH_CANVAS);
     const plain = await canvas.getAttribute("aria-label");
-    const before = await canvas.screenshot();
+    const before = await pixels(canvas);
     await page.getByTestId("ov-sigma").check();
     await page.getByTestId("ov-sigma-legend").waitFor();
     const legend = await page.getByTestId("ov-sigma-legend").innerText();
@@ -157,24 +157,29 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.equal(await status(page).getAttribute("role"), "status");
     assert.match(await status(page).innerText(), /Showing the stored 1σ uncertainty, [0-9.e-]+ to [0-9.e-]+ MJy\/sr\. Display of the stored variance/);
     assert.match(await canvas.getAttribute("aria-label"), /^Uncertainty \(1σ\) map of the stored variance: /);  // RULE CHANGE: owner-approved typography
-    const shown = await canvas.screenshot();
+    const shown = await pixels(canvas);
     assert.ok(!before.equals(shown), "the canvas changes when the map is on");
     assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") details.pv-opts .hint").last().innerText(), /smallest and largest stored 1σ values/);
     // the hover read-out names the quantity and unit
-    const b = await canvas.boundingBox();
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    assert.match(await page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read").innerText(), /1σ [0-9.e-]+ MJy\/sr/);
+    // The canvas can still be redrawing and the page shifting (the legend has just appeared): hover where it now is until the read-out answers.
+    const read = page.locator(".pv:has(" + EPOCH_CANVAS + ") .pv-read");
+    for (let attempt = 0; attempt < 10 && !/1σ/.test(await read.innerText()); attempt++) {
+      await page.mouse.move(0, 0);
+      await canvas.hover();
+      await page.waitForTimeout(200);
+    }
+    assert.match(await read.innerText(), /1σ [0-9.e-]+ MJy\/sr/);
     await page.getByTestId("ov-sigma").uncheck();
     assert.equal(await canvas.getAttribute("aria-label"), plain);
     assert.equal((await status(page).innerText()).trim(), "");
-    assert.ok(before.equals(await canvas.screenshot()), "off again: the canvas is exactly what it was");
+    assert.ok(before.equals(await pixels(canvas)), "off again: the canvas is exactly what it was");
     await page.close();
   });
 
   test("flag overlay: one plane at a time, named with value, meaning, role and counts; the selector works with the keyboard alone", async () => {
     const page = await open();
     const canvas = page.locator(EPOCH_CANVAS);
-    const before = await canvas.screenshot();
+    const before = await pixels(canvas);
     await page.getByTestId("ov-flag").focus();
     await page.keyboard.press("Space");                                    // a checkbox is operated with the keyboard
     const sel = page.getByTestId("ov-plane");
@@ -209,7 +214,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     // the key does not rely on colour: it names the dashed outline and the solid inner square
     const key = await page.getByLabel("Outline key").innerText();
     assert.match(key, /Dashed outline/); assert.match(key, /solid inner square/);
-    assert.ok(!before.equals(await canvas.screenshot()), "outlines are drawn");
+    assert.ok(!before.equals(await pixels(canvas)), "outlines are drawn");
     assert.match(await canvas.getAttribute("aria-label"), /Flag plane HOT outlined\./);
     // both overlays together, then off: nothing lingers
     await page.getByTestId("ov-sigma").check();
@@ -217,7 +222,7 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.match(await status(page).innerText(), /Showing the stored 1σ.*HOT: /s);
     await page.getByTestId("ov-sigma").uncheck(); await page.getByTestId("ov-flag").uncheck();
     assert.equal((await status(page).innerText()).trim(), "");
-    assert.ok(before.equals(await canvas.screenshot()), "all off: the canvas is exactly what it was");
+    assert.ok(before.equals(await pixels(canvas)), "all off: the canvas is exactly what it was");
     await page.close();
   });
 
@@ -276,3 +281,17 @@ describe("Pixel-viewer overlays on the SYNTHETIC offline dataset", { skip: requi
     assert.deepEqual(suite.attempts(), [], "the backend attempted no outbound connection");
   });
 });
+
+// Compare the bitmap itself after two identical paints, independent of CSS and device scaling.
+async function pixels(canvas) {
+  return Buffer.from(await canvas.evaluate(async (el) => {
+    let previous;
+    for (let frame = 0; frame < 120; frame++) {
+      await new Promise(requestAnimationFrame);
+      const current = el.toDataURL();
+      if (el.width && el.height && current === previous) return current;
+      previous = current;
+    }
+    throw new Error("Canvas did not settle");
+  }));
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { readmeAndDetails } from "./publicDocs.mjs";
+import { NO_DETAILS, readmeAndDetails } from "./publicDocs.mjs";
 
 // R1: the challenge panel. Its rows are in challenge.ts; the README table must carry the same rows and the numbers must match the stored evidence.
 const ts = await readFile(new URL("../src/challenge.ts", import.meta.url), "utf8");
@@ -17,7 +17,7 @@ test("six rows, each with an objective, a plain feature sentence and an evidence
   for (const r of rows) { assert.equal(r.label, r.file); await readFile(new URL(`../../submission/evidence/${r.file}`, import.meta.url)); }
 });
 
-test("the README carries the same objective, feature and evidence for every row", () => {
+test("the README carries the same objective, feature and evidence for every row", { skip: NO_DETAILS }, () => {
   const sec = readme.slice(readme.indexOf("## How HIPPARCHUS answers the Planet X and SPHEREx challenge"));
   assert.ok(sec.length > 0 && sec.includes("has not found Planet X"));
   for (const r of rows) { assert.ok(sec.includes(r.objective), r.objective); assert.ok(sec.includes(r.feature), r.feature); assert.ok(sec.includes(`submission/evidence/${r.file}`), r.file); }

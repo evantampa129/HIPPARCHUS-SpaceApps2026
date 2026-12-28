@@ -12,7 +12,7 @@ short_description: Has this star changed? NASA SPHEREx photos compared fairly.
 
 ![Team AETHENOVA logo. The image is AI-generated.](https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/raw/main/docs/img/aethenova-logo_ai.png)
 
-*Both team logos are AI-generated.*
+*Both team logos are AI-generated. Since the submission at the hackathon deadline, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.*
 
 **HIPPARCHUS** by Team AETHENOVA (NASA Space Apps Challenge 2026, Planet X and SPHEREx) compares real SPHEREx observations of the same star across time and refuses the comparison when it is not valid: a different detector, a different wavelength, flagged or saturated pixels. It does not find Planet X and does not claim to; on a valid pair it measures a change and reports how stable that change is under other reasonable analysis choices. The published results (RW Aur changed, Barnard's Star refused, WISE 0855 no significant change) come from stored evidence files and are described in the repository README.
 
@@ -25,8 +25,8 @@ The first analysis of any other position downloads its cutouts (1-4 minutes, abo
 after that it is cached. If IRSA is slow or returns errors, the saved listing
 for the preset targets is used and labelled as cached.
 
-This is a shared free server, so it has limits: a few analyses per visitor per
-hour, at most two running at once, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
+This is a shared free server, so it has limits: at most 10 analyses per visitor per
+hour, one running at a time, and at most 30 epochs per analysis (the published results use all epochs, so a live run can differ from them). If you
 see "busy" or "too many requests", wait a minute and try again.
 
 Judge Mode (static results page, no limits): https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/

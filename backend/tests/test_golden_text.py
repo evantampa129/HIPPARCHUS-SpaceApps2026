@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLD = ROOT / "tests" / "golden"
@@ -52,14 +53,17 @@ def _compare(name: str, now: str) -> None:
         pytest.fail(f"{name} differs from its golden file (a change needs a commit that says RULE CHANGE: golden {name}):\n{d}")
 
 
+@needs("tests/golden/README.md")
 def test_readme_matches_golden():
     _compare("README.md", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
+@needs("docs/DETAILS.md")
 def test_details_page_matches_golden():
     _compare("DETAILS.md", (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8"))
 
 
+@needs("docs/API.md")
 def test_api_page_matches_golden():
     _compare("API.md", (ROOT / "docs" / "API.md").read_text(encoding="utf-8"))
 

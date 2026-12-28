@@ -1,8 +1,8 @@
 // HIPPARCHUS: Top-level page: wires the target form, analysis views and evidence panels together.
 // Pipeline stage: Explain. Inputs: user input and /api responses. Outputs: the rendered page; no science is computed here.
-const HowWrong = lazy(() => import("./HowWrong"));
-const Method = lazy(() => import("./Method"));
-const Story = lazy(() => import("./Story"));
+const HowWrong = lazyIn(() => import("./HowWrong"));
+const Method = lazyIn(() => import("./Method"));
+const Story = lazyIn(() => import("./Story"));
 
 import { RATIO_NA, ratioNoiseDominated } from "./noiseNote";
 import { useChartWidth } from "./useChartWidth";
@@ -10,16 +10,16 @@ import ShiftStackPanel from "./ShiftStackPanel";
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, Analysis, Compat, Epoch, EpochPixels, ExploreMeta, FovLimits, Observations, Pair, PairPixels, PositionResult, Resolved, Robustness, Target, UseOfficialCoordinates, get, observe } from "./api";
 import { lazyIn } from "./lazyIn";
 import { Chip } from "./Chip";
 import Info from "./Info";
 import type { View } from "./PixelViewer";
 const PixelViewer = lazyIn(() => import("./PixelViewer"));
-const SkyExplorer = lazy(() => import("./SkyExplorer"));
-const SpectralExplorer = lazy(() => import("./SpectralExplorer"));
-const CandidateExplorer = lazy(() => import("./CandidateExplorer"));
+const SkyExplorer = lazyIn(() => import("./SkyExplorer"));
+const SpectralExplorer = lazyIn(() => import("./SpectralExplorer"));
+const CandidateExplorer = lazyIn(() => import("./CandidateExplorer"));
 import EpochCompare, { useCompat } from "./EpochCompare";
 import ExposureLinks from "./ExposureLinks";
 import { TargetReport } from "./Reproduction";
@@ -40,7 +40,7 @@ import Term from "./Term";
 const TrustMap = lazyIn(() => import("./TrustMap"));
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
-const JudgeTour = lazy(() => import("./JudgeTour"));
+const JudgeTour = lazyIn(() => import("./JudgeTour"));
 import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
 import ResultView, { headlinePair, ruleCounts } from "./ResultView";
@@ -48,11 +48,12 @@ import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
 import OfflineDemo from "./OfflineDemo";
-const Provenance = lazyIn(() => import("./Provenance"));
+const Provenance = lazyIn(() => import("./Provenance"), true);
 import { fovResultNote } from "./fovNote";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
+import SkyPlayer from "./SkyPlayer";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
@@ -252,7 +253,8 @@ export default function App() {
     const q = new URLSearchParams(window.location.search);
     q.delete("view");
     const search = q.toString() ? `?${q}` : "";
-    history.replaceState(null, "", window.location.pathname + search + (v === "analysis" ? "" : `#${v}`));
+    const next = window.location.pathname + search + (v === "analysis" ? "" : `#${v}`);
+    if (next !== location.pathname + location.search + location.hash) history.pushState(null, "", next);
   }, []);
   // Tabs follow the WAI-ARIA pattern: arrow keys move between them, Home/End jump.
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -323,7 +325,17 @@ export default function App() {
       if (!a || (a.target && a.target !== "_self")) return;
       const h = a.getAttribute("href") ?? "";
       const pg = pageFromHash(h);
-      if (!pg || window.location.hash === h) return;
+      if (!pg) return;
+      if (window.location.hash === h) {
+        e.preventDefault();
+        const heading = document.querySelector<HTMLElement>("main h2, main h1");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
       e.preventDefault();
       flushSync(() => showPage(pg));
       history.pushState(null, "", window.location.pathname + window.location.search + h);
@@ -752,14 +764,14 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       {!embed && (
         // The product first (mark and wordmark), the team second and muted; the pill tabs, the Explore/Science switch, the theme and the paper type are in the same bar.
-        <div className="topbar" data-testid="topbar" role={isHome ? undefined : "banner"}>
+        <div className="topbar" data-testid="topbar" role="banner">
           <div className="top-brand">
             <span className="top-logos">
               {/* The mark and the wordmark are one link to the Explore front door from every view; it never reloads the page. */}
               <a className="brand-home" href={window.location.pathname} aria-label="AI-generated HIPPARCHUS by AETHENOVA, home" data-testid="brand-home" onClick={goHome}>
-                <Logo kind="mark" alt="" className="mark" />
+                <Logo kind="mark" alt="" className="mark" />{" "}
                 {isHome ? <span className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></span> : <h1 className="wordmark-wrap"><Logo kind="wordmark" alt="HIPPARCHUS" /></h1>}
-                <span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
+                {" "}<span className="by-wrap"><Logo kind="aethenova" alt="by AETHENOVA" /></span>
               </a>
             </span>
           </div>
@@ -779,6 +791,14 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* The film is the first thing on the home page (the challenge: see how a patch of sky changes); the verdict tool follows it. */}
+      {isHome && !science && <SkyPlayer canMeasure={(f) => {
+        if (!limits) return false;
+        if (!limits.stored_only) return true;
+        const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
+        const t = near && targets.find((x) => x.id === near.id);
+        return !!t && (!!t.evidence || (t.stored_epochs ?? 0) > 0);
+      }} />}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <>
@@ -786,12 +806,12 @@ export default function App() {
           {tabsNav}
         </>
       ) : isHome && (
-        <header className="hero" data-testid="hero">
+        <header className="hero" role="region" aria-label="Introduction" data-testid="hero">
           <div className="hero-copy">
-            <h1>Has this star really changed?</h1>
+            {science ? <h1>Has this star really changed?</h1> : <h2>Has this star really changed?</h2>}
             <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
             <div className="hero-actions">
-              <button type="button" className="primary" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
+              <button type="button" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
             <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
           </div>
@@ -811,11 +831,11 @@ export default function App() {
       <main>
       <div id="main" role="tabpanel" aria-labelledby={`tab-${view}`} tabIndex={-1}>
       {view === "sky" && <>
-        <Suspense fallback={null}><SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} follow={formPosition(ra, dec)} embed={embed} /></Suspense>
+        <SkyExplorer meta={meta} frame={frame} onFrame={setFrame} onExplore={exploreHere} follow={formPosition(ra, dec)} embed={embed} />
         <Provenance dois={meta?.release_dois} note="The map is the official SPHEREx DR1 all-sky HiPS cube from IRSA (a visual mosaic, not a time series); context layers come from 2MASS, AllWISE and DSS2 and are not SPHEREx." />
       </>}
       {view === "candidates" && <>
-        <Suspense fallback={null}><CandidateExplorer /></Suspense>
+        <CandidateExplorer />
         <Provenance dois={meta?.release_dois} note="Candidates are measured on real SPHEREx cutouts from IRSA."  showEvidence/>
       </>}
       {view === "spectral" && (
@@ -824,13 +844,13 @@ export default function App() {
           {typedNoteEl}{storedOfferEl}{liveOfferEl}{positionOfferEl}{cancelNoteEl}
           {error && <ErrorCard msg={error} code={errorCode} embed={embed} waitUntil={waitUntil} capacity={capacity} explore={!science} />}
           {storedHit && !busy && !res && <StoredCard s={storedHit.s} onQuick={storedHit.quick} busy={!!busy} />}
-          <Suspense fallback={null}><SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
-            onOpenChannel={(f) => { setFrame(f); go("sky"); }} /></Suspense>
+          <SpectralExplorer res={res} targets={targets} busy={!!busy} onAnalyzeTarget={analyzeTarget}
+            onOpenChannel={(f) => { setFrame(f); go("sky"); }} />
           <Provenance dois={meta?.release_dois} note="Each point is one SPHEREx exposure from IRSA, measured on its own pixels; nothing is co-added." />
         </>
       )}
       {view === "analysis" && <>
-      {isHome && judgeTour && <Suspense fallback={null}><JudgeTour onExit={closePage} /></Suspense>}
+      {isHome && judgeTour && <JudgeTour onExit={closePage} />}
       {isHome && science && <FirstRun open={tourOpen} onOpenChange={setTourOpen} onStep={setTourStep} />}
       {fromUrl.issues.length > 0 && (
         <div className="card" role="status" data-testid="url-issues">
@@ -839,7 +859,7 @@ export default function App() {
         </div>
       )}
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
-      {!embed && wrong && <Suspense fallback={null}><HowWrong onBack={closePage} /></Suspense>}
+      {!embed && wrong && <HowWrong onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
           <p><button type="button" className="btn" data-testid="privacy-back" onClick={closePage}>← Back</button></p>
@@ -847,8 +867,8 @@ export default function App() {
           <p data-testid="privacy-note">{PRIVACY_NOTE}</p>
         </section>
       )}
-      {!embed && method && <Suspense fallback={null}><Method onBack={closePage} /></Suspense>}
-      {!embed && story && <Suspense fallback={null}><Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} /></Suspense>}
+      {!embed && method && <Method onBack={closePage} />}
+      {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
       {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
@@ -1009,7 +1029,7 @@ export default function App() {
             <div className="foot-cols">
               <section aria-labelledby="fc-data"><p className="foot-h" id="fc-data">DATA</p><p className="foot-line">NASA/IPAC Infrared Science Archive (IRSA), SPHEREx DR1 and QR3.</p></section>
               <section aria-labelledby="fc-credits"><p className="foot-h" id="fc-credits">CREDITS</p>
-                <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated.</p>
+                <p className="foot-line" data-testid="foot-credits"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="repo-link">GitHub repository</a> · <a href={JUDGE_MODE} target="_blank" rel="noopener noreferrer" data-testid="judge-link">Judge Mode</a>. Logos are AI-generated. Most code added after the hackathon deadline was written by AI coding assistants.</p>
                 {feedbackOn && <p className="foot-line" data-testid="foot-media"><FeedbackLink testid="foot-feedback" /></p>}</section>
               <section aria-labelledby="fc-judges" data-testid="foot-judges"><p className="foot-h" id="fc-judges">For judges &amp; experts</p>
                 <p className="foot-line"><a href={REPORT_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-report">Read the report (PDF)</a></p>
@@ -1611,7 +1631,7 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
           95% upper limit {(100 * r.calibration_floor.upper_95).toFixed(1)}% ({fmtSize(floorMag(r.calibration_floor.upper_95) ?? NaN)} mag)), measured from {r.calibration_floor.n_ratios} control-star ratios, all in the stored RW Aur evidence, so it is poorly constrained.
           "Significant with floor" is decided with the conservative value, the 95% upper limit; the central value is shown beside it. Both sit next to the
           statistical significance and replace nothing; the detection rule is unchanged.
-          {r.calibration_floor.control_floor && <span data-testid="control-floor-note"> EXPERIMENTAL: a later run on 24 control stars measured {(100 * r.calibration_floor.control_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.control_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.control_floor.interval_68[1]).toFixed(1)}%). It replaces no published number and changes no verdict.</span>}
+          {r.calibration_floor.control_floor && <span data-testid="control-floor-note"> EXPERIMENTAL: a later run on 24 control stars measured {(100 * r.calibration_floor.control_floor.floor).toFixed(1)}% (68% interval {(100 * r.calibration_floor.control_floor.interval_68[0]).toFixed(1)}–{(100 * r.calibration_floor.control_floor.interval_68[1]).toFixed(1)}%). All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. It replaces no published number and changes no verdict.</span>}
         </p>
       )}
     </section>

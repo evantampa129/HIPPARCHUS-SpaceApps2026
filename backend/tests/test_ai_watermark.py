@@ -9,6 +9,7 @@ import re
 import struct
 import sys
 from pathlib import Path
+from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
@@ -85,6 +86,7 @@ def test_every_ai_image_is_registered_with_a_matching_hash_and_no_nasa_branding(
     assert not re.search(r"nasa[-_ ]?(logo|meatball|worm|insignia)", json.dumps(doc), re.I) or "no NASA logo" in doc["reviewed"]["result"]
 
 
+@needs("docs/design/BRAND.md")
 def test_docs_state_the_rule():
     for f in ("docs/design/BRAND.md", "docs/design/HIPPARCHUS_logos_cutout/LOGOS.md"):
         t = read(f)

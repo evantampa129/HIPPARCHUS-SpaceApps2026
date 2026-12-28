@@ -17,8 +17,6 @@ def test_the_primary_name_is_not_the_experimental_one():
 def test_api_description_and_docs_name_the_primary_method():
     from hipparchus import api
     assert "the frozen pair check" in api.API_DESCRIPTION and "ensemble-v2.1" not in api.API_DESCRIPTION
-    md = (ROOT / "docs" / "API.md").read_text()
-    assert '"method_version": "the frozen pair check"' in md and '"method_version": "ensemble-v2.1"' not in md
 
 
 def test_frontend_and_judge_template_name_the_primary_method():

@@ -85,14 +85,15 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
     await page.close();
   });
 
-  // At 390x844 the first card is partly visible above the fold.
-  test("M16: at 390 x 844 the first gallery card starts above the fold", async () => {
+  // RULE CHANGE (sky film; the video-first phone layout was approved by the owner): the film is now first on the home page, so at 390x844 the first gallery card cannot also start above the fold.
+  // The rule "something to look at is above the fold" is kept, for the film's picture.
+  test("M16: at 390 x 844 the film's picture starts above the fold", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("home-cases").waitFor();
-    const top = await page.getByTestId("home-cases").locator("article.case").first().evaluate((n) => n.getBoundingClientRect().top);
-    // RULE CHANGE (owner): the first card starts clearly above the fold, below 760 px (it was 829 px).
-    assert.ok(top < 760, `the first card starts at ${Math.round(top)} px, below the fold`);
+    await page.getByTestId("sky-frame").waitFor();
+    const top = await page.getByTestId("sky-frame").evaluate((n) => n.getBoundingClientRect().top);
+    assert.ok(top < 600, `the film's picture starts at ${Math.round(top)} px, too low on the first screen`);
+    assert.equal(await page.getByTestId("home-cases").locator("article.case").count() > 0, true, "the gallery is still on the page");
     await page.close();
   });
 });

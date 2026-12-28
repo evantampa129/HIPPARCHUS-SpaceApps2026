@@ -95,6 +95,7 @@ const CODE_TEXT: Record<string, { what: string; next: string }> = {
   stored_unavailable: { what: "The stored result is not available on this server.", next: "Run the position live instead, or open one of the three stars above." },
   fov_unavailable: { what: "This server cannot make photos of that size.", next: "Use the default size, or open one of the three stars above." },
   archive_down: { what: "The NASA photo archive did not answer.", next: "Try again in a minute, or open a ready example below." },
+  download_failed: { what: "The pictures of this position could not be downloaded just now.", next: "Try again in a minute, or open a ready example below." },
   rate_limited: { what: "You reached a limit for now.", next: "Wait a minute, or open a ready example below." },
   request_running: { what: "Another request is still running.", next: "Wait for it to finish, then try again." },
   server_busy: { what: "The server is busy.", next: "Wait a minute, or open a ready example below." },
