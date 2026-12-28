@@ -1,6 +1,7 @@
 // Regenerates the README screenshots of the app that screenshots.mjs does not write, and adds the feature screenshots (docs/img/ui_*.png).
 // The REAL local build, stored listings only (HIPPARCHUS_PUBLIC=1), every non-local request refused, nothing downloaded. Not a test.
 //   npm run build && HIPPARCHUS_SHOTS_CACHE=<directory of stored cutouts> node e2e/readme_shots.mjs [name ...]
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import { startSuite } from "./harness.mjs";
 import { join } from "node:path";
 // Folder of stored cutouts the screenshots are taken from.
@@ -16,7 +17,7 @@ const shots = {
   async rw_aur_result() {
     const page = await suite.newPage(V, { mode: "explore" });
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("case-rw_aur").getByRole("button").click();
+    await page.getByTestId("case-rw_aur").getByRole("link").click();
     await page.getByTestId("result-view").waitFor({ timeout: 120000 });
     await page.getByTestId("stage").waitFor(); await page.waitForTimeout(800);
     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
@@ -25,7 +26,7 @@ const shots = {
   async barnard_refusal() {
     const page = await suite.newPage(V, { mode: "explore" });
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("case-barnard").getByRole("button").click();
+    await page.getByTestId("case-barnard").getByRole("link").click();
     await page.getByTestId("result-view").waitFor({ timeout: 120000 }); await page.waitForTimeout(1500);
     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
     await page.screenshot({ path: out + "ui_barnard_refusal.png" }); await page.close();

@@ -3,6 +3,7 @@
 // It types the official WISE 0855 coordinates exactly as the challenge page prints them and checks: the parsed decimals, the proper-motion notice,
 // the cutout warning, that no archive request leaves the page while the target is outside the cutout, and the official-targets panel.
 // Uses the same guarded harness as the other suites. Never run an unguarded suite.
+// RULE CHANGE (owner, home redesign): the second search box ("Find star") was removed; the film's one box does its work through "Find our answer". What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -148,8 +149,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       // This offline server is stored-only (it has nothing to run live); the page is told it is not, so the live-run offer is what is tested.
       await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("279.23 38.78");
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-input").fill("279.23 38.78");
+      await ex.getByTestId("sky-answer").click();
       // RULE CHANGE (owner): a typed position that is not a stored star is not run at once. The page offers the live run and waits for the click;
       // nothing is requested from the archive before it.
       await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
@@ -173,9 +174,9 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await ex.route("**/api/explore/stored", () => { /* never answered */ });
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("279.23 38.78");
+      await ex.getByTestId("sky-input").fill("279.23 38.78");
       const t0 = Date.now();
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-answer").click();
       await ex.getByTestId("position-offer").waitFor({ timeout: 20000 });
       const took = Date.now() - t0;
       assert.ok(took >= 4000 && took < 12000, `the offer came after ${took} ms; the wait should be about 5 s`);
@@ -190,8 +191,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await ex.route("**/api/explore/resolve**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ra: 200.1234, dec: 12.3456, oname: "Some Star", pm_ra_masyr: null, pm_dec_masyr: null }) }));
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("Some Star");
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-input").fill("Some Star");
+      await ex.getByTestId("sky-answer").click();
       await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
       assert.match(await ex.getByTestId("position-offer-text").innerText(), /^No stored result is held for this star, so nothing was started\./);
       await ex.waitForTimeout(1500);
@@ -206,8 +207,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       // The offline server holds no stored cutouts of RW Aurigae; the page is told it holds some, as the deployed server does.
       await ex.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of (j.targets ?? j)) if (t.id === "rw_aur") t.stored_epochs = 11; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("76.9562 30.4012");
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-input").fill("76.9562 30.4012");
+      await ex.getByTestId("sky-answer").click();
       await ex.getByTestId("position-offer").waitFor({ timeout: 30000 });
       await ex.getByTestId("open-stored-offer").waitFor({ timeout: 30000 });
       const body = await ex.locator("body").innerText();
@@ -224,8 +225,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
     ex.on("request", (r) => { const u = new URL(r.url()); if (/^\/api\/(analyze|observations)$/.test(u.pathname)) sent.push(u.pathname); });
     try {
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("24.3546 -45.6777");   // within a few arcsec of WASP-18
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-input").fill("24.3546 -45.6777");   // within a few arcsec of WASP-18
+      await ex.getByTestId("sky-answer").click();
       const card = ex.getByTestId("stored-card");
       await card.waitFor({ timeout: 30000 });
       const t = await card.innerText();
@@ -257,8 +258,8 @@ describe("Position form and official targets (offline)", { skip: required ? fals
       await ex.route("**/api/observations**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...listing, ra: 24.354568, dec: -45.677734 }) }));
       await ex.route("**/api/analyze**", (route) => { urls.push(route.request().url()); return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
       await ex.goto(`${base}/?autorun=0`);
-      await ex.getByLabel("Star name").fill("24.3546 -45.6777");
-      await ex.getByTestId("star-search-go").click();
+      await ex.getByTestId("sky-input").fill("24.3546 -45.6777");
+      await ex.getByTestId("sky-answer").click();
       await ex.getByTestId("stored-card").waitFor({ timeout: 30000 });
       await ex.getByTestId("quick-look").click();
       const note = ex.getByTestId("quick-look-note");

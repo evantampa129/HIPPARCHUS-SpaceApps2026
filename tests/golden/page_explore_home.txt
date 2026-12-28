@@ -4,7 +4,7 @@ HIPPARCHUS
 by AETHENOVA
 Tools
 Watch the sky change
-NASA's SPHEREx photographs the sky again and again. See any place as a short video.
+NASA's SPHEREx photographs the sky again and again.
 RA and Dec, or a name
 Show pictures
 Barnard's Star
@@ -19,13 +19,26 @@ Barnard's Star
 2025-08-15 to 2025-08-27
 ·
 4.41–5.00 µm
+· SPHEREx
+DR1,
+detector
+D6
 ·
 1
 of
 4
+Watch the star leave its circle: Gaia measures it moving 10.4 arcseconds a year, toward the north.
+Motion:
+measured (EXPERIMENTAL)
+Brightness:
+cannot be measured, saturated
+Open our answer for this star
 ◀
 Play
 ▶
+Time
+Show what changed
+More controls
 Speed
 Slow
 Normal
@@ -36,14 +49,12 @@ Fast
 ×
 4
 ×
-Time
 One picture per
 visit
 day (hours to days apart)
-Show what changed
 Mark the chosen place
 Show catalogued stars (Gaia)
-Add a SIMULATED Planet X
+These pictures are for looking. They are not measurements.
 More choices and where this comes from
 Width of the picture
 3
@@ -76,50 +87,49 @@ NASA/IPAC Infrared Science Archive, SPHEREx Level-2 spectral images
 . The pictures are turned so north is up and resampled for viewing. They are not measurements.
 Save this frame’s sources (JSON)
 Wavelengths differ between pictures: trust movement more than brightness.
-Make a false discovery (1 minute)
 Has this star really changed?
 We line up NASA's photos of a star from different dates and tell you plainly what we see.
-Pick a star
-RW Aurigae
-· SPHEREx photos from
-2025-09-02
-and
-2026-09-08
-·
-0.76
-µm
-Stars with ready answers
-Surprise me
+Three stars, three answers
 Show ignored pixels
 2025-09-02
 2026-09-08
+SPHEREx
+D1
+·
+0.76
+µm · same scale
 ▲
 Likely changed
 RW Aurigae
 RW Aurigae looks 2.6 times brighter. This is not confirmed. A comparison star differs by 14% ± 9%, so the readings may have shifted.
-Open
+Open the answer
 The story in 3 screens
 2025-11-10
 2026-04-23
+SPHEREx
+D6
+·
+4.63
+µm · same scale
 ≈
 No clear change
 WISE 0855−0714
 A faint, cold star. None of its photos shows a clear change.
-Open
+Open the answer
 2025-08-15
 2026-08-20
+SPHEREx
+D6
+·
+4.92
+µm · same scale
 ✕
 We can't tell
 Barnard's Star
 A very bright star. Its photos are overloaded, so we refuse to compare them.
-Open
-Pick a star.
-Press a card to open its answer.
-Slide to compare.
-Drag the line over the two photos.
-Show details.
-Every number and check is one press away.
-Got it
+Open the answer
+Play: guess before you see the answer
+Surprise me
 Be the astronomer
 Here are two photos of the same star, taken months apart. Did it change?
 Photo A
@@ -128,11 +138,7 @@ It got brighter or fainter
 It looks the same
 I cannot tell
 Skip
-Star name
-Find star
-More stars: all five presets are here
-Epsilon Indi B
-R Draconis
+Make a false discovery (1 minute)
 How it works
 1
 .

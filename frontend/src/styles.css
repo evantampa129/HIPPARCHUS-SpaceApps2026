@@ -914,3 +914,48 @@ small, sup, sub { font-size: max(12px, 0.85em); }
 .class-table caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
 .class-table th, .class-table td { text-align: left; border-top: 1px solid var(--line); padding: 4px 8px 4px 0; font-weight: 400; }
 .class-table td { white-space: nowrap; width: 7em; }
+
+/* The home, film first: its words and controls sit beside the picture, so both are on the first screen. */
+.sky-words p { margin: 0 0 6px; }
+.sky-words .sky-see { font-size: var(--fs-2); line-height: 1.35; }
+.sky-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sky-links a, .case-links a, .answers-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.sky-controls-more summary { padding: 12px 0; cursor: pointer; }
+.sky-controls-more > * { margin-top: 8px; }
+.answers-head { margin: 32px 0 0; }
+.answers-head h2 { margin: 0 0 4px; font: 600 var(--fs-3)/1.2 var(--font-display); }
+.answers-head p { margin: 0; color: var(--muted); }
+.case-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; }
+.case-links a[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.case-source { margin: 0; }
+.fooled-open { margin: 16px 0; }
+/* The picture gives way to the height of the window, so that it and its caption are on the first screen. */
+@media (min-width: 821px) { .sky-stage { grid-template-columns: minmax(0, clamp(320px, calc(100vh - 380px), 520px)) minmax(220px, 1fr); } }
+@media (max-width: 600px) {
+  .how { margin: 24px 0 8px; }
+  .how .cases-h { margin-bottom: 8px; }
+  .how-steps { gap: 8px; }
+  .how-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  .how-step .how-icon { grid-row: span 2; }
+  .home-cases .cases { gap: 12px; }
+  .home-cases .cases-h { margin-bottom: 8px; }
+  .home-cases .case p, .home-cases .case h3 { margin: 0; }
+  .site-footer .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 12px 0 8px; }
+  .site-footer .foot-cols section[aria-labelledby="fc-nasa"], .site-footer .foot-cols section[aria-labelledby="fc-credits"] { grid-column: 1 / -1; }
+  .site-footer .foot-nav { gap: 0 16px; margin-bottom: 8px; }
+  .how-step { grid-template-columns: minmax(0, 1fr); padding-block: 8px; }
+  .how-step .how-icon { display: none; }
+  .home-cases .thumbs { max-width: 216px; margin-inline: auto; }
+  .home-cases .case { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center; }
+  .home-cases .case > * { grid-column: 1 / -1; }
+  .home-cases .case > h3 { grid-column: 1; }
+  .home-cases .case > .case-star { grid-column: 2; }
+  .sky-player > .hint:first-of-type { display: none; }
+  .site-footer .foot-nav a[data-testid="foot-fooled"] { display: none; }
+  .sky-player .sky-form .sky-where { flex: 1 1 180px; }
+  .sky-player .sky-form > button { flex: 0 0 auto; width: auto; }
+  .site-footer .foot-cols section[aria-labelledby="fc-judges"], .site-footer .foot-cols section[aria-labelledby="fc-teachers"], .site-footer .foot-cols section[aria-labelledby="fc-privacy"] { grid-column: 1 / -1; }
+  .site-footer .foot-cols section[aria-labelledby="fc-judges"] { display: flex; flex-wrap: wrap; column-gap: 16px; }
+  .site-footer .foot-cols section[aria-labelledby="fc-judges"] .foot-h { flex: 1 1 100%; }
+  .answers-head { margin-top: 16px; }
+}

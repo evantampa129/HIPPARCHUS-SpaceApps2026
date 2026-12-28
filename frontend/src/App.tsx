@@ -43,7 +43,7 @@ const TrustMap = lazyIn(() => import("./TrustMap"));
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
 const JudgeTour = lazyIn(() => import("./JudgeTour"));
-import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
+import { Gallery, HeroBlink, HowItWorks } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
 import ResultView, { headlinePair, ruleCounts } from "./ResultView";
 import { FeedbackLink, feedbackOn } from "./Feedback";
@@ -505,6 +505,7 @@ export default function App() {
     setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
   };
+  const [simTool, setSimTool] = useState(false);   // Tools: the film with the SIMULATED body is built once asked for
   const pickAStar = () => { const el = document.getElementById("pick-a-star"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
@@ -738,6 +739,9 @@ export default function App() {
   };
   // A new result replaces the note about the run that was cancelled.
   useEffect(() => { if (res) { setCancelNote(null); setCancelUntil(null); } }, [res]);
+  useEffect(() => {
+    if ((liveOffer || positionOffer) && !busy) document.querySelector('[data-testid="position-offer"], [data-testid="live-offer"]')?.scrollIntoView({ block: "center" });
+  }, [liveOffer, positionOffer, busy]);
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>
@@ -802,18 +806,19 @@ export default function App() {
         const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
         const t = near && targets.find((x) => x.id === near.id);
         return !!t && (!!t.evidence || (t.stored_epochs ?? 0) > 0);
-      }} />}
-      {isHome && !science && <p className="fooled-open"><a className="btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Make a false discovery (1 minute)</a></p>}
+      }} names={targets.map((t) => t.name)} onFind={findStar}
+        answers={targets.map((t) => ({ id: t.id, stored: !t.live && (!!t.evidence || !!limits?.stored_only || (t.stored_epochs ?? 0) > 0) }))}
+        onAnswer={(id) => { const t = targets.find((x) => x.id === id); if (t) analyzeTarget(t); }} />}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <>
           <h1 className="embed-title">HIPPARCHUS</h1>
           {tabsNav}
         </>
-      ) : isHome && (
+      ) : isHome && science && (
         <header className="hero" role="region" aria-label="Introduction" data-testid="hero">
           <div className="hero-copy">
-            {science ? <h1>Has this star really changed?</h1> : <h2>Has this star really changed?</h2>}
+            <h1>Has this star really changed?</h1>
             <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
             <div className="hero-actions">
               <button type="button" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
@@ -828,6 +833,10 @@ export default function App() {
       {science && !embed && <ChallengePanel />}
       {science && !embed && <FeasibilityPanel />}
       {science && !embed && <PlanetXMapPanel />}
+      {/* A button, not a fold: opening every fold of a result must not start a film with its own dates beside that result. */}
+      {science && !embed && !simTool && <p className="card"><button type="button" className="btn" data-testid="sim-tool" onClick={() => setSimTool(true)}>Show a SIMULATED Planet X drawn over a film</button></p>}
+      {science && !embed && simTool && <SkyPlayer sim />}
+      {science && !embed && limits?.classroom && <p className="card"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}
       {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={closePage}>← Back</button></div>}
       {!embed && about && <p className="tagline" data-testid="tagline">Ancient curiosity. Infinite discovery.</p>}
       {!embed && (science || about) && <NameStory collapsed={false} />}
@@ -863,7 +872,7 @@ export default function App() {
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
+      {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars below.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
       {!embed && fooled && <Fooled onBack={closePage} />}
       {!embed && classroom && limitsState !== "loading" && <Classroom on={!!limits?.classroom} onBack={closePage} />}
@@ -876,7 +885,14 @@ export default function App() {
       )}
       {!embed && method && <Method onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
+      {isHome && !science && (
+        <header className="answers-head" role="region" aria-label="Introduction" data-testid="hero">
+          <h2>Has this star really changed?</h2>
+          <p data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see. <a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
+        </header>
+      )}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} />}
+      {isHome && !science && <p className="fooled-open"><a className="btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Make a false discovery (1 minute)</a></p>}
       {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
@@ -1046,7 +1062,7 @@ export default function App() {
                 <p className="foot-line"><a className="small" href={`${REPO_URL}/tree/main/report`} target="_blank" rel="noopener noreferrer" data-testid="foot-latex">LaTeX source on GitHub</a></p></section>
               <section aria-labelledby="fc-teachers" data-testid="foot-teachers"><p className="foot-h" id="fc-teachers">For teachers</p>
                 <p className="foot-line"><a href={CLASSROOM_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-classroom">Classroom activity, 15 minutes (PDF)</a></p>
-                {limits?.classroom && <p className="foot-line"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}</section>
+</section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
               <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>

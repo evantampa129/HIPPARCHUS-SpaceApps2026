@@ -1,5 +1,6 @@
 // Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stagea7.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -139,7 +140,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     const line = pg.getByTestId("plain-mag");
     await line.waitFor({ timeout: 60000 });
     assert.equal((await line.innerText()).trim(), "×2.56 is −1.02 mag (brighter)");

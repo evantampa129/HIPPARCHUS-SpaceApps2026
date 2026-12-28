@@ -1,6 +1,7 @@
 // "Easy for everyone" (owner), OFFLINE on the SYNTHETIC dataset. Plain words, reading ease, card length, clicks to an answer and to the evidence, and no sideways scroll
 // at 320, 390 and 1300 px in both themes.
 //   npm run build && node --test e2e/easy.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button); the second search box ("Find star") was removed; the film's one box does its work through "Find our answer". What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -51,15 +52,16 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   const mainText = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? document.body.innerText);
   // Open the RW Aur result from the home page.
   const openRw = async (page) => {
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
   };
 
   test("home: one sentence, two buttons, three steps; no technical word; reading ease at least 60; cards of at most 25 words", async () => {
     const page = await home({ width: 1300, height: 1000 });
-    assert.equal(await page.getByTestId("pick-star").count(), 1);
+    // RULE CHANGE (owner, home redesign): "Pick a star" only scrolled to the cards, which now follow the introduction; it is gone.
+    assert.equal(await page.getByTestId("pick-star").count(), 0);
     assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
-    // RULE CHANGE (sky film): the film is the front door, so its "Show pictures" is the one primary button; "Pick a star" below it is a plain button.
+    // RULE CHANGE (sky film): the film is the front door, so its "Show pictures" is the one primary button.
     assert.equal(await page.locator("button.primary, a.primary").count(), 1, "one primary button on the front door");
     assert.equal(await page.locator(".sky-form button.primary").count(), 1, "the primary button is the film's");
     assert.equal(await page.getByTestId("how-it-works-steps").locator("li").count(), 3);
@@ -71,7 +73,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     assert.ok(ease >= 60, `reading ease ${ease.toFixed(1)} is below 60`);
     for (const li of await page.getByTestId("how-it-works-steps").locator("li").all()) assert.ok(wordsOf(await li.innerText()).length <= 25);
     for (const c of await page.getByTestId("home-cases").locator("article.case").all()) {
-      const t = await c.evaluate((n) => { const k = n.cloneNode(true); k.querySelectorAll("details").forEach((d) => d.remove()); k.querySelectorAll("button").forEach((b) => b.remove()); return k.innerText; });
+      const t = await c.evaluate((n) => { const k = n.cloneNode(true); k.querySelectorAll("details").forEach((d) => d.remove()); k.querySelectorAll("button, a[aria-label]").forEach((b) => b.remove()); return k.innerText; });
+      // RULE CHANGE (owner, home redesign): the card's open action is a link now; it is left out of the count as the button before it was.
       // RULE CHANGE (owner): the RW Aur sentence is the owner's exact 23-word sentence, so the whole card (date, chip, name, sentence) cannot stay at 25 words. The sentence itself stays at 25 or fewer and the whole card at 40 or fewer.
       assert.ok(wordsOf(await c.locator(".case-key").innerText()).length <= 25, "the card sentence is longer than 25 words");
       assert.ok(wordsOf(t).length <= 40, `card has ${wordsOf(t).length} words before More: ${t}`);
@@ -82,7 +85,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("a result: home to the answer in one click, plain words, before/after bars; the number reaches its evidence in two clicks", async () => {
     const page = await home({ width: 1300, height: 1000 });
     let clicks = 0;
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click(); clicks++;
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click(); clicks++;
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     assert.ok(clicks <= 3);
     await page.getByTestId("before-after").waitFor();
@@ -106,8 +109,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
   test("a name that cannot be found says what happened and what to do next", async () => {
     const page = await home({ width: 390, height: 844 });
     await page.route("**/explore/resolve*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "not found" }) }));
-    await page.getByLabel("Star name").fill("Nosuchstar 99");
-    await page.getByTestId("star-search-go").click();
+    await page.getByTestId("sky-input").fill("Nosuchstar 99");
+    await page.getByTestId("sky-answer").click();
     const err = page.getByTestId("plain-error");
     await err.waitFor();
     assert.match(await err.innerText(), /could not find a star with that name/i);
@@ -178,8 +181,8 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     await p2.route("**/observations*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ archive_status: "live", errors: [], sources: [], per_detector: { "SPHEREx-D1": 4, "SPHEREx-D3": 9 }, observations: [] }) }));
     let first = true;
     await p2.route("**/api/analyze*", (r) => { if (first) { first = false; return; /* never answered: a live download in progress */ } return r.continue(); });
-    await p2.getByLabel("Star name").fill("some unstored star");
-    await p2.getByTestId("star-search-go").click();
+    await p2.getByTestId("sky-input").fill("some unstored star");
+    await p2.getByTestId("sky-answer").click();
     await p2.getByTestId("busy").waitFor();
     // RULE CHANGE: owner-approved — wait for the text instead of reading it once (timing race)
     await p2.getByTestId("busy").filter({ hasText: /Downloading photos from NASA, about 5 minutes/ }).waitFor({ timeout: 15000 });
@@ -209,9 +212,9 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     const page = await home({ width: 390, height: 844 });
     await page.route("**/api/analyze*", () => { /* held: a download in progress */ });
     await page.route("**/target-evidence/**", () => { /* held: a stored read in progress */ });
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await page.getByTestId("busy").waitFor();
-    for (const id of ["rw_aur", "barnard", "wise0855"]) assert.equal(await page.getByTestId(`case-${id}`).getByRole("button", { name: /Open/ }).isDisabled(), true, id);
+    for (const id of ["rw_aur", "barnard", "wise0855"]) assert.equal(await page.getByTestId(`case-${id}`).getByRole("link", { name: /Open/ }).isDisabled(), true, id);
     await page.close();
   });
 

@@ -4,6 +4,7 @@
 // Fails on: an uncaught exception, a console error from our own origin, a blank main region, a dead control (a click that changes neither the DOM, the URL nor the focus),
 // or a network response with status >= 500. On a failure the seed, the actions so far and a screenshot are written to local/synthetic_testing/failures/ so it can be replayed.
 // The name resolver needs the internet, so its endpoint is answered "not found" here (the real service is not called).
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button); the second search box ("Find star") was removed; the film's one box does its work through "Find our answer". What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -83,8 +84,8 @@ describe("monkey sessions on the real stored targets", { skip: required ? false 
         if (roll < 0.06) { label = "back"; await page.goBack({ timeout: 2000 }).catch(() => {}); if (!page.url().startsWith(base)) await page.goForward({ timeout: 2000 }).catch(() => {}); }   // never leave the app by going back past the first page (that is about:blank, not a bug)
         else if (roll < 0.1) { label = "forward"; await page.goForward({ timeout: 2000 }).catch(() => {}); }
         else if (roll < 0.16) { const t = page.getByTestId("judge-tour-open"); label = "tour open/close"; if (await t.count() && await t.isVisible()) await t.click({ timeout: 2000 }); else if (await page.getByTestId("tour-exit").count()) await page.getByTestId("tour-exit").click({ timeout: 2000 }); }
-        else if (roll < 0.24) { const gal = page.getByTestId("home-cases").getByRole("button", { name: /Open/ }); const c = await gal.count(); label = "star pick"; if (c) { const j = Math.floor(r() * c); label += ` ${j}`; await gal.nth(j).click({ timeout: 3000 }); await page.waitForTimeout(500); } }
-        else if (roll < 0.28) { const inp = page.getByLabel("Star name"); label = "type a name"; if (await inp.count() && await inp.isVisible()) { await inp.fill(["", "x", "Nosuch 1", "RW Aur"][Math.floor(r() * 4)]); await page.keyboard.press("Enter"); } }
+        else if (roll < 0.24) { const gal = page.getByTestId("home-cases").getByRole("link", { name: /Open/ }); const c = await gal.count(); label = "star pick"; if (c) { const j = Math.floor(r() * c); label += ` ${j}`; await gal.nth(j).click({ timeout: 3000 }); await page.waitForTimeout(500); } }
+        else if (roll < 0.28) { const inp = page.getByTestId("sky-input"); label = "type a name"; if (await inp.count() && await inp.isVisible()) { await inp.fill(["", "x", "Nosuch 1", "RW Aur"][Math.floor(r() * 4)]); await page.keyboard.press("Enter"); } }
         else {
           const cs = await controls(page);
           if (cs.length === 0) { label = "no controls"; }

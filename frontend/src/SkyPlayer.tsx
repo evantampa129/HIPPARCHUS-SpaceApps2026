@@ -12,6 +12,7 @@ import {
   ALL_EXPOSURES, CHALLENGE_TARGETS, DETECTORS, QUICK_EXPOSURES, FIELDS_ARCMIN, SPEEDS, frameRecord, filmLimit, filmNotice, filmQuery, movedWarning, frameDates, gaiaOnFrame, knownOnFrame, knownWords, KNOWN_WAIT_MS, KNOWN_TRIES, type Known, frameWavelength, framesOf, parseFilmQuery, stepIndex,
   wavelengthCaution, movedFrom, canAddExposures, ZOOMS, clampPan, scaleBar, offsetWords, placeOnPicture, type Film, type Prepared, type Step,
 } from "./skyFilm";
+import { FILM_WORDS } from "./filmTargets";
 
 interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
 
@@ -24,8 +25,20 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   return r.json();
 }
 
+// The data releases of the exposures behind one picture, as words for its caption ("" when the film does not say).
+function releaseWords(film: Film, frame: { obs_ids: string[] }): string {
+  const found = [...new Set((film.exposures ?? []).filter((e) => frame.obs_ids.includes(e.obs_id) && e.release).map((e) => e.release!.replace("spherex_", "").toUpperCase()))].sort();
+  return found.length ? `${found.join(" and ")}, ` : "";
+}
+
 // canMeasure: whether this server can run the measurement at a film's position (always on a live server; only stored targets otherwise).
-export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: number; dec: number; detector: string }) => boolean }) {
+// answers: the stars of the target list that have an answer to open (stored: from this server's files). onFind: look the typed name up among our answers.
+// sim: the Tools copy of the player, which alone offers the SIMULATED Planet X.
+interface Props {
+  canMeasure?: (at: { ra: number; dec: number; detector: string }) => boolean;
+  answers?: { id: string; stored: boolean }[]; onAnswer?: (id: string) => void; onFind?: (name: string) => void; names?: string[]; sim?: boolean;
+}
+export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false }: Props) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
   const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
   const [film, setFilm] = useState<Film | null>(null);
@@ -244,6 +257,8 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
   const limit = film ? filmLimit(film, step) : "";
   const here = want ? prepared.find((p) => Math.abs(p.ra - want.ra) < 1e-3 && Math.abs(p.dec - want.dec) < 1e-3) : undefined;
   const gone = want && !here ? movedFrom(prepared, want.ra, want.dec) : undefined;
+  const words = here ? FILM_WORDS[here.id] : undefined;
+  const answer = here ? answers.find((a) => a.id === here.id) : undefined;
   const bar = film ? scaleBar(film, zoom) : null;
   const marks = stars && film?.gaia?.status === "ok" && now ? gaiaOnFrame(film, now.mjd) : [];
   // The predictions belong to one day's picture: another frame, film or view hides them.
@@ -287,13 +302,16 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
   // Until the first pictures (or a reason there are none) arrive, the block keeps a screenful, so what follows does not jump down the page.
   return (
     <section className={arriving && !film && !offer && !error ? "card sky-player waiting" : "card sky-player"} aria-labelledby="sky-h" data-testid="sky-player">
-      <h1 id="sky-h">Watch the sky change</h1>
-      <p className="hint">NASA's SPHEREx photographs the sky again and again. See any place as a short video.</p>
+      {simTool ? <h2 id="sky-h">A film with a SIMULATED Planet X</h2> : <h1 id="sky-h">Watch the sky change</h1>}
+      <p className="hint">NASA's SPHEREx photographs the sky again and again.</p>
       <form className="row sky-form" onSubmit={submit}>
         <label className="sky-where">RA and Dec, or a name
-          <input data-testid="sky-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="08h55m10.8s -07d14m42s" maxLength={64} autoComplete="off" />
+          <input data-testid="sky-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="08h55m10.8s -07d14m42s" maxLength={64} autoComplete="off" spellCheck={false} list={names.length ? "star-names" : undefined} />
         </label>
+        {names.length > 0 && <datalist id="star-names">{names.map((n) => <option key={n} value={n} />)}</datalist>}
         <button type="submit" className="primary" data-testid="sky-go">Show pictures</button>
+        {/* One box, two things to do with what is in it: the second appears once something is typed. */}
+        {onFind && text.trim() && <button type="button" data-testid="sky-answer" onClick={() => onFind(text.trim())}>Find our answer</button>}
       </form>
       {prepared.length > 0 && (
         <div className="presets" role="group" aria-label="Ready-made examples">
@@ -349,54 +367,75 @@ export default function SkyPlayer({ canMeasure }: { canMeasure?: (at: { ra: numb
               <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
               {bar && <span className="sky-scale" style={{ width: `${bar.percent}%` }} aria-hidden="true">{bar.label}</span>}
             </div>
-            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · {i + 1} of {frames.length}{simNow && <> · <b>includes a SIMULATED body</b></>}</figcaption>
+            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · SPHEREx {releaseWords(film, now)}detector {film.detector.split("-").pop()} · {i + 1} of {frames.length}{simNow && <> · <b>includes a SIMULATED body</b></>}</figcaption>
           </figure>
           <div className="sky-controls">
+            {words && here && (
+              <div className="sky-words" data-testid="sky-words">
+                <p className="sky-see" data-testid="sky-see">{words.see}</p>
+                <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
+                <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
+                <p className="sky-links">
+                  {answer && onAnswer && <a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? "Open our answer for this star" : "Ask the archive about this star"}</a>}
+                  {words.evidence && <a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a>}
+                </p>
+              </div>
+            )}
             <div className="row" role="group" aria-label="Playback">
               <button type="button" onClick={() => move(-1)} disabled={frames.length < 2} aria-label="Previous picture">◀</button>
               <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)} disabled={frames.length < 2}>{playing ? "Pause" : "Play"}</button>
               <button type="button" onClick={() => move(1)} disabled={frames.length < 2} aria-label="Next picture">▶</button>
-              <label>Speed
-                <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s) => <option key={s.ms} value={s.ms}>{s.label}</option>)}</select>
-              </label>
-            </div>
-            <div className="row" role="group" aria-label="Magnification">
-              {ZOOMS.map((z) => <button key={z} type="button" data-testid={`sky-zoom-${z}`} aria-pressed={zoom === z} onClick={() => zoomTo(z)}>{z}×</button>)}
             </div>
             <label>Time
               <input type="range" data-testid="sky-scrub" min={0} max={Math.max(frames.length - 1, 0)} value={i} aria-valuetext={frameDates(now)}
                 onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }} />
             </label>
-            <label>One picture per
-              <select data-testid="sky-step" value={step} onChange={(e) => void chooseStep(e.target.value as Step)}>
-                <option value="visits">visit</option>
-                <option value="days">day (hours to days apart)</option>
-              </select>
-            </label>
             <label className="sky-check"><input type="checkbox" data-testid="sky-change" checked={change} onChange={(e) => setChange(e.target.checked)} /> Show what changed</label>
             {change && <p className="hint">Orange appeared since the first picture. Blue went away.</p>}
-            <label className="sky-check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark the chosen place</label>
-            {film.gaia?.status === "ok" && <label className="sky-check"><input type="checkbox" data-testid="sky-gaia" checked={stars} onChange={(e) => setStars(e.target.checked)} /> Show catalogued stars (Gaia)</label>}
-            {stars && <p className="hint">Squares: where the Gaia catalogue puts its brightest stars on this date. A star that moves fast has a dashed square. Gaia sees visible light, so faint red objects are missing. Star positions: ESA/Gaia/DPAC.</p>}
-            <label className="sky-check"><input type="checkbox" data-testid="sky-sim" checked={simOn} onChange={(e) => toggleSim(e.target.checked)} /> Add a SIMULATED Planet X</label>
-            {simOn && sim && (
-              <div data-testid="sky-sim-controls">
-                <label>Distance of the SIMULATED body: {simAu} AU
-                  <input type="range" data-testid="sky-sim-au" min={sim.PLANET_X_AU.min} max={sim.PLANET_X_AU.max} step={sim.PLANET_X_AU.step} value={simAu} aria-valuetext={`${simAu} astronomical units, simulated`}
-                    onChange={(e) => setSimAu(Number(e.target.value))} />
-                </label>
-                {simNow && <p className="hint" data-testid="sky-sim-words">SIMULATED: on this date the body is {Math.abs(simNow.east / 60).toFixed(1)}′ {simNow.east >= 0 ? "east" : "west"}, {Math.abs(simNow.north / 60).toFixed(1)}′ {simNow.north >= 0 ? "north" : "south"} of the centre{simNow.at ? "" : ", outside this picture"}.</p>}
-                <p className="hint">Most of its back-and-forth is Earth's own motion (parallax): up to {(sim.planetXSwing(simAu) / 60).toFixed(1)}′ either side at this distance. The nearer the body, the larger the swing. It is drawn on top and is not in the data: no such body has been found, and this does not show that SPHEREx could see one.</p>
+            {simTool && (
+              <>
+                <label className="sky-check"><input type="checkbox" data-testid="sky-sim" checked={simOn} onChange={(e) => toggleSim(e.target.checked)} /> Add a SIMULATED Planet X</label>
+                {simOn && sim && (
+                  <div data-testid="sky-sim-controls">
+                    <label>Distance of the SIMULATED body: {simAu} AU
+                      <input type="range" data-testid="sky-sim-au" min={sim.PLANET_X_AU.min} max={sim.PLANET_X_AU.max} step={sim.PLANET_X_AU.step} value={simAu} aria-valuetext={`${simAu} astronomical units, simulated`}
+                        onChange={(e) => setSimAu(Number(e.target.value))} />
+                    </label>
+                    {simNow && <p className="hint" data-testid="sky-sim-words">SIMULATED: on this date the body is {Math.abs(simNow.east / 60).toFixed(1)}′ {simNow.east >= 0 ? "east" : "west"}, {Math.abs(simNow.north / 60).toFixed(1)}′ {simNow.north >= 0 ? "north" : "south"} of the centre{simNow.at ? "" : ", outside this picture"}.</p>}
+                    <p className="hint">Most of its back-and-forth is Earth's own motion (parallax): up to {(sim.planetXSwing(simAu) / 60).toFixed(1)}′ either side at this distance. The nearer the body, the larger the swing. It is drawn on top and is not in the data: no such body has been found, and this does not show that SPHEREx could see one.</p>
+                  </div>
+                )}
+              </>
+            )}
+            <details className="sky-controls-more" data-testid="sky-controls-more">
+              <summary>More controls</summary>
+              <div className="row">
+              <label>Speed
+                <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s) => <option key={s.ms} value={s.ms}>{s.label}</option>)}</select>
+              </label>
               </div>
-            )}
-            {step === "days" && <button type="button" data-testid="sky-known" disabled={found?.status === "working"} onClick={() => void askKnown()}>Find known asteroids on this day</button>}
-            {found && <p className="hint" role="status" data-testid="sky-known-status">{knownWords(found, rocks.length)}</p>}
-            {rocks.length > 0 && <ul data-testid="sky-known-list">{rocks.map((o) => <li key={o.name}>{o.name}{o.v !== null ? `, V ${o.v.toFixed(1)}` : ""}{o.rate_arcsec_h !== null ? `, moving ${o.rate_arcsec_h.toFixed(0)} arcsec an hour` : ""}</li>)}</ul>}
-            {stars && marks.length > 0 && (
-              <details data-testid="sky-gaia-list"><summary>The {marks.length} squares as a list</summary>
-                <ul>{marks.map((g) => <li key={g.id}>{g.g !== null ? `G ${g.g.toFixed(1)}` : "brightness unknown"}: {offsetWords(film, g)} of the centre{g.fast ? ", moves fast" : ""}</li>)}</ul>
-              </details>
-            )}
+              <div className="row" role="group" aria-label="Magnification">
+                {ZOOMS.map((z) => <button key={z} type="button" data-testid={`sky-zoom-${z}`} aria-pressed={zoom === z} onClick={() => zoomTo(z)}>{z}×</button>)}
+              </div>
+              <label>One picture per
+                <select data-testid="sky-step" value={step} onChange={(e) => void chooseStep(e.target.value as Step)}>
+                  <option value="visits">visit</option>
+                  <option value="days">day (hours to days apart)</option>
+                </select>
+              </label>
+              <label className="sky-check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark the chosen place</label>
+              {film.gaia?.status === "ok" && <label className="sky-check"><input type="checkbox" data-testid="sky-gaia" checked={stars} onChange={(e) => setStars(e.target.checked)} /> Show catalogued stars (Gaia)</label>}
+              {stars && <p className="hint">Squares: where the Gaia catalogue puts its brightest stars on this date. A star that moves fast has a dashed square. Gaia sees visible light, so faint red objects are missing. Star positions: ESA/Gaia/DPAC.</p>}
+              {step === "days" && <button type="button" data-testid="sky-known" disabled={found?.status === "working"} onClick={() => void askKnown()}>Find known asteroids on this day</button>}
+              {found && <p className="hint" role="status" data-testid="sky-known-status">{knownWords(found, rocks.length)}</p>}
+              {rocks.length > 0 && <ul data-testid="sky-known-list">{rocks.map((o) => <li key={o.name}>{o.name}{o.v !== null ? `, V ${o.v.toFixed(1)}` : ""}{o.rate_arcsec_h !== null ? `, moving ${o.rate_arcsec_h.toFixed(0)} arcsec an hour` : ""}</li>)}</ul>}
+              {stars && marks.length > 0 && (
+                <details data-testid="sky-gaia-list"><summary>The {marks.length} squares as a list</summary>
+                  <ul>{marks.map((g) => <li key={g.id}>{g.g !== null ? `G ${g.g.toFixed(1)}` : "brightness unknown"}: {offsetWords(film, g)} of the centre{g.fast ? ", moves fast" : ""}</li>)}</ul>
+                </details>
+              )}
+              <p className="hint">These pictures are for looking. They are not measurements.</p>
+            </details>
             {canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
           </div>
         </div>

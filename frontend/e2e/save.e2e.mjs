@@ -70,15 +70,21 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
   test("Be the astronomer: guess then answer in two taps; Skip hides it and the choice is remembered; footer links the classroom PDF", async () => {
     const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
     await page.goto(`${base}/`);
+    // RULE CHANGE (owner, home redesign): the game is inside a closed box, opened here before each look.
+    const open = () => page.getByTestId("play-guess").locator("> summary").click();
     const box = page.getByTestId("astronomer");
+    await open();
     await box.waitFor();
     await page.getByTestId("astro-guess").first().click();
     assert.match(await page.getByTestId("astro-answer").innerText(), /\S/);
     await page.reload();
+    await open();
     await page.getByTestId("astro-skip").waitFor();
     await page.getByTestId("astro-skip").click();
     await page.reload();
     await page.getByTestId("home-cases").waitFor();
+    await open();
+    await page.getByTestId("surprise-me").waitFor();
     assert.equal(await page.getByTestId("astronomer").count(), 0, "skipped for good");
     const a = page.getByTestId("foot-classroom");
     assert.match(await a.getAttribute("href"), /classroom\.pdf$/);

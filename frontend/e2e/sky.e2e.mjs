@@ -24,6 +24,8 @@ describe("the sky film (offline, shipped films)", () => {
     return page;
   };
   const date = (page) => page.getByTestId("sky-date").innerText();
+  // RULE CHANGE (owner, home redesign): only previous, play, next, time and "Show what changed" stay on view; the rest is under "More controls".
+  const more = (page) => page.getByTestId("sky-controls-more").locator("summary").click();
 
   test("a film is playing on arrival, with no click, and can be paused and stepped", async () => {
     const page = await open();
@@ -46,6 +48,7 @@ describe("the sky film (offline, shipped films)", () => {
     const page = await open();
     await page.getByTestId("sky-frame").waitFor();
     assert.equal(await page.getByTestId("sky-gaia-star").count(), 0);
+    await more(page);
     await page.getByTestId("sky-gaia").check();
     assert.ok((await page.getByTestId("sky-gaia-star").count()) >= 5);
     await page.getByTestId("sky-play").click();
@@ -76,6 +79,7 @@ describe("the sky film (offline, shipped films)", () => {
     const page = await open();
     await page.getByTestId("sky-frame").waitFor();
     await page.getByTestId("sky-play").click();
+    await more(page);
     const at = () => page.getByTestId("sky-zoomed").evaluate((e) => e.style.transform);
     await page.getByTestId("sky-zoom-4").click();
     assert.match(await at(), /scale\(4\) translate\(0%, 0%\)/);
@@ -143,7 +147,12 @@ describe("the sky film (offline, shipped films)", () => {
     test(`a SIMULATED Planet X moves with Earth's parallax, says SIMULATED on the picture and passes axe (${theme}, ${width} px)`, async () => {
       const page = await suite.newPage({ width, height }, { mode: "explore" });
       await page.addInitScript((t) => window.localStorage.setItem("hipparchus.theme", t), theme);
+      // RULE CHANGE (owner, home redesign): the SIMULATED Planet X moved off the home; it is in Tools, behind its own button.
       await page.goto(suite.base + "/?autorun=0");
+      await page.getByTestId("sky-frame").waitFor();
+      assert.equal(await page.getByTestId("sky-sim").count(), 0, "the home offers no simulated body");
+      await page.getByTestId("mode-science").click();
+      await page.getByTestId("sim-tool").click();
       await page.getByTestId("sky-frame").waitFor();
       await page.getByTestId("sky-play").click();
       assert.equal(await page.getByTestId("sky-sim-badge").count(), 0);
@@ -190,6 +199,7 @@ describe("the sky film (offline, shipped films)", () => {
     assert.ok(!asked.some((u) => u.includes(".days.json")));
     const count = async () => Number((await page.getByTestId("sky-caption").innerText()).match(/of (\d+)/)[1]);
     const visits = await count();
+    await more(page);
     await page.getByTestId("sky-step").selectOption("days");
     await page.waitForFunction((n) => Number(document.querySelector('[data-testid="sky-caption"]').textContent.match(/of (\d+)/)?.[1]) > n, visits);
     assert.ok(asked.some((u) => u.includes("barnard.days.json")));
@@ -200,6 +210,7 @@ describe("the sky film (offline, shipped films)", () => {
     const page = await open();
     await page.getByTestId("sky-frame").waitFor();
     assert.equal(await page.getByTestId("sky-known").count(), 0);                      // day view only
+    await more(page);
     await page.getByTestId("sky-step").selectOption("days");
     await page.getByTestId("sky-known").click();
     await page.waitForFunction(() => /unavailable/.test(document.querySelector('[data-testid="sky-known-status"]')?.textContent ?? ""));
@@ -228,6 +239,7 @@ describe("the sky film (offline, shipped films)", () => {
           objects: [{ name: "216 Kleopatra (A880 GB) test object with a long name", ra: Number(q.get("ra")), dec: Number(q.get("dec")), v: 12.8, rate_arcsec_h: 17 }] } });
       });
       await page.getByTestId("sky-frame").waitFor();
+      await more(page);
       await page.getByTestId("sky-step").selectOption("days");
       await page.getByTestId("sky-known").click();
       await page.getByTestId("sky-known-object").waitFor();

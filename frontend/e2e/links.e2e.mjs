@@ -150,8 +150,9 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
     assert.equal(await page.getByTestId("foot-tools").count(), 0, "Tools is in the top bar only");
     assert.equal(await page.getByTestId("privacy-details").count(), 0);
     assert.match(await page.getByTestId("foot-privacy").innerText(), /No cookies, no accounts, no analytics/);
-    assert.equal(await page.getByText("Pick a star", { exact: true }).count(), 1, "one Pick a star, the button");
-    assert.match(await page.locator("#gallery-h").innerText(), /Stars with ready answers/);
+    // RULE CHANGE (owner, home redesign): "Pick a star" is gone and the cards are headed "Three stars, three answers".
+    assert.equal(await page.getByText("Pick a star", { exact: true }).count(), 0);
+    assert.match(await page.locator("#gallery-h").innerText(), /Three stars, three answers/);
     await page.close();
   });
 });

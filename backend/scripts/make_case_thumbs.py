@@ -20,6 +20,8 @@ OUT = ROOT / "frontend" / "src" / "caseThumbs.json"
 SIZE = 288
 # Display name of each card star.
 STAR = {"rw_aur": "RW Aurigae", "barnard": "Barnard's Star", "wise0855": "WISE 0855-0714"}
+# Stars too faint to see on a scale that ends at the brightest pixel, and how far above the source's own peak that scale ends instead.
+FAINT = {"wise0855": 2.0}
 
 
 # Resize a rendered PNG to the thumbnail size and encode it as WebP.
@@ -48,31 +50,41 @@ def build() -> tuple[dict, dict[str, bytes]]:
             i = max(range(len(comps)), key=lambda k: abs(comps[k].get("significance") or 0))
         else:
             i = None
+        import numpy as np
+        from hipparchus import render
+        A = api._get(aid)
         if i is not None:
             p = comps[i]
-            ia = c.get(f"/analysis/{aid}/pair/{i}/a.png").content
-            ib = c.get(f"/analysis/{aid}/pair/{i}/b.png").content
             ea, eb = eps[p["a"]], eps[p["b"]]
+            pair = (A["comparisons"] + A["null_tests"])[i]
+            images = [pair["_arrays"]["a"], pair["_arrays"]["b"]]
             note = "the pair the card talks about"
         else:
             ordered = sorted(r["epochs"], key=lambda e: e["mjd"])
             ea, eb = ordered[0], ordered[-1]
-            ia = c.get(f"/analysis/{aid}/epoch/{ea['obs_id']}.png").content
-            ib = c.get(f"/analysis/{aid}/epoch/{eb['obs_id']}.png").content
+            images = None
             note = "first and last exposure; flagged pixels are marked"
-        files[f"{tid}_a.webp"], files[f"{tid}_b.webp"] = _webp(ia), _webp(ib)
-        if i is None:   # the refused star: a second pair without the red marks (the home shows it by default; "Show ignored pixels" swaps in the marked one)
-            import numpy as np
-            from hipparchus import render
-            A = api._get(aid)
-            lim = A["_limits"] if "_limits" in A else render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in A["_epochs"] if e.usable] or [A["_epochs"][0].image])
-            for tag, e in (("a", next(x for x in A["_epochs"] if x.obs_id == ea["obs_id"])), ("b", next(x for x in A["_epochs"] if x.obs_id == eb["obs_id"]))):
-                img = np.nan_to_num(e.image, nan=lim[0], posinf=lim[1], neginf=lim[0])
-                files[f"{tid}_{tag}_clean.webp"] = _webp(render.epoch_png(img, np.zeros_like(e.bad), e.x, e.y, lim))
+        full = [next(x for x in A["_epochs"] if x.obs_id == e["obs_id"]) for e in (ea, eb)]
+        # One scale for both pictures of a card, so the pair compares like with like.
+        if images is None:
+            images = [np.nan_to_num(e.image, nan=np.nan) for e in full]
+            usable = [np.where(e.bad, np.nan, e.image) for e in A["_epochs"] if e.usable]
+            lim = render.stretch_limits(*(usable or [A["_epochs"][0].image]))
+        else:
+            lim = render.stretch_limits(*images)
+        if tid in FAINT:   # a faint source: the shared scale starts at the sky level and ends at the source, so one bright pixel does not turn the card black
+            joined = np.concatenate([np.asarray(x)[np.isfinite(x)].ravel() for x in images])
+            peak = max(float(np.nanmax(x[x.shape[0] // 2 - 2:x.shape[0] // 2 + 3, x.shape[1] // 2 - 2:x.shape[1] // 2 + 3])) for x in images)
+            sky = float(np.percentile(joined, 50))
+            lim = (sky, sky + FAINT[tid] * (peak - sky))
+        for tag, e, image in zip(("a", "b"), full, images):
+            filled = np.nan_to_num(image, nan=lim[0], posinf=lim[1], neginf=lim[0])
+            files[f"{tid}_{tag}.webp"] = _webp(render.epoch_png(image, e.bad, e.x, e.y, lim))
+            files[f"{tid}_{tag}_clean.webp"] = _webp(render.epoch_png(filled, np.zeros_like(e.bad), e.x, e.y, lim))
         meta[tid] = {"star": STAR[tid], "a": {"file": f"{tid}_a.webp", "date": ea["date_obs"][:10], "obs_id": ea["obs_id"]},
                      "b": {"file": f"{tid}_b.webp", "date": eb["date_obs"][:10], "obs_id": eb["obs_id"]},
-                     "wavelength_um": round(ea["wavelength_um"], 3), "note": note,
-                     **({"clean": {"a": f"{tid}_a_clean.webp", "b": f"{tid}_b_clean.webp"}} if i is None else {})}
+                     "wavelength_um": round(ea["wavelength_um"], 3), "detector": t["detector"].split("-")[-1], "note": note,
+                     "clean": {"a": f"{tid}_a_clean.webp", "b": f"{tid}_b_clean.webp"}}
     return meta, files
 
 

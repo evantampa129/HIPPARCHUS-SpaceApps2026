@@ -1,6 +1,7 @@
 // D1-D6 browser test: the Explore home and result (mockups A and C) and the Science result (mockup B), OFFLINE on the SYNTHETIC dataset.
 // Word budgets: Home <= 180 words, the Explore result panel <= 60 words. Layout is also checked at 390 and 320 px.
 //   npm run build && node --test e2e/design.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -48,7 +49,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
 
   test("Explore home: hero with the watermarked symbol, one primary action, three cases, at most 180 words", async () => {
     const page = await home({ width: 1300, height: 1000 });
-    assert.equal(await page.getByTestId("pick-star").count(), 1);   // RULE CHANGE (owner): "Start with RW Aur" is replaced by "Pick a star" and "60-second tour"
+    assert.equal(await page.getByTestId("pick-star").count(), 0);   // RULE CHANGE (owner, home redesign): the button only scrolled to the cards, which now follow the introduction
     assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count(), 3);
     assert.match(await page.getByTestId("topbar").innerText(), /AI-generated/);   // the symbol sits in the top bar, next to the hero. RULE CHANGE (owner): the AI symbol carries a visible watermark
@@ -62,20 +63,29 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     assert.ok(n <= 260, `Home has ${n} words, the budget is 260`);
     // RULE CHANGE (owner): the cards carry two real thumbnails with dates and no More line; the µm unit is checked in the hero caption
     assert.equal(await page.getByTestId("home-cases").locator("article.case img").count() >= 6, true, "every card shows a real before and after thumbnail");
-    assert.match(await page.getByTestId("hero").innerText(), /0\.76 µm/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
+    // RULE CHANGE (owner, home redesign): the blinking pair above the cards repeated the first card; the unit is read on the card itself.
+    assert.match(await page.getByTestId("case-rw_aur").innerText(), /0\.76 µm/, "the unit stays µm (upper-casing it gives the Greek capital Mu)");
     await page.close();
   });
 
-  test("at 390 px the hero picture is at least 200 px wide and its caption runs the screen width, with no sideways scroll", async () => {
-    // RULE CHANGE (owner): the 120 px picture and its narrow caption column were not readable.
-    const page = await home({ width: 390, height: 900 });
-    const m = await page.evaluate(() => { const f = document.querySelector("[data-testid=hero-blink]");
-      const s = f.querySelector(".blink-stack").getBoundingClientRect(), c = f.querySelector("figcaption").getBoundingClientRect();
-      return { stack: s.width, caption: c.width, doc: document.documentElement.scrollWidth }; });
-    assert.ok(m.stack >= 200, `the hero picture is ${m.stack} px wide`);
-    assert.ok(m.caption >= 300, `the caption column is ${m.caption} px wide`);
-    assert.ok(m.doc <= 390, `the page scrolls sideways (${m.doc} px)`);
-    await page.close();
+  // RULE CHANGE (owner, home redesign): the home's picture is the film, no longer the blinking pair; the same two limits are asked of it, on the first screen.
+  test("at 390x844 and 1280x800 the film and its caption are wholly on the first screen, at least 200 px wide, with no sideways scroll", async () => {
+    for (const [width, height, budget] of [[390, 844, 3800], [1280, 800, 2600]]) {
+      const page = await home({ width, height });
+      await page.getByTestId("sky-frame").waitFor();
+      await page.getByTestId("case-rw_aur").locator("img").first().waitFor();
+      const m = await page.evaluate(() => { const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const buttons = [...document.querySelectorAll("button, a.btn, input[type=submit]")].filter((e) => !e.closest("details:not([open])") && e.getClientRects().length).length;
+        return { picture: box("[data-testid=sky-frame]").width, bottom: box("[data-testid=sky-caption]").bottom, caption: box("[data-testid=sky-caption]").width, buttons,
+          doc: document.documentElement.scrollWidth, tall: document.documentElement.scrollHeight }; });
+      assert.ok(m.picture >= 200, `the picture is ${m.picture} px wide`);
+      assert.ok(m.bottom <= height, `the caption ends at ${m.bottom} px of ${height}`);
+      assert.ok(m.caption >= (width < 500 ? 300 : 320), `the caption column is ${m.caption} px wide`);
+      assert.ok(m.doc <= width, `the page scrolls sideways (${m.doc} px)`);
+      assert.ok(m.buttons <= 12, `${m.buttons} buttons are on view at the start`);
+      assert.ok(m.tall <= budget, `the page is ${m.tall} px tall, the budget is ${budget}`);
+      await page.close();
+    }
   });
 
   test("every top-bar tab is fully inside the screen at 390 and 320 px (none cut off at the edge)", async () => {
@@ -167,7 +177,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     const t0 = Date.now();
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 110000 });
     const sec = (Date.now() - t0) / 1000;
     console.log(`landing to first explained result at 390 px: ${sec.toFixed(1)} s`);

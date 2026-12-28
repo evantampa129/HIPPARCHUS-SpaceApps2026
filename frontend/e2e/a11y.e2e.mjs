@@ -306,7 +306,7 @@ describe("Accessibility audit (offline, DOM level)", { skip: required ? false : 
       assert.ok(r.marks >= 1 && r.watermarks >= 1, "the visible AI symbol must carry the watermark");
       assert.ok(r.imgs.every((i) => i.ok), "a logo did not load");
       assert.ok(r.imgs.every((i) => i.right <= w + 1), "a logo is cut off");
-      assert.ok(r.text.includes("Pick a star"));   // RULE CHANGE (owner): the hero has one button; the tour is a footer link
+      assert.ok(r.text.includes("Has this star really changed?"));   // RULE CHANGE (owner, home redesign): the hero's button is gone; its question heads the three answers
       assert.ok(/AI-generated/.test(r.text), "the watermark is part of the hero's visible text");
       assert.equal(r.footer.split("Logos are AI-generated.").length - 1, 1, "the footer credits say it once");
       assert.ok(!r.text.includes("The universe is never still"), "U2: the team line is in the footer only");

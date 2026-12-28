@@ -1,5 +1,6 @@
 // Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stageb0.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -47,7 +48,7 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     const buttons = pg.getByTestId("suggested-pair");
     await buttons.first().waitFor();
@@ -92,7 +93,7 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
         if (!/\/api\/(analyze|explore\/stored_preset)/.test(res.url()) || !(res.headers()["content-type"] ?? "").includes("json")) return;
         try { for (const e of (await res.json()).epochs ?? []) if (e.date_obs) days.add(e.date_obs.slice(0, 10)); } catch { /* not an analysis */ }
       });
-      if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+      if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
       await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
       await pg.waitForTimeout(900);
       await openEverything(pg);

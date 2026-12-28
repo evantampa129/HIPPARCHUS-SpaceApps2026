@@ -2,6 +2,7 @@
 // aborted by the browser, so a pass proves the journey needs no network. It runs on demo/offline when that exists, else on the committed SYNTHETIC dataset (generated pixels, non-evidentiary).
 //   npm run build && npm run test:e2e:demo
 // HIPPARCHUS_E2E_REQUIRED=1 turns a missing prerequisite into a failure instead of a skip.
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button); the second search box ("Find star") was removed; the film's one box does its work through "Find our answer". What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -259,8 +260,8 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     });
     await pg.goto(`${base}/`);
     await pg.getByText("RW Aurigae").first().waitFor({ timeout: 30000 });   // the list of stars is loaded before a position is typed
-    const search = pg.getByTestId("star-search").locator("input");
-    await search.fill("76.9562 30.4012"); await search.press("Enter");
+    const search = pg.getByTestId("sky-input");
+    await search.fill("76.9562 30.4012"); await pg.getByTestId("sky-answer").click();
     const offer = pg.getByTestId("open-stored-offer");
     await offer.waitFor({ timeout: 60000 });
     assert.match(await offer.innerText(), /^Open the stored result for RW Aurigae \(4 epochs\)$/);
@@ -285,8 +286,8 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.route("**/api/observations**", () => { /* never answered: the live search you started is still going */ });
     await pg.goto(`${base}/`);
     await pg.getByText("RW Aurigae").first().waitFor({ timeout: 30000 });   // the list of stars is loaded before a position is typed
-    const search = pg.getByTestId("star-search").locator("input");
-    await search.fill("76.9562 30.4012"); await search.press("Enter");
+    const search = pg.getByTestId("sky-input");
+    await search.fill("76.9562 30.4012"); await pg.getByTestId("sky-answer").click();
     // A typed position first asks for a click; the live search is started with it and then never answers.
     await pg.getByTestId("start-live-run").click();
     const offer = pg.getByTestId("open-stored-offer");
@@ -319,7 +320,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     assert.ok(box.x >= 0 && box.x + box.width <= 390 && wb.x >= 0 && wb.x + wb.width <= 390, `fits at 390 px: ${JSON.stringify({ box, wb })}`);
     assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= 390), true, "no sideways scroll");
     release();
-    await pg.getByTestId("star-search").waitFor({ timeout: 60000 });
+    await pg.getByTestId("sky-input").waitFor({ timeout: 60000 });
     await pg.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 5000 });
     await pg.close();
   });
@@ -333,7 +334,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     await pg.locator("#boot").waitFor({ state: "visible", timeout: 20000 });
     assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector("#boot img:not(.on-light)")).animationName), "none");
     release();
-    await pg.getByTestId("star-search").waitFor({ timeout: 60000 });
+    await pg.getByTestId("sky-input").waitFor({ timeout: 60000 });
     await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => { await new Promise((x) => setTimeout(x, 2500)); await r.fallback(); });
     await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -363,12 +364,14 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     });
     await pg.goto(`${base}/`);
     // "Surprise me" draws only from stars whose result this server stores (never the live presets): here that is RW Aurigae alone.
+    // RULE CHANGE (owner, home redesign): "Surprise me" is inside the closed "guess before you see" box.
+    await pg.getByTestId("play-guess").locator("> summary").click();
     await pg.getByTestId("surprise-me").click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     assert.equal(new URL(pg.url()).searchParams.get("star"), "rw_aur");
     assert.equal(live, 0, "Surprise me made no live request");
     await pg.goto(`${base}/`);
-    await pg.getByTestId("case-rw_aur").getByRole("button").first().click();
+    await pg.getByTestId("case-rw_aur").getByRole("link").first().click();
     const busy = pg.getByTestId("busy");
     await busy.waitFor();
     assert.match(await busy.innerText(), /Loading a stored result/);
@@ -383,10 +386,10 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   test("round 1c: Find star never changes the view the visitor chose, and a stored-star link in Explore shows its note together with the result", async () => {
     const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await pg.goto(`${base}/`);
-    const search = pg.getByTestId("star-search").locator("input");
+    const search = pg.getByTestId("sky-input");
     await pg.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "RW Aur", otype: null, resolver: "test", ra: 76.956, dec: 30.401, ra_j2000: 76.956, dec_j2000: 30.401, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
     for (const q of ["RW Aur", "76.9562 30.4012"]) {
-      await search.fill(q); await search.press("Enter");
+      await search.fill(q); await pg.getByTestId("sky-answer").click();
       await pg.waitForTimeout(4000);
       assert.equal(await pg.getByTestId("mode-explore").count(), 0, `still the simple view after searching "${q}"`);
       assert.equal(await pg.evaluate(() => window.localStorage.getItem("hipparchus.mode")), "explore", "the remembered view is still the one the visitor chose");

@@ -1,5 +1,6 @@
 // Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stagea8.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,7 +37,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     return pg;
   };
@@ -97,7 +98,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     assert.match(await pg.getByTestId("plain-answer").innerText(), /comparison star differs/, "the headline pair keeps its own sentence");
     const buttons = pg.getByTestId("suggested-pair");
@@ -202,7 +203,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.match(new URL(pg.url()).search, /^\?example=moving$/, `the address names the example alone: ${pg.url()}`);
     // The path a visitor takes: the logo goes home, RW Aurigae is opened from the gallery, and the address names the star and no longer the example.
     await pg.getByTestId("brand-home").click();
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     await pg.waitForTimeout(900);
     assert.ok(new URL(pg.url()).searchParams.get("star") === "rw_aur" && !new URL(pg.url()).searchParams.has("example"), `star=rw_aur and no example= in ${pg.url()}`);
@@ -248,7 +249,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
         const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
         // The offline dataset has no WISE 0855 files, so for it the page gets the RW Aurigae numbers: this test reads the TEXT the page draws around a result, not the star's numbers (those are checked in pytest).
         await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch({ url: star === "wise0855" ? `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` : r.request().url() }); await r.fulfill({ response: res }); });
-        if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+        if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
         await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
         await pg.waitForTimeout(900);
         await openEverything(pg);
@@ -308,7 +309,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await snap(mode, "home", async (pg) => { await pg.goto(`${base}/?autorun=0`); await pg.waitForTimeout(1500); });
       for (const star of ["rw_aur", "barnard"]) {
         await snap(mode, star, async (pg) => {
-          if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+          if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
           await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
         });
       }
