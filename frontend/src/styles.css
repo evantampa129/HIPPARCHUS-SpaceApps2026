@@ -937,16 +937,16 @@ small, sup, sub { font-size: max(12px, 0.85em); }
   .how-steps { gap: 8px; }
   .how-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; }
   .how-step .how-icon { grid-row: span 2; }
-  .home-cases .cases { gap: 12px; }
+  .home-cases .cases { gap: 8px; }
   .home-cases .cases-h { margin-bottom: 8px; }
   .home-cases .case p, .home-cases .case h3 { margin: 0; }
   .site-footer .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 12px 0 8px; }
   .site-footer .foot-cols section[aria-labelledby="fc-nasa"], .site-footer .foot-cols section[aria-labelledby="fc-credits"] { grid-column: 1 / -1; }
   .site-footer .foot-nav { gap: 0 16px; margin-bottom: 8px; }
-  .how-step { grid-template-columns: minmax(0, 1fr); padding-block: 8px; }
+  .how-step { grid-template-columns: minmax(0, 1fr); padding-block: 4px; }
   .how-step .how-icon { display: none; }
   .home-cases .thumbs { max-width: 216px; margin-inline: auto; }
-  .home-cases .case { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center; }
+  .home-cases .case { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center; padding-block: 10px; }
   .home-cases .case > * { grid-column: 1 / -1; }
   .home-cases .case > h3 { grid-column: 1; }
   .home-cases .case > .case-star { grid-column: 2; }
@@ -954,8 +954,10 @@ small, sup, sub { font-size: max(12px, 0.85em); }
   .site-footer .foot-nav a[data-testid="foot-fooled"] { display: none; }
   .sky-player .sky-form .sky-where { flex: 1 1 180px; }
   .sky-player .sky-form > button { flex: 0 0 auto; width: auto; }
-  .site-footer .foot-cols section[aria-labelledby="fc-judges"], .site-footer .foot-cols section[aria-labelledby="fc-teachers"], .site-footer .foot-cols section[aria-labelledby="fc-privacy"] { grid-column: 1 / -1; }
+  /* Teachers and Privacy share a row: fonts differ between machines, so the height budget keeps a margin. */
+  .site-footer .foot-cols section[aria-labelledby="fc-judges"] { grid-column: 1 / -1; }
   .site-footer .foot-cols section[aria-labelledby="fc-judges"] { display: flex; flex-wrap: wrap; column-gap: 16px; }
   .site-footer .foot-cols section[aria-labelledby="fc-judges"] .foot-h { flex: 1 1 100%; }
-  .answers-head { margin-top: 16px; }
+  .answers-head { margin-top: 8px; }
+  .how { margin-top: 16px; }
 }
