@@ -94,6 +94,9 @@ describe("Candidates tab", { skip: required ? false : (missing ?? false) }, () =
     assert.match(text, /Not a discovery \(is_discovery = false\)/);
     assert.equal(await page.locator("figure").count(), 3);
     assert.match(text, /nominal significance, not calibrated/);
+    assert.match(await page.getByTestId("cand-why").innerText(), /threshold of 5/);
+    assert.match(await page.getByTestId("cand-checks").innerText(), /Negative controls against a rule fixed in advance: not run/);
+    assert.match(await page.getByTestId("cand-next").innerText(), /Next step: .+/);
     const point = page.locator("figure").first().locator("[data-point]").first();
     await point.focus();
     assert.match(await page.locator("figure").first().locator("[data-tooltip]").innerText(), /nominal significance .* \(uncalibrated\)/);

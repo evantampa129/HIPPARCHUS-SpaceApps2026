@@ -6,6 +6,7 @@ import CandidateCharts from "./CandidateCharts";
 import CutoutInspector from "./CutoutInspector";
 import CandidateEvidence from "./CandidateEvidence";
 import { DEFAULT_VIEW, SortKey, ViewState, fromQuery, visibleRows, withQuery } from "./candidateView";
+import { checksOf, nextStep, whyListed } from "./candidateChecks";
 
 // Candidate Explorer: a read-only view of the stored candidate evidence. Nothing is
 // computed here. A candidate is not a discovery, and the "nominal significance" is an
@@ -39,6 +40,10 @@ interface Detail extends Summary {
   notice: string; measurements: Measurement[]; limitations: string[]; statistic: Record<string, unknown>;
   investigation: InvestigationEntry[]; provenance: Provenance[];
 }
+
+// What the checks block reads from a candidate's detail.
+const checkInput = (d: Detail) => ({ reasons: d.status.status_reasons, threshold: typeof d.statistic.threshold === "number" ? d.statistic.threshold : null,
+  max: d.measurements.reduce<number | null>((m, x) => x.nominal_significance === null ? m : Math.max(m ?? 0, Math.abs(x.nominal_significance)), null), flagged: d.measurements.filter((m) => m.quality_note).length, measurements: d.measurements.length });
 
 // Colour is never the only signal: every badge has a symbol and the status name.
 const BADGE: Record<ScientificStatus, { symbol: string; color: string }> = {
@@ -188,6 +193,11 @@ export default function CandidateExplorer() {
                 </>
               )}
               {detail.status.note && <p className="sub">{detail.status.note}</p>}
+
+              <h3>Why it is listed, what was checked, what comes next</h3>
+              <p data-testid="cand-why">{whyListed(checkInput(detail))}</p>
+              <ul data-testid="cand-checks">{checksOf(checkInput(detail)).map((c) => <li key={c.name}>{c.name}: <b>{c.result}</b></li>)}</ul>
+              <p data-testid="cand-next"><b>Next step:</b> {nextStep(checkInput(detail))}</p>
 
               <h3>Measurements ({detail.measurements.length})</h3>
               <div className="cx-scroll" role="region" aria-label="Measurements table, scrolls sideways" tabIndex={0}>
