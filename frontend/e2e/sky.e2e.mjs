@@ -72,7 +72,7 @@ describe("the sky film (offline, shipped films)", () => {
     await page.close();
   });
 
-  test("the picture can be magnified and moved with the keyboard, the stars read as a list, and the position taken to the measurement", async () => {
+  test("the picture can be magnified and moved with the keyboard, and the stars read as a list", async () => {
     const page = await open();
     await page.getByTestId("sky-frame").waitFor();
     await page.getByTestId("sky-play").click();
@@ -87,10 +87,55 @@ describe("the sky film (offline, shipped films)", () => {
     await page.getByTestId("sky-gaia").check();
     await page.getByTestId("sky-gaia-list").locator("summary").click();
     assert.match(await page.getByTestId("sky-gaia-list").locator("li").first().innerText(), /G \d+\.\d: \d+″ (east|west), \d+″ (north|south) of the centre/);
+    await page.close();
+  });
+
+  // Which positions can be measured depends on what the server holds, and a fresh checkout holds no cached cutouts.
+  // So the server's answer is fixed here, both ways, instead of being read from the machine that runs the test.
+  const openWith = async (change) => {
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    for (const [path, edit] of Object.entries(change)) await page.route(new RegExp(`/api/${path}(\\?|$)`), async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: edit(await response.json()) });
+    });
+    await page.goto(suite.base + "/?autorun=0");
+    await page.getByTestId("sky-frame").waitFor();
+    return page;
+  };
+
+  test("a server that can fetch new positions offers to measure the film's position", async () => {
+    const page = await openWith({ fov: (limits) => ({ ...limits, stored_only: false }) });
     const href = await page.getByTestId("sky-measure").getAttribute("href");
     assert.match(href, /ra=269\.4463&dec=4\.7667&detector=SPHEREx-D6$/);
     await page.getByTestId("sky-measure").click();
     await page.waitForURL(/detector=SPHEREx-D6/);
+    await page.close();
+  });
+
+  test("a stored-only server with nothing stored at the position offers no measurement", async () => {
+    const answered = [];
+    const page = await openWith({
+      fov: (limits) => { answered.push("fov"); return { ...limits, stored_only: true }; },
+      targets: (body) => { answered.push("targets"); const bare = (t) => ({ ...t, evidence: false, stored_epochs: 0 }); return Array.isArray(body) ? body.map(bare) : { ...body, targets: body.targets.map(bare) }; },
+    });
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual([...new Set(answered)].sort(), ["fov", "targets"]);
+    assert.equal(await page.getByTestId("sky-measure").count(), 0);
+    await page.close();
+  });
+
+  test("while the first film is on its way, what follows it stays below the first screen", async () => {
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(/\/sky\/index\.json$/, async (route) => { await held; await route.continue(); });
+    await page.goto(suite.base + "/?autorun=0");
+    await page.getByTestId("hero").waitFor({ state: "attached" });
+    const top = () => page.getByTestId("hero").evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(await top() >= 844, `the introduction starts at ${await top()} px before the film arrives`);
+    release();
+    await page.getByTestId("sky-frame").waitFor();
+    assert.ok(await top() >= 844);
     await page.close();
   });
 

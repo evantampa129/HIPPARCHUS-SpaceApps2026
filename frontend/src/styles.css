@@ -859,6 +859,7 @@ small, sup, sub { font-size: max(12px, 0.85em); }
 
 /* The sky film (SkyPlayer.tsx): the picture stays square and as large as the column allows. */
 .sky-form { align-items: flex-end; margin-bottom: 8px; }
+.sky-player.waiting { min-height: 100vh; }
 .sky-where { flex: 1 1 260px; }
 .sky-where input { width: 100%; }
 .sky-player .preset[aria-pressed="true"] { background: var(--btn-hi); border-color: var(--btn-hi-line); color: var(--btn-hi-text); }
