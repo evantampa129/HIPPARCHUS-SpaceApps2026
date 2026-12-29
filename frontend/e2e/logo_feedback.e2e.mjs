@@ -31,7 +31,7 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
 
   // Open the home page at the given size and mode.
   const home = async (viewport, mode = "explore") => {
-    const page = await suite.newPage(viewport, { mode });
+    const page = await suite.newPage(viewport, { mode, folds: "open" });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
     return page;

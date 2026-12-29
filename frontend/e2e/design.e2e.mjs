@@ -30,7 +30,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
 
   // Open the home page at the given size and mode.
   const home = async (viewport, mode = "explore") => {
-    const page = await suite.newPage(viewport, { mode });
+    const page = await suite.newPage(viewport, { mode, folds: "open" });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
     if (mode === "explore") { await page.getByTestId("sky-frame").waitFor(); await page.getByTestId("home-cases").locator("article.case img").nth(5).waitFor(); }   // both load after the page
@@ -68,19 +68,25 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     await page.close();
   });
 
-  // RULE CHANGE (owner, home redesign): the home's picture is the film, no longer the blinking pair; the same two limits are asked of it, on the first screen.
-  test("at 390x844 and 1280x800 the film and its caption are wholly on the first screen, at least 200 px wide, with no sideways scroll", async () => {
+  // RULE CHANGE (owner, one first screen): the first screen holds the title, one sentence, one large button and one real SPHEREx picture; the film and the
+  // search follow directly. Before, the film and its caption had to be wholly on the first screen. The button, width, scroll and page height limits stay.
+  test("at 390x844 and 1280x800 the title, sentence, button and picture are wholly on the first screen, folds closed, with no sideways scroll", async () => {
     for (const [width, height, budget] of [[390, 844, 3800], [1280, 800, 2600]]) {
-      const page = await home({ width, height });
+      const page = await suite.newPage({ width, height }, { mode: "explore" });
+      await page.goto(`${base}/?autorun=0`);
       await page.getByTestId("sky-frame").waitFor();
-      await page.getByTestId("case-rw_aur").locator("img").first().waitFor();
+      await page.waitForFunction(() => document.querySelector("[data-testid=hero-picture]").complete);
       const m = await page.evaluate(() => { const box = (s) => document.querySelector(s).getBoundingClientRect();
-        const buttons = [...document.querySelectorAll("button, a.btn, input[type=submit]")].filter((e) => !e.closest("details:not([open])") && e.getClientRects().length).length;
-        return { picture: box("[data-testid=sky-frame]").width, bottom: box("[data-testid=sky-caption]").bottom, caption: box("[data-testid=sky-caption]").width, buttons,
-          doc: document.documentElement.scrollWidth, tall: document.documentElement.scrollHeight }; });
-      assert.ok(m.picture >= 200, `the picture is ${m.picture} px wide`);
-      assert.ok(m.bottom <= height, `the caption ends at ${m.bottom} px of ${height}`);
-      assert.ok(m.caption >= (width < 500 ? 300 : 320), `the caption column is ${m.caption} px wide`);
+        const shown = [...document.querySelectorAll("button, a.btn, input[type=submit]")].filter((e) => !e.closest("details:not([open])") && e.getClientRects().length);
+        return { title: box("h1").top, button: box("[data-testid=fooled-open]"), picture: box("[data-testid=hero-picture]"), film: box("[data-testid=sky-player]").top,
+          buttons: shown.length, primary: shown.filter((e) => e.classList.contains("primary")).length,
+          open: document.querySelectorAll("details[open]").length, doc: document.documentElement.scrollWidth, tall: document.documentElement.scrollHeight }; });
+      assert.ok(m.title >= 0 && m.button.bottom <= height && m.picture.bottom <= height, `button ends at ${m.button.bottom}, picture at ${m.picture.bottom} of ${height}`);
+      assert.ok(m.button.height >= 64 && m.button.width >= 250, "the button is large");
+      assert.ok(m.picture.width >= 200, `the picture is ${m.picture.width} px wide`);
+      assert.ok(m.film >= m.picture.bottom, "the film follows the first screen's content");
+      assert.equal(m.primary, 1, "nothing competes with the button");
+      assert.equal(m.open, 0, "both folds are closed on arrival");
       assert.ok(m.doc <= width, `the page scrolls sideways (${m.doc} px)`);
       assert.ok(m.buttons <= 12, `${m.buttons} buttons are on view at the start`);
       assert.ok(m.tall <= budget, `the page is ${m.tall} px tall, the budget is ${budget}`);
@@ -132,7 +138,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
   });
 
   test("Explore result: stage with three comparison modes, a one-number panel under 60 words, Science one click away", async () => {
-    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await page.goto(`${base}/?${PRESET}`);
     await page.getByTestId("result-view").waitFor({ timeout: 60000 });
     const stage = page.getByTestId("stage");
@@ -164,7 +170,7 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
 
   test("Explore result fits at 390 and 320 px", async () => {
     for (const width of [390, 320]) {
-      const page = await suite.newPage({ width, height: 900 }, { mode: "explore" });
+      const page = await suite.newPage({ width, height: 900 }, { mode: "explore", folds: "open" });
       await page.goto(`${base}/?${PRESET}`);
       await page.getByTestId("result-view").waitFor({ timeout: 60000 });
       const r = await page.evaluate(overflowProbe);
@@ -173,10 +179,12 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     }
   });
 
-  test("P2: at 390 px a first-time visitor reaches an explained result in under 120 s with one tap on a baked case", async () => {
+  // RULE CHANGE (owner, one first screen): the baked cases moved under "More stars", so it is two taps where it was one.
+  test("P2: at 390 px a first-time visitor reaches an explained result in under 120 s with two taps: More stars, then a baked case", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     const t0 = Date.now();
     await page.goto(`${base}/?autorun=0`);
+    await page.getByTestId("home-stars").locator("> summary").click();
     await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 110000 });
     const sec = (Date.now() - t0) / 1000;

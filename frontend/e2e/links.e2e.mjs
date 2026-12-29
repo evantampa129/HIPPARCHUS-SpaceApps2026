@@ -24,7 +24,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
   // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
   // Open a new page in the Explore layout.
-  const explore = (vp = { width: 1300, height: 1000 }) => suite.newPage(vp, { mode: "explore" });
+  const explore = (vp = { width: 1300, height: 1000 }) => suite.newPage(vp, { mode: "explore", folds: "open" });
 
   test("item 13: a link with the position of a stored star opens its stored result; no archive search is made", async () => {
     for (const q of ["ra=76.956&dec=30.401&detector=SPHEREx-D1", "ra=76.9563&dec=30.4012&detector=SPHEREx-D1", "ra=76.956&dec=30.401"]) {

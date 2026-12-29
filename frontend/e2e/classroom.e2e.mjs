@@ -16,7 +16,7 @@ describe("classroom mode (offline)", () => {
   after(async () => { await suite?.stop(); });
 
   const open = async (theme, width, height) => {
-    const page = await suite.newPage({ width, height }, { mode: "explore" });
+    const page = await suite.newPage({ width, height }, { mode: "explore", folds: "open" });
     await page.addInitScript((t) => window.localStorage.setItem("hipparchus.theme", t), theme);
     await page.goto(suite.base + "/?autorun=0#classroom");
     await page.getByTestId("classroom").waitFor();
@@ -85,7 +85,7 @@ describe("classroom mode is off by default (offline)", () => {
   after(async () => { await suite?.stop(); });
 
   test("no footer link, no buttons, and the write routes answer 404", async () => {
-    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore", folds: "open" });
     await page.goto(suite.base + "/?autorun=0");
     await page.getByTestId("foot-classroom").waitFor();
     await page.waitForLoadState("networkidle");

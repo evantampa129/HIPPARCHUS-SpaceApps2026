@@ -26,7 +26,7 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
 
   for (const [label, only] of [["first five", ["1.10", "1.20", "1.30", "1.40", "1.50"]], ["no comparison star", ["1.10", "1.60", "1.50"]]]) {
   test(`0.3: every valid RW Aurigae pair (${label}), opened one by one, gives a reason that matches its own numbers`, async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     // Calibration floors used for every pair of this test.
     const F = { calibration_floor: 0.0234, calibration_floor_conservative: 0.1003 };
     // ratio -> the pair's own numbers; the ratio identifies the pair on the page
@@ -87,7 +87,7 @@ describe("Item 0 of the final list on the SYNTHETIC offline dataset", { skip: re
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const problems = [];
     for (const mode of ["explore", "science"]) for (const star of ["rw_aur", "barnard"]) {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
       const days = new Set();
       pg.on("response", async (res) => {
         if (!/\/api\/(analyze|explore\/stored_preset)/.test(res.url()) || !(res.headers()["content-type"] ?? "").includes("json")) return;

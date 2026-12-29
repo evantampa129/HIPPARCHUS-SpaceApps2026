@@ -25,7 +25,8 @@ describe("the sky film (offline, shipped films)", () => {
   };
   const date = (page) => page.getByTestId("sky-date").innerText();
   // RULE CHANGE (owner, home redesign): only previous, play, next, time and "Show what changed" stay on view; the rest is under "More controls".
-  const more = (page) => page.getByTestId("sky-controls-more").locator("summary").click();
+  // RULE CHANGE (owner, one first screen): time, "Show what changed", the ready-made stars and "Measure this position" are under "More controls" too.
+  const more = async (page) => { const d = page.getByTestId("sky-controls-more"); await d.waitFor(); if (!(await d.evaluate((n) => n.open))) await d.locator("> summary").click(); };
 
   test("a film is playing on arrival, with no click, and can be paused and stepped", async () => {
     const page = await open();
@@ -34,6 +35,7 @@ describe("the sky film (offline, shipped films)", () => {
     await page.waitForFunction((d) => document.querySelector('[data-testid="sky-date"]').textContent !== d, first);
     await page.getByTestId("sky-play").click();
     assert.equal(await page.getByTestId("sky-play").innerText(), "Play");
+    await more(page);
     await page.getByTestId("sky-scrub").fill("0");
     const a = await date(page), src = await page.getByTestId("sky-frame").getAttribute("src");
     await page.getByRole("button", { name: "Next picture" }).click();
@@ -109,6 +111,7 @@ describe("the sky film (offline, shipped films)", () => {
 
   test("a server that can fetch new positions offers to measure the film's position", async () => {
     const page = await openWith({ fov: (limits) => ({ ...limits, stored_only: false }) });
+    await more(page);
     const href = await page.getByTestId("sky-measure").getAttribute("href");
     assert.match(href, /ra=269\.4463&dec=4\.7667&detector=SPHEREx-D6$/);
     await page.getByTestId("sky-measure").click();
@@ -128,15 +131,16 @@ describe("the sky film (offline, shipped films)", () => {
     await page.close();
   });
 
+  // RULE CHANGE (owner, one first screen): the introduction now stands above the film; what follows the film is the why, who and how.
   test("while the first film is on its way, what follows it stays below the first screen", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     let release;
     const held = new Promise((resolve) => { release = resolve; });
     await page.route(/\/sky\/index\.json$/, async (route) => { await held; await route.continue(); });
     await page.goto(suite.base + "/?autorun=0");
-    await page.getByTestId("hero").waitFor({ state: "attached" });
-    const top = () => page.getByTestId("hero").evaluate((e) => e.getBoundingClientRect().top);
-    assert.ok(await top() >= 844, `the introduction starts at ${await top()} px before the film arrives`);
+    await page.getByTestId("why-how").waitFor({ state: "attached" });
+    const top = () => page.getByTestId("why-how").evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(await top() >= 844, `what follows the film starts at ${await top()} px before the film arrives`);
     release();
     await page.getByTestId("sky-frame").waitFor();
     assert.ok(await top() >= 844);
@@ -283,6 +287,7 @@ describe("the sky film (offline, shipped films)", () => {
   test("each of the five challenge targets plays, and the link to it can be shared", async () => {
     const page = await open();
     for (const id of ["barnard", "eps_indi_b", "wise0855", "rw_aur", "r_dra"]) {
+      await more(page);
       await page.getByTestId(`sky-target-${id}`).click();
       await page.waitForFunction((i) => document.querySelector(`[data-testid="sky-target-${i}"]`).getAttribute("aria-pressed") === "true", id);
       assert.match(await page.getByTestId("sky-caption").innerText(), /1 of \d/);

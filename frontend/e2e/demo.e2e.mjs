@@ -142,7 +142,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("Explore: one click opens the image series; a refused star (Barnard, flagged epochs) still plays its frames with date, caption, step and loop", async () => {
-    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const ex = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await ex.goto(`${base}/?ra=269.4463&dec=4.7667&detector=SPHEREx-D6&autorun=1`);
     await ex.getByTestId("open-series").waitFor({ timeout: 90000 });
     assert.equal(await ex.getByTestId("epoch-section").count(), 0, "closed until the visitor asks");
@@ -249,7 +249,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1b: a searched position near a stored star runs live and says so; the stored result is a button, never opened silently, and its sentence appears only when it is really opened", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     const STORED_SENTENCE = /Nothing was requested from the archive|stored result was opened/i;
     // This demonstration server holds only 4 epochs, so the page is told (for this test only) that the server stores the full result of RW Aur;
     // the stored route answers with the demonstration analysis, marked as the stored result, as the real route does.
@@ -277,7 +277,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A2: opening the stored result while the live run you started is still going says so in true words, never 'Nothing was requested from the archive'", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/explore/stored_preset/rw_aur/analysis", async (r) => {
@@ -306,7 +306,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A2: the loading screen shows the original HIPPARCHUS mark and 'Loading HIPPARCHUS…' before the app script runs, fits at 390 px, is still, and goes once the app has mounted", async () => {
-    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore", folds: "open" });
     let release; const gate = new Promise((r) => { release = r; });
     await pg.route("**/assets/*.js", async (r) => { await gate; await r.continue(); });
     await pg.goto(`${base}/`, { waitUntil: "commit" });
@@ -328,7 +328,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A2: no loading animation under prefers-reduced-motion, and the waiting card keeps its words exactly, with the small mark above them", async () => {
-    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 390, height: 844 }, { mode: "explore", folds: "open" });
     await pg.emulateMedia({ reducedMotion: "reduce" });
     let release; const gate = new Promise((r) => { release = r; });
     await pg.route("**/assets/*.js", async (r) => { await gate; await r.continue(); });
@@ -354,7 +354,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1b: on a server that is not stored-only, a gallery click on a preset this server stores opens the stored result and says so, never 'Live run'", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/targets", async (r) => { const res = await r.fetch(); const j = await res.json(); for (const t of j) if (t.id === "rw_aur") t.stored_epochs = 4; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     let live = 0, stored = 0;
@@ -386,7 +386,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1c: Find star never changes the view the visitor chose, and a stored-star link in Explore shows its note together with the result", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.goto(`${base}/`);
     const search = pg.getByTestId("sky-input");
     await pg.route("**/explore/resolve*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ query: "x", oname: "RW Aur", otype: null, resolver: "test", ra: 76.956, dec: 30.401, ra_j2000: 76.956, dec_j2000: 30.401, epoch: 2000, pm_ra_masyr: null, pm_dec_masyr: null, note: "", cached: false }) }));
@@ -411,7 +411,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1d: clicking a suggested pair in the simple view changes the comparison shown (its A and B dates)", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
     await pg.getByTestId("open-series").waitFor({ timeout: 90000 });
     await pg.getByTestId("suggested-pairs").waitFor();
@@ -432,7 +432,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("batch A item 3: a star result shows the 'photos · good enough to use · pick one to compare' line (the moving-object example hides it; readme_shots mover_example asserts that with the stored cutouts)", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.goto(`${base}/?ra=76.956&dec=30.401&detector=SPHEREx-D1&autorun=1`);
     await pg.getByTestId("open-series").waitFor({ timeout: 90000 });
     assert.match(await pg.getByTestId("timeline-count").innerText(), /photos · \d+ good enough to use · pick one to compare/);
@@ -440,7 +440,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("batch A item 4: the stored RW Aurigae result shows the independent ASAS-SN check from the stored evidence file, from the stored evidence file", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     const live = []; pg.on("request", (r) => { if (/\/api\/(analyze|observations)\b/.test(new URL(r.url()).pathname)) live.push(r.url()); });
     await pg.goto(`${base}/?star=rw_aur&autorun=1`);
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
@@ -458,7 +458,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
 
   for (const mode of ["explore", "science"]) {
     test(`batch A item 5: "Open this position in" links (${mode} view) carry the analysed position and open safely in a new tab`, async () => {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
       await pg.goto(`${base}/?star=rw_aur&autorun=1`);
       await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
       const row = pg.getByTestId("open-in");
@@ -486,7 +486,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   }
 
   test("round 1d: a ?star= link to a preset with no stored result starts nothing and offers a live run; a running live run can be cancelled and says the server may still finish", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     let analyses = 0;
     await pg.route("**/api/analyze*", () => { analyses++; /* never answered: a live run in progress */ });
@@ -511,7 +511,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A3: after a live run started from the offer finishes, the line says the result below is a live quick look, never 'no run was started'", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });
     await pg.goto(`${base}/?star=eps_indi_b`);
@@ -528,7 +528,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A4 item 1: a pair that passes statistically and the central floor but fails the cautious floor says so everywhere: headline, chip, this pair and the context line agree, with no upward arrow", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     // The fixture is a real live answer whose pairs are set to the Epsilon Indi B case: 8 sigma on photon noise, 6.2 with the central floor, 1.7 with the cautious floor.
     await pg.route("**/api/analyze*", async (r) => {
@@ -561,7 +561,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A6 item 1: after a star opened by its link, the example asteroid does not keep the note of the first result above it", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     // This offline server holds no stored asteroid frames, so the example's two answers are fixtures built from a real analysis, marked the way the Space marks the stored example.
     let example = null;
@@ -601,7 +601,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1 item 1.2: a stored result carries the fixed badge Stored result at the top, and the notes do not repeat it", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     // This offline server holds no stored result files, so the fixture marks the answer the way the Space does for a stored star (stored_result); a plain answer is a live run.
     let stored = true;
     await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch(); const j = await res.json(); if (stored) j.stored_result = { id: "rw_aur", name: "RW Aurigae" }; else j.epoch_cap = { used: j.n_epochs, available: j.n_epochs + 3 }; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -623,7 +623,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round 1 item 1.4: next to the brightness ratio the result says the change in magnitudes, after the plain sentence, and the two numbers agree", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.goto(`${base}/?star=rw_aur&autorun=1`);
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     await pg.getByTestId("how-do-we-know").locator("summary").click();
@@ -642,7 +642,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
 
   test("round A4 item 7: a ?star= link to a preset with no stored result says there is no stored result once, not twice", async () => {
     for (const id of ["eps_indi_b", "r_dra"]) {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
       await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await pg.goto(`${base}/?star=${id}`);
       await pg.getByTestId("live-offer").waitFor({ timeout: 60000 });
@@ -653,7 +653,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A4 item 8: story screen 3 says the comparison star once, not twice", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.goto(`${base}/?autorun=0`);
     await pg.getByTestId("story-open-card").click();
     await pg.getByTestId("story").waitFor();
@@ -668,7 +668,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
     const obs = [0, 1, 2, 3].map((i) => ({ observation_id: i === 0 ? "2019337023456789012345_NEOS_SCI_2019337023456" : `2026${i}0101_NEOS_OBS_${i}`, date: `2026-0${i + 1}-01`, exposure_s: 100, url: `https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/search/?id=${i}`, preview_url: `https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/NEOSSAT/p${i}.png` }));
     for (const width of [1300, 390]) {
-      const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+      const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore", folds: "open" });
       await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });
       await pg.route("**/api/explore/neossat*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", reason: null, archive: "CADC", credit: "CADC", note: "Metadata only.", radius_deg: 0.1, observations: obs }) }));
@@ -719,7 +719,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
   });
 
   test("round A4 item 12: a ?star=barnard link asks for the stored result before the target list has answered", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     const asked = [];
     pg.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.startsWith("/api/")) asked.push(u.pathname); });
     await pg.route("**/api/targets", () => { /* held: the target list does not answer */ });
@@ -731,7 +731,7 @@ describe("Offline demonstration journey", { skip: required ? false : (missing ??
 
   test("round B2: Cancel asks the server to stop the run; a confirmed stop says so, anything else keeps the honest text", async () => {
     for (const [answer, want] of [[{ status: "cancelled" }, /^Cancelled\. The server stopped this run\.$/], [{ status: "not_confirmed" }, /Stopped waiting.*server may still finish/]]) {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
       await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
       let asked = null;
       await pg.route("**/api/cancel/*", async (r) => { asked = r.request().method() + " " + new URL(r.request().url()).pathname; await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) }); });

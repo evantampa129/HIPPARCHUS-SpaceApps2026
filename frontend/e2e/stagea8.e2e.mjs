@@ -28,7 +28,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
 
   // Opens the stored result "case-rw_aur" with every comparison replaced by the given numbers (or none), and returns the page.
   const openStored = async (patch, { width = 1300 } = {}) => {
-    const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
       const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
       if (!ct.includes("json")) return r.fulfill({ response: res });
@@ -83,7 +83,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.close();
   });
   test("A8 item 4: a pair picked from the suggested list shows its OWN reason, not the comparison-star sentence of the headline pair", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
       const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
       if (!ct.includes("json")) return r.fulfill({ response: res });
@@ -144,7 +144,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     });
   }
   test("A8 item 8: a slow live run says 'Time left: estimating…' from the start and then gives the estimate", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 900 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 900 }, { mode: "explore", folds: "open" });
     let release; const gate = new Promise((x) => { release = x; });
     let started = false;
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -165,7 +165,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.close();
   });
   test("A8 item 9: result -> moving-object example -> Back -> Forward returns to the example, not to the home page", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science", folds: "open" });
     await pg.route("**/api/explore/mover_example", async (r) => {
       const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
       await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 150.5, dec: 2.5, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
@@ -246,7 +246,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     const problems = [];
     for (const mode of ["explore", "science"]) {
       for (const star of ["rw_aur", "barnard", "wise0855"]) {
-        const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+        const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
         // The offline dataset has no WISE 0855 files, so for it the page gets the RW Aurigae numbers: this test reads the TEXT the page draws around a result, not the star's numbers (those are checked in pytest).
         await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch({ url: star === "wise0855" ? `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` : r.request().url() }); await r.fulfill({ response: res }); });
         if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
@@ -285,7 +285,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
   test("G5: the visible text of the home pages and of every stored result, with all folds and tabs open, equals its golden file", async () => {
     const problems = [];
     const snap = async (mode, name, open) => {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
       await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res }); });
       await open(pg);
       await pg.waitForTimeout(900);

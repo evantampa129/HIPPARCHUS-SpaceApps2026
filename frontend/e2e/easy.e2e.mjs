@@ -42,7 +42,7 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
 
   // Open the home page at the given size and theme.
   const home = async (viewport, theme = "dark") => {
-    const page = await suite.newPage(viewport, { mode: "explore" });
+    const page = await suite.newPage(viewport, { mode: "explore", folds: "open" });
     await page.context().addInitScript((t) => { try { localStorage.setItem("hipparchus.theme", t); } catch { /* none */ } }, theme);
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
@@ -61,9 +61,9 @@ describe("Explore is plain, short and quick (SYNTHETIC offline dataset)", { skip
     // RULE CHANGE (owner, home redesign): "Pick a star" only scrolled to the cards, which now follow the introduction; it is gone.
     assert.equal(await page.getByTestId("pick-star").count(), 0);
     assert.equal(await page.getByTestId("judge-tour-open").count(), 1);
-    // RULE CHANGE (sky film): the film is the front door, so its "Show pictures" is the one primary button.
+    // RULE CHANGE (owner, one first screen): the one primary button is now "Can you spot the false discovery?"; before, it was the film's "Show pictures".
     assert.equal(await page.locator("button.primary, a.primary").count(), 1, "one primary button on the front door");
-    assert.equal(await page.locator(".sky-form button.primary").count(), 1, "the primary button is the film's");
+    assert.equal(await page.locator("a.primary[data-testid=fooled-open]").count(), 1, "the primary button is the false discovery");
     assert.equal(await page.getByTestId("how-it-works-steps").locator("li").count(), 3);
     const text = await page.evaluate(() => [document.querySelector(".hero")?.innerText ?? "", document.querySelector("main")?.innerText ?? ""].join("\n"));
     const hit = text.match(BANNED);

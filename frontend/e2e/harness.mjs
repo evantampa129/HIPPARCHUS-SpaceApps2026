@@ -129,10 +129,16 @@ export async function startSuite({ probePath, cacheDir, synthetic = false, env =
   const isLocal = (u) => u.startsWith(base + "/") || u === base || u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("about:");
   // mode: the Explore/Science choice a new visitor has. The suites written before the redesign test the Science layout (nothing was removed from it), so "science" is
   // their default; a suite of the Explore layout asks for { mode: "explore" }. A choice the page itself stored (a click, then a reload) is never overwritten.
-  const newPage = async (viewport = { width: 1300, height: 1000 }, { mode = "science" } = {}) => {
+  // folds: "open" opens the two folds of the front door (the star cards, the footer links) as a visitor would, for a suite about what is inside them.
+  // RULE CHANGE (owner, one first screen): that content used to be in sight on arrival; design.e2e.mjs holds the first screen itself, with the folds closed.
+  const newPage = async (viewport = { width: 1300, height: 1000 }, { mode = "science", folds = "" } = {}) => {
     const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
     contexts.push(ctx);
     await ctx.addInitScript((m) => { try { if (!window.localStorage.getItem("hipparchus.mode")) window.localStorage.setItem("hipparchus.mode", m); } catch { /* storage blocked */ } }, mode);
+    if (folds === "open") await ctx.addInitScript(() => {
+      const open = () => document.querySelectorAll('[data-testid="home-stars"]:not([data-was]), [data-testid="foot-fold"]:not([data-was])').forEach((d) => { d.open = true; d.dataset.was = "1"; });
+      new MutationObserver(open).observe(document, { childList: true, subtree: true });
+    });
     await ctx.route("**/*", (route) => { const u = route.request().url(); if (isLocal(u)) return route.continue(); external.push(u); return route.abort(); });
     return ctx.newPage();
   };

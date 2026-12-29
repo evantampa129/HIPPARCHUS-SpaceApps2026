@@ -3,42 +3,44 @@ AI-generated
 HIPPARCHUS
 by AETHENOVA
 Tools
+Has this star really changed?
+Learn to tell a real discovery from a false one.
+Can you spot the false discovery?
+RW Aurigae, seen by NASA SPHEREx
 Watch the sky change
-NASA's SPHEREx photographs the sky again and again.
-RA and Dec, or a name
+Star name or position
 Show pictures
-Barnard's Star
-Epsilon Indi B
-WISE 0855
-RW Aurigae
-R Draconis
 N ↑ ← E
 1′
 Barnard's Star
 ·
 2025-08-15 to 2025-08-27
 ·
+1
+of
+4
+Motion:
+measured (EXPERIMENTAL)
+Brightness:
+cannot be measured, saturated
+Our answer
+Play
+More controls
+Barnard's Star
+Epsilon Indi B
+WISE 0855
+RW Aurigae
+R Draconis
+◀
+▶
+Time
+Show what changed
 4.41–5.00 µm
 · SPHEREx
 DR1,
 detector
 D6
-·
-1
-of
-4
 Watch the star leave its circle: Gaia measures it moving 10.4 arcseconds a year, toward the north.
-Motion:
-measured (EXPERIMENTAL)
-Brightness:
-cannot be measured, saturated
-Open our answer for this star
-◀
-Play
-▶
-Time
-Show what changed
-More controls
 Speed
 Slow
 Normal
@@ -55,7 +57,7 @@ day (hours to days apart)
 Mark the chosen place
 Show catalogued stars (Gaia)
 These pictures are for looking. They are not measurements.
-More choices and where this comes from
+Sources
 Width of the picture
 3
 arcminutes
@@ -87,8 +89,15 @@ NASA/IPAC Infrared Science Archive, SPHEREx Level-2 spectral images
 . The pictures are turned so north is up and resampled for viewing. They are not measurements.
 Save this frame’s sources (JSON)
 Wavelengths differ between pictures: trust movement more than brightness.
-Has this star really changed?
-We line up NASA's photos of a star from different dates and tell you plainly what we see.
+Why it matters
+Two correct pictures, compared the wrong way, can show a discovery that is not there.
+Who it is for
+Students aged 15 to 18, their teachers, amateur astronomers.
+How it works
+Pick a star.
+We check whether the pictures can be compared.
+We answer, or say why we can't.
+More stars
 Three stars, three answers
 Show ignored pixels
 2025-09-02
@@ -141,7 +150,6 @@ It got brighter or fainter
 It looks the same
 I cannot tell
 Skip
-Make a false discovery (1 minute)
 How it works
 1
 .
@@ -155,6 +163,7 @@ We keep only the fair photos.
 .
 You see the answer
 Brighter, fainter, or no change. Or a clear no.
+About, sources and privacy
 About the name
 How we can be wrong
 Make a false discovery
