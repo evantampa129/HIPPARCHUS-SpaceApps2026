@@ -39,3 +39,13 @@
 .hero-art .hero-orbit { min-height: 240px; }
 .hero-art .hero-orbit path[stroke-width="3"] { stroke-width: 6; }
 .hero-art .hero-orbit path[stroke-width="5"] { stroke-width: 8; }
+
+/* The first screen: one title, one sentence, one large button; the film and the search follow, smaller. */
+.spot-head { text-align: center; padding: 24px 0 8px; }
+.spot-head h1 { margin: 0; font: 600 var(--fs-4)/1.1 var(--font-display); text-wrap: balance; }
+.spot-head p { margin: 12px 0 0; font-size: var(--fs-3); line-height: 1.35; color: var(--muted); }
+.spot-head .spot-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px 32px; border-radius: 12px; font-size: var(--fs-3); line-height: 1.2; text-decoration: none; background: var(--btn-hi); border: 1px solid var(--btn-hi-line); color: var(--btn-hi-text); }
+.film-link { display: inline-flex; align-items: center; min-height: 44px; }
+.home-stars > summary, .foot-fold > summary { padding: 12px 0; cursor: pointer; }
+@media (min-width: 821px) { .spot-head ~ .sky-player { max-width: 880px; margin-inline: auto; } }
+@media (max-width: 520px) { .spot-head { padding: 8px 0 0; } .spot-head p { font-size: var(--fs-2); } .spot-head .spot-btn { width: 100%; padding: 8px 16px; font-size: 1.15rem; } }

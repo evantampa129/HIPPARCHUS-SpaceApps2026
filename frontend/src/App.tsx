@@ -69,6 +69,7 @@ import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
+import whyIBuilt from "./whyIBuilt.json";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
 import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
@@ -804,8 +805,16 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* The film is the first thing on the home page (the challenge: see how a patch of sky changes); the verdict tool follows it. */}
-      {isHome && !science && <SkyPlayer canMeasure={(f) => {
+      {/* The first screen: a title, one sentence and one button. The film and the search sit directly below, smaller. */}
+      {isHome && !science && (
+        <header className="spot-head" role="region" aria-label="Introduction" data-testid="hero">
+          <h1>Has this star really changed?</h1>
+          <p data-testid="hero-sentence">Learn to tell a real discovery from a false one.</p>
+          <p className="fooled-open"><a className="btn primary spot-btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Can you spot the false discovery?</a></p>
+        </header>
+      )}
+      {/* The film shows how a patch of sky changes (the challenge). */}
+      {isHome && !science && <SkyPlayer compact canMeasure={(f) => {
         if (!limits) return false;
         if (!limits.stored_only) return true;
         const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
@@ -844,6 +853,8 @@ export default function App() {
       {science && !embed && limits?.classroom && <p className="card"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}
       {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={closePage}>← Back</button></div>}
       {!embed && about && <p className="tagline" data-testid="tagline">Ancient curiosity. Infinite discovery.</p>}
+      {/* The owner's own words (whyIBuilt.json, 40 words at most); nothing is shown while it is empty. */}
+      {!embed && about && whyIBuilt.text.trim() && <section className="card" data-testid="why-built" aria-labelledby="why-h"><h2 id="why-h">Why I built this</h2><p>{whyIBuilt.text}</p></section>}
       {!embed && (science || about) && <NameStory collapsed={false} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
@@ -890,15 +901,14 @@ export default function App() {
       )}
       {!embed && method && <Method onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {isHome && !science && (
-        <header className="answers-head" role="region" aria-label="Introduction" data-testid="hero">
-          <h2>Has this star really changed?</h2>
-          <p data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see. <a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
-        </header>
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && (
+        <details className="more home-stars" data-testid="home-stars" open={!isHome || !!autoNote || undefined}>
+          <summary>More stars</summary>
+          <a className="linkish film-link" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a>
+          <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} />
+          {isHome && <HowItWorks />}
+        </details>
       )}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} />}
-      {isHome && !science && <p className="fooled-open"><a className="btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Make a false discovery (1 minute)</a></p>}
-      {!science && !res && !embed && isHome && <HowItWorks />}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
           <p><button type="button" className="btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button></p>
@@ -1047,6 +1057,7 @@ export default function App() {
           "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
         ) : (
           <>
+            <FootFold closed={isHome && !science}>
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
               <a className="linkish" href={PAGE_HASH.about} data-testid="foot-about">About the name</a>
               <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
@@ -1070,6 +1081,9 @@ export default function App() {
 </section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
+            </div>
+            </FootFold>
+            <div className="foot-cols foot-warning">
               <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
             </div>
           </>
@@ -1080,6 +1094,11 @@ export default function App() {
   );
 }
 
+
+// The footer's links and columns: folded on the first screen, as they are everywhere else.
+function FootFold({ closed, children }: { closed: boolean; children: React.ReactNode }) {
+  return closed ? <details className="foot-fold" data-testid="foot-fold"><summary>About, sources and privacy</summary>{children}</details> : <>{children}</>;
+}
 
 // The challenge, objective by objective, in plain words (rows in challenge.ts, checked against the stored evidence by a test).
 function NameStory({ collapsed = false }: { collapsed?: boolean }) {
