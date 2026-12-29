@@ -15,7 +15,8 @@ PAGE = (ROOT / "frontend" / "src" / "Fooled.tsx").read_text()
 
 
 def test_the_shipped_numbers_are_the_stored_evidence():
-    assert make_fooled.pairs() == DATA
+    # RULE CHANGE (owner, student journey): data.json also carries the five journey pairs; both parts must still equal what the evidence gives.
+    assert {**make_fooled.pairs(), "journey": make_fooled.journey()} == DATA
 
 
 def test_the_refused_pair_is_refused_and_the_passing_pair_is_a_published_comparison():
@@ -34,3 +35,63 @@ def test_the_count_shown_is_143_of_153_and_the_page_does_not_call_the_refused_ch
 def test_the_five_pictures_are_shipped():
     for name in ("refused_a", "refused_b", "refused_diff", "passing_a", "passing_b"):
         assert (ROOT / "frontend" / "public" / "fooled" / f"{name}.png").read_bytes().startswith(b"\x89PNG")
+
+
+# ---------------------------------------------------------------- the five pairs of the student journey: one test per correct answer
+EV = {s: json.loads((ROOT / "submission" / "evidence" / f"{s}_spherex-{d}.json").read_text()) for s, d in (("rw_aur", "d1"), ("wise0855", "d6"), ("barnard", "d6"))}
+ROWS = {r["key"]: r for r in DATA["journey"]}
+
+
+def _verdict(row):
+    by_id = {e["obs_id"]: e for e in EV[row["star"]]["epochs"]}
+    return pair_check.check_pair(by_id[row["a"]], by_id[row["b"]]), by_id[row["a"]], by_id[row["b"]]
+
+
+def _comparison(row):
+    return next(c for c in EV[row["star"]]["comparisons"] if (c["a"], c["b"]) == (row["a"], row["b"]))
+
+
+def test_five_pairs_the_trap_first_and_every_answer_correct_at_least_once():
+    assert [r["key"] for r in DATA["journey"]] == ["trap", "noise", "change", "saturated", "flagged"]
+    assert {r["answer"] for r in DATA["journey"]} == {"changed", "no_change", "cant_tell"}
+    assert {r["badge"] for r in DATA["journey"]} == {"trust", "unsure", "distrust"}
+    assert all(r["badge"] == make_fooled.BADGE[r["answer"]] for r in DATA["journey"])
+
+
+def test_answer_1_the_trap_is_refused_for_the_wavelength_though_subtraction_shows_a_change():
+    v, *_ = _verdict(ROWS["trap"])
+    assert (v["kind"], v["codes"], ROWS["trap"]["answer"]) == ("refused", ["wavelength_mismatch"], "cant_tell")
+    assert ROWS["trap"]["percent"] == DATA["refused"]["percent"] >= 10
+
+
+def test_answer_2_a_fair_pair_with_no_change_although_one_picture_looks_brighter():
+    v, *_ = _verdict(ROWS["noise"])
+    c = _comparison(ROWS["noise"])
+    assert v["kind"] == "comparison" and c["changed"] is False and ROWS["noise"]["answer"] == "no_change"
+    assert round(max(c["flux_ratio"], 1 / c["flux_ratio"]), 1) == ROWS["noise"]["times"] > 2
+
+
+def test_answer_3_rw_aurigae_likely_changed_not_confirmed():
+    v, *_ = _verdict(ROWS["change"])
+    assert v["kind"] == "comparison" and _comparison(ROWS["change"])["changed"] is True and ROWS["change"]["answer"] == "changed"
+    assert ROWS["change"]["badge"] == "unsure"
+    # the app's own state for this star (with the calibration floor) is "likely", never "changed"
+    case = next(c for c in json.loads((ROOT / "frontend" / "src" / "homeCases.json").read_text())["cases"] if c["id"] == "rw_aur")
+    assert case["kind"] == "likely"
+
+
+def test_answer_4_a_saturated_star_cannot_be_compared():
+    v, a, b = _verdict(ROWS["saturated"])
+    assert v["kind"] == "refused" and make_fooled._saturated(a) and make_fooled._saturated(b) and ROWS["saturated"]["answer"] == "cant_tell"
+
+
+def test_answer_5_flagged_pixels_without_saturation():
+    v, a, b = _verdict(ROWS["flagged"])
+    assert (v["kind"], v["codes"]) == ("refused", ["flagged_pixels"])
+    assert not make_fooled._saturated(a) and not make_fooled._saturated(b) and ROWS["flagged"]["answer"] == "cant_tell"
+
+
+def test_every_journey_picture_is_shipped():
+    for r in DATA["journey"]:
+        for side in "ab":
+            assert (ROOT / "frontend" / "public" / "fooled" / f"{r['img']}_{side}.png").read_bytes().startswith(b"\x89PNG")

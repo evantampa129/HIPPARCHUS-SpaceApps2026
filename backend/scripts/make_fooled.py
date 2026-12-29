@@ -62,6 +62,48 @@ def pairs() -> dict:
     }
 
 
+# The five pictures of the student journey. The answer and the badge of each follow from the state the app already gives the pair:
+# refused -> "We can't tell" / Don't trust it; a "likely" change -> "It changed" / Not sure; a fair pair with no change -> "No clear change" / Trust it.
+# No new score or probability.
+BADGE = {"cant_tell": "distrust", "changed": "unsure", "no_change": "trust"}
+
+
+def _saturated(epoch: dict) -> bool:
+    return any("OVERFLOW" in i["message"] for i in epoch["issues"])
+
+
+def journey() -> list[dict]:
+    """Five real stored pairs, chosen by rules from the evidence: the trap, a fair pair with no change, the pair that passes, a saturated pair, a flagged pair."""
+    ev = {s: json.loads((EVIDENCE / f"{s}_spherex-{d}.json").read_text()) for s, d in (("rw_aur", "d1"), ("wise0855", "d6"), ("barnard", "d6"))}
+    by_id = {s: {e["obs_id"]: e for e in v["epochs"]} for s, v in ev.items()}
+    names = {"rw_aur": "RW Aurigae", "wise0855": "WISE 0855", "barnard": "Barnard's Star"}
+    base = pairs()
+
+    def refused(star, wanted):
+        found = [(v["dt_days"], a["obs_id"], b["obs_id"]) for a, b in itertools.combinations(ev[star]["epochs"], 2)
+                 for v in [pair_check.check_pair(a, b)] if v["kind"] == "refused" and v["codes"] == ["flagged_pixels"] and wanted(a, b)]
+        _, a, b = max(found)   # the farthest apart in time
+        return a, b
+
+    def row(key, star, a, b, answer, cause, **numbers):
+        e = by_id[star]
+        return {"key": key, "star": star, "name": names[star], "a": a, "b": b, "date_a": e[a]["date_obs"][:10], "date_b": e[b]["date_obs"][:10],
+                "wavelength_a_um": round(e[a]["wavelength_um"], 3), "wavelength_b_um": round(e[b]["wavelength_um"], 3),
+                "answer": answer, "cause": cause, "badge": BADGE[answer], "img": {"trap": "refused", "change": "passing"}.get(key, key), **numbers}
+
+    quiet = max((c for c in ev["wise0855"]["comparisons"] if not c["changed"] and c["flux_ratio"] > 0), key=lambda c: max(c["flux_ratio"], 1 / c["flux_ratio"]))
+    best = base["passing"]
+    full = base["refused"]
+    return [
+        row("trap", "rw_aur", full["a"], full["b"], "cant_tell", "wavelength", percent=full["percent"], minutes_apart=full["minutes_apart"]),
+        row("noise", "wise0855", quiet["a"], quiet["b"], "no_change", "noise", times=round(max(quiet["flux_ratio"], 1 / quiet["flux_ratio"]), 1),
+            sigma=round(abs(quiet["significance"]), 1)),
+        row("change", "rw_aur", best["a"], best["b"], "changed", "calibration", times=best["ratio"], control_percent=best["control_percent"]),
+        row("saturated", "barnard", *refused("barnard", lambda a, b: _saturated(a) and _saturated(b)), "cant_tell", "saturation"),
+        row("flagged", "wise0855", *refused("wise0855", lambda a, b: not (_saturated(a) or _saturated(b))), "cant_tell", "flagged"),
+    ]
+
+
 def plain_difference(a, b) -> bytes:
     """Second picture minus the first, aligned and sky-subtracted, with no check at all: what plain subtraction shows."""
     import numpy as np
@@ -82,17 +124,27 @@ def main() -> None:
 
     data = pairs()
     client = TestClient(api.app)
-    aid = client.get("/explore/stored_preset/rw_aur/analysis").json()["analysis_id"]
+    data["journey"] = journey()
+    aids = {s: client.get(f"/explore/stored_preset/{s}/analysis").json()["analysis_id"] for s in ("rw_aur", "wise0855", "barnard")}
     OUT.mkdir(parents=True, exist_ok=True)
+
+    def picture(star, obs_id, name):
+        r = client.get(f"/analysis/{aids[star]}/epoch/{obs_id}.png")
+        r.raise_for_status()
+        (OUT / name).write_bytes(r.content)
+
     for name in ("refused", "passing"):
         for side in ("a", "b"):
-            r = client.get(f"/analysis/{aid}/epoch/{data[name][side]}.png")
-            r.raise_for_status()
-            (OUT / f"{name}_{side}.png").write_bytes(r.content)
-    epochs = {e.obs_id: e for e in api._get(aid)["_epochs"]}
+            picture("rw_aur", data[name][side], f"{name}_{side}.png")
+    for row in data["journey"]:
+        if row["img"] in ("refused", "passing"):
+            continue   # already drawn above
+        for side in ("a", "b"):
+            picture(row["star"], row[side], f"{row['key']}_{side}.png")
+    epochs = {e.obs_id: e for e in api._get(aids["rw_aur"])["_epochs"]}
     (OUT / "refused_diff.png").write_bytes(plain_difference(epochs[data["refused"]["a"]], epochs[data["refused"]["b"]]))
     (OUT / "data.json").write_text(json.dumps(data, indent=1) + "\n")
-    print(json.dumps(data, indent=1))
+    print(json.dumps(data["journey"], indent=1))
 
 
 if __name__ == "__main__":

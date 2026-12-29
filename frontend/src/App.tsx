@@ -907,7 +907,7 @@ export default function App() {
       )}
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars below.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
-      {!embed && fooled && <Fooled onBack={closePage} />}
+      {!embed && fooled && <Fooled onBack={closePage} classroomOn={!!limits?.classroom} />}
       {!embed && classroom && limitsState !== "loading" && <Classroom on={!!limits?.classroom} onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
