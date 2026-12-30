@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Independent replication of the headline numbers: needs git and Docker, nothing else. See docs/REPLICATE.md.
+# Independent replication of the headline numbers: needs git and Docker, nothing else. See "Replicate" in docs/details.html.
 #   ./deploy/replicate.sh [CUTOUT_FOLDER]      (default: data/cache; missing files are downloaded and every file is checked)
 # Writes replication_result.md, a result form with the run's output already in it. Nothing is sent anywhere.
 set -euo pipefail

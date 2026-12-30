@@ -53,7 +53,7 @@ test("the footer names the team; the credits line of Judge Mode stays there, and
   }
   assert.ok(app.includes("Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA."));
   const readme = await readmeAndDetails();
-  // That sentence is in docs/DETAILS.md; it is checked only when that file is there.
+  // That sentence is in docs/details.html; it is checked only when that file is there.
   if (!NO_DETAILS) assert.ok(readme.includes("AI tools helped with the logos, the video edit, code, method review and writing."));
 });
 

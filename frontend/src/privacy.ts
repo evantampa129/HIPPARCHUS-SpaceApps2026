@@ -1,4 +1,4 @@
-// The privacy note of the app footer. The Space READMEs (deploy/space_README.md, deploy/space_README_live.md) carry the same sentences; a test keeps them equal.
+// The privacy note of the app footer. The Space READMEs (deploy/space_README.txt, deploy/space_README_live.txt) carry the same sentences; a test keeps them equal.
 // What backend/hipparchus/guard.py really does: the rate limiter counts by a salted hash of the visitor address (random salt made at start-up, kept in memory only)
 // with the times of that visitor's recent requests, for the length of the longest limit window (one hour for live analyses). Nothing is written to disk by it.
 export const PRIVACY_NOTE = [

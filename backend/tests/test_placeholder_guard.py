@@ -12,7 +12,7 @@ TEXT = ("NOTICE", ".md", ".tex", ".bib", ".cff", ".json", ".html", ".txt", ".yml
 SKIP_PARTS = ("report/LIVE_QA_RAW_",)   # the raw observation log is kept exactly as recorded
 OWNER_ALLOWED = {".zenodo.json", "CITATION.cff", "CHANGELOG.txt"}
 ALWAYS = ("SPACE-REVISION", "TODO")
-UNVERIFIED_WHERE = (".tex", ".bib", "README.md", "DETAILS.md")   # a status word elsewhere (a data field, a test) is a different thing
+UNVERIFIED_WHERE = (".tex", ".bib", "README.md", "details.html")   # a status word elsewhere (a data field, a test) is a different thing
 
 
 # Tracked public text files that the placeholder check covers.

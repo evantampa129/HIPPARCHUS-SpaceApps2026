@@ -1,4 +1,4 @@
-// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { knownOnFrame, knownWords } from "../src/skyFilm.ts";

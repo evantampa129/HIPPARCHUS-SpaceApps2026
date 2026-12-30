@@ -1,4 +1,4 @@
-"""Round A8, guard G5 (files): README.md, docs/DETAILS.md, its API section, the text of the built Judge Mode page and the stored check rows of the stored results equal their golden files under tests/golden/.
+"""Round A8, guard G5 (files): README.md, the full text of docs/details.html, its API section, the text of the built Judge Mode page and the stored check rows of the stored results equal their golden files under tests/golden/.
 
 A golden file is changed only in a commit whose message contains "RULE CHANGE: golden <file> — <why>", only for text an item of the current round changed on purpose.
 Set HIPPARCHUS_GOLDEN_WRITE=1 to record. No value is masked here: nothing in these files is volatile."""
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
-from public_docs import section
+from public_docs import read, section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,7 +61,7 @@ def test_readme_matches_golden():
 
 @needs("docs/DETAILS.md")
 def test_details_page_matches_golden():
-    _compare("DETAILS.txt", (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8"))
+    _compare("DETAILS.txt", read("docs/DETAILS.md"))
 
 
 @needs("docs/DETAILS.md")

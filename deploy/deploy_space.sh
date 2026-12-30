@@ -83,10 +83,10 @@ fi
 # HIPPARCHUS_SPACE_MODE=live stages the live variant (Dockerfile.live: bounded live access to IRSA); the default stays stored-only.
 if [[ "${HIPPARCHUS_SPACE_MODE:-stored}" == live ]]; then
   cp "$ROOT/deploy/Dockerfile.live" "$OUT/Dockerfile"
-  cp "$ROOT/deploy/space_README_live.md" "$OUT/README.md"
+  cp "$ROOT/deploy/space_README_live.txt" "$OUT/README.md"
 else
   cp "$ROOT/deploy/Dockerfile" "$OUT/Dockerfile"
-  cp "$ROOT/deploy/space_README.md" "$OUT/README.md"
+  cp "$ROOT/deploy/space_README.txt" "$OUT/README.md"
 fi
 cp "$ROOT/deploy/.dockerignore" "$OUT/.dockerignore"
 # A preview copy says so on every page. Only the staged files are written, never the repository.

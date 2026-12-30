@@ -1,4 +1,4 @@
-// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 // HIPPARCHUS: the front door's film. A position goes in; SPHEREx pictures of that patch, one per visit and all north up, play like a short video.
 // Pipeline stage: Explain (display only, never a measurement). Inputs: a position or a name. Outputs: frames with dates and wavelengths.
 import React, { useCallback, useEffect, useRef, useState } from "react";

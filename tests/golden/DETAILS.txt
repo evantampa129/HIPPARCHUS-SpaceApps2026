@@ -74,6 +74,7 @@ SPHEREx photographs the same star many times. Most comparisons between those pho
 <h2 id="results-at-a-glance"><a id="at-a-glance"></a>Results at a glance</h2>
 
 > **Judge path (60 seconds)**
+>
 > 1. Open [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/) (runs in the browser, no archive download).
 > 2. Play the [29-second film](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#film) at the top of that page.
 > 3. Three results: **RW Aur likely changed, not confirmed**: ×2.56 brighter at 0.76 µm over 371 days, but a comparison star in the same photos differs by 14% ± 9% (1.4σ from no change), so it can neither confirm nor exclude a calibration shift; 8 of 1,540 pairs pass the checks ([evidence](../submission/evidence/rw_aur_spherex-d1.json));
@@ -340,7 +341,6 @@ HIPPARCHUS does not find Planet X and does not claim to. A search for it needs t
 
 ![SIMULATED sensitivity map: recovered fraction of injected slow movers over brightness and motion, and the blind spots](img/planetx_sensitivity_map.webp)
 
-
 The assumed point-spread function is a 1.2-pixel Gaussian, not the SPHEREx ePSF, and no zero point exists, so none of this is a limiting magnitude.
 
 **The honest current limit.** There is no calibrated zero point, so HIPPARCHUS gives no limiting magnitude for Planet X yet, only a limit in units of the local flux error (see [Known limits](#known-limits)). We tried a second route, Gaia DR3 XP synthetic photometry at 0.75 to 0.90 µm, where 2MASS cannot reach ([`zero_point_gaia_xp.json`](../submission/evidence/zero_point_gaia_xp.json), EXPERIMENTAL): 13 distinct Gaia stars with G ≤ 17 and an XP spectrum lie in the cached cutouts, 1 is isolated under the rule fixed in advance (7 under an exploratory contrast rule), and every usable star–cutout pair was observed at 4.4 to 5.0 µm, outside the XP range, so no star was measured and no per-detector scale, scatter or N exists. For that reason there is no comparison with Linder & Mordasini 2016 or the SPHEREx mission paper in AB magnitudes.
@@ -433,10 +433,12 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *Why:* today a detection limit can only be given in units of the local noise ("five times the noise"), not in magnitudes. The app already shows the star's own AB magnitude (aperture only), computed from the archive's calibration; the zero point is still needed to state a detection limit in magnitudes for faint sources such as Planet X.
   *What it gives:* limits that every astronomer can read and compare, and a real statement for Planet X: "if it were this bright, SPHEREx would have seen it here".
 
+
 - **Longer image series in live runs.**
   *What:* let a live analysis use every epoch the archive offers for a position, not only a capped number.
   *Why:* the free server limits live runs today, so new targets get fewer epochs than the stored examples.
   *What it gives:* more valid pairs, steadier answers and a fuller image series for every target.
+
 
 - **A second pre-registered blind test.**
   *What:* run the unchanged method once on targets, a rule and pass criteria that are already written down, with fainter variable stars than in the first round.
@@ -444,18 +446,24 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *What it gives:* the strongest kind of evidence that the method works on stars it has never seen, whatever the outcome.
   *Status:* the two pre-registrations are written and committed in the docs folder (the second blind test and its run-once version); the test has not been run and nothing is drawn until the owner approves it. The first blind test stays untouched.
 
+
 - **Stored results for R Draconis and ε Indi B (dropped).**
   R Draconis and ε Indi B are fetched live from the archive each time and are not stored in the app. We do not plan to store them: the live result is shown as it comes out, including "no measurement" or "can't tell".
+
+
 
 ### Features
 
 - **Full NEOSSat images (dropped).**
   The full images are not shown and are not planned. The app lists what NEOSSat observed at the position and shows the small raw preview that CADC serves, with the CADC acknowledgement.
 
+
 - **A phone-first reading pass.**
   *What:* sit with a few users on small screens and watch where they get lost in the result view, then fix the order and wording from what we see.
   *Why:* the result view has grown new sections (reading guide, light curve in magnitudes, downloads), and we have only checked it with automated tests and our own eyes.
   *What it gives:* a result that is easy to read for the people it is meant for, with the changes backed by real observation.
+
+
 
 ### Community and education
 
@@ -464,15 +472,19 @@ HIPPARCHUS answers the challenge today. Each item below says what we want to add
   *Why:* the schools in Corinthia and across Greece work in Greek, and younger students may find English a barrier. The app is English only today.
   *What it gives:* students and teachers can use the tool in their own language.
 
+
 - **More pilot groups and a structured feedback form.**
   *What:* more schools and astronomy groups using the tool, and a short structured form for their feedback, with the results added to the evidence.
   *Why:* so far the tool has been tried by one school and one astronomy group in Corinthia, and the improvements should follow real use.
   *What it gives:* feedback from more kinds of users, in a form that can be counted and reported, and a tool that improves from it.
 
+
 - **The responses of the Hellenic Astronomical Society and the Hellenic Astronomical Union.**
   *What:* publish their responses here when they are received, whatever they say.
   *Why:* the tool should be judged by astronomers outside the team, not only by us.
   *What it gives:* an outside view of the method and the tool, with its criticism, next to our own evidence.
+
+
 
 ## Validation evidence table
 
@@ -504,7 +516,6 @@ The status of every other result, including what is EXPERIMENTAL or NOT ADOPTED,
 - **WISE 0855: detection or noise, epoch by epoch.** At the propagated position the source is detected (amplitude S/N at least 5 and centroid within 3.5 pixels) in 21 of 45 stored epochs ([`wise0855_position_check.json`](../submission/evidence/wise0855_position_check.json), EXPERIMENTAL, read from the stored per-epoch fits only). In the other 24 the position is consistent with noise, so an aperture flux there is not a measurement of the object, and "No clear change" for WISE 0855 means "too faint to say", not "constant".
 - **Systematics, tested and not tested.** Tested: a colour term (ruled out), the sub-pixel position (ruled out), six pair-quality metrics (none explains the scatter), and the resampling bias (about 1%, measured). Not tested: a seasonal residual of the zodiacal-light model (the pipeline's model is subtracted, nothing more is checked), non-linearity of stars just below the saturation flag (flagged stars are refused, near-flag stars are not examined separately), and how the PSF changes at the edges of the linear variable filters (the ePSF check covers only the 8 RW Aur pairs and is EXPERIMENTAL).
 - **Planet X.** SPHEREx data and checks like these could help a search for Planet X, by saying which exposures may be compared and by stacking only epochs that pass. They have not found it, and nothing here is a detection limit in magnitudes.
-
 
 <!-- doc:limitations -->
 
@@ -1172,7 +1183,7 @@ HIPPARCHUS_OFFLINE=1 HIPPARCHUS_SYNTHETIC_CUTOUTS=1 HIPPARCHUS_CACHE_DIR=$D/cach
   HIPPARCHUS_RUNTIME_MANIFEST_DIR=$D/manifests HIPPARCHUS_DEMO_DIR=$D uvicorn hipparchus.serve:app --port 8080
 ```
 
-   Open the address from "Run it" (the app is served on port 8080 there). The banner says the data are synthetic. Pick a target, look at which exposure pairs are compared and which are refused, and read the reason beside each refusal.
+Open the address from "Run it" (the app is served on port 8080 there). The banner says the data are synthetic. Pick a target, look at which exposure pairs are compared and which are refused, and read the reason beside each refusal.
 
 2. **Ask whether two of your own exposures can be compared.** You need, for each exposure, the wavelength at your target's pixel, the channel width and the mid-exposure time (MJD), as in the `*.json` files of [`submission/evidence`](../submission/evidence). The detector is optional.
 
@@ -1504,15 +1515,20 @@ describe how it used them). The use was as follows:
 
 - **Images.** The HIPPARCHUS symbol is AI-generated and carries a visible "AI-generated" watermark wherever it is shown (favicon under 64 px excepted); the wordmarks are typeset text. The footer credits also say "Logos are AI-generated." once. Each AI image is listed with its hash and review in [`docs/design/AI_ASSETS.json`](design/AI_ASSETS.json). No NASA insignia appears with them.
 
+
 - **Video.** An AI coding assistant helped write the Remotion code that assembles the film. The footage is real screen
   recordings of the app and real SPHEREx images. Illustration scenes are labelled. The audio is synthesised with
   FFmpeg from sine tones and noise. There is no AI-generated voice, music or video footage.
 
+
 - **Code.** An AI coding assistant helped write, refactor and comment code, tests and build scripts. It was also
   consulted on specific techniques, for example WCS mapping, Wilson intervals and bootstraps.
 
+
 - **Science.** AI was used to brainstorm, to weigh methodological alternatives, to review methods and check
   references, and to draft text for the README, report and slides.
+
+
 
 **After the submission.** Since the submission at the hackathon deadline, AI coding assistants (Anthropic's Claude and OpenAI's Codex) wrote most of the new code, tests and documents.
 
@@ -1539,9 +1555,13 @@ Plain differencing is fooled: it called 143 of 153 clean RW Aur pairs "changed" 
 
 - **What SPHEREx sees.** Only reflected sunlight from such a body: its own heat peaks far beyond the 5 µm that SPHEREx reaches.
 
+
 - **Why two photos cannot catch it.** A body at about 400 to 1000 AU moves by at most about 0.6 to 1.5 pixels per day. At the earliest it is outside the 2-pixel measuring aperture after 2 to 4 days, outside a 29-pixel cutout centred on its first position after 10 to 25 days, and has moved a whole cutout width after 19 to 50 days. The accepted pairs are 182 to 371 days apart, and the pair check measures at one fixed position.
 
+
 - **What the tool does instead.** A search sensitivity map (SIMULATED, [evidence](../submission/evidence/planetx_sensitivity_map.json)); moving-object scripts, not the app's button (it missed Kleopatra), checked on Kleopatra, Tamriko, Eros and Agnes ([evidence](../submission/evidence/motion_check.json), [follow-up](../submission/evidence/motion_followup.json)); and an EXPERIMENTAL shift-and-stack whose false-alarm level is not controlled on the one field tested.
+
+
 
 Judge Mode: [the search for Planet X](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#planetx-answer) · [challenge objectives](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#objectives).
 
@@ -1555,15 +1575,22 @@ An independent ASAS-SN check of RW Aur found the same direction in the g band; i
 
 - **The first blind test did not pass.** Stable stars flagged without a calibration floor: 3 of 5. Variables with a valid pair: 1 of 10, so that part is inconclusive ([evidence](../submission/evidence/blind_test.json), [Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#blind-test)).
 
+
 - **The calibration floor is poorly constrained.** The published 2.3% rests on six control ratios (N=6). Of the 8 valid RW Aur pairs, 8 of 8 reach 5σ on statistical errors, 7 of 8 with the 2.3% floor and 2 of 8 with the conservative 10.0%. A later EXPERIMENTAL, not blind, measurement on 24 stars gave 3.1% (68% interval 3.0% to 3.3%), so 2.3% is too low on that sample. The selection rule was public before any cutout was measured; the cutouts had already been downloaded when the method was approved. All 24 lie in one 1.1° patch, so the interval does not cover the sky ([evidence](../submission/evidence/control_floor.json)).
+
 
 - **Significance has a ceiling.** It cannot exceed |R − 1| / (f·R): with f = 0.10, ×2 gives at most 5σ, ×½ at most 10σ, so exposure order matters. No verdict changes.
 
+
 - **RW Aur A and B are unresolved** (about 1.49″ apart, SPHEREx pixels 6.15″), and RW Aur is a known variable. The change is a measurement of the pair, not a discovery.
+
 
 - **No photometric zero point**, so there is no limiting magnitude, only limits in flux-error units.
 
+
 - **The second blind test has not been run.** Its list was drawn once, but the draw script did not follow the registered control rule, so nothing has been downloaded or measured ([Judge Mode](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#blind-test)).
+
+
 
 More: [How we can be wrong](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#wrong). Measurements: [validation evidence](https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/#validation).
 

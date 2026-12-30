@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """The film's short download (hipparchus.filmcut). No network: a stored real cutout, with a stand-in EPSF cube put where the archive has it."""
 
 import hashlib

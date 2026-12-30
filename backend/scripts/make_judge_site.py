@@ -48,7 +48,7 @@ def epsf_words(label: str) -> str:
 
 
 # The long prose of some sections (Planet X, objectives, pilot use, future work, validation table) lives in judge_content.json,
-# copied from the last commit that had docs/DETAILS.md. Its relative links are read back as paths from the repository root.
+# copied from the last commit that had docs/DETAILS.md (now a section of docs/details.html). Its relative links are read back as paths from the repository root.
 CONTENT = json.loads((Path(__file__).with_name("judge_content.json")).read_text())
 
 
@@ -996,7 +996,7 @@ def planetx_framing_section() -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
             h = m.group(2)
-            href = h if h.startswith("http") else (f"{_blob('docs/DETAILS.md')}{h}" if h.startswith("#") else _blob(h))
+            href = h if h.startswith("http") else (_blob(f"docs/DETAILS.md{h}") if h.startswith("#") else _blob(h))
             out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
             last = m.end()
         out += esc(c[last:])

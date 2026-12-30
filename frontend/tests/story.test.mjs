@@ -26,7 +26,7 @@ test("the sources are present: MacTutor, Pliny, Schironi, Gysembergh et al., wit
   assert.match(ts, /Pliny, Natural History 2\.95/);
   assert.match(ts, /https:\/\/arxiv\.org\/abs\/2410\.19228/);
   assert.match(ts, /https:\/\/doi\.org\/10\.1177\/00218286221128289/);
-  // The bibliography list is in docs/DETAILS.md; the story text and report bibliography are checked without it.
+  // The bibliography list is in docs/details.html; the story text and report bibliography are checked without it.
   if (!NO_DETAILS) for (const k of ["Naturalis Historia", "Rackham", "1938", "Schironi", "2410.19228", "Gysembergh", "Zingg", "53(4), 383–393 (2022)", "10.1177/00218286221128289"]) assert.ok(readme.includes(k), k);
   for (const k of ["Rackham", "2410.19228", "Gysembergh", "383--393", "10.1177/00218286221128289", "mathshistory.st-andrews.ac.uk"]) assert.ok(bib.includes(k), k);
 });

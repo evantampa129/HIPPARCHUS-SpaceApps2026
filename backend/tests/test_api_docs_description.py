@@ -1,4 +1,4 @@
-"""Round A8, item 7: /api/docs has a description (with the method version and the link to the example calls in docs/DETAILS.md) and each of the three documented routes has a one-line description and an example
+"""Round A8, item 7: /api/docs has a description (with the method version and the link to the example calls on docs/details.html) and each of the three documented routes has a one-line description and an example
 that matches the stored data."""
 import pytest
 from fastapi.testclient import TestClient
@@ -16,7 +16,7 @@ def _spec():
 
 def test_the_api_has_a_description_with_method_version_and_link():
     d = _spec()["info"]["description"]
-    assert "the frozen pair check" in d and "docs/DETAILS.md#api-example-calls" in d and "not NASA" in d
+    assert "the frozen pair check" in d and "details.html#api-example-calls" in d and "not NASA" in d
 
 
 def test_each_documented_route_has_a_description_and_an_example():

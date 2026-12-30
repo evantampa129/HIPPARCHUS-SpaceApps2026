@@ -41,7 +41,7 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
       assert.ok(cards >= 5, "at least five cards are explained");
       assert.equal(await box.locator("dd").count(), cards * 2, "two lines per card");
       const link = pg.getByTestId("limitations-link").getByRole("link");
-      assert.match(await link.getAttribute("href"), /docs\/DETAILS\.md#known-limits$/);
+      assert.match(await link.getAttribute("href"), /\/details\.html#known-limits$/);
       assert.ok(await link.isVisible(), "the link is visible without opening anything");
       const h = (await link.boundingBox()).height; assert.ok(h >= 44, `touch target ${h}`);
       assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `no sideways scroll at ${width}`);

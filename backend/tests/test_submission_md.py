@@ -6,12 +6,12 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from public_docs import exists, read
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 # Text of SUBMISSION.md.
-DOC = ROOT / "SUBMISSION.md"
-TEXT = DOC.read_text() if DOC.exists() else ""
+TEXT = read("SUBMISSION.md")
 # Every Markdown link and every link in angle brackets in the text.
 LINKS = re.findall(r"\]\(([^)\s]+)\)", TEXT) + re.findall(r"<(https?://[^>]+)>", TEXT)
 
@@ -39,10 +39,9 @@ def test_every_link_resolves():
             continue
         path, _, anchor = link.partition("#")
         if path:
-            assert (ROOT / path).exists(), link
+            assert exists(path), link
         if anchor:
-            target = (ROOT / path) if path else ROOT / "SUBMISSION.md"
-            heads = [re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s*(.+)$", target.read_text(), re.M)]
+            heads = [re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s*(.+)$", read(path or "SUBMISSION.md"), re.M)]
             assert anchor in heads, link
 
 

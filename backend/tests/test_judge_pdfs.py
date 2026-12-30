@@ -55,14 +55,14 @@ def test_space_readme_short_description():
     # RULE CHANGE (owner): the Space description is the owner's shorter wording.
     # RULE CHANGE (owner): Hugging Face allows at most 60 characters, so "really" was dropped.
     want = "short_description: Has this star changed? NASA SPHEREx photos compared fairly."
-    for n in ("space_README.md", "space_README_live.md"):
+    for n in ("space_README.txt", "space_README_live.txt"):
         assert want in (ROOT / "deploy" / n).read_text(), n
 
 
 def test_space_readme_short_description_fits_the_hugging_face_limit():
     # Hugging Face refuses a Space README whose short_description is longer than 60 characters.
     import glob
-    files = sorted(glob.glob(str(ROOT / "deploy" / "space_README*.md")))
+    files = sorted(glob.glob(str(ROOT / "deploy" / "space_README*.txt")))
     assert files, "no Space README found"
     for f in files:
         m = re.search(r"^short_description:\s*(.+?)\s*$", Path(f).read_text(encoding="utf-8"), re.M)

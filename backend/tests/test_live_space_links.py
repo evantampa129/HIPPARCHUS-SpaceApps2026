@@ -25,7 +25,7 @@ def test_no_text_still_says_it_is_not_deployed_and_the_limits_stay():
 
 def test_the_live_lines_say_the_three_cases_open_at_once_and_other_targets_download():
     root = Path(__file__).resolve().parents[2]
-    for f in ("README.md", "docs/index.html", "deploy/space_README_live.md"):
+    for f in ("README.md", "docs/index.html", "deploy/space_README_live.txt"):
         t = (root / f).read_text()
         assert "open at once from the baked image" in t, f
     judge = (root / "docs/index.html").read_text()
@@ -60,7 +60,7 @@ def test_every_required_place_uses_exactly_the_direct_app_url():
     # RULE CHANGE (owner): the Start-here block lists the report and the slides first and "Open the live app" third; the direct URL is one of its buttons.
     buttons = re.findall(r"class='bigbtn' href='([^']+)'", page)
     assert SPACE in buttons and len(buttons) == 3
-    for f in ("deploy/space_README.md", "deploy/space_README_live.md"):
+    for f in ("deploy/space_README.txt", "deploy/space_README_live.txt"):
         t = (ROOT / f).read_text()
         assert "github.com/evantampa129/HIPPARCHUS-SpaceApps2026" in t and "evantampa129.github.io/HIPPARCHUS-SpaceApps2026/" in t, f
     for f in ("README.md", "CITATION.cff", ".zenodo.json", "docs/index.html", "report/HIPPARCHUS_AETHENOVA_FINAL.tex"):

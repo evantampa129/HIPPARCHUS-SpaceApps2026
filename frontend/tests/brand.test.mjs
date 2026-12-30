@@ -31,7 +31,7 @@ test("U2: the footer is two lines: disclaimers, and one short privacy line with 
   assert.ok(app.includes("{PRIVACY_NOTE}") && app.includes('data-testid="privacy-page"'), "the full privacy text is kept, on the privacy page");
   assert.ok(!footer.includes("How it was built"), "owner 2026-12-08: the footer has no how-it-was-built link");
   assert.ok(!/AI tools helped|dark red/.test(footer), "the AI-tools and flagged-pixel sentences are no longer in the footer");
-  // The "How it was built" text is in docs/DETAILS.md; it is checked only when that file is there.
+  // The "How it was built" text is in docs/details.html; it is checked only when that file is there.
   if (!NO_DETAILS) {
     const readme = await readmeAndDetails();
     const sec = readme.slice(readme.indexOf("## How it was built"), readme.indexOf("## Data, credits and AI use", readme.indexOf("## How it was built")));

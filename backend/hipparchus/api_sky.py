@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """GET /sky/frames: the north-up film of a position (hipparchus.skyview). Display only, never a measurement.
 
 It downloads cutouts through the same loader, cache and budget gate as /analyze (at a wider default field), and the public guard treats it as the same slow

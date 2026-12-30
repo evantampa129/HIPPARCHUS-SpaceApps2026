@@ -89,7 +89,7 @@ def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
         else:
             shutil.copyfile(ROOT / name, repo / name)
     for name in ("deploy_space.sh", "constraints.txt", "cutouts_manifest.json", "Dockerfile", "Dockerfile.live",
-                 ".dockerignore", "space_README.md", "space_README_live.md"):
+                 ".dockerignore", "space_README.txt", "space_README_live.txt"):
         shutil.copyfile(ROOT / "deploy" / name, repo / "deploy" / name)
     benchmark = repo / "submission/benchmark"
     benchmark.mkdir()

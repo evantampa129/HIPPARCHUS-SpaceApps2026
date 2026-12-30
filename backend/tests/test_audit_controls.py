@@ -1,6 +1,6 @@
 """Public historical geometry and synthetic catalogue checks. No target selection."""
 import hashlib
-from public_docs import section
+from public_docs import read, section
 import itertools
 import json
 import math
@@ -93,9 +93,9 @@ def test_status_and_anchors():
     html = (ROOT/'docs/index.html').read_text()
     assert "name='description'" in html and '{REPO}' not in html
     assert 'HIPPARCHUS-SpaceApps2026#how-hipparchus' not in html
-    fragments = re.findall(r'/blob/main/docs/DETAILS.md#(how-hipparchus[-a-z]+)',html)
+    fragments = re.findall(r'/details\.html#(how-hipparchus[-a-z]+)',html)
     assert len(fragments) >= 3
-    titles = re.findall(r'^#+ (.+)$',(ROOT/'docs/DETAILS.md').read_text(),re.M)
+    titles = re.findall(r'^#+ (.+)$',read('docs/DETAILS.md'),re.M)
     anchors = {re.sub(r'[^a-z0-9 -]', '', title.lower()).replace(' ', '-') for title in titles}
     assert set(fragments) <= anchors
 

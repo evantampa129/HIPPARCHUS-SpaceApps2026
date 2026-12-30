@@ -1,4 +1,4 @@
-// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 // The sky film on the front door, on the shipped films of the five challenge targets, offline: first picture without a click, playback controls,
 // a moved object's position, a shared link, an honest refusal, and an axe check in both themes and on a phone.
 import assert from "node:assert/strict";

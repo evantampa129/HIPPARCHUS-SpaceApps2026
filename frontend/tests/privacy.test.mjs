@@ -8,7 +8,7 @@ const note = [...src.matchAll(/^\s*("(?:[^"\\]|\\.)*"),?\s*$/gm)].map((m) => JSO
 
 test("the note is in both Space READMEs word for word", async () => {
   assert.ok(note.length > 300);
-  for (const f of ["space_README.md", "space_README_live.md"]) {
+  for (const f of ["space_README.txt", "space_README_live.txt"]) {
     const t = (await readFile(new URL(`../../deploy/${f}`, import.meta.url), "utf8")).replace(/\s+/g, " ");
     assert.ok(t.includes(note), `${f} lacks the privacy note`);
   }

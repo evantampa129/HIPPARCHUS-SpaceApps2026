@@ -1,4 +1,4 @@
-"""Write the API section of docs/DETAILS.md: the API of the app with example calls and REAL responses from this server's stored data.
+"""Write the API section of docs/details.html: the API of the app with example calls and REAL responses from this server's stored data.
 
 Only read-only stored routes are called (the target list, the stored result of one star, how to reproduce it). Nothing here starts a live run or asks the archive.
 Long lists are cut to their first two items and say how many were left out; the two fields that change on every call are replaced by a note.
@@ -6,13 +6,15 @@ Long lists are cut to their first two items and say how many were left out; the 
 """
 from __future__ import annotations
 
+import html
 import json
+import re
 import sys
 from pathlib import Path
 
 # Repository root and the page this script writes into (between its two markers).
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "DETAILS.md"
+OUT = ROOT / "docs" / "details.html"
 START, END = "<!-- doc:api -->", "<!-- /doc:api -->"
 # Fields that change on every call, replaced by a note so the page stays the same between runs.
 VOLATILE = {"repo_commit": "<the commit this server was built from, or null>", "analysis_id": "<a new id on every call>", "generated_at": "<the time of the call>"}
@@ -85,12 +87,38 @@ The method version, the repository commit (`null` when the server does not know 
 {block(shorten(repro.json()))}""".strip("\n") + "\n"
 
 
+# The section as HTML. It uses only headings, paragraphs, fenced code, inline code, links and bold text.
+def to_html(text: str) -> str:
+    def esc(s):
+        return html.escape(s, quote=False).replace('"', "&quot;")
+
+    def inline(s):
+        s = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(s))
+        s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+        return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', s)
+
+    out = []
+    for i, part in enumerate(re.split(r"^```", text, flags=re.M)):
+        if i % 2:
+            lang, _, code = part.partition("\n")
+            out.append(f'<pre><code class="language-{lang}">{esc(code)}</code></pre>')
+            continue
+        for block_ in filter(None, (b.strip() for b in part.split("\n\n"))):
+            if block_.startswith("### "):
+                title = block_[4:]
+                slug = re.sub(r"[^\w\- ]", "", title.lower()).strip().replace(" ", "-")
+                out.append(f'<h3 id="{slug}">{inline(title)}</h3>')
+            else:
+                out.append(f"<p>{inline(block_)}</p>")
+    return "\n".join(out) + "\n"
+
+
 # Write the section into the page and print its path.
 def main() -> int:
     sys.path.insert(0, str(ROOT / "backend"))
     page = OUT.read_text(encoding="utf-8")
     head, rest = page.split(START, 1)
-    OUT.write_text(f"{head}{START}\n\n{build()}\n{END}{rest.split(END, 1)[1]}", encoding="utf-8")
+    OUT.write_text(f"{head}{START}<!--/raw-->\n{to_html(build())}<!--raw-->{END}{rest.split(END, 1)[1]}", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
     return 0
 

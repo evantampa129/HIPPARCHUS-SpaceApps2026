@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """A shorter download for the sky film.
 
 An IRSA cutout is about 4 MB, and most of it is the point-spread-function cube (EPSF) that the film never reads. The image service ignores HTTP Range

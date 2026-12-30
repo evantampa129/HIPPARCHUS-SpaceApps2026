@@ -1,17 +1,17 @@
 """Every link to the public repository points at a file that exists, and follows the one rule of hipparchus/repo_links.py:
-the documents that left main are read inside docs/DETAILS.md, NOTICE or at the archive commit, everything else on main."""
+the long documents are read on the page docs/details.html, the others in NOTICE or at the archive commit, everything else on main."""
 import json
 import re
 from pathlib import Path
 
-from hipparchus.repo_links import ARCHIVE_COMMIT, MOVED, ON_MAIN, blob
+from hipparchus.repo_links import ARCHIVE_COMMIT, MOVED, ON_MAIN, PAGE, blob
 
 from removed_docs import COMMIT, RECORD
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r"github\.com/evantampa129/HIPPARCHUS-SpaceApps2026/(blob|tree|raw)/([0-9a-f]{40}|[\w-]+)/([^\s\"'`)<>{}\\$#?]+)")
 PAGES = ["README.md", "docs/index.html", "frontend/src/challenge.ts", "frontend/src/App.tsx", "frontend/src/homeCases.json",
-         "frontend/src/howWrong.json", "frontend/src/methodPage.json", "backend/hipparchus/api.py", "deploy/space_README.md", "deploy/space_README_live.md"]
+         "frontend/src/howWrong.json", "frontend/src/methodPage.json", "backend/hipparchus/api.py", "deploy/space_README.txt", "deploy/space_README_live.txt"]
 
 # Documents written after the record of removed documents was made; the archive commit has them.
 ARCHIVE_ONLY = [
@@ -48,6 +48,11 @@ def _bad(where: str, kind: str, ref: str, path: str) -> str | None:
     return f"{where}: {path} is linked at {ref[:12]}"
 
 
+# RULE CHANGE (owner, final order 12 and 16): the five documents are now docs/details.html, and only the owner edits README.md.
+# Until that edit, the README may still name exactly these four files. Delete this list when it no longer does.
+PENDING_IN_README = {f"README.md: {p} does not exist" for p in ("SUBMISSION.md", "docs/DETAILS.md", "docs/REPLICATE.md", "docs/SKY_FILM.md")}
+
+
 def test_python_and_typescript_have_the_same_rule():
     ts = (ROOT / "frontend" / "src" / "repoLinks.ts").read_text()
     assert f'"{ARCHIVE_COMMIT}"' in ts
@@ -56,16 +61,25 @@ def test_python_and_typescript_have_the_same_rule():
 
 def test_the_rule():
     assert blob("docs/UI_CHECKS.md").endswith(f"/blob/{ARCHIVE_COMMIT}/docs/UI_CHECKS.md")
-    assert blob("docs/API.md").endswith("/blob/main/docs/DETAILS.md#api-example-calls")
-    assert blob("docs/DETAILS.md#results").endswith("/blob/main/docs/DETAILS.md#results")
+    # RULE CHANGE (owner, final order 12): the five documents are one page, docs/details.html, read rendered on GitHub Pages.
+    assert blob("docs/API.md") == f"{PAGE}#api-example-calls"
+    assert blob("docs/DETAILS.md#results") == f"{PAGE}#results"
+    assert blob("SUBMISSION.md") == f"{PAGE}#doc-submission"
     assert blob("submission/evidence/blind_test.json").endswith("/blob/main/submission/evidence/blind_test.json")
 
 
 def test_moved_documents_point_at_a_heading_that_exists():
-    heads = {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+\s+(.*)$", (ROOT / "docs" / "DETAILS.md").read_text(), re.M)}
+    ids = set(re.findall(r'\bid="([^"]+)"', (ROOT / "docs" / "details.html").read_text()))
     for target in MOVED.values():
         path, _, frag = target.partition("#")
-        assert (ROOT / path).exists() and (not frag or frag in heads), target
+        assert (ROOT / "docs" / "details.html").exists() if path == "details.html" else (ROOT / path).exists(), target
+        assert not frag or frag in ids, target
+
+
+def test_every_link_to_the_page_has_its_anchor():
+    ids = set(re.findall(r'\bid="([^"]+)"', (ROOT / "docs" / "details.html").read_text()))
+    bad = [f"{p}: #{a}" for p in PAGES for a in re.findall(re.escape(PAGE) + r"#([\w-]+)", (ROOT / p).read_text()) if a not in ids]
+    assert not bad, bad
 
 
 def test_every_written_out_link_resolves():
@@ -75,7 +89,8 @@ def test_every_written_out_link_resolves():
             seen += 1
             bad.append(_bad(page, kind, ref, path))
     assert seen > 40
-    assert not [b for b in bad if b], sorted({b for b in bad if b})
+    bad = sorted({b for b in bad if b} - PENDING_IN_README)
+    assert not bad, bad
 
 
 def test_every_path_given_to_the_rule_exists():

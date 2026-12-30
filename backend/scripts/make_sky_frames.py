@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """Write the films of the five challenge targets into frontend/public/sky/, so the home page can play them at once.
 
 Uses the same route the app serves (GET /sky/frames), on real IRSA cutouts; it downloads what the cache does not hold. Nothing is simulated.

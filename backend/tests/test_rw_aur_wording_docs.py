@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Public texts checked for unqualified claims about RW Aur.
-FILES = ["README.md", "CITATION.cff", ".zenodo.json", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "deploy").glob("space_README*.md"))]
+FILES = ["README.md", "CITATION.cff", ".zenodo.json", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "deploy").glob("space_README*.txt"))]
 # Words that claim a change of the star.
 CLAIM = re.compile(r"\b(brighten(?:ed|s|ing)?|brighter|changed)\b", re.I)
 # Words that qualify a claim, so the sentence is acceptable.

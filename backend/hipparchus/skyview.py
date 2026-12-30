@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """A north-up "video" of one patch of sky, made from SPHEREx exposures.
 
 SPHEREx looks at a position with the detector turned differently on different visits (about 180 degrees between some of them), so frames drawn straight from
