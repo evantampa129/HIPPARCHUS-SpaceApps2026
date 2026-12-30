@@ -52,6 +52,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
       await page.getByTestId("fooled-next").click();
       for (const [i, p] of data.journey.entries()) {
         assert.match(await page.getByTestId("fooled-step").innerText(), new RegExp(`Picture pair ${i + 1} of ${data.journey.length}`));
+        assert.equal(await page.getByTestId("journey-faint").count(), p.star === "wise0855" ? 1 : 0, p.key);
         await check(page, `${at}-${i + 1}-guess`);
         await page.getByTestId(`answer-${p.answer}`).click();
         assert.equal((await page.getByTestId("journey-verdict").innerText()).trim(), "Right.");
@@ -61,6 +62,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
         for (const n of [p.percent, p.times, p.control_percent]) if (n !== undefined) assert.ok(why.includes(String(n)), `${p.key}: ${n} is not said`);
         assert.equal(await page.getByTestId("journey-evidence").getAttribute("href"), `?star=${p.star}`);
         assert.equal(await page.getByTestId("journey-not-same").count(), p.answer === "cant_tell" ? 1 : 0, p.key);
+        if (p.cause === "noise" || p.cause === "flagged") assert.equal(await page.getByTestId("journey-why-pictures").locator("img").count(), 2, p.key);
         await check(page, `${at}-${i + 1}-why`);
         await page.getByTestId("fooled-next").click();
       }

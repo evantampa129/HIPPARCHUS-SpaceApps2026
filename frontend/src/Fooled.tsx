@@ -146,6 +146,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
               </figure>
             )}
           </div>
+          {pair.star === "wise0855" && <p data-testid="journey-faint">{w.guess.faint}</p>}
           <p className="hint">{w.guess.broken}</p>
           <p className="journey-answers">
             {(["changed", "no_change", "cant_tell"] as const).map((a) => <button key={a} type="button" className="btn" data-testid={`answer-${a}`} onClick={() => answer(a)}>{w.answers[a]}</button>)}
@@ -156,7 +157,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
           <p className="journey-verdict" data-testid="journey-verdict">{s.answers[s.i] === pair.answer ? w.why.right : w.why.wrong(w.answers[pair.answer])}</p>
           {pair.cause === "wavelength" || pair.cause === "saturation" || pair.cause === "calibration"
             ? <Drawing kind={pair.cause} label={w.why.illustration} caption={w.draw[pair.cause]} />
-            : <div className="fooled-pictures journey-one">{picture("b")}</div>}
+            : <div className="fooled-pictures" data-testid="journey-why-pictures">{picture("a")}{picture("b")}</div>}
           <p data-testid="fooled-text">{w.explain[pair.cause](numbers)}</p>
           {pair.answer === "cant_tell" && <p className="hint" data-testid="journey-not-same">{w.why.notSame}</p>}
           <p><a className="linkish" href={`?star=${pair.star}`} data-testid="journey-evidence">{w.why.evidence}</a></p>

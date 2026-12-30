@@ -34,7 +34,6 @@
 .journey-answers { display: flex; flex-wrap: wrap; gap: 12px; }
 .journey-answers .btn { flex: 1 1 160px; min-height: 56px; font-size: 1.1rem; }
 .journey-verdict { font-weight: 700; }
-.journey-one { max-width: 400px; }
 .trust { display: inline-flex; align-items: center; gap: 8px; border: 2px solid currentColor; border-radius: 999px; padding: 4px 16px; }
 .trust-trust { color: var(--ok); }
 .trust-unsure { color: var(--warn); border-style: dashed; }
@@ -58,7 +57,6 @@
 @media (prefers-reduced-motion: reduce) { .journey-draw * { animation: none !important; } }
 .journey .fooled-pictures { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
 .journey .fooled-pictures img { width: 100%; height: auto; }
-.journey .journey-one { grid-auto-columns: minmax(0, 400px); }
 .bigpicture caption { text-align: left; }
 .journey .fooled-pictures > figure { min-width: 0; max-width: none; width: auto; margin: 0; }
 .journey .fooled-pictures figcaption { overflow-wrap: anywhere; }

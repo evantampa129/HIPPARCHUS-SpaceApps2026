@@ -11,7 +11,7 @@ export const BADGE_MARK: Record<Badge, string> = { trust: "●", unsure: "▲", 
 export interface Words {
   exit: string; next: string; of: (i: number, n: number) => string;
   look: { title: string; text: string; go: string; alt: string };
-  guess: { title: string; question: string; subtract: string; first: string; second: string; broken: string };
+  guess: { title: string; question: string; subtract: string; first: string; second: string; broken: string; faint: string };
   answers: Record<Answer, string>;
   badges: Record<Badge, string>;
   why: { notSame: string; right: string; wrong: (a: string) => string; illustration: string; evidence: string };
@@ -26,7 +26,7 @@ export interface Words {
 export const WORDS: Words = {
   exit: "← Exit", next: "Next", of: (i, n) => `Picture pair ${i} of ${n}`,
   look: { title: "Look", text: "Watch the star leave its circle. It is Barnard's Star, moving across the sky.", go: "Start guessing", alt: "Barnard's Star moving out of a fixed circle" },
-  guess: { title: "Guess", question: "Did this star change?", subtract: "Second minus first: a big change?", first: "First", second: "Second", broken: "Dark red marks broken pixels." },
+  guess: { title: "Guess", question: "Did this star change?", subtract: "Second minus first: a big change?", first: "First", second: "Second", broken: "Dark red marks broken pixels.", faint: "WISE 0855 is very faint. You can hardly see it here." },
   answers: { changed: "It changed", no_change: "No clear change", cant_tell: "We can't tell" },
   badges: { trust: "Trust it", unsure: "Not sure", distrust: "Don't trust it" },
   why: { notSame: "We can't tell does not mean the star stayed the same.", right: "Right.", wrong: (a) => `The evidence says: ${a}.`, illustration: "ILLUSTRATION", evidence: "See the evidence" },
@@ -35,7 +35,7 @@ export const WORDS: Words = {
     noise: (n) => `The two numbers differ ${n.times} times. The noise is that big too, so no change can be seen.`,
     calibration: (n) => `Likely changed, not confirmed: ×${n.times}. A nearby check star also differs by ${n.control_percent}%.`,
     saturation: () => "This star is too bright for the camera. Its middle pixels are full, so its brightness cannot be read.",
-    flagged: () => "Pixels on the star are marked as broken. A number read from them would not be safe.",
+    flagged: () => "Pixels on the star are marked as broken in the first picture. A number read from them would not be safe.",
   },
   draw: { wavelength: "One star, two colours, two brightnesses", saturation: "A pixel can only hold so much light", calibration: "The camera's scale may shift between dates" },
   score: {
