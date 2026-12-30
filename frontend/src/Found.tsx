@@ -40,8 +40,12 @@ export default function Found({ onBack }: { onBack: () => void }) {
       </table>
       <p className="hint">Arcseconds a year.</p>
       <Diagram />
-      <p className="hint">The method and the pass mark were fixed before measuring. It passed. {data.study.used} pictures were used and {data.study.left_out} left out.{" "}
+      <p className="hint">The method and the pass mark were fixed before measuring. It passed.</p>
+      <p className="hint" data-testid="found-used"><b>{data.study.used} of {data.study.total} images used.</b> {data.study.saturated} WISE pictures: the star is saturated (central pixels are missing), so the method finds no centre.{" "}
+        {data.study.no_spot} SPHEREx picture: no spot could be picked by eye. The centre rule was in the measurement code saved before any position was measured, but not in the written plan.{" "}
         <a href={blob("submission/experiments/barnard_long_baseline/results.json")} target="_blank" rel="noreferrer">Result and reasons</a></p>
+      <p className="hint" data-testid="found-sensitivity">Checked afterwards, the result unchanged: leaving out one picture at a time gives {data.study.one_out[0]} to {data.study.one_out[1]}. A looser method that measures {data.study.looser.used} of the {data.study.total} gives {data.study.looser.value}.{" "}
+        <a href={blob("submission/experiments/barnard_long_baseline/sensitivity.json")} target="_blank" rel="noreferrer">These checks</a></p>
 
       <h3>Three known asteroids, found again</h3>
       <p>{data.asteroids.join(", ")}. None of them is new.</p>

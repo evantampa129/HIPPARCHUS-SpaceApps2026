@@ -80,7 +80,18 @@
     "moved": 789.7
    }
   ],
-  "rate": 10.369
+  "rate": 10.369,
+  "total": 20,
+  "saturated": 10,
+  "no_spot": 1,
+  "one_out": [
+   "10.396",
+   "10.404"
+  ],
+  "looser": {
+   "used": 19,
+   "value": "10.395 ± 0.005"
+  }
  },
  "asteroids": [
   "(216) Kleopatra",

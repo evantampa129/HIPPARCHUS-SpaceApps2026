@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from "react";
 
 interface Frame { date: string; date_last: string; time_utc?: string; telescope: string; at: { x: number; y: number }; image: string }
-export interface Motion { id: string; title: string; fov_arcmin: number; orientation: string; motion_source: string; frames: Frame[]; credits: string[] }
+export interface Motion { id: string; title: string; fov_arcmin: number; orientation: string; motion_source: string; frames: Frame[]; credits: string[]; beside?: { image: string; date: string; n_exposures: number; um: number[]; at: { x: number; y: number } } }
 
 export const MOTION_IDS = ["barnard", "eps_indi_b", "wise0855", "eros"];
 const STEP_MS = 900;
@@ -48,7 +48,8 @@ export default function MotionFilm({ id }: { id: string }) {
   const go = (k: number) => { setPlaying(false); setI(k); };
   const asteroid = film.id === "eros";
   return (
-    <div className="motion-film" data-testid="motion-film">
+    <div className={film.beside ? "motion-film has-beside" : "motion-film"} data-testid="motion-film">
+      {film.beside && <p className="motion-banner" data-testid="motion-banner"><b>WISE images, not SPHEREx.</b></p>}
       <div className={sph && !asteroid ? "film-view is-spherex" : "film-view"}>
         <img className="sky" data-testid="motion-frame" src={now.image} alt={`${film.title}: ${frameLabel(now)}. North is up.`} />
         <svg className="motion-over" viewBox="0 0 100 100" aria-hidden="true">
@@ -58,6 +59,15 @@ export default function MotionFilm({ id }: { id: string }) {
         <span className="motion-badge" data-testid="motion-badge">{frameLabel(now)}</span>
         <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
       </div>
+      {film.beside && (
+        <figure className="motion-beside" data-testid="motion-beside">
+          <div className="film-view is-spherex">
+            <img className="sky" src={film.beside.image} alt={`${film.title}: SPHEREx picture of ${film.beside.date}. The object is a faint dot in the circle. North is up.`} />
+            <svg className="motion-over" viewBox="0 0 100 100" aria-hidden="true"><circle className="motion-start" cx={film.beside.at.x} cy={film.beside.at.y} r="4" /></svg>
+          </div>
+          <figcaption>SPHEREx, {film.beside.um[0]} to {film.beside.um[1]} µm, {film.beside.date}, {film.beside.n_exposures} exposures. <b>The object is there, but faint:</b> the dot in the circle.</figcaption>
+        </figure>
+      )}
       <div className="motion-time" role="group" aria-label="Time line">
         {film.frames.map((f, k) => (
           <button key={k} type="button" className={f.telescope === "SPHEREx" && !asteroid ? "tick spherex" : "tick"} aria-label={frameLabel(f)} aria-current={k === i ? "true" : undefined}

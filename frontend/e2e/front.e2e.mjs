@@ -73,6 +73,15 @@ describe("first screen: five stars and their films (offline)", () => {
     await page.close();
   });
 
+  test("the WISE 0855 film says it is not SPHEREx and shows the real SPHEREx picture beside it", async () => {
+    const page = await open();
+    await page.getByTestId("sky-target-wise0855").click();
+    await page.getByTestId("motion-beside").waitFor();
+    assert.match(await page.getByTestId("motion-banner").innerText(), /WISE images, not SPHEREx/);
+    assert.match(await page.getByTestId("motion-beside").innerText(), /SPHEREx.*there, but faint/s);
+    await page.close();
+  });
+
   test("with reduced motion the film does not start by itself", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     await page.emulateMedia({ reducedMotion: "reduce" });

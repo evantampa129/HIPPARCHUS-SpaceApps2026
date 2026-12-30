@@ -19,6 +19,13 @@ test("published and measured motions are those of proper_motion_parallax.json an
   assert.equal(shown.study.used, study.pictures.length);
   assert.equal(shown.study.left_out, study.left_out.length);
   assert.equal(shown.study.points.length, study.pictures.length);
+  assert.equal(shown.study.total, study.pictures.length + study.left_out.length);
+  assert.equal(shown.study.saturated, study.left_out.filter((x) => x.picture.startsWith("WISE")).length);
+  assert.equal(shown.study.no_spot, study.left_out.filter((x) => x.why.startsWith("no spot")).length);
+  const s = read(root + "experiments/barnard_long_baseline/sensitivity.json");
+  const one = s.fixed_method.leave_one_out.map((r) => r.total);
+  assert.deepEqual(shown.study.one_out, [Math.min(...one).toFixed(3), Math.max(...one).toFixed(3)]);
+  assert.deepEqual(shown.study.looser, { used: s.relaxed_method.pictures, value: `${s.relaxed_method.total.toFixed(3)} ± ${s.relaxed_method.sigma.toFixed(3)}` });
 });
 
 test("the failed asteroid test and the false changes are shown as they came out", () => {

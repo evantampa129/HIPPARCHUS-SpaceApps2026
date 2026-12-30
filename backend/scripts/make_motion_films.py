@@ -277,6 +277,20 @@ def whole_enough(film: dict, frame: dict) -> bool:
     return bool(have.mean() >= 0.5 and have[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1].mean() >= 0.7)
 
 
+def beside() -> None:
+    """WISE 0855 is faint in SPHEREx, so it is not a picture of the film. One stored SPHEREx picture (frontend/public/sky, detector D6, 6 exposures)
+    is written beside the film, with the published place of the object on it. No download."""
+    days = json.loads((ROOT / "frontend/public/sky/wise0855.days.json").read_text())
+    sky = json.loads((ROOT / "frontend/public/sky/wise0855.json").read_text())
+    day = next(d for d in days if d["first_date"] == "2025-11-10" and d["n_exposures"] == 6)
+    path = OUT / "wise0855.json"
+    out = json.loads(path.read_text())
+    out["beside"] = {"image": day["png"], "date": day["first_date"], "n_exposures": day["n_exposures"],
+                     "um": [round(day["wavelength_min_um"], 1), round(day["wavelength_max_um"], 1)],
+                     "at": percent({**FILMS["wise0855"], "ra": sky["ra"], "dec": sky["dec"]}, *where(FILMS["wise0855"], day["first_date"]))}
+    path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+
+
 def build(film_id: str) -> None:
     film, sources = FILMS[film_id], []
     sky = grid(film)
@@ -289,7 +303,7 @@ def build(film_id: str) -> None:
         frames = twomass(film_id, film, sky, sources) + wise(film_id, film, sky, sources, years) + spherex(film_id, film, sky, sources, "SPHEREx-D3")
     else:
         years = [("2010-05-01", "2010-05-31"), ("2010-11-01", "2010-11-30")] + [(f"{y}-10-20", f"{y}-11-30") for y in (2014, 2016, 2018, 2020, 2022, 2023)]
-        frames = wise(film_id, film, sky, sources, years)          # in SPHEREx the object does not stand out clearly from the noise: not shown
+        frames = wise(film_id, film, sky, sources, years)          # SPHEREx is shown beside the film, not in it: beside()
     frames = sorted((f for f in frames if whole_enough(film, f)), key=lambda f: f["date"])
     out = {"id": film_id, "title": film["title"], "fov_arcmin": film["fov"], "size_px": film["size"], "orientation": "north up, east left",
            "motion_source": film["motion_source"], "frames": []}
@@ -340,3 +354,5 @@ def eros() -> None:
 if __name__ == "__main__":
     for name in sys.argv[1:] or ["barnard", "eps_indi_b", "wise0855", "eros"]:
         eros() if name == "eros" else build(name)
+        if name == "wise0855":
+            beside()

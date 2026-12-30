@@ -1,0 +1,263 @@
+{
+ "label": "EXPERIMENTAL",
+ "written": "after the result was seen; results.json is unchanged",
+ "gaia_total": 10.393348722273943,
+ "fixed_method": {
+  "pictures": 9,
+  "span_years": 76.1,
+  "total": 10.4007,
+  "sigma": 0.0075,
+  "leave_one_out": [
+   {
+    "without": "DSS POSS-I",
+    "pictures": 8,
+    "span_years": 35.2,
+    "total": 10.3965,
+    "sigma": 0.0157
+   },
+   {
+    "without": "DSS POSS-II",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.4008,
+    "sigma": 0.0082
+   },
+   {
+    "without": "2MASS J",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.3999,
+    "sigma": 0.0078
+   },
+   {
+    "without": "WISE 2010",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.4026,
+    "sigma": 0.0078
+   },
+   {
+    "without": "WISE 2023",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.401,
+    "sigma": 0.008
+   },
+   {
+    "without": "SPHEREx 2025-08-15",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.3991,
+    "sigma": 0.0076
+   },
+   {
+    "without": "SPHEREx 2026-03-19",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.3987,
+    "sigma": 0.0079
+   },
+   {
+    "without": "SPHEREx 2026-05-04",
+    "pictures": 8,
+    "span_years": 76.1,
+    "total": 10.404,
+    "sigma": 0.0061
+   },
+   {
+    "without": "SPHEREx 2026-08-16",
+    "pictures": 8,
+    "span_years": 75.8,
+    "total": 10.4001,
+    "sigma": 0.0082
+   }
+  ]
+ },
+ "relaxed_method": {
+  "pictures": 19,
+  "span_years": 76.1,
+  "total": 10.3952,
+  "sigma": 0.005,
+  "radii_used_arcsec": {
+   "WISE 2014": [
+    17.0,
+    22.0
+   ],
+   "WISE 2015": [
+    17.0,
+    22.0
+   ],
+   "WISE 2016": [
+    17.0,
+    22.0
+   ],
+   "WISE 2017": [
+    22.0
+   ],
+   "WISE 2018": [
+    17.0,
+    22.0
+   ],
+   "WISE 2019": [
+    17.0,
+    22.0
+   ],
+   "WISE 2020": [
+    17.0,
+    22.0
+   ],
+   "WISE 2021": [
+    22.0
+   ],
+   "WISE 2022": [
+    17.0,
+    22.0
+   ],
+   "WISE 2024": [
+    17.0,
+    22.0
+   ]
+  },
+  "left_out": [
+   {
+    "picture": "SPHEREx 2026-09-20",
+    "why": "no spot could be picked by eye"
+   }
+  ],
+  "leave_one_out": [
+   {
+    "without": "DSS POSS-I",
+    "pictures": 18,
+    "span_years": 35.2,
+    "total": 10.3897,
+    "sigma": 0.0075
+   },
+   {
+    "without": "DSS POSS-II",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3954,
+    "sigma": 0.0053
+   },
+   {
+    "without": "2MASS J",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3979,
+    "sigma": 0.0052
+   },
+   {
+    "without": "WISE 2010",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3953,
+    "sigma": 0.0051
+   },
+   {
+    "without": "WISE 2014",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3953,
+    "sigma": 0.0051
+   },
+   {
+    "without": "WISE 2015",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3954,
+    "sigma": 0.0051
+   },
+   {
+    "without": "WISE 2016",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3965,
+    "sigma": 0.0043
+   },
+   {
+    "without": "WISE 2017",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3947,
+    "sigma": 0.005
+   },
+   {
+    "without": "WISE 2018",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3948,
+    "sigma": 0.0051
+   },
+   {
+    "without": "WISE 2019",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3954,
+    "sigma": 0.0052
+   },
+   {
+    "without": "WISE 2020",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3957,
+    "sigma": 0.0052
+   },
+   {
+    "without": "WISE 2021",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3955,
+    "sigma": 0.0052
+   },
+   {
+    "without": "WISE 2022",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3946,
+    "sigma": 0.0052
+   },
+   {
+    "without": "WISE 2023",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3953,
+    "sigma": 0.0051
+   },
+   {
+    "without": "WISE 2024",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3956,
+    "sigma": 0.0052
+   },
+   {
+    "without": "SPHEREx 2025-08-15",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3945,
+    "sigma": 0.0048
+   },
+   {
+    "without": "SPHEREx 2026-03-19",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3944,
+    "sigma": 0.0049
+   },
+   {
+    "without": "SPHEREx 2026-05-04",
+    "pictures": 18,
+    "span_years": 76.1,
+    "total": 10.3961,
+    "sigma": 0.0045
+   },
+   {
+    "without": "SPHEREx 2026-08-16",
+    "pictures": 18,
+    "span_years": 75.8,
+    "total": 10.3949,
+    "sigma": 0.0051
+   }
+  ]
+ }
+}
