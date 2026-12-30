@@ -39,3 +39,6 @@ most 0.10 arcsec/yr.
 NOT INFORMATIVE: the standard error of the total motion is larger than 0.10 arcsec/yr, or fewer than 4 pictures spanning 40 years are usable.
 FAIL: every other case.
 The result is shown as it comes out. Pictures left out are listed with the reason. Any later change to this file is written as a dated note below.
+
+NOTE, 2026-12-30, before any position was measured: the field centre is Dec +4.660 (not +4.720). The first films showed that the 1950 position
+(about Dec +4.55) fell below the field. The width (18 arcmin), the images to use, the method and the pass mark are unchanged.
