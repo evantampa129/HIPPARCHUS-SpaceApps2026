@@ -13,6 +13,8 @@ import {
   wavelengthCaution, movedFrom, canAddExposures, ZOOMS, clampPan, scaleBar, offsetWords, placeOnPicture, type Film, type Prepared, type Step,
 } from "./skyFilm";
 import { FILM_WORDS } from "./filmTargets";
+import { starByName, starByPosition } from "./fiveStars";
+import MotionFilm, { MOTION_IDS } from "./MotionFilm";
 
 interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
 
@@ -37,9 +39,13 @@ function releaseWords(film: Film, frame: { obs_ids: string[] }): string {
 interface Props {
   canMeasure?: (at: { ra: number; dec: number; detector: string }) => boolean;
   answers?: { id: string; stored: boolean }[]; onAnswer?: (id: string) => void; onFind?: (name: string) => void; names?: string[]; sim?: boolean;
-  compact?: boolean;   // the first screen: fewer controls in sight, the rest in the two folds
+  compact?: boolean;   // the first screen: the large film beside the title, the name box and the five stars
+  real?: string;       // where "Is it real?" leads
+  results?: string;    // where "What we found" is
+  onTool?: (tool: FilmTool, at: { id?: string; ra: number; dec: number; detector: string }) => void;   // opens a tool of the measured result
 }
-export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false, compact = false }: Props) {
+export type FilmTool = "add" | "wise" | "flags" | "spectrum";
+export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false, compact = false, real, results, onTool }: Props) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
   const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
   const [film, setFilm] = useState<Film | null>(null);
@@ -65,6 +71,8 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const [copied, setCopied] = useState("");
+  const [shortOnly, setShortOnly] = useState(false);   // the first screen: the visitor asked for the SPHEREx pictures alone, not the long film
   const [detector, setDetector] = useState("SPHEREx-D3");
   const [fov, setFov] = useState<number>(6);
   const request = useRef<AbortController | null>(null);
@@ -82,7 +90,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
 
   const show = useCallback((f: Film, w: Want) => {
     shown.current = w; setFilm(f); setWant(w); setLabel(w.label); setDetector(w.detector); setFov(w.fov); setOffer(null);
-    setZoom(1); setPan({ x: 0, y: 0 });
+    setZoom(1); setPan({ x: 0, y: 0 }); setCopied("");
     setStep("visits"); setFrame(0); setPlaying(f.visits.length > 1 && !reducedMotion());
   }, []);
 
@@ -151,8 +159,8 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
       if (request.current) return;          // the visitor was quicker than the list of prepared films
       if (asked) {
         const w = { ...asked, label: `RA ${asked.ra.toFixed(5)}°, Dec ${asked.dec.toFixed(5)}°` };
-        const hit = list.find((p) => Math.abs(p.ra - w.ra) < 1e-3 && Math.abs(p.dec - w.dec) < 1e-3 && p.detector === w.detector && p.fov_arcmin === w.fov);
-        if (hit) void load({ ...w, label: CHALLENGE_TARGETS.find((t) => t.id === hit.id)?.name ?? w.label }, list, false);
+        const hit = list.find((p) => p.id === starByPosition(w.ra, w.dec)?.id && p.detector === w.detector && p.fov_arcmin === w.fov);
+        if (hit) void load({ ra: hit.ra, dec: hit.dec, detector: hit.detector, fov: hit.fov_arcmin, label: CHALLENGE_TARGETS.find((t) => t.id === hit.id)?.name ?? w.label }, list, false);
         else { setOffer(w); setDetector(w.detector); setFov(w.fov); }
       } else {
         const first = list[0];
@@ -215,6 +223,9 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
     e.preventDefault();
     const q = text.trim();
     if (!q) { setError("Type a position (RA and Dec) or a star name."); return; }
+    // One of the five stars, by name: its stored film opens at once, with no name service and no archive.
+    const named = prepared.find((p) => p.id === starByName(q));
+    if (named) { pick(named.id, CHALLENGE_TARGETS.find((t) => t.id === named.id)?.name ?? named.id); return; }
     request.current?.abort();
     const ac = new AbortController();
     request.current = ac;
@@ -235,11 +246,23 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         ra = r.ra; dec = r.dec; name = r.oname ?? q;
       }
       if (ac.signal.aborted) return;
+      const match = starByPosition(ra, dec);
+      const star = prepared.find((p) => p.id === match?.id);
+      if (star) {
+        const who = CHALLENGE_TARGETS.find((t) => t.id === star.id)?.name ?? star.id;
+        const done = load({ ra: star.ra, dec: star.dec, detector: star.detector, fov: star.fov_arcmin, label: who }, prepared, true);
+        if (match?.old && !star.note) setStale({ id: null, text: `These are old coordinates for ${who}: it has moved since. The film shows it where it is now.` });
+        await done;
+        return;
+      }
       const done = load({ ra, dec, detector, fov, label: name }, prepared, true);
       setStale(moved);          // after load has cleared the last one; shown at once, while the pictures are still on their way
       await done;
     } catch (err) {
-      if (!ac.signal.aborted) { setBusy(null); setError(String((err as Error).message)); }
+      if (!ac.signal.aborted) {
+        shown.current = null; setFilm(null); setWant(null); setLabel(""); setPlaying(false); setStale(null); setOffer(null);
+        setBusy(null); setError(String((err as Error).message));
+      }
     }
   };
 
@@ -324,13 +347,9 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
     </>
   );
 
-  // Until the first pictures (or a reason there are none) arrive, the block keeps a screenful, so what follows does not jump down the page.
-  return (
-    <section className={arriving && !film && !offer && !error ? "card sky-player waiting" : "card sky-player"} aria-labelledby="sky-h" data-testid="sky-player">
-      {simTool ? <h2 id="sky-h">A film with a SIMULATED Planet X</h2> : compact ? <h2 id="sky-h">Watch the sky change</h2> : <h1 id="sky-h">Watch the sky change</h1>}
-      {!compact && <p className="hint">NASA's SPHEREx photographs the sky again and again.</p>}
+  const form = (
       <form className="row sky-form" onSubmit={submit}>
-        <label className="sky-where">{compact ? "Star name or position" : "RA and Dec, or a name"}
+        <label className="sky-where">{compact ? "Star name or coordinates" : "RA and Dec, or a name"}
           <input data-testid="sky-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="08h55m10.8s -07d14m42s" maxLength={64} autoComplete="off" spellCheck={false} list={names.length ? "star-names" : undefined} />
         </label>
         {names.length > 0 && <datalist id="star-names">{names.map((n) => <option key={n} value={n} />)}</datalist>}
@@ -338,7 +357,9 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         {/* One box, two things to do with what is in it: the second appears once something is typed. */}
         {onFind && text.trim() && <button type="button" data-testid="sky-answer" onClick={() => onFind(text.trim())}>Find our answer</button>}
       </form>
-      {!compact && presets}
+  );
+  const notices = (
+    <>
       {offer && !busy && (
         <p data-testid="sky-offer">This link points to {offer.label}. <button type="button" onClick={() => void load(offer, prepared, false)}>Load its pictures</button></p>
       )}
@@ -362,9 +383,9 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
       {film && want?.limit !== undefined && film.limit < Math.min(ALL_EXPOSURES, film.n_available) && (
         <p className="hint">This server shows at most {film.limit} exposures of a new position.</p>
       )}
-      {film && now && (
-        <div className="sky-stage">
-          <figure>
+    </>
+  );
+  const picture = film && now && (
             <div className={zoom > 1 ? "film-view zoomed" : "film-view"} data-testid="sky-view" role="group" tabIndex={zoom > 1 ? 0 : -1}
               aria-label={zoom > 1 ? `Picture magnified ${zoom} times. Arrow keys or dragging move the view.` : "Picture"}
               onKeyDown={panKeys} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
@@ -386,22 +407,184 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
               <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
               {bar && <span className="sky-scale" style={{ width: `${bar.percent}%` }} aria-hidden="true">{bar.label}</span>}
             </div>
-            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span>{compact && <> · {i + 1} of {frames.length}</>}{!compact && <> · {frameWavelength(now)} · SPHEREx {releaseWords(film, now)}detector {film.detector.split("-").pop()} · {i + 1} of {frames.length}{simNow && <> · <b>includes a SIMULATED body</b></>}</>}</figcaption>
+  );
+  const fovSelect = (
+            <label>Width of the picture
+              <select data-testid="sky-fov" value={fov} onChange={(e) => reload({ fov: Number(e.target.value) })}>{FIELDS_ARCMIN.map((f) => <option key={f} value={f}>{f} arcminutes</option>)}</select>
+            </label>
+  );
+  const detectorSelect = (
+            <label>Infrared colour (wavelength)
+              <select data-testid="sky-detector" value={detector} onChange={(e) => reload({ detector: e.target.value })}>{DETECTORS.map((d) => <option key={d.id} value={d.id}>{d.um} µm</option>)}</select>
+            </label>
+  );
+  const gaiaToggle = film?.gaia?.status === "ok" && now && (
+              <label className="sky-check"><input type="checkbox" data-testid="sky-gaia" checked={stars} onChange={(e) => setStars(e.target.checked)} /> Show catalogued stars (Gaia)</label>
+  );
+  const extras = film && now && (
+    <>
+              <div className="row">
+              <label>Speed
+                <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s) => <option key={s.ms} value={s.ms}>{s.label}</option>)}</select>
+              </label>
+              </div>
+              <div className="row" role="group" aria-label="Magnification">
+                {ZOOMS.map((z) => <button key={z} type="button" data-testid={`sky-zoom-${z}`} aria-pressed={zoom === z} onClick={() => zoomTo(z)}>{z}×</button>)}
+              </div>
+              <label>One picture per
+                <select data-testid="sky-step" value={step} onChange={(e) => void chooseStep(e.target.value as Step)}>
+                  <option value="visits">visit</option>
+                  <option value="days">day (hours to days apart)</option>
+                </select>
+              </label>
+              <label className="sky-check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark the chosen place</label>
+              {stars && <p className="hint">Squares: where the Gaia catalogue puts its brightest stars on this date. A star that moves fast has a dashed square. Gaia sees visible light, so faint red objects are missing. Star positions: ESA/Gaia/DPAC.</p>}
+              {step === "days" && <button type="button" data-testid="sky-known" disabled={found?.status === "working"} onClick={() => void askKnown()}>Find known asteroids on this day</button>}
+              {found && <p className="hint" role="status" data-testid="sky-known-status">{knownWords(found, rocks.length)}</p>}
+              {rocks.length > 0 && <ul data-testid="sky-known-list">{rocks.map((o) => <li key={o.name}>{o.name}{o.v !== null ? `, V ${o.v.toFixed(1)}` : ""}{o.rate_arcsec_h !== null ? `, moving ${o.rate_arcsec_h.toFixed(0)} arcsec an hour` : ""}</li>)}</ul>}
+              {stars && marks.length > 0 && (
+                <details data-testid="sky-gaia-list"><summary>The {marks.length} squares as a list</summary>
+                  <ul>{marks.map((g) => <li key={g.id}>{g.g !== null ? `G ${g.g.toFixed(1)}` : "brightness unknown"}: {offsetWords(film, g)} of the centre{g.fast ? ", moves fast" : ""}</li>)}</ul>
+                </details>
+              )}
+    </>
+  );
+  const more = (film || offer || error) && (
+
+        <details className="sky-more">
+          <summary>{compact ? "Sources" : "More choices and where this comes from"}</summary>
+          {!compact && (
+          <div className="row">
+            <label>Width of the picture
+              <select data-testid="sky-fov" value={fov} onChange={(e) => reload({ fov: Number(e.target.value) })}>{FIELDS_ARCMIN.map((f) => <option key={f} value={f}>{f} arcminutes</option>)}</select>
+            </label>
+            <label>Infrared colour (wavelength)
+              <select data-testid="sky-detector" value={detector} onChange={(e) => reload({ detector: e.target.value })}>{DETECTORS.map((d) => <option key={d.id} value={d.id}>{d.um} µm</option>)}</select>
+            </label>
+          </div>
+          )}
+          {film && (
+            <p className="hint" data-testid="sky-provenance">
+              {film.n_exposures} exposures of {film.n_available} listed{film.n_failed ? `, ${film.n_failed} could not be downloaded` : ""}. {film.data.source}. DOI: {film.data.doi.join(", ")}.
+              The pictures are turned so north is up and resampled for viewing. They are not measurements.{film.days_truncated ? ` The day view shows ${film.days.length} of the days, spread over the whole time.` : ""}
+            </p>
+          )}
+          {film && now && <button type="button" onClick={() => {
+            const record = frameRecord(film, step, now, change);
+            download(new Blob([JSON.stringify(record, null, 2)], {type: "application/json"}),
+              `hipparchus-${film.detector}-${now.mjd}.json`);
+          }}>Save this frame’s sources (JSON)</button>}
+        </details>
+  );
+  const after = (
+    <>
+      {film?.centre_no_data && now && <p className="hint" data-testid="sky-saturated">Part of the middle of the picture has no data. A very bright star that saturates the camera can cause this; so can a bad pixel or the edge of a cutout.</p>}
+      {film && wavelengthCaution(frames) && <p className="hint" data-testid="sky-wavelength">Wavelengths differ between pictures: trust movement more than brightness.</p>}
+    </>
+  );
+  const copy = async () => {
+    if (!film) return;
+    const url = window.location.origin + window.location.pathname + filmQuery(film.ra, film.dec, film.detector, film.fov_arcmin);
+    try { await navigator.clipboard.writeText(url); setCopied("Link copied."); }
+    catch { setCopied(url); }
+  };
+  const tools = !!film && !!onTool && (!!answer || !!canMeasure?.(film));
+  const tool = (id: FilmTool, text: string) => (
+    <button type="button" data-testid={`tool-${id}`} disabled={!tools} onClick={() => film && onTool?.(id, { id: here?.id, ra: film.ra, dec: film.dec, detector: film.detector })}>{text}</button>
+  );
+
+  // A star that moves has a long film (old sky surveys, then SPHEREx); the tools below work on the SPHEREx pictures and switch to them.
+  const long = here && !busy && MOTION_IDS.includes(here.id) && here.detector === film?.detector && here.fov_arcmin === film?.fov_arcmin ? here.id : null;
+  const showLong = !!long && !shortOnly;
+
+  // The first screen: the film large, and beside it the title, the box, the five stars, the question and one menu.
+  if (compact) return (
+    <section className={arriving && !film && !offer && !error ? "sky-player front waiting" : "sky-player front"} aria-labelledby="sky-h" data-testid="sky-player">
+      <div className="front-head" data-testid="hero">
+        <h1 id="sky-h">See what moved.</h1>
+        <p data-testid="hero-sentence">Learn whether to believe it.</p>
+      </div>
+      <figure className="front-film" data-testid="front-film">
+        {showLong ? <MotionFilm key={long} id={long!} /> : picture}
+        {film && now && !showLong && (
+          <figcaption data-testid="sky-caption">
+            {frames.length > 1 && <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>}
+            <span><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {i + 1} of {frames.length}</span>
+          </figcaption>
+        )}
+        {long && <p className="front-switch"><button type="button" data-testid="motion-switch" onClick={() => setShortOnly((v) => !v)}>{showLong ? "SPHEREx pictures only" : "The long film"}</button>
+          {showLong && <span> {label}</span>}</p>}
+      </figure>
+      <div className="front-side">
+        {real && <p className="fooled-open"><a className="btn primary spot-btn" href={real} data-testid="fooled-open">Is it real?</a></p>}
+        {words && here && (
+          <div className="sky-words" data-testid="sky-words">
+            <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
+            <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
+            {answer && onAnswer && <p className="sky-links"><a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? "Our answer" : "Ask the archive about this star"}</a></p>}
+            {results && <p className="sky-links"><a href={results} data-testid="found-open">What we found</a></p>}
+          </div>
+        )}
+        {form}
+        {presets}
+        {notices}
+        <details className="sky-controls-more" data-testid="sky-controls-more">
+          <summary>More controls</summary>
+          {film && now && (
+            <div className="sky-controls" onChangeCapture={() => setShortOnly(true)}>
+              <div className="row tool-row">{tool("add", "Add pictures")}{tool("wise", "WISE positions")}{tool("flags", "Flags")}{tool("spectrum", "Spectrum")}
+                <button type="button" data-testid="tool-link" onClick={() => void copy()}>Copy link</button></div>
+              {copied && <p className="hint" role="status" data-testid="tool-copied">{copied}</p>}
+              <label className="sky-check"><input type="checkbox" data-testid="sky-change" checked={change} onChange={(e) => setChange(e.target.checked)} /> Subtract the first picture</label>
+              {change && <p className="hint">Orange appeared since the first picture. Blue went away.</p>}
+              {fovSelect}
+              {gaiaToggle || <p className="hint">Gaia positions are not available for this picture.</p>}
+              {steps}
+              <label>Time
+                <input type="range" data-testid="sky-scrub" min={0} max={Math.max(frames.length - 1, 0)} value={i} aria-valuetext={frameDates(now)} onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }} />
+              </label>
+              {detectorSelect}
+              <p className="hint">{frameWavelength(now)} · SPHEREx {releaseWords(film, now)}detector {film.detector.split("-").pop()}</p>
+              {words && <><p className="sky-see" data-testid="sky-see">{words.see}</p>{words.evidence && <p className="sky-links"><a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a></p>}</>}
+              {canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
+              {extras}
+              <p className="hint">These pictures are for looking. They are not measurements.</p>
+            </div>
+          )}
+        </details>
+        {more}
+        {after}
+      </div>
+    </section>
+  );
+
+  // Until the first pictures (or a reason there are none) arrive, the block keeps a screenful, so what follows does not jump down the page.
+  return (
+    <section className={arriving && !film && !offer && !error ? "card sky-player waiting" : "card sky-player"} aria-labelledby="sky-h" data-testid="sky-player">
+      {simTool ? <h2 id="sky-h">A film with a SIMULATED Planet X</h2> : <h1 id="sky-h">Watch the sky change</h1>}
+      <p className="hint">NASA's SPHEREx photographs the sky again and again.</p>
+      {form}
+      {presets}
+      {notices}
+      {film && now && (
+        <div className="sky-stage">
+          <figure>
+            {picture}
+            <figcaption data-testid="sky-caption"><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {frameWavelength(now)} · SPHEREx {releaseWords(film, now)}detector {film.detector.split("-").pop()} · {i + 1} of {frames.length}{simNow && <> · <b>includes a SIMULATED body</b></>}</figcaption>
           </figure>
           <div className="sky-controls">
             {words && here && (
               <div className="sky-words" data-testid="sky-words">
-                {!compact && <p className="sky-see" data-testid="sky-see">{words.see}</p>}
+                <p className="sky-see" data-testid="sky-see">{words.see}</p>
                 <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
                 <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
                 <p className="sky-links">
-                  {answer && onAnswer && <a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? (compact ? "Our answer" : "Open our answer for this star") : "Ask the archive about this star"}</a>}
-                  {!compact && words.evidence && <a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a>}
+                  {answer && onAnswer && <a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? "Open our answer for this star" : "Ask the archive about this star"}</a>}
+                  {words.evidence && <a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a>}
                 </p>
               </div>
             )}
-            {compact ? (frames.length > 1 && <div className="row"><button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button></div>)
-              : <>{steps}{scrub}</>}
+            {steps}{scrub}
             {simTool && (
               <>
                 <label className="sky-check"><input type="checkbox" data-testid="sky-sim" checked={simOn} onChange={(e) => toggleSim(e.target.checked)} /> Add a SIMULATED Planet X</label>
@@ -419,10 +602,6 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
             )}
             <details className="sky-controls-more" data-testid="sky-controls-more">
               <summary>More controls</summary>
-              {compact && <>{presets}{steps}{scrub}</>}
-              {compact && <p className="hint">{frameWavelength(now)} · SPHEREx {releaseWords(film, now)}detector {film.detector.split("-").pop()}</p>}
-              {compact && words && <><p className="sky-see" data-testid="sky-see">{words.see}</p>{words.evidence && <p className="sky-links"><a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a></p>}</>}
-              {compact && canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
               <div className="row">
               <label>Speed
                 <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s) => <option key={s.ms} value={s.ms}>{s.label}</option>)}</select>
@@ -450,13 +629,13 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
               )}
               <p className="hint">These pictures are for looking. They are not measurements.</p>
             </details>
-            {!compact && canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
+            {canMeasure?.(film) && <p className="hint"><a data-testid="sky-measure" href={positionLink(window.location.pathname, film.ra, film.dec, film.detector)}>Is a change real? Measure this position</a></p>}
           </div>
         </div>
       )}
       {(film || offer || error) && (
         <details className="sky-more">
-          <summary>{compact ? "Sources" : "More choices and where this comes from"}</summary>
+          <summary>More choices and where this comes from</summary>
           <div className="row">
             <label>Width of the picture
               <select data-testid="sky-fov" value={fov} onChange={(e) => reload({ fov: Number(e.target.value) })}>{FIELDS_ARCMIN.map((f) => <option key={f} value={f}>{f} arcminutes</option>)}</select>

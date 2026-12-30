@@ -1348,6 +1348,7 @@ Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of N
 Where these data come from
 Exposures 2025W36_1A_0233_2 … 2026W37_1A_0234_2 from the IRSA archive (cached); each cutout's URL and sha256 are in the evidence file.
 About the name
+What we found
 How we can be wrong
 Make a false discovery
 Method in one page

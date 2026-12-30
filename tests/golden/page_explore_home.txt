@@ -3,41 +3,79 @@ AI-generated
 HIPPARCHUS
 by AETHENOVA
 Tools
-Has this star really changed?
-Learn to tell a real discovery from a false one.
-Can you spot the false discovery?
-RW Aurigae, seen by NASA SPHEREx
-Watch the sky change
-Star name or position
-Show pictures
+See what moved.
+Learn whether to believe it.
+1950 · Palomar plate (POSS-I)
 N ↑ ← E
-1′
+1950
+2026
+Play
+First / Last
+Show path
+Different telescopes and colours: compare position, not brightness. Time is sped up:
+1950
+to
+2026
+.
+Circle: where it started. Line: the path from
+Gaia DR3
+.
+Picture sources
+Digitized Sky Survey (STScI/AURA). POSS plates (c) California Institute of Technology. Free for educational and non-profit use; CC BY-NC-SA 4.0 (https://archive.stsci.edu/dss/copyright.html).
+SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.
+Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA).
+WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA).
+Every file, date and checksum
+SPHEREx pictures only
 Barnard's Star
-·
-2025-08-15 to 2025-08-27
-·
-1
-of
-4
+Is it real?
 Motion:
 measured (EXPERIMENTAL)
 Brightness:
 cannot be measured, saturated
 Our answer
-Play
-More controls
+What we found
+Star name or coordinates
+Show pictures
 Barnard's Star
 Epsilon Indi B
 WISE 0855
 RW Aurigae
 R Draconis
+More controls
+Add pictures
+WISE positions
+Flags
+Spectrum
+Copy link
+Subtract the first picture
+Width of the picture
+3
+arcminutes
+6
+arcminutes
+12
+arcminutes
+Show catalogued stars (Gaia)
 ◀
 ▶
 Time
-Show what changed
-4.41–5.00 µm
+Infrared colour (wavelength)
+0.75–1.1
+µm
+1.1–1.6
+µm
+1.6–2.4
+µm
+2.4–3.8
+µm
+3.8–4.4
+µm
+4.4–5.0
+µm
+4.43–4.97 µm
 · SPHEREx
-DR1,
+QR3,
 detector
 D6
 Watch the star leave its circle: Gaia measures it moving 10.4 arcseconds a year, toward the north.
@@ -55,29 +93,8 @@ One picture per
 visit
 day (hours to days apart)
 Mark the chosen place
-Show catalogued stars (Gaia)
 These pictures are for looking. They are not measurements.
 Sources
-Width of the picture
-3
-arcminutes
-6
-arcminutes
-12
-arcminutes
-Infrared colour (wavelength)
-0.75–1.1
-µm
-1.1–1.6
-µm
-1.6–2.4
-µm
-2.4–3.8
-µm
-3.8–4.4
-µm
-4.4–5.0
-µm
 58
 exposures of
 58
@@ -165,6 +182,7 @@ You see the answer
 Brighter, fainter, or no change. Or a clear no.
 About, sources and privacy
 About the name
+What we found
 How we can be wrong
 Make a false discovery
 Method in one page

@@ -18,9 +18,16 @@ describe("the sky film (offline, shipped films)", () => {
   });
   after(async () => { await suite?.stop(); });
 
+  const pictures = async (page) => {
+    await page.waitForSelector('[data-testid="motion-switch"], [data-testid="sky-frame"], [data-testid="sky-offer"], [data-testid="sky-error"]', { timeout: 30000 }).catch(() => {});
+    if (await page.getByTestId("motion-switch").count()) await page.getByTestId("motion-switch").click();
+  };
   const open = async (path = "/?autorun=0", viewport = { width: 1300, height: 1000 }) => {
     const page = await suite.newPage(viewport, { mode: "explore" });
     await page.goto(suite.base + path);
+    // RULE CHANGE (owner, final order part C): a star that moves opens with its long film (old surveys, then SPHEREx). These tests are about the SPHEREx
+    // pictures, so they ask for those once; the long film has its own tests in front.e2e.mjs.
+    await pictures(page);
     return page;
   };
   const date = (page) => page.getByTestId("sky-date").innerText();
@@ -70,9 +77,8 @@ describe("the sky film (offline, shipped films)", () => {
     await page.getByTestId("sky-frame").waitFor();
     await page.getByTestId("sky-input").fill("269.452077 4.693365");     // Barnard's Star, J2000
     await page.getByTestId("sky-go").click();
-    assert.match(await page.getByTestId("sky-stale").innerText(), /old coordinates for Barnard's Star/);
-    await page.getByTestId("sky-stale").getByRole("button").click();
-    await page.getByTestId("sky-stale").waitFor({ state: "detached" });
+    // RULE CHANGE (owner, part B): the five stars open at once from their older coordinates too, so the film is already the one of where the star is now.
+    assert.match(await page.getByTestId("sky-stale").innerText(), /old coordinates for Barnard's Star.*shows it where it is now/);
     assert.match(await page.getByTestId("sky-caption").innerText(), /Barnard's Star/);
     await page.close();
   });
@@ -105,6 +111,7 @@ describe("the sky film (offline, shipped films)", () => {
       await route.fulfill({ response, json: edit(await response.json()) });
     });
     await page.goto(suite.base + "/?autorun=0");
+    await pictures(page);
     await page.getByTestId("sky-frame").waitFor();
     return page;
   };
@@ -136,13 +143,14 @@ describe("the sky film (offline, shipped films)", () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
     let release;
     const held = new Promise((resolve) => { release = resolve; });
-    await page.route(/\/sky\/index\.json$/, async (route) => { await held; await route.continue(); });
+    // RULE CHANGE (first screen): the first film is now the long one, so that is the file held back.
+    await page.route(/\/motion\/barnard\.json$/, async (route) => { await held; await route.continue(); });
     await page.goto(suite.base + "/?autorun=0");
     await page.getByTestId("why-how").waitFor({ state: "attached" });
     const top = () => page.getByTestId("why-how").evaluate((e) => e.getBoundingClientRect().top);
     assert.ok(await top() >= 844, `what follows the film starts at ${await top()} px before the film arrives`);
     release();
-    await page.getByTestId("sky-frame").waitFor();
+    await page.getByTestId("motion-frame").waitFor();
     assert.ok(await top() >= 844);
     await page.close();
   });
@@ -153,6 +161,7 @@ describe("the sky film (offline, shipped films)", () => {
       await page.addInitScript((t) => window.localStorage.setItem("hipparchus.theme", t), theme);
       // RULE CHANGE (owner, home redesign): the SIMULATED Planet X moved off the home; it is in Tools, behind its own button.
       await page.goto(suite.base + "/?autorun=0");
+      await pictures(page);
       await page.getByTestId("sky-frame").waitFor();
       assert.equal(await page.getByTestId("sky-sim").count(), 0, "the home offers no simulated body");
       await page.getByTestId("mode-science").click();
@@ -199,6 +208,7 @@ describe("the sky film (offline, shipped films)", () => {
     const asked = [];
     page.on("request", (r) => asked.push(r.url()));
     await page.reload();
+    await pictures(page);
     await page.getByTestId("sky-frame").waitFor();
     assert.ok(!asked.some((u) => u.includes(".days.json")));
     const count = async () => Number((await page.getByTestId("sky-caption").innerText()).match(/of (\d+)/)[1]);
@@ -279,6 +289,7 @@ describe("the sky film (offline, shipped films)", () => {
     const page = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`${suite.base}/?autorun=0`);
+    await pictures(page);
     await page.getByTestId("sky-frame").waitFor();
     assert.equal(await page.getByTestId("sky-play").innerText(), "Play");
     await page.close();
@@ -302,10 +313,7 @@ describe("the sky film (offline, shipped films)", () => {
 
   test("the challenge's own WISE 0855 position: the page says the object has moved and shows where it is now", async () => {
     const page = await open("/?autorun=0&sky=133.795129,-7.245147,D6,6");
-    await page.getByTestId("sky-offer").waitFor();
-    await page.getByRole("button", { name: "Load its pictures" }).click();
-    await page.getByTestId("sky-moved").waitFor();
-    await page.getByRole("button", { name: "Show it where it is now" }).click();
+    // RULE CHANGE (owner, part B): the challenge's own coordinates open the stored film of WISE 0855 at once, with no click and no archive.
     await page.getByTestId("sky-note").waitFor();
     assert.match(await page.getByTestId("sky-caption").innerText(), /WISE 0855/);
     await page.close();

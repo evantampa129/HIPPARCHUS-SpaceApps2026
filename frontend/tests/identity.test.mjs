@@ -19,21 +19,20 @@ test("the symbol is the cut-out file of docs/design with a visible AI-generated 
   assert.match(logos, /<text [^>]*fontFamily="Jost/);
 });
 
-test("the header carries the same visible lines as Judge Mode, in the same order", () => {
+test("the header carries the same visible lines as Judge Mode, in the same order", async () => {
   const header = app.slice(app.indexOf('<header className="hero"'), app.indexOf("</header>", app.indexOf('<header className="hero"')));
   // RULE CHANGE (owner): the app header is the question, one plain sentence and ONE button (the brand is the lockup in the top bar; the tour is a footer link);
   // the four-word flow line stays in Judge Mode only.
   // RULE CHANGE (owner, home redesign): the film opens the Explore page, so the large header stays in Tools only, where the
   // question is the <h1> again; Explore keeps the question and the sentence as a short heading over the three answers.
   const order = ["<h1>Has this star really changed?</h1>", 'className="sub"', "Pick a star"];
-  // RULE CHANGE (owner, one first screen): the introduction stands above the film again, with the question as its <h1>, one sentence, one button and one real
-  // picture; the film follows. Before, the film came first and the question was an <h2> over the three answers.
-  const intro = app.indexOf('<header className="spot-head"');
-  const film = app.indexOf("{isHome && !science && <SkyPlayer ");   // Explore home only
-  assert.ok(intro >= 0 && intro < film, "the introduction comes first");
-  const short = app.slice(intro, app.indexOf("</header>", intro));
-  const parts = ["<h1>Has this star really changed?</h1>", 'data-testid="hero-sentence"', 'data-testid="fooled-open"', 'data-testid="hero-picture"'];
-  assert.deepEqual(parts.map((t) => short.indexOf(t)), parts.map((t) => short.indexOf(t)).filter((i) => i >= 0).sort((x, y) => x - y), "Explore heading");
+  // RULE CHANGE (owner, final order part A): the first screen is the large film itself, with the title, one sentence and "Is it real?" beside it.
+  const player = await readFile(new URL("../src/SkyPlayer.tsx", import.meta.url), "utf8");
+  const front = player.slice(player.indexOf("if (compact) return ("), player.indexOf("</section>", player.indexOf("if (compact) return (")));
+  const parts = [">See what moved.</h1>", 'data-testid="hero-sentence"', 'data-testid="front-film"', 'data-testid="fooled-open"', "{form}", "{presets}", 'data-testid="sky-controls-more"'];
+  const at2 = parts.map((t) => front.indexOf(t));
+  assert.ok(at2.every((i, n) => i >= 0 && (n === 0 || i > at2[n - 1])), `first screen order: ${at2}`);
+  assert.ok(app.includes("{isHome && !science && <SkyPlayer compact "), "it is the Explore home");
   let at = -1;
   for (const t of order) { const i = header.indexOf(t); assert.ok(i > at, `${t} missing or out of order`); at = i; }
   assert.ok(!header.includes("The universe is never still") && !header.includes("Team AETHENOVA ·"), "U2: the team line is in the footer only");

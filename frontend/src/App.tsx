@@ -3,6 +3,7 @@
 const HowWrong = lazyIn(() => import("./HowWrong"));
 const Fooled = lazyIn(() => import("./Fooled"));
 const Classroom = lazyIn(() => import("./Classroom"));
+const Found = lazyIn(() => import("./Found"));
 const Method = lazyIn(() => import("./Method"));
 const Story = lazyIn(() => import("./Story"));
 
@@ -59,7 +60,7 @@ import { fovResultNote } from "./fovNote";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
-import SkyPlayer from "./SkyPlayer";
+import SkyPlayer, { type FilmTool } from "./SkyPlayer";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
@@ -132,8 +133,8 @@ const VIEWS = [
   { id: "candidates", label: "Candidates" },
 ] as const;
 // Every inner page has its own address, so it can be linked, shared and left with the browser's Back button.
-type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy" | "fooled" | "classroom";
-const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy", fooled: "#false-discovery", classroom: "#classroom" };
+type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy" | "fooled" | "classroom" | "found";
+const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy", fooled: "#false-discovery", classroom: "#classroom", found: "#found" };
 // Reads which inner page the address hash names, or null for the front door.
 const pageFromHash = (h: string): Page | null => ((Object.keys(PAGE_HASH) as Page[]).find((k) => PAGE_HASH[k] === h) ?? null);
 // Reads which top-level view (Explore or Tools) the address hash names; Analysis is the default.
@@ -212,6 +213,7 @@ export default function App() {
   const [about, setAbout] = useState(() => pageFromHash(window.location.hash) === "about");
   const [privacy, setPrivacy] = useState(() => pageFromHash(window.location.hash) === "privacy");   // "About the name" page (Explore); in Tools it is inline
   const [fooled, setFooled] = useState(() => pageFromHash(window.location.hash) === "fooled");
+  const [found, setFound] = useState(() => pageFromHash(window.location.hash) === "found");
   const [classroom, setClassroom] = useState(() => pageFromHash(window.location.hash) === "classroom");
   const [tourOpen, setTourOpen] = useState(false);
   const [film, setFilm] = useState(false);   // the in-app video window
@@ -320,7 +322,7 @@ export default function App() {
 
   // Show one inner page (or none). The address does the navigating; this only follows it.
   const showPage = (p: Page | null) => {
-    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy"); setFooled(p === "fooled"); setClassroom(p === "classroom");
+    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy"); setFooled(p === "fooled"); setClassroom(p === "classroom"); setFound(p === "found");
     if (p) { cancelRequest(); setRes(null); setObs(null); setError(null); setMode("explore"); setView("analysis"); window.scrollTo({ top: 0 }); }
   };
   // Leaving a page puts the plain address back as a new history entry, so Back returns to the page that was left.
@@ -584,6 +586,34 @@ export default function App() {
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
 
+  // "More controls" on the first screen: open the measured result of the film's position and go to the tool that was asked for.
+  const [wanted, setWanted] = useState<FilmTool | null>(null);
+  const openTool = (tool: FilmTool, at: { id?: string; ra: number; dec: number; detector: string }) => {
+    const t = targets.find((x) => x.id === at.id);
+    if (!t) { window.location.assign(positionLink(window.location.pathname, at.ra, at.dec, at.detector)); return; }
+    setWanted(tool);
+    window.scrollTo({ top: 0 });
+    analyzeTarget(t);
+  };
+  useEffect(() => { if (error) setWanted(null); }, [error]);
+  useEffect(() => {
+    if (!wanted || !res) return;
+    if (wanted === "spectrum") { setWanted(null); go("spectral"); return; }
+    setSeriesOpen(true);
+    const id = { add: "combine-panel", wise: "show-catwise", flags: "show-flagged" }[wanted];
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+      if (!el && ++tries < 100) return;
+      window.clearInterval(t);
+      setWanted(null);
+      const at = el ?? document.querySelector<HTMLElement>('[data-testid="series-card"]');
+      at?.scrollIntoView({ block: "center" });
+      if (el instanceof HTMLInputElement) { if (wanted === "wise" && !el.checked) el.click(); el.focus({ preventScroll: true }); }
+    }, 100);
+    return () => window.clearInterval(t);
+  }, [wanted, res, go]);
+
   useEffect(() => {
     const on = () => {
       const id = new URLSearchParams(window.location.search).get("star");
@@ -697,7 +727,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy && !fooled && !classroom;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && !found;
   // In Tools the Planet X, Feasibility, SIMULATED and "Why the name" blocks sit above the tool, so choosing a tab seemed to change nothing on screen.
   // Choosing a tab there scrolls to the tool; with reduced motion the jump is instant.
   const scrollToTool = () => {
@@ -806,20 +836,8 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* The first screen: a title, one sentence and one button. The film and the search sit directly below, smaller. */}
-      {isHome && !science && (
-        <header className="spot-head" role="region" aria-label="Introduction" data-testid="hero">
-          <h1>Has this star really changed?</h1>
-          <p data-testid="hero-sentence">Learn to tell a real discovery from a false one.</p>
-          <p className="fooled-open"><a className="btn primary spot-btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Can you spot the false discovery?</a></p>
-          <figure className="spot-picture">
-            <img src={`${import.meta.env.BASE_URL}hero/rw_aur.png`} width={117} height={117} alt="Stars seen by NASA's SPHEREx telescope. The star RW Aurigae is in the middle." data-testid="hero-picture" />
-            <figcaption>RW Aurigae, seen by NASA SPHEREx</figcaption>
-          </figure>
-        </header>
-      )}
-      {/* The film shows how a patch of sky changes (the challenge). */}
-      {isHome && !science && <SkyPlayer compact canMeasure={(f) => {
+      {/* The first screen: the large film, the name box, the five stars and "Is it real?". */}
+      {isHome && !science && <SkyPlayer compact real={PAGE_HASH.fooled} results={PAGE_HASH.found} onTool={openTool} canMeasure={(f) => {
         if (!limits) return false;
         if (!limits.stored_only) return true;
         const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
@@ -873,6 +891,7 @@ export default function App() {
         </section>
       )}
       {!embed && about && whyIBuilt.tested.trim() && <section className="card" data-testid="who-tested" aria-labelledby="tested-h"><h2 id="tested-h">Who tested it and what changed</h2><p>{whyIBuilt.tested}</p></section>}
+      {!embed && about && whyIBuilt.expert.trim() && <section className="card" data-testid="expert-view" aria-labelledby="expert-h"><h2 id="expert-h">An expert's view</h2><p>{whyIBuilt.expert}</p></section>}
       {!embed && (science || about) && <NameStory collapsed={false} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
@@ -918,8 +937,9 @@ export default function App() {
         </section>
       )}
       {!embed && method && <Method onBack={closePage} />}
+      {!embed && found && <Found onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && (
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && !found && view === "analysis" && (
         <details className="more home-stars" data-testid="home-stars" open={!isHome || !!autoNote || undefined}>
           <summary>More stars</summary>
           <a className="linkish film-link" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a>
@@ -1078,6 +1098,7 @@ export default function App() {
             <FootFold closed={isHome && !science}>
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
               <a className="linkish" href={PAGE_HASH.about} data-testid="foot-about">About the name</a>
+              <a className="linkish" href={PAGE_HASH.found} data-testid="foot-found">What we found</a>
               <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
               <a className="linkish" href={PAGE_HASH.fooled} data-testid="foot-fooled">Make a false discovery</a>
               <a className="linkish" href={PAGE_HASH.method} data-testid="foot-method">Method in one page</a>

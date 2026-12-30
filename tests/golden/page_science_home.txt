@@ -391,6 +391,7 @@ Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of N
 Where these data come from
 Archive listings and cutouts come from the IRSA SPHEREx collections; checksums are kept in the evidence file of each analysis.
 About the name
+What we found
 How we can be wrong
 Make a false discovery
 Method in one page

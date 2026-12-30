@@ -9,6 +9,7 @@ const count = (t) => t.trim().split(/\s+/).filter(Boolean).length;
 test("the owner's two About texts stay within their limits, and a photo has the owner's name as its text", () => {
   assert.ok(count(owner.text) <= 40);
   assert.ok(count(owner.tested) <= 80);
+  assert.ok(count(owner.expert) <= 80);
   if (owner.photo) assert.ok(owner.name.trim(), "a photo needs the owner's name as alternative text");
 });
 

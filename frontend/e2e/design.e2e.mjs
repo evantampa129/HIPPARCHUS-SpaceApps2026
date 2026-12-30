@@ -33,7 +33,8 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     const page = await suite.newPage(viewport, { mode, folds: "open" });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
-    if (mode === "explore") { await page.getByTestId("sky-frame").waitFor(); await page.getByTestId("home-cases").locator("article.case img").nth(5).waitFor(); }   // both load after the page
+    if (mode === "explore") { await page.getByTestId("motion-frame").waitFor();   // RULE CHANGE (first screen): the long film is the first picture
+      await page.getByTestId("home-cases").locator("article.case img").nth(5).waitFor(); }   // both load after the page
     return page;
   };
   // Visible text of the page without the footer.
@@ -68,27 +69,30 @@ describe("Explore and Science layouts on the SYNTHETIC offline dataset", { skip:
     await page.close();
   });
 
-  // RULE CHANGE (owner, one first screen): the first screen holds the title, one sentence, one large button and one real SPHEREx picture; the film and the
-  // search follow directly. Before, the film and its caption had to be wholly on the first screen. The button, width, scroll and page height limits stay.
-  test("at 390x844 and 1280x800 the title, sentence, button and picture are wholly on the first screen, folds closed, with no sideways scroll", async () => {
+  // RULE CHANGE (owner, final order part A): the first screen is a large film on a dark band with the title, one sentence, the name box, the five stars and
+  // "Is it real?". On a computer the picture takes at least 40% of the screen. The old small picture and the 12-button limit (which counted the one-button
+  // screen) are replaced; the dots of the time line are not counted as buttons to choose from. Width, one primary button and height limits stay.
+  test("at 1280x800 the film takes 40% of the screen; at 390x844 title and film are on the first screen, no sideways scroll", async () => {
     for (const [width, height, budget] of [[390, 844, 3800], [1280, 800, 2600]]) {
       const page = await suite.newPage({ width, height }, { mode: "explore" });
       await page.goto(`${base}/?autorun=0`);
-      await page.getByTestId("sky-frame").waitFor();
-      await page.waitForFunction(() => document.querySelector("[data-testid=hero-picture]").complete);
+      await page.getByTestId("motion-frame").waitFor();
       const m = await page.evaluate(() => { const box = (s) => document.querySelector(s).getBoundingClientRect();
-        const shown = [...document.querySelectorAll("button, a.btn, input[type=submit]")].filter((e) => !e.closest("details:not([open])") && e.getClientRects().length);
-        return { title: box("h1").top, button: box("[data-testid=fooled-open]"), picture: box("[data-testid=hero-picture]"), film: box("[data-testid=sky-player]").top,
+        const shown = [...document.querySelectorAll("button:not(.tick), a.btn, input[type=submit]")].filter((e) => !e.closest("details:not([open])") && e.getClientRects().length);
+        return { title: box("h1").top, button: box("[data-testid=fooled-open]"), picture: box("[data-testid=motion-frame]"),
           buttons: shown.length, primary: shown.filter((e) => e.classList.contains("primary")).length,
           open: document.querySelectorAll("details[open]").length, doc: document.documentElement.scrollWidth, tall: document.documentElement.scrollHeight }; });
-      assert.ok(m.title >= 0 && m.button.bottom <= height && m.picture.bottom <= height, `button ends at ${m.button.bottom}, picture at ${m.picture.bottom} of ${height}`);
+      assert.ok(m.title >= 0 && m.picture.bottom <= height, `picture ends at ${m.picture.bottom} of ${height}`);
+      if (width >= 1000) {
+        const share = (m.picture.width * m.picture.height) / (width * height);
+        assert.ok(share >= 0.4, `the picture takes ${Math.round(share * 100)}% of the screen`);
+        assert.ok(m.button.bottom <= height, "the question is on the first screen");
+      }
       assert.ok(m.button.height >= 64 && m.button.width >= 250, "the button is large");
-      assert.ok(m.picture.width >= 200, `the picture is ${m.picture.width} px wide`);
-      assert.ok(m.film >= m.picture.bottom, "the film follows the first screen's content");
-      assert.equal(m.primary, 1, "nothing competes with the button");
-      assert.equal(m.open, 0, "both folds are closed on arrival");
+      assert.equal(m.primary, 1, "one primary button");
+      assert.equal(m.open, 0, "folds are closed on arrival");
       assert.ok(m.doc <= width, `the page scrolls sideways (${m.doc} px)`);
-      assert.ok(m.buttons <= 12, `${m.buttons} buttons are on view at the start`);
+      assert.ok(m.buttons <= 16, `${m.buttons} buttons are on view at the start`);
       assert.ok(m.tall <= budget, `the page is ${m.tall} px tall, the budget is ${budget}`);
       await page.close();
     }

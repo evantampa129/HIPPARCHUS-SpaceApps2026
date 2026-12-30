@@ -111,7 +111,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
       await page.getByTestId("big-pair").waitFor();
       await check(page, `${at}-8-one-pair`);
       await page.getByTestId("fooled-next").click();
-      assert.match(await page.getByTestId("journey-worlds").getAttribute("href"), /zooniverse\.org\/projects\/marckuchner\/backyard-worlds-planet-9$/);
+      assert.match(await page.getByTestId("journey-worlds").getAttribute("href"), /^https:\/\/backyardworlds\.org\/$/);   // RULE CHANGE (final order 20): the address the challenge itself names
       assert.equal(await page.getByRole("complementary", { name: /Data provenance/ }).count(), 1);
       await count();
       await check(page, `${at}-9-help`);

@@ -188,7 +188,7 @@ export default function Fooled({ onBack, classroomOn = false, dois }: { onBack: 
           <p><a className="btn primary" href="./" data-testid="journey-own">{w.help.own}</a></p>
           <p><a className="btn" href={classroomOn ? "#classroom" : `${import.meta.env.BASE_URL}class/classroom_el_DRAFT.pdf`} {...(classroomOn ? {} : { target: "_blank", rel: "noopener noreferrer" })} data-testid="journey-class">{w.help.classroom}</a></p>
           <p className="hint" data-testid="journey-class-note">{classroomOn ? w.help.classOn : w.help.classOff}</p>
-          <p><a className="linkish" href="https://www.zooniverse.org/projects/marckuchner/backyard-worlds-planet-9" target="_blank" rel="noopener noreferrer" data-testid="journey-worlds">{w.help.worlds}</a></p>
+          <p><a className="linkish" href="https://backyardworlds.org/" target="_blank" rel="noopener noreferrer" data-testid="journey-worlds">{w.help.worlds}</a></p>
           <p className="hint">{w.help.worldsNote}</p>
           <p><button type="button" className="btn" data-testid="journey-fool" onClick={() => go({ screen: "fool" })}>{w.help.fool}</button></p>
           <aside className="prov-end" data-testid="journey-provenance" aria-label={`${w.help.provenance} and attribution`}>

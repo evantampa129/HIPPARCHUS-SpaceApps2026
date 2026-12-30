@@ -25,11 +25,11 @@ export const FILM_WORDS: Record<string, FilmWords> = {
     evidence: { label: "Our motion measurement", href: PARALLAX },
   },
   rw_aur: {
-    see: "The star stays in its circle. Its brightness cannot be judged by eye in these pictures.",
-    motion: "none to see", brightness: "likely changed, not confirmed",
+    see: "This star changes brightness. It does not move noticeably. Its brightness cannot be judged by eye here.",
+    motion: "does not move noticeably", brightness: "it varies; likely changed, not confirmed",
   },
   r_dra: {
-    see: "The middle of the star has no data, as happens when a star is too bright for the camera.",
-    motion: "none to see", brightness: "cannot be measured, saturated or flagged",
+    see: "This star changes brightness. It does not move noticeably. Its middle has no data: too bright for the camera.",
+    motion: "does not move noticeably", brightness: "it varies; no SPHEREx measurement (saturated or flagged)",
   },
 };

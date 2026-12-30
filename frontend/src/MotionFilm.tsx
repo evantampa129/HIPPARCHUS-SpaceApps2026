@@ -1,0 +1,83 @@
+// Written by an AI coding assistant (Anthropic Claude).
+// HIPPARCHUS: a film of one thing that moves, made of real pictures only (nothing is drawn between two dates), for position and never for brightness.
+// Pipeline stage: Explain. Inputs: /motion/<id>.json (backend/scripts/make_motion_films.py). Outputs: the pictures, a mark where the object started,
+// an optional path line, and a time line.
+import React, { useEffect, useState } from "react";
+
+interface Frame { date: string; date_last: string; time_utc?: string; telescope: string; at: { x: number; y: number }; image: string }
+export interface Motion { id: string; title: string; fov_arcmin: number; orientation: string; motion_source: string; frames: Frame[]; credits: string[] }
+
+export const MOTION_IDS = ["barnard", "eps_indi_b", "wise0855", "eros"];
+const STEP_MS = 900;
+const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// What one picture is called: its real year (or day and time) and the telescope.
+export const frameLabel = (f: Frame): string => `${f.time_utc ? `${f.date} ${f.time_utc} UT` : f.date.slice(0, 4)} · ${f.telescope}`;
+
+export default function MotionFilm({ id }: { id: string }) {
+  const [film, setFilm] = useState<Motion | null>(null);
+  const [error, setError] = useState(false);
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [path, setPath] = useState(true);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    setFilm(null); setError(false); setI(0);
+    fetch(`${import.meta.env.BASE_URL}motion/${id}.json`, { signal: ac.signal })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json() as Promise<Motion>; })
+      .then((f) => { setFilm(f); setPlaying(!reducedMotion()); })
+      .catch(() => { if (!ac.signal.aborted) setError(true); });
+    return () => ac.abort();
+  }, [id]);
+
+  const n = film?.frames.length ?? 0;
+  useEffect(() => {
+    if (!playing || n < 2) return;
+    // The last picture stays a little longer, so that the whole way travelled can be seen.
+    const t = window.setTimeout(() => setI((v) => (v + 1) % n), i === n - 1 ? 2 * STEP_MS : STEP_MS);
+    return () => window.clearTimeout(t);
+  }, [playing, n, i]);
+
+  if (error) return <p className="warn" role="alert">The pictures could not be loaded.</p>;
+  if (!film) return <div className="film-view" role="status">Loading the pictures.</div>;
+  const now = film.frames[Math.min(i, n - 1)];
+  const when = (f: Frame) => Date.parse(`${f.date}T${f.time_utc ?? "00:00"}:00Z`);
+  const t0 = when(film.frames[0]), span = when(film.frames[n - 1]) - t0 || 1;
+  const sph = now.telescope === "SPHEREx";
+  const go = (k: number) => { setPlaying(false); setI(k); };
+  const asteroid = film.id === "eros";
+  return (
+    <div className="motion-film" data-testid="motion-film">
+      <div className={sph && !asteroid ? "film-view is-spherex" : "film-view"}>
+        <img className="sky" data-testid="motion-frame" src={now.image} alt={`${film.title}: ${frameLabel(now)}. North is up.`} />
+        <svg className="motion-over" viewBox="0 0 100 100" aria-hidden="true">
+          {path && <polyline className="motion-path" data-testid="motion-path" points={film.frames.map((f) => `${f.at.x},${f.at.y}`).join(" ")} />}
+          <circle className="motion-start" cx={film.frames[0].at.x} cy={film.frames[0].at.y} r="3" />
+        </svg>
+        <span className="motion-badge" data-testid="motion-badge">{frameLabel(now)}</span>
+        <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
+      </div>
+      <div className="motion-time" role="group" aria-label="Time line">
+        {film.frames.map((f, k) => (
+          <button key={k} type="button" className={f.telescope === "SPHEREx" && !asteroid ? "tick spherex" : "tick"} aria-label={frameLabel(f)} aria-current={k === i ? "true" : undefined}
+            style={{ left: `${((when(f) - t0) / span) * 100}%` }} onClick={() => go(k)} />
+        ))}
+      </div>
+      <div className="motion-ends" aria-hidden="true"><span>{frameLabel(film.frames[0]).split(" · ")[0]}</span><span>{frameLabel(film.frames[n - 1]).split(" · ")[0]}</span></div>
+      <div className="row motion-controls">
+        <button type="button" data-testid="motion-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
+        <button type="button" data-testid="motion-first-last" onClick={() => go(i === 0 ? n - 1 : 0)}>First / Last</button>
+        <label className="sky-check"><input type="checkbox" data-testid="motion-show-path" checked={path} onChange={(e) => setPath(e.target.checked)} /> Show path</label>
+      </div>
+      <p className="motion-note" data-testid="motion-note">
+        {asteroid
+          ? <><b>A known asteroid, found again. Not a new discovery.</b> Time is sped up: these pictures span {Math.round(span / 3.6e6)} hours.</>
+          : <>Different telescopes and colours: compare position, not brightness. Time is sped up: {film.frames[0].date.slice(0, 4)} to {film.frames[n - 1].date.slice(0, 4)}.</>}
+        {" "}Circle: where it started. Line: the path from {film.motion_source}.
+      </p>
+      <details className="motion-credits"><summary>Picture sources</summary><ul>{film.credits.map((c) => <li key={c}>{c}</li>)}</ul>
+        <p><a href={`${import.meta.env.BASE_URL}motion/${film.id}.sources.json`} target="_blank" rel="noopener noreferrer">Every file, date and checksum</a></p></details>
+    </div>
+  );
+}

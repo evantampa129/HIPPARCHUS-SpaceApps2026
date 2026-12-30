@@ -1,0 +1,108 @@
+{
+ "stars": [
+  {
+   "name": "Barnard's Star",
+   "ours": "10.29 ± 0.26",
+   "from": "SPHEREx, one year",
+   "published": "10.39",
+   "source": "Gaia DR3"
+  },
+  {
+   "name": "Barnard's Star",
+   "ours": "10.401 ± 0.007",
+   "from": "old and new surveys, 1950 to 2026",
+   "published": "10.39",
+   "source": "Gaia DR3"
+  },
+  {
+   "name": "Epsilon Indi B",
+   "ours": "4.68 ± 0.11",
+   "from": "SPHEREx",
+   "published": "4.71",
+   "source": "Chen et al. 2022"
+  },
+  {
+   "name": "WISE 0855",
+   "ours": "8.2 ± 1.1",
+   "from": "SPHEREx, six months",
+   "published": "8.15",
+   "source": "Kirkpatrick et al. 2021"
+  }
+ ],
+ "study": {
+  "used": 9,
+  "left_out": 11,
+  "verdict": "PASS",
+  "points": [
+   {
+    "year": 1950.518,
+    "survey": "DSS POSS-I",
+    "moved": 0.0
+   },
+   {
+    "year": 1991.454,
+    "survey": "DSS POSS-II",
+    "moved": 424.6
+   },
+   {
+    "year": 2000.405,
+    "survey": "2MASS J",
+    "moved": 517.5
+   },
+   {
+    "year": 2010.214,
+    "survey": "WISE 2010",
+    "moved": 618.8
+   },
+   {
+    "year": 2023.216,
+    "survey": "WISE 2023",
+    "moved": 753.2
+   },
+   {
+    "year": 2025.637,
+    "survey": "SPHEREx 2025-08-15",
+    "moved": 779.9
+   },
+   {
+    "year": 2026.217,
+    "survey": "SPHEREx 2026-03-19",
+    "moved": 785.7
+   },
+   {
+    "year": 2026.337,
+    "survey": "SPHEREx 2026-05-04",
+    "moved": 784.6
+   },
+   {
+    "year": 2026.628,
+    "survey": "SPHEREx 2026-08-16",
+    "moved": 789.7
+   }
+  ],
+  "rate": 10.369
+ },
+ "asteroids": [
+  "(216) Kleopatra",
+  "(2052) Tamriko",
+  "(433) Eros"
+ ],
+ "pairs": {
+  "clean": 153,
+  "naive": 143,
+  "refused": 135,
+  "kept": 8
+ },
+ "failed": {
+  "shuffled": [
+   188,
+   1650,
+   5
+  ],
+  "unmatched": [
+   6,
+   33,
+   10
+  ]
+ }
+}

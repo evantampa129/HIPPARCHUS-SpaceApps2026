@@ -297,9 +297,10 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       }
       // The sky film plays by itself, so its caption would differ from run to run: it is paused on its first picture before the text is read.
       if (name === "home" && mode === "explore") {
-        await pg.getByTestId("sky-play").waitFor();
-        if ((await pg.getByTestId("sky-play").innerText()) === "Pause") await pg.getByTestId("sky-play").click();
-        await pg.getByTestId("sky-scrub").fill("0");
+        // RULE CHANGE (first screen): the long film is what plays on arrival; it is paused on its first picture.
+        await pg.getByTestId("motion-play").waitFor();
+        if ((await pg.getByTestId("motion-play").innerText()) === "Pause") await pg.getByTestId("motion-play").click();
+        await pg.locator(".motion-film .tick").first().click();
       }
       const bad = checkGolden(`page_${mode}_${name}`, await visibleText(pg));
       if (bad) problems.push(bad);

@@ -94,11 +94,13 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
   // RULE CHANGE (sky film; the video-first phone layout was approved by the owner): the film is now first on the home page, so at 390x844 the first gallery card cannot also start above the fold.
   // The rule "something to look at is above the fold" is kept, for the film's picture.
   // RULE CHANGE (owner, one first screen): the picture above the fold is now the first screen's SPHEREx picture; the film follows it.
-  test("M16: at 390 x 844 a real SPHEREx picture starts above the fold", async () => {
+  // RULE CHANGE (owner, final order parts A and C): the first screen is the film itself; on arrival it is Barnard's Star from 1950, so the picture is a real
+  // survey picture, not always a SPHEREx one.
+  test("M16: at 390 x 844 a real sky picture starts above the fold", async () => {
     const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore", folds: "open" });
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("sky-frame").waitFor();
-    const top = await page.getByTestId("hero-picture").evaluate((n) => n.getBoundingClientRect().top);
+    await page.getByTestId("motion-frame").waitFor();
+    const top = await page.getByTestId("motion-frame").evaluate((n) => n.getBoundingClientRect().top);
     assert.ok(top < 600, `the picture starts at ${Math.round(top)} px, too low on the first screen`);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count() > 0, true, "the gallery is still on the page");
     await page.close();
