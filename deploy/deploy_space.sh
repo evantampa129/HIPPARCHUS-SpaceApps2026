@@ -5,6 +5,7 @@
 #   deploy/deploy_space.sh --build         # stage and build/run-test the image locally
 #   deploy/deploy_space.sh --push [USER/SPACE]   # default: evantampa129/hipparchus (the public Space), or $HIPPARCHUS_SPACE
 #   deploy to the staging Space first: deploy/deploy_space.sh --push evantampa129/hipparchus-staging
+#   HIPPARCHUS_PREVIEW=1 writes "Preview, not the submitted version" on every page and on the Space card; it refuses the public Space.
 #
 # --push needs the `hf` CLI logged in (`hf auth login`, a write token). Since November 2026 Hugging Face
 # answers 402 for Docker Spaces without a PRO plan, even on cpu-basic, so we only build and run locally.
@@ -88,6 +89,12 @@ else
   cp "$ROOT/deploy/space_README.md" "$OUT/README.md"
 fi
 cp "$ROOT/deploy/.dockerignore" "$OUT/.dockerignore"
+# A preview copy says so on every page. Only the staged files are written, never the repository.
+if [[ "${HIPPARCHUS_PREVIEW:-}" == 1 ]]; then
+  sed -i 's|</body>|<style>body { padding-bottom: 34px; }</style><div data-testid="preview-banner" style="position:fixed;left:0;right:0;bottom:0;z-index:90;padding:6px;text-align:center;font:600 14px/1.4 sans-serif;background:#ffd166;color:#141824;pointer-events:none">Preview, not the submitted version</div></body>|' "$OUT/frontend/index.html"
+  sed -i 's|^title: HIPPARCHUS$|title: HIPPARCHUS preview|; s|^short_description: .*|short_description: Preview, not the submitted version.|' "$OUT/README.md"
+  sed -i '0,/^!\[/s//**Preview, not the submitted version.**\n\n![/' "$OUT/README.md"
+fi
 # Drop compiled Python caches.
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 # Last check: nothing secret-looking or large slipped in.
@@ -103,6 +110,7 @@ case "$MODE" in
     echo "run: docker run --rm -p 7860:7860 hipparchus-space   then open http://localhost:7860" ;;
   --push)
     REPO="${2:-${HIPPARCHUS_SPACE:-evantampa129/hipparchus}}"
+    if [[ "${HIPPARCHUS_PREVIEW:-}" == 1 && "$REPO" == evantampa129/hipparchus ]]; then echo "refusing: a preview never goes to the public Space" >&2; exit 1; fi
     if [[ "${HIPPARCHUS_DRY_RUN:-}" == 1 ]]; then echo "would push to $REPO"; exit 0; fi
     # cpu-basic is the smallest hardware; never pass a bigger --flavor here.
     hf repos create "$REPO" --type space --sdk docker --public --exist-ok

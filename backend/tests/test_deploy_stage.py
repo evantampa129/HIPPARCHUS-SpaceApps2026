@@ -110,6 +110,20 @@ def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
         assert (target / "submission" / "benchmark" / "manifest.json").is_file()
 
 
+def test_a_preview_says_so_on_the_page_and_never_reaches_the_public_space(tmp_path):
+    env = {"PATH": "/usr/bin:/bin", "HIPPARCHUS_PREVIEW": "1", "HIPPARCHUS_DRY_RUN": "1"}
+    script = str(ROOT / "deploy" / "deploy_space.sh")
+    target = tmp_path / "preview"
+    r = subprocess.run(["bash", script, "--stage", str(target)], capture_output=True, text=True, env=env, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    assert "Preview, not the submitted version</div></body>" in (target / "frontend" / "index.html").read_text()
+    readme = (target / "README.md").read_text()
+    assert "**Preview, not the submitted version.**" in readme and "short_description: Preview, not the submitted version." in readme
+    assert "Preview, not the submitted" not in (ROOT / "frontend" / "index.html").read_text()
+    text = (ROOT / "deploy" / "deploy_space.sh").read_text()
+    assert '"$REPO" == evantampa129/hipparchus ]]; then echo "refusing' in text
+
+
 def test_the_live_image_copies_what_the_routes_read_and_names_the_target_directory():
     docker = (ROOT / "deploy" / "Dockerfile.live").read_text()
     assert "COPY submission/benchmark submission/benchmark" in docker
