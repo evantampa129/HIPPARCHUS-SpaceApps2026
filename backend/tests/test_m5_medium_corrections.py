@@ -246,9 +246,11 @@ def test_shutdown_after_worker_progress_and_restart(tmp_path, budget, resumable)
     gate = tmp_path / "release"
     job, _ = svc.store.submit(name, {"gate": str(gate)}, max_attempts=budget)
     with ThreadPoolExecutor(max_workers=1) as worker:
-        future = worker.submit(svc.runner.run, max_seconds=12)
+        # RULE CHANGE: the wait for the new worker process is a guard against a hang, not a speed test. It was 8 s (start-up takes 1.5 s on an idle
+        # machine) and failed when there were more busy processes than cores. Every check of what shutdown and restart do is unchanged.
+        future = worker.submit(svc.runner.run, max_seconds=65)
         try:
-            deadline = time.monotonic() + 8
+            deadline = time.monotonic() + 60
             rows = svc.store.checkpoint(job.job_id)
             while rows.rows() != [{"step": 0}]:
                 assert time.monotonic() < deadline

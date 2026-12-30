@@ -12,13 +12,32 @@ import pytest
 from protected_helper import PA, PB, PC, PD, need_names
 
 ROOT = Path(__file__).resolve().parents[2]
-# We skip, rather than fail, the tests that need the survey file, because it is git-ignored and absent from a clean clone (the lab then fails closed).
-needs_survey = pytest.mark.skipif(not (ROOT / "submission" / "benchmark" / "calibration_coverage_v3.json").is_file(),
-                                  reason="calibration_coverage_v3.json is git-ignored and not present in this checkout")
 sys.path.insert(0, str(ROOT / "gradio_lab"))
 import lab_helpers as L
 from hipparchus import archive, cutouts
 from hipparchus import candidates_api as ca
+
+
+# Invented positions of invented stars, far from every preset. No test reads the real list: it is held back and absent from a clean clone.
+SYNTHETIC = {"proposed_split": {"holdout": ["synthetic-1", "synthetic-2"], "fit": ["synthetic-3"]},
+             "candidates": {"synthetic-1": {"ra": 11.0, "dec": -71.0}, "synthetic-2": {"ra": 359.95, "dec": 62.0}, "synthetic-3": {"ra": 200.0, "dec": -55.0}}}
+
+
+@pytest.fixture(autouse=True)
+def synthetic_protected_positions(monkeypatch, tmp_path_factory):
+    path = tmp_path_factory.mktemp("survey") / "synthetic_positions.json"
+    path.write_text(json.dumps(SYNTHETIC))
+    monkeypatch.setattr(L, "SURVEY", path)
+    return path
+
+
+def test_without_the_list_of_protected_positions_every_position_is_refused(monkeypatch, tmp_path):
+    monkeypatch.setattr(L, "SURVEY", tmp_path / "missing.json")
+    with pytest.raises(L.LabError, match="could not be read"):
+        L.validate_position(76.956, 30.401)
+    (tmp_path / "missing.json").write_text("{}")             # a file that is not the survey is refused too
+    with pytest.raises(L.LabError, match="could not be read"):
+        L.validate_position(76.956, 30.401)
 
 
 # Sky position and detector of a named preset.
@@ -83,7 +102,6 @@ def test_unknown_name_offline_says_data_missing(no_network):
         L.resolve_name("some unlisted star", False)
 
 
-@needs_survey
 def test_missing_listing_is_reported_not_invented(no_network):
     r = L.explore_observations(12.3456, 45.6789, "all", 10, False)
     assert not r.ok and "DATA MISSING" in r.markdown and r.record is None
@@ -257,26 +275,19 @@ def test_banner_texts():
     assert "hipparchus" in L.NASA_NOTICE and "HIPPARCHUS" not in L.NASA_NOTICE
 
 
-@needs_survey
 def test_positions_of_the_held_out_stars_are_refused_not_only_their_names():
     """Reviewed gap: the name check alone let the same star be asked for by coordinates."""
-    import json
-
-    from lab_helpers import LabError, validate_position
-    root = Path(__file__).resolve().parents[2]
-    survey = json.loads((root / "submission" / "benchmark" / "calibration_coverage_v3.json").read_text())
-    for name in survey["proposed_split"]["holdout"]:
-        c = survey["candidates"][name]
+    for name in SYNTHETIC["proposed_split"]["holdout"]:
+        c = SYNTHETIC["candidates"][name]
         for dra in (0.0, 0.1):                                   # at the star and 0.1 degree away (inside the 0.15 degree radius)
-            with pytest.raises(LabError, match="protected"):
-                validate_position((c["ra"] + dra) % 360, c["dec"])
-    ok = validate_position(76.956, 30.401)                       # the rw_aur preset stays available
-    assert ok == (76.956, 30.401)
-    c = survey["candidates"][survey["proposed_split"]["fit"][0]]
-    assert validate_position(c["ra"], c["dec"]) == (c["ra"], c["dec"])     # fit stars are not protected
+            with pytest.raises(L.LabError, match="protected"):
+                L.validate_position((c["ra"] + dra) % 360, c["dec"])
+    assert L.validate_position(76.956, 30.401) == (76.956, 30.401)     # the rw_aur preset stays available
+    c = SYNTHETIC["candidates"]["synthetic-3"]
+    assert L.validate_position(c["ra"], c["dec"]) == (c["ra"], c["dec"])     # fit stars are not protected
 
 
-@needs_survey
+@needs_cache
 def test_an_observation_id_shared_by_several_detectors_is_refused_without_a_detector():
     """Regression for the full-suite failure: the lab silently measured the first detector with that id (D4 instead of D1)."""
     ra, dec, det = _preset()
