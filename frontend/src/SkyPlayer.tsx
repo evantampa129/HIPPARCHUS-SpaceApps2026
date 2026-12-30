@@ -14,6 +14,7 @@ import {
 } from "./skyFilm";
 import { FILM_WORDS } from "./filmTargets";
 import { starByName, starByPosition } from "./fiveStars";
+import Brightness, { BRIGHTNESS_IDS } from "./Brightness";
 import MotionFilm, { MOTION_IDS, MotionLoading } from "./MotionFilm";
 import OldPictures from "./OldPictures";
 
@@ -502,6 +503,8 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   const showLong = !!long && !shortOnly;
   // The home page opens on Barnard's Star. Until its pictures arrive, its first picture stands there; never for another position, and never after a failure.
   const opening = atHome && arriving && !film && !error && !offer;
+  // A star that changes brightness without moving gets its own title and a diagram of its years.
+  const flare = here && !busy && BRIGHTNESS_IDS.includes(here.id) ? here.id : null;
   // "Go back to 2010" belongs to the position on screen; a link with since=2010 opens it.
   const spot = film ? `${film.ra},${film.dec},${film.fov_arcmin}` : "";
   const [since, setSince] = useState<string | null>(() => (new URLSearchParams(window.location.search).get("since") === "2010" ? "link" : null));
@@ -519,7 +522,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   if (compact) return (
     <section className={arriving && !film && !offer && !error ? "sky-player front waiting" : "sky-player front"} aria-labelledby="sky-h" data-testid="sky-player">
       <div className="front-head" data-testid="hero">
-        <h1 id="sky-h">See what moved.</h1>
+        {flare ? <h1 id="sky-h">See what changed.</h1> : <h1 id="sky-h">See what moved.</h1>}
         <p data-testid="hero-sentence">Learn whether to believe it.</p>
       </div>
       <figure className="front-film" data-testid="front-film">
@@ -533,6 +536,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         {film && !busy && !showLong && !opening && <p className="front-switch"><button type="button" data-testid="since-2010" aria-pressed={older} onClick={goBack}>{older ? "SPHEREx pictures only" : "Go back to 2010"}</button></p>}
         {long && <p className="front-switch"><button type="button" data-testid="motion-switch" onClick={() => setShortOnly((v) => !v)}>{showLong ? "SPHEREx pictures only" : "The long film"}</button>
           {showLong && <span> {label}</span>}</p>}
+        {flare && <Brightness id={flare} />}
       </figure>
       <div className="front-side">
         {real && <p className="fooled-open"><a className="btn primary spot-btn" href={real} data-testid="fooled-open">Is it real?</a></p>}

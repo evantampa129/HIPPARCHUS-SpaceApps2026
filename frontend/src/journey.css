@@ -135,3 +135,14 @@
 .to-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 12px 0; }
 .to-add li { border: 2px dashed var(--line); border-radius: 8px; padding: 16px; color: var(--muted); }
 .to-add b { display: block; color: var(--text); }
+/* Brightness per year, for the two stars that change without moving. */
+.brightness { margin-top: 12px; }
+.brightness svg { display: block; width: 100%; max-width: 480px; height: auto; }
+.brightness text { fill: var(--muted); font-size: 12px; }
+.brightness .grid { stroke: var(--grid); stroke-width: 1; }
+.brightness .range { stroke: var(--accent); stroke-width: 2; opacity: .55; stroke-linecap: round; }
+.brightness .mid { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.brightness .spherex { stroke: var(--warn); stroke-width: 2; }
+.brightness summary { cursor: pointer; padding: 12px 0; }
+.brightness table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.brightness th, .brightness td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
