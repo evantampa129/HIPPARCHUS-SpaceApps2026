@@ -124,6 +124,7 @@
 .found-plot { margin: 12px 0; }
 .found-plot svg { width: 100%; height: auto; }
 .found-plot text { fill: var(--muted); font-size: 12px; }
+@media (max-width: 500px) { .found-plot text { font-size: 22px; } }
 .found-grid { stroke: var(--line); stroke-width: 1; }
 .found-line { stroke: var(--accent); stroke-width: 2; }
 .found-dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }

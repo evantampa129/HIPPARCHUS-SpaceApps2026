@@ -4,7 +4,7 @@ import data from "./found.json";
 import MotionFilm from "./MotionFilm";
 import { blob } from "./repoLinks";
 
-const W = 640, H = 300, L = 56, R = 16, T = 16, B = 34;
+const W = 640, H = 300, L = 56, R = 28, T = 16, B = 34;
 const x = (year: number) => L + ((year - 1945) / (2030 - 1945)) * (W - L - R);
 const y = (v: number) => H - B - (v / 850) * (H - T - B);
 
