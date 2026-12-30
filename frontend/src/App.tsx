@@ -908,7 +908,7 @@ export default function App() {
       )}
       {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars below.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
-      {!embed && fooled && <Fooled onBack={closePage} classroomOn={!!limits?.classroom} />}
+      {!embed && fooled && <Fooled onBack={closePage} classroomOn={!!limits?.classroom} dois={meta?.release_dois} />}
       {!embed && classroom && limitsState !== "loading" && <Classroom on={!!limits?.classroom} onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
@@ -1059,7 +1059,7 @@ export default function App() {
           </>}
         </>
       )}
-      {!(isHome && !science) && (
+      {!(isHome && !science) && !fooled && (
       <Provenance dois={meta?.release_dois} note={res?.target_evidence
         ? "Cutouts retrieved earlier from the IRSA SPHEREx collections and read from the operator's evidence directory, each checked against its SHA-256 in the ledger; their redistribution terms are unverified (register L-31)."
         : res

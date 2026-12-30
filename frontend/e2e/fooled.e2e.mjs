@@ -1,7 +1,8 @@
 // Written mostly by an AI coding assistant (Anthropic Claude).
 // "Can you spot the false discovery?": the student journey (Look, Guess, Learn why, Score, The big picture, Help), offline, on a phone and a wide
 // screen, in both themes, by mouse and by keyboard.
-// RULE CHANGE (owner, student journey): this file held the four-step exercise; five stored pairs with a guess each replace it. Every answer and
+// RULE CHANGE (owner, student journey): this file held the four-step exercise; stored pairs with a guess each replace it (four since the owner asked
+// that every star be seen by eye). The whole walk, Look to Help, stays within 350 words as counted below. Every answer and
 // number is read from the same data files the page shows, and the axe, sideways-scroll, button-size and focus rules are kept.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -17,7 +18,8 @@ const big = read("bigpicture/data.json");
 const fool = read("foolus/data.json");
 const shots = process.env.FOOLED_SHOTS;
 const WORD = { changed: "It changed", no_change: "No clear change", cant_tell: "We can't tell" };
-const BADGE = { trust: "Trust it", unsure: "Not sure", distrust: "Don't trust it" };
+const BADGE = { trust: "Yes", unsure: "Not sure", distrust: "No" };
+const WORD_LIMIT = 350;
 
 describe("the false discovery journey (offline, stored pairs)", () => {
   let suite;
@@ -45,46 +47,76 @@ describe("the false discovery journey (offline, stored pairs)", () => {
   };
 
   for (const theme of ["light", "dark"]) for (const [width, height] of [[390, 844], [1280, 800]]) {
-    test(`look, five guesses, why, score, big picture, help (${theme}, ${width} px)`, async () => {
+    test(`look, four guesses, why, score, big picture, help (${theme}, ${width} px)`, async () => {
       const page = await open(width, height, theme);
       const at = `${theme}-${width}`;
+      // Every word the walk puts on the screen, screen by screen (the hidden numbers fold, the optional "Can you fool" and an opened dot are not on the walk).
+      let words = 0;
+      const tokens = (t) => t.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
+      let before = new Set();
+      // A line that stays on the same screen (the big picture before and after the dots leave) is read once.
+      const count = async (same = false) => {
+        const lines = (await page.getByTestId("fooled").innerText()).split("\n");
+        words += lines.filter((l) => !same || !before.has(l)).reduce((n, l) => n + tokens(l), 0);
+        before = new Set(lines);
+      };
+      assert.equal(await page.getByRole("complementary", { name: /Data provenance/ }).count(), 0, "provenance only at the end");
+      await count();
       await check(page, `${at}-0-look`);
       await page.getByTestId("fooled-next").click();
       for (const [i, p] of data.journey.entries()) {
-        assert.match(await page.getByTestId("fooled-step").innerText(), new RegExp(`Picture pair ${i + 1} of ${data.journey.length}`));
-        assert.equal(await page.getByTestId("journey-faint").count(), p.star === "wise0855" ? 1 : 0, p.key);
+        assert.match(await page.getByTestId("fooled-step").innerText(), new RegExp(`^${i + 1} of ${data.journey.length} ·`));
+        // Red marks only where ignored pixels are the reason, until the visitor asks for them.
+        const marked = async () => (await page.getByTestId("pair-a").getAttribute("src")).includes("_marked");
+        assert.equal(await page.getByTestId("journey-marks").isChecked(), p.cause === "saturation", p.key);
+        assert.equal(await marked(), p.cause === "saturation", p.key);
+        for (const figure of await page.locator(".fooled-pictures figcaption").allInnerTexts()) assert.match(figure, /^NASA SPHEREx/, p.key);
+        if (p.date_a === p.date_b) assert.match(await page.locator(".fooled-pictures").innerText(), new RegExp(`${p.time_a} UT[\\s\\S]*${p.time_b} UT`));
+        await count();
         await check(page, `${at}-${i + 1}-guess`);
+        await page.getByTestId("journey-marks").click();
+        assert.equal(await marked(), p.cause !== "saturation", p.key);
         await page.getByTestId(`answer-${p.answer}`).click();
         // RULE CHANGE: the RW Aur pair that passes also says "likely, not confirmed".
         assert.equal((await page.getByTestId("journey-verdict").innerText()).trim(), p.cause === "calibration" ? "Right. Likely, not confirmed." : "Right.");
-        assert.match(await page.getByTestId("journey-title").innerText(), new RegExp(BADGE[p.badge]));
+        assert.equal((await page.getByTestId("journey-title").innerText()).replace(/^\S+\s+/, "").trim(), `Can we trust this comparison? ${BADGE[p.badge]}`);
         const why = await page.getByTestId("fooled-text").innerText();
         assert.ok(why.split(/\s+/).length <= 25, `${p.key}: ${why}`);
         for (const n of [p.percent, p.times, p.control_percent]) if (n !== undefined) assert.ok(why.includes(String(n)), `${p.key}: ${n} is not said`);
         assert.equal(await page.getByTestId("journey-evidence").getAttribute("href"), `?star=${p.star}`);
-        assert.equal(await page.getByTestId("journey-not-same").count(), p.answer === "cant_tell" ? 1 : 0, p.key);
-        if (p.cause === "noise" || p.cause === "flagged") assert.equal(await page.getByTestId("journey-why-pictures").locator("img").count(), 2, p.key);
+        assert.equal(await page.getByTestId("journey-not-same").count(), p.key === "trap" ? 1 : 0, p.key);
+        await count();
         await check(page, `${at}-${i + 1}-why`);
         await page.getByTestId("fooled-next").click();
       }
-      assert.match(await page.getByTestId("journey-title").innerText(), /5 of 5/);
+      assert.match(await page.getByTestId("journey-title").innerText(), /4 of 4/);
       const c = data.counts;
       assert.match(await page.getByTestId("fooled-count").innerText(), new RegExp(`${c.naive_changes} of ${c.clean_pairs}.*${c.naive_changes_in_refused_pairs}`));
+      await count();
       await check(page, `${at}-6-score`);
       await page.getByTestId("fooled-next").click();
       await page.getByTestId("bigpicture").getByTestId("big-dots").waitFor();
+      await count();
+      await page.getByTestId("big-numbers").locator("summary").click();
       assert.equal(await page.getByTestId("big-count-all").innerText(), String(big.total));
       for (const cause of big.causes) assert.equal(await page.getByTestId(`big-count-${cause}`).innerText(), String(big.counts[cause]));
       await check(page, `${at}-7-all-dots`);
+      await page.getByTestId("big-numbers").locator("summary").click();
       await page.getByTestId("big-remove").click();
       await page.waitForFunction((n) => document.querySelector('[data-testid="big-dots"]').dataset.removed === String(n), big.causes.length - 1);
       assert.match(await page.getByTestId("big-lead").innerText(), new RegExp(`^${big.counts.kept} comparisons`));
+      assert.match(await page.getByTestId("big-bright").innerText(), /^Main reason: a star too bright/);
+      await count(true);
       await page.getByTestId("big-next").click();
       await page.getByTestId("big-pair").waitFor();
       await check(page, `${at}-8-one-pair`);
       await page.getByTestId("fooled-next").click();
       assert.match(await page.getByTestId("journey-worlds").getAttribute("href"), /zooniverse\.org\/projects\/marckuchner\/backyard-worlds-planet-9$/);
+      assert.equal(await page.getByRole("complementary", { name: /Data provenance/ }).count(), 1);
+      await count();
       await check(page, `${at}-9-help`);
+      assert.ok(words <= WORD_LIMIT, `${words} words`);
+      console.log(`journey words (${theme}, ${width} px): ${words}`);
       // "Can you fool HIPPARCHUS?": both pairs at all six slider positions, each answer as stored, and the SIMULATED label always in sight.
       await page.getByTestId("journey-fool").click();
       await page.getByTestId("foolus").waitFor();
@@ -113,7 +145,9 @@ describe("the false discovery journey (offline, stored pairs)", () => {
     assert.ok((await page.getByTestId("journey-verdict").innerText()).includes(WORD[first.answer]));
     await page.reload();
     await page.getByTestId("journey-verdict").waitFor();
-    assert.match(await page.getByTestId("fooled-step").innerText(), /Picture pair 1 of 5/);
+    // the answer screen has no step line any more (fewer words): the saved step shows on the next pair
+    await press("fooled-next");
+    assert.match(await page.getByTestId("fooled-step").innerText(), /^2 of 4 ·/);
     await press("fooled-back");
     await page.getByTestId("fooled-open").waitFor();
     await page.close();
@@ -124,7 +158,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
     await page.getByTestId("fooled-next").click();
     await page.getByTestId(`answer-${data.journey[0].answer}`).click();
     assert.equal(await page.evaluate(() => document.querySelector(".journey-draw").getAnimations({ subtree: true }).length), 0);
-    await page.evaluate(() => window.localStorage.setItem("hipparchus.journey", JSON.stringify({ screen: "big", i: 4, answers: [] })));
+    await page.evaluate(() => window.localStorage.setItem("hipparchus.journey", JSON.stringify({ screen: "big", i: 3, answers: [] })));
     await page.reload();
     await page.getByTestId("big-remove").click();
     await page.waitForFunction((n) => document.querySelector('[data-testid="big-dots"]').dataset.removed === String(n), big.causes.length - 1, { timeout: 500 });

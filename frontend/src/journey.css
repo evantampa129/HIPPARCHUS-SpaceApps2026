@@ -22,7 +22,7 @@
 @media (max-width: 720px) { .why-how { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 
 /* The student journey: one main thing per screen, the real pictures large, and one colour, shape and word per badge. */
-.journey { max-width: 760px; margin-inline: auto; }
+.journey { max-width: 880px; margin-inline: auto; }
 .journey-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .journey-bar [role="group"] { display: flex; gap: 8px; }
 .journey-bar [aria-pressed="true"] { background: var(--btn-hi); border-color: var(--btn-hi-line); color: var(--btn-hi-text); }
@@ -56,9 +56,17 @@
 .bigpicture th, .bigpicture td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .journey-draw * { animation: none !important; } }
 .journey .fooled-pictures { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
-.journey .fooled-pictures img { width: 100%; height: auto; }
+.journey .fooled-pictures img { width: 100%; height: auto; image-rendering: pixelated; }
 .bigpicture caption { text-align: left; }
 .journey .fooled-pictures > figure { min-width: 0; max-width: none; width: auto; margin: 0; }
 .journey .fooled-pictures figcaption { overflow-wrap: anywhere; }
 .foolus-label { border: 2px dashed var(--warn); border-radius: 8px; padding: 8px 12px; }
 .foolus-pair input[type="range"] { width: 100%; min-height: 44px; }
+.journey-bar .btn { min-width: 44px; }
+.journey label.journey-toggle { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; margin: 0; cursor: pointer; }
+.journey-toggle input { width: 24px; height: 24px; min-height: 0; margin: 0; }
+.journey-numbers > summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+.prov-end { border-top: 1px solid var(--line); margin-top: 16px; }
+.prov-end h3 { margin: 12px 0 4px; font-size: var(--fs-1); }
+/* On a phone the pictures of a pair stand one above the other, as large as the screen allows. */
+@media (max-width: 520px) { .journey .fooled-pictures { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); } }

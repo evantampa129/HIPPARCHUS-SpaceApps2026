@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WORDS } from "./journeyText";
+import { SOURCE, WORDS } from "./journeyText";
 
 // Written mostly by an AI coding assistant (Anthropic Claude).
 // "The big picture": every stored image pair of three stars is one dot (backend/scripts/make_bigpicture.py, from the stored evidence).
@@ -110,21 +110,25 @@ export default function BigPicture() {
           <div className="fooled-pictures">
             {[d.i, d.j].map((n) => {
               const [obs, date, um] = star.epochs[n];
-              return <figure key={obs}><img src={file(`${obs}_${star.id}.png`)} width={320} height={320} alt={`${star.name}, ${date}`} /><figcaption>{date}{um === null ? "" : ` · ${um} µm`}</figcaption></figure>;
+              return <figure key={obs}><img src={file(`${obs}_${star.id}.png`)} width={320} height={320} alt={`${star.name}, ${date}`} /><figcaption>{SOURCE} · {date}{um === null ? "" : ` · ${um} µm`}</figcaption></figure>;
             })}
           </div>
           <p><a className="linkish" href={`?star=${star.id}`}>{WORDS.why.evidence}</a></p>
         </div>
       )}
-      <table data-testid="big-table">
-        <caption>{w.caption(data.stars.map((s) => s.name).join(", "))}</caption>
-        <tbody>
-          {data.causes.map((c) => <tr key={c}><th scope="row">{w.causes[c]}</th><td className="mono" data-testid={`big-count-${c}`}>{data.counts[c]}</td></tr>)}
-          <tr><th scope="row">{w.all}</th><td className="mono" data-testid="big-count-all">{data.total}</td></tr>
-        </tbody>
-      </table>
+      {removed > 0 && <p data-testid="big-bright">{w.bright}</p>}
       <p className="hint">{w.notFalse}</p>
-      <p className="hint" data-testid="big-once">{w.once}</p>
+      <details className="journey-numbers" data-testid="big-numbers">
+        <summary>{w.numbers}</summary>
+        <table data-testid="big-table">
+          <caption>{w.caption(data.stars.map((s) => s.name).join(", "))}</caption>
+          <tbody>
+            {data.causes.map((c) => <tr key={c}><th scope="row">{w.causes[c]}</th><td className="mono" data-testid={`big-count-${c}`}>{data.counts[c]}</td></tr>)}
+            <tr><th scope="row">{w.all}</th><td className="mono" data-testid="big-count-all">{data.total}</td></tr>
+          </tbody>
+        </table>
+        <p className="hint" data-testid="big-once">{w.once}</p>
+      </details>
     </div>
   );
 }

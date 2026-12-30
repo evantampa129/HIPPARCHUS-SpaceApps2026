@@ -39,11 +39,11 @@ def slides() -> list[dict]:
         {"title": "The problem", "body": "Two correct images, compared the wrong way, can show a discovery that is not there.", "pictures": pair},
         {"title": "Who it helps", "body": "Students aged 15 to 18, their teachers, and amateur astronomers who want to check a change before believing it.", "pictures": ["passing_a.png"]},
         {"title": "A false discovery", "body": f"One star, {t['minutes_apart']} minutes apart. Subtraction says {t['percent']}% change. The two pictures saw different colours of light.",
-         "pictures": pair + [f"{t['img']}_diff.png"], "badge": "✕ Don't trust it"},
+         "pictures": pair + [f"{t['img']}_diff.png"], "badge": "✕ Can we trust this comparison? No"},
         {"title": "How we answer", "body": "Pick a star. We check whether the pictures can be compared. Then we answer, or say why we can't.", "pictures": ["passing_a.png", "passing_b.png"]},
         {"title": "NASA SPHEREx", "body": f"In our test, subtraction called {c['naive_changes']} of {c['clean_pairs']} good picture pairs of one star a change. We refuse to compare {c['naive_changes_in_refused_pairs']} of them.",
          "pictures": ["passing_b.png"]},
-        {"title": "What we cannot do", "body": "We cannot compare saturated or flagged pixels, or different wavelengths. We have found no new object. Our new finder for slow objects failed its test.", "pictures": ["saturated_a.png"]},
+        {"title": "What we cannot do", "body": "We cannot compare saturated or flagged pixels, or different wavelengths. We have found no new object. Our new finder for slow objects failed its test.", "pictures": ["saturated_a_marked.png"]},
         {"title": "Next step", "body": "Try it, then test it with your class and tell us what confused you.", "pictures": [], "last": True},
     ]
 
@@ -75,10 +75,10 @@ def build() -> Path:
             for i, name in enumerate(s["pictures"]):
                 slide.shapes.add_picture(str(FOOLED / name), Inches((13.333 - 3.6 * n - 0.3 * (n - 1)) / 2 + 3.9 * i), Inches(3.1), Inches(3.6), Inches(3.6))
             if s.get("badge"):
-                badge = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.4), Inches(0.5), Inches(3.2), Inches(0.7))
+                badge = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.9), Inches(0.5), Inches(5.7), Inches(0.7))
                 badge.fill.background()
                 badge.line.color.rgb, badge.line.width = BAD, Pt(3)
-                text(slide, s["badge"], 9.4, 0.55, 3.2, 0.6, 22, colour=BAD, align=PP_ALIGN.CENTER)
+                text(slide, s["badge"], 6.9, 0.55, 5.7, 0.6, 22, colour=BAD, align=PP_ALIGN.CENTER)
             if s.get("last"):
                 slide.shapes.add_picture(str(qr), Inches(1.2), Inches(3.0), Inches(3.2), Inches(3.2))
                 text(slide, APP, 0.8, 6.3, 6, 0.4, 14, colour=MUTED)

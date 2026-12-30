@@ -16,9 +16,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import make_fooled  # noqa: E402
 import numpy as np  # noqa: E402
 
-from hipparchus import calibration_floor, compare, display_verdict, pipeline, render  # noqa: E402
+from hipparchus import calibration_floor, compare, display_verdict, pipeline  # noqa: E402
 
 OUT = ROOT / "frontend" / "public" / "foolus"
 TIMES = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -49,10 +52,11 @@ def build() -> tuple[dict, dict[str, bytes]]:
     data, pictures = {"label": "SIMULATED CHANGE on a real image", "star": "RW Aurigae", "times": TIMES, "pairs": []}, {}
     for key, (ida, idb) in PAIRS.items():
         a, b = epochs[ida], epochs[idb]
-        limits = render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in (a, b, scaled(b, max(TIMES)))])   # one brightness scale for every picture of the pair, the brightest edit included
-        pictures[f"{key}_a.png"] = render.epoch_png(a.image, a.bad, a.x, a.y, limits)
-        for i, k in enumerate(TIMES):
-            pictures[f"{key}_b{i}.png"] = render.epoch_png(scaled(b, k).image, b.bad, b.x, b.y, limits)
+        # the same north-up drawing as the journey; one brightness scale for every picture of the pair, the brightest edit included
+        edits = [scaled(b, k) for k in TIMES]
+        for i, edit in enumerate(edits):
+            made = make_fooled.north_up_pair(a, edit, *TARGET[:2], scale_with=(edits[-1],))
+            pictures[f"{key}_a.png"], pictures[f"{key}_b{i}.png"] = made["a"], made["b"]
         data["pairs"].append({"key": key, "a": ida, "b": idb, "answers": [answer(a, b, k, floor) for k in TIMES]})
     return data, pictures
 

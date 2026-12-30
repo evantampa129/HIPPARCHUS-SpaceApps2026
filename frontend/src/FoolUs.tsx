@@ -25,8 +25,8 @@ function Pair({ pair, times }: { pair: FoolData["pairs"][number]; times: number[
     <section className="foolus-pair" data-testid={`fool-${pair.key}`} aria-label={TITLES[pair.key]}>
       <h3>{TITLES[pair.key]}</h3>
       <div className="fooled-pictures">
-        <figure><img src={file(`${pair.key}_a.png`)} width={320} height={320} alt="First picture, as measured" /><figcaption>First</figcaption></figure>
-        <figure><img src={file(`${pair.key}_b${i}.png`)} width={320} height={320} alt={`Second picture, star brightness times ${a.times}`} /><figcaption>Second, star × {a.times}</figcaption></figure>
+        <figure><img src={file(`${pair.key}_a.png`)} width={320} height={320} alt="First picture, as measured" /><figcaption>NASA SPHEREx · first</figcaption></figure>
+        <figure><img src={file(`${pair.key}_b${i}.png`)} width={320} height={320} alt={`Second picture, star brightness times ${a.times}`} /><figcaption>NASA SPHEREx · second, star × {a.times}</figcaption></figure>
       </div>
       <label>Star brightness in the second picture: × {a.times}
         <input type="range" data-testid={`fool-slider-${pair.key}`} min={0} max={times.length - 1} step={1} value={i} aria-valuetext={`times ${a.times}`} onChange={(e) => setI(Number(e.target.value))} />

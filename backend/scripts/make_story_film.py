@@ -27,7 +27,7 @@ def scenes() -> list[tuple[int, str, list[tuple[str, str]], str]]:
         (4, "Correct images, compared wrongly, can make false discoveries.", [a, b], ""),
         (6, f"One star, {t['minutes_apart']} minutes apart. Subtraction says: {t['percent']}% change!", [a, b, (f"{t['img']}_diff.png", "Second minus first")], ""),
         (10, "But each picture saw a different colour of infrared light.", colour, ""),
-        (5, "We can't tell. That does not mean the change is false.", colour, "✕ Don't trust it"),
+        (5, "We can't tell. That does not mean the change is false.", colour, "✕ Can we trust this comparison? No"),
         (5, SENTENCE, [], ""),
     ]
 

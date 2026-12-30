@@ -1,8 +1,8 @@
 """Data for the "Make a false discovery" exercise: two real stored pairs of RW Aurigae, one refused and one that passes.
 
-Nothing is measured here. Fluxes, verdicts and counts are read from the stored evidence; the four pictures are the app's own
-rendering of the stored cutouts (offline, same stretch for all four). The fifth is the plain subtraction of the refused pair,
-which the app itself never draws: the same alignment and sky level as a comparison, with no compatibility check.
+Nothing is measured here. Fluxes, verdicts and counts are read from the stored evidence. The pictures are drawn from the stored
+cutouts for display only (offline): north up, one brightness scale per pair, the same circle in both, and a second copy of each
+with the ignored pixels in red. The plain subtraction of the refused pair is drawn too, which the app itself never does.
 Run: python backend/scripts/make_fooled.py
 """
 from __future__ import annotations
@@ -62,89 +62,127 @@ def pairs() -> dict:
     }
 
 
-# The five pictures of the student journey. The answer and the badge of each follow from the state the app already gives the pair:
-# refused -> "We can't tell" / Don't trust it; a "likely" change -> "It changed" / Not sure; a fair pair with no change -> "No clear change" / Trust it.
+# The pictures of the student journey. The answer and the badge of each follow from the state the app already gives the pair:
+# refused -> "We can't tell" / can we trust the comparison? No; a "likely" change -> "It changed" / Not sure; a fair pair with no change -> "No clear change" / Yes.
 # No new score or probability.
 BADGE = {"cant_tell": "distrust", "changed": "unsure", "no_change": "trust"}
+# The pair on which the frozen method, with the calibration floor, reads "No clear change" (the same pair as "Can you fool HIPPARCHUS?").
+STEADY = ("2025W36_1A_0606_2", "2026W10_1A_0445_2")
 
 
 def _saturated(epoch: dict) -> bool:
     return any("OVERFLOW" in i["message"] for i in epoch["issues"])
 
 
-def journey() -> list[dict]:
-    """Five real stored pairs, chosen by rules from the evidence: the trap, a fair pair with no change, the pair that passes, a saturated pair, a flagged pair."""
-    ev = {s: json.loads((EVIDENCE / f"{s}_spherex-{d}.json").read_text()) for s, d in (("rw_aur", "d1"), ("wise0855", "d6"), ("barnard", "d6"))}
-    by_id = {s: {e["obs_id"]: e for e in v["epochs"]} for s, v in ev.items()}
-    names = {"rw_aur": "RW Aurigae", "wise0855": "WISE 0855", "barnard": "Barnard's Star"}
-    base = pairs()
+def evidence() -> dict:
+    return {s: json.loads((EVIDENCE / f"{s}_spherex-{d}.json").read_text()) for s, d in (("rw_aur", "d1"), ("barnard", "d6"))}
 
-    def refused(star, wanted):
-        found = [(v["dt_days"], a["obs_id"], b["obs_id"]) for a, b in itertools.combinations(ev[star]["epochs"], 2)
-                 for v in [pair_check.check_pair(a, b)] if v["kind"] == "refused" and v["codes"] == ["flagged_pixels"] and wanted(a, b)]
-        _, a, b = max(found)   # the farthest apart in time
-        return a, b
+
+def journey() -> list[dict]:
+    """Four real stored pairs of stars that can be seen by eye: the trap, a fair pair with no clear change, the pair that passes, a saturated pair.
+
+    A broken-pixel pair was dropped (owner): the only stored pairs refused for flagged pixels alone are of WISE 0855, which is too faint to see."""
+    ev = evidence()
+    by_id = {s: {e["obs_id"]: e for e in v["epochs"]} for s, v in ev.items()}
+    names = {"rw_aur": "RW Aurigae", "barnard": "Barnard's Star"}
+    base = pairs()
 
     def row(key, star, a, b, answer, cause, **numbers):
         e = by_id[star]
         return {"key": key, "star": star, "name": names[star], "a": a, "b": b, "date_a": e[a]["date_obs"][:10], "date_b": e[b]["date_obs"][:10],
+                "time_a": e[a]["date_obs"][11:16], "time_b": e[b]["date_obs"][11:16],
                 "wavelength_a_um": round(e[a]["wavelength_um"], 3), "wavelength_b_um": round(e[b]["wavelength_um"], 3),
                 "answer": answer, "cause": cause, "badge": BADGE[answer], "img": {"trap": "refused", "change": "passing"}.get(key, key), **numbers}
 
-    # both pictures must show the star (S/N of 3 or more): below that the app says "barely detected", never "no change" (calibration.ts)
-    seen = lambda c: min(c[k]["flux"] / c[k]["flux_err"] for k in ("flux_a", "flux_b")) >= 3
-    quiet = max((c for c in ev["wise0855"]["comparisons"] if not c["changed"] and seen(c)), key=lambda c: max(c["flux_ratio"], 1 / c["flux_ratio"]))
+    # the two saturated exposures of Barnard's Star farthest apart in time, so that its motion can be seen
+    _, sat_a, sat_b = max((v["dt_days"], a["obs_id"], b["obs_id"]) for a, b in itertools.combinations(ev["barnard"]["epochs"], 2)
+                          for v in [pair_check.check_pair(a, b)] if v["kind"] == "refused" and v["codes"] == ["flagged_pixels"] and _saturated(a) and _saturated(b))
+    steady = next(c for c in ev["rw_aur"]["comparisons"] if (c["a"], c["b"]) == STEADY)
     best = base["passing"]
     full = base["refused"]
     return [
         row("trap", "rw_aur", full["a"], full["b"], "cant_tell", "wavelength", percent=full["percent"], minutes_apart=full["minutes_apart"]),
-        row("noise", "wise0855", quiet["a"], quiet["b"], "no_change", "noise", times=round(max(quiet["flux_ratio"], 1 / quiet["flux_ratio"]), 1),
-            sigma=round(abs(quiet["significance"]), 1)),
+        row("steady", "rw_aur", *STEADY, "no_change", "noise", percent=round(100 * abs(steady["flux_ratio"] - 1))),
         row("change", "rw_aur", best["a"], best["b"], "changed", "calibration", times=best["ratio"], control_percent=best["control_percent"]),
-        row("saturated", "barnard", *refused("barnard", lambda a, b: _saturated(a) and _saturated(b)), "cant_tell", "saturation"),
-        row("flagged", "wise0855", *refused("wise0855", lambda a, b: not (_saturated(a) or _saturated(b))), "cant_tell", "flagged"),
+        row("saturated", "barnard", sat_a, sat_b, "cant_tell", "saturation"),
     ]
 
 
-def plain_difference(a, b) -> bytes:
-    """Second picture minus the first, aligned and sky-subtracted, with no check at all: what plain subtraction shows."""
+# ---------------------------------------------------------------- the pictures (display only: nothing is measured from them)
+VIEW_ARCMIN = 1.5                       # 15 native SPHEREx pixels across
+VIEW_SCALE = 14                         # screen pixels per grid pixel; nearest neighbour, so it adds no detail
+CIRCLE_GRID_PX = 4                      # the aperture, 2 native pixels
+CIRCLE_RGB, IGNORED_RGB = (127, 212, 255), (150, 24, 24)
+
+
+def _finish(rgb, mark) -> bytes:
+    """North-up picture from a grid array (first row south): flip, enlarge, draw the circle at the same sky position in both pictures."""
+    import io
+
+    from PIL import Image, ImageDraw
+
+    n = rgb.shape[0]
+    img = Image.fromarray(rgb[::-1], "RGB").resize((n * VIEW_SCALE, n * VIEW_SCALE), Image.NEAREST)
+    x, y = (mark[0] + 0.5) * VIEW_SCALE, (n - 0.5 - mark[1]) * VIEW_SCALE
+    r = CIRCLE_GRID_PX * VIEW_SCALE
+    ImageDraw.Draw(img).ellipse([x - r, y - r, x + r, y + r], outline=CIRCLE_RGB, width=3)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+def north_up_pair(a, b, ra: float, dec: float, difference: bool = False, scale_with=()) -> dict[str, bytes]:
+    """Both pictures of a pair on one sky grid, north up and east left, with one brightness scale: {"a", "b", "a_marked", "b_marked"[, "diff"]}.
+
+    The square root of the brightness is shown: a 2.5 times brighter star stays visibly brighter, and a faint background stays dark."""
     import numpy as np
+    from astropy.wcs.utils import pixel_to_skycoord
 
-    from hipparchus import compare, render
+    from hipparchus import skyview
 
-    b_img, footprint, b_var, b_bad = compare.reproject_epoch(b, a)
-    bad = a.bad | (b_bad > 0) | (footprint == 0) | ~np.isfinite(b_img)
-    sky_a = compare.photometry(a.image, a.variance, a.bad, a.x, a.y)["sky"]
-    sky_b = compare.photometry(b_img, b_var, bad, a.x, a.y)["sky"]
-    return render.diff_png(np.where(bad, np.nan, (b_img - sky_b) - (a.image - sky_a)), a.x, a.y)
+    wcs, n = skyview.sky_grid(ra, dec, VIEW_ARCMIN)
+    j, i = np.mgrid[:n, :n]
+    sky_ra, sky_dec = wcs.all_pix2world(i, j, 0)
+    grids = {k: skyview.to_grid(e, sky_ra, sky_dec) for k, e in (("a", a), ("b", b))}
+    noise, _ = skyview.stretch([v for v, _ in grids.values()])
+    also = [skyview.to_grid(e, sky_ra, sky_dec)[0] for e in scale_with]        # further pictures that must share the scale
+    lo, top = -2.0 * noise, max(float(np.nanmax(v)) for v in [g for g, _ in grids.values()] + also)
+    pos = pixel_to_skycoord(a.x, a.y, a.wcs, origin=0)
+    mark = [float(v) for v in wcs.all_world2pix(pos.ra.deg, pos.dec.deg, 0)]
+    out = {}
+    for key, (values, clean) in grids.items():
+        grey = np.round(255 * np.sqrt(np.clip((np.nan_to_num(values, nan=lo) - lo) / (top - lo), 0, 1))).astype(np.uint8)
+        rgb = np.repeat(grey[..., None], 3, axis=2)
+        rgb[~np.isfinite(values)] = skyview.NO_DATA_RGB
+        out[key] = _finish(rgb, mark)
+        marked = rgb.copy()
+        marked[~clean & np.isfinite(values)] = IGNORED_RGB
+        out[f"{key}_marked"] = _finish(marked, mark)
+    if difference:
+        d = grids["b"][0] - grids["a"][0]
+        t = np.clip(np.nan_to_num(d) / top * 2.0, -1, 1)                       # orange: more light in the second picture; blue: less
+        t = np.sign(t) * np.sqrt(np.abs(t))
+        up, down = np.clip(t, 0, 1), np.clip(-t, 0, 1)
+        rgb = np.stack([255 * up + 40 * down, 150 * up + 140 * down, 20 * up + 255 * down], axis=-1).astype(np.uint8)
+        rgb[~np.isfinite(d)] = skyview.NO_DATA_RGB
+        out["diff"] = _finish(rgb, mark)
+    return out
 
 
 def main() -> None:
-    from fastapi.testclient import TestClient
-
-    from hipparchus import api
+    from hipparchus import pipeline
 
     data = pairs()
-    client = TestClient(api.app)
     data["journey"] = journey()
-    aids = {s: client.get(f"/explore/stored_preset/{s}/analysis").json()["analysis_id"] for s in ("rw_aur", "wise0855", "barnard")}
     OUT.mkdir(parents=True, exist_ok=True)
-
-    def picture(star, obs_id, name):
-        r = client.get(f"/analysis/{aids[star]}/epoch/{obs_id}.png")
-        r.raise_for_status()
-        (OUT / name).write_bytes(r.content)
-
-    for name in ("refused", "passing"):
-        for side in ("a", "b"):
-            picture("rw_aur", data[name][side], f"{name}_{side}.png")
+    stars = {}
+    for star, ev in evidence().items():
+        stars[star] = (ev["ra"], ev["dec"], {e.obs_id: e for e in pipeline.load_epochs(ev["ra"], ev["dec"], ev["detector"], all_if_cached=True)["epochs"]})
     for row in data["journey"]:
-        if row["img"] in ("refused", "passing"):
-            continue   # already drawn above
-        for side in ("a", "b"):
-            picture(row["star"], row[side], f"{row['key']}_{side}.png")
-    epochs = {e.obs_id: e for e in api._get(aids["rw_aur"])["_epochs"]}
-    (OUT / "refused_diff.png").write_bytes(plain_difference(epochs[data["refused"]["a"]], epochs[data["refused"]["b"]]))
+        ra, dec, epochs = stars[row["star"]]
+        made = north_up_pair(epochs[row["a"]], epochs[row["b"]], ra, dec, difference=row["key"] == "trap")
+        for name, png in made.items():
+            (OUT / (f"{row['img']}_diff.png" if name == "diff" else f"{row['img']}_{name}.png")).write_bytes(png)
     (OUT / "data.json").write_text(json.dumps(data, indent=1) + "\n")
     print(json.dumps(data["journey"], indent=1))
 

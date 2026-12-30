@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import BigPicture from "./BigPicture";
 import FoolUs from "./FoolUs";
-import { BADGE_MARK, WORDS, type Answer, type Badge, type Cause } from "./journeyText";
+import { BADGE_MARK, SOURCE, WORDS, type Answer, type Badge, type Cause } from "./journeyText";
 
 // Written mostly by an AI coding assistant (Anthropic Claude).
 // "Make a false discovery", the student journey: Look, Guess, Learn why, Score, Help. Every number and every correct answer comes from
@@ -9,7 +9,7 @@ import { BADGE_MARK, WORDS, type Answer, type Badge, type Cause } from "./journe
 
 export interface JourneyPair {
   key: string; star: string; name: string; img: string; a: string; b: string; date_a: string; date_b: string; wavelength_a_um: number; wavelength_b_um: number;
-  answer: Answer; cause: Cause; badge: Badge; percent?: number; minutes_apart?: number; times?: number; sigma?: number; control_percent?: number;
+  time_a: string; time_b: string; answer: Answer; cause: Cause; badge: Badge; percent?: number; minutes_apart?: number; times?: number; control_percent?: number;
 }
 export type FooledData = {
   journey: JourneyPair[];
@@ -25,7 +25,7 @@ const SCREENS: Screen[] = ["look", "guess", "why", "score", "big", "help", "fool
 const restore = (): Saved => {
   try {
     const s = JSON.parse(window.localStorage.getItem(KEY) ?? "") as Saved;
-    if (SCREENS.includes(s.screen) && Array.isArray(s.answers) && s.i >= 0 && s.i < 5) return { ...FRESH, ...s };
+    if (SCREENS.includes(s.screen) && Array.isArray(s.answers) && s.i >= 0 && s.i < 4) return { ...FRESH, ...s };
   } catch { /* nothing saved, or storage blocked */ }
   return FRESH;
 };
@@ -53,7 +53,7 @@ function Look({ alt }: { alt: string }) {
   return (
     <figure className="journey-look" data-testid="journey-look">
       {f ? <div className="journey-film"><img src={f.png} alt={alt} width={320} height={320} /><span className="sky-mark" aria-hidden="true" /></div> : <div className="journey-film skeleton" />}
-      <figcaption>SPHEREx{f ? ` · ${f.first_date}` : ""}</figcaption>
+      <figcaption>{SOURCE}{f ? ` · ${f.first_date}` : ""}</figcaption>
     </figure>
   );
 }
@@ -65,7 +65,7 @@ function Drawing({ kind, caption, label }: { kind: "wavelength" | "saturation" |
       <svg viewBox="0 0 240 120" role="img" aria-label={`${label}: ${caption}`}>
         {kind === "wavelength" && <>
           <circle className="draw-star-a" cx="70" cy="56" r="16" /><circle className="draw-star-b" cx="170" cy="56" r="30" />
-          <text x="70" y="112" textAnchor="middle">colour 1</text><text x="170" y="112" textAnchor="middle">colour 2</text>
+          <text x="70" y="112" textAnchor="middle">1</text><text x="170" y="112" textAnchor="middle">2</text>
         </>}
         {kind === "saturation" && <>
           <rect className="draw-fill" x="92" y="24" width="56" height="74" />
@@ -78,19 +78,21 @@ function Drawing({ kind, caption, label }: { kind: "wavelength" | "saturation" |
           <text x="75" y="112" textAnchor="middle">★</text><text x="165" y="112" textAnchor="middle">☆</text>
         </>}
       </svg>
-      <figcaption><b className="draw-label">{label}</b> · {caption}</figcaption>
+      <figcaption><b className="draw-label">{label}</b></figcaption>
     </figure>
   );
 }
 
-function BadgeMark({ badge, word }: { badge: Badge; word: string }) {
-  return <span className={`trust trust-${badge}`} data-testid={`badge-${badge}`}><span aria-hidden="true">{BADGE_MARK[badge]}</span> {word}</span>;
+function BadgeMark({ badge }: { badge: Badge }) {
+  return <span className={`trust trust-${badge}`} data-testid={`badge-${badge}`}><span aria-hidden="true">{BADGE_MARK[badge]}</span> {WORDS.badge} {WORDS.badges[badge]}</span>;
 }
 
-export default function Fooled({ onBack, classroomOn = false }: { onBack: () => void; classroomOn?: boolean }) {
+export default function Fooled({ onBack, classroomOn = false, dois }: { onBack: () => void; classroomOn?: boolean; dois?: Record<string, string> }) {
   const [data, setData] = useState<FooledData | null>(null);
   const [failed, setFailed] = useState(false);
   const [s, setS] = useState<Saved>(restore);
+  // Red marks over ignored pixels: off, except on the pair where those pixels are the cause; the visitor's choice holds for one pair.
+  const [choice, setChoice] = useState<{ i: number; on: boolean } | null>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const w = WORDS;
@@ -112,24 +114,30 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
   const answer = (a: Answer) => { const answers = s.answers.slice(0, s.i); answers[s.i] = a; go({ screen: "why", answers }); };
   const onward = () => (s.i + 1 < pairs.length ? go({ screen: "guess", i: s.i + 1 }) : go({ screen: "score" }));
   const title = s.screen === "look" ? w.look.title : s.screen === "guess" ? w.guess.question : s.screen === "score" ? w.score.title(score, pairs.length) : s.screen === "big" ? w.big.title : s.screen === "fool" ? w.help.fool : w.help.title;
+  const marks = choice && choice.i === s.i ? choice.on : pair?.cause === "saturation";
+  const taken = (side: "a" | "b") => {
+    const day = side === "a" ? pair!.date_a : pair!.date_b;
+    return pair!.date_a === pair!.date_b ? `${day} · ${side === "a" ? pair!.time_a : pair!.time_b} UT` : day;
+  };
   const picture = (side: "a" | "b") => pair && (
     <figure key={pair.key + side}>
-      <img src={file(`${pair.img}_${side}.png`)} width={320} height={320} alt={`${pair.name}, ${side === "a" ? w.guess.first : w.guess.second}: ${side === "a" ? pair.date_a : pair.date_b}`} />
-      <figcaption>{side === "a" ? w.guess.first : w.guess.second} · {side === "a" ? pair.date_a : pair.date_b}</figcaption>
+      <img src={file(`${pair.img}_${side}${marks ? "_marked" : ""}.png`)} width={406} height={406} data-testid={`pair-${side}`}
+        alt={`${pair.name}, ${side === "a" ? w.guess.first : w.guess.second}, ${taken(side)}, north up`} />
+      <figcaption>{SOURCE} · {taken(side)}</figcaption>
     </figure>
   );
-  const numbers: Record<string, number> = { percent: pair?.percent ?? 0, minutes_apart: pair?.minutes_apart ?? 0, times: pair?.times ?? 0, control_percent: pair?.control_percent ?? 0 };
+  const numbers: Record<string, number> = { percent: pair?.percent ?? 0, times: pair?.times ?? 0, control_percent: pair?.control_percent ?? 0 };
 
   return (
     <section className="card fooled journey" data-testid="fooled" aria-labelledby="fooled-h">
       <div className="journey-bar">
-        <button type="button" className="btn" data-testid="fooled-back" onClick={onBack}>{w.exit}</button>
-        {s.screen !== "look" && <button type="button" className="btn" data-testid="journey-restart" onClick={() => go({ screen: "look", i: 0, answers: [] })}>{w.help.again}</button>}
+        <button type="button" className="btn" data-testid="fooled-back" aria-label={w.exit} title={w.exit} onClick={onBack}><span aria-hidden="true">←</span></button>
+        {s.screen !== "look" && <button type="button" className="btn" data-testid="journey-restart" aria-label={w.help.again} title={w.help.again} onClick={() => go({ screen: "look", i: 0, answers: [] })}><span aria-hidden="true">↺</span></button>}
       </div>
       {failed && <p role="alert">The stored pictures could not be loaded.</p>}
       {data && pair && <>
-        {(s.screen === "guess" || s.screen === "why") && <p className="hint" data-testid="fooled-step">{w.of(s.i + 1, pairs.length)} · {pair.name}</p>}
-        <h2 id="fooled-h" ref={head} tabIndex={-1} data-testid="journey-title">{s.screen === "why" ? <BadgeMark badge={pair.badge} word={w.badges[pair.badge]} /> : title}</h2>
+        {s.screen === "guess" && <p className="hint" data-testid="fooled-step">{w.of(s.i + 1, pairs.length)} · {pair.name}</p>}
+        <h2 id="fooled-h" ref={head} tabIndex={-1} data-testid="journey-title">{s.screen === "why" ? <BadgeMark badge={pair.badge} /> : title}</h2>
 
         {s.screen === "look" && <>
           <p data-testid="fooled-text">{w.look.text}</p>
@@ -142,14 +150,13 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
             {picture("a")}{picture("b")}
             {pair.key === "trap" && (
               <figure className="fooled-diff">
-                <img src={file("refused_diff.png")} width={320} height={320} alt={w.guess.subtract} />
-                <figcaption>{w.guess.subtract}</figcaption>
+                <img src={file("refused_diff.png")} width={406} height={406} alt={`${w.guess.subtract}, north up`} />
+                <figcaption>{SOURCE} · {w.guess.subtract}</figcaption>
               </figure>
             )}
           </div>
-          {pair.star === "wise0855" && <p data-testid="journey-faint">{w.guess.faint}</p>}
           {pair.cause === "saturation" && <p data-testid="journey-moves">{w.guess.moves}</p>}
-          <p className="hint">{w.guess.broken}</p>
+          <label className="journey-toggle"><input type="checkbox" data-testid="journey-marks" checked={marks} onChange={(e) => setChoice({ i: s.i, on: e.target.checked })} /> {w.guess.ignored}</label>
           <p className="journey-answers">
             {(["changed", "no_change", "cant_tell"] as const).map((a) => <button key={a} type="button" className="btn" data-testid={`answer-${a}`} onClick={() => answer(a)}>{w.answers[a]}</button>)}
           </p>
@@ -159,11 +166,9 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
           <p className="journey-verdict" data-testid="journey-verdict">{pair.cause === "calibration"
             ? (s.answers[s.i] === pair.answer ? w.why.rightLikely : w.why.wrongLikely)
             : (s.answers[s.i] === pair.answer ? w.why.right : w.why.wrong(w.answers[pair.answer]))}</p>
-          {pair.cause === "wavelength" || pair.cause === "saturation" || pair.cause === "calibration"
-            ? <Drawing kind={pair.cause} label={w.why.illustration} caption={w.draw[pair.cause]} />
-            : <div className="fooled-pictures" data-testid="journey-why-pictures">{picture("a")}{picture("b")}</div>}
+          {pair.cause !== "noise" && <Drawing kind={pair.cause} label={w.why.illustration} caption={w.draw[pair.cause]} />}
           <p data-testid="fooled-text">{w.explain[pair.cause](numbers)}</p>
-          {pair.answer === "cant_tell" && <p className="hint" data-testid="journey-not-same">{w.why.notSame}</p>}
+          {pair.key === "trap" && <p className="hint" data-testid="journey-not-same">{w.why.notSame}</p>}
           <p><a className="linkish" href={`?star=${pair.star}`} data-testid="journey-evidence">{w.why.evidence}</a></p>
           <p><button type="button" className="btn primary" data-testid="fooled-next" onClick={onward}>{w.next}</button></p>
         </>}
@@ -186,7 +191,10 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
           <p><a className="linkish" href="https://www.zooniverse.org/projects/marckuchner/backyard-worlds-planet-9" target="_blank" rel="noopener noreferrer" data-testid="journey-worlds">{w.help.worlds}</a></p>
           <p className="hint">{w.help.worldsNote}</p>
           <p><button type="button" className="btn" data-testid="journey-fool" onClick={() => go({ screen: "fool" })}>{w.help.fool}</button></p>
-          <p><button type="button" className="linkish" data-testid="journey-again" onClick={() => go({ screen: "look", i: 0, answers: [] })}>{w.help.again}</button></p>
+          <aside className="prov-end" data-testid="journey-provenance" aria-label={`${w.help.provenance} and attribution`}>
+            <h3>{w.help.provenance}</h3>
+            <p className="hint">{w.help.notNasa}{Object.values(dois ?? {}).map((d) => <span key={d} className="mono"> doi:{d}</span>)}</p>
+          </aside>
         </>}
 
         {s.screen === "fool" && <>
