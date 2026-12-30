@@ -48,7 +48,7 @@ export type FilmTool = "add" | "wise" | "flags" | "spectrum";
 export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false, compact = false, real, results, onTool }: Props) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
   const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
-  const [atHome, setAtHome] = useState(() => !/[?&]ra=/.test(window.location.search));   // nothing else has been asked for yet
+  const [atHome, setAtHome] = useState(() => !/[?&](sky|ra)=/.test(window.location.search));   // nothing else has been asked for yet
   const [film, setFilm] = useState<Film | null>(null);
   const [label, setLabel] = useState("");
   const [want, setWant] = useState<Want | null>(null);

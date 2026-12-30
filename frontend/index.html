@@ -27,10 +27,10 @@
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
     <!-- The first film is the largest thing on the first screen: it is asked for together with the code, not after it has run. A link to another position skips this. -->
     <script>
-      if (!/[?&]ra=/.test(window.location.search)) ["sky/index.json", "sky/barnard.json"].forEach(function (href) {
+      if (!/[?&](sky|ra)=/.test(window.location.search)) ["sky/index.json", "sky/barnard.json"].forEach(function (href) {
         var l = document.createElement("link"); l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.fetchPriority = "low"; l.href = href; document.head.appendChild(l);
       });
-      if (!/[?&]ra=/.test(window.location.search)) {
+      if (!/[?&](sky|ra)=/.test(window.location.search)) {
         var p = document.createElement("link"); p.rel = "preload"; p.as = "image"; p.href = "motion/barnard.first.webp"; p.fetchPriority = "high"; document.head.appendChild(p);
       }
     </script>
