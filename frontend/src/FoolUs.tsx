@@ -49,7 +49,7 @@ export default function FoolUs() {
       <p className="foolus-label" data-testid="fool-label"><b>{data.label}</b> · <span className="tag">EXPERIMENTAL</span></p>
       <p>Change the star in {data.star} by hand, and see what we answer.</p>
       {data.pairs.map((p) => <Pair key={p.key} pair={p} times={data.times} />)}
-      <p className="hint">Without the camera-scale allowance, our first blind test wrongly flagged 3 of 5 stable stars.</p>
+      <p className="hint">Without an allowance for the camera changing between dates, our first blind test wrongly flagged 3 of 5 stable stars.</p>
     </div>
   );
 }

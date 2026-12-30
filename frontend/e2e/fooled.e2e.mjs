@@ -55,7 +55,8 @@ describe("the false discovery journey (offline, stored pairs)", () => {
         assert.equal(await page.getByTestId("journey-faint").count(), p.star === "wise0855" ? 1 : 0, p.key);
         await check(page, `${at}-${i + 1}-guess`);
         await page.getByTestId(`answer-${p.answer}`).click();
-        assert.equal((await page.getByTestId("journey-verdict").innerText()).trim(), "Right.");
+        // RULE CHANGE: the RW Aur pair that passes also says "likely, not confirmed".
+        assert.equal((await page.getByTestId("journey-verdict").innerText()).trim(), p.cause === "calibration" ? "Right. Likely, not confirmed." : "Right.");
         assert.match(await page.getByTestId("journey-title").innerText(), new RegExp(BADGE[p.badge]));
         const why = await page.getByTestId("fooled-text").innerText();
         assert.ok(why.split(/\s+/).length <= 25, `${p.key}: ${why}`);

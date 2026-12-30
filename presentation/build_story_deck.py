@@ -41,9 +41,9 @@ def slides() -> list[dict]:
         {"title": "A false discovery", "body": f"One star, {t['minutes_apart']} minutes apart. Subtraction says {t['percent']}% change. The two pictures saw different colours of light.",
          "pictures": pair + [f"{t['img']}_diff.png"], "badge": "✕ Don't trust it"},
         {"title": "How we answer", "body": "Pick a star. We check whether the pictures can be compared. Then we answer, or say why we can't.", "pictures": ["passing_a.png", "passing_b.png"]},
-        {"title": "NASA SPHEREx", "body": f"NASA's telescope maps the infrared sky. In our test, subtraction called {c['naive_changes']} of {c['clean_pairs']} clean pairs of one star a change. We refuse to compare {c['naive_changes_in_refused_pairs']} of them.",
-         "pictures": ["noise_a.png"]},
-        {"title": "What we cannot do", "body": "We cannot compare saturated or flagged pixels, or different wavelengths. We have found no new object. Our mover finder failed its test.", "pictures": ["saturated_a.png"]},
+        {"title": "NASA SPHEREx", "body": f"In our test, subtraction called {c['naive_changes']} of {c['clean_pairs']} good picture pairs of one star a change. We refuse to compare {c['naive_changes_in_refused_pairs']} of them.",
+         "pictures": ["passing_b.png"]},
+        {"title": "What we cannot do", "body": "We cannot compare saturated or flagged pixels, or different wavelengths. We have found no new object. Our new finder for slow objects failed its test.", "pictures": ["saturated_a.png"]},
         {"title": "Next step", "body": "Try it, then test it with your class and tell us what confused you.", "pictures": [], "last": True},
     ]
 

@@ -68,11 +68,13 @@ def test_answer_1_the_trap_is_refused_for_the_wavelength_though_subtraction_show
     assert ROWS["trap"]["percent"] == DATA["refused"]["percent"] >= 10
 
 
-def test_answer_2_a_fair_pair_with_no_change_although_one_picture_looks_brighter():
+# RULE CHANGE: the pair must show the star in both pictures (S/N >= 3, the app's own rule for saying "no change"); the old pair had S/N 1.0.
+def test_answer_2_a_fair_pair_with_no_change_although_one_picture_reads_brighter():
     v, *_ = _verdict(ROWS["noise"])
     c = _comparison(ROWS["noise"])
     assert v["kind"] == "comparison" and c["changed"] is False and ROWS["noise"]["answer"] == "no_change"
-    assert round(max(c["flux_ratio"], 1 / c["flux_ratio"]), 1) == ROWS["noise"]["times"] > 2
+    assert round(max(c["flux_ratio"], 1 / c["flux_ratio"]), 1) == ROWS["noise"]["times"] > 1
+    assert min(c[k]["flux"] / c[k]["flux_err"] for k in ("flux_a", "flux_b")) >= 3 and abs(c["significance"]) < 3
 
 
 def test_answer_3_rw_aurigae_likely_changed_not_confirmed():

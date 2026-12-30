@@ -91,7 +91,9 @@ def journey() -> list[dict]:
                 "wavelength_a_um": round(e[a]["wavelength_um"], 3), "wavelength_b_um": round(e[b]["wavelength_um"], 3),
                 "answer": answer, "cause": cause, "badge": BADGE[answer], "img": {"trap": "refused", "change": "passing"}.get(key, key), **numbers}
 
-    quiet = max((c for c in ev["wise0855"]["comparisons"] if not c["changed"] and c["flux_ratio"] > 0), key=lambda c: max(c["flux_ratio"], 1 / c["flux_ratio"]))
+    # both pictures must show the star (S/N of 3 or more): below that the app says "barely detected", never "no change" (calibration.ts)
+    seen = lambda c: min(c[k]["flux"] / c[k]["flux_err"] for k in ("flux_a", "flux_b")) >= 3
+    quiet = max((c for c in ev["wise0855"]["comparisons"] if not c["changed"] and seen(c)), key=lambda c: max(c["flux_ratio"], 1 / c["flux_ratio"]))
     best = base["passing"]
     full = base["refused"]
     return [

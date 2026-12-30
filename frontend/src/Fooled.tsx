@@ -124,6 +124,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
     <section className="card fooled journey" data-testid="fooled" aria-labelledby="fooled-h">
       <div className="journey-bar">
         <button type="button" className="btn" data-testid="fooled-back" onClick={onBack}>{w.exit}</button>
+        {s.screen !== "look" && <button type="button" className="btn" data-testid="journey-restart" onClick={() => go({ screen: "look", i: 0, answers: [] })}>{w.help.again}</button>}
       </div>
       {failed && <p role="alert">The stored pictures could not be loaded.</p>}
       {data && pair && <>
@@ -147,6 +148,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
             )}
           </div>
           {pair.star === "wise0855" && <p data-testid="journey-faint">{w.guess.faint}</p>}
+          {pair.cause === "saturation" && <p data-testid="journey-moves">{w.guess.moves}</p>}
           <p className="hint">{w.guess.broken}</p>
           <p className="journey-answers">
             {(["changed", "no_change", "cant_tell"] as const).map((a) => <button key={a} type="button" className="btn" data-testid={`answer-${a}`} onClick={() => answer(a)}>{w.answers[a]}</button>)}
@@ -154,7 +156,9 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
         </>}
 
         {s.screen === "why" && <>
-          <p className="journey-verdict" data-testid="journey-verdict">{s.answers[s.i] === pair.answer ? w.why.right : w.why.wrong(w.answers[pair.answer])}</p>
+          <p className="journey-verdict" data-testid="journey-verdict">{pair.cause === "calibration"
+            ? (s.answers[s.i] === pair.answer ? w.why.rightLikely : w.why.wrongLikely)
+            : (s.answers[s.i] === pair.answer ? w.why.right : w.why.wrong(w.answers[pair.answer]))}</p>
           {pair.cause === "wavelength" || pair.cause === "saturation" || pair.cause === "calibration"
             ? <Drawing kind={pair.cause} label={w.why.illustration} caption={w.draw[pair.cause]} />
             : <div className="fooled-pictures" data-testid="journey-why-pictures">{picture("a")}{picture("b")}</div>}

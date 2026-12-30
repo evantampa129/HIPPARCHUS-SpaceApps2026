@@ -124,6 +124,7 @@ export default function BigPicture() {
         </tbody>
       </table>
       <p className="hint">{w.notFalse}</p>
+      <p className="hint" data-testid="big-once">{w.once}</p>
     </div>
   );
 }

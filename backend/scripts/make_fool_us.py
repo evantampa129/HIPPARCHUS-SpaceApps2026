@@ -49,7 +49,7 @@ def build() -> tuple[dict, dict[str, bytes]]:
     data, pictures = {"label": "SIMULATED CHANGE on a real image", "star": "RW Aurigae", "times": TIMES, "pairs": []}, {}
     for key, (ida, idb) in PAIRS.items():
         a, b = epochs[ida], epochs[idb]
-        limits = render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in (a, b)])   # one brightness scale for every picture of the pair
+        limits = render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in (a, b, scaled(b, max(TIMES)))])   # one brightness scale for every picture of the pair, the brightest edit included
         pictures[f"{key}_a.png"] = render.epoch_png(a.image, a.bad, a.x, a.y, limits)
         for i, k in enumerate(TIMES):
             pictures[f"{key}_b{i}.png"] = render.epoch_png(scaled(b, k).image, b.bad, b.x, b.y, limits)
