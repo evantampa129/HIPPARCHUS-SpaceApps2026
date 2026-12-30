@@ -24,7 +24,8 @@ def test_it_is_the_first_link_of_the_readme_and_lists_every_required_item():
     top = "\n".join(readme.splitlines()[:14])
     # RULE CHANGE (owner, after the documents were restored): SUBMISSION.md left the top of the README; the README still links to it.
     assert top.index("Open the live app") < top.index("Judge Mode") and "SUBMISSION.md" not in top
-    assert "[SUBMISSION.md](" in readme
+    # RULE CHANGE (owner, final order 12): SUBMISSION.md is now a section of docs/details.html; the README links to the one or the other.
+    assert "[SUBMISSION.md](" in readme or "details.html#doc-submission)" in readme
     for needle in ("evantampa129-hipparchus.hf.space", "29.4 seconds", "English subtitles", "7 slides", ".tex", ".pdf", "Judge Mode",
                    "./reproduce.sh", "SPHEREx", "NOTICE", "AI-use statement"):
         assert needle in TEXT, needle

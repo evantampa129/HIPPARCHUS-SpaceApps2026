@@ -17,3 +17,54 @@ keywords:
   - multi-epoch photometry
   - reproducibility
   - NASA Space Apps
+references:
+  - type: data
+    title: "SPHEREx DR1 Spectral Images"
+    doi: "10.26131/IRSA678"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: data
+    title: "SPHEREx Quick Release QR3 Spectral Images"
+    doi: "10.26131/IRSA662"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: data
+    title: "WISE All-Sky 4-band Single-Exposure Images"
+    doi: "10.26131/IRSA152"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: data
+    title: "NEOWISE Post-Cryo L1b Images"
+    doi: "10.26131/IRSA148"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: data
+    title: "NEOWISE-R L1b Images"
+    doi: "10.26131/IRSA147"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: data
+    title: "2MASS All-Sky Atlas Image Service"
+    doi: "10.26131/IRSA121"
+    authors:
+      - name: "NASA/IPAC Infrared Science Archive"
+  - type: article
+    title: "Gaia Data Release 3: Summary of the content and survey properties"
+    doi: "10.1051/0004-6361/202243940"
+    authors:
+      - name: "Gaia Collaboration"
+  - type: article
+    title: "The man behind the curtain: X-rays drive the UV through NIR variability in the 2013 active galactic nucleus outburst in NGC 2617"
+    doi: "10.1088/0004-637X/788/1/48"
+    authors:
+      - name: "Shappee, B. J. et al."
+  - type: article
+    title: "The All-Sky Automated Survey for Supernovae (ASAS-SN) Light Curve Server v1.0"
+    doi: "10.1088/1538-3873/aa80d9"
+    authors:
+      - name: "Kochanek, C. S. et al."
+  - type: data
+    title: "Digitized Sky Survey"
+    url: "https://archive.stsci.edu/dss/copyright.html"
+    authors:
+      - name: "Space Telescope Science Institute"
