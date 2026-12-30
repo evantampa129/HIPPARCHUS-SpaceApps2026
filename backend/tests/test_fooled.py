@@ -146,7 +146,8 @@ def test_barnards_star_moves_north_which_is_up_in_the_pair_and_in_the_film():
     assert film["visits"][0]["first_date"] < film["visits"][-1]["first_date"]
     assert _star_height(frames[1]) < _star_height(frames[0])
     words = (ROOT / "frontend" / "src" / "journeyText.ts").read_text()
-    assert "move up" in words and "higher than the circle" in words and "lower" not in words
+    # RULE CHANGE (owner, final order 7): the LOOK step, which said "move up", was removed. The answer's words must still say which way.
+    assert "higher than the circle" in words and "lower" not in words and "look:" not in words
 
 
 def test_the_big_picture_line_names_the_main_reason_the_counts_show():

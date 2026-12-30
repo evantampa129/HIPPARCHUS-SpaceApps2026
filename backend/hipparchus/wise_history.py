@@ -149,7 +149,7 @@ def build(ra: float, dec: float, fov_arcmin: float, progress=None, deadline: flo
             return job, None
         link = f"https://irsa.ipac.caltech.edu/ibe/data/{table}/{scan[-2:]}/{scan}/{num:03d}/{scan}{num:03d}-w2-int-1b.fits?gzip=false"
         try:
-            got = cutouts.fetch(link, ra, dec, size=2 * half / 60.0, retries=2, timeout=30.0)
+            got = cutouts.fetch(link, ra, dec, size=2 * half / 60.0, retries=2, timeout=30.0, cache_dir=cutouts.CACHE_DIR / "wise")   # not among the SPHEREx files
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 with fits.open(got["path"]) as h:

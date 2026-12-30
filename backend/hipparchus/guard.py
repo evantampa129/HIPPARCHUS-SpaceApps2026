@@ -303,16 +303,17 @@ def _sweep_orphan_temp_files(directory: Path, max_age_s: float = ORPHAN_TEMP_AGE
 def prune_cache(cache_dir: Path, max_bytes: int, protected=frozenset()) -> int:
     """Delete least-recently-used cutouts (FITS + its JSON) until under 80 % of the cap.
 
-    We only touch top-level cutout files; calibration/ and sia/ stay. `protected` are file names (e.g. the preset targets' cutouts) that are never
+    We only touch top-level cutout files and the WISE ones under wise/; calibration/ and sia/ stay. `protected` are file names (e.g. the preset targets' cutouts) that are never
     deleted; they still count towards the size.
     Returns the number of cutouts removed.
     """
     if max_bytes <= 0 or not cache_dir.is_dir():
         return 0
     _sweep_orphan_temp_files(cache_dir)
+    _sweep_orphan_temp_files(cache_dir / "wise")
     items = []
     total = 0
-    for p in cache_dir.glob("*.fits"):
+    for p in [*cache_dir.glob("*.fits"), *cache_dir.glob("wise/*.fits")]:
         try:
             st = p.lstat()                    # never follow a link: a planted symlink must not inflate the size or make us stat outside the cache
         except FileNotFoundError:

@@ -2,6 +2,7 @@
 """The yearly WISE pictures behind "Go back to 2010": one real visit a year, nothing invented, an honest refusal. No network."""
 import json
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
@@ -76,3 +77,14 @@ def test_the_public_guard_counts_it_and_refuses_other_parameters():
     assert guard.SLOW_ROUTES["/api/sky/wise"] == "analyze"
     assert guard.validate_query("wise", "ra=150&dec=2&fov_arcmin=6&progress_id=0123456789abcdef", 60)[0] is None
     assert guard.validate_query("wise", "ra=150&dec=2&detector=SPHEREx-D3", 60)[0] is not None
+
+
+def test_wise_files_are_kept_apart_from_the_spherex_ones_and_count_towards_the_cap(tmp_path):
+    from hipparchus import guard
+    (tmp_path / "wise").mkdir()
+    for f in (tmp_path / "a.fits", tmp_path / "wise" / "b.fits"):
+        f.write_bytes(b"x" * 1000)
+        f.with_suffix(".json").write_text("{}")
+    assert guard.prune_cache(tmp_path, 1000) >= 1
+    assert sum(p.stat().st_size for p in tmp_path.rglob("*.fits")) <= 800
+    assert 'cache_dir=cutouts.CACHE_DIR / "wise"' in Path(wise_history.__file__).read_text()
