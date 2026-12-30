@@ -883,7 +883,13 @@ export default function App() {
       {science && !embed && limits?.classroom && <p className="card"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}
       {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={closePage}>← Back</button></div>}
       {!embed && about && <p className="tagline" data-testid="tagline">Ancient curiosity. Infinite discovery.</p>}
-      {/* The owner's own words and photo (whyIBuilt.json); nothing is shown while they are empty. */}
+      {/* The owner's own words and photo (whyIBuilt.json); nothing is shown while they are empty, except on a preview copy, which names what is still to come. */}
+      {!embed && about && !!document.querySelector('[data-testid="preview-banner"]') && (
+        <ul className="to-add" data-testid="to-be-added" aria-label="Still to be added">
+          {([["photo", "Photo"], ["text", "Why I built this"], ["tested", "Tests with people"], ["expert", "An expert's view"]] as const)
+            .filter(([key]) => !whyIBuilt[key].trim()).map(([key, name]) => <li key={key}><b>{name}</b> To be added</li>)}
+        </ul>
+      )}
       {!embed && about && whyIBuilt.text.trim() && (
         <section className="card why-built" data-testid="why-built" aria-labelledby="why-h">
           {whyIBuilt.photo && <img src={`${import.meta.env.BASE_URL}${whyIBuilt.photo}`} width={160} height={160} alt={whyIBuilt.name} />}

@@ -34,15 +34,12 @@
 @media (max-width: 720px) { .why-how { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 
 /* The student journey: one main thing per screen, the real pictures large, and one colour, shape and word per badge. */
-.journey { max-width: 880px; margin-inline: auto; }
+.journey { max-width: 1100px; margin-inline: auto; text-align: center; }
 .journey-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .journey-bar [role="group"] { display: flex; gap: 8px; }
 .journey-bar [aria-pressed="true"] { background: var(--btn-hi); border-color: var(--btn-hi-line); color: var(--btn-hi-text); }
 .journey figure { margin: 0; }
 .journey .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
-.journey-look { max-width: 480px; margin-inline: auto; }
-.journey-film { position: relative; aspect-ratio: 1; background: #000; border-radius: 8px; overflow: hidden; }
-.journey-film img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .journey-answers { display: flex; flex-wrap: wrap; gap: 12px; }
 .journey-answers .btn { flex: 1 1 160px; min-height: 56px; font-size: 1.1rem; }
 .journey-verdict { font-weight: 700; }
@@ -67,7 +64,9 @@
 .bigpicture table { border-collapse: collapse; margin-top: 16px; }
 .bigpicture th, .bigpicture td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .journey-draw * { animation: none !important; } }
-.journey .fooled-pictures { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.journey .fooled-pictures { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start;
+  /* as large as the screen allows, with the three answers still in sight */
+  max-width: max(560px, calc(2 * (100vh - 320px))); margin-inline: auto; }
 .journey .fooled-pictures img { width: 100%; height: auto; image-rendering: pixelated; }
 .bigpicture caption { text-align: left; }
 .journey .fooled-pictures > figure { min-width: 0; max-width: none; width: auto; margin: 0; }
@@ -131,3 +130,8 @@
 
 /* The title's text box stays inside the dark band (it rose 1 px onto the light header line). */
 .sky-player.front .front-head { padding-top: 6px; }
+.found summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+/* On a preview copy only: the places still to be filled, plainly empty. */
+.to-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 12px 0; }
+.to-add li { border: 2px dashed var(--line); border-radius: 8px; padding: 16px; color: var(--muted); }
+.to-add b { display: block; color: var(--text); }

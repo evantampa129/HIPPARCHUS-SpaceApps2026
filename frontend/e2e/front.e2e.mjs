@@ -102,4 +102,46 @@ describe("first screen: five stars and their films (offline)", () => {
     await page.waitForFunction(() => location.hash === "#spectral", null, { timeout: 60000 });
     await page.close();
   });
+
+  test("Go back to 2010: WISE years stand before the SPHEREx pictures, the choice stays in the link, and a refusal is said plainly", async () => {
+    const page = await open();
+    const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let fail = false;
+    await page.route("**/api/sky/wise**", (r) => r.fulfill(fail
+      ? { status: 503, contentType: "application/json", body: JSON.stringify({ detail: "The IRSA archive could not be reached.", code: "archive_down" }) }
+      : { contentType: "application/json", body: JSON.stringify({ frames: [2010, 2024].map((y) => ({ date: `${y}-05-01`, date_last: `${y}-05-02`, telescope: "WISE", image: pixel })), partial: false, n_years: 2, credit: "WISE and NEOWISE" }) }));
+    await page.getByTestId("sky-target-rw_aur").click();
+    await shows(page, "RW Aurigae");
+    await page.getByTestId("since-2010").click();
+    await page.getByTestId("motion-first-last").waitFor();
+    await page.getByTestId("motion-play").click();
+    await page.getByRole("button", { name: /^2010 · WISE$/ }).click();
+    assert.equal(await page.getByTestId("motion-badge").innerText(), "2010 · WISE");
+    assert.ok(await page.getByRole("button", { name: /· SPHEREx$/ }).count() > 0);
+    assert.equal(await page.getByTestId("motion-path").count(), 0);
+    assert.match(page.url(), /sky=.*&since=2010/);
+    await page.reload();
+    await page.getByTestId("motion-first-last").waitFor();          // the link alone opens it again
+    await page.getByTestId("since-2010").click();
+    await page.getByTestId("sky-frame").waitFor();
+    assert.doesNotMatch(page.url(), /since=/);
+    fail = true;
+    await page.getByTestId("since-2010").click();
+    assert.match(await page.getByTestId("since-error").innerText(), /could not be reached/);
+    await page.close();
+  });
+
+  test("the places still to be filled are named on a preview copy only", async () => {
+    const page = await open();
+    await page.goto(suite.base + "/#about");
+    await page.getByTestId("tagline").waitFor();
+    assert.equal(await page.getByTestId("to-be-added").count(), 0);
+    await page.route((u) => u.pathname === "/", async (r) => {
+      const res = await r.fetch();
+      await r.fulfill({ response: res, body: (await res.text()).replace("</body>", '<div data-testid="preview-banner">Preview</div></body>') });
+    });
+    await page.reload();
+    assert.equal(await page.getByTestId("to-be-added").locator("li").count(), 4);
+    await page.close();
+  });
 });
