@@ -14,16 +14,25 @@ const reducedMotion = () => typeof window.matchMedia === "function" && window.ma
 // What one picture is called: its real year (or day and time) and the telescope.
 export const frameLabel = (f: Frame): string => `${f.time_utc ? `${f.date} ${f.time_utc} UT` : f.date.slice(0, 4)} · ${f.telescope}`;
 
+// While a film is on its way its first picture is already there, and the place of the whole film is kept, so that nothing jumps.
+export const MotionLoading = ({ id }: { id: string }) => (
+  <div className="motion-film is-loading">
+    <div className="film-view"><img className="sky" src={`${import.meta.env.BASE_URL}motion/${id}.first.webp`} alt="" /></div>
+    <p className="hint" role="status">Loading the pictures.</p>
+  </div>
+);
+
 export default function MotionFilm({ id }: { id: string }) {
   const [film, setFilm] = useState<Motion | null>(null);
   const [error, setError] = useState(false);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [path, setPath] = useState(true);
+  const [started, setStarted] = useState(false);   // the first picture is held a little before the film begins
 
   useEffect(() => {
     const ac = new AbortController();
-    setFilm(null); setError(false); setI(0);
+    setFilm(null); setError(false); setI(0); setStarted(false);
     fetch(`${import.meta.env.BASE_URL}motion/${id}.json`, { signal: ac.signal })
       .then((r) => { if (!r.ok) throw new Error(); return r.json() as Promise<Motion>; })
       .then((f) => { setFilm(f); setPlaying(!reducedMotion()); })
@@ -35,12 +44,13 @@ export default function MotionFilm({ id }: { id: string }) {
   useEffect(() => {
     if (!playing || n < 2) return;
     // The last picture stays a little longer, so that the whole way travelled can be seen.
-    const t = window.setTimeout(() => setI((v) => (v + 1) % n), i === n - 1 ? 2 * STEP_MS : STEP_MS);
+    const wait = !started ? 4 * STEP_MS : i === n - 1 ? 2 * STEP_MS : STEP_MS;
+    const t = window.setTimeout(() => { setStarted(true); setI((v) => (v + 1) % n); }, wait);
     return () => window.clearTimeout(t);
-  }, [playing, n, i]);
+  }, [playing, n, i, started]);
 
   if (error) return <p className="warn" role="alert">The pictures could not be loaded.</p>;
-  if (!film) return <div className="film-view" role="status">Loading the pictures.</div>;
+  if (!film) return <MotionLoading id={id} />;
   const now = film.frames[Math.min(i, n - 1)];
   const when = (f: Frame) => Date.parse(`${f.date}T${f.time_utc ?? "00:00"}:00Z`);
   const t0 = when(film.frames[0]), span = when(film.frames[n - 1]) - t0 || 1;

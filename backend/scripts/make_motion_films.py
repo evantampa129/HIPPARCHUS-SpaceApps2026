@@ -291,6 +291,12 @@ def beside() -> None:
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
 
 
+def poster(film_id: str) -> None:
+    """The first picture of a film as its own small file, byte for byte the one inside the film, so the screen can show it while the film is still on its way."""
+    film = json.loads((OUT / f"{film_id}.json").read_text())
+    (OUT / f"{film_id}.first.webp").write_bytes(base64.b64decode(film["frames"][0]["image"].split(",", 1)[1]))
+
+
 def build(film_id: str) -> None:
     film, sources = FILMS[film_id], []
     sky = grid(film)
@@ -356,3 +362,4 @@ if __name__ == "__main__":
         eros() if name == "eros" else build(name)
         if name == "wise0855":
             beside()
+        poster(name)

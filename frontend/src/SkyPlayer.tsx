@@ -14,7 +14,7 @@ import {
 } from "./skyFilm";
 import { FILM_WORDS } from "./filmTargets";
 import { starByName, starByPosition } from "./fiveStars";
-import MotionFilm, { MOTION_IDS } from "./MotionFilm";
+import MotionFilm, { MOTION_IDS, MotionLoading } from "./MotionFilm";
 
 interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
 
@@ -48,6 +48,7 @@ export type FilmTool = "add" | "wise" | "flags" | "spectrum";
 export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false, compact = false, real, results, onTool }: Props) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
   const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
+  const [atHome, setAtHome] = useState(() => !/[?&]ra=/.test(window.location.search));   // nothing else has been asked for yet
   const [film, setFilm] = useState<Film | null>(null);
   const [label, setLabel] = useState("");
   const [want, setWant] = useState<Want | null>(null);
@@ -221,6 +222,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAtHome(false);
     const q = text.trim();
     if (!q) { setError("Type a position (RA and Dec) or a star name."); return; }
     // One of the five stars, by name: its stored film opens at once, with no name service and no archive.
@@ -267,6 +269,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   };
 
   const pick = (id: string, name: string) => {
+    setAtHome(false);
     const p = prepared.find((x) => x.id === id);
     if (p) void load({ ra: p.ra, dec: p.dec, detector: p.detector, fov: p.fov_arcmin, label: name }, prepared, true);
   };
@@ -496,6 +499,8 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   // A star that moves has a long film (old sky surveys, then SPHEREx); the tools below work on the SPHEREx pictures and switch to them.
   const long = here && !busy && MOTION_IDS.includes(here.id) && here.detector === film?.detector && here.fov_arcmin === film?.fov_arcmin ? here.id : null;
   const showLong = !!long && !shortOnly;
+  // The home page opens on Barnard's Star. Until its pictures arrive, its first picture stands there; never for another position, and never after a failure.
+  const opening = atHome && arriving && !film && !error && !offer;
 
   // The first screen: the film large, and beside it the title, the box, the five stars, the question and one menu.
   if (compact) return (
@@ -505,7 +510,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         <p data-testid="hero-sentence">Learn whether to believe it.</p>
       </div>
       <figure className="front-film" data-testid="front-film">
-        {showLong ? <MotionFilm key={long} id={long!} /> : picture}
+        {showLong ? <MotionFilm key={long} id={long!} /> : opening ? <MotionLoading id="barnard" /> : picture}
         {film && now && !showLong && (
           <figcaption data-testid="sky-caption">
             {frames.length > 1 && <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>}

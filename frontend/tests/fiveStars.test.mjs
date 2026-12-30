@@ -45,3 +45,10 @@ test("Barnard's Star moves the same way everywhere: north, in the long film and 
   const moved = read("../src/found.json").study.points.map((p) => p.moved);
   assert.ok(moved.at(-1) > 700);
 });
+
+test("the picture shown while a film loads is that film's own first picture", () => {
+  for (const id of ["barnard", "eps_indi_b", "wise0855", "eros"]) {
+    const first = json(`public/motion/${id}.json`).frames[0].image.split(",", 2)[1];
+    assert.equal(readFileSync(`public/motion/${id}.first.webp`).toString("base64"), first, id);
+  }
+});

@@ -84,6 +84,8 @@
 @media (max-width: 520px) { .journey .fooled-pictures { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); } }
 /* Films of things that move. SPHEREx pictures have a coloured frame and a coloured mark on the time line. */
 .motion-film .film-view { display: grid; place-items: center; }
+.motion-film.is-loading .film-view img { width: 100%; aspect-ratio: 1; }
+@media (max-width: 820px) { .motion-film.is-loading { min-height: calc(100vw + 294px); } }
 /* A second, real picture from SPHEREx next to the film: beside it where there is room, under it on a phone. */
 .motion-banner { margin: 0 0 6px; }
 .motion-beside { margin: 0; }
