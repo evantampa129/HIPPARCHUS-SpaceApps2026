@@ -69,6 +69,7 @@ import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
+import "./journey.css";
 import whyIBuilt from "./whyIBuilt.json";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";

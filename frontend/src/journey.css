@@ -1,0 +1,66 @@
+/* App only: the first screen and the student journey. Judge Mode does not use these. */
+
+/* The first screen: one title, one sentence, one large button; the film and the search follow, smaller. */
+.spot-head { text-align: center; padding: 24px 0 8px; }
+.spot-head h1 { margin: 0; font: 600 var(--fs-4)/1.1 var(--font-display); text-wrap: balance; }
+.spot-head p { margin: 12px 0 0; font-size: var(--fs-3); line-height: 1.35; color: var(--muted); }
+.spot-head .spot-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px 32px; border-radius: 12px; font-size: var(--fs-3); line-height: 1.2; text-decoration: none; background: var(--btn-hi); border: 1px solid var(--btn-hi-line); color: var(--btn-hi-text); }
+.film-link { display: inline-flex; align-items: center; min-height: 44px; }
+.home-stars > summary, .foot-fold > summary { padding: 12px 0; cursor: pointer; }
+@media (min-width: 821px) { .spot-head ~ .sky-player { max-width: 880px; margin-inline: auto; } }
+@media (max-width: 520px) { .spot-head { padding: 8px 0 0; } .spot-head p { font-size: var(--fs-2); } .spot-head .spot-btn { width: 100%; padding: 8px 16px; font-size: 1.15rem; } }
+.spot-picture { margin: 16px auto 0; width: min(280px, 100%); }
+.spot-picture img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 8px; }
+.spot-picture figcaption { margin-top: 8px; font-size: var(--fs-1); color: var(--muted); }
+.why-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 880px; margin: 24px auto; }
+.why-how h2 { margin: 0 0 8px; font-size: var(--fs-2); }
+.why-how p, .why-how ol { margin: 0; color: var(--muted); }
+.why-how ol { padding-left: 1.2em; }
+.why-built { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.why-built img { border-radius: 8px; }
+.why-built > div { flex: 1 1 16rem; }
+@media (max-width: 720px) { .why-how { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+/* The student journey: one main thing per screen, the real pictures large, and one colour, shape and word per badge. */
+.journey { max-width: 760px; margin-inline: auto; }
+.journey-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.journey-bar [role="group"] { display: flex; gap: 8px; }
+.journey-bar [aria-pressed="true"] { background: var(--btn-hi); border-color: var(--btn-hi-line); color: var(--btn-hi-text); }
+.journey figure { margin: 0; }
+.journey .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.journey-look { max-width: 480px; margin-inline: auto; }
+.journey-film { position: relative; aspect-ratio: 1; background: #000; border-radius: 8px; overflow: hidden; }
+.journey-film img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.journey-answers { display: flex; flex-wrap: wrap; gap: 12px; }
+.journey-answers .btn { flex: 1 1 160px; min-height: 56px; font-size: 1.1rem; }
+.journey-verdict { font-weight: 700; }
+.journey-one { max-width: 400px; }
+.trust { display: inline-flex; align-items: center; gap: 8px; border: 2px solid currentColor; border-radius: 999px; padding: 4px 16px; }
+.trust-trust { color: var(--ok); }
+.trust-unsure { color: var(--warn); border-style: dashed; }
+.trust-distrust { color: var(--bad); border-width: 3px; }
+.journey-draw svg { width: 100%; max-width: 400px; height: auto; display: block; color: var(--text); }
+.journey-draw text, .journey-draw circle, .journey-draw .draw-bar { fill: currentColor; }
+.journey-draw .draw-line { stroke: currentColor; stroke-width: 3; }
+.journey-draw .draw-dash { stroke-dasharray: 6 6; }
+.journey-draw .draw-fill { fill: var(--warn); transform-origin: 120px 98px; animation: draw-fill 4s ease-in-out infinite; }
+.journey-draw .draw-star-a { animation: draw-blink 4s ease-in-out infinite; }
+.journey-draw .draw-star-b { animation: draw-blink 4s ease-in-out infinite reverse; }
+.journey-draw .draw-check { opacity: .5; }
+.journey-draw .draw-shift { animation: draw-shift 4s ease-in-out infinite; }
+.draw-label { font-family: var(--font-mono); }
+@keyframes draw-fill { 0% { transform: scaleY(.1); } 60%, 100% { transform: scaleY(1); } }
+@keyframes draw-blink { 0%, 40% { opacity: 1; } 60%, 100% { opacity: .15; } }
+@keyframes draw-shift { 0%, 40% { transform: translateY(0); } 60%, 100% { transform: translateY(-10px); } }
+.bigpicture canvas { display: block; color: var(--muted); cursor: pointer; }
+.bigpicture table { border-collapse: collapse; margin-top: 16px; }
+.bigpicture th, .bigpicture td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .journey-draw * { animation: none !important; } }
+.journey .fooled-pictures { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.journey .fooled-pictures img { width: 100%; height: auto; }
+.journey .journey-one { grid-auto-columns: minmax(0, 400px); }
+.bigpicture caption { text-align: left; }
+.journey .fooled-pictures > figure { min-width: 0; max-width: none; width: auto; margin: 0; }
+.journey .fooled-pictures figcaption { overflow-wrap: anywhere; }
+.foolus-label { border: 2px dashed var(--warn); border-radius: 8px; padding: 8px 12px; }
+.foolus-pair input[type="range"] { width: 100%; min-height: 44px; }

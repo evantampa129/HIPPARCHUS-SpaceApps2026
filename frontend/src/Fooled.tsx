@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import BigPicture from "./BigPicture";
+import FoolUs from "./FoolUs";
 import { BADGE_MARK, WORDS, type Answer, type Badge, type Cause } from "./journeyText";
 
 // Written mostly by an AI coding assistant (Anthropic Claude).
@@ -15,12 +16,12 @@ export type FooledData = {
   counts: { clean_pairs: number; naive_changes: number; naive_changes_in_refused_pairs: number; naive_changes_in_comparison_pairs: number };
 };
 
-type Screen = "look" | "guess" | "why" | "score" | "big" | "help";
+type Screen = "look" | "guess" | "why" | "score" | "big" | "help" | "fool";
 interface Saved { screen: Screen; i: number; answers: Answer[] }
 
 const KEY = "hipparchus.journey";
 const FRESH: Saved = { screen: "look", i: 0, answers: [] };
-const SCREENS: Screen[] = ["look", "guess", "why", "score", "big", "help"];
+const SCREENS: Screen[] = ["look", "guess", "why", "score", "big", "help", "fool"];
 const restore = (): Saved => {
   try {
     const s = JSON.parse(window.localStorage.getItem(KEY) ?? "") as Saved;
@@ -110,7 +111,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
   const score = pairs.reduce((n, p, i) => n + (s.answers[i] === p.answer ? 1 : 0), 0);
   const answer = (a: Answer) => { const answers = s.answers.slice(0, s.i); answers[s.i] = a; go({ screen: "why", answers }); };
   const onward = () => (s.i + 1 < pairs.length ? go({ screen: "guess", i: s.i + 1 }) : go({ screen: "score" }));
-  const title = s.screen === "look" ? w.look.title : s.screen === "guess" ? w.guess.question : s.screen === "score" ? w.score.title(score, pairs.length) : s.screen === "big" ? w.big.title : w.help.title;
+  const title = s.screen === "look" ? w.look.title : s.screen === "guess" ? w.guess.question : s.screen === "score" ? w.score.title(score, pairs.length) : s.screen === "big" ? w.big.title : s.screen === "fool" ? w.help.fool : w.help.title;
   const picture = (side: "a" | "b") => pair && (
     <figure key={pair.key + side}>
       <img src={file(`${pair.img}_${side}.png`)} width={320} height={320} alt={`${pair.name}, ${side === "a" ? w.guess.first : w.guess.second}: ${side === "a" ? pair.date_a : pair.date_b}`} />
@@ -157,6 +158,7 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
             ? <Drawing kind={pair.cause} label={w.why.illustration} caption={w.draw[pair.cause]} />
             : <div className="fooled-pictures journey-one">{picture("b")}</div>}
           <p data-testid="fooled-text">{w.explain[pair.cause](numbers)}</p>
+          {pair.answer === "cant_tell" && <p className="hint" data-testid="journey-not-same">{w.why.notSame}</p>}
           <p><a className="linkish" href={`?star=${pair.star}`} data-testid="journey-evidence">{w.why.evidence}</a></p>
           <p><button type="button" className="btn primary" data-testid="fooled-next" onClick={onward}>{w.next}</button></p>
         </>}
@@ -178,7 +180,13 @@ export default function Fooled({ onBack, classroomOn = false }: { onBack: () => 
           <p className="hint" data-testid="journey-class-note">{classroomOn ? w.help.classOn : w.help.classOff}</p>
           <p><a className="linkish" href="https://www.zooniverse.org/projects/marckuchner/backyard-worlds-planet-9" target="_blank" rel="noopener noreferrer" data-testid="journey-worlds">{w.help.worlds}</a></p>
           <p className="hint">{w.help.worldsNote}</p>
+          <p><button type="button" className="btn" data-testid="journey-fool" onClick={() => go({ screen: "fool" })}>{w.help.fool}</button></p>
           <p><button type="button" className="linkish" data-testid="journey-again" onClick={() => go({ screen: "look", i: 0, answers: [] })}>{w.help.again}</button></p>
+        </>}
+
+        {s.screen === "fool" && <>
+          <FoolUs />
+          <p><button type="button" className="btn" data-testid="fool-back" onClick={() => go({ screen: "help" })}>{w.help.back}</button></p>
         </>}
       </>}
     </section>

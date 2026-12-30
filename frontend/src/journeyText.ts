@@ -14,13 +14,13 @@ export interface Words {
   guess: { title: string; question: string; subtract: string; first: string; second: string; broken: string };
   answers: Record<Answer, string>;
   badges: Record<Badge, string>;
-  why: { right: string; wrong: (a: string) => string; illustration: string; evidence: string };
+  why: { notSame: string; right: string; wrong: (a: string) => string; illustration: string; evidence: string };
   explain: Record<Cause, (n: Record<string, number>) => string>;
   draw: Record<"wavelength" | "saturation" | "calibration", string>;
   score: { title: (s: number, n: number) => string; learned: string; subtraction: (calls: number, pairs: number, refused: number) => string; big: string; help: string };
   big: { title: string; lead: string; left: (n: number) => string; remove: string; back: string; alt: (n: number, k: number) => string; prev: string; next: string;
     causes: Record<string, string>; all: string; caption: (stars: string) => string; notFalse: string };
-  help: { title: string; own: string; classroom: string; classOn: string; classOff: string; worlds: string; worldsNote: string; again: string };
+  help: { title: string; own: string; classroom: string; classOn: string; classOff: string; worlds: string; worldsNote: string; again: string; fool: string; back: string };
 }
 
 export const WORDS: Words = {
@@ -29,7 +29,7 @@ export const WORDS: Words = {
   guess: { title: "Guess", question: "Did this star change?", subtract: "Second minus first: a big change?", first: "First", second: "Second", broken: "Dark red marks broken pixels." },
   answers: { changed: "It changed", no_change: "No clear change", cant_tell: "We can't tell" },
   badges: { trust: "Trust it", unsure: "Not sure", distrust: "Don't trust it" },
-  why: { right: "Right.", wrong: (a) => `The evidence says: ${a}.`, illustration: "ILLUSTRATION", evidence: "See the evidence" },
+  why: { notSame: "We can't tell does not mean the star stayed the same.", right: "Right.", wrong: (a) => `The evidence says: ${a}.`, illustration: "ILLUSTRATION", evidence: "See the evidence" },
   explain: {
     wavelength: (n) => `Subtraction shows ${n.percent}% change in ${n.minutes_apart} minutes. But each picture saw a different colour of infrared light.`,
     noise: (n) => `The two numbers differ ${n.times} times. The noise is that big too, so no change can be seen.`,
@@ -55,6 +55,6 @@ export const WORDS: Words = {
     title: "Now help", own: "Try your own star", classroom: "Play it with your class",
     classOn: "Each pupil votes on their own phone and the screen shows only the counts.",
     classOff: "Pupils vote by raising hands, using our draft worksheet, written in Greek.",
-    worlds: "Search real sky pictures: Backyard Worlds", worldsNote: "That project may be waiting for new pictures.", again: "Start again",
+    worlds: "Search real sky pictures: Backyard Worlds", worldsNote: "That project may be waiting for new pictures.", again: "Start again", fool: "Can you fool HIPPARCHUS?", back: "Back",
   },
   };

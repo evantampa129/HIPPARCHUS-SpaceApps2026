@@ -29,7 +29,11 @@ def test_the_count_shown_is_143_of_153_and_the_page_does_not_call_the_refused_ch
     assert (DATA["counts"]["naive_changes"], DATA["counts"]["clean_pairs"]) == (143, 153)
     assert DATA["counts"]["naive_changes_in_refused_pairs"] + DATA["counts"]["naive_changes_in_comparison_pairs"] == DATA["counts"]["naive_changes"]
     assert not re.search(r"\b(false (change|alarm|positive)s?|fake|artefacts?|artifacts?)\b", PAGE, re.I)
-    assert "not confirmed" in PAGE and "Refused does not mean the star stayed the same" in PAGE
+    # RULE CHANGE (owner, student journey): the page's words live in journeyText.ts, and the sentence says "We can't tell" (the answer the student sees)
+    # where it said "Refused". The page must still say both.
+    words = PAGE + (ROOT / "frontend" / "src" / "journeyText.ts").read_text().replace("\\'", "'")
+    assert "not confirmed" in words and "We can't tell does not mean the star stayed the same" in words
+    assert "w.why.notSame" in PAGE
 
 
 def test_the_five_pictures_are_shipped():

@@ -14,6 +14,7 @@ const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core"
 const read = (p) => JSON.parse(readFileSync(join(root, "frontend", "public", p), "utf8"));
 const data = read("fooled/data.json");
 const big = read("bigpicture/data.json");
+const fool = read("foolus/data.json");
 const shots = process.env.FOOLED_SHOTS;
 const WORD = { changed: "It changed", no_change: "No clear change", cant_tell: "We can't tell" };
 const BADGE = { trust: "Trust it", unsure: "Not sure", distrust: "Don't trust it" };
@@ -59,6 +60,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
         assert.ok(why.split(/\s+/).length <= 25, `${p.key}: ${why}`);
         for (const n of [p.percent, p.times, p.control_percent]) if (n !== undefined) assert.ok(why.includes(String(n)), `${p.key}: ${n} is not said`);
         assert.equal(await page.getByTestId("journey-evidence").getAttribute("href"), `?star=${p.star}`);
+        assert.equal(await page.getByTestId("journey-not-same").count(), p.answer === "cant_tell" ? 1 : 0, p.key);
         await check(page, `${at}-${i + 1}-why`);
         await page.getByTestId("fooled-next").click();
       }
@@ -80,6 +82,17 @@ describe("the false discovery journey (offline, stored pairs)", () => {
       await page.getByTestId("fooled-next").click();
       assert.match(await page.getByTestId("journey-worlds").getAttribute("href"), /zooniverse\.org\/projects\/marckuchner\/backyard-worlds-planet-9$/);
       await check(page, `${at}-9-help`);
+      // "Can you fool HIPPARCHUS?": both pairs at all six slider positions, each answer as stored, and the SIMULATED label always in sight.
+      await page.getByTestId("journey-fool").click();
+      await page.getByTestId("foolus").waitFor();
+      for (const pair of fool.pairs) for (const [i, a] of pair.answers.entries()) {
+        await page.getByTestId(`fool-slider-${pair.key}`).fill(String(i));
+        assert.ok((await page.getByTestId(`fool-answer-${pair.key}`).innerText()).startsWith(`Our answer: ${a.word}.`), `${pair.key} × ${a.times}`);
+        assert.match(await page.getByTestId("fool-label").innerText(), /SIMULATED CHANGE on a real image · EXPERIMENTAL/);
+      }
+      assert.match(await page.getByTestId("fool-answer-comparable").innerText(), /You fooled us/);
+      assert.match(await page.getByTestId("fool-answer-refused").innerText(), /Not fooled/);
+      await check(page, `${at}-10-fool`);
       await page.close();
     });
   }

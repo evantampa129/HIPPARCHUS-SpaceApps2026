@@ -1,0 +1,112 @@
+{
+ "label": "SIMULATED CHANGE on a real image",
+ "star": "RW Aurigae",
+ "times": [
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  2.5,
+  3.0
+ ],
+ "pairs": [
+  {
+   "key": "comparable",
+   "a": "2025W36_1A_0606_2",
+   "b": "2026W10_1A_0445_2",
+   "answers": [
+    {
+     "times": 0.5,
+     "word": "Likely changed",
+     "codes": [],
+     "ratio": 0.54
+    },
+    {
+     "times": 1.0,
+     "word": "No clear change",
+     "codes": [],
+     "ratio": 1.09
+    },
+    {
+     "times": 1.5,
+     "word": "Not confirmed",
+     "codes": [],
+     "ratio": 1.63
+    },
+    {
+     "times": 2.0,
+     "word": "Likely changed",
+     "codes": [],
+     "ratio": 2.17
+    },
+    {
+     "times": 2.5,
+     "word": "Likely changed",
+     "codes": [],
+     "ratio": 2.71
+    },
+    {
+     "times": 3.0,
+     "word": "Likely changed",
+     "codes": [],
+     "ratio": 3.25
+    }
+   ]
+  },
+  {
+   "key": "refused",
+   "a": "2025W36_1A_0446_3",
+   "b": "2025W36_1A_0446_4",
+   "answers": [
+    {
+     "times": 0.5,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    },
+    {
+     "times": 1.0,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    },
+    {
+     "times": 1.5,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    },
+    {
+     "times": 2.0,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    },
+    {
+     "times": 2.5,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    },
+    {
+     "times": 3.0,
+     "word": "We can't tell",
+     "codes": [
+      "wavelength_mismatch"
+     ],
+     "ratio": null
+    }
+   ]
+  }
+ ]
+}
