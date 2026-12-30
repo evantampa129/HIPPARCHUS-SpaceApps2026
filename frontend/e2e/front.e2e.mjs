@@ -41,6 +41,21 @@ describe("first screen: five stars and their films (offline)", () => {
     await page.close();
   });
 
+  test("while another star is loading, no answer of the last one is offered", async () => {
+    const page = await open();
+    await page.getByTestId("sky-target-barnard").click();
+    await page.locator('[data-testid="sky-open-answer"][href="?star=barnard"]').first().waitFor();
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route((u) => /rw_aur[^/]*\.json/.test(u.pathname), async (r) => { await held; await r.continue(); });
+    await page.getByTestId("sky-target-rw_aur").click();
+    await page.waitForTimeout(800);
+    assert.equal(await page.getByTestId("sky-open-answer").count(), 0);
+    release();
+    await page.locator('[data-testid="sky-open-answer"][href="?star=rw_aur"]').first().waitFor();
+    await page.close();
+  });
+
   test("a search that fails leaves no other star on the screen", async () => {
     const page = await open();
     for (const text of ["Nosuchstar 9", "10.0 20.0"]) {

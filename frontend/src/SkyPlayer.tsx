@@ -107,6 +107,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
     const ac = new AbortController();
     request.current = ac;
     setError(null); setOffer(null); setStale(null); setPlaying(false);
+    setBusy("Loading the pictures.");      // at once: what is said about the last position must not pass for the new one
     const done = (f: Film) => {
       show(f, w);
       if (share) window.history.replaceState(null, "", window.location.pathname + filmQuery(w.ra, w.dec, w.detector, w.fov) + window.location.hash);
@@ -544,7 +545,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
       </figure>
       <div className="front-side">
         {real && <p className="fooled-open"><a className="btn primary spot-btn" href={real} data-testid="fooled-open">Is it real?</a></p>}
-        {!fast && words && here && (
+        {!fast && !busy && words && here && (
           <div className="sky-words" data-testid="sky-words">
             <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
             <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
@@ -611,7 +612,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
                 <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
                 <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
                 <p className="sky-links">
-                  {answer && onAnswer && <a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? "Open our answer for this star" : "Ask the archive about this star"}</a>}
+                  {answer && !busy && onAnswer && <a href={`?star=${answer.id}`} data-testid="sky-open-answer" onClick={(e) => { e.preventDefault(); onAnswer(answer.id); }}>{answer.stored ? "Open our answer for this star" : "Ask the archive about this star"}</a>}
                   {words.evidence && <a href={words.evidence.href} target="_blank" rel="noopener noreferrer" data-testid="sky-evidence">{words.evidence.label}</a>}
                 </p>
               </div>
