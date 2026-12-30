@@ -94,13 +94,20 @@ def _listing(ra: float, dec: float) -> list[list]:
         pass
     if archive.OFFLINE:
         raise Unavailable
-    found = []
+    def one(table: str) -> list[list]:
+        url = f"https://irsa.ipac.caltech.edu/ibe/search/{table}?POS={ra},{dec}&columns=scan_id,frame_num,mjd_obs,band,qual_frame&where=band=2&ct=csv"
+        for last in (False, True):   # IRSA is sometimes slow to answer; one more try, then give up
+            try:
+                r = httpx.get(url, headers=AGENT, timeout=60)
+                r.raise_for_status()
+                return [[float(x["mjd_obs"]), table, x["scan_id"], int(x["frame_num"])] for x in csv.DictReader(io.StringIO(r.text)) if float(x["qual_frame"] or 0) > 0]
+            except httpx.HTTPError:
+                if last:
+                    raise
+
     try:
-        for table in TABLES:
-            r = httpx.get(f"https://irsa.ipac.caltech.edu/ibe/search/{table}?POS={ra},{dec}&columns=scan_id,frame_num,mjd_obs,band,qual_frame&where=band=2&ct=csv",
-                          headers=AGENT, timeout=60)
-            r.raise_for_status()
-            found += [[float(x["mjd_obs"]), table, x["scan_id"], int(x["frame_num"])] for x in csv.DictReader(io.StringIO(r.text)) if float(x["qual_frame"] or 0) > 0]
+        with ThreadPoolExecutor(len(TABLES)) as pool:
+            found = [row for rows in pool.map(one, TABLES) for row in rows]
     except (httpx.HTTPError, KeyError, ValueError) as err:
         raise Unavailable from err
     found.sort()
