@@ -38,14 +38,18 @@ export default function Found({ onBack }: { onBack: () => void }) {
           <tr key={s.name + s.from}><th scope="row">{s.name}<small>{s.from}</small></th><td>{s.ours}</td><td>{s.published}<small>{s.source}</small></td></tr>
         ))}</tbody>
       </table>
-      <p className="hint">Arcseconds a year.</p>
+      <p className="hint">Arcseconds a year, total motion.</p>
       <Diagram />
-      <p className="hint">The method and the pass mark were fixed before measuring. It passed.</p>
-      <p className="hint" data-testid="found-used"><b>{data.study.used} of {data.study.total} images used.</b> {data.study.saturated} WISE pictures: the star is saturated (central pixels are missing), so the method finds no centre.{" "}
-        {data.study.no_spot} SPHEREx picture: no spot could be picked by eye. The centre rule was in the measurement code saved before any position was measured, but not in the written plan.{" "}
-        <a href={blob("submission/experiments/barnard_long_baseline/results.json")} target="_blank" rel="noreferrer">Result and reasons</a></p>
-      <p className="hint" data-testid="found-sensitivity">Checked afterwards, the result unchanged: leaving out one picture at a time gives {data.study.one_out[0]} to {data.study.one_out[1]}. A looser method that measures {data.study.looser.used} of the {data.study.total} gives {data.study.looser.value}.{" "}
-        <a href={blob("submission/experiments/barnard_long_baseline/sensitivity.json")} target="_blank" rel="noreferrer">These checks</a></p>
+      <p className="hint" data-testid="found-north">The diagram shows only the motion to the north: {data.study.rate} arcseconds a year. The table gives the total motion, {data.study.total_motion}, which also has the small part to the west.</p>
+      <MotionFilm id="barnard" />
+      <p data-testid="found-used"><b>{data.study.used} of {data.study.total} images used.</b> The method and the pass mark were fixed before measuring. It passed.</p>
+      <details data-testid="found-checked">
+        <summary>How we checked</summary>
+        <p>Left out: {data.study.saturated} WISE pictures, where the star is saturated (central pixels are missing), so the method finds no centre; and {data.study.no_spot} SPHEREx picture, where no spot could be picked by eye. The centre rule was in the measurement code saved before any position was measured, but not in the written plan.{" "}
+          <a href={blob("submission/experiments/barnard_long_baseline/results.json")} target="_blank" rel="noreferrer">Result and reasons</a></p>
+        <p data-testid="found-sensitivity">Checked afterwards, the result unchanged: leaving out one picture at a time gives {data.study.one_out[0]} to {data.study.one_out[1]}. A looser method that measures {data.study.looser.used} of the {data.study.total} gives {data.study.looser.value}.{" "}
+          <a href={blob("submission/experiments/barnard_long_baseline/sensitivity.json")} target="_blank" rel="noreferrer">These checks</a></p>
+      </details>
 
       <h3>Three known asteroids, found again</h3>
       <p>{data.asteroids.join(", ")}. None of them is new.</p>

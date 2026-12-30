@@ -15,6 +15,7 @@ test("published and measured motions are those of proper_motion_parallax.json an
   assert.deepEqual(shown.stars.map((s) => s.ours), [mine("barnard", 2), `${study.total.motion.toFixed(3)} ± ${study.total.sigma.toFixed(3)}`, mine("eps_ind_b", 2), mine("wise0855", 1)]);
   const published = (t, label) => par[t].comparisons.find((c) => c.catalogue.label.startsWith(label)).new_fit.catalogue_total_arcsec_yr.toFixed(2);
   assert.deepEqual(shown.stars.map((s) => s.published), [published("barnard", "Gaia"), published("barnard", "Gaia"), published("eps_ind_b", "Chen"), published("wise0855", "Kirkpatrick")]);
+  assert.deepEqual([shown.study.rate, shown.study.total_motion], [Number(study.north.motion.toFixed(3)), Number(study.total.motion.toFixed(3))]);
   assert.equal(shown.study.verdict, study.verdict);
   assert.equal(shown.study.used, study.pictures.length);
   assert.equal(shown.study.left_out, study.left_out.length);
