@@ -591,16 +591,16 @@ export default function App() {
   const openTool = (tool: FilmTool, at: { id?: string; ra: number; dec: number; detector: string }) => {
     const t = targets.find((x) => x.id === at.id);
     if (!t) { window.location.assign(positionLink(window.location.pathname, at.ra, at.dec, at.detector)); return; }
-    setWanted(tool);
     window.scrollTo({ top: 0 });
     analyzeTarget(t);
+    // The Spectral Explorer has its own tab and says itself what it is waiting for or what went wrong; the other tools are inside the result, so they wait for it.
+    if (tool === "spectrum") go("spectral"); else setWanted(tool);
   };
   useEffect(() => { if (error) setWanted(null); }, [error]);
   useEffect(() => {
     if (!wanted || !res) return;
-    if (wanted === "spectrum") { setWanted(null); go("spectral"); return; }
     setSeriesOpen(true);
-    const id = { add: "combine-panel", wise: "show-catwise", flags: "show-flagged" }[wanted];
+    const id = { add: "combine-panel", wise: "show-catwise", flags: "show-flagged" }[wanted as Exclude<FilmTool, "spectrum">];
     let tries = 0;
     const t = window.setInterval(() => {
       const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -612,7 +612,7 @@ export default function App() {
       if (el instanceof HTMLInputElement) { if (wanted === "wise" && !el.checked) el.click(); el.focus({ preventScroll: true }); }
     }, 100);
     return () => window.clearInterval(t);
-  }, [wanted, res, go]);
+  }, [wanted, res]);
 
   useEffect(() => {
     const on = () => {
