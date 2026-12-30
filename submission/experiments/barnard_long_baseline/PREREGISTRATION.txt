@@ -1,0 +1,41 @@
+BARNARD'S STAR OVER 70 YEARS: PROTOCOL (EXPERIMENTAL)
+Written and committed before any position was measured in these images.
+
+What had already been seen when this was written: the Gaia DR3 motion of the star, our own SPHEREx value (10.29 +/- 0.26 arcsec/yr, which this
+study does not change), and unWISE preview pictures of the field (looked at by eye, no position measured). No DSS or 2MASS picture had been opened.
+
+QUESTION
+Do positions of Barnard's Star in old sky surveys give the same proper motion as Gaia DR3?
+
+IMAGES (original FITS files; the observation date is read from the file header, and a file with no usable date is left out)
+- DSS: POSS-I and POSS-II scans (STScI Digitized Sky Survey service), one file per plate.
+- 2MASS atlas image, J band (IRSA).
+- WISE / NEOWISE: one picture per six-month visit, or fewer (the first visit of a year), from files that carry their dates.
+- SPHEREx: one picture per visit, from the cutouts the project already uses.
+Field: 18 arcmin around RA 269.450, Dec +4.720 (ICRS). Every file is recorded with its address, date, SHA-256, terms of use and credit line.
+
+POSITION IN ONE PICTURE (the same method for every picture, saturated or not)
+The centre of 180-degree rotational symmetry: the point for which the picture around the star, turned half a turn, differs least from itself.
+Pixels without data are ignored. The search starts at the brightest spot picked by eye in that picture (to within a few pixels);
+Gaia's predicted position is not used to place the measurement. The measurement error is the standard deviation of the centres found
+with three outer radii, never less than 0.1 pixel.
+
+ALIGNMENT
+Each picture is tied to Gaia DR3 stars moved to that picture's date with their Gaia proper motions: stars at least 1 arcmin from the target,
+not saturated, measured by the same centre method; a linear (6-term) correction fitted with one 3-sigma clipping pass. A picture with fewer
+than 8 reference stars is left out. The alignment error is the rms of the reference residuals. Error of a position = sqrt(alignment^2 + centre^2).
+
+PARALLAX AND PERSPECTIVE ACCELERATION
+Both are fixed, not fitted: parallax 546.98 mas (Gaia DR3), removed with the Earth's position at the picture's date; perspective acceleration
+computed from Gaia DR3 parallax, proper motion and radial velocity and subtracted from each position.
+
+FIT
+Weighted least squares, east and north separately: position = position0 + motion * (year - 2016.0). If reduced chi-square exceeds 1, the errors
+of the motion are multiplied by its square root.
+
+PASS OR FAIL (decided now)
+PASS: east and north motion each differ from Gaia DR3 by less than 3 combined standard errors, AND the standard error of the total motion is at
+most 0.10 arcsec/yr.
+NOT INFORMATIVE: the standard error of the total motion is larger than 0.10 arcsec/yr, or fewer than 4 pictures spanning 40 years are usable.
+FAIL: every other case.
+The result is shown as it comes out. Pictures left out are listed with the reason. Any later change to this file is written as a dated note below.
