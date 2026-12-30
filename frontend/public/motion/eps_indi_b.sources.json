@@ -1,5 +1,12 @@
 [
  {
+  "url": "https://archive.stsci.edu/cgi-bin/dss_search?v=poss2ukstu_ir&r=331.075&d=-56.792&e=J2000&h=6&w=6&f=fits&c=none",
+  "sha256": "7f259b9f3bcb4c6b6571fa5b2cb246f57a13308756484ec36d18c11957b2ab0c",
+  "date": "1997-10-09",
+  "survey": "SERC",
+  "terms": "SERC-I plate, UK Schmidt Telescope, digitised by STScI (DSS). Copyright (c) 1993-2004 Anglo-Australian Observatory Board, distributed by agreement; CC BY-NC-SA 4.0 (https://archive.stsci.edu/dss/copyright.html)."
+ },
+ {
   "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti07&dh=000717s&scan=086&name=ji0860139.fits",
   "sha256": "a5dc42dd8e4a002a198d7b0e213614bdca779f4bb5ffb079a59d1314fc596bd7",
   "date": "2000-07-17",

@@ -41,6 +41,8 @@ AGENT = {"User-Agent": "HIPPARCHUS-student-project"}
 TERMS = {
     "DSS": ("Digitized Sky Survey (STScI/AURA). POSS plates (c) California Institute of Technology. Free for educational and non-profit use; CC BY-NC-SA 4.0 "
             "(https://archive.stsci.edu/dss/copyright.html)."),
+    "SERC": ("SERC-I plate, UK Schmidt Telescope, digitised by STScI (DSS). Copyright (c) 1993-2004 Anglo-Australian Observatory Board, distributed by agreement; "
+             "CC BY-NC-SA 4.0 (https://archive.stsci.edu/dss/copyright.html)."),
     "2MASS": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA).",
     "WISE": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA).",
     "SPHEREx": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
@@ -51,9 +53,9 @@ TERMS = {
 FILMS = {
     "barnard": {"title": "Barnard's Star, 1950 to today", "ra": 269.450, "dec": 4.660, "fov": 18.0, "size": 540,
                 "j2000": (269.4520769586, 4.6933649666), "pm": (-801.551, 10362.394), "motion_source": "Gaia DR3"},
-    "eps_indi_b": {"title": "Epsilon Indi B, 2000 to today", "ra": 331.075, "dec": -56.792, "fov": 6.0, "size": 432,
+    "eps_indi_b": {"title": "Epsilon Indi B, 1997 to today", "ra": 331.075, "dec": -56.792, "fov": 6.0, "size": 432,
                    "j2000": (331.04414659, -56.7828442), "pm": (3981.977, -2466.832), "motion_source": "SIMBAD"},
-    "wise0855": {"title": "WISE 0855, 2010 to 2023", "ra": 133.775, "dec": -7.245, "fov": 6.0, "size": 432,
+    "wise0855": {"title": "WISE 0855, 2010 to 2024", "ra": 133.775, "dec": -7.245, "fov": 6.0, "size": 432,
                  "j2000": (133.81890825, -7.247048), "pm": (-8123.7, 673.2), "motion_source": "Kirkpatrick et al. 2021"},
 }
 
@@ -149,6 +151,12 @@ def dss(film_id, film, sky, sources):
         url = f"https://archive.stsci.edu/cgi-bin/dss_search?v={key}&r={film['ra']}&d={film['dec']}&e=J2000&h={width}&w={width}&f=fits&c=none"
         out.append(simple(film_id, film, sky, url, f"{film_id}_{key}.fits", "DSS", label, sources))
     return out
+
+
+def serc(film_id, film, sky, sources):
+    """The UK Schmidt infrared plate of the 1990s (SERC-I). Epsilon Indi B stands where its published motion puts it (0.8 arcsec, checked by hand)."""
+    url = f"https://archive.stsci.edu/cgi-bin/dss_search?v=poss2ukstu_ir&r={film['ra']}&d={film['dec']}&e=J2000&h={math.ceil(film['fov'])}&w={math.ceil(film['fov'])}&f=fits&c=none"
+    return [simple(film_id, film, sky, url, f"{film_id}_serc_i.fits", "SERC", "SERC-I plate (UK Schmidt)", sources)]
 
 
 def twomass(film_id, film, sky, sources):
@@ -306,9 +314,9 @@ def build(film_id: str) -> None:
             + spherex(film_id, film, sky, sources, "SPHEREx-D3")
     elif film_id == "eps_indi_b":
         years = [("2010-04-01", "2010-04-30")] + [(f"{y}-04-01", f"{y}-05-31") for y in (2014, 2017, 2020, 2023)]
-        frames = twomass(film_id, film, sky, sources) + wise(film_id, film, sky, sources, years) + spherex(film_id, film, sky, sources, "SPHEREx-D3")
+        frames = serc(film_id, film, sky, sources) + twomass(film_id, film, sky, sources) + wise(film_id, film, sky, sources, years) + spherex(film_id, film, sky, sources, "SPHEREx-D3")
     else:
-        years = [("2010-05-01", "2010-05-31"), ("2010-11-01", "2010-11-30")] + [(f"{y}-10-20", f"{y}-11-30") for y in (2014, 2016, 2018, 2020, 2022, 2023)]
+        years = [("2010-05-01", "2010-05-31"), ("2010-11-01", "2010-11-30")] + [(f"{y}-10-20", f"{y}-11-30") for y in (2014, 2016, 2018, 2020, 2022, 2023)] + [("2024-04-01", "2024-04-30")]
         frames = wise(film_id, film, sky, sources, years)          # SPHEREx is shown beside the film, not in it: beside()
     frames = sorted((f for f in frames if whole_enough(film, f)), key=lambda f: f["date"])
     out = {"id": film_id, "title": film["title"], "fov_arcmin": film["fov"], "size_px": film["size"], "orientation": "north up, east left",
@@ -316,7 +324,7 @@ def build(film_id: str) -> None:
     for f in frames:
         ra, dec = where(film, f["date"])
         out["frames"].append({"date": f["date"], "date_last": f.get("date_last", f["date"]), "telescope": f["telescope"], "at": percent(film, ra, dec),
-                              "image": webp(f["values"], 0.5 if f["telescope"].startswith("Palomar") else -1.5)})
+                              "image": webp(f["values"], 0.5 if "plate" in f["telescope"] else -1.5)})
     out["credits"] = sorted({s["terms"] for s in sources})
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{film_id}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
