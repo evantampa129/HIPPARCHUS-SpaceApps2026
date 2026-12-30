@@ -117,7 +117,8 @@ def _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline)
     if offline:
         raise FileNotFoundError("No verified cached FITS cutout for this request.")
 
-    params = {"center": f"{ra},{dec}", "size": str(round(size, 6))}
+    # httpx replaces an address's own query with `params`, so what the address already asks for (WISE: gzip=false) is carried over.
+    params = {**dict(httpx.URL(access_url).params), "center": f"{ra},{dec}", "size": str(round(size, 6))}
     last_error = None
     for attempt in range(retries + 1):
         total = 0

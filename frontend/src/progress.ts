@@ -22,6 +22,7 @@ export function progressText(p: Progress | null | undefined): string | null {
     if (p.n <= 0) return "Step 2 of 4: no exposure of this detector covers the position.";
     return p.downloaded < p.n ? `Step 2 of 4: downloading cutouts, ${nf(p.downloaded)} of ${nf(p.n)}.` : `Step 3 of 4: quality checks, ${nf(p.checked)} of ${nf(p.n)}.`;
   }
+  if (p.stage === "wise") return p.n > 0 ? `Getting WISE pictures from IRSA: ${nf(p.checked)} of ${nf(p.n)} files.` : "Asking IRSA which WISE pictures cover this position.";
   if (p.stage === "pairs") return `Step 4 of 4: comparing pairs, ${nf(p.pairs_done)} of ${nf(p.pairs_total)}.`;
   return null;
 }

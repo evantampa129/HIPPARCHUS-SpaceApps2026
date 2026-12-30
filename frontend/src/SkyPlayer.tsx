@@ -15,6 +15,7 @@ import {
 import { FILM_WORDS } from "./filmTargets";
 import { starByName, starByPosition } from "./fiveStars";
 import MotionFilm, { MOTION_IDS, MotionLoading } from "./MotionFilm";
+import OldPictures from "./OldPictures";
 
 interface Want { ra: number; dec: number; detector: string; fov: number; label: string; limit?: number }
 
@@ -487,7 +488,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   );
   const copy = async () => {
     if (!film) return;
-    const url = window.location.origin + window.location.pathname + filmQuery(film.ra, film.dec, film.detector, film.fov_arcmin);
+    const url = window.location.origin + window.location.pathname + filmQuery(film.ra, film.dec, film.detector, film.fov_arcmin) + (older ? "&since=2010" : "");
     try { await navigator.clipboard.writeText(url); setCopied("Link copied."); }
     catch { setCopied(url); }
   };
@@ -501,6 +502,18 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   const showLong = !!long && !shortOnly;
   // The home page opens on Barnard's Star. Until its pictures arrive, its first picture stands there; never for another position, and never after a failure.
   const opening = atHome && arriving && !film && !error && !offer;
+  // "Go back to 2010" belongs to the position on screen; a link with since=2010 opens it.
+  const spot = film ? `${film.ra},${film.dec},${film.fov_arcmin}` : "";
+  const [since, setSince] = useState<string | null>(() => (new URLSearchParams(window.location.search).get("since") === "2010" ? "link" : null));
+  useEffect(() => { if (spot && since === "link") setSince(spot); }, [spot, since]);
+  const older = !!spot && since === spot && !showLong;
+  const goBack = () => {
+    const next = !older;
+    setSince(next ? spot : null);
+    const q = new URLSearchParams(window.location.search);
+    if (next && film) { const link = new URLSearchParams(filmQuery(film.ra, film.dec, film.detector, film.fov_arcmin)); link.set("since", "2010"); window.history.replaceState(null, "", `${window.location.pathname}?${link}${window.location.hash}`); }
+    else if (q.has("since")) { q.delete("since"); window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q}` : ""}${window.location.hash}`); }
+  };
 
   // The first screen: the film large, and beside it the title, the box, the five stars, the question and one menu.
   if (compact) return (
@@ -510,13 +523,14 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         <p data-testid="hero-sentence">Learn whether to believe it.</p>
       </div>
       <figure className="front-film" data-testid="front-film">
-        {showLong ? <MotionFilm key={long} id={long!} /> : opening ? <MotionLoading id="barnard" /> : picture}
-        {film && now && !showLong && (
+        {showLong ? <MotionFilm key={long} id={long!} /> : opening ? <MotionLoading id="barnard" /> : older ? <OldPictures film={film!} label={label} /> : picture}
+        {film && now && !showLong && !older && (
           <figcaption data-testid="sky-caption">
             {frames.length > 1 && <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>}
             <span><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {i + 1} of {frames.length}</span>
           </figcaption>
         )}
+        {film && !busy && !showLong && !opening && <p className="front-switch"><button type="button" data-testid="since-2010" aria-pressed={older} onClick={goBack}>{older ? "SPHEREx pictures only" : "Go back to 2010"}</button></p>}
         {long && <p className="front-switch"><button type="button" data-testid="motion-switch" onClick={() => setShortOnly((v) => !v)}>{showLong ? "SPHEREx pictures only" : "The long film"}</button>
           {showLong && <span> {label}</span>}</p>}
       </figure>

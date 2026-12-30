@@ -11,6 +11,7 @@ Outputs: frames with dates and provenance, or an honest refusal. Nothing is synt
 
 from __future__ import annotations
 
+import json
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
@@ -21,9 +22,10 @@ from urllib.parse import parse_qsl
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, catalogs, cutouts, filmcut, known_objects, pipeline, skyview
+from hipparchus import archive, catalogs, cutouts, filmcut, known_objects, pipeline, skyview, wise_history
 from hipparchus import fov as fovmod
 from hipparchus import progress as progressmod
+from hipparchus.cache_io import atomic_write
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(tags=["sky"])
@@ -243,6 +245,88 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
             _GAIA_TRIED[key] = monotonic()
             while len(_DONE) > _KEEP:
                 _GAIA_TRIED.pop(_DONE.popitem(last=False)[0], None)
+    return out
+
+
+class OldPicture(BaseModel):
+    date: str
+    date_last: str
+    telescope: str
+    n_exposures: int
+    image: str                    # data: URI
+
+
+class History(BaseModel):
+    ra: float
+    dec: float
+    fov_arcmin: float
+    orientation: str
+    frames: list[OldPicture]
+    n_years: int                  # years the archive lists; fewer pictures than this means some could not be made
+    partial: bool
+    credit: str
+
+
+def _history_file(ra: float, dec: float, arcmin: float):
+    return archive.DATA_DIR / "cache" / "wise_film" / f"{ra:.5f}_{dec:+.5f}_{arcmin:g}.json"
+
+
+def history_is_cached(query: str) -> bool:
+    """True when this query string is answered from a kept answer (the public guard does not count such a request)."""
+    p = dict(parse_qsl(query))
+    try:
+        fov = fovmod.parse_fov(p.get("fov_arcmin") or str(DEFAULT_FILM_FOV))
+        return _history_file(float(p["ra"]), float(p["dec"]), fov.arcmin).is_file()
+    except (KeyError, ValueError, fovmod.FovError):
+        return False
+
+
+@router.get("/sky/wise", response_model=History)
+def sky_wise(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
+             fov_arcmin: str | None = Query(None, max_length=64), progress_id: str | None = Query(None, max_length=32)) -> dict:
+    """One WISE or NEOWISE picture per year from 2010, north up, to stand before the SPHEREx pictures of the same field. Slow the first time."""
+    try:
+        fov = fovmod.parse_fov(fov_arcmin if fov_arcmin not in (None, "") else str(DEFAULT_FILM_FOV))
+    except fovmod.FovError as e:
+        raise HTTPException(422, str(e)) from None
+    if progress_id is not None and not progressmod.valid_id(progress_id):
+        raise HTTPException(422, "progress_id must be 8 to 32 hexadecimal digits.")
+    path = _history_file(ra, dec, fov.arcmin)
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        pass
+    from hipparchus import api  # here, not at import: api imports this module
+    step = None
+    if progress_id:
+        progressmod.update(progress_id, stage="wise", n=0, checked=0, stored=False)
+        with api._LOCK:
+            api._JOB_KEY[progress_id] = ("wise", ra, dec, fov.arcmin)      # so that POST /cancel/<id> finds this run
+
+        def step(done: int, total: int) -> None:
+            progressmod._check(progress_id)
+            progressmod.update(progress_id, stage="wise", n=total, checked=done)
+    try:
+        out = wise_history.build(ra, dec, fov.arcmin, progress=step)
+    except wise_history.Unavailable:
+        if archive.OFFLINE:
+            raise CodedHTTPException(503, "stored_only" if archive.PUBLIC_STORED_ONLY else "offline", archive.OFFLINE_MESSAGE) from None
+        raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached, so there is no list of WISE pictures for this position.") from None
+    except progressmod.Cancelled:
+        progressmod.update(progress_id, stage="cancelled")
+        raise CodedHTTPException(409, "cancelled", "This run was cancelled.") from None
+    finally:
+        if progress_id:
+            with api._LOCK:
+                api._JOB_KEY.pop(progress_id, None)
+    if not out["frames"] and out["n_years"]:
+        raise CodedHTTPException(503, "download_failed", "WISE has pictures of this position, but none of them could be downloaded just now. Please try again later.")
+    if progress_id:
+        progressmod.update(progress_id, stage="done")
+    # A partial answer is not kept, so the next visit tries the missing files again.
+    if not out["partial"]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(path, json.dumps(out).encode())
     return out
 
 

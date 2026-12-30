@@ -4,7 +4,7 @@
 // an optional path line, and a time line.
 import React, { useEffect, useState } from "react";
 
-interface Frame { date: string; date_last: string; time_utc?: string; telescope: string; at: { x: number; y: number }; image: string }
+interface Frame { date: string; date_last: string; time_utc?: string; telescope: string; at?: { x: number; y: number }; image: string }   // at: only where a published motion says where to look
 export interface Motion { id: string; title: string; fov_arcmin: number; orientation: string; motion_source: string; frames: Frame[]; credits: string[]; beside?: { image: string; date: string; n_exposures: number; um: number[]; at: { x: number; y: number } } }
 
 export const MOTION_IDS = ["barnard", "eps_indi_b", "wise0855", "eros"];
@@ -22,8 +22,8 @@ export const MotionLoading = ({ id }: { id: string }) => (
   </div>
 );
 
-export default function MotionFilm({ id }: { id: string }) {
-  const [film, setFilm] = useState<Motion | null>(null);
+export default function MotionFilm({ id = "", given }: { id?: string; given?: Motion }) {      // given: a film made on the spot instead of a stored one
+  const [film, setFilm] = useState<Motion | null>(given ?? null);
   const [error, setError] = useState(false);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -31,6 +31,7 @@ export default function MotionFilm({ id }: { id: string }) {
   const [started, setStarted] = useState(false);   // the first picture is held a little before the film begins
 
   useEffect(() => {
+    if (given) { setPlaying(!reducedMotion()); return; }
     const ac = new AbortController();
     setFilm(null); setError(false); setI(0); setStarted(false);
     fetch(`${import.meta.env.BASE_URL}motion/${id}.json`, { signal: ac.signal })
@@ -38,7 +39,7 @@ export default function MotionFilm({ id }: { id: string }) {
       .then((f) => { setFilm(f); setPlaying(!reducedMotion()); })
       .catch(() => { if (!ac.signal.aborted) setError(true); });
     return () => ac.abort();
-  }, [id]);
+  }, [id]);   // a given film gets a new key when it changes
 
   const n = film?.frames.length ?? 0;
   useEffect(() => {
@@ -57,14 +58,15 @@ export default function MotionFilm({ id }: { id: string }) {
   const sph = now.telescope === "SPHEREx";
   const go = (k: number) => { setPlaying(false); setI(k); };
   const asteroid = film.id === "eros";
+  const path_ = film.frames.every((f) => f.at) ? film.frames.map((f) => f.at!) : null;
   return (
     <div className={film.beside ? "motion-film has-beside" : "motion-film"} data-testid="motion-film">
       {film.beside && <p className="motion-banner" data-testid="motion-banner"><b>WISE images, not SPHEREx.</b></p>}
       <div className={sph && !asteroid ? "film-view is-spherex" : "film-view"}>
         <img className="sky" data-testid="motion-frame" src={now.image} alt={`${film.title}: ${frameLabel(now)}. North is up.`} />
         <svg className="motion-over" viewBox="0 0 100 100" aria-hidden="true">
-          {path && <polyline className="motion-path" data-testid="motion-path" points={film.frames.map((f) => `${f.at.x},${f.at.y}`).join(" ")} />}
-          <circle className="motion-start" cx={film.frames[0].at.x} cy={film.frames[0].at.y} r="3" />
+          {path && path_ && <polyline className="motion-path" data-testid="motion-path" points={path_.map((p) => `${p.x},${p.y}`).join(" ")} />}
+          <circle className="motion-start" cx={path_ ? path_[0].x : 50} cy={path_ ? path_[0].y : 50} r="3" />
         </svg>
         <span className="motion-badge" data-testid="motion-badge">{frameLabel(now)}</span>
         <span className="sky-compass" aria-hidden="true">N ↑&nbsp;&nbsp;← E</span>
@@ -88,16 +90,16 @@ export default function MotionFilm({ id }: { id: string }) {
       <div className="row motion-controls">
         <button type="button" data-testid="motion-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
         <button type="button" data-testid="motion-first-last" onClick={() => go(i === 0 ? n - 1 : 0)}>First / Last</button>
-        <label className="sky-check"><input type="checkbox" data-testid="motion-show-path" checked={path} onChange={(e) => setPath(e.target.checked)} /> Show path</label>
+        {path_ && <label className="sky-check"><input type="checkbox" data-testid="motion-show-path" checked={path} onChange={(e) => setPath(e.target.checked)} /> Show path</label>}
       </div>
       <p className="motion-note" data-testid="motion-note">
         {asteroid
           ? <><b>A known asteroid, found again. Not a new discovery.</b> Time is sped up: these pictures span {Math.round(span / 3.6e6)} hours.</>
           : <>Different telescopes and colours: compare position, not brightness. Time is sped up: {film.frames[0].date.slice(0, 4)} to {film.frames[n - 1].date.slice(0, 4)}.</>}
-        {" "}Circle: where it started. Line: the path from {film.motion_source}.
+        {" "}{path_ ? <>Circle: where it started. Line: the path from {film.motion_source}.</> : "Circle: the position you asked for."}
       </p>
       <details className="motion-credits"><summary>Picture sources</summary><ul>{film.credits.map((c) => <li key={c}>{c}</li>)}</ul>
-        <p><a href={`${import.meta.env.BASE_URL}motion/${film.id}.sources.json`} target="_blank" rel="noopener noreferrer">Every file, date and checksum</a></p></details>
+        {!given && <p><a href={`${import.meta.env.BASE_URL}motion/${film.id}.sources.json`} target="_blank" rel="noopener noreferrer">Every file, date and checksum</a></p>}</details>
     </div>
   );
 }

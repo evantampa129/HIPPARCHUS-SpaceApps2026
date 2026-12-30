@@ -116,12 +116,13 @@ def rate_key(address: str) -> str:
     return address
 
 
-SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search", "/api/sky/frames": "analyze"}
+SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search", "/api/sky/frames": "analyze", "/api/sky/wise": "analyze"}
 CANCEL_PATH_RE = re.compile(r"/api/cancel/[0-9a-fA-F]{8,32}")
 CLASS_NEW_PATH = "/api/class"                                                  # classroom mode: start a class
 CLASS_ANSWER_PATH_RE = re.compile(r"/api/class/[A-HJ-NP-Z2-9]{6}/answer")      # classroom mode: count one answer
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
-ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
+ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"},
+                  "wise": {"ra", "dec", "fov_arcmin", "progress_id"}}
 
 
 # Reads an integer setting, with a default for a bad value.
@@ -519,6 +520,15 @@ class PublicGuard:
         except Exception:  # on any doubt the request is counted
             return False
 
+    # True if the WISE pictures of this position are already kept.
+    @staticmethod
+    def _history_kept(query: str) -> bool:
+        try:
+            from hipparchus import api_sky
+            return api_sky.history_is_cached(query)
+        except Exception:  # on any doubt the request is counted
+            return False
+
     # A film's `limit` above the server's cap is lowered to the cap.
     def _clamp_limit(self, query: str) -> str:
         cap = self.s.max_epochs
@@ -598,24 +608,27 @@ class PublicGuard:
             return await self.app(scope, receive, send)
 
         film = path.rstrip("/") == "/api/sky/frames"
+        wise = path.rstrip("/") == "/api/sky/wise"          # counted and charged like an analysis; it takes a position and a field, no detector
         raw = scope.get("query_string", b"").decode("latin-1")
         if film:
             # A film asked for more exposures than this server allows gets as many as it allows (a picture, not a comparison: fewer is still useful).
             raw = self._clamp_limit(raw)
-        err, query = validate_query(kind, raw, self.s.max_epochs)
+        err, query = validate_query("wise" if wise else kind, raw, self.s.max_epochs)
         if err:
             wait = self.limiter.check(client, "other")
             return await (self._rate_refused(send, wait) if wait else self._send_json(send, 422, err, code="bad_request"))
         # A stored target (preset) and an analysis that is already answered from memory cost no archive request: neither counts toward the
         # per-visitor limit of live analyses or toward the daily allowance. Only a live analysis does.
         # The sky film has its own, wider default field, so a preset's stored files never answer it: it is charged unless this very film is already in memory.
-        preset = not film and self._is_preset(kind, query)
-        if self.budget is not None and kind == "analyze" and not preset:
+        preset = not film and not wise and self._is_preset(kind, query)
+        if self.budget is not None and kind == "analyze" and not preset and not wise:
             err, query = self._live_limit(kind, raw, query)
             if err:
                 return await self._send_json(send, 422, err, code="bad_request")
         if film:
             free = self._film_cached(query)      # also in stored-only mode: rendering a film costs processor time even without a download
+        elif wise:
+            free = self._history_kept(query)
         else:
             free = (self.stored_only and kind in ("analyze", "search")) or (kind == "analyze" and (preset or self._result_cached(query)))
         # A film asked for while the visitor's last one is still stopping is refused before it is counted, so that retrying does not use up the hour's allowance.
