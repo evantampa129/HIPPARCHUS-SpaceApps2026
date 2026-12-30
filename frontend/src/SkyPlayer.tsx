@@ -47,9 +47,13 @@ interface Props {
   onTool?: (tool: FilmTool, at: { id?: string; ra: number; dec: number; detector: string }) => void;   // opens a tool of the measured result
 }
 export type FilmTool = "add" | "wise" | "flags" | "spectrum";
+// Well-known fast stars that are not challenge targets; each has a stored film.
+const FAST_STARS = [{ id: "kapteyn", name: "Kapteyn's Star" }, { id: "wolf359", name: "Wolf 359" }, { id: "luhman16", name: "Luhman 16" }];
+
 export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, names = [], sim: simTool = false, compact = false, real, results, onTool }: Props) {
   const [prepared, setPrepared] = useState<Prepared[]>([]);
   const [arriving, setArriving] = useState(true);   // the list of prepared films is still on its way
+  const [fast, setFast] = useState<string | null>(null);   // one of the other fast stars, shown from its stored film
   const [atHome, setAtHome] = useState(() => !/[?&](sky|ra)=/.test(window.location.search));   // nothing else has been asked for yet
   const [film, setFilm] = useState<Film | null>(null);
   const [label, setLabel] = useState("");
@@ -224,7 +228,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAtHome(false);
+    setAtHome(false); setFast(null);
     const q = text.trim();
     if (!q) { setError("Type a position (RA and Dec) or a star name."); return; }
     // One of the five stars, by name: its stored film opens at once, with no name service and no archive.
@@ -271,7 +275,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   };
 
   const pick = (id: string, name: string) => {
-    setAtHome(false);
+    setAtHome(false); setFast(null);
     const p = prepared.find((x) => x.id === id);
     if (p) void load({ ra: p.ra, dec: p.dec, detector: p.detector, fov: p.fov_arcmin, label: name }, prepared, true);
   };
@@ -331,7 +335,7 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   const presets = prepared.length > 0 && (
         <div className="presets" role="group" aria-label="Ready-made examples">
           {CHALLENGE_TARGETS.filter((t) => prepared.some((p) => p.id === t.id)).map((t) => (
-            <button key={t.id} type="button" className="preset" data-testid={`sky-target-${t.id}`} title={t.tip} aria-pressed={label === t.name} onClick={() => pick(t.id, t.name)}>{t.name}</button>
+            <button key={t.id} type="button" className="preset" data-testid={`sky-target-${t.id}`} title={t.tip} aria-pressed={!fast && label === t.name} onClick={() => pick(t.id, t.name)}>{t.name}</button>
           ))}
         </div>
       );
@@ -522,25 +526,25 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
   if (compact) return (
     <section className={arriving && !film && !offer && !error ? "sky-player front waiting" : "sky-player front"} aria-labelledby="sky-h" data-testid="sky-player">
       <div className="front-head" data-testid="hero">
-        {flare ? <h1 id="sky-h">See what changed.</h1> : <h1 id="sky-h">See what moved.</h1>}
+        {flare && !fast ? <h1 id="sky-h">See what changed.</h1> : <h1 id="sky-h">See what moved.</h1>}
         <p data-testid="hero-sentence">Learn whether to believe it.</p>
       </div>
       <figure className="front-film" data-testid="front-film">
-        {showLong ? <MotionFilm key={long} id={long!} /> : opening ? <MotionLoading id="barnard" /> : older ? <OldPictures film={film!} label={label} /> : picture}
-        {film && now && !showLong && !older && (
+        {fast ? <MotionFilm key={fast} id={fast} /> : showLong ? <MotionFilm key={long} id={long!} /> : opening ? <MotionLoading id="barnard" /> : older ? <OldPictures film={film!} label={label} /> : picture}
+        {film && now && !fast && !showLong && !older && (
           <figcaption data-testid="sky-caption">
             {frames.length > 1 && <button type="button" data-testid="sky-play" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>}
             <span><b>{label}</b> · <span data-testid="sky-date">{frameDates(now)}</span> · {i + 1} of {frames.length}</span>
           </figcaption>
         )}
-        {film && !busy && !showLong && !opening && <p className="front-switch"><button type="button" data-testid="since-2010" aria-pressed={older} onClick={goBack}>{older ? "SPHEREx pictures only" : "Go back to 2010"}</button></p>}
-        {long && <p className="front-switch"><button type="button" data-testid="motion-switch" onClick={() => setShortOnly((v) => !v)}>{showLong ? "SPHEREx pictures only" : "The long film"}</button>
+        {film && !busy && !fast && !showLong && !opening && <p className="front-switch"><button type="button" data-testid="since-2010" aria-pressed={older} onClick={goBack}>{older ? "SPHEREx pictures only" : "Go back to 2010"}</button></p>}
+        {long && !fast && <p className="front-switch"><button type="button" data-testid="motion-switch" onClick={() => setShortOnly((v) => !v)}>{showLong ? "SPHEREx pictures only" : "The long film"}</button>
           {showLong && <span> {label}</span>}</p>}
-        {flare && <Brightness id={flare} />}
+        {flare && !fast && <Brightness id={flare} />}
       </figure>
       <div className="front-side">
         {real && <p className="fooled-open"><a className="btn primary spot-btn" href={real} data-testid="fooled-open">Is it real?</a></p>}
-        {words && here && (
+        {!fast && words && here && (
           <div className="sky-words" data-testid="sky-words">
             <p data-testid="sky-motion"><b>Motion:</b> {words.motion}</p>
             <p data-testid="sky-brightness"><b>Brightness:</b> {words.brightness}</p>
@@ -550,6 +554,11 @@ export default function SkyPlayer({ canMeasure, answers = [], onAnswer, onFind, 
         )}
         {form}
         {presets}
+        <div className="fast-stars" role="group" aria-label="Try another fast star">
+          <span className="hint">Try another fast star</span>
+          {FAST_STARS.map((f) => <button key={f.id} type="button" className="preset" data-testid={`fast-${f.id}`} aria-pressed={fast === f.id} onClick={() => setFast(f.id)}>{f.name}</button>)}
+          {fast && <p className="hint" data-testid="fast-note">{FAST_STARS.find((f) => f.id === fast)!.name} is not one of the challenge's five targets. These are stored pictures; the path is its published motion.</p>}
+        </div>
         {notices}
         <details className="sky-controls-more" data-testid="sky-controls-more">
           <summary>More controls</summary>

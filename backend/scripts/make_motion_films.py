@@ -33,6 +33,7 @@ from scipy.ndimage import map_coordinates
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from hipparchus import archive, cutouts, quality  # noqa: E402
+from hipparchus.wise_history import _listing, yearly_visits  # noqa: E402
 
 OUT = ROOT / "frontend" / "public" / "motion"
 STORE = archive.DATA_DIR / "cache" / "motion"
@@ -57,7 +58,16 @@ FILMS = {
                    "j2000": (331.04414659, -56.7828442), "pm": (3981.977, -2466.832), "motion_source": "SIMBAD"},
     "wise0855": {"title": "WISE 0855, 2010 to 2024", "ra": 133.775, "dec": -7.245, "fov": 6.0, "size": 432,
                  "j2000": (133.81890825, -7.247048), "pm": (-8123.7, 673.2), "motion_source": "Kirkpatrick et al. 2021"},
+    # Three more fast stars, offered below the five of the challenge.
+    "kapteyn": {"title": "Kapteyn's Star, 1999 to today", "ra": 77.952, "dec": -45.039, "fov": 6.0, "size": 432,
+           "j2000": (77.91910622, -45.01844108), "pm": (6491.223, -5708.614), "motion_source": "Gaia DR3"},
+    "wolf359": {"title": "Wolf 359, 2000 to today", "ra": 164.106, "dec": 7.005, "fov": 6.0, "size": 432,
+           "j2000": (164.12050318, 7.01472345), "pm": (-3866.338, -2699.215), "motion_source": "Gaia DR3"},
+    "luhman16": {"title": "Luhman 16, 1999 to today", "ra": 162.311, "dec": -53.318, "fov": 6.0, "size": 432,
+           "j2000": (162.32804421, -53.319407), "pm": (-2759.0, 354.0), "motion_source": "Luhman 2013"},
 }
+
+FAST = ("kapteyn", "wolf359", "luhman16")
 
 
 def fetch(url: str, name: str) -> tuple[Path, str]:
@@ -315,6 +325,11 @@ def build(film_id: str) -> None:
     elif film_id == "eps_indi_b":
         years = [("2010-04-01", "2010-04-30")] + [(f"{y}-04-01", f"{y}-05-31") for y in (2014, 2017, 2020, 2023)]
         frames = serc(film_id, film, sky, sources) + twomass(film_id, film, sky, sources) + wise(film_id, film, sky, sources, years) + spherex(film_id, film, sky, sources, "SPHEREx-D3")
+    elif film_id in FAST:
+        visits = yearly_visits(_listing(film["ra"], film["dec"]))   # one visit a year, on the dates WISE really passed
+        day = lambda mjd: (date(1858, 11, 17) + timedelta(days=int(mjd))).isoformat()
+        years = [(day(v[0][0]), day(v[-1][0])) for v in visits if day(v[0][0])[:4] in ("2010", "2014", "2017", "2020", "2023")]
+        frames = twomass(film_id, film, sky, sources) + wise(film_id, film, sky, sources, years) + spherex(film_id, film, sky, sources, "SPHEREx-D3")
     else:
         years = [("2010-05-01", "2010-05-31"), ("2010-11-01", "2010-11-30")] + [(f"{y}-10-20", f"{y}-11-30") for y in (2014, 2016, 2018, 2020, 2022, 2023)] + [("2024-04-01", "2024-04-30")]
         frames = wise(film_id, film, sky, sources, years)          # SPHEREx is shown beside the film, not in it: beside()

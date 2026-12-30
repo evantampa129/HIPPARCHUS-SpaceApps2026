@@ -146,3 +146,7 @@
 .brightness summary { cursor: pointer; padding: 12px 0; }
 .brightness table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 .brightness th, .brightness td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+/* The other fast stars: smaller than the five of the challenge. */
+.fast-stars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.fast-stars .hint { flex-basis: 100%; margin: 0; }
+.fast-stars .preset { font-size: 12px; padding: 4px 10px; min-height: 32px; }

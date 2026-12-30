@@ -1,0 +1,485 @@
+[
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=063&name=ji0630044.fits",
+  "sha256": "5eb4a1e79089a81407058f6189cf0936a570c7ff1151518e84fff292b15a9274",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=063&name=ji0630056.fits",
+  "sha256": "ef990481bd5618839cf0120810414878d8eac451a3b4ec91226ad096ad867982",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=070&name=ji0700221.fits",
+  "sha256": "d400ef92c569f067a3c739db087ca3bb92900ba7a884eea92522b2acb94b7f87",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=070&name=ji0700233.fits",
+  "sha256": "90c4e69b30145b37e318fef0860ca1c4a863781c1a3cf45155c4ddfd4a28dc00",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=071&name=ji0710044.fits",
+  "sha256": "58f7cfacced0adb3881e7695d7a1482b8d5799c583e753ea59ad1a62881c488a",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti03&dh=000301s&scan=071&name=ji0710056.fits",
+  "sha256": "f5ae38454dcbcce7d96a4fbd8b99bc80cb7d8079e669aa3563670a39dfe17768",
+  "date": "2000-03-01",
+  "survey": "2MASS",
+  "terms": "Two Micron All Sky Survey (University of Massachusetts and IPAC/Caltech; NASA and NSF). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/0a/05010a/153/05010a153-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "ef521f81c32f67228d27365789d2f007511f65bf23926a48324df9d41c66ddff",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/5a/05015a/062/05015a062-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "a7262bce8286a9c47f14e895085fcdae02ac6fed76ba7580e89f723b065660ad",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/5a/05015a/063/05015a063-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "3169ea2ac1b5a4b5886d5be3bf4256946e67886d05e32835ace0519846fa8e06",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/8a/05018a/152/05018a152-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "f1ab6d144823137caa10a21b88a98994693bfa1944617207f77299f05132e01c",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/8a/05018a/153/05018a153-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "034490580cc9d420980cab8525c2cbc4cdbd00d6cc04af826ce9ea6eed6533eb",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/1a/05021a/129/05021a129-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "8ab9df6be0dabda465e068a8e9cb31b028764ffff7ed52eaf5743946a18bf8c6",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/2a/05022a/152/05022a152-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "4fe7308cea056eb08d39370964baa59fb33b99c081a17cb59d3aab1ddcbcf820",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/2a/05022a/153/05022a153-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "1532c112f8dcd517b04ebf26eb01c546b3c53746f1b556e8e4989b2e0c803a9e",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/5a/05025a/129/05025a129-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "0cb1c9ec8858bc8edeb7cb65313b9880f30dfb9143b824f7f15e59d613e6c606",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/6a/05026a/152/05026a152-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "8fb4a3e5af870dd6372efe757d457d67f51565ecc83cd0c8b660cf6543446834",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/allsky/4band_p1bm_frm/9a/05029a/129/05029a129-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "065569779fd529499143607ea71d53153a6fab39e4a7f72cf3995c7b22bd4887",
+  "date": "2010-05-29",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3a/49303a/067/49303a067-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "dcc761de788675f4b3a9d10522e9bb595fccd6bde1254ed0ae94e3733580b8d7",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/0a/49310a/150/49310a150-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "a5e1b8e6cf45ef95c3aeb3e2aad04bfb019f5fed0e691d7323acbd76cfa49d80",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3a/49313a/125/49313a125-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "78f0266b87186689ebfb3279917061b013367c3f8a6d1da5359f260624bfd35d",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3a/49313a/126/49313a126-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "aa8705ecab1186383af655edf6f602816369eb0548c1c76c913638983eb34cd2",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/4a/49314a/149/49314a149-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "63423eadac087a9d531bbf51a4372850971b90e416874bb65e02a41bcf625a4d",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/7a/49317a/125/49317a125-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "24d2d2daf3aa540541e34fd9f4a2bfec4607a6f579e2d4a81e24d5219e97dc82",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/8a/49318a/150/49318a150-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "adcbebe5c27d73c046193a1ca3d81e43eb39eed2ba4594b7466ccb26e4e8150f",
+  "date": "2014-05-30",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3a/82263a/069/82263a069-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "321cea28b401e18846e8d7d5e082aea16c71b3c150182f3dfd8d3a0feca22eb3",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/6a/82266a/142/82266a142-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "4a61da7b394c47c2fd49f56248fde8acad2e378dc80be865adb3f3e2280cdaa0",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/0a/82270a/142/82270a142-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "69e4c58b669461082494a5eac96ec833b973f48d1e4134081b6274662f1efedf",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/0a/82270a/143/82270a143-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "87504d62a8a8657db28b0bc2db73e872eeddc22e0e102adf5b028e1a247022c6",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/4a/82274a/143/82274a143-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "81d55b79875970705721d745b2a410546e9885661c75ef7a94d4d4e0b968b2a3",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/7a/82277a/118/82277a118-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "847b25fa3a67975be1d2ea3877b23add31f6c1a35907124d8180876772199d66",
+  "date": "2017-05-15",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/8a/82278a/142/82278a142-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "32e22df3df048485a78adf97c45315b8bc1e1b65fe7845ec060d6ed1b3243fea",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1a/82281a/118/82281a118-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "e72d7094195b1e106b2e02e3e7db3a1c81dfce7a22ad3425a34c2961b571eb0d",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/2a/82282a/142/82282a142-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "67a0c27118f7a3a92b306fe66700b1e3efa6bbf9a4b428eb37d5c61db52365b4",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/2a/82282a/143/82282a143-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "f32a5276cd2728375d9c5904a83c14108e1884306821a9143999d23226fe4c2f",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/5a/82285a/070/82285a070-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "05594e6231f57c37819ccbfba3fdfa7eeddd829c3877731fa959253b30c9b5ef",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9a/82289a/118/82289a118-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "64ef02bd0d3133bc6f2cd8594867f71acd7a5c0249a5dbf188d9f4fbf47bf921",
+  "date": "2017-05-16",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1r/16831r/066/16831r066-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "75c0ec27664cbb7d607e05830bce0c1843fc2f3166b5cb752993cf21711776ee",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/5r/16835r/139/16835r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "a8b68b0c9010a10be8c375584a0c8caec82e1ab0a4d8dcf9091fb9475502d129",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9r/16839r/139/16839r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "d6404394a869545cc39250f8138e87c28f52787c68806560a022f5e94fad097a",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3r/16843r/139/16843r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "b976b7210d0f0f293938456266c8349d32e74be2abce57fafade85507d2aff83",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/5r/16845r/116/16845r116-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "06c768bed3ae23637c14bb23524d90504835f1a1f6e983879d30aed2b5a3a66b",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/7r/16847r/139/16847r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "dfa2aade13a8df9e8e315714222b9765b6efb804931532fa8b7a4a91f0989cd5",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9r/16849r/116/16849r116-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "df9b295c79331743b3103b8f791629cbcc1fcfce0e9b9ce4e023417339828292",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1r/16851r/139/16851r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "0d7212204808722830ab6d7e9658d8501464c36b35f19339c27f5e25e8d83244",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3r/16853r/116/16853r116-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "c353c545bbcefa8ee7880cf82b7cfedd58e0b739da3ee9c4c653d71db2675ecd",
+  "date": "2020-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1r/50391r/138/50391r138-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "d7ebd48a4d77e036d2dc548faa6b3035e84b99312dc873e3550058a53c9751d1",
+  "date": "2023-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/5r/50395r/138/50395r138-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "b6c4dba693126f8b894b72feb8760be6892e92e0a9c48cefbcf8c5574d07db91",
+  "date": "2023-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9r/50399r/137/50399r137-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "5d198eef83fa1d8ee2dfbff22102dd08c29e2d4ef98916670e3fa5c9b96f8244",
+  "date": "2023-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9r/50399r/139/50399r139-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "efb2b335490a8e6c5287de0b0ced78bd6f88011f945b7fe4744697827ac205b6",
+  "date": "2023-05-11",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3r/50403r/070/50403r070-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "45531d89b532c90732ccbfde15a3524b2c830f0e843f66973c998940e3adb3e3",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/5r/50405r/072/50405r072-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "3dd3a1ae0c76b03018f41b10007acf769fe41ff911171c05f334f509337cfa25",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/7r/50407r/138/50407r138-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "260a2ed4a3108ea03da32e62ac1668b74c813b5fc586acde43f8f8a97b92a6c2",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/9r/50409r/114/50409r114-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "4c0097aed7194f64cbec8b75103f0384a103ab7d5cb098f33593a70a25e88908",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1r/50411r/138/50411r138-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "01cd40333032e98b06e184e307c7c5e82da9494c7945d898f3178dfac8afb99e",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/3r/50413r/115/50413r115-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "9eb40ae59b6a83f8053813a60c2efa45a91063725d5bbf525fd304deb37998a9",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/7r/50417r/111/50417r111-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "f288ccc04d89e6ae4f26157d897f1cef6f790b8860b1d7e02d6adb8ac756f0be",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/wise/neowiser/p1bm_frm/1r/50421r/111/50421r111-w2-int-1b.fits?center=164.106,7.005&size=8.70arcmin&gzip=false",
+  "sha256": "9320ac579c718db91e58eaa412b4d5f185d686d65c19d0c660e9362a85ff75e0",
+  "date": "2023-05-12",
+  "survey": "WISE",
+  "terms": "WISE and NEOWISE (UCLA and JPL/Caltech; NASA). Public data, acknowledgement asked (IRSA)."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W18_1B/l2b-v27-2026-196/3/level2_2025W18_1B_0067_1D3_spx_l2b-v27-2026-196.fits",
+  "sha256": "a6e4ba82e883fd25432d325481b3b40e43fb79f7099130b15bcd750eb1cfd020",
+  "date": "2025-04-28",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W18_1B/l2b-v27-2026-196/3/level2_2025W18_1B_0077_2D3_spx_l2b-v27-2026-196.fits",
+  "sha256": "99a23d202fe188e1b17870474cccd7964ea679dda36700ad0b8529a0b6a01b2d",
+  "date": "2025-04-29",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W18_1B/l2b-v27-2026-196/3/level2_2025W18_1B_0244_2D3_spx_l2b-v27-2026-196.fits",
+  "sha256": "a5e550caded70ab8634dc20629dfd78f0a3f7b004bd770d3afdb99474fc73b1d",
+  "date": "2025-04-30",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W18_2B/l2b-v27-2026-197/3/level2_2025W18_2B_0038_3D3_spx_l2b-v27-2026-197.fits",
+  "sha256": "d464033a6fca2ca5fe404aca71c5735fececefa9633e132cd8ba484ce2ada3f4",
+  "date": "2025-05-01",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W49_2A/l2b-v27-2026-209/3/level2_2025W49_2A_0229_1D3_spx_l2b-v27-2026-209.fits",
+  "sha256": "6f750e4499fffadcef8edf69811b74b8c16ac889d9507cf93c826161f726aecb",
+  "date": "2025-12-05",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W49_2A/l2b-v27-2026-209/3/level2_2025W49_2A_0474_3D3_spx_l2b-v27-2026-209.fits",
+  "sha256": "d42fc8458e4026acaafed47a6e358f08271d18afcb8556aa68cdfc5481bc9218",
+  "date": "2025-12-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W49_2A/l2b-v27-2026-209/3/level2_2025W49_2A_0634_3D3_spx_l2b-v27-2026-209.fits",
+  "sha256": "6aa7fa7512e1d1603ae1377cde9ac84f46bc7b506e11c6cb64a646ed8d0e71ab",
+  "date": "2025-12-07",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W50_2A/l2b-v27-2026-210/3/level2_2025W50_2A_0698_2D3_spx_l2b-v27-2026-210.fits",
+  "sha256": "6d343af3a2da1822ea1340120c7a0caa2bacb7cbd1695f7bf092c5350cd5614b",
+  "date": "2025-12-14",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/qr3/level2/2026W21_1A/l2b-v27-2026-268/3/level2_2026W21_1A_0095_1D3_spx_l2b-v27-2026-268.fits",
+  "sha256": "c97d07b3793402aac389835c94da2b3e2c5fb078a29f5e6d7ccedf11f9bc0d57",
+  "date": "2026-05-18",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/qr3/level2/2026W21_1A/l2b-v27-2026-268/3/level2_2026W21_1A_0095_2D3_spx_l2b-v27-2026-268.fits",
+  "sha256": "77c0eb323adaf22d1c3c713f6ac7a2d4f42f82a14fee1ef54c9204f6b9cd5dd9",
+  "date": "2026-05-18",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/qr3/level2/2026W21_1A/l2b-v27-2026-268/3/level2_2026W21_1A_0095_3D3_spx_l2b-v27-2026-268.fits",
+  "sha256": "b799a519eb7063986faf425cb258d6392c49c660fba0cb87aa696de8f9577b5d",
+  "date": "2026-05-18",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/qr3/level2/2026W21_1A/l2b-v27-2026-268/3/level2_2026W21_1A_0095_4D3_spx_l2b-v27-2026-268.fits",
+  "sha256": "2e1f15523df77d0a0fa82c38213ed992e9c7da75abb9f8934f5092209dd0fff4",
+  "date": "2026-05-18",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases."
+ }
+]

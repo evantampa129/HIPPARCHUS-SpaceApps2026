@@ -131,6 +131,28 @@ describe("first screen: five stars and their films (offline)", () => {
     await page.close();
   });
 
+  test("the other fast stars open from stored pictures, and the changing stars show their years", async () => {
+    const page = await open();
+    const asked = [];
+    page.on("request", (r) => { if (/\/explore\/resolve|\/sky\/frames/.test(r.url())) asked.push(r.url()); });
+    for (const [id, name] of [["kapteyn", "Kapteyn"], ["wolf359", "Wolf 359"], ["luhman16", "Luhman 16"]]) {
+      await page.getByTestId(`fast-${id}`).click();
+      await page.waitForFunction((n) => document.querySelector('[data-testid="motion-frame"]')?.alt.startsWith(n), name, { timeout: 30000 });
+      assert.match(await page.getByTestId("fast-note").innerText(), /not one of the challenge's five targets/);
+      assert.equal(await page.getByTestId("sky-words").count(), 0);
+    }
+    assert.deepEqual(asked, []);
+    await page.getByTestId("sky-target-rw_aur").click();
+    await page.getByTestId("brightness").waitFor();
+    assert.equal(await page.locator("#sky-h").innerText(), "See what changed.");
+    assert.ok(await page.getByTestId("brightness-spherex").count() > 0);
+    assert.equal(await page.getByTestId("fast-note").count(), 0);
+    await page.getByTestId("sky-target-barnard").click();
+    await page.getByTestId("motion-frame").waitFor();
+    assert.equal(await page.getByTestId("brightness").count(), 0);
+    await page.close();
+  });
+
   test("the places still to be filled are named on a preview copy only", async () => {
     const page = await open();
     await page.goto(suite.base + "/#about");
