@@ -4,7 +4,7 @@ import FoolUs from "./FoolUs";
 import { BADGE_MARK, SOURCE, WORDS, type Answer, type Badge, type Cause } from "./journeyText";
 
 // Written mostly by an AI coding assistant (Anthropic Claude).
-// "Make a false discovery", the student journey: Look, Guess, Learn why, Score, Help. Every number and every correct answer comes from
+// "Make a false discovery", the student journey: Guess, Learn why, Score, Help. Every number and every correct answer comes from
 // public/fooled/data.json (backend/scripts/make_fooled.py reads it from the stored evidence). Progress and score stay in this browser only.
 
 export interface JourneyPair {
@@ -16,12 +16,12 @@ export type FooledData = {
   counts: { clean_pairs: number; naive_changes: number; naive_changes_in_refused_pairs: number; naive_changes_in_comparison_pairs: number };
 };
 
-type Screen = "look" | "guess" | "why" | "score" | "big" | "help" | "fool";
+type Screen = "guess" | "why" | "score" | "big" | "help" | "fool";
 interface Saved { screen: Screen; i: number; answers: Answer[] }
 
 const KEY = "hipparchus.journey";
-const FRESH: Saved = { screen: "look", i: 0, answers: [] };
-const SCREENS: Screen[] = ["look", "guess", "why", "score", "big", "help", "fool"];
+const FRESH: Saved = { screen: "guess", i: 0, answers: [] };
+const SCREENS: Screen[] = ["guess", "why", "score", "big", "help", "fool"];
 const restore = (): Saved => {
   try {
     const s = JSON.parse(window.localStorage.getItem(KEY) ?? "") as Saved;
@@ -32,31 +32,6 @@ const restore = (): Saved => {
 
 const file = (name: string) => `${import.meta.env.BASE_URL}fooled/${name}`;
 const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** LOOK: the stored film of Barnard's Star, about ten seconds, with a circle that stays in the middle. */
-function Look({ alt }: { alt: string }) {
-  const [frames, setFrames] = useState<{ png: string; first_date: string }[]>([]);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const ac = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}sky/barnard.json`, { signal: ac.signal }).then((r) => (r.ok ? r.json() : Promise.reject(new Error()))).then((f) => setFrames(f.visits))
-      .catch(() => { /* the words still say what happens */ });
-    return () => ac.abort();
-  }, []);
-  useEffect(() => {
-    if (frames.length < 2) return;
-    if (reducedMotion()) { setI(frames.length - 1); return; }
-    const t = window.setInterval(() => setI((v) => (v + 1) % frames.length), Math.round(10000 / frames.length));
-    return () => window.clearInterval(t);
-  }, [frames.length]);
-  const f = frames[i];
-  return (
-    <figure className="journey-look" data-testid="journey-look">
-      {f ? <div className="journey-film"><img src={f.png} alt={alt} width={320} height={320} /><span className="sky-mark" aria-hidden="true" /></div> : <div className="journey-film skeleton" />}
-      <figcaption>{SOURCE}{f ? ` · ${f.first_date}` : ""}</figcaption>
-    </figure>
-  );
-}
 
 /** Three small moving drawings. They explain an idea; they are not data. */
 function Drawing({ kind, caption, label }: { kind: "wavelength" | "saturation" | "calibration"; caption: string; label: string }) {
@@ -113,7 +88,7 @@ export default function Fooled({ onBack, classroomOn = false, dois }: { onBack: 
   const score = pairs.reduce((n, p, i) => n + (s.answers[i] === p.answer ? 1 : 0), 0);
   const answer = (a: Answer) => { const answers = s.answers.slice(0, s.i); answers[s.i] = a; go({ screen: "why", answers }); };
   const onward = () => (s.i + 1 < pairs.length ? go({ screen: "guess", i: s.i + 1 }) : go({ screen: "score" }));
-  const title = s.screen === "look" ? w.look.title : s.screen === "guess" ? w.guess.question : s.screen === "score" ? w.score.title(score, pairs.length) : s.screen === "big" ? w.big.title : s.screen === "fool" ? w.help.fool : w.help.title;
+  const title = s.screen === "guess" ? w.guess.question : s.screen === "score" ? w.score.title(score, pairs.length) : s.screen === "big" ? w.big.title : s.screen === "fool" ? w.help.fool : w.help.title;
   const marks = choice && choice.i === s.i ? choice.on : pair?.cause === "saturation";
   const taken = (side: "a" | "b") => {
     const day = side === "a" ? pair!.date_a : pair!.date_b;
@@ -132,18 +107,12 @@ export default function Fooled({ onBack, classroomOn = false, dois }: { onBack: 
     <section className="card fooled journey" data-testid="fooled" aria-labelledby="fooled-h">
       <div className="journey-bar">
         <button type="button" className="btn" data-testid="fooled-back" aria-label={w.exit} title={w.exit} onClick={onBack}><span aria-hidden="true">←</span></button>
-        {s.screen !== "look" && <button type="button" className="btn" data-testid="journey-restart" aria-label={w.help.again} title={w.help.again} onClick={() => go({ screen: "look", i: 0, answers: [] })}><span aria-hidden="true">↺</span></button>}
+        {!(s.screen === "guess" && s.i === 0) && <button type="button" className="btn" data-testid="journey-restart" aria-label={w.help.again} title={w.help.again} onClick={() => go({ screen: "guess", i: 0, answers: [] })}><span aria-hidden="true">↺</span></button>}
       </div>
       {failed && <p role="alert">The stored pictures could not be loaded.</p>}
       {data && pair && <>
         {s.screen === "guess" && <p className="hint" data-testid="fooled-step">{w.of(s.i + 1, pairs.length)} · {pair.name}</p>}
         <h2 id="fooled-h" ref={head} tabIndex={-1} data-testid="journey-title">{s.screen === "why" ? <BadgeMark badge={pair.badge} /> : title}</h2>
-
-        {s.screen === "look" && <>
-          <p data-testid="fooled-text">{w.look.text}</p>
-          <Look alt={w.look.alt} />
-          <p><button type="button" className="btn primary" data-testid="fooled-next" onClick={() => go({ screen: "guess", i: 0, answers: [] })}>{w.look.go}</button></p>
-        </>}
 
         {s.screen === "guess" && <>
           <div className="fooled-pictures">

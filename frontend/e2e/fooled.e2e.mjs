@@ -1,8 +1,9 @@
 // Written mostly by an AI coding assistant (Anthropic Claude).
-// "Can you spot the false discovery?": the student journey (Look, Guess, Learn why, Score, The big picture, Help), offline, on a phone and a wide
+// "Can you spot the false discovery?": the student journey (Guess, Learn why, Score, The big picture, Help), offline, on a phone and a wide
 // screen, in both themes, by mouse and by keyboard.
 // RULE CHANGE (owner, student journey): this file held the four-step exercise; stored pairs with a guess each replace it (four since the owner asked
-// that every star be seen by eye). The whole walk, Look to Help, stays within 350 words as counted below. Every answer and
+// that every star be seen by eye). The whole walk, first pair to Help, stays within 350 words as counted below. Every answer and
+// RULE CHANGE (owner, final order 7): the Look screen is gone, the journey opens on the first pair.
 // number is read from the same data files the page shows, and the axe, sideways-scroll, button-size and focus rules are kept.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -47,7 +48,7 @@ describe("the false discovery journey (offline, stored pairs)", () => {
   };
 
   for (const theme of ["light", "dark"]) for (const [width, height] of [[390, 844], [1280, 800]]) {
-    test(`look, four guesses, why, score, big picture, help (${theme}, ${width} px)`, async () => {
+    test(`four guesses, why, score, big picture, help (${theme}, ${width} px)`, async () => {
       const page = await open(width, height, theme);
       const at = `${theme}-${width}`;
       // Every word the walk puts on the screen, screen by screen (the hidden numbers fold, the optional "Can you fool" and an opened dot are not on the walk).
@@ -61,9 +62,6 @@ describe("the false discovery journey (offline, stored pairs)", () => {
         before = new Set(lines);
       };
       assert.equal(await page.getByRole("complementary", { name: /Data provenance/ }).count(), 0, "provenance only at the end");
-      await count();
-      await check(page, `${at}-0-look`);
-      await page.getByTestId("fooled-next").click();
       for (const [i, p] of data.journey.entries()) {
         assert.match(await page.getByTestId("fooled-step").innerText(), new RegExp(`^${i + 1} of ${data.journey.length} ·`));
         // Red marks only where ignored pixels are the reason, until the visitor asks for them.
@@ -136,8 +134,6 @@ describe("the false discovery journey (offline, stored pairs)", () => {
     const page = await open(1280, 800);
     const press = async (testid) => { await page.getByTestId(testid).focus(); await page.keyboard.press("Enter"); };
     const focused = () => page.evaluate(() => document.activeElement?.getAttribute("data-testid"));
-    await press("fooled-next");
-    assert.equal(await focused(), "journey-title");
     const first = data.journey[0];
     const wrong = Object.keys(WORD).find((a) => a !== first.answer);
     await press(`answer-${wrong}`);
@@ -155,7 +151,6 @@ describe("the false discovery journey (offline, stored pairs)", () => {
 
   test("with less motion asked for, the drawings stand still and the dots leave at once", async () => {
     const page = await open(390, 844, "dark", "reduce");
-    await page.getByTestId("fooled-next").click();
     await page.getByTestId(`answer-${data.journey[0].answer}`).click();
     assert.equal(await page.evaluate(() => document.querySelector(".journey-draw").getAnimations({ subtree: true }).length), 0);
     await page.evaluate(() => window.localStorage.setItem("hipparchus.journey", JSON.stringify({ screen: "big", i: 3, answers: [] })));

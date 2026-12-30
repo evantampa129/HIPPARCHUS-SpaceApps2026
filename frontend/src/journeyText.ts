@@ -12,7 +12,6 @@ export const SOURCE = "NASA SPHEREx";
 
 export interface Words {
   exit: string; next: string; of: (i: number, n: number) => string;
-  look: { title: string; text: string; go: string; alt: string };
   guess: { title: string; question: string; subtract: string; first: string; second: string; ignored: string; moves: string };
   answers: Record<Answer, string>;
   badge: string;
@@ -28,7 +27,6 @@ export interface Words {
 
 export const WORDS: Words = {
   exit: "Exit", next: "Next", of: (i, n) => `${i} of ${n}`,
-  look: { title: "Look", text: "Watch Barnard's Star move up inside the circle.", go: "Start guessing", alt: "Barnard's Star moving up, north, inside a fixed circle" },
   guess: { title: "Guess", question: "Did this star change?", subtract: "Second minus first", first: "First picture", second: "Second picture", ignored: "Show ignored pixels", moves: "It moves: second picture, higher than the circle." },
   answers: { changed: "It changed", no_change: "No clear change", cant_tell: "We can't tell" },
   badge: "Can we trust this comparison?",
