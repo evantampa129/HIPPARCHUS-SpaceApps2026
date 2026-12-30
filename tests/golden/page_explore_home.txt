@@ -42,6 +42,10 @@ Epsilon Indi B
 WISE 0855
 RW Aurigae
 R Draconis
+Try another fast star
+Kapteyn's Star
+Wolf 359
+Luhman 16
 More controls
 Add pictures
 WISE positions
