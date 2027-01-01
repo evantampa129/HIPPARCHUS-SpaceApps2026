@@ -1,0 +1,501 @@
+{
+ "source": "SIMBAD TAP, https://simbad.cfa.harvard.edu/simbad/sim-tap/sync",
+ "retrieved": "2026-12-16",
+ "frame": "ICRS, epoch J2000, proper motion in mas/yr (pmRA includes cos dec)",
+ "note": "Positions and proper motions are read from SIMBAD by this script, never typed. Names the service did not find are listed in `missing`.",
+ "missing": [
+  "Gaia DR3 15637976759168"
+ ],
+ "entries": [
+  {
+   "simbad_id": "V* RW Aur",
+   "otype": "TT*",
+   "ra_j2000": 76.95652603458333,
+   "dec_j2000": 30.401438173888888,
+   "pm_ra_masyr": 7.23,
+   "pm_dec_masyr": -20.33,
+   "names": [
+    "HD 240764",
+    "HIP 23873",
+    "RW Aur",
+    "RW Aurigae",
+    "V* RW Aur",
+    "WISE J050749.55+302404.9",
+    "WISEA J050749.54+302404.7"
+   ]
+  },
+  {
+   "simbad_id": "NAME Barnard's star",
+   "otype": "BY*",
+   "ra_j2000": 269.4520769586187,
+   "dec_j2000": 4.693364966576667,
+   "pm_ra_masyr": -801.551,
+   "pm_dec_masyr": 10362.394,
+   "names": [
+    "Barnard Star",
+    "Barnard's Star",
+    "Barnards Star",
+    "GJ 699",
+    "Gaia DR3 4472832130942575872",
+    "HIP 87937",
+    "NAME Barnard Star",
+    "NAME Barnard's star",
+    "V* V2500 Oph",
+    "WISEA J175747.94+044323.8"
+   ]
+  },
+  {
+   "simbad_id": "WISEA J085510.74-071442.5",
+   "otype": "BD*",
+   "ra_j2000": 133.81890825,
+   "dec_j2000": -7.247048000000001,
+   "pm_ra_masyr": -8123.7,
+   "pm_dec_masyr": 673.2,
+   "names": [
+    "WISE 0855",
+    "WISE 0855-0714",
+    "WISE J0855-0714",
+    "WISE J085510.83-071442.5",
+    "WISEA J085510.74-071442.5"
+   ]
+  },
+  {
+   "simbad_id": "V* T Tau",
+   "otype": "TT*",
+   "ra_j2000": 65.49763328083,
+   "dec_j2000": 19.535120109259996,
+   "pm_ra_masyr": 11.682,
+   "pm_dec_masyr": -14.341,
+   "names": [
+    "Gaia DR3 48192969034959232",
+    "HD 284419",
+    "HIP 20390",
+    "NAME T Tau A",
+    "NAME T Tau IRC",
+    "NAME T Tau N",
+    "NAME T Tau S",
+    "T Tau",
+    "V* T Tau",
+    "WISE J042159.44+193205.9",
+    "WISE J042159.45+193205.9"
+   ]
+  },
+  {
+   "simbad_id": "HD  10069",
+   "otype": "SB*",
+   "ra_j2000": 24.354305332789995,
+   "dec_j2000": -45.677881865959996,
+   "pm_ra_masyr": 25.404,
+   "pm_dec_masyr": 20.479,
+   "names": [
+    "Gaia DR3 4955371367334610048",
+    "HD  10069",
+    "HIP 7562",
+    "WASP 18",
+    "WASP-18",
+    "WASP-18A"
+   ]
+  },
+  {
+   "simbad_id": "V* RU Lup",
+   "otype": "TT*",
+   "ra_j2000": 239.17629528837995,
+   "dec_j2000": -37.82096498525,
+   "pm_ra_masyr": -11.457,
+   "pm_dec_masyr": -23.211,
+   "names": [
+    "Gaia DR3 6010114558131195392",
+    "HD 142560",
+    "HIP 78094",
+    "RU Lup",
+    "V* RU Lup",
+    "WISE J155642.30-374915.7",
+    "WISEA J155642.30-374915.7"
+   ]
+  },
+  {
+   "simbad_id": "WASP-12",
+   "otype": "*",
+   "ra_j2000": 97.63665253848,
+   "dec_j2000": 29.67229541735001,
+   "pm_ra_masyr": -1.519,
+   "pm_dec_masyr": -6.761,
+   "names": [
+    "Gaia DR3 3435282862461427072",
+    "NAME Bergfors-6",
+    "WASP 12",
+    "WASP-12"
+   ]
+  },
+  {
+   "simbad_id": "V* SU Aur",
+   "otype": "Or*",
+   "ra_j2000": 73.99744453023,
+   "dec_j2000": 30.56708322447,
+   "pm_ra_masyr": 4.185,
+   "pm_dec_masyr": -24.304,
+   "names": [
+    "Gaia DR3 157010573981545344",
+    "HD 282624",
+    "HIP 22925",
+    "SU Aur",
+    "V* SU Aur",
+    "WISE J045559.39+303401.4",
+    "WISE J045559.40+303401.4"
+   ]
+  },
+  {
+   "simbad_id": "* alf Lyr",
+   "otype": "dS*",
+   "ra_j2000": 279.234734787025,
+   "dec_j2000": 38.783688956244,
+   "pm_ra_masyr": 200.94,
+   "pm_dec_masyr": 286.23,
+   "names": [
+    "*   3 Lyr",
+    "* alf Lyr",
+    "GJ 721",
+    "GJ 721.0",
+    "HD 172167",
+    "HIP 91262",
+    "HR  7001",
+    "NAME Vega",
+    "V* alf Lyr",
+    "Vega",
+    "WISE J183656.49+384703.9",
+    "alpha Lyrae"
+   ]
+  },
+  {
+   "simbad_id": "* alf UMi",
+   "otype": "cC*",
+   "ra_j2000": 37.954560670189856,
+   "dec_j2000": 89.26410896994187,
+   "pm_ra_masyr": 44.48,
+   "pm_dec_masyr": -11.85,
+   "names": [
+    "*   1 UMi",
+    "* alf UMi",
+    "HD   8890",
+    "HIP 11767",
+    "HR   424",
+    "NAME Lodestar",
+    "NAME North Star",
+    "NAME Polaris",
+    "Polaris",
+    "V* alf UMi",
+    "alpha Ursae Minoris"
+   ]
+  },
+  {
+   "simbad_id": "* alf Ori",
+   "otype": "s*r",
+   "ra_j2000": 88.79293899077537,
+   "dec_j2000": 7.407063995272694,
+   "pm_ra_masyr": 27.54,
+   "pm_dec_masyr": 11.3,
+   "names": [
+    "*  58 Ori",
+    "* alf Ori",
+    "Betelgeuse",
+    "HD  39801",
+    "HIP 27989",
+    "HR  2061",
+    "NAME Betelgeuse",
+    "V* alf Ori",
+    "alpha Orionis"
+   ]
+  },
+  {
+   "simbad_id": "* alf CMa",
+   "otype": "SB*",
+   "ra_j2000": 101.28715533333335,
+   "dec_j2000": -16.71611586111111,
+   "pm_ra_masyr": -546.01,
+   "pm_dec_masyr": -1223.07,
+   "names": [
+    "*   9 CMa",
+    "* alf CMa",
+    "* alf CMa A",
+    "GJ 244 A",
+    "HD  48915",
+    "HD  48915A",
+    "HIP 32349",
+    "HR  2491",
+    "NAME Sirius",
+    "NAME Sirius A",
+    "Sirius",
+    "alpha Canis Majoris"
+   ]
+  },
+  {
+   "simbad_id": "NAME Proxima Centauri",
+   "otype": "PM*",
+   "ra_j2000": 217.42894222160578,
+   "dec_j2000": -62.67949018907555,
+   "pm_ra_masyr": -3781.741,
+   "pm_dec_masyr": 769.465,
+   "names": [
+    "* alf Cen C",
+    "GJ 551",
+    "Gaia DR3 5853498713190525696",
+    "HIP 70890",
+    "NAME Proxima",
+    "NAME Proxima Cen",
+    "NAME Proxima Centauri",
+    "Proxima Cen",
+    "Proxima Centauri",
+    "V* V645 Cen",
+    "WISEA J142937.35-624038.3"
+   ]
+  },
+  {
+   "simbad_id": "V* YZ Ari",
+   "otype": "OH*",
+   "ra_j2000": 44.36451232797,
+   "dec_j2000": 11.30157275314,
+   "pm_ra_masyr": 4.485,
+   "pm_dec_masyr": -7.364,
+   "names": [
+    "Gaia DR3 27439175960164352",
+    "V* YZ Ari",
+    "WISE J025727.51+111805.2",
+    "WISEA J025727.48+111805.8"
+   ]
+  },
+  {
+   "simbad_id": "V* UY Tau",
+   "otype": "Mi*",
+   "ra_j2000": 58.59827628149,
+   "dec_j2000": 16.01725630193,
+   "pm_ra_masyr": 5.431,
+   "pm_dec_masyr": -0.819,
+   "names": [
+    "Gaia DR3 40368711150420096",
+    "V* UY Tau",
+    "WISE J035423.58+160101.9",
+    "WISEA J035423.59+160102.1"
+   ]
+  },
+  {
+   "simbad_id": "V* V1100 Tau",
+   "otype": "Mi*",
+   "ra_j2000": 65.35579981269,
+   "dec_j2000": 20.266423777059998,
+   "pm_ra_masyr": 5.016,
+   "pm_dec_masyr": -12.784,
+   "names": [
+    "Gaia DR3 49122537397324032",
+    "V* V1100 Tau",
+    "WISE J042125.39+201559.0",
+    "WISEA J042125.41+201559.1"
+   ]
+  },
+  {
+   "simbad_id": "IRAS 03339+1931",
+   "otype": "Mi*",
+   "ra_j2000": 54.2011404887,
+   "dec_j2000": 19.68872211769,
+   "pm_ra_masyr": -0.356,
+   "pm_dec_masyr": -0.675,
+   "names": [
+    "Gaia DR3 57252158869025792",
+    "IRAS 03339+1931",
+    "WISE J033648.28+194119.4",
+    "WISEA J033648.30+194119.3"
+   ]
+  },
+  {
+   "simbad_id": "V* RT Ari",
+   "otype": "Mi*",
+   "ra_j2000": 46.349639277920005,
+   "dec_j2000": 19.5305047682,
+   "pm_ra_masyr": 2.077,
+   "pm_dec_masyr": -6.036,
+   "names": [
+    "Gaia DR3 60096075758908288",
+    "V* RT Ari",
+    "WISE J030523.93+193150.0",
+    "WISEA J030523.92+193149.9"
+   ]
+  },
+  {
+   "simbad_id": "V* SX Tau",
+   "otype": "Mi*",
+   "ra_j2000": 58.267821573,
+   "dec_j2000": 25.544554017720003,
+   "pm_ra_masyr": 2.778,
+   "pm_dec_masyr": -0.549,
+   "names": [
+    "Gaia DR3 67292314941931520",
+    "V* SX Tau",
+    "WISE J035304.29+253240.2",
+    "WISEA J035304.29+253240.6"
+   ]
+  },
+  {
+   "simbad_id": "V* Z Tri",
+   "otype": "Mi*",
+   "ra_j2000": 31.96225666166,
+   "dec_j2000": 27.937520361580003,
+   "pm_ra_masyr": 0.134,
+   "pm_dec_masyr": -4.535,
+   "names": [
+    "Gaia DR3 107473451979882496",
+    "V* Z Tri",
+    "WISE J020750.93+275615.2",
+    "WISEA J020750.94+275615.1"
+   ]
+  },
+  {
+   "simbad_id": "V* Z Ari",
+   "otype": "Mi*",
+   "ra_j2000": 47.04905778217,
+   "dec_j2000": 26.98773837204,
+   "pm_ra_masyr": 3.217,
+   "pm_dec_masyr": -1.891,
+   "names": [
+    "Gaia DR3 115567094512098688",
+    "V* Z Ari",
+    "WISE J030811.80+265916.1",
+    "WISEA J030811.79+265915.9"
+   ]
+  },
+  {
+   "simbad_id": "V* IR Tau",
+   "otype": "Mi*",
+   "ra_j2000": 67.77114315378,
+   "dec_j2000": 20.668234204309996,
+   "pm_ra_masyr": 5.477,
+   "pm_dec_masyr": -4.793,
+   "names": [
+    "Gaia DR3 144334338784885120",
+    "V* IR Tau",
+    "WISE J043105.08+204005.6",
+    "WISEA J043105.06+204005.6"
+   ]
+  },
+  {
+   "simbad_id": "V* AO Tau",
+   "otype": "Mi*",
+   "ra_j2000": 72.43581571348,
+   "dec_j2000": 28.34143981195,
+   "pm_ra_masyr": 3.98,
+   "pm_dec_masyr": -3.39,
+   "names": [
+    "Gaia DR3 155119310903557760",
+    "V* AO Tau",
+    "WISE J044944.59+282029.1",
+    "WISEA J044944.60+282029.2"
+   ]
+  },
+  {
+   "simbad_id": "TYC   55-28-1",
+   "otype": "PM*",
+   "ra_j2000": 45.16497959716,
+   "dec_j2000": 0.20028957677,
+   "pm_ra_masyr": 6.626,
+   "pm_dec_masyr": -53.319,
+   "names": [
+    "Gaia DR3 9281425163264",
+    "TYC   55-28-1"
+   ]
+  },
+  {
+   "simbad_id": "BD-00   476",
+   "otype": "*",
+   "ra_j2000": 45.13604113549,
+   "dec_j2000": 0.33504937159000003,
+   "pm_ra_masyr": -0.711,
+   "pm_dec_masyr": -1.412,
+   "names": [
+    "BD-00   476",
+    "Gaia DR3 15741055975040"
+   ]
+  },
+  {
+   "simbad_id": "TYC   55-1191-1",
+   "otype": "*",
+   "ra_j2000": 45.08614274137,
+   "dec_j2000": 0.24883107148999997,
+   "pm_ra_masyr": 2.897,
+   "pm_dec_masyr": -1.385,
+   "names": [
+    "Gaia DR3 13301514552192",
+    "TYC   55-1191-1"
+   ]
+  },
+  {
+   "simbad_id": "BD-00   477",
+   "otype": "Em*",
+   "ra_j2000": 45.14160217841,
+   "dec_j2000": 0.35991843254,
+   "pm_ra_masyr": -53.79,
+   "pm_dec_masyr": -72.076,
+   "names": [
+    "BD-00   477",
+    "Gaia DR3 16531329957376"
+   ]
+  },
+  {
+   "simbad_id": "BD-00   478",
+   "otype": "Em*",
+   "ra_j2000": 45.15286158953,
+   "dec_j2000": 0.3863528697,
+   "pm_ra_masyr": 23.343,
+   "pm_dec_masyr": -2.42,
+   "names": [
+    "BD-00   478",
+    "Gaia DR3 16733192740608"
+   ]
+  },
+  {
+   "simbad_id": "TYC   55-912-1",
+   "otype": "Em*",
+   "ra_j2000": 45.01016301522,
+   "dec_j2000": 0.35105928615999993,
+   "pm_ra_masyr": 25.551,
+   "pm_dec_masyr": 9.45,
+   "names": [
+    "Gaia DR3 26834955821312",
+    "TYC   55-912-1"
+   ]
+  },
+  {
+   "simbad_id": "TYC   48-1139-1",
+   "otype": "*",
+   "ra_j2000": 44.97461580615,
+   "dec_j2000": 0.47357576062000006,
+   "pm_ra_masyr": 10.42,
+   "pm_dec_masyr": -24.871,
+   "names": [
+    "Gaia DR3 33264522507136",
+    "TYC   48-1139-1"
+   ]
+  },
+  {
+   "simbad_id": "TOI-2432",
+   "otype": "*",
+   "ra_j2000": 45.11278273545,
+   "dec_j2000": 0.38089460297000005,
+   "pm_ra_masyr": -0.969,
+   "pm_dec_masyr": -12.269,
+   "names": [
+    "Gaia DR3 16870631694208",
+    "TOI-2432"
+   ]
+  },
+  {
+   "simbad_id": "TYC   55-788-1",
+   "otype": "SB*",
+   "ra_j2000": 45.30503825608001,
+   "dec_j2000": 0.73608636499,
+   "pm_ra_masyr": 3.31,
+   "pm_dec_masyr": 1.594,
+   "names": [
+    "Gaia DR3 66627828480768",
+    "TYC   55-788-1"
+   ]
+  }
+ ]
+}

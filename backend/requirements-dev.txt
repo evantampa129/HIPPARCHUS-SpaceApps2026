@@ -1,0 +1,6 @@
+# Development-only tools (never needed at runtime), installed into the project's own virtualenv on 28 Nov 2026 with the owner's authorisation.
+# Exact versions that were installed and used:
+ruff==0.17.6
+mypy==2.4.1
+hypothesis==6.170.23
+pytest-cov==7.1.0
