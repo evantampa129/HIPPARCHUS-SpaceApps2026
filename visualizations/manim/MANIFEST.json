@@ -1,0 +1,884 @@
+{
+ "what": "HIPPARCHUS Manim scenes M01-M20",
+ "label_types": [
+  "DATA-DRIVEN",
+  "SIMULATED",
+  "CONCEPTUAL",
+  "HISTORICAL ILLUSTRATION",
+  "EXPERIMENTAL"
+ ],
+ "scenes": [
+  {
+   "scene": "M01",
+   "module": "scenes/m01_ancient_sky.py",
+   "class": "M01AncientSky",
+   "title": "From the ancient sky to a coordinate grid",
+   "labels": [
+    "CONCEPTUAL"
+   ],
+   "source_line": "Geometry and schematic chart by HIPPARCHUS · target RA/Dec from submission/evidence",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    },
+    {
+     "file": "submission/evidence/barnard_spherex-d6.json",
+     "sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f"
+    },
+    {
+     "file": "submission/evidence/wise0855_spherex-d6.json",
+     "sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m01_ancient_sky.mp4",
+     "bytes": 454371,
+     "sha256": "8e3193c1ccf13e784cf173181694364cf36aed865f622a2e08c044c184cd5f7e"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m01_ancient_sky.png",
+     "bytes": 590840,
+     "sha256": "227868ecc6b26c79d6a2ae4a31348a4b99b02e36ebe646fefebfee7d42fb3b7a"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m01_ancient_sky.mp4",
+     "bytes": 175902,
+     "sha256": "379c71a82968401b25e982955e8c0546b140182e644f982ddc3f9209cf84c100"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m01_ancient_sky_poster.png",
+     "bytes": 308565,
+     "sha256": "39351e796a65edb303eef662f0c523119d611eddd41b21d81695f89a39a19617"
+    }
+   },
+   "duration_s": 6.8,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M02",
+   "module": "scenes/m02_filters.py",
+   "class": "M02Filters",
+   "title": "Same star, two wavelengths: when can we compare?",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · compat_check.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/compat_check.json",
+     "sha256": "f14bf2fec4a41021e11daf155c9ce4548980e60d667fa91f521f6bb166f28e76"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m02_filters.mp4",
+     "bytes": 509958,
+     "sha256": "b3e652a7d4b09271cd7c1c7456230cc4f7df2f4fcdbc6a6614632b2544b2645f"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m02_filters.png",
+     "bytes": 693130,
+     "sha256": "bc63d6080c7e94cfa2392fcac59a6581dbc127fbb2aef25fb78137460acc9667"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m02_filters.mp4",
+     "bytes": 156961,
+     "sha256": "8303764b504e004ed9b64e743fbeec9b8ff5bd79c2a3fd6cba68e27b97a31570"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m02_filters_poster.png",
+     "bytes": 364586,
+     "sha256": "01c26ca12b682483f89e0712166be2a3d88f013da41c23f20029c7ceda15dca1"
+    }
+   },
+   "duration_s": 6.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M03",
+   "module": "scenes/m03_aperture.py",
+   "class": "M03Aperture",
+   "title": "Aperture photometry on real SPHEREx pixels",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1, NASA/IPAC IRSA · cutout SHA-256 in rw_aur_spherex-d1.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    }
+   ],
+   "derived_inputs": [
+    {
+     "path": "visualizations/manim/data/rw_aur_pixels.json",
+     "bytes": 22792,
+     "sha256": "bb3a425646466de39e3d77406a2bf21e9f33b52de53b901acc493a754bd8afa8",
+     "from": "tools/extract_pixels.py (real cached cutout, checksum-checked)"
+    }
+   ],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m03_aperture.mp4",
+     "bytes": 494615,
+     "sha256": "7353e8776aa0058bae625473f3cb2b85ca3caea16daf88d13bcff3de8d6386d0"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m03_aperture.png",
+     "bytes": 599472,
+     "sha256": "c3485f24a55aa02ae86eba556ee2e5fd8ca9b9b464e7a17434e3ff0d24dca96f"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m03_aperture.mp4",
+     "bytes": 147079,
+     "sha256": "314624665f3eaf3e9f0fbfacc27a80f4edbf67e629bfabd6fe4905a9dd3d8f65"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m03_aperture_poster.png",
+     "bytes": 334305,
+     "sha256": "1674678dccd5370e7c33d815ed64de724d636ba631073bc32610a06ceb424bc7"
+    }
+   },
+   "duration_s": 6.3,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M04",
+   "module": "scenes/m04_epsf.py",
+   "class": "M04EPSF",
+   "title": "Second measurement: ePSF fit on native pixels",
+   "labels": [
+    "DATA-DRIVEN",
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1, NASA/IPAC IRSA · SPHEREx ePSF calibration · epsf_check.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/epsf_check.json",
+     "sha256": "63a17ab5c79fdb9372fa0e3a78ee226bd4800090950e21d408bf7eb711473bd4"
+    }
+   ],
+   "derived_inputs": [
+    {
+     "path": "visualizations/manim/data/rw_aur_pixels.json",
+     "bytes": 22792,
+     "sha256": "bb3a425646466de39e3d77406a2bf21e9f33b52de53b901acc493a754bd8afa8",
+     "from": "tools/extract_pixels.py (real cached cutout, checksum-checked)"
+    }
+   ],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m04_epsf.mp4",
+     "bytes": 429274,
+     "sha256": "7fc0c1a0d4b24dc5ad18cd573a201b0bef60746b1c69e6045783f7f100abda4b"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m04_epsf.png",
+     "bytes": 572462,
+     "sha256": "1ed8d3a23d9a41eeb71f643e0614ef720e18dfadb1cc897b9dd5f41d4f91ac29"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m04_epsf.mp4",
+     "bytes": 159796,
+     "sha256": "ae348ccd054495183432b412dc0b48b1b9a5d668aaabc8b6c721665bfe473552"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m04_epsf_poster.png",
+     "bytes": 324953,
+     "sha256": "070d5f48c4fd5ca4094daa1ab8b851cd8c7d283f1a39e4ed338909b4f3e84e1a"
+    }
+   },
+   "duration_s": 6.1,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M05",
+   "module": "scenes/m05_fingerprint.py",
+   "class": "M05Fingerprint",
+   "title": "Stability Fingerprint",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · robustness_current_floor.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/robustness_current_floor.json",
+     "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m05_fingerprint.mp4",
+     "bytes": 455680,
+     "sha256": "0a6ff5201f625fce9d95e7dccdfc2cc2e47c16697f300815664af79a5b581f4a"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m05_fingerprint.png",
+     "bytes": 531094,
+     "sha256": "fa59be5dec98c7c1508b39c81596a7552ddc1b660150686bc53ae1d09a567287"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m05_fingerprint.mp4",
+     "bytes": 135225,
+     "sha256": "25a17a7b17e3721230a88440f4ad1da02e26e377eccbf8bdc6c13f2694f83793"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m05_fingerprint_poster.png",
+     "bytes": 293900,
+     "sha256": "1e35ebe0b78e35f8e36f852b347a6fd396eeb2ac81e2d827c17826395d71e66b"
+    }
+   },
+   "duration_s": 7.5,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M06",
+   "module": "scenes/m06_kleopatra.py",
+   "class": "M06Kleopatra",
+   "title": "Moving-object check: (216) Kleopatra vs JPL Horizons",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1, NASA/IPAC IRSA · JPL Horizons, observer = SPHEREx · motion_check.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/motion_check.json",
+     "sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m06_kleopatra.mp4",
+     "bytes": 354480,
+     "sha256": "c3b0eb4a8200f09d5adf9c4f6baff1d48dd6aeae47587aa31046004611555632"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m06_kleopatra.png",
+     "bytes": 501569,
+     "sha256": "3982b57f93ceebb18031839aa1b9926ee7e246cd4763bf8b4325f7fe35153c24"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m06_kleopatra.mp4",
+     "bytes": 135351,
+     "sha256": "04e176a461319635a4b35b69009e69c3484f6f8ba5fe91835a8bb59c1a4cbfba"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m06_kleopatra_poster.png",
+     "bytes": 264671,
+     "sha256": "dbdbef08c957bf4cfb3be0f39bda68bcbaaa17d7bcf270a2796a7f5606586030"
+    }
+   },
+   "duration_s": 6.8,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M07",
+   "module": "scenes/m07_shift_stack.py",
+   "class": "M07ShiftStack",
+   "title": "Planet X idea: shift-and-stack over trial velocities",
+   "labels": [
+    "CONCEPTUAL",
+    "SIMULATED"
+   ],
+   "source_line": "SIMULATED noise, stars and mover generated by HIPPARCHUS · no archive data shown",
+   "evidence": [],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m07_shift_stack.mp4",
+     "bytes": 512745,
+     "sha256": "12ce3468f8de51138b7a92256ee558de34caf083c880da41a716a845ee137a72"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m07_shift_stack.png",
+     "bytes": 662474,
+     "sha256": "d0f433f49eff309c708abb21ee6761c8aec9ec1474b7dde09dc763c663428ee3"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m07_shift_stack.mp4",
+     "bytes": 160979,
+     "sha256": "3c3e46fb2519a57e619723f9f30cc8e565a5111ad8766948f882a3cfcc4a6013"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m07_shift_stack_poster.png",
+     "bytes": 390192,
+     "sha256": "a9dad92fc15c2da2d7c41a0557738826c32f9b269e681c503aad285f5017088d"
+    }
+   },
+   "duration_s": 6.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M08",
+   "module": "scenes/m08_falsification.py",
+   "class": "M08Falsification",
+   "title": "Observe → Verify → Challenge → Explain",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · Barnard, RW Aur, robustness (current floors) · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/barnard_spherex-d6.json",
+     "sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f"
+    },
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    },
+    {
+     "file": "submission/evidence/robustness_current_floor.json",
+     "sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f"
+    },
+    {
+     "file": "submission/evidence/epsf_check.json",
+     "sha256": "63a17ab5c79fdb9372fa0e3a78ee226bd4800090950e21d408bf7eb711473bd4"
+    },
+    {
+     "file": "submission/evidence/compat_check.json",
+     "sha256": "f14bf2fec4a41021e11daf155c9ce4548980e60d667fa91f521f6bb166f28e76"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m08_falsification.mp4",
+     "bytes": 409975,
+     "sha256": "6031b1f7a5639db4388817a5c8dc6515164625700f1aa1c7beeab41619b68d8c"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m08_falsification.png",
+     "bytes": 569877,
+     "sha256": "878b1849aaeec386d6cfddf9bfd5fe1c08f719f70bd5278888187ee7da669d43"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m08_falsification.mp4",
+     "bytes": 143567,
+     "sha256": "72eb4863cc8fe6ee9e37dab33507ec546acea10e6328ce605ff0493d12075ffb"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m08_falsification_poster.png",
+     "bytes": 299246,
+     "sha256": "b4b24efedfeef6845705489d9ea949caf35ce2ce467fb386b69456fecc33626e"
+    }
+   },
+   "duration_s": 6.967,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M09",
+   "module": "scenes/m09_compat_graph.py",
+   "class": "M09CompatGraph",
+   "title": "Observation Compatibility Graph",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · compat_check.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/compat_check.json",
+     "sha256": "f14bf2fec4a41021e11daf155c9ce4548980e60d667fa91f521f6bb166f28e76"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m09_compat_graph.mp4",
+     "bytes": 476465,
+     "sha256": "222064743863f7d2b01715711d9d3aff7521fc796ee4dd9a2a3d3115ea2ce849"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m09_compat_graph.png",
+     "bytes": 639639,
+     "sha256": "781ebaa6597958cbd136524138eec8f9fa639322a17a36ad7811b6a70e9dc905"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m09_compat_graph.mp4",
+     "bytes": 168176,
+     "sha256": "3b9740409337bc91e38b6aab545a6655472c946b484fbd91996a2b461f5cbdaf"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m09_compat_graph_poster.png",
+     "bytes": 345355,
+     "sha256": "73ab89c4dacc712b64a75c20c01fbd839b0049671b1ae4e786db5f2e94c6dfc3"
+    }
+   },
+   "duration_s": 6.7,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M10",
+   "module": "scenes/m10_spectral_time.py",
+   "class": "M10SpectralTime",
+   "title": "RW Aur: wavelength and flux, exposure by exposure",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m10_spectral_time.mp4",
+     "bytes": 404284,
+     "sha256": "c1ea631e79e43980b5bfa8db9f3c61ca2500f0eecd0288a8ff2f8c181ef4b3d8"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m10_spectral_time.png",
+     "bytes": 545284,
+     "sha256": "ababb67fb327728f3f227902a9122f31160e07a7ca5e25251d0a3492b5f8a061"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m10_spectral_time.mp4",
+     "bytes": 159763,
+     "sha256": "38cd4e2952a8bb92dff91d6d16a324a5d63fc6cd6c1de96bbc5b8d8c52430f11"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m10_spectral_time_poster.png",
+     "bytes": 289762,
+     "sha256": "d77cbf3d7af0d7aef3190857013bf01c75789ded0bc783776536da5eb2171653"
+    }
+   },
+   "duration_s": 5.3,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M11",
+   "module": "scenes/m11_change_real.py",
+   "class": "M11ChangeReal",
+   "title": "RW Aur: two exposures, one difference",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · cutout SHA-256 in rw_aur_spherex-d1.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    }
+   ],
+   "derived_inputs": [
+    {
+     "path": "visualizations/manim/data/rw_aur_pair.json",
+     "bytes": 50514,
+     "sha256": "85d7a46c0245909b0b243ebe7eb4da1ab19d715981414f8a8ead6aa4fed909b7",
+     "from": "tools/extract_pair.py (real cached cutouts and WCS, checksum-checked)"
+    }
+   ],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m11_change_real.mp4",
+     "bytes": 523996,
+     "sha256": "09bac8b9e17a47f8053b210e2e77de33babbad7451b5f495f7001fd5945bb097"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m11_change_real.png",
+     "bytes": 689434,
+     "sha256": "49cc8096d160935b7c40ea5af91e6205afececd2c3c01733c855fd7db3b0fb4c"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m11_change_real.mp4",
+     "bytes": 172788,
+     "sha256": "7b4487d1eee63196d4530e00b71ef465485660e6dfd95a0042de744d455ac98c"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m11_change_real_poster.png",
+     "bytes": 414270,
+     "sha256": "2d912fca8dd993af20ca6325caedb2dff69bff20d5c61219afcd96cb15e96715"
+    }
+   },
+   "duration_s": 6.1,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M12",
+   "module": "scenes/m12_wcs.py",
+   "class": "M12WCS",
+   "title": "From pixels to sky: the cutout's own WCS",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1, NASA/IPAC IRSA · cutout SHA-256 in rw_aur_spherex-d1.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    }
+   ],
+   "derived_inputs": [
+    {
+     "path": "visualizations/manim/data/rw_aur_pair.json",
+     "bytes": 50514,
+     "sha256": "85d7a46c0245909b0b243ebe7eb4da1ab19d715981414f8a8ead6aa4fed909b7",
+     "from": "tools/extract_pair.py (real cached cutouts and WCS, checksum-checked)"
+    }
+   ],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m12_wcs.mp4",
+     "bytes": 844899,
+     "sha256": "2ca766bdb2cc31f59e03aceaf86a0bc163ed4af622f8f3e4f68d2fced46560cd"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m12_wcs.png",
+     "bytes": 754190,
+     "sha256": "a9f5b759ae2089fe665524177bd4195aecc5c0e28ff528c41135c3ac59bfaeae"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m12_wcs.mp4",
+     "bytes": 313905,
+     "sha256": "209bd69b7332f6722d33866f3737583132708f6bf14adcdf7ef300a7a3b18804"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m12_wcs_poster.png",
+     "bytes": 378834,
+     "sha256": "af18e71761bdc8cd8ac5f84bf434abf2dec2f353ea8ba4c6ebea5bc513ff03c9"
+    }
+   },
+   "duration_s": 6.1,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M13",
+   "module": "scenes/m13_uncertainty.py",
+   "class": "M13Uncertainty",
+   "title": "RW Aur: how much of 175σ survives calibration?",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · rw_aur_spherex-d1.json · calibration_floor.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/rw_aur_spherex-d1.json",
+     "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad"
+    },
+    {
+     "file": "submission/evidence/calibration_floor.json",
+     "sha256": "55cc31cf569dd5caa08f2b12faa2a507bc69ac81e9fc7e827e4aefe0ff03bc78"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m13_uncertainty.mp4",
+     "bytes": 522359,
+     "sha256": "afcc6e71242173d27af486f6fd40dade84c57b7dbee8db1c9f35b9e3ee83fdd9"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m13_uncertainty.png",
+     "bytes": 566488,
+     "sha256": "651bea29b08e73497ebe709cec94fcbd8cb6434acd695a7789b8ca89d840f000"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m13_uncertainty.mp4",
+     "bytes": 170524,
+     "sha256": "11252a954332981cf238127d0c9f65dd241fce3b34c2b5e9bd81fc0e89759c5d"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m13_uncertainty_poster.png",
+     "bytes": 294253,
+     "sha256": "7518442e1f47babece54900a54203a5c00d7e57ec1aafa0d69389a1189df4e73"
+    }
+   },
+   "duration_s": 7.9,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M14",
+   "module": "scenes/m14_barnard_refusal.py",
+   "class": "M14BarnardRefusal",
+   "title": "Barnard's Star: why we refuse to compare",
+   "labels": [
+    "DATA-DRIVEN"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · barnard_spherex-d6.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/barnard_spherex-d6.json",
+     "sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m14_barnard_refusal.mp4",
+     "bytes": 521111,
+     "sha256": "f5e891d34860ab039bc30224d6efcd5a71a173df30b90779bc5273dc12a231f8"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m14_barnard_refusal.png",
+     "bytes": 678381,
+     "sha256": "23eb9787ef50ba7896c0554fe26ca7df15cea0b6bce652e26af715a559cc5654"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m14_barnard_refusal.mp4",
+     "bytes": 180267,
+     "sha256": "79213c2272f8b440db7f582ed78b4ba270b2e7232c2eacedc1dae9fb949d5712"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m14_barnard_refusal_poster.png",
+     "bytes": 366699,
+     "sha256": "02181cec73f94f68c742dc953be46e0108c104e2ea1e20b41f4cefabdde182f5"
+    }
+   },
+   "duration_s": 7.1,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M15",
+   "module": "scenes/m15_identity.py",
+   "class": "M15Identity",
+   "title": "Identity",
+   "labels": [
+    "CONCEPTUAL"
+   ],
+   "source_line": "Illustration by HIPPARCHUS · no archive data shown",
+   "evidence": [],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m15_identity.mp4",
+     "bytes": 150230,
+     "sha256": "629be29b306ae4b6fb9755946adbfc3258bdbb58bd4e5634e9ae2b2c46b46d23"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m15_identity.png",
+     "bytes": 271489,
+     "sha256": "5d4e60d661f7216053e7582f774c704a21ffd870a2e53d126a26124dfb0ff5ab"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m15_identity.mp4",
+     "bytes": 51873,
+     "sha256": "0ab787d1f40f5293720038df75ddee8eeee4a927eb33dbf529d019d0215dcad7"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m15_identity_poster.png",
+     "bytes": 149453,
+     "sha256": "34cbe623c801e75c06ba3b23fd2342109edb171d497a8fbbe798389a0562896e"
+    }
+   },
+   "duration_s": 3.5,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M16",
+   "module": "scenes/m16_eps_ind_bayes.py",
+   "class": "M16EpsIndBayes",
+   "title": "Epsilon Indi B: does the motion explain the positions?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · eps_ind_b_bayes_factor.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/eps_ind_b_bayes_factor.json",
+     "sha256": "b474898da3e9d569ba7fbe317f49a7638e2736a02b2a9d5688ae97cbd23d66cc"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m16_eps_ind_bayes.mp4",
+     "bytes": 184049,
+     "sha256": "7b9529cd11d2cb9677407471f973735baaea5df418988d18cef9e81ad9129310"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m16_eps_ind_bayes.png",
+     "bytes": 298226,
+     "sha256": "e360aa42c6df805f0763e2d371f1bc7a6eae32ad2f1e2ea523b2282c7f8faaea"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m16_eps_ind_bayes.mp4",
+     "bytes": 73124,
+     "sha256": "fe2504dd8a3c35227fdf776c47c75061bff80e46edefaedacee6b38bf3b02f2a"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m16_eps_ind_bayes_poster.png",
+     "bytes": 165570,
+     "sha256": "fead9eee7cda74df366fd2ed9f881df86253329e7387b674930d4a0caa3359c7"
+    }
+   },
+   "duration_s": 4.7,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M17",
+   "module": "scenes/m17_injection_recovery.py",
+   "class": "M17InjectionRecovery",
+   "title": "Injection-recovery: how faint can the aperture still see?",
+   "labels": [
+    "SIMULATED"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · injection_recovery_real_cutouts.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/injection_recovery_real_cutouts.json",
+     "sha256": "98cc5221351dbcb07ff15df9c3722ed50eca0b806e4fd30474c905a194c0fb04"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m17_injection_recovery.mp4",
+     "bytes": 209999,
+     "sha256": "1b943b1d81abe6f14e9151c03f6a19c90237cdefa1d9f6102189a802fab618fc"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m17_injection_recovery.png",
+     "bytes": 321928,
+     "sha256": "6c2cc53f55f76b3aff9408bd0a416b13f40f26d3659c29d0161ed083f5162902"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m17_injection_recovery.mp4",
+     "bytes": 79216,
+     "sha256": "71cf84ea1c2aed91783b2a8a2187ec006cf95f13174dc61780667cf44cddd69d"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m17_injection_recovery_poster.png",
+     "bytes": 176234,
+     "sha256": "07ad7bd98c9d1253700b704cf916563ea252304e9c671ae7675dfee4f3de2e9a"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M18",
+   "module": "scenes/m18_forced_photometry.py",
+   "class": "M18ForcedPhotometry",
+   "title": "Forced photometry: do the Gaia positions carry measurable flux?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · forced_photometry_gaia.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/forced_photometry_gaia.json",
+     "sha256": "a35bba7bf4158c204b42289c5084be783df511015c4fc63be3eb8439a7fb2775"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m18_forced_photometry.mp4",
+     "bytes": 266376,
+     "sha256": "bcc5464a3b8b734fa1fb071ab7a8b4da951321bdf0bf8c8d11cf040870e2c4af"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m18_forced_photometry.png",
+     "bytes": 401256,
+     "sha256": "2ec6ab31d454ca08e80e6dfd7adfc0e934e2658070cf6151a642b8ab71269e08"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m18_forced_photometry.mp4",
+     "bytes": 106502,
+     "sha256": "899e0814db714f2be23687aa0295ab93aa51b3967a356e486e6e2a8dda17f8d1"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m18_forced_photometry_poster.png",
+     "bytes": 218616,
+     "sha256": "37f7472bb79518dd742cf44636be4c0892a06b9eda9016061965206f77d29dc7"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M19",
+   "module": "scenes/m19_registration_diagnostic.py",
+   "class": "M19RegistrationDiagnostic",
+   "title": "Registration: how far apart do two epochs sit on the sky?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · registration_diagnostic_wide.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/registration_diagnostic_wide.json",
+     "sha256": "274a53e01667bef5ea5df7c91b3bb1ed85abbb3d8dd0fd4846082878488aafdc"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m19_registration_diagnostic.mp4",
+     "bytes": 227241,
+     "sha256": "f19594c99f863ae94000be5171f28c71f0790ec4401405eb5723cff2b5c6ced8"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m19_registration_diagnostic.png",
+     "bytes": 329621,
+     "sha256": "368ff29ca3ac2cad4cc8d7c4192e80a65b243802b0427d830015eab8832811ae"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m19_registration_diagnostic.mp4",
+     "bytes": 83201,
+     "sha256": "bd8c113f88aa9218a430ec120c5a237bd3372d837589b085502fd1da08099f73"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m19_registration_diagnostic_poster.png",
+     "bytes": 180443,
+     "sha256": "eefa2c1f9f5d64273f5d0c0e4e5734a4e2ddc91e8f22b27aa4f1019e6e525386"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  },
+  {
+   "scene": "M20",
+   "module": "scenes/m20_proper_motion.py",
+   "class": "M20ProperMotion",
+   "title": "Proper motion: does the centroid move the way Gaia says?",
+   "labels": [
+    "EXPERIMENTAL"
+   ],
+   "source_line": "SPHEREx DR1/QR3, NASA/IPAC IRSA · Gaia DR3 · proper_motion.json · HIPPARCHUS",
+   "evidence": [
+    {
+     "file": "submission/evidence/proper_motion.json",
+     "sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf"
+    },
+    {
+     "file": "submission/evidence/proper_motion_parallax.json",
+     "sha256": "2628ec0df236bae0b7ab0444cfc90f980e8ed82cb5662c441967c9c69ab6f083"
+    }
+   ],
+   "derived_inputs": [],
+   "outputs": {
+    "mp4": {
+     "path": "visualizations/manim/renders/m20_proper_motion.mp4",
+     "bytes": 286169,
+     "sha256": "98c846efa1571ec7b8b0019233103afd2cc946d7170c78c603738f6f3ed14b4b"
+    },
+    "still_png": {
+     "path": "visualizations/manim/renders/m20_proper_motion.png",
+     "bytes": 451504,
+     "sha256": "16ada59bd0ce5a62f8243dac38230c43828bff761e2176d72253d9c15f2f05b4"
+    },
+    "web_mp4": {
+     "path": "docs/media/manim/m20_proper_motion.mp4",
+     "bytes": 97950,
+     "sha256": "fb412b956916b4e04a1935e5627b20b430b4ccdc5c994bc11caf9354a69de84b"
+    },
+    "web_poster_png": {
+     "path": "docs/media/manim/m20_proper_motion_poster.png",
+     "bytes": 242091,
+     "sha256": "d34091ddfd3ce973387e54a5b843ee18d05baf655f763dceb793d94599bb7d6f"
+    }
+   },
+   "duration_s": 5.4,
+   "video": "1920x1080, 30 fps, H.264 (yuv420p), no audio; web copy 1280x720"
+  }
+ ]
+}
