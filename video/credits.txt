@@ -1,0 +1,83 @@
+HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
+The film now published as hipparchus_demo_30s.mp4 (30.0 s, 1920x1080; 2027-01-01)
+  Remotion (remotion/src/moved.tsx; build: remotion/scripts/build.sh moved). Barnard's Star on real survey pictures (DSS, 2MASS, WISE, SPHEREx) from
+  frontend/public/motion, a SPHEREx pair and its difference, a chart of the measured motion (EXPERIMENTAL), Epsilon Indi B, Kapteyn's Star,
+  RW Aurigae (likely, not confirmed) and one screen of the app. The star background of the title cards is a drawing. Sound synthesised with FFmpeg.
+  The submitted film is kept byte for byte in ../submission/original/. The sections below describe that film and the local cuts.
+
+One public cut (30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt and .vtt). Two longer cuts (80.8 s, 18.0 s vertical) exist as Remotion sources only and are kept local, not in the public repository:
+  hipparchus_demo_30s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
+Editable source: remotion/ (src/hipparchus.tsx; src/extended.tsx, src/vertical.tsx for the local cuts); build: remotion/scripts/build.sh [official|extended|vertical]
+Independent student project; not an official NASA product and not endorsed by NASA. No NASA logos or insignia are used.
+
+ASSETS, SOURCE, LICENCE
+-----------------------
+SPHEREx data (inside the Manim scenes and the app recording)
+  remotion/public/img/rw_aur_a.png, rw_aur_b.png, rw_aur_diff.png, wise0855_a.png, barnard_epoch.png
+  Copied from docs/img/. Real SPHEREx observations from the NASA/IPAC Infrared Science Archive (IRSA),
+  SPHEREx DR1 / QR3, processed by HIPPARCHUS (cutouts, difference image; flagged pixels drawn in dark red).
+  Data credit: SPHEREx / NASA/IPAC IRSA. Shown as processed observations, only scaled.
+
+App screen recording (all three cuts)
+  remotion/public/rec/app.mp4, marks.json. Recorded 2026-12-16 (UTC) from the real HIPPARCHUS app run
+  locally (backend/ + frontend/dist, dark theme, local build of commit df72329, stored presets with the real cutouts), driven by remotion/scripts/record_app.mjs in headless Chromium
+  (DevTools screencast). The 29-second film was re-rendered from this recording on 2026-12-16: RW Aur reads "likely brighter, not confirmed" in every frame and caption. Cut into short segments at 1x speed, gently zoomed. The app ran offline from the project's cache
+  of real SPHEREx cutouts (no live archive call). The recording is held on its last frame to reach the end mark.
+  Project's own work (see ../LICENSE).
+
+Manim scenes (most of every cut)
+  remotion/public/manim/m01–m07, m09–m20 *.mp4, copied from visualizations/manim/renders/. Rendered by the project's
+  Manim scene library; every number on screen is read from submission/evidence/*.json and checked by
+  visualizations/manim/tests/. Each clip carries its own label (DATA-DRIVEN, EXPERIMENTAL, CONCEPTUAL, SIMULATED) and
+  source line. M07 (shift-and-stack for a distant planet) is SIMULATED; M15 is CONCEPTUAL. Project's own work.
+  All clips used in the films were re-rendered on 2026-12-09 from the current scene sources (only M13, M16 and M17 changed:
+  M13 now shows the one floor definition, central 2.3% and conservative 10.0%, N=6 control ratios).
+  v1.0 clips: M16 (Epsilon Indi B Bayes factors, EXPERIMENTAL), M17 (injection-recovery on 57 real cutouts, SIMULATED),
+  M18 (forced photometry at Gaia DR3 positions, EXPERIMENTAL), M19 (registration diagnostic, EXPERIMENTAL). Manim scenes by the
+  project; data credit unchanged (SPHEREx DR1/QR3, NASA/IPAC IRSA). Used in the extended cut (M16, M17, M19), each replacing a shot
+  of equal length.
+  M20 (proper motion of Barnard's Star from 46 per-epoch centroids against Gaia DR3, EXPERIMENTAL) replaces the M18 shot of the
+  official cut and of the extended cut and the M19 panel of the vertical cut, at equal length; the cut durations are unchanged.
+  Gaia DR3 is cited in submission/evidence/proper_motion.json.
+
+Celestial-sphere opening (0-4 s of the official cut): drawn in code (SceneAncient), an illustration labelled as such; no data, no image files.
+
+Older assets kept for reference, not used in the current cuts
+  remotion/public/judge/*.png (Judge Mode page crops), remotion/public/img/*.png (SPHEREx cutouts),
+  remotion/public/screens/*.png (app screenshots). Project's own work from real SPHEREx data.
+
+Logos (identity card at the end of each cut)
+  remotion/public/brand/hipparchus_lockup_light.png, aethenova_wordmark_light.png: the cut-out logos (light versions on black),
+  from docs/design/HIPPARCHUS_logos_cutout/logos/. The first-generation files *_ai.png stay in the folder as the original artwork.
+  AI-GENERATED; the end card says "Logos are AI-generated." MIT licence like the repository.
+
+Optional illustration slot (extended cut, 0-3.5 s)
+  The first 3.5 s of the 80.8 s film are a clearly marked slot (SceneSlot in src/extended.tsx, SLOT_FRAMES = 105) reserved for an
+  optional illustration. For now it shows the hero of the real app recording and the title. Total duration unchanged.
+  Any illustration placed there MUST carry the label "AI-generated illustration" on screen and be listed here.
+
+Font
+  Inter (Light/Regular/Medium/SemiBold/Bold), remotion/public/fonts/, copied from the system package
+  fonts-inter. SIL Open Font License 1.1, (c) The Inter Project Authors.
+
+On-screen claims
+  Every number comes from the project's results: RW Aur x2.56 (pair A+B, unresolved), 175σ statistical / 6.1σ with the
+  conservative 10% calibration floor (central 2.3%), 25/25 robustness (current floors), Barnard's Star 0/58 usable exposures (refused), Kleopatra 31 detections
+  in 7 visits vs JPL Horizons at 0.15–0.18″ rms. No cut claims a detection of Planet X: HIPPARCHUS has not found it.
+
+Audio
+  remotion/public/audio/ambient*.wav (one per cut, transitions on that cut's scene changes), synthesised by remotion/scripts/make_ambient.sh with ffmpeg
+  (sine partials + filtered pink noise). No music, no samples, no third-party audio.
+  Loudness: two-pass ffmpeg loudnorm to -16 LUFS integrated, true peak <= -1.5 dBTP.
+  NO VOICE: no narration recording and no synthetic voice (no local TTS engine was installed).
+  The narration text is shown as burned-in English captions and in the .srt.
+
+Software
+  Remotion 4.0.543 (editing/rendering). Remotion licence: free licence, which covers "individuals and
+  companies of up to 3 people" (https://www.remotion.dev/docs/license/pricing, checked 2026-11-15);
+  team AETHENOVA is a single person, so no paid licence is required.
+  ffmpeg / ffprobe, Chromium headless shell, playwright-core (recording and page crops only).
+
+AI DISCLOSURE
+  The two logos are AI-generated (marked). No AI-generated images, video, music or voice are used
+  anywhere else; all observation images and app frames are real.
