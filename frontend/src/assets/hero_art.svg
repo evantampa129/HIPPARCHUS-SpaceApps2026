@@ -1,0 +1,19 @@
+<svg class="hero-orbit" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hero-g-white" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="1040" y2="0">
+      <stop offset="0" class="hs-white" style="stop-opacity:0"/><stop offset="0.18" class="hs-white" style="stop-opacity:.9"/><stop offset="1" class="hs-white" style="stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="hero-g-red" gradientUnits="userSpaceOnUse" x1="760" y1="0" x2="1040" y2="0">
+      <stop offset="0" class="hs-red" style="stop-opacity:0"/><stop offset="1" class="hs-red" style="stop-opacity:1"/>
+    </linearGradient>
+    <filter id="hero-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <g transform="translate(-130 8)">
+  <path d="M60 205 C30 290 400 305 720 236 C905 196 1008 140 1034 62" fill="none" stroke="url(#hero-g-white)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M770 108 C880 74 975 62 1034 60" fill="none" stroke="url(#hero-g-red)" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(1034 58)">
+    <path class="hs-white-fill" filter="url(#hero-glow)" opacity=".8" d="M0-40 Q3-3 40 0 Q3 3 0 40 Q-3 3 -40 0 Q-3-3 0-40Z"/>
+    <path class="hs-white-fill" d="M0-36 Q2.5-2.5 36 0 Q2.5 2.5 0 36 Q-2.5 2.5 -36 0 Q-2.5-2.5 0-36Z"/>
+  </g>
+  </g>
+</svg>
