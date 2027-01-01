@@ -1,0 +1,1579 @@
+{
+ "note": "Built by backend/scripts/make_claims_registry.py from the evidence files. backend/tests/test_claims_drift.py fails if a number changes here or disappears from an output that quotes it.",
+ "statuses": [
+  "validated_real_observation",
+  "experimental_real_observation",
+  "synthetic_test",
+  "conceptual_explanation",
+  "future_work"
+ ],
+ "claims": [
+  {
+   "id": "rw_aur.flux_ratio",
+   "status": "validated_real_observation",
+   "claim": "RW Aur is about 2.56 times brighter at 0.76 µm about a year later (largest ratio among the compared pairs).",
+   "caveat": "RW Aur A+B is unresolved by SPHEREx; ratio includes both components.",
+   "value": 2.558575455811674,
+   "display": "2.56",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rw_aur.formal_sigma",
+   "status": "validated_real_observation",
+   "claim": "Formal significance of the largest change.",
+   "caveat": "Statistical only; 25.7σ with the central calibration floor (2.3%) and 6.1σ with the conservative one (10.0%); the floor rests on N=6 control ratios and is poorly constrained.",
+   "value": 175.07751792388433,
+   "display": "175",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rw_aur.control_deviation",
+   "status": "validated_real_observation",
+   "claim": "A comparison (control) star differs by about 14% between the same two photos as the largest RW Aur change (± 9%, see rw_aur.control_error).",
+   "caveat": "More than the 10.0% conservative calibration allowance, so the RW Aur change is called likely, not confirmed.",
+   "value": 0.13506988651916518,
+   "display": "14%",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.control_error",
+   "status": "validated_real_observation",
+   "claim": "The one-sigma error of that comparison star's ratio is about 9%, so its 14% difference is about 1.4 sigma.",
+   "caveat": "A calibration shift cannot be ruled out; this is why the RW Aur change is not confirmed.",
+   "value": 0.0936375283141705,
+   "display": "9%",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.dt_days",
+   "status": "validated_real_observation",
+   "claim": "The two RW Aur photos with the largest ratio were taken 371 days apart.",
+   "caveat": "RW Aur A and B are not separated by SPHEREx; the measurement includes both.",
+   "value": 371,
+   "display": "371",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rw_aur.valid_pairs",
+   "status": "validated_real_observation",
+   "claim": "Number of RW Aur pairs that pass every check.",
+   "caveat": "",
+   "value": 8,
+   "display": "8",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rw_aur.all_pairs",
+   "status": "validated_real_observation",
+   "claim": "Number of RW Aur epoch pairs considered.",
+   "caveat": "",
+   "value": 1540,
+   "display": "1540",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "wise0855.detected_epochs",
+   "status": "experimental_real_observation",
+   "claim": "WISE 0855 epochs in which the source is detected at the propagated position.",
+   "caveat": "The other epochs are consistent with noise at that position.",
+   "value": [
+    21,
+    45
+   ],
+   "display": "21 of 45",
+   "evidence": "submission/evidence/wise0855_position_check.json",
+   "evidence_sha256": "e7c1987e6ccac355e4242ee1753124ab926d758d4ab09954964666b88f3f8f39",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rw_aur.refused_pairs",
+   "status": "validated_real_observation",
+   "claim": "RW Aur epoch pairs refused, each with its reason.",
+   "caveat": "",
+   "value": 1532,
+   "display": "1,532",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "barnard.epochs",
+   "status": "validated_real_observation",
+   "claim": "Barnard's Star epochs found; none usable (saturation flags), so the comparison is refused.",
+   "caveat": "",
+   "value": 58,
+   "display": "58",
+   "evidence": "submission/evidence/barnard_spherex-d6.json",
+   "evidence_sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "barnard.usable",
+   "status": "validated_real_observation",
+   "claim": "Usable Barnard's Star epochs.",
+   "caveat": "",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/barnard_spherex-d6.json",
+   "evidence_sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "wise0855.valid_pairs",
+   "status": "validated_real_observation",
+   "claim": "WISE 0855 valid pairs.",
+   "caveat": "Low sensitivity: cannot prove constancy.",
+   "value": 27,
+   "display": "27",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "wise0855.max_sigma",
+   "status": "validated_real_observation",
+   "claim": "Largest WISE 0855 change in σ; no ≥5σ change.",
+   "caveat": "",
+   "value": 1.930004820195549,
+   "display": "1.9",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "robustness.rw_aur_settings_frozen",
+   "status": "validated_real_observation",
+   "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (24/24) in the FROZEN first-submission run, which used the retired 12.5% field-star floor (historical).",
+   "caveat": "Rule-based stability labels, not probabilities. Superseded by robustness.rw_aur_settings_current.",
+   "value": [
+    24,
+    24
+   ],
+   "display": "24/24",
+   "evidence": "submission/evidence/robustness.json",
+   "evidence_sha256": "499f7bf3383668ea162ed4f61df20e5fce470f421d990b33c36c76498c6df0f2",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "robustness.rw_aur_settings_current",
+   "status": "validated_real_observation",
+   "claim": "RW Aur '≥1.5× at ≥5σ' holds across the analysis settings (25/25) with the current control-star floors (2.3% central, 10.0% conservative).",
+   "caveat": "Rule-based stability labels, not probabilities. Same labels as the frozen run (NF-01).",
+   "value": [
+    25,
+    25
+   ],
+   "display": "25/25",
+   "evidence": "submission/evidence/robustness_current_floor.json",
+   "evidence_sha256": "60b24c200561574005b8ef7293626aee9ed4a5f4f3a3864632c9bf053c5c578f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "validation.null_scatter",
+   "status": "validated_real_observation",
+   "claim": "Blank-sky null-test scatter (ideal 1).",
+   "caveat": "",
+   "value": 0.912328767527708,
+   "display": "0.91",
+   "evidence": "submission/evidence/validation.json",
+   "evidence_sha256": "4a9249c007fcb9702a0ca6e2e78c40f66d77916ace5935e311d988f29cb3f9a0",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "validation.injection_snr5",
+   "status": "synthetic_test",
+   "claim": "SIMULATED injection recovery at S/N 5.",
+   "caveat": "SIMULATED sources on real backgrounds.",
+   "value": 0.44086021505376344,
+   "display": "44%",
+   "evidence": "submission/evidence/validation.json",
+   "evidence_sha256": "4a9249c007fcb9702a0ca6e2e78c40f66d77916ace5935e311d988f29cb3f9a0",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "validation.injection_snr7",
+   "status": "synthetic_test",
+   "claim": "SIMULATED injection recovery at S/N 7.",
+   "caveat": "SIMULATED sources on real backgrounds.",
+   "value": 0.989247311827957,
+   "display": "99%",
+   "evidence": "submission/evidence/validation.json",
+   "evidence_sha256": "4a9249c007fcb9702a0ca6e2e78c40f66d77916ace5935e311d988f29cb3f9a0",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "kleopatra.rms_ra",
+   "status": "experimental_real_observation",
+   "claim": "Kleopatra RA·cosDec rms offset from JPL Horizons (observer SPHEREx), arcsec.",
+   "caveat": "Known asteroid; method validation only, not a discovery.",
+   "value": 0.14707510745601235,
+   "display": "0.15",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "kleopatra.rms_dec",
+   "status": "experimental_real_observation",
+   "claim": "Kleopatra Dec rms offset from JPL Horizons (observer SPHEREx), arcsec.",
+   "caveat": "",
+   "value": 0.18459864735135753,
+   "display": "0.18",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "kleopatra.track_detections",
+   "status": "experimental_real_observation",
+   "claim": "Detections of (216) Kleopatra in the linked track shown in the film (clip M06).",
+   "caveat": "Known asteroid; method validation only, not a discovery.",
+   "value": 31,
+   "display": "31 detections",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "kleopatra.track_visits",
+   "status": "experimental_real_observation",
+   "claim": "Visits of the linked Kleopatra track shown in the film (clip M06).",
+   "caveat": "",
+   "value": 7,
+   "display": "7 visits",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "kleopatra.rate_sigma",
+   "status": "experimental_real_observation",
+   "claim": "Largest difference between the fitted and the JPL Horizons rate of Kleopatra, in sigma (clip M06).",
+   "caveat": "",
+   "value": 0.7429631844101798,
+   "display": "0.74σ",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "kleopatra.irsa_most_images",
+   "status": "experimental_real_observation",
+   "claim": "Kleopatra images that IRSA's Moving Object Search Tool lists, all among the exposures of our blind search.",
+   "caveat": "Consistency check only; IRSA's tools are references, not ground truth.",
+   "value": 36,
+   "display": "36",
+   "evidence": "submission/evidence/irsa_tools_check.json",
+   "evidence_sha256": "d4ea42796008c6a8a6672ddd2e29872be9eb23a30c7e5ebaa93ee8909cbabda5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "barnard.pm_epochs_used",
+   "status": "experimental_real_observation",
+   "claim": "Barnard's Star stored exposures used for the EXPERIMENTAL proper-motion fit shown in the film (clip M20).",
+   "caveat": "Experimental; the preset comparison itself is refused.",
+   "value": [
+    46,
+    58
+   ],
+   "display": "46 of 58",
+   "evidence": "submission/evidence/proper_motion.json",
+   "evidence_sha256": "1d571635c8c5d62673fea2bda1ba4dde8ece14854f0be8046ad6e8666e7b63cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "kleopatra.outlier_flagged",
+   "status": "validated_real_observation",
+   "claim": "Exposures where the SPHEREx pipeline flags the asteroid as OUTLIER.",
+   "caveat": "",
+   "value": [
+    35,
+    38
+   ],
+   "display": "35 of 38",
+   "evidence": "submission/evidence/motion_check.json",
+   "evidence_sha256": "e9ec2b867f03e9886fdcbbded3f22e7738ef0122ea891d74eaa433f879528a3c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "floor.central",
+   "status": "experimental_real_observation",
+   "claim": "Central calibration floor measured from the stored control stars.",
+   "caveat": "N=6 control ratios, all from RW Aur: poorly constrained.",
+   "value": 0.0234,
+   "display": "2.3%",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.conservative",
+   "status": "experimental_real_observation",
+   "claim": "Conservative calibration floor (95% upper limit).",
+   "caveat": "N=6 control ratios, all from RW Aur: poorly constrained.",
+   "value": 0.1003,
+   "display": "10.0%",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_stat",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more on the statistical error.",
+   "caveat": "",
+   "value": [
+    8,
+    8
+   ],
+   "display": "8 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_central",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more with the central floor.",
+   "caveat": "N=6 control ratios: poorly constrained.",
+   "value": [
+    7,
+    8
+   ],
+   "display": "7 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.pairs_conservative",
+   "status": "experimental_real_observation",
+   "claim": "RW Aur valid pairs at 5 sigma or more with the conservative floor.",
+   "caveat": "N=6 control ratios: poorly constrained.",
+   "value": [
+    2,
+    8
+   ],
+   "display": "2 of 8",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "zp.2mass_exposures",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band: star-exposures at S/N 10 or more over three fields.",
+   "caveat": "NOT RELIABLE on both detectors: the check that the two wavelength halves agree failed.",
+   "value": 2648,
+   "display": "2,648",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "zp.det2_scatter",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band, detector 2: scatter of the measured to expected ratio.",
+   "caveat": "NOT RELIABLE (halves check A3 failed).",
+   "value": 0.0369,
+   "display": "3.7%",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "zp.det3_scatter",
+   "status": "experimental_real_observation",
+   "claim": "Zero point run, 2MASS band, detector 3: scatter of the measured to expected ratio.",
+   "caveat": "NOT RELIABLE (halves check A3 and brightness-trend check A5 failed).",
+   "value": 0.0385,
+   "display": "3.9%",
+   "evidence": "submission/evidence/zero_point_run.json",
+   "evidence_sha256": "c5ed089cef3d887b5316c75366d70a711a9cfee233d0060439a45aa006e233a6",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.n_control",
+   "status": "experimental_real_observation",
+   "claim": "Number of control ratios the floor rests on.",
+   "caveat": "All from one field.",
+   "value": 6,
+   "display": "N=6",
+   "evidence": "submission/evidence/floor_pair_table.json",
+   "evidence_sha256": "8ca71994e36f3bcd359b29da5ebea5f58f7a995562c80e7c7d61549ee2c91054",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.control_pooled",
+   "status": "experimental_real_observation",
+   "claim": "EXPERIMENTAL pooled floor measured on 24 control stars, shown beside the published floor.",
+   "caveat": "All 24 stars occupy one 1.1° patch. The estimate cannot represent the whole sky. The pairs share epochs. No verdict changed.",
+   "value": 0.0313,
+   "display": "3.1%",
+   "evidence": "submission/evidence/control_floor.json",
+   "evidence_sha256": "6466c48bb5f8d9cad214324681d6f6c442a2601400a11ad8a72d744d77d33835",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "floor.control_interval",
+   "status": "experimental_real_observation",
+   "claim": "68% interval of the control-star floor.",
+   "caveat": "Optimistic: the pairs share epochs.",
+   "value": [
+    0.0297,
+    0.0331
+   ],
+   "display": "3.0% to 3.3%",
+   "evidence": "submission/evidence/control_floor.json",
+   "evidence_sha256": "6466c48bb5f8d9cad214324681d6f6c442a2601400a11ad8a72d744d77d33835",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.sigma_central",
+   "status": "experimental_real_observation",
+   "claim": "Significance of the largest RW Aur change with the central floor.",
+   "caveat": "Floor poorly constrained (N=6).",
+   "value": 25.749284477927585,
+   "display": "25.7σ",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "rw_aur.sigma_conservative",
+   "status": "experimental_real_observation",
+   "claim": "Significance of the largest RW Aur change with the conservative floor.",
+   "caveat": "Floor poorly constrained (N=6).",
+   "value": 6.069704112674706,
+   "display": "6.1σ",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "wise0855.max_sigma_2dp",
+   "status": "validated_real_observation",
+   "claim": "Largest WISE 0855 change in sigma (two decimals, as in the verdict table).",
+   "caveat": "Low sensitivity: cannot prove constancy.",
+   "value": 1.930004820195549,
+   "display": "1.93σ",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "planetx.sim_half_recovery",
+   "status": "synthetic_test",
+   "claim": "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors at which at least half of the tracks are recovered (speeds 0.6 to 1.4 px/day, two visit windows).",
+   "caveat": "SIMULATED, one field, false alarms not controlled; no calibrated magnitude.",
+   "value": [
+    4.0,
+    6.0
+   ],
+   "display": "4 to 6",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "a0e2e8d699f90f329d326c2de2ec8c2d0e77f77e3cc50e1f6d7a4e2484c66a18",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "planetx.sim_full_recovery",
+   "status": "synthetic_test",
+   "claim": "SIMULATED movers injected into real RW Aur cutouts: single-frame flux errors from which every injected track is recovered.",
+   "caveat": "SIMULATED, one field, false alarms not controlled; no calibrated magnitude.",
+   "value": [
+    6.0,
+    8.0
+   ],
+   "display": "6 to 8",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "a0e2e8d699f90f329d326c2de2ec8c2d0e77f77e3cc50e1f6d7a4e2484c66a18",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "planetx.sim_motion",
+   "status": "synthetic_test",
+   "claim": "SIMULATED motion range in pixels per day (parallax of a body at about 400 to 1000 AU).",
+   "caveat": "SIMULATED; an assumption about where such a body would be, not a measurement.",
+   "value": [
+    0.6,
+    1.4
+   ],
+   "display": "0.6 to 1.4",
+   "evidence": "submission/evidence/planetx_sensitivity_map.json",
+   "evidence_sha256": "a0e2e8d699f90f329d326c2de2ec8c2d0e77f77e3cc50e1f6d7a4e2484c66a18",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.var_detected",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, variables with a valid pair that the unchanged pipeline flagged as changed (S1 needs at least 5 such variables, so it is inconclusive).",
+   "caveat": "Only one of 10 variables had a valid pair; the verdict is inconclusive, not a pass.",
+   "value": [
+    1,
+    1
+   ],
+   "display": "1 of 1",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.var_refused",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, Gaia variables the pipeline refused (no valid pair, mostly saturated bright red giants).",
+   "caveat": "A refusal is a result, not a failure to run.",
+   "value": [
+    9,
+    10
+   ],
+   "display": "9 of 10",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_flagged",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, unflagged Gaia stars with a valid pair that the pipeline flagged as changed WITHOUT a calibration floor (pre-registered S2 allows at most 25%: not met).",
+   "caveat": "Small sample (5); every flag came from pairs with large statistical significance and no floor.",
+   "value": [
+    3,
+    5
+   ],
+   "display": "3 of 5",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "README.md",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_floor_flagged",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, the same stable stars flagged once the 2.3% central floor is applied (pre-registered secondary analysis).",
+   "caveat": "Secondary, not the pass criterion; the floor was set before this test, but the sample is only 5.",
+   "value": [
+    0,
+    5
+   ],
+   "display": "0 of 5",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "blind.stable_refused",
+   "status": "experimental_real_observation",
+   "claim": "Blind test, unflagged Gaia stars the pipeline refused.",
+   "caveat": "A refusal is a result.",
+   "value": [
+    5,
+    10
+   ],
+   "display": "5 of 10",
+   "evidence": "submission/evidence/blind_test.json",
+   "evidence_sha256": "0c7f160f0f5456f6dc03d134c19a631ba3907f20d4e49ab39557102487950f76",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.central_false",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields (4, not blind): Gaia-stable stars with a valid pair that the 2.3% central floor flagged as changed (the floor was set on RW Aur only).",
+   "caveat": "Gaia DR3 labels; 4 to 5 same-wavelength epochs per star; development data, not a blind test.",
+   "value": [
+    2,
+    85
+   ],
+   "display": "2 of 85",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.central_x2",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x2 steps (applied to real field stars) that the central-floor verdict recovered.",
+   "caveat": "SIMULATED steps on photometry, not on pixels.",
+   "value": [
+    40,
+    43
+   ],
+   "display": "40 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.central_x15",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x1.5 steps recovered by the central-floor verdict (the sensitivity limit with 4 to 5 epochs).",
+   "caveat": "SIMULATED steps on photometry, not on pixels.",
+   "value": [
+    15,
+    43
+   ],
+   "display": "15 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_false",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: Gaia-stable stars that the frozen ensemble-v2.1 verdict (EXPERIMENTAL) called changed, among the stars it evaluated.",
+   "caveat": "v2.1 does not beat the central floor; it refused many stars.",
+   "value": [
+    2,
+    43
+   ],
+   "display": "2 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_x2",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: SIMULATED x2 steps that ensemble-v2.1 recovered.",
+   "caveat": "SIMULATED steps; v2.1 is EXPERIMENTAL.",
+   "value": [
+    16,
+    43
+   ],
+   "display": "16 of 43",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "calib.v2_refused",
+   "status": "experimental_real_observation",
+   "claim": "Calibration fields: Gaia-stable stars that ensemble-v2.1 refused (too few epochs or too few comparison stars).",
+   "caveat": "A refusal is a result.",
+   "value": [
+    48,
+    91
+   ],
+   "display": "48 of 91",
+   "evidence": "submission/evidence/method_v2_validation.json",
+   "evidence_sha256": "189f8acc4518d3de8c84409cb4cdda1ba650b10d8bd733d5ae26c16d162f3e2a",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "deep.epochs",
+   "status": "experimental_real_observation",
+   "claim": "Deep-field calibration position SEP-2 (not blind): same-wavelength epochs per star, each from a different visit (the 4 calibration fields have 4 to 5).",
+   "caveat": "Two positions only; one is crowded (near the LMC).",
+   "value": 12,
+   "display": "12 same-wavelength epochs",
+   "evidence": "submission/evidence/deep_field_validation.json",
+   "evidence_sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "deep.central_false",
+   "status": "experimental_real_observation",
+   "claim": "Deep-field positions: Gaia-stable stars with a valid pair flagged by the central floor (the 2.3% floor is not shown to hold with 12-epoch groups).",
+   "caveat": "Interval overlaps the baseline; crowded field; 66 pairs per star.",
+   "value": [
+    5,
+    32
+   ],
+   "display": "5 of 32",
+   "evidence": "submission/evidence/deep_field_validation.json",
+   "evidence_sha256": "b90094fa47fdb0ef84da30218cd7a883392b53ec7fe12796da508a0b82482230",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "multi.any_pair_rate",
+   "status": "experimental_real_observation",
+   "claim": "Calibration stars of the deep fields (12 epochs): the any-pair central-floor false-change rate rises from 3 epochs (3 pairs) to 12 epochs (66 pairs). The any-pair rule needs a multiplicity correction when there are many epochs.",
+   "caveat": "Random epoch subsets of the same stars; the draws are not independent; Gaia-neighbour confusion in the same fields may add to the rise.",
+   "value": [
+    0.0527,
+    0.1562
+   ],
+   "display": "5.3 to 15.6 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html",
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "multi.bh_q05_rate",
+   "status": "experimental_real_observation",
+   "claim": "The same stars with 66 pairs: flagged by a Benjamini-Hochberg step at q = 0.05 over each star's pairs. This is more liberal than the 5-sigma any-pair rule, so it is not a correction at that level.",
+   "caveat": "Secondary verdict of the round-2 pre-registration, as specified by the owner; reported, not a pass criterion.",
+   "value": 0.2812,
+   "display": "28.1 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "multi.bh_5sigma_rate",
+   "status": "experimental_real_observation",
+   "claim": "The same stars with 66 pairs: flagged by the Benjamini-Hochberg step at the 5-sigma tail probability (a one-pair star is flagged exactly when the single-pair rule flags it).",
+   "caveat": "Variant added to the pre-registration as a second secondary verdict; same subsampling caveats.",
+   "value": 0.0938,
+   "display": "9.4 per cent",
+   "evidence": "submission/evidence/multiplicity_by_pairs.json",
+   "evidence_sha256": "cfa38db2d6dc84949e0726ebbbcd0d2a3d3d57b721640cd685b2a81733cf255c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "distant.feasible",
+   "status": "experimental_real_observation",
+   "claim": "Feasibility only (SIA listings, Horizons ephemerides, a pre-launch SPHEREx depth): Makemake and Haumea are plausibly detectable in a single exposure, Eris marginal, Sedna not. No cutout was downloaded and nothing was detected.",
+   "caveat": "The depth is a pre-launch simulation, not an on-orbit measurement; reflectance is assumed; the Makemake size and albedo are quoted from Ortiz et al. 2012 as printed in Alvarez-Candal et al. 2020 (arXiv:2008.01472, checked against the paper text on 2026-12-14).",
+   "value": [
+    2,
+    4
+   ],
+   "display": "2 of 4 distant bodies",
+   "evidence": "submission/evidence/distant_bodies_feasibility.json",
+   "evidence_sha256": "d91d885357bf53a85aea78d973733e02c7fb61c3349217efa3c5b59a532d0ba3",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "rwaur.dr4",
+   "status": "experimental_real_observation",
+   "claim": "Gaia DR4 (released 2 December 2026): bright Gaia sources at RW Aur flagged variable (both classified YSO). DR4 epochs predate SPHEREx.",
+   "caveat": "Checks that the star is strongly variable, not the specific SPHEREx change.",
+   "value": [
+    2,
+    2
+   ],
+   "display": "2 of 2",
+   "evidence": "submission/evidence/rw_aur_dr4.json",
+   "evidence_sha256": "49ceb9ad631dc17bd775b8d1a60819db3e245b9097306f45667d7bc90c5722e3",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "refused.total",
+   "status": "validated_real_observation",
+   "claim": "Pairs of the three stars refused, each with its reason code.",
+   "caveat": "One line per refused pair of the stored runs.",
+   "value": [
+    4148,
+    4183
+   ],
+   "display": "4,148 of 4,183",
+   "evidence": "submission/evidence/refused_pairs.csv",
+   "evidence_sha256": "d173e14f47f2b237fb06d54be846cf673b094a69c5812469a6b4030af7520e99",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "external.change_mar",
+   "status": "experimental_real_observation",
+   "claim": "ASAS-SN Sky Patrol V3 g band: RW Aur brighter from September 2025 to March 2026.",
+   "caveat": "Another band; the 8 arcsec aperture holds both stars; direction and order of magnitude only.",
+   "value": 0.3182,
+   "display": "0.32 mag (about ×1.34)",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "external.change_sep",
+   "status": "experimental_real_observation",
+   "claim": "ASAS-SN Sky Patrol V3 g band: RW Aur brighter from September 2025 to September 2026.",
+   "caveat": "Another band; the 8 arcsec aperture holds both stars; direction and order of magnitude only.",
+   "value": 0.7441,
+   "display": "0.74 mag (about ×1.98)",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.planned",
+   "status": "experimental_real_observation",
+   "claim": "Stars planned for the random search of 2026-12-15 (10 bright, 10 G 8-12, 10 G 12-16).",
+   "caveat": "A random sample, not a blind test.",
+   "value": 30,
+   "display": "30",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.sampled",
+   "status": "experimental_real_observation",
+   "claim": "Stars actually drawn: the Gaia catalogue service failed on most sky-cell queries, and no star was added by hand.",
+   "caveat": "A random sample, not a blind test.",
+   "value": 17,
+   "display": "17",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.no_usable",
+   "status": "experimental_real_observation",
+   "claim": "Analysed stars with no usable epoch among the 8 the live mode analyses (all bright and all G 8-12 stars), so we cannot tell.",
+   "caveat": "The live mode analyses at most 8 epochs per star.",
+   "value": 14,
+   "display": "14",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.valid_pairs",
+   "status": "experimental_real_observation",
+   "claim": "Stars with at least one valid pair; that star shows no clear change.",
+   "caveat": "",
+   "value": 1,
+   "display": "1",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "random.changed",
+   "status": "experimental_real_observation",
+   "claim": "Stars called Changed in the random search.",
+   "caveat": "",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/random_search_summary.json",
+   "evidence_sha256": "34b2e755e8736fc98a5fbd280be2c659990e4cf10e8c65a1864facef8e6553cf",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "external.window_days",
+   "status": "experimental_real_observation",
+   "claim": "Window around each SPHEREx epoch group for the ground-based points (fixed before the data were seen).",
+   "caveat": "",
+   "value": 10.0,
+   "display": "±10 days",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "external.neighbour_percent",
+   "status": "experimental_real_observation",
+   "claim": "Share of the ASAS-SN aperture flux that comes from neighbours (the service's own estimate).",
+   "caveat": "",
+   "value": 57,
+   "display": "57%",
+   "evidence": "submission/evidence/external_check_rw_aur.json",
+   "evidence_sha256": "fd168f6119231cf15ccfd7b1f1b0773a996de6b852cfc555941e0760fd103008",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "followup.empty_sky_snr5",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 5, 100 real pairs.",
+   "caveat": "Formal-error units; intervals assume independent positions.",
+   "value": 0.3808695652173913,
+   "display": "38%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "followup.empty_sky_snr6",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 6.",
+   "caveat": "",
+   "value": 0.9373913043478261,
+   "display": "94%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "followup.empty_sky_snr7",
+   "status": "synthetic_test",
+   "claim": "SIMULATED completeness on empty sky at formal S/N 7.",
+   "caveat": "",
+   "value": 0.9947826086956522,
+   "display": "99.5%",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "followup.empty_sky_null_robust_sd",
+   "status": "experimental_real_observation",
+   "claim": "Robust spread of the uninjected comparison on empty sky (ideal 1).",
+   "caveat": "Formal errors exceed the real scatter on empty sky.",
+   "value": 0.3686263448104023,
+   "display": "0.37",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "followup.field_sources_ge5",
+   "status": "experimental_real_observation",
+   "claim": "Field-source positions reaching |z| >= 5 before injection.",
+   "caveat": "A few field stars measured in many pairs; cause untested.",
+   "value": [
+    22,
+    62
+   ],
+   "display": "22 of 62",
+   "evidence": "submission/benchmark/injection_completeness.json",
+   "evidence_sha256": "cb786c9a7fe5c97cfd5a119698bba8b24885ab652e87fa650382e9e0649e5590",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "report/HIPPARCHUS_AETHENOVA_FINAL.tex"
+   ]
+  },
+  {
+   "id": "followup.holdout_stars",
+   "status": "experimental_real_observation",
+   "claim": "Usable holdout standards in the calibration follow-up (rule needs 5).",
+   "caveat": "v2 not validated.",
+   "value": 3,
+   "display": "3",
+   "evidence": "submission/benchmark/calibration_followup_result.json",
+   "evidence_sha256": "e68854e1ef760eccc34a13a1dc7aa6cd5de83987ff440138e8f7560f2cf7a38c",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": []
+  },
+  {
+   "id": "fainter.wasp18_valid",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 (a stable star) pairs that pass every check in the pre-registered fainter-star run.",
+   "caveat": "Experimental; not a stored preset.",
+   "value": 92,
+   "display": "92",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_flagged",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule on photon noise alone, although the star is stable.",
+   "caveat": "Before the display rule of 2026-12-16 the app called this star Likely changed; it now says No clear change. No threshold was changed.",
+   "value": 21,
+   "display": "21",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_central",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule with the central calibration floor.",
+   "caveat": "Same run; floor from the stored control stars.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp18_conservative",
+   "status": "experimental_real_observation",
+   "claim": "WASP-18 pairs that reach the detection rule with the conservative calibration floor.",
+   "caveat": "Same run; floor from the stored control stars.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "fainter.wasp12_flagged",
+   "status": "experimental_real_observation",
+   "claim": "WASP-12 (a stable star) pairs that reach the detection rule on photon noise alone.",
+   "caveat": "The app shows No clear change for this star.",
+   "value": 0,
+   "display": "0",
+   "evidence": "submission/evidence/fainter_stars.json",
+   "evidence_sha256": "023daf21e80476987fe69f6bc66ab3e32637678d1747584a6d1212e0583e41b5",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "bh.rw_aur",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for RW Aur.",
+   "caveat": "Display only; pre-registered for round 2; the primary verdict is unchanged.",
+   "value": [
+    8,
+    true
+   ],
+   "display": "8 pairs: change flagged",
+   "evidence": "submission/evidence/rw_aur_spherex-d1.json",
+   "evidence_sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "bh.wise0855",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05, over the star's valid pairs, central floor) for WISE 0855.",
+   "caveat": "Display only; pre-registered for round 2; the primary verdict is unchanged.",
+   "value": [
+    27,
+    false
+   ],
+   "display": "27 pairs: no change flagged",
+   "evidence": "submission/evidence/wise0855_spherex-d6.json",
+   "evidence_sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "bh.barnard",
+   "status": "experimental_real_observation",
+   "claim": "Secondary check (Benjamini-Hochberg, q = 0.05) for Barnard's Star, which has no valid pair.",
+   "caveat": "Display only; the pair is refused, so there is nothing to test.",
+   "value": [
+    0,
+    false
+   ],
+   "display": "no pair to test",
+   "evidence": "submission/evidence/barnard_spherex-d6.json",
+   "evidence_sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
+   "datasets": {
+    "DR1": "10.26131/IRSA678",
+    "QR3": "10.26131/IRSA662"
+   },
+   "quoted_in": [
+    "docs/index.html"
+   ]
+  }
+ ]
+}
