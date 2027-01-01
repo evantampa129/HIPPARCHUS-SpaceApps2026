@@ -132,13 +132,17 @@ def yearly_visits(listing: list[list]) -> list[list[list]]:
     return [v[:: max(1, len(v) // PER_VISIT)][:PER_VISIT] for _, v in sorted(first.items())]
 
 
-def build(ra: float, dec: float, fov_arcmin: float, progress=None, deadline: float | None = None) -> dict:
-    """The yearly pictures. progress(done, total) is called after each file and may raise to stop the run."""
+def build(ra: float, dec: float, fov_arcmin: float, progress=None, deadline: float | None = None, ready=None) -> dict:
+    """The yearly pictures. progress(done, total) is called after each file and may raise to stop the run.
+
+    The oldest and the newest year are fetched first, and ready(picture) is called as soon as one year's picture is made."""
     deadline = time.monotonic() + TIME_LIMIT_S if deadline is None else deadline
     visits = yearly_visits(_listing(ra, dec))
     sky = grid(ra, dec, fov_arcmin, SIZE_PX)
     half = fov_arcmin / 2 * 1.45          # the exposures are turned on the sky: a wider cutout fills the corners
-    jobs = [(i, row) for i, v in enumerate(visits) for row in v]
+    order = list(dict.fromkeys([0, len(visits) - 1, *range(len(visits))])) if visits else []
+    jobs = [(i, row) for i in order for row in visits[i]]
+    made: dict[int, dict] = {}
     stacks: dict[int, list] = {}
     days: dict[int, list] = {}
     missed = {"files": 0, "late": 0}
@@ -158,6 +162,18 @@ def build(ra: float, dec: float, fov_arcmin: float, progress=None, deadline: flo
         except (OSError, RuntimeError, ValueError, KeyError, httpx.HTTPError):
             return job, False
 
+    def picture(i: int) -> None:
+        if i not in stacks:
+            return
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            values = np.nanmedian(np.stack(stacks[i]), axis=0)
+        if np.isfinite(values).mean() < 0.75:          # a picture that leaves a quarter of the field empty is not shown
+            return
+        made[i] = {"date": min(days[i]), "date_last": max(days[i]), "telescope": "WISE", "n_exposures": len(stacks[i]), "image": webp(values)}
+        if ready:
+            ready(made[i])
+
     pool = ThreadPoolExecutor(4)          # IRSA answers 503 to more than a few at once
     try:
         for done, ((i, _), got) in enumerate(pool.map(one, jobs), 1):
@@ -168,18 +184,13 @@ def build(ra: float, dec: float, fov_arcmin: float, progress=None, deadline: flo
             else:
                 stacks.setdefault(i, []).append(got[0])
                 days.setdefault(i, []).append(got[1])
+            if done == len(jobs) or jobs[done][0] != i:      # the answers come in the order asked: this year is complete
+                picture(i)
             if progress:
                 progress(done, len(jobs))
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    frames = []
-    for i in sorted(stacks):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            values = np.nanmedian(np.stack(stacks[i]), axis=0)
-        if np.isfinite(values).mean() < 0.75:          # a picture that leaves a quarter of the field empty is not shown
-            continue
-        frames.append({"date": min(days[i]), "date_last": max(days[i]), "telescope": "WISE", "n_exposures": len(stacks[i]), "image": webp(values)})
+    frames = [made[i] for i in sorted(made)]
     return {"ra": ra, "dec": dec, "fov_arcmin": fov_arcmin, "orientation": "north up, east left", "frames": frames,
             "n_years": len(visits), "partial": bool(missed["late"] or missed["files"]), "credit": CREDIT}

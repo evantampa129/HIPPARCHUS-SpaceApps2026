@@ -68,6 +68,10 @@ COPY submission/benchmark submission/benchmark
 # Stored cutouts of Epsilon Indi B and R Draconis, present only when they were baked in at staging (HIPPARCHUS_BAKE_TARGET_DIR); empty otherwise.
 COPY data/targets data/targets
 COPY --from=web /src/frontend/dist frontend/dist
+# The full text the app serves at /details.html, and its pictures.
+COPY docs/details.html docs/details.html
+COPY docs/img docs/img
+COPY report/figures report/figures
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
 # The 159 cutouts of the three presets (RW Aur 56, Barnard's Star 58, WISE 0855 45) come from the public dataset evantampa129/hipparchus-cutouts at BUILD time;
 # every file is checked against the SHA-256 pinned in deploy/cutouts_manifest.json and the build stops on any difference, so the presets run on all epochs at start.

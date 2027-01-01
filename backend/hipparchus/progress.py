@@ -94,12 +94,23 @@ def update(pid: str, **fields) -> None:
 
 
 # Public fields of a job's progress entry, or an unknown entry when there is none.
-def read(pid: str) -> dict:
+def read(pid: str, pictures_after: int | None = None) -> dict:
     with _LOCK:
         e = _ENTRIES.get(pid)
         if e is None:
             return {"stage": "unknown", "downloaded": 0, "checked": 0, "n": 0, "pairs_done": 0, "pairs_total": 0, "stored": False, "message": None}
-        return {**{k: v for k, v in e.items() if not k.startswith("_")}, "message": _message(e)}
+        out = {**{k: v for k, v in e.items() if not k.startswith("_")}, "message": _message(e)}
+        if pictures_after is not None:       # the older pictures made so far, without the ones the page already has
+            out["pictures"] = e.get("_pictures", [])[pictures_after:]
+        return out
+
+
+# Keep one finished picture of a running job, so the page can show it before the whole answer is there.
+def add_picture(pid: str, picture: dict) -> None:
+    with _LOCK:
+        e = _ENTRIES.get(pid)
+        if e is not None:
+            e["_pictures"] = [*e.get("_pictures", []), picture]
 
 
 class Tracker:

@@ -55,6 +55,37 @@ def test_pictures_carry_their_real_year_and_a_missing_file_is_said(tmp_path, mon
     assert out["frames"][0]["image"].startswith("data:image/webp;base64,") and out["frames"][0]["telescope"] == "WISE"
 
 
+def test_the_oldest_and_newest_year_are_made_first_and_handed_over_one_by_one(tmp_path, monkeypatch):
+    listing = [row(MJD_2010 + 365 * k, k + 1) for k in range(4)]
+    monkeypatch.setattr(wise_history, "_listing", lambda ra, dec: listing)
+    path = _file(tmp_path, 150.0, 2.0)
+    early = []
+
+    def fetch(url, ra, dec, **kw):
+        name = url.rsplit("/", 1)[1][:9]
+        header = fits.getheader(path)
+        header["DATE_OBS"] = f"{2010 + int(url.split('-w2-')[0][-3:]) - 1}-05-01T00:00:00"
+        copy = tmp_path / name
+        fits.writeto(copy, fits.getdata(path), header, overwrite=True)
+        return {"path": str(copy)}
+
+    monkeypatch.setattr(cutouts, "fetch", fetch)
+    out = wise_history.build(150.0, 2.0, 6.0, ready=lambda p: early.append(p["date"][:4]))
+    assert early == ["2010", "2013", "2011", "2012"]
+    assert [f["date"][:4] for f in out["frames"]] == ["2010", "2011", "2012", "2013"] and out["partial"] is False
+
+
+def test_progress_hands_over_only_the_pictures_the_page_does_not_have():
+    from hipparchus import progress
+    pid = "abcdef0123456789"
+    progress.update(pid, stage="wise", n=8, checked=4)
+    progress.add_picture(pid, {"date": "2010-05-01"})
+    progress.add_picture(pid, {"date": "2024-05-01"})
+    client = TestClient(api.app)
+    assert "pictures" not in client.get(f"/progress/{pid}").json() and "_pictures" not in client.get(f"/progress/{pid}").json()
+    assert client.get(f"/progress/{pid}?pictures_after=1").json()["pictures"] == [{"date": "2024-05-01"}]
+
+
 def test_offline_with_nothing_kept_is_a_plain_refusal(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "DATA_DIR", tmp_path)
     monkeypatch.setattr(archive, "OFFLINE", True)

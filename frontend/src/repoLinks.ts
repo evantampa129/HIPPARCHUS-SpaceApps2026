@@ -3,7 +3,7 @@
 // every other document (.md) is read at the commit of the branch archive/full-docs, and everything else follows main.
 export const REPO = "https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026";
 export const ARCHIVE_COMMIT = "e4c9089c51f192d98b9a628144b3a8affa0c17ad";
-export const PAGE = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/details.html";
+export const PAGE = "/details.html";   // the app serves its own copy (hipparchus/serve.py); README and GitHub Pages link the published one
 const MOVED: Record<string, string> = {
   "SUBMISSION.md": "details.html#doc-submission",
   "docs/DETAILS.md": "details.html#doc-details",

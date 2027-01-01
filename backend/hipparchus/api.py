@@ -50,7 +50,7 @@ API_DESCRIPTION = (
     "HIPPARCHUS compares SPHEREx observations of the same sky position taken at different times and reports whether a source changed, with a verdict that follows one fixed display rule. "
     f"Method version {_METHOD_VERSION}. Student project, not NASA. This page lists every route; the three read-only stored routes below (the target list, the stored result of one star "
     "and how to reproduce it) have a one-line description and one example built from stored data. Worked calls with real responses: "
-    f"{_blob('docs/API.md')}"
+    f"/details.html#api-example-calls"
 )
 app = FastAPI(title="HIPPARCHUS", version=__version__, description=API_DESCRIPTION)
 install_error_codes(app)
@@ -574,11 +574,13 @@ def cancel_run(pid: str) -> dict:
 
 
 @app.get("/progress/{pid}")
-def progress(pid: str) -> dict:
-    """How far a running /analyze request is (the page sends its own progress_id). Unknown or expired ids answer stage "unknown", never an error."""
+def progress(pid: str, pictures_after: int | None = Query(None, ge=0, le=100)) -> dict:
+    """How far a running /analyze request is (the page sends its own progress_id). Unknown or expired ids answer stage "unknown", never an error.
+
+    pictures_after (optional): while GET /sky/wise runs, also send "pictures": the yearly pictures made so far, from this one on."""
     if not progressmod.valid_id(pid):
         raise HTTPException(422, "progress id must be 8 to 32 hexadecimal digits.")
-    return progressmod.read(pid)
+    return progressmod.read(pid, pictures_after)
 
 
 # Finds a stored analysis by id, or rebuilds it for a verified stored target.

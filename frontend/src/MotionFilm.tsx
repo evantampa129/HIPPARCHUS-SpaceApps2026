@@ -23,7 +23,8 @@ export const MotionLoading = ({ id }: { id: string }) => (
 );
 
 export default function MotionFilm({ id = "", given }: { id?: string; given?: Motion }) {      // given: a film made on the spot instead of a stored one
-  const [film, setFilm] = useState<Motion | null>(given ?? null);
+  const [loaded, setFilm] = useState<Motion | null>(null);
+  const film = given ?? loaded;
   const [error, setError] = useState(false);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -39,7 +40,15 @@ export default function MotionFilm({ id = "", given }: { id?: string; given?: Mo
       .then((f) => { setFilm(f); setPlaying(!reducedMotion()); })
       .catch(() => { if (!ac.signal.aborted) setError(true); });
     return () => ac.abort();
-  }, [id]);   // a given film gets a new key when it changes
+  }, [id]);
+
+  // A given film may gain pictures while it plays: the picture on screen stays the same one.
+  const dates = given?.frames.map((f) => `${f.date} ${f.telescope}`) ?? [];
+  const [seen, setSeen] = useState(dates);
+  if (dates.join() !== seen.join()) {
+    setSeen(dates);
+    setI(Math.max(0, dates.indexOf(seen[i])));
+  }
 
   const n = film?.frames.length ?? 0;
   useEffect(() => {

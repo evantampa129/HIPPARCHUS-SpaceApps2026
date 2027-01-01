@@ -299,7 +299,7 @@ def sky_wise(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-9
     from hipparchus import api  # here, not at import: api imports this module
     step = None
     if progress_id:
-        progressmod.update(progress_id, stage="wise", n=0, checked=0, stored=False)
+        progressmod.update(progress_id, stage="wise", n=0, checked=0, stored=False, _pictures=[])
         with api._LOCK:
             api._JOB_KEY[progress_id] = ("wise", ra, dec, fov.arcmin)      # so that POST /cancel/<id> finds this run
 
@@ -307,7 +307,7 @@ def sky_wise(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-9
             progressmod._check(progress_id)
             progressmod.update(progress_id, stage="wise", n=total, checked=done)
     try:
-        out = wise_history.build(ra, dec, fov.arcmin, progress=step)
+        out = wise_history.build(ra, dec, fov.arcmin, progress=step, **({"ready": lambda p: progressmod.add_picture(progress_id, p)} if progress_id else {}))
     except wise_history.Unavailable:
         if archive.OFFLINE:
             raise CodedHTTPException(503, "stored_only" if archive.PUBLIC_STORED_ONLY else "offline", archive.OFFLINE_MESSAGE) from None
@@ -319,6 +319,7 @@ def sky_wise(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-9
         if progress_id:
             with api._LOCK:
                 api._JOB_KEY.pop(progress_id, None)
+            progressmod.update(progress_id, _pictures=[])       # the answer carries them all; no reason to keep them in memory
     if not out["frames"] and out["n_years"]:
         raise CodedHTTPException(503, "download_failed", "WISE has pictures of this position, but none of them could be downloaded just now. Please try again later.")
     if progress_id:

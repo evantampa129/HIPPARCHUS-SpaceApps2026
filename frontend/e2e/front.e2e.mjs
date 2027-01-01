@@ -146,6 +146,34 @@ describe("first screen: five stars and their films (offline)", () => {
     await page.close();
   });
 
+  test("Go back to 2010 shows the first years as they arrive and keeps the picture on screen when more come", async () => {
+    const page = await open();
+    const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const old = (y) => ({ date: `${y}-05-01`, date_last: `${y}-05-02`, telescope: "WISE", image: pixel });
+    let finish;
+    const finished = new Promise((ok) => { finish = ok; });
+    await page.route("**/api/progress/**", (r) => {
+      const after = new URL(r.request().url()).searchParams.get("pictures_after");
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify({ stage: "wise", n: 12, checked: 8, pictures: after === "0" ? [old(2010), old(2024)] : [] }) });
+    });
+    await page.route("**/api/sky/wise**", async (r) => {
+      await finished;
+      await r.fulfill({ contentType: "application/json", body: JSON.stringify({ frames: [2010, 2015, 2024].map(old), partial: false, n_years: 3, credit: "WISE and NEOWISE" }) });
+    });
+    await page.getByTestId("sky-target-rw_aur").click();
+    await shows(page, "RW Aurigae");
+    await page.getByTestId("since-2010").click();
+    await page.getByTestId("motion-first-last").waitFor();
+    assert.match(await page.getByTestId("since-more").innerText(), /More years are on their way/);
+    await page.getByTestId("motion-play").click();
+    await page.getByRole("button", { name: /^2024 · WISE$/ }).click();
+    finish();
+    await page.getByRole("button", { name: /^2015 · WISE$/ }).waitFor();
+    assert.equal(await page.getByTestId("motion-badge").innerText(), "2024 · WISE");
+    assert.equal(await page.getByTestId("since-more").count(), 0);
+    await page.close();
+  });
+
   test("the other fast stars open from stored pictures, and the changing stars show their years", async () => {
     const page = await open();
     const asked = [];

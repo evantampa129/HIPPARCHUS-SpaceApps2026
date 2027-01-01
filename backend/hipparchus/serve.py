@@ -9,9 +9,12 @@ Run after `npm run build` in frontend/:
 """
 
 import os
+import posixpath
+import re
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -19,6 +22,8 @@ from hipparchus.api import app as api_app
 from hipparchus.candidates_api import router as candidates_router
 from hipparchus.evidence_api import router as evidence_router
 from hipparchus.guard import environment_flag
+from hipparchus.repo_links import REPO
+from hipparchus.repro_card import repo_commit
 
 # Live public deployments: refuse every outbound host name except the listed ones (hipparchus/egress.py). Off unless the variable is set.
 if os.environ.get("HIPPARCHUS_EGRESS_ALLOW", "").strip():
@@ -36,7 +41,21 @@ from hipparchus.candidates_api import synthetic_mode
 
 synthetic_mode()
 
-DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+ROOT = Path(__file__).resolve().parents[2]
+DIST = ROOT / "frontend" / "dist"
+DETAILS = ROOT / "docs" / "details.html"         # the full text; the app serves its own copy, so the page opens before it is on GitHub Pages
+PAGE_PICTURES = {"/img": ROOT / "docs" / "img", "/report/figures": ROOT / "report" / "figures"}     # what its <img> tags ask for
+
+
+def details_page(text: str, ref: str) -> str:
+    """The page as this app serves it: a link to another file of the repository opens that file on GitHub, at the commit the app was built from."""
+    def one(m: re.Match) -> str:
+        url = m.group(1)
+        if url.startswith(("#", "http:", "https:", "mailto:", "data:")) or url.split("#")[0] == "details.html":
+            return m.group(0)
+        path, mark, anchor = url.partition("#")
+        return f'<a{m.group(0)[2:m.start(1) - m.start(0)]}{REPO}/blob/{ref}/{posixpath.normpath(posixpath.join("docs", path))}{mark}{anchor}"'
+    return re.sub(r'<a\b[^>]*?\shref="([^"]*)"', one, text)
 
 # Files that are already compressed (or are fetched in ranges): sending them through gzip only costs time, and would break a range request of the video.
 _ALREADY_COMPRESSED = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".pdf", ".zip", ".gz", ".woff", ".woff2")
@@ -95,6 +114,13 @@ if os.environ.get("HIPPARCHUS_JOBS_DB"):
     app.include_router(router_from_env())
 # Note: GET /api/analyze (mounted below) still starts archive work from a GET; only PublicGuard limits it.
 app.mount("/api", api_app)
+if DETAILS.is_file():
+    @app.api_route("/details.html", methods=["GET", "HEAD"], include_in_schema=False)
+    def details() -> HTMLResponse:
+        return HTMLResponse(details_page(DETAILS.read_text(), repo_commit() or "main"), headers={"cache-control": REVALIDATE})
+for at, folder in PAGE_PICTURES.items():
+    if folder.is_dir():
+        app.mount(at, WebFiles(directory=folder), name=at.strip("/").replace("/", "-"))
 if DIST.exists():
     app.mount("/", WebFiles(directory=DIST, html=True), name="web")
 

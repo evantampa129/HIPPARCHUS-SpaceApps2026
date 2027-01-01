@@ -36,6 +36,7 @@
 /* The student journey: one main thing per screen, the real pictures large, and one colour, shape and word per badge. */
 .journey { max-width: 1100px; margin-inline: auto; text-align: center; }
 .journey-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.journey h2 { margin-top: 24px; }   /* the trust badge stands clear of the buttons above it */
 .journey-bar [role="group"] { display: flex; gap: 8px; }
 .journey-bar [aria-pressed="true"] { background: var(--btn-hi); border-color: var(--btn-hi-line); color: var(--btn-hi-text); }
 .journey figure { margin: 0; }
@@ -47,7 +48,7 @@
 .trust-trust { color: var(--ok); }
 .trust-unsure { color: var(--warn); border-style: dashed; }
 .trust-distrust { color: var(--bad); border-width: 3px; }
-.journey-draw svg { width: 100%; max-width: 400px; height: auto; display: block; color: var(--text); }
+.journey-draw svg { width: 100%; max-width: 400px; height: auto; display: block; margin-inline: auto; color: var(--text); }
 .journey-draw text, .journey-draw circle, .journey-draw .draw-bar { fill: currentColor; }
 .journey-draw .draw-line { stroke: currentColor; stroke-width: 3; }
 .journey-draw .draw-dash { stroke-dasharray: 6 6; }

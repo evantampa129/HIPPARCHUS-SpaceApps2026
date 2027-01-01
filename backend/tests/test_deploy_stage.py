@@ -83,7 +83,7 @@ def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
     for name in ("LICENSE", ".gitignore", "backend/pyproject.toml", "backend/scripts", "backend/hipparchus",
                  "data/manifests", "submission/evidence", "submission/bundles", "frontend/src", "frontend/public",
                  "frontend/index.html", "frontend/combine-host.html", "frontend/package.json", "frontend/package-lock.json",
-                 "frontend/tsconfig.json", "frontend/vite.config.ts"):
+                 "frontend/tsconfig.json", "frontend/vite.config.ts", "docs/img", "docs/details.html", "report/figures"):
         if (ROOT / name).is_dir():
             shutil.copytree(ROOT / name, repo / name, ignore=shutil.ignore_patterns("__pycache__"))
         else:

@@ -111,3 +111,19 @@ def test_relative_links_of_the_readme_resolve():
     links = [u.split("#")[0].split("?")[0] for u in re.findall(r"\]\(([^)\s]+)\)", text) if not u.startswith(("http", "#", "mailto:"))]
     assert links and not [u for u in links if not (ROOT / u).exists()]
     assert not re.search(r"\.md\b", "".join(links)), "the README names no other document"
+
+
+def test_the_app_serves_the_full_text_itself_with_its_pictures_and_links():
+    from fastapi.testclient import TestClient
+
+    from hipparchus.serve import app, details_page
+
+    page = details_page('<a class="x" href="../NOTICE">n</a> <a href="NUMBERS.txt#a">m</a> <a href="#known-limits">k</a> <img src="img/pipeline.png">', "abc")
+    assert f'href="https://github.com/evantampa129/HIPPARCHUS-SpaceApps2026/blob/abc/NOTICE"' in page and "/blob/abc/docs/NUMBERS.txt#a" in page
+    assert '<a href="#known-limits">' in page and '<img src="img/pipeline.png">' in page
+    client = TestClient(app)
+    answer = client.get("/details.html")
+    assert answer.status_code == 200 and 'id="known-limits"' in answer.text
+    pictures = re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"', answer.text)
+    assert len(pictures) > 30
+    assert not [p for p in pictures if client.get("/" + p.replace("../", "")).status_code != 200]
