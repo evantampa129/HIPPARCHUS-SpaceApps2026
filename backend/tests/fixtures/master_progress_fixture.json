@@ -1,0 +1,11 @@
+{
+  "label": "SYNTHETIC public fixture for the progress-tracker logic tests: not project data, not a real task list.",
+  "updated": "fixture",
+  "levels": "1 fixture level A; 2 fixture level B",
+  "blockers": ["fixture blocker"],
+  "tasks": [
+    {"id": "A", "title": "first fixture task", "owner": "nobody", "depends_on": [], "status": "DONE", "acceptance": "n/a", "evidence": "fixtures/none", "last_verified": "fixture", "next_action": "none"},
+    {"id": "B", "title": "second fixture task", "owner": "nobody", "depends_on": ["A"], "status": "IN_PROGRESS", "acceptance": "n/a", "evidence": "", "last_verified": "fixture", "next_action": "none"},
+    {"id": "C", "title": "blocked fixture task", "owner": "nobody", "depends_on": ["B"], "status": "BLOCKED", "acceptance": "n/a", "evidence": "", "last_verified": "fixture", "next_action": "none"}
+  ]
+}

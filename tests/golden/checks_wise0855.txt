@@ -1,0 +1,8 @@
+quality | Quality flags | passed | 37 of 45 exposures usable | Most exposures have clean pixels around the target.
+wavelength | Wavelength rule | passed | 952 of 990 pairs refused for wavelength mismatch | Pairs whose wavelengths differ by more than half a band were refused; the rest compare like with like.
+pairs | Pair compatibility | passed | 27 of 990 pairs comparable | These pairs have the same detector, a valid wavelength match and clean pixels in both exposures. Other reasons for refusing pairs (a pair can have more than one): flagged pixels in 324.
+null | Same-visit null test | na | 87 same-visit pairs, none comparable | There are 87 pairs taken within 0.5 days, but none can be compared: exposures of one visit see the star at different wavelengths or have flagged pixels. This is not a pass.
+significance | Statistical significance | refused | largest 1.93σ, below 5σ | No pair reaches the 5σ detection threshold, so no change is claimed. The largest pair is 1.93σ, below the 5σ needed to call a change.
+floors | Calibration floors | na | nothing to test | No pair reaches 5σ, so there is no change for the floors to test.
+control | Control star | na | no control star or no change to test | No control star was measured for the strongest pair. This is not a pass.
+stability | Stability | passed | 36 of 36 analysis settings hold | Claim: no pair changes by ≥ 5σ. The 36 checks are the 4 aperture × annulus cells of the table, 27 leave-one-pair-out runs, 2 calibration floors (central and conservative) and 3 wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.

@@ -1,0 +1,8 @@
+quality | Quality flags | refused | 0 of 58 exposures usable | No exposure has clean pixels around the target, so there is nothing to compare.
+wavelength | Wavelength rule | passed | 1,579 of 1,653 pairs refused for wavelength mismatch | Pairs whose wavelengths differ by more than half a band were refused; the rest compare like with like.
+pairs | Pair compatibility | refused | 0 of 1,653 pairs comparable | No pair survived the quality and wavelength rules, so no change can be claimed. Other reasons for refusing pairs (a pair can have more than one): flagged pixels in 1,653, bad variance in 57, pixels with no data (NaN) in 57.
+null | Same-visit null test | na | 98 same-visit pairs, none comparable | There are 98 pairs taken within 0.5 days, but none can be compared: exposures of one visit see the star at different wavelengths or have flagged pixels. This is not a pass.
+significance | Statistical significance | na | no valid pair | Nothing was measured.
+floors | Calibration floors | na | nothing to test | No pair reaches 5σ, so there is no change for the floors to test.
+control | Control star | na | no control star or no change to test | No control star was measured for the strongest pair. This is not a pass.
+stability | Stability | na | no stored stability run for this target | The stored run has no claim for this target. This is not a pass.

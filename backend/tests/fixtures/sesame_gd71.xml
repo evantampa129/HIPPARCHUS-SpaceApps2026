@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Sesame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:noNamespaceSchemaLocation="https://vizier.cds.unistra.fr/xml/sesame_4x.xsd">
+<Target option="SNV">
+  <name>GD 71</name>
+  <!-- Q244211 #1 -->
+  <Resolver name="Sca=Simbad (CfA, via client/server)"><!--delay: 0ms [0] -->
+    <INFO>from cache</INFO>
+    <oid>842231</oid>
+    <otype>WD*</otype>
+    <jpos>05:52:27.61 +15:53:13.2</jpos>
+    <jradeg>88.11508275</jradeg>
+    <jdedeg>15.88700802</jdedeg>
+    <refPos>2020yCat.1350....0G</refPos>
+    <errRAmas>0.0445</errRAmas><errDEmas>0.0354</errDEmas>
+    <pm>
+      <v>189.215</v><e>0.065</e><q>A</q><r>2020yCat.1350....0G</r>
+      <pa>156.08</pa>
+      <pmRA>76.728</pmRA><epmRA>0.053</epmRA>
+      <pmDE>-172.960</pmDE><epmDE>0.038</epmDE>
+    </pm>
+    <Vel><v>-6.45</v><e>0.86</e><q>A</q><r>2023ApJS..264...17Z</r></Vel>
+    <plx><v>19.5638</v><e>0.0551</e><q>A</q><r>2020yCat.1350....0G</r></plx>
+    <spType>DA1.5</spType><spNum>0.00410F00.0000.0000000000000000</spNum>
+    <oname>GD 71</oname>
+    <nrefs>412</nrefs>
+  </Resolver>
+</Target>
+</Sesame>
+<!--- ====Done (2026-Nov-24,09:29:57z)==== -->
