@@ -37,12 +37,10 @@ NO_MEANING = "No plain-language meaning is recorded for this plane; see the pipe
 UNNAMED_MEANING = "A bit that is set in the FLAGS plane but that the header of the file gives no name; its meaning is not known here."
 
 
-# Base model for the overlay data: unknown fields are an error.
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# Position and aperture size of the target in pixel coordinates.
 class OverlayGeometry(_Strict):
     x: Finite | None
     y: Finite | None
@@ -55,7 +53,6 @@ class OverlayGeometry(_Strict):
     annulus_runs: list[int]
 
 
-# Display data of the uncertainty map, or the reason there is none.
 class UncertaintyMap(_Strict):
     available: bool
     unit: str
@@ -71,7 +68,6 @@ class UncertaintyMap(_Strict):
     n_negative: int
 
 
-# One flag plane of the archive file with its meaning and its role in the quality rules.
 class FlagPlaneOverlay(_Strict):
     name: str
     bit: int
@@ -86,7 +82,6 @@ class FlagPlaneOverlay(_Strict):
     runs: list[int]
 
 
-# Flag planes of one epoch, with the note that explains how to read them.
 class FlagOverlays(_Strict):
     available: bool
     message: str | None
@@ -96,7 +91,6 @@ class FlagOverlays(_Strict):
     planes: list[FlagPlaneOverlay]
 
 
-# Everything the viewer draws for one epoch: geometry, uncertainty map and flags.
 class EpochOverlays(_Strict):
     analysis_id: str
     obs_id: str
@@ -113,7 +107,6 @@ RUN_FORMAT = "flat list [start, length, ...] of consecutive set pixels in row-ma
 
 def encode_runs(mask: np.ndarray) -> list[int]:
     """Run-length code of a 2-D boolean mask: [start, length, ...] over the row-major index."""
-    # We find the edges of the True stretches of the flattened mask.
     flat = np.asarray(mask, dtype=bool).ravel()
     if not flat.any():
         return []
@@ -136,7 +129,6 @@ def decode_runs(runs: list[int], shape: tuple[int, int]) -> np.ndarray:
     return flat.reshape(ny, nx)
 
 
-# Round a number to a few significant digits, or None when it is not finite.
 def _num(v, nd: int = 6):
     v = float(v)
     return float(f"{v:.{nd}g}") if math.isfinite(v) else None
@@ -203,7 +195,6 @@ def flag_overlays(flags: np.ndarray, planes: dict[str, int], descr: dict[str, st
     from hipparchus import target_evidence
     out: list[FlagPlaneOverlay] = []
 
-    # Add one flag plane with its pixel count, role and meaning.
     def entry(name, bit, named, meaning, definition):
         m = (flags & bit) != 0
         role = "reject" if name in quality.BAD_PLANES else "warning" if name in quality.WARN_PLANES else "other"
@@ -225,7 +216,6 @@ def flag_overlays(flags: np.ndarray, planes: dict[str, int], descr: dict[str, st
                         note=FLAGS_NOTE, n_named_in_header=len(planes), run_format=RUN_FORMAT, planes=out)
 
 
-# Build the overlays of one epoch from its analysis result.
 def build(aid: str, r: dict, ep) -> EpochOverlays:
     ny, nx = ep.image.shape
     ap, sky = compare._rings((ny, nx), ep.x, ep.y)

@@ -23,7 +23,6 @@ export const DIVERGING_MAPS = [
   { id: "puor", label: "purple–orange (colour-blind safe)" },
 ];
 
-// Colour lookup tables already built, by map name.
 const LUTS: Record<string, Uint8ClampedArray> = {};
 // A 256-entry RGB table for a colour map; an unknown name falls back to grey.
 export function lut(name: string): Uint8ClampedArray {
@@ -38,7 +37,6 @@ export function lut(name: string): Uint8ClampedArray {
   return (LUTS[name] = out);
 }
 
-// The stretches offered in the viewer, with their labels.
 export type Stretch = "linear" | "sqrt" | "asinh" | "log";
 export const STRETCHES: { id: Stretch; label: string }[] = [
   { id: "linear", label: "linear" }, { id: "sqrt", label: "square root" },
@@ -64,7 +62,6 @@ export function percentile(vals: number[], p: number): number {
 
 // ---- PNG metadata: we add tEXt chunks so the exported file carries its own credit line.
 
-// Lookup table of the CRC-32 that every PNG chunk carries.
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {

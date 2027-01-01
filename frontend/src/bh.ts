@@ -18,7 +18,6 @@ export function bhFlags(sigmas: number[], q = BH_Q): boolean {
   return ps.some((p, i) => p * m <= q * (i + 1) * (1 + 1e-12));
 }
 
-// The sentence reporting the Benjamini-Hochberg check over one star's pairs.
 export function bhLine(sigmas: number[], mainFlagged: boolean): string {
   const m = sigmas.length;
   if (m === 0) return "Secondary check, pre-registered for round 2: no pair could be compared, so there is nothing to test.";

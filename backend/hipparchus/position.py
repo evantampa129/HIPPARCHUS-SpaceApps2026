@@ -49,7 +49,6 @@ class PositionError(ValueError):
 
 # ---------------------------------------------------------------- geometry
 
-# Unit vector on the sky for a right ascension and declination in degrees.
 def _unit(ra_deg: float, dec_deg: float) -> tuple[float, float, float]:
     a, d = math.radians(ra_deg), math.radians(dec_deg)
     return math.cos(d) * math.cos(a), math.cos(d) * math.sin(a), math.sin(d)
@@ -63,14 +62,13 @@ def propagate(ra: float, dec: float, pm_ra_masyr: float, pm_dec_masyr: float, fr
     position) and normalise. That is exact for a straight-line motion on the sky, and it stays finite at the poles, where
     dividing mu_alpha* by cos(delta) would blow up. Radial velocity and parallax are ignored (their effect over decades is
     far below the 6.15 arcsec SPHEREx pixel for any star with a stored proper motion here)."""
-    # We take the time span in years because the proper motion is given per year.
     dt = to_epoch - from_epoch
     a, d = math.radians(ra), math.radians(dec)
     east = (-math.sin(a), math.cos(a), 0.0)
     north = (-math.sin(d) * math.cos(a), -math.sin(d) * math.sin(a), math.cos(d))
     p = _unit(ra, dec)
     de, dn = pm_ra_masyr * MAS * dt, pm_dec_masyr * MAS * dt
-    # We add the motion to the unit vector and renormalise, so the result stays on the sphere.
+    # Renormalising keeps the result on the sphere.
     v = tuple(p[i] + de * east[i] + dn * north[i] for i in range(3))
     n = math.sqrt(sum(c * c for c in v))
     x, y, z = (c / n for c in v)
@@ -82,7 +80,7 @@ def offset_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> tuple[flo
     a0, d0, a1, d1 = map(math.radians, (ra0, dec0, ra1, dec1))
     da = a1 - a0
     cos_c = math.sin(d0) * math.sin(d1) + math.cos(d0) * math.cos(d1) * math.cos(da)
-    # We refuse points on the far hemisphere, where the tangent-plane projection is undefined.
+    # The tangent plane is undefined on the far side of the sky.
     if cos_c <= 0:
         return math.inf, math.inf
     xi = math.cos(d1) * math.sin(da) / cos_c
@@ -90,7 +88,6 @@ def offset_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> tuple[flo
     return math.degrees(xi) * 3600.0, math.degrees(eta) * 3600.0
 
 
-# Angular separation of two sky positions in arcseconds.
 def separation_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> float:
     x, y = offset_arcsec(ra0, dec0, ra1, dec1)
     return math.hypot(x, y)
@@ -98,7 +95,6 @@ def separation_arcsec(ra0: float, dec0: float, ra1: float, dec1: float) -> float
 
 # ---------------------------------------------------------------- stored evidence
 
-# Load a stored evidence file as JSON, or None when it is missing or unreadable.
 def _load(name: str, evidence_dir: Path | None = None):
     try:
         return json.loads(((evidence_dir or EVIDENCE_DIR) / name).read_text())
@@ -158,7 +154,6 @@ def _number(value, what: str, lo: float, hi: float) -> float | None:
     return x
 
 
-# Build a warning record for the response.
 def _warn(code: str, severity: str, message: str, target_id: str | None = None) -> dict:
     return {"code": code, "severity": severity, "message": message, "target_id": target_id}
 
@@ -285,7 +280,6 @@ def official_targets(presets: list[dict], *, stored_only: bool, evidence_dir: Pa
     ev = evidence_dir
     out = []
 
-    # Add one official target to the list, checking that the status word is a known one.
     def entry(id_, name, status, evidence, note, preset_id=None, official=None, extra=None, levels=None):
         assert status in STATUSES
         out.append({"id": id_, "name": name, "status": status, "preset_id": preset_id, "official_coordinates": official,

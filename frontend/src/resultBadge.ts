@@ -9,7 +9,6 @@ export interface BadgeInput {
 }
 export interface Badge { kind: "stored" | "live"; text: string }
 
-// Stored result, or a live quick look with its image counts.
 export function resultBadge(r: BadgeInput): Badge {
   if (r.stored_result || r.stored_example || r.target_evidence) return { kind: "stored", text: "Stored result" };
   const n = r.epoch_cap?.used ?? r.n_epochs, all = Math.max(r.epoch_cap?.available ?? r.n_epochs, n);

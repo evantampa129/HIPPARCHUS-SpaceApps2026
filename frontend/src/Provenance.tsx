@@ -56,7 +56,6 @@ function EvidenceStatus() {
   );
 }
 
-// Block listing the data DOIs, credits and the evidence files.
 export default function Provenance({ dois, note, showEvidence }: { dois?: Record<string, string>; note: string; showEvidence?: boolean }) {
   return (
     <aside className="card prov" aria-label="Data provenance and attribution">

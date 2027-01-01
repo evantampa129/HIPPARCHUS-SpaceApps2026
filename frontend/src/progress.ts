@@ -7,7 +7,6 @@ export function newProgressId(random: (a: Uint8Array) => Uint8Array = (a) => cry
   return Array.from(random(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// A count written with thousands separators.
 const nf = (x: number) => x.toLocaleString("en-US");
 
 /** The sentence under the busy message, or null when there is nothing to say (no data yet, finished, or an id the server does not know). */

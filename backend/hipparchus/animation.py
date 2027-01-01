@@ -20,12 +20,11 @@ FLAGGED_LABEL = "flagged: shown as an image, not a measurement"
 MAX_FRAMES = 200
 
 
-# Milliseconds per GIF frame for a playback speed; an unknown speed falls back to normal.
+# An unknown speed falls back to normal.
 def frame_delay_ms(speed: float) -> int:
     return round(BASE_DELAY_MS / (speed if speed in SPEEDS else 1))
 
 
-# Tells whether ffmpeg is installed, so the video export can be offered or refused.
 def ffmpeg_available() -> bool:
     return shutil.which("ffmpeg") is not None
 
@@ -60,7 +59,6 @@ def burn_label(png: bytes, date: str, flagged: bool) -> Image.Image:
     return im
 
 
-# Encodes the frames as a looping GIF with one adaptive palette per frame.
 def build_gif(frames: list[Image.Image], speed: float = 1) -> bytes:
     if len(frames) < 2:
         raise ValueError("An animation needs at least two frames.")

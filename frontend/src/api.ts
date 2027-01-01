@@ -1,10 +1,8 @@
 // These types mirror the JSON our FastAPI backend returns. We only list the
 // fields the page actually reads; the backend sends more (see the evidence file).
 
-// Base path of the server routes.
 export const API = "/api";
 
-// A stored target of the gallery.
 export interface Target {
   id: string; name: string; ra: number; dec: number; detector: string; why: string;
   // Present only on the presets of the stored target evidence (Epsilon Indi B, R Draconis): their cutouts come from an operator-supplied directory, all six detectors together.
@@ -26,7 +24,6 @@ export interface Issue { code: string; severity: "reject" | "warn"; message: str
 // One flag plane that touches the target aperture of an epoch, with its plain-language meaning (stored-evidence analyses only).
 export interface FlagInfo { name: string; pixels_in_aperture: number; meaning: string; pipeline_definition: string }
 
-// One exposure of the analysis.
 export interface Epoch {
   obs_id: string; mjd: number; date_obs: string;
   wavelength_um: number; bandwidth_um: number; usable: boolean; issues: Issue[];
@@ -38,7 +35,6 @@ export interface Epoch {
 
 export interface Phot { flux: number; flux_err: number; sky: number; n_pix: number }
 
-// One comparison between two exposures, with its numbers and flags.
 export interface Pair {
   pair_id: number; a: string; b: string; dt_days: number;
   lambda_a_um: number; lambda_b_um: number;
@@ -74,7 +70,6 @@ export interface TargetEvidence {
   identification: Identification | null; notes: string[]; licence_note: string;
 }
 
-// The full result of one analysis.
 export interface Analysis {
   analysis_id: string;
   target_evidence?: TargetEvidence; stored_example?: { name: string; kind: string }; stored_result?: { id: string; name: string }; ra: number; dec: number; detector: string;
@@ -93,7 +88,6 @@ export interface Analysis {
   null_test_status?: { possible: boolean; ran: number; same_visit_pairs: number; reason: string | null };
 }
 
-// The exposures found in the archive for one position.
 export interface Observations {
   archive_status: string; queried_at?: string; errors: string[];
   sources: { release: string; url: string; sha256: string }[];
@@ -128,14 +122,12 @@ export class ApiError extends Error {
   constructor(message: string, status: number, retryAfter: string | null = null, code: string | null = null) { super(message); this.status = status; this.retryAfter = retryAfter; this.code = code; }
 }
 
-// One cell of the robustness run.
 export interface StabilityCell {
   r_ap: number; annulus: [number, number]; mask: string; calibration: string;
   n_pairs: number; complete: boolean; strongest_ratio: number | null; max_abs_sig: number | null;
   claim_holds: Record<string, boolean> | null;
 }
 
-// The stored robustness run.
 export interface Robustness {
   source: string; verdict: string; floors: { central: number; conservative: number } | null; floor_note?: string | null;
   run?: { kind: "stored"; n_epochs: number; n_usable: number; detector: string; file: string } | null;
@@ -145,7 +137,7 @@ export interface Robustness {
   trials: { n_tests: number; p_any_false_alarm: number; sigma_bonferroni: number } | null;
 }
 
-// Fetches a route and reports the answer or the error; returns a function that cancels it.
+// After cancel we report nothing, so a request that is no longer wanted cannot update the page.
 export function observe<T>(path: string, onData: (value: T) => void, onError: (message: string) => void) {
   const request = new AbortController();
   get<T>(path, {}, request.signal).then(
@@ -244,7 +236,6 @@ export interface CompatRow {
   usable: boolean; comparable: boolean; kind: string; reasons: string[]; codes: string[];
   dlambda_um: number; limit_um: number; pair_id: number | null;
 }
-// Which exposures can be compared with the reference one.
 export interface Compat { analysis_id: string; ref: string; others: CompatRow[]; max_dlambda_fraction: number }
 
 // ---- Position helper and official targets (backend/hipparchus/api_position.py) ----

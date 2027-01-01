@@ -2,7 +2,6 @@
 // the page only parses and shows what the stored artifacts say. A response without the status flags is refused, so a
 // malformed or tampered answer can never be drawn as if it were evidence.
 
-// Status vocabularies used by the stored evidence files.
 export type ModuleStatus = "BLOCKED" | "EXPERIMENTAL" | "NOT_CALIBRATED";
 export type EvidenceState = "current" | "stale" | "partial" | "unavailable" | "modified" | "unreadable";
 export type ArtifactCheck = "verified" | "missing" | "hash_mismatch" | "unreadable";
@@ -13,13 +12,11 @@ export interface ArtifactProvenance {
   id: string; path: string; sha256: string | null; expected_sha256: string; size_bytes: number | null;
   check: ArtifactCheck; artifact_status: "current" | "stale" | "partial"; stale_reason: string | null;
 }
-// A module's review state, and the summary of one module with its stored files.
 export interface ReviewInfo { state: string; verdict: string | null; note: string }
 export interface ModuleSummary {
   module: string; name: string; scientific_status: ModuleStatus; evidence_state: EvidenceState;
   review: ReviewInfo; limitations: string[]; artifacts: ArtifactProvenance[];
 }
-// The index of all modules, as served.
 export interface EvidenceIndex {
   notice: string; schema_version: string; is_discovery: false; validated: false;
   modules: ModuleSummary[]; registry: ArtifactProvenance | null;
@@ -67,7 +64,6 @@ export interface CandidateEvidence {
 const MODULE_STATUSES: ModuleStatus[] = ["BLOCKED", "EXPERIMENTAL", "NOT_CALIBRATED"];
 const CANDIDATE_STATUSES: CandidateStatus[] = ["UNCALIBRATED", "INCONCLUSIVE", "REQUIRES_REVIEW", "SUPPORTED_CANDIDATE", "REJECTED"];
 
-// True for a plain object (not null, not an array).
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
 /** Refuse anything that is not a well-formed, honest evidence response. Throws with a short reason. */
@@ -89,7 +85,6 @@ export function parseCandidateEvidence(x: unknown): CandidateEvidence {
   return x as unknown as CandidateEvidence;
 }
 
-// Refuse an evidence index that is malformed or lacks the status flags.
 export function parseEvidenceIndex(x: unknown): EvidenceIndex {
   if (!isObj(x) || x.is_discovery !== false || x.validated !== false || !Array.isArray(x.modules)) throw new Error("the evidence index is malformed");
   for (const m of x.modules as unknown[]) {
@@ -134,14 +129,12 @@ export function logXPoints(rows: SensitivityPoint[], key: "log_bf_H1" | "log_bf_
 }
 
 // ---- M1 completeness summary (synthetic injection-recovery) ----
-// A recovered fraction with its stored intervals, and one row of the completeness table.
 export interface Fraction {
   k: number; n: number; fraction: number; cp95_independent: number[]; bootstrap95_host_epochs: number[] | null;
   design_effect_host: number | null; cp95_design_effect_corrected: number[] | null;
 }
 export interface CompletenessRow { level: string; n_injected: number; snr_achieved_median: number | null; with_variance_map: Fraction; without_variance_map: Fraction }
 export interface CompletenessCurve { kind: string; axis: "label_expected_aperture_snr" | "matched_filter_snr_bin"; rows: CompletenessRow[] }
-// The stored completeness data and the full response around it.
 export interface M1CompletenessData {
   label: string; kind: "synthetic_injection_recovery"; not_performance_on_real_unknown_sources: true; source: { path: string; sha256: string };
   seed: number; detection_nsigma: number; match_radius_px: number; n_host_epochs: number; independent_unit: string; curves: CompletenessCurve[];
@@ -174,7 +167,6 @@ export const fracText = (f: Fraction | null | undefined): string => (f == null |
 export const intervalText = (iv: number[] | null | undefined): string => (iv && iv.length === 2 && iv.every(isFinite) ? `[${(100 * iv[0]).toFixed(1)}, ${(100 * iv[1]).toFixed(1)}]%` : "unavailable");
 
 // ---- reproduction bundles and reports (existing /api/reproduce) ----
-// A reproduction case offered for download.
 export interface ReproCase { case: string; title: string }
 const CASE_ID = /^[a-z0-9_]{1,40}$/;
 
@@ -184,7 +176,6 @@ export function parseReproCases(x: unknown): ReproCase[] {
   return x.filter((c): c is Record<string, unknown> => isObj(c) && typeof c.case === "string" && CASE_ID.test(c.case) && typeof c.title === "string")
     .map((c) => ({ case: c.case as string, title: c.title as string }));
 }
-// Download links of a case, built from its id.
 export const reproLinks = (id: string): { bundle: string; report: string } => ({ bundle: `/api/reproduce/${encodeURIComponent(id)}.zip`, report: `/api/report/${encodeURIComponent(id)}.html` });
 
 // ---- offline demonstration dataset ----
@@ -213,7 +204,6 @@ export function demoVerdict(d: DemoStatus): string {
 }
 
 // ---- exposure -> candidate relationships (identifier match only) ----
-// Shapes of the exposure-to-candidate relationship response.
 export interface FileProvenance { path: string; sha256: string; size_bytes: number }
 export interface ExposureCandidate { candidate_id: string; scientific_status: CandidateStatus; roles: string[]; cutout_available: boolean }
 export interface ExposureRelations {

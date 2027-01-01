@@ -1,7 +1,6 @@
 // The "Capacity" line: when the server refuses a request because of a limit, say WHICH limit it was, WHEN it lets the visitor in again, and that the stored
 // targets still work. No imports, so the tests load it on their own. The wording follows the messages of backend/hipparchus/guard.py and budget.py.
 
-// The kinds of limit the server can report.
 export type CapacityKind = "visitor-rate" | "running" | "busy" | "daily-budget" | "budget-unavailable";
 
 // What a refusal means for the visitor: which limit, when it resets, what still works.

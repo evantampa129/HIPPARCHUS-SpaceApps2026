@@ -9,7 +9,6 @@ export const STORY_SCREENS = [
   { h: "What it means", t: `${PLAIN_SENTENCES.rw_aur} The change is clear on photon noise alone, but it stays unconfirmed.` },
 ] as const;
 
-// The RW Aur story in short screens.
 export default function Story({ onBack, onOpen }: { onBack: () => void; onOpen: () => void }) {
   const [i, setI] = useState(0);
   const s = STORY_SCREENS[i];

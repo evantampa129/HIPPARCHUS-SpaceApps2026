@@ -25,7 +25,6 @@ export function usePosition(inputs: PositionInputs, fovParams: Record<string, st
   return state.key === key ? state : { key, res: null, err: null };
 }
 
-// Props of the notice shown for a searched position.
 interface NoticeProps {
   res: PositionResult | null; err: string | null;
   held: "search" | "analyze" | null;
@@ -121,7 +120,6 @@ const LEVEL_TEXT: Record<string, string> = {
   SCIENTIFIC_MEASUREMENT_VALIDATED: "Brightness measurement validated",
 };
 
-// Props of the field-of-view control.
 interface FovControlProps { value: string; onChange: (v: string) => void; limits: FovLimitsLite; storedOnly: boolean; disabled?: boolean }
 
 // The field-of-view control: a slider and a number box that edit the same text, the default marked on both, and the sentence about what the choice costs.

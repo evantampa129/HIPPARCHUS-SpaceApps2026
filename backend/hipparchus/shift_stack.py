@@ -20,9 +20,8 @@ def inject_mover(frames, times, x0, y0, vx, vy, flux, sigma_psf=1.2):
     return frames
 
 
-# Shift an image by whole pixels, filling the uncovered edge with zeros.
 def _shift_int(img, dx, dy):
-    # We use integer shifts with zero fill so the noise statistics of the stack stay simple.
+    # Integer shifts with zero fill keep the noise statistics simple.
     out = np.zeros_like(img)
     ny, nx = img.shape
     xs, xe = max(0, dx), min(nx, nx + dx)
@@ -46,7 +45,6 @@ def best_stack_snr(frames, times, velocities, noise_sigma, sigma_psf=1.2):
     best = (-np.inf, None, None)
     for vx, vy in velocities:
         s = shift_and_stack(frames, times, vx, vy)
-        # We smooth with a 3x3 box as a cheap matched filter for a ~1 px PSF core.
         k = sum(_shift_int(s, a, b) for a in (-1, 0, 1) for b in (-1, 0, 1))
         snr = k / (noise_sigma * np.sqrt(n) * 3.0)
         iy, ix = np.unravel_index(np.argmax(snr), snr.shape)

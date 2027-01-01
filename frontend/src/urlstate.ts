@@ -34,7 +34,6 @@
 // the Back button is not touched) and leaves the #hash view and unknown keys alone.
 // ==================================================================================================================
 
-// The views the address can name, and the detectors it accepts.
 export const VIEW_IDS = ["analysis", "sky", "spectral", "candidates"] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
 
@@ -82,7 +81,6 @@ export function fovQuery(raw: string, lim: FovLimitsLite = FOV_LIMITS): Record<s
   return c.ok && !c.isDefault ? { fov_arcmin: String(c.arcmin) } : {};
 }
 
-// A field of view as text, and the notice shown under the control.
 export const fmtArcmin = (x: number): string => `${Number(x.toFixed(1))} arcmin`;
 
 export interface FovNotice { kind: "default" | "stored-only" | "live" | "error"; text: string }
@@ -177,7 +175,6 @@ export function parseUrl(search: string, hash = ""): UrlParse {
 
 // ---------------------------------------------------------------- writing the address
 
-// What the page writes into a link.
 export interface ShareState { ra: string; dec: string; epoch: string; pmRa: string; pmDec: string; detector: string; fov: string; view: ViewId; embed: boolean; autorun: boolean; star?: string | null; example?: boolean }
 
 // The query keys this page owns; every other key is left alone.
@@ -237,6 +234,7 @@ export function matchPreset(presets: PresetLite[], ra: string, dec: string, dete
   let best: PresetLite | null = null, bestD = Infinity;
   for (const t of presets) {
     if (detector !== null && t.detector !== detector) continue;
+    // RA degrees shrink towards the poles, so we scale the RA difference by cos(Dec).
     const dd = Math.hypot((r - t.ra) * Math.cos((d * Math.PI) / 180), d - t.dec);
     if (dd <= PRESET_RADIUS_DEG && dd < bestD) { best = t; bestD = dd; }
   }

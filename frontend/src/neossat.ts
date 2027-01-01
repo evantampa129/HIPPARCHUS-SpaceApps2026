@@ -12,13 +12,10 @@ export function shownObservations(a: NeossatAnswer): { shown: NeossatObs[]; more
   const stops = a.observations.length >= NEOSSAT_LIST_LIMIT;   // the list itself stops there, so CADC may hold more than the list says
   return { shown, more: rest > 0 ? (stops ? `At least ${rest} more ${rest === 1 ? "is" : "are"} listed at CADC; the ${NEOSSAT_SHOWN} newest are shown.` : `${rest} more ${rest === 1 ? "is" : "are"} listed at CADC; the ${NEOSSAT_SHOWN} newest are shown.`) : null };
 }
-// The whole answer of the server for one position.
 export interface NeossatAnswer { status: "ok" | "unavailable"; reason: string | null; archive: string; credit: string; acknowledgement?: string; note: string; radius_deg: number; observations: NeossatObs[] }
 
-// Server path of the search at a position.
 export const neossatPath = (ra: number, dec: number) => `/explore/neossat?ra=${encodeURIComponent(ra.toFixed(6))}&dec=${encodeURIComponent(dec.toFixed(6))}`;
 
-// True when a response has a known status and an observation list.
 export function validNeossat(v: unknown): v is NeossatAnswer {
   const a = v as NeossatAnswer | null;
   return !!a && (a.status === "ok" || a.status === "unavailable") && Array.isArray(a.observations);

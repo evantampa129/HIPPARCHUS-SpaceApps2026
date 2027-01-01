@@ -30,7 +30,6 @@ export default function TargetChecks({ aid, target, open, moving = false }: { ai
   );
 }
 
-// One row of the checklist with a bar showing the fraction.
 function Row({ r }: { r: CheckRow }) {
   const pct = barPercent(r.fraction);
   const s = STATE[r.state];

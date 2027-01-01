@@ -107,7 +107,6 @@ def scrub_text(text: str, *, absolute_paths: bool = False) -> str:
     return _ABS_PATH.sub("<path>", text) if absolute_paths else text
 
 
-# Keep a number that belongs to a count-like name, otherwise redact the assigned value.
 def _assigned(m: re.Match) -> str:
     if _COUNT_NAME.search(m.group(1)) and _NUMBER.fullmatch(m.group(3)):
         return m.group(0)
@@ -139,11 +138,9 @@ def jsonable(x: Any, *, finite: bool = False) -> Any:
 
 # Parse JSON strictly: no NaN or infinity, no duplicate keys, optional depth limit.
 def strict_json_loads(raw: str | bytes, *, max_depth: int | None = None) -> Any:
-    # Refuse the non-finite constants NaN and Infinity.
     def reject_constant(value: str):
         raise ValueError("JSON numbers must be finite")
 
-    # Build an object from key/value pairs and refuse repeated keys.
     def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result = dict(pairs)
         if len(result) != len(pairs):
@@ -229,22 +226,18 @@ def mkdir_private(path: Path | str) -> None:
             pass
 
 
-# True for a plain number whose key name says it is a count.
 def _is_count(key: str, value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and bool(_COUNT_NAME.search(key))
 
 
-# Stable JSON text of a value: sorted keys, no spaces, ASCII only.
 def canonical(x: Any) -> str:
     return json.dumps(jsonable(x), sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
-# SHA-256 hex digest of a text.
 def sha256_text(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-# SHA-256 hex digest of a file, read in chunks.
 def sha256_file(path: Path | str, chunk: int = 1 << 20) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -253,7 +246,6 @@ def sha256_file(path: Path | str, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
-# Current UTC time as an ISO 8601 string with a Z suffix.
 def utc_now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -271,7 +263,6 @@ def _relative(path: Path | str, root: Path) -> str:
         raise ValueError(f"input {p.name!r} is outside the manifest root; copy or link it under the root") from None
 
 
-# Manifest entry for one input file: relative path, SHA-256 and size; the file must exist.
 def input_entry(path: Path | str, root: Path = REPO_ROOT) -> dict[str, Any]:
     rel = _relative(path, root)
     p = root / rel
@@ -296,7 +287,6 @@ def module_file(name: str) -> Path:
     return Path(spec.origin)
 
 
-# Manifest entries (path and hash) for the source files of the named modules.
 def module_entries(names: Iterable[str], root: Path = REPO_ROOT) -> dict[str, dict[str, str]]:
     out = {}
     for name in sorted(set(names)):
@@ -319,7 +309,6 @@ def git_commit(root: Path = REPO_ROOT) -> str | None:
     return out if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", out) else None
 
 
-# Python and platform description plus the installed version of each listed package (None when missing).
 def environment(packages: Iterable[str] = DEFAULT_PACKAGES) -> dict[str, Any]:
     versions: dict[str, str | None] = {}
     for pkg in packages:
@@ -333,7 +322,6 @@ def environment(packages: Iterable[str] = DEFAULT_PACKAGES) -> dict[str, Any]:
 
 # ---------- the manifest ----------
 
-# Word for a process exit status: ok, failed or unknown.
 def outcome_of(exit_status: int | None) -> str:
     return "unknown" if exit_status is None else "ok" if exit_status == 0 else "failed"
 
@@ -434,7 +422,6 @@ def write_manifest(path: Path, manifest: dict[str, Any]) -> None:
     atomic_write(path, (json.dumps(manifest, indent=1, sort_keys=True, allow_nan=False) + "\n").encode())
 
 
-# Read a manifest file and validate it.
 def read_manifest(path: Path) -> dict[str, Any]:
     return parse_manifest(Path(path).read_bytes())
 
@@ -444,7 +431,6 @@ def record_digest(manifest: dict[str, Any]) -> str:
     return sha256_text(canonical({k: v for k, v in manifest.items() if k != "record_sha256"}))
 
 
-# Parse manifest bytes strictly and check the schema, content ID and record checksum.
 def parse_manifest(raw: bytes) -> dict[str, Any]:
     m = strict_json_loads(raw)
     if not isinstance(m, dict):

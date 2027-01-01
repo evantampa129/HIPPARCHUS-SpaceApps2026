@@ -23,42 +23,33 @@ from astropy.io.votable import parse_single_table
 
 from hipparchus.cache_io import atomic_write
 
-# IRSA's image search service (IVOA SIA v2). We call it with plain HTTP rather
-# than pyvo.SIA2Service: pyvo first asks for the service "capabilities" document,
-# and that endpoint was returning 502 while the search itself worked fine.
+# Plain HTTP instead of pyvo.SIA2Service: pyvo first asks for "capabilities", which returned 502 while the search worked.
 SIA_URL = "https://irsa.ipac.caltech.edu/SIA"
 
-# DR1 is the first full data release and QR3 the latest quick release. QR2 is
-# superseded and no longer served, so we leave it out on purpose.
-# Order matters: when the same exposure appears in both, we keep the first (DR1
-# has the newer processing).
+# QR2 is superseded and no longer served. Order matters: for an exposure in both releases we keep the first,
+# because DR1 has the newer processing.
 COLLECTIONS = ("spherex_dr1", "spherex_qr3")
 
-# Citation DOIs that IRSA publishes for these products. We put them into every
-# report so each image can be traced back to its release.
+# IRSA's citation DOIs, so each image in a report can be traced to its release.
 RELEASE_DOI = {
     "spherex_dr1": "10.26131/IRSA678",
     "spherex_qr3": "10.26131/IRSA662",
 }
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-# data/manifests holds the version-controlled listings that the published evidence cites (their raw-answer
-# hashes are part of that evidence). We never write there from a query. Live answers go to RUNTIME_MANIFEST_DIR,
-# which is ignored by Git, and the tracked listings are only a read-only fallback when IRSA is down.
+# The tracked listings are cited by published evidence (hashes included), so a query never writes there.
+# They are only a read-only fallback when IRSA is down.
 MANIFEST_DIR = DATA_DIR / "manifests"
-# True when the environment variable is set to a yes-like value.
 def _flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-# Public mode is STORED-ONLY unless the operator opts in with HIPPARCHUS_PUBLIC_LIVE=1: an anonymous request must not make this server query IRSA or
-# download cutouts. The mode is derived from the environment when this module is imported (nothing mutates it later), so reloading hipparchus.serve
-# in a test cannot leak state.
+# Public mode is stored-only unless the operator opts in, so anonymous requests cannot make us query IRSA.
+# Read once at import, so reloading serve.py in a test cannot leak state.
 PUBLIC_STORED_ONLY = _flag("HIPPARCHUS_PUBLIC") and not _flag("HIPPARCHUS_PUBLIC_LIVE")
 # With HIPPARCHUS_OFFLINE=1 (or stored-only public mode) we never query IRSA: only stored listings are used.
 OFFLINE = _flag("HIPPARCHUS_OFFLINE") or PUBLIC_STORED_ONLY
-# The tracked listings are a read-only fallback when IRSA is down. In offline mode the demonstration must NOT use them (it has its own listing
-# directory); the public stored-only mode serves exactly those preset listings. The decision is made per call from OFFLINE and this switch.
+# Offline demos have their own listings and must not use the tracked ones. Stored-only public mode serves exactly those.
 TRACKED_LISTINGS_IN_OFFLINE = PUBLIC_STORED_ONLY
 OFFLINE_MESSAGE = ("Live archive access is disabled on this public server: only the stored targets are available. Run hipparchus locally or ask the "
                    "operator to enable live analysis." if PUBLIC_STORED_ONLY else
@@ -92,12 +83,11 @@ class Observation:
 
     @property
     def utc_mid(self) -> str:
-        # MJD 40587 is 1970-01-01, so this converts straight to a UNIX timestamp.
+        # MJD 40587 is 1970-01-01.
         ts = (self.mjd_mid - 40587.0) * 86400.0
         return datetime.fromtimestamp(ts, tz=UTC).isoformat(timespec="seconds")
 
 
-# Reads the archive's VOTable answer into a list of observations.
 def _parse(votable: bytes, release: str) -> list[Observation]:
     # use_names_over_ids: IRSA labels its columns col_0, col_1, ... and keeps the
     # real ObsCore names (s_ra, t_min, ...) in the "name" attribute.
@@ -128,10 +118,8 @@ def _parse(votable: bytes, release: str) -> list[Observation]:
     return out
 
 
-# Path of the saved observation list for a position.
 def _manifest_path(ra: float, dec: float, directory: Path | None = None) -> Path:
-    # We save one manifest per position, rounded to about 0.4 arcsec, so a
-    # repeated search for the same target reuses the same file.
+    # Rounding to about 0.4 arcsec lets a repeated search for the same target reuse its file.
     return (directory or MANIFEST_DIR) / f"obs_{ra:.4f}_{dec:+.4f}.json"
 
 
@@ -143,11 +131,9 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
     or "cached" when IRSA could not be reached and we fell back to the last
     manifest saved for this position. Nothing is invented if both fail.
     """
-    # A tiny search circle (about 3.6 arcsec): we only want exposures that
-    # contain the target itself, not ones that cover nearby sky.
+    # A 3.6 arcsec circle: we only want exposures that contain the target itself.
     pos = f"CIRCLE {ra} {dec} 0.001"
-    # We write to the runtime directory, or to the directory the caller names. We read the saved listing from
-    # there first and then from the tracked one, so a query can never modify a version-controlled manifest.
+    # We write only to the runtime (or caller's) directory, so a query can never change a tracked manifest.
     saved_path = _manifest_path(ra, dec, manifest_dir or RUNTIME_MANIFEST_DIR)
     fallbacks = [saved_path] + ([] if manifest_dir or (OFFLINE and not TRACKED_LISTINGS_IN_OFFLINE) else [_manifest_path(ra, dec)])
     observations: list[Observation] = []
@@ -160,8 +146,7 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
             try:
                 r = httpx.get(SIA_URL, params=params, timeout=timeout)
                 r.raise_for_status()
-                # The checksum of the raw VOTable lets anyone confirm later that
-                # the manifest really matches what the archive returned.
+                # The checksum lets anyone confirm later that the manifest matches what the archive returned.
                 return _parse(r.content, release), {"release": release, "url": str(r.request.url), "sha256": hashlib.sha256(r.content).hexdigest()}, None
             except (httpx.HTTPError, ValueError) as e:
                 if attempt == retries:
@@ -197,8 +182,6 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
         return {"archive_status": "unavailable", "errors": errors, "sources": [], "observations": [],
                 **({"offline_mode": True} if OFFLINE else {})}
 
-    # The same exposure can be listed in both releases. We keep the first one
-    # (DR1, see COLLECTIONS) and drop the rest.
     seen: dict[tuple, Observation] = {}
     for o in observations:
         seen.setdefault((o.obs_id, o.detector), o)
@@ -213,9 +196,7 @@ def query(ra: float, dec: float, timeout: float = 90.0, retries: int = 2, *,
         "errors": errors,
         "observations": [asdict(o) | {"mjd_mid": o.mjd_mid, "utc_mid": o.utc_mid} for o in ordered],
     }
-    # We only let a complete answer replace the saved listing. A partial one (one
-    # release timed out) would otherwise overwrite a full listing with fewer
-    # exposures, and the offline fallback would then silently lose data.
+    # A partial answer must not overwrite a full listing, or the offline fallback would silently lose exposures.
     if not errors:
         saved_path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(saved_path, json.dumps(manifest, indent=1).encode())

@@ -11,17 +11,14 @@ export function clampDec(dec: number): number { return Math.max(-90, Math.min(90
 // A number with at most six decimals, as written in the links.
 const d6 = (x: number) => String(Number(x.toFixed(6)));
 
-// Link to the position in Aladin Lite (field of view in degrees).
 export function aladinUrl(ra: number, dec: number, fovDeg = 0.05): string {
   return `https://aladin.cds.unistra.fr/AladinLite/?ra=${d6(normRa(ra))}&dec=${d6(clampDec(dec))}&fov=${d6(fovDeg)}`;
 }
 
-// Link to the position in WiseView (size in arcseconds).
 export function wiseviewUrl(ra: number, dec: number, sizeArcsec = 176): string {
   return `http://byw.tools/wiseview#ra=${d6(normRa(ra))}&dec=${d6(clampDec(dec))}&size=${Math.round(sizeArcsec)}`;
 }
 
-// Link to a SIMBAD cone search around the position (radius in arcminutes).
 export function simbadUrl(ra: number, dec: number, radiusArcmin = 1): string {
   const d = clampDec(dec);
   const sign = d < 0 || Object.is(d, -0) ? "-" : "%2B";
@@ -34,7 +31,6 @@ export function simbadIdUrl(mainId: string): string {
   return `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(mainId.trim())}`;
 }
 
-// The SIMBAD link by name when the star has one, else by position.
 export function simbadLink(ra: number, dec: number, mainId?: string | null): string {
   return mainId && mainId.trim() ? simbadIdUrl(mainId) : simbadUrl(ra, dec);
 }

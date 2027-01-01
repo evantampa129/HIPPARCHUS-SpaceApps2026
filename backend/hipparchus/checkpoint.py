@@ -55,15 +55,11 @@ _OPEN_LOCK_FDS: set[int] = set()
 _LOCK_FDS_GUARD = threading.Lock()
 
 
-# A fork child inherits every lock descriptor, and a flock belongs to the open file description, so the lock stays held
-# until the CHILD closes its copy. Closing it in an after-fork hook is not enough on its own: the hook runs only when the
-# child is scheduled, so under CPU load the parent could return from fork(), close its own copy, and fail to re-take the
-# lock ("another process holds ..."; reproduced 9/200 under load, 0/200 idle). The parent therefore waits, in
-# after_in_parent, until the child's hook has closed the descriptors (EOF on a pipe whose write end the child closes last).
+# A fork child inherits the lock descriptors, so the lock stays held until the child closes them. The parent waits
+# for that, else under load it could fail to re-take its own lock (reproduced 9/200 under load, 0/200 idle).
 _FORK_SYNC: tuple[int, int] | None = None
 
 
-# Before a fork: takes the lock-list guard and opens a pipe the parent will wait on.
 def _before_fork() -> None:
     global _FORK_SYNC
     _LOCK_FDS_GUARD.acquire()
@@ -110,17 +106,14 @@ if hasattr(os, "register_at_fork"):
     os.register_at_fork(before=_before_fork, after_in_parent=_after_fork_parent, after_in_child=_close_inherited_locks)
 
 
-# Base class of every checkpoint error.
 class CheckpointError(Exception):
     pass
 
 
-# The checkpoint file cannot be read or fails its checksum.
 class CheckpointCorrupt(CheckpointError):
     pass
 
 
-# The checkpoint belongs to a different run.
 class CheckpointMismatch(CheckpointError):
     pass
 
@@ -133,22 +126,18 @@ class CheckpointIncompatible(CheckpointError):
                          + " differ (use force_new=True to archive the old checkpoint and start again)")
 
 
-# Another process holds the checkpoint lock.
 class CheckpointLocked(CheckpointError):
     pass
 
 
-# The run is already finished and cannot take more work.
 class CheckpointFinished(CheckpointError):
     pass
 
 
-# A stage of the run failed.
 class StageFailed(CheckpointError):
     pass
 
 
-# Current UTC time as text.
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -197,7 +186,6 @@ def fingerprint_code(code_file: Path | str, modules: Iterable[str] = ()) -> dict
     return out
 
 
-# Checksum of a checkpoint body.
 def _checksum(body: dict[str, Any]) -> str:
     return mf.sha256_text(mf.canonical(body))
 
@@ -267,11 +255,9 @@ class RunCheckpoint:
                     os.close(self._lock_fd)
             self._lock_fd = None
 
-    # Lets the checkpoint be used in a with block.
     def __enter__(self) -> RunCheckpoint:
         return self
 
-    # Closes the checkpoint at the end of a with block.
     def __exit__(self, *exc) -> None:
         self.close()
 
@@ -311,11 +297,9 @@ class RunCheckpoint:
             raise CheckpointCorrupt(f"{self.path.name} failed its checksum or has an unknown schema/status")
         return body
 
-    # Keyed signature of a body, used when an integrity key is set.
     def _auth_tag(self, body: dict[str, Any]) -> str:
         return hmac.digest(self._integrity_key, mf.canonical(body).encode(), "sha256").hex()
 
-    # Writes the new state to disk with its checksum.
     def _save(self, candidate: dict[str, Any]) -> None:
         state = {**candidate, "updated_utc": _now()}
         doc = {**state, "checksum": _checksum(state)}
@@ -325,12 +309,11 @@ class RunCheckpoint:
         try:
             atomic_write_durable(self.path, data)
         except BaseException:
-            # We can lose acknowledgement after replace. Reopening is required to decide which stages are present.
+            # The write may have happened even without an answer, so the file must be reopened to know.
             self.close()
             raise
         self._state = state
 
-    # Moves an old checkpoint aside under a time-stamped name.
     def _archive(self) -> Path:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         n = 0
@@ -380,15 +363,12 @@ class RunCheckpoint:
     def failures(self) -> list[dict[str, Any]]:
         return json.loads(json.dumps(self._state["failures"]))
 
-    # True if the stage is already recorded.
     def is_done(self, stage: str) -> bool:
         return stage in self._state["stages"]
 
-    # Names of the stages recorded so far.
     def done_stages(self) -> list[str]:
         return list(self._state["stages"])
 
-    # Stored result of a finished stage.
     def stage_result(self, stage: str) -> Any:
         if stage not in self._state["stages"]:
             raise KeyError(stage)
@@ -414,7 +394,6 @@ class RunCheckpoint:
         self._save({**self._state, "stages": {**stages, stage: entry}, "status": INCOMPLETE})
         return json.loads(json.dumps(stored))
 
-    # Records that a stage failed, with the error.
     def record_failure(self, stage: str, error: BaseException | str) -> None:
         self._check_stage(stage)
         self._writable()

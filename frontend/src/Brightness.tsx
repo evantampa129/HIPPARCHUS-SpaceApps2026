@@ -14,7 +14,6 @@ const NOTES: Record<string, string> = {
 
 const W = 360, H = 220, LEFT = 34, RIGHT = 8, TOP = 22, BOTTOM = 52;
 
-// A date as a year with a fraction.
 const decimal = (date: string) => { const d = new Date(`${date}T00:00:00Z`), y = d.getUTCFullYear(); return y + (d.getTime() - Date.UTC(y, 0, 1)) / (366 * 86400000); };
 
 export default function Brightness({ id }: { id: string }) {

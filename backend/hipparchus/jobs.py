@@ -86,7 +86,6 @@ _REGISTRY: dict[str, Callable[[JobContext], Any]] = {}
 _RESUMABLE: set[str] = set()
 
 
-# Records whether a job type can safely be replayed after a partial run.
 def _set_resumable(name: str, resumable: bool) -> None:
     if resumable is True:
         _RESUMABLE.add(name)
@@ -110,7 +109,6 @@ def register(name: str, *, resumable: bool = False):
     return deco
 
 
-# Names of the registered job types.
 def registered() -> list[str]:
     return sorted(_REGISTRY)
 
@@ -131,13 +129,11 @@ class JsonLog:
     """One JSON object per line. Every field passes through manifest.scrub, so no home path or token is written.
     Parameters are never logged, only the job id prefix and the type."""
 
-    # Sends the log to a file, a stream or both.
     def __init__(self, path: Path | None = None, stream=None):
         self.path, self.stream = path, stream
         if path is not None:
             mf.mkdir_private(Path(path).parent)
 
-    # Writes one scrubbed JSON line with the time and event name.
     def emit(self, event: str, **fields: Any) -> None:
         rec = {"ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), "event": event, **mf.scrub(fields)}
         line = json.dumps(rec, sort_keys=True, allow_nan=False) + "\n"
@@ -178,7 +174,6 @@ from hipparchus.jobs_snapshot import SnapshotGuard, SnapshotUnavailableError
 
 # ---------- store ----------
 
-# One job as stored: its type, parameters, state, attempts and timestamps.
 @dataclass(frozen=True)
 class Job:
     job_id: str
@@ -242,27 +237,22 @@ CREATE TABLE checkpoint_anchor_events(
 _ANCHOR_COLS = "job_id, row_count, head_digest, hash, key_id, every, attempt_id, written_at, anchor_digest"
 
 
-# Raised when the stored execution policy and the local one disagree.
 class PolicyConflict(RuntimeError):
     pass
 
 
-# Raised when the job database file was replaced or removed while in use.
 class DatabaseReplacedError(RuntimeError):
     pass
 
 
-# Raised when a stored result is not valid JSON.
 class CorruptResultError(ValueError):
     pass
 
 
-# Raised when the job type is not enabled.
 class JobTypeDisabled(ValueError):
     pass
 
 
-# Parses a stored result as strict JSON.
 def _decode_result(raw: str) -> Any:
     try:
         return mf.strict_json_loads(raw)
@@ -274,7 +264,6 @@ class InputRefused(ValueError):
     """A declared input is refused by what the file IS (its resolved identity), not by what it is called. `kind` is for the
     operator log only: a client gets the same answer for a refused input and for a missing one."""
 
-    # Sets the reason the input was refused.
     def __init__(self, kind: str):
         super().__init__("input refused")
         self.kind = kind
@@ -374,7 +363,6 @@ class JobStore:
     """SQLite store. One short connection per operation, WAL, BEGIN IMMEDIATE for every state change, so
     readers, submitters and the owning runner and its children can share the file."""
 
-    # Opens the job database, sets its limits and checks the snapshot when it is read only.
     def __init__(self, path: Path | str, input_root: Path | str | None = None, clock: Callable[[], float] = time.time,
                  retry_delay_s: float = 0.0, *, read_only: bool = False,
                  snapshot_rehash_s: float = jobs_snapshot.DEFAULT_REHASH_S,
@@ -467,7 +455,6 @@ class JobStore:
         finally:
             os.close(fd)
 
-    # Device and inode of the database file, or None if it is gone.
     def _file_identity(self) -> tuple[int, int] | None:
         try:
             info = self.path.stat()
@@ -477,16 +464,14 @@ class JobStore:
             raise DatabaseReplacedError("hard-linked job databases are unsupported")
         return info.st_dev, info.st_ino
 
-    # Raises if the database file is no longer the one that was opened.
     def _check_identity(self) -> None:
         if self._identity is not None and self._file_identity() != self._identity:
             raise DatabaseReplacedError("job database was replaced or removed; reopen the job service")
 
-    # Opens a database connection after the identity checks.
     def _connect(self) -> sqlite3.Connection:
         self._check_identity()
         if self.read_only:
-            # mode=ro alone can create WAL sidecars. Public jobs only reads a static snapshot.
+            # mode=ro alone can still create WAL sidecars, so public mode reads only a static snapshot.
             self._check_snapshot()
         target = self.path.as_uri() + "?mode=ro&immutable=1" if self.read_only else self.path
         c = sqlite3.connect(target, timeout=30, isolation_level=None, uri=self.read_only)
@@ -499,7 +484,6 @@ class JobStore:
             raise
         return c
 
-    # Checks the read-only snapshot, which also stops the API on the first change.
     def _check_snapshot(self) -> None:
         if self._guard is not None:
             self._guard.check()      # also checks sidecars, and latches the API off on the first change
@@ -544,7 +528,6 @@ class JobStore:
         finally:
             c.close()
 
-    # Builds a Job from a database row, with its result if the row has one.
     def _job(self, r: sqlite3.Row) -> Job:
         keys = r.keys()
         if "result_json" in keys:
@@ -557,7 +540,7 @@ class JobStore:
                    r["heartbeat_at"], r["worker_pid"], r["exit_status"], r["error"], res, has_result,
                    bool(r["cancel_requested"]), r["attempt_id"])
 
-    # We use the existing attempt log's indexed primary key as the sequence across refunds and retries.
+    # The attempt log's primary key gives a sequence that survives refunds and retries.
     _ATTEMPT_ID = "COALESCE((SELECT MAX(attempt) FROM attempts WHERE attempts.job_id=jobs.job_id), 0)"
     _ALL_COLUMNS = ("job_id, job_type, params_json, inputs_json, state, attempts, max_attempts, timeout_s, created_at, "
                     "started_at, finished_at, heartbeat_at, worker_pid, exit_status, error, result_json, cancel_requested")
@@ -566,7 +549,6 @@ class JobStore:
                           "started_at, finished_at, heartbeat_at, worker_pid, exit_status, error, cancel_requested, "
                           f"(result_json IS NOT NULL) AS has_result, {_ATTEMPT_ID} AS attempt_id")
 
-    # Returns one job by id, or None.
     def get(self, job_id: str, with_result: bool = True) -> Job | None:
         cols = f"{self._ALL_COLUMNS}, {self._ATTEMPT_ID} AS attempt_id" if with_result else self._NO_RESULT_COLUMNS
         with self._read() as c:
@@ -581,7 +563,6 @@ class JobStore:
             rows = c.execute(sql, ((state,) if state else ()) + (limit, offset)).fetchall()
         return [self._job(r) for r in rows]
 
-    # Returns all jobs, optionally of one state.
     def list(self, state: str | None = None, with_result: bool = True) -> list[Job]:
         cols = f"{self._ALL_COLUMNS}, {self._ATTEMPT_ID} AS attempt_id" if with_result else self._NO_RESULT_COLUMNS
         with self._read() as c:
@@ -589,13 +570,11 @@ class JobStore:
                              (state,) if state else ()).fetchall()
         return [self._job(r) for r in rows]
 
-    # Attempt history of a job.
     def attempt_log(self, job_id: str) -> list[dict[str, Any]]:
         with self._read() as c:
             return [dict(r) for r in c.execute(
                 f"SELECT {self._ATTEMPT_COLUMNS} FROM attempts WHERE job_id=? ORDER BY attempt", (job_id,))]
 
-    # Stored digest of a job's manifest, or None.
     def manifest_digest(self, job_id: str) -> str | None:
         with self._read() as c:
             row = c.execute("SELECT sha256 FROM job_manifest_digests WHERE job_id=?", (job_id,)).fetchone()
@@ -679,7 +658,6 @@ class JobStore:
             out[job_id] = "corrupt" if bad else "pending"
         return out
 
-    # Marks a manifest file as written.
     def manifest_written(self, job_id: str) -> None:
         with self._tx() as c:
             c.execute("DELETE FROM pending_job_manifests WHERE job_id=?", (job_id,))
@@ -713,7 +691,6 @@ class JobStore:
                                for jid in cancelled))
         return version, cancelled
 
-    # Version of the stored execution policy, or None.
     def policy_version(self) -> int | None:
         with self._read() as c:
             if c.execute("PRAGMA user_version").fetchone()[0] == 1:
@@ -721,7 +698,6 @@ class JobStore:
             row = c.execute("SELECT version FROM execution_policy WHERE id=1").fetchone()
         return row[0] if row is not None else None
 
-    # History of changes to the stored execution policy.
     def policy_history(self) -> list[dict[str, Any]]:
         with self._read() as c:
             if c.execute("PRAGMA user_version").fetchone()[0] == 1:
@@ -732,7 +708,6 @@ class JobStore:
                      "set_at": row["set_at"], "set_by_instance": row["set_by_instance"]}
                     for row in c.execute("SELECT * FROM execution_policy_history ORDER BY version")]
 
-    # Allowed job names stored in the database, or None.
     @staticmethod
     def _stored_policy(c: sqlite3.Connection) -> frozenset[str] | None:
         row = c.execute("SELECT allowed_json FROM execution_policy WHERE id=1").fetchone()
@@ -773,7 +748,6 @@ class JobStore:
         with self._read() as c:
             return c.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('QUEUED','RUNNING')").fetchone()[0]
 
-    # True if a waiting job exists that this server may run.
     def has_eligible_pending(self, local: frozenset[str] | None) -> bool:
         with self._read() as c:
             c.execute("BEGIN")
@@ -797,13 +771,12 @@ class JobStore:
         return Checkpoint(self.work_dir / "checkpoints" / f"{job_id}.jsonl", job_id=job_id, attempt_id=attempt_id,
                           mode=mode, bound_attempt=bound, db_anchor=self)
 
-    # Path of the checkpoint file of a job.
     def checkpoint_path(self, job_id: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{64}", job_id):
             raise ValueError("bad job id")
         return self.work_dir / "checkpoints" / f"{job_id}.jsonl"
 
-    # -- database anchor of the checkpoint (see jobs_checkpoint.py)
+    # Database anchor of the checkpoint (see jobs_checkpoint.py).
     def anchor_get(self, job_id: str) -> dict[str, Any] | None:
         with self._read() as c:
             row = c.execute(f"SELECT {_ANCHOR_COLS} FROM checkpoint_anchors WHERE job_id=?", (job_id,)).fetchone()
@@ -825,7 +798,6 @@ class JobStore:
         c.execute(f"INSERT OR REPLACE INTO checkpoint_anchors({_ANCHOR_COLS}) VALUES(?,?,?,?,?,?,?,?,?)",
                   tuple(rec[k] for k in _ANCHOR_COLS.split(", ")))
 
-    # Stores the anchor record of a job's checkpoint.
     def anchor_put(self, job_id: str, attempt_id: int, rec: dict[str, Any], prev: dict[str, Any] | None) -> None:
         with self._tx() as c:
             self._put_anchor(c, job_id, attempt_id, rec, prev)
@@ -857,7 +829,6 @@ class JobStore:
             c.execute("DELETE FROM checkpoint_anchors WHERE job_id=?", (job_id,))
             self._anchor_event(c, job_id, "discard", operator, reason, old, None)
 
-    # Logged anchor changes, optionally of one job.
     def anchor_events(self, job_id: str | None = None) -> list[dict[str, Any]]:
         with self._read() as c:
             rows = c.execute("SELECT * FROM checkpoint_anchor_events" + (" WHERE job_id=?" if job_id else "") + " ORDER BY id",
@@ -976,19 +947,16 @@ class JobStore:
             c.execute("INSERT INTO attempts(job_id,attempt,started_at) VALUES(?,?,?)", (r["job_id"], att, now))
         return self.get(r["job_id"])
 
-    # Marks running jobs as alive now.
     def heartbeat(self, job_ids: Iterable[str]) -> None:
         now = self.clock()
         with self._tx() as c:
             for j in job_ids:
                 c.execute("UPDATE jobs SET heartbeat_at=? WHERE job_id=? AND state='RUNNING'", (now, j))
 
-    # Records the process id of the worker that runs a job.
     def set_worker(self, job_id: str, pid: int) -> None:
         with self._tx() as c:
             c.execute("UPDATE jobs SET worker_pid=? WHERE job_id=? AND state='RUNNING'", (pid, job_id))
 
-    # Ids of running jobs that have a cancel request.
     def cancel_requested_ids(self) -> set[str]:
         with self._tx() as c:
             return {r[0] for r in c.execute("SELECT job_id FROM jobs WHERE state='RUNNING' AND cancel_requested=1")}
@@ -1011,7 +979,6 @@ class JobStore:
                 # writer verified, in the same transaction as the result.
                 self._put_anchor(c, job_id, rec["attempt_id"], rec, prev)
 
-    # Stores an error text for a running attempt.
     def set_error(self, job_id: str, attempt: int, error: str) -> None:
         with self._tx() as c:
             c.execute(f"UPDATE jobs SET error=? WHERE job_id=? AND state='RUNNING' AND {self._ATTEMPT_ID}=?",
@@ -1027,7 +994,7 @@ class JobStore:
         error = mf.scrub_text(error)[:500] if error else None
         refund = 0
         if r["has_result"]:
-            # A stored result is written after the callable returns. Keep the observed exit status, including NULL.
+            # The result is written after the callable returns, so we keep the observed exit status, including NULL.
             try:
                 _decode_result(c.execute("SELECT result_json FROM jobs WHERE job_id=?", (r["job_id"],)).fetchone()[0])
             except CorruptResultError as exc:
@@ -1093,7 +1060,7 @@ class JobStore:
 
     # Ends a job whose cancel was requested but whose worker is gone.
     def _finish_orphan_cancel(self, job_id: str) -> str | None:
-        # The caller owns the runner lock, so even a fresh heartbeat has no live cooperating worker.
+        # We hold the runner lock, so even a fresh heartbeat has no live worker behind it.
         with self._tx() as c:
             row = c.execute(f"SELECT {self._NO_RESULT_COLUMNS} FROM jobs "
                             "WHERE job_id=? AND state='RUNNING' AND cancel_requested=1", (job_id,)).fetchone()
@@ -1156,11 +1123,10 @@ def _runner_ownership(store: JobStore):
             lock.write(identity)
             lock.flush()
             os.fsync(fd)
-        # Close the descriptor without LOCK_UN: a surviving child may still hold the same lock.
+        # No LOCK_UN: a surviving child may still hold the same lock.
         yield fd
 
 
-# Rebuilds the owner descriptor in the child process.
 def _receive_owner_fd(duplicate):
     return duplicate.detach()
 
@@ -1172,20 +1138,19 @@ class _ChildOwnership:
 
     # Duplicates the descriptor while the child is being started.
     def __reduce__(self):
-        # DupFd runs during spawn serialization so the descriptor is passed at process launch.
+        # DupFd during spawn serialization passes the descriptor when the process starts.
         return _receive_owner_fd, (reduction.DupFd(self.fd),)
 
 
 class JobContext:
     """What a job callable receives."""
 
-    # Sets up the context a job function receives.
     def __init__(self, store: JobStore, job: Job, log: JsonLog):
         self._store, self.job, self._log = store, job, log
         self.job_id, self.job_type, self.params, self.attempt = job.job_id, job.job_type, job.params, job.attempts
         self.inputs = [store.input_root / e["path"] for e in job.inputs]
         self.checkpoint = store.checkpoint(job.job_id, job.attempt_id)
-        # Resume: verify chain and anchor, and cut a torn last row (a crash during an append) explicitly and visibly.
+        # A crash during an append leaves a torn last row; we cut it explicitly and visibly.
         repaired = self.checkpoint.recover()
         if repaired:
             log.emit("checkpoint_tail_repaired", job_id=job.job_id[:12], job_type=job.job_type, attempt=job.attempt_id,
@@ -1199,7 +1164,6 @@ class JobContext:
         j = self._store.get(self.job_id, with_result=False)
         return bool(j and j.cancel_requested)
 
-    # Writes a log line tagged with this job.
     def log(self, event: str, **fields: Any) -> None:
         self._log.emit(event, job_id=self.job_id[:12], job_type=self.job_type, attempt=self.attempt, **fields)
 
@@ -1215,7 +1179,6 @@ def _watch_parent(parent_pid: int) -> None:
     threading.Thread(target=loop, daemon=True).start()
 
 
-# Sets the memory limit for the worker process, if one is given and supported.
 def _apply_limits(memory_bytes: int | None) -> None:
     if memory_bytes and resource is not None:
         _, hard = resource.getrlimit(resource.RLIMIT_AS)
@@ -1228,7 +1191,7 @@ def _child_main(db_path: str, input_root: str, job_id: str, attempt: int, module
                 db_identity: tuple[int, int]) -> None:
     """Runs in a spawned process. Writes its result or its error to the database; its exit code is what the
     runner records. SystemExit is not intercepted, so sys.exit(5) in a job is exit status 5."""
-    # The OS closes the ownership descriptor at exit. We keep it even if the parent dies while this child writes.
+    # We keep the descriptor even if the parent dies while this child writes; the OS closes it at exit.
     os.set_inheritable(owner_fd, False)
     os.register_at_fork(after_in_child=lambda: os.close(owner_fd))
     _watch_parent(parent_pid)
@@ -1245,7 +1208,7 @@ def _child_main(db_path: str, input_root: str, job_id: str, attempt: int, module
         if fn is None:
             raise LookupError(f"job type {job.job_type!r} is not registered in this process")
         ctx = JobContext(store, job, log)
-        # Opening the checkpoint can take time. We recheck authority at the call boundary.
+        # Opening the checkpoint takes time, so we check authority again just before the call.
         if store.can_execute(job, allowed) and os.getppid() == parent_pid:
             result = fn(ctx)
             # We verify the whole chain, move the file anchor to its head, and let set_result commit the database anchor in
@@ -1262,7 +1225,6 @@ def _child_main(db_path: str, input_root: str, job_id: str, attempt: int, module
         sys.exit(1)
 
 
-# A running worker process with its job and its deadline.
 @dataclass
 class _Active:
     proc: Any
@@ -1270,7 +1232,6 @@ class _Active:
     deadline: float | None
 
 
-# Plain-words description of an exit code.
 def _describe_exit(code: int | None) -> str:
     if code is None:
         return "no exit status"
@@ -1285,7 +1246,6 @@ def _describe_exit(code: int | None) -> str:
 class Runner:
     """Runs queued jobs, each in its own spawned process, at most `max_workers` at a time."""
 
-    # Sets the limits and timings of the runner.
     def __init__(self, store: JobStore, modules: Iterable[str] = (), max_workers: int = 2, default_timeout_s: float | None = None,
                  memory_limit_bytes: int | None = None, stale_after_s: float = 30.0, poll_s: float = 0.1,
                  term_grace_s: float = 2.0, log: JsonLog | None = None,
@@ -1320,11 +1280,9 @@ class Runner:
             proc.join()
         return proc.exitcode
 
-    # Ends a job that was claimed but never started.
     def _not_started(self, job: Job) -> str | None:
         return self._end(job, "not_started", None, "runner stopped before spawning a worker")
 
-    # Starts the worker process of a claimed job.
     def _start(self, job: Job, owner_fd: int) -> _Active | str | None:
         if self.stop_event.is_set():
             return self._not_started(job)
@@ -1361,7 +1319,6 @@ class Runner:
         self.log.emit("job_started", job_id=job.job_id[:12], job_type=job.job_type, attempt=job.attempt_id, pid=proc.pid)
         return _Active(proc, job, time.monotonic() + timeout if timeout else None)
 
-    # Ends an attempt and stores the head of its checkpoint in the same step.
     def _end(self, job: Job, kind: str, exit_status: int | None, error: str | None) -> str | None:
         # The attempt's process has ended, so nothing writes the checkpoint any more: its head goes into the database in the
         # same transaction as the state change. A checkpoint that does not verify must not block the state change.
@@ -1381,7 +1338,6 @@ class Runner:
             self._write_manifest(job.job_id, state)
         return state
 
-    # Writes the manifest file of a finished job, or queues it for a retry.
     def _write_manifest(self, job_id: str, state: str, *, recovered: bool = False) -> None:
         try:
             job = self.store.get(job_id, with_result=False)
@@ -1405,13 +1361,11 @@ class Runner:
         except Exception as e:  # provenance failing must be visible, but it must not change the job's recorded outcome
             self.log.emit("manifest_failed", job_id=job_id[:12], error=f"{type(e).__name__}: {e}")
 
-    # Path of the manifest file of a job.
     def _manifest_path(self, job_id: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{64}", job_id):
             raise ValueError("bad manifest job id")
         return self.store.work_dir / "manifests" / f"{job_id}.json"
 
-    # Retries every manifest that is still waiting to be written.
     def _retry_manifests(self) -> None:
         after = 0
         while True:
@@ -1479,7 +1433,6 @@ class Runner:
         why = fresh.error or ("process exited with status 0 but stored no result" if code == 0 else _describe_exit(code))
         return self._end(job, "failed", code, why)
 
-    # True if the manifest file of a job is missing or still waiting to be rewritten.
     def _needs_manifest(self, job_id: str) -> bool:
         return (not self._manifest_path(job_id).exists()
                 or self.store.manifest_digest(job_id) == RETRY_MANIFEST_PENDING)
@@ -1494,7 +1447,6 @@ class Runner:
                 self._write_manifest(job_id, state, recovered=True)
         return recovered
 
-    # Recovers jobs left running by a runner that stopped.
     def recover_pending(self) -> list[tuple[str, str]]:
         with _runner_ownership(self.store) as owner_fd:
             if owner_fd is None:
@@ -1502,7 +1454,6 @@ class Runner:
             self._retry_manifests()
             return self._reconcile()
 
-    # Ends a job whose cancel was requested but whose worker is gone.
     def finish_orphan_cancel(self, job_id: str) -> None:
         with _runner_ownership(self.store) as owner_fd:
             if owner_fd is None:
@@ -1511,7 +1462,6 @@ class Runner:
             if state in TERMINAL and self._needs_manifest(job_id):
                 self._write_manifest(job_id, state, recovered=True)
 
-    # Settles the result of a job whose runner stopped.
     def finish_orphan_result(self, job_id: str) -> None:
         with _runner_ownership(self.store) as owner_fd:
             if owner_fd is None:
@@ -1606,7 +1556,6 @@ class Runner:
         return summary
 
 
-# Formats a Unix time as an ISO UTC string, or None.
 def _iso(t: float | None) -> str | None:
     return datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if t else None
 
@@ -1617,12 +1566,10 @@ _OPERATOR_COMMANDS = ("snapshot-export", "snapshot-verify", "checkpoint-reseal",
                       "checkpoint-discard")
 
 
-# Prints a value as scrubbed JSON.
 def _out(o) -> None:
     print(json.dumps(mf.scrub(o), sort_keys=True))
 
 
-# Builds the argument parser of the operator commands.
 def _operator_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m hipparchus.jobs")
     sub = ap.add_subparsers(dest="cmd", required=True)

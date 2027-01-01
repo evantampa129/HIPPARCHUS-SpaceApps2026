@@ -18,7 +18,6 @@ const STEPS = [
   ["You see the answer", "Brighter, fainter, or no change. Or a clear no."],
 ];
 
-// Short explanation of how the app works, shown on the front door.
 export function HowItWorks() {
   return (
     <section className="how" aria-labelledby="how-h" data-testid="how-it-works-steps">
@@ -36,12 +35,10 @@ export function HowItWorks() {
 type Thumb = { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; detector: string; release: string; note: string; clean?: { a: string; b: string } };
 const THUMBS = thumbs.cases as unknown as Record<string, Thumb>;
 const IMG = import.meta.glob("./assets/cases/*.webp", { eager: true, import: "default" }) as Record<string, string>;
-// Finds the bundled image for a case card by file name.
 const src = (file: string) => IMG[`./assets/cases/${file}`];
 /** The picture file of one side. Red marks (the pixels we ignore) are off by default on the home; a star without a clean file has no marks at all. */
 export const thumbFile = (t: Thumb, side: "a" | "b", marked: boolean): string => (!marked && t.clean ? t.clean[side] : t[side].file);
 export const IGNORED_LEGEND = "red = pixels we ignore";
-// Order of the three cards: changed, no clear change, we cannot tell.
 const ORDER = ["rw_aur", "wise0855", "barnard"];
 
 /** A slow before/after blink of the real RW Aurigae cutouts, labelled with the star and both dates. With reduced motion the two pictures sit side by side. */
@@ -99,7 +96,7 @@ export function Gallery({ targets, surpriseFrom, onOpen, busy = false, storyHref
   const pool = surpriseFrom ?? targets.filter((t) => !t.live);
   const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
   const [marked, setMarked] = useState(false);   // "Show ignored pixels": the red marks are off until the visitor asks
-  const [playing, setPlaying] = useState(false);   // the game is built only once it is opened
+  const [playing, setPlaying] = useState(false);
   // The placeholders appear only when the data is slow (a quarter of a second): a fast answer never flashes them.
   const [slow, setSlow] = useState(false);
   useEffect(() => { if (ready) { setSlow(false); return; } const t = window.setTimeout(() => setSlow(true), 250); return () => window.clearTimeout(t); }, [ready]);

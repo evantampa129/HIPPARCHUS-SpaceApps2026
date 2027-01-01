@@ -53,7 +53,7 @@ def to_grid(epoch, sky_ra: np.ndarray, sky_dec: np.ndarray) -> tuple[np.ndarray,
     ny, nx = epoch.image.shape
     inside = (x >= -0.5) & (x <= nx - 0.5) & (y >= -0.5) & (y <= ny - 0.5)
     finite = np.isfinite(epoch.image)
-    # We remove the leftover sky level of each exposure, so frames of different exposures can be shown on one brightness scale.
+    # One brightness scale needs each exposure's leftover sky level removed.
     ref = epoch.image[finite & ~epoch.bad] if (finite & ~epoch.bad).any() else epoch.image[finite]
     level = float(np.median(ref)) if ref.size else 0.0
     filled = np.where(finite, epoch.image - level, 0.0)

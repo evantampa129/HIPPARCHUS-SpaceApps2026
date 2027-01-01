@@ -117,12 +117,10 @@ def catalog() -> dict[str, dict]:
     return json.loads(CATALOG_FILE.read_text())["targets"]
 
 
-# Catalogue record of a target.
 def _record(target_id: str) -> dict:
     return catalog()[target_id]
 
 
-# Ids of all targets in the catalogue.
 def target_ids() -> list[str]:
     return list(catalog())
 
@@ -152,7 +150,6 @@ def evidence_dir() -> tuple[Path | None, str | None]:
     return d, None
 
 
-# SHA-256 hex digest of a file, read in chunks.
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -161,7 +158,6 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-# Size and modification time of each file, used to notice that a file changed.
 def _signature(paths: list[Path]) -> tuple:
     out = []
     for p in paths:
@@ -173,7 +169,6 @@ def _signature(paths: list[Path]) -> tuple:
     return tuple(out)
 
 
-# True for a finite number that is not a boolean.
 def _num(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -222,7 +217,6 @@ def _read_ledger(d: Path) -> tuple[dict | None, str | None, str | None]:
     return led, hashlib.sha256(raw).hexdigest(), None
 
 
-# Files of the ledger that belong to a target, in time order.
 def _ledger_files(led: dict, target_id: str) -> list[dict]:
     key = _record(target_id)["ledger_target"]
     return sorted((f for f in led["files"] if f["target"] == key), key=lambda f: (f["mjd_mid"], f["detector"], f["file"]))
@@ -251,7 +245,7 @@ def _verify(target_id: str) -> dict:
     name = _record(target_id)["name"]
     if not files:
         return {"available": False, "reason": f"The ledger lists no cutout of {name}.", "directory": d, "ledger_sha256": led_sha, "files": []}
-    # We key the cache on file size and mtime so a changed file forces a new SHA-256 check instead of reusing a stale verdict.
+    # Size and mtime are in the key, so a changed file is hashed again.
     paths = [d / LEDGER_NAME] + [d / "cutouts" / f["file"] for f in files]
     key = (str(d), target_id)
     sig = _signature(paths)
@@ -259,7 +253,7 @@ def _verify(target_id: str) -> dict:
         hit = _VERIFY_CACHE.get(key)
         if hit and hit[0] == sig:
             return hit[1]
-    # We stop at the first problem and show no partial series, so a target never mixes verified and unverified epochs.
+    # One problem refuses the whole target: we never mix verified and unverified epochs.
     bad = None
     for f in files:
         p = d / "cutouts" / f["file"]
@@ -299,7 +293,6 @@ def status() -> dict:
 
 # ---------------------------------------------------------------- presets and position matching
 
-# Preset sky position of a target.
 def preset_position(target_id: str) -> tuple[float, float]:
     c = _record(target_id)
     return c["preset_ra"], c["preset_dec"]
@@ -368,7 +361,6 @@ def _flag_descriptions(data: bytes) -> dict[str, str]:
         return {str(hd[k]).strip(): str(hd.get("MSKD" + k[4:], "")).strip() for k in hd if k.startswith("MSKN")}
 
 
-# Flag counts of one epoch with a plain-language meaning for each flag.
 def _epoch_flags(ep: quality.Epoch, descr: dict[str, str]) -> list[dict]:
     out = []
     for name, n in sorted(ep.flag_counts.items()):
@@ -377,7 +369,6 @@ def _epoch_flags(ep: quality.Epoch, descr: dict[str, str]) -> list[dict]:
     return out
 
 
-# Number of non-finite pixels inside the aperture of an epoch.
 def _nan_pixels(ep: quality.Epoch) -> int:
     ny, nx = ep.image.shape
     yy, xx = np.mgrid[0:ny, 0:nx]
@@ -387,7 +378,7 @@ def _nan_pixels(ep: quality.Epoch) -> int:
 
 def _centroid_offset(ep: quality.Epoch) -> dict:
     """Where the Gaussian centroid of a USABLE epoch lies relative to the predicted position (the repository's own fit, compare.gaussian_centroid)."""
-    # We reuse the repository's own centroid fit, so the offset is measured the same way as in the pair comparison.
+    # Same centroid fit as the pair comparison, so offsets are measured the same way.
     c = compare.gaussian_centroid(ep.image, ep.variance, ep.bad, ep.x, ep.y)
     if not c["ok"]:
         return {"ok": False, "reason": c.get("reason")}
@@ -592,7 +583,6 @@ def _build(target_id: str, v: dict, source: str) -> dict:
     return full
 
 
-# Display limits for a set of images.
 def _stretch(images) -> tuple[float, float]:
     from hipparchus import render
     return render.stretch_limits(*images)
@@ -652,7 +642,6 @@ def display_only_reason(r: dict) -> str | None:
     return r.get("_display_only_reason")
 
 
-# Clear the caches so a test starts from scratch.
 def reset_for_tests() -> None:
     with _LOCK:
         _VERIFY_CACHE.clear()

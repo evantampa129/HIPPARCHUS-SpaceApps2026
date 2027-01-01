@@ -14,7 +14,6 @@ from hipparchus.method_info import PRIMARY_METHOD_VERSION as METHOD_VERSION
 COMMANDS = ["./reproduce.sh", "cd backend", "python scripts/reproduce_evidence.py"]
 
 
-# SHA-256 hex digest of a file, read in chunks.
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -41,7 +40,6 @@ def repo_commit() -> str | None:
         return None
 
 
-# Reproducibility card of one target: method version, code commit and the hash of every cutout used.
 def build(target: dict) -> dict:
     names = sorted(cutouts.preset_cutout_files([target]))
     inputs = [{"file": n, "sha256": sha256_file(cutouts.CACHE_DIR / n), "bytes": (cutouts.CACHE_DIR / n).stat().st_size} for n in names if (cutouts.CACHE_DIR / n).is_file()]

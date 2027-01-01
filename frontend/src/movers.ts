@@ -8,16 +8,13 @@ export interface MoverTrack {
 }
 export interface MoversAnswer { status: "ok" | "too_few_frames" | "unavailable"; label: string; reason: string | null; n_frames: number; tracks: MoverTrack[]; what?: string; example?: boolean; shape?: number[]; ra?: number; dec?: number; detector?: string }
 
-// Server paths: the search of one analysis, the stored example, and a stored star's result.
 export const moversPath = (aid: string) => `/explore/movers/${aid}`;
 /** The stored example: a known asteroid in stored cutouts (the same finder, compared with stored JPL Horizons positions). */
 export const moverExamplePath = "/explore/mover_example";
 /** The ordinary analysis of the seven stored frames of the example: built from the stored cutouts only, in any server mode (never /analyze, never the archive). */
 export const moverExampleAnalysisPath = "/explore/mover_example/analysis";
-// The stored result of a preset star, built only from the stored files of the server (no archive request).
 export const storedPresetAnalysisPath = (id: string): string => `/explore/stored_preset/${id}/analysis`;
 
-// True when a response has a known status, a track list and a label.
 export function validMovers(v: unknown): v is MoversAnswer {
   const a = v as MoversAnswer | null;
   return !!a && (a.status === "ok" || a.status === "too_few_frames" || a.status === "unavailable") && Array.isArray(a.tracks) && typeof a.label === "string";

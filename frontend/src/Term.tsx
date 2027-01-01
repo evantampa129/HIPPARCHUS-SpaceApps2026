@@ -2,7 +2,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { GLOSSARY, TermKey } from "./glossary";
 
-// A technical word with its tooltip.
 export default function Term({ k, children }: { k: TermKey; children?: React.ReactNode }) {
   const g = GLOSSARY[k];
   const id = useId();
@@ -31,7 +30,6 @@ const ALIASES: [RegExp, TermKey][] = [
   [/Benjamini–Hochberg/i, "bh"], [/photon noise/i, "photon"], [/flux ratio|brightness ratio/i, "ratio"], [/flux/i, "flux"], [/\bmagnitudes?\b/i, "magnitude"],
   [/σ|sigma/, "sigma"], [/epochs?\b/i, "epoch"], [/wavelength/i, "wavelength"], [/pairs?\b/i, "pair"], [/saturat\w+/i, "saturated"], [/refused pairs?/i, "refused"],
 ];
-// Wraps technical words of a plain text in their tooltips.
 export function Terms({ text }: { text: string }) {
   const used = new Set<TermKey>();
   const out: React.ReactNode[] = [];

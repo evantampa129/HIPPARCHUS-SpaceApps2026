@@ -53,7 +53,6 @@ export function lightCurve(epochs: EW[], pairs: PrF[], shown: { a: string; b: st
   return { points, lamMin: Math.min(...lam), lamMax: Math.max(...lam), floor: floors.length ? floors[0] : null, first: mjdDate(points[0].mjd), last: mjdDate(points[points.length - 1].mjd) };
 }
 
-// The mapping from data to drawing coordinates, with the tick values and the limits.
 export interface Frame { x: (mjd: number) => number; y: (v: number) => number; xTicks: number[]; yTicks: number[]; yMin: number; yMax: number; xMin: number; xMax: number }
 
 // Round tick values between lo and hi, about n of them.

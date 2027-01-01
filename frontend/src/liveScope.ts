@@ -5,10 +5,8 @@
 /** Fewer comparable pairs than this count as "few usable pairs" for the sentence below (display only; it decides nothing about the result). */
 export const FEW_PAIRS = 3;
 
-// The parts of a run's epochs and issues that this note reads.
 type Issue = { code: string; severity: string; message: string };
 type EpochLike = { usable: boolean; issues: Issue[] };
-// The parts of a run that the note reads.
 export interface ScopeInput {
   detector: string; n_epochs: number; n_usable: number;
   epoch_cap?: { used: number; available: number };

@@ -7,12 +7,10 @@ export interface GaiaFrame {
   server?: string; n_in_frame?: number; sources: GaiaSource[];
 }
 
-// Server paths of the Gaia and the CatWISE sources of one epoch.
 export const gaiaPath = (aid: string, obsId: string) => `/explore/pixels/${aid}/epoch/${obsId}/gaia`;
 
 export const catwisePath = (aid: string, obsId: string) => `/explore/pixels/${aid}/epoch/${obsId}/catwise`;
 
-// True when a response has a source list, a two-number shape and a known status.
 export function validGaia(g: unknown): g is GaiaFrame {
   const t = g as GaiaFrame | null;
   return !!t && Array.isArray(t.sources) && Array.isArray(t.shape) && t.shape.length === 2 && (t.status === "ok" || t.status === "unavailable");

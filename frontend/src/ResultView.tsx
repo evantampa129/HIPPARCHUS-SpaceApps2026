@@ -176,6 +176,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   };
   const share = async () => {
     if (!shareUrl) return;
+    // A browser may refuse the clipboard; we then show the link so it can still be copied by hand.
     try { await navigator.clipboard.writeText(shareUrl); setShareNote("Link copied."); }
     catch { setShareNote(`Your browser did not allow copying. The link is ${shareUrl}`); }
   };
@@ -205,6 +206,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const w = window.open(url, "_blank");
     if (!w) { setShareNote("Your browser blocked the new tab. Allow pop-ups for this page, then try again."); return; }
+    // We free the address late, so the new tab has had time to load the page.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
   const download = (kind2: "txt" | "csv") => {
@@ -333,6 +335,7 @@ function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb
   // The split line starts off the centre, where the star is, so the handle does not hide it.
   const [v, setV] = useState(30);
   const [fail, setFail] = useState(false);
+  // A picture that failed for one pair must not hide the pictures of the next.
   useEffect(() => setFail(false), [p.pair_id]);
   const base = `${API}/analysis/${r.analysis_id}/pair/${p.pair_id}`;
   const la = `A, ${day(ea)}, ${f2(p.lambda_a_um)} µm`, lb = `B, ${day(eb)}, ${f2(p.lambda_b_um)} µm`;

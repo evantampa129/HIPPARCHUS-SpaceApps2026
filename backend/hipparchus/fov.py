@@ -43,7 +43,6 @@ class FovError(ValueError):
     """A field of view we cannot use; the message is shown to the user as it is."""
 
 
-# A field-of-view choice in arcminutes and the matching cutout size in degrees.
 @dataclass(frozen=True)
 class Fov:
     arcmin: float

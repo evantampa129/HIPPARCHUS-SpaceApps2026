@@ -60,7 +60,6 @@ N_PHASE = 4           # 4x4 sub-pixel phases per grid when averaging the PSF
 
 def jacobian(wcs_a, wcs_b, x, y, h=0.5):
     """d(b pixel)/d(a pixel) at a's pixel (x, y), by central differences through the sky."""
-    # Map a pixel of image a to the matching pixel of image b through the sky.
     def to_b(px, py):
         return np.array(wcs_b.world_to_pixel_values(*wcs_a.pixel_to_world_values(px, py)), float)
     jx = (to_b(x + h, y) - to_b(x - h, y)) / (2 * h)
@@ -124,13 +123,12 @@ def gaussian_kernel(cov, half=KERNEL_HALF):
         k = np.zeros_like(u)
         k[half, half] = 1
         return k
-    # We add a tiny diagonal term so a near-singular covariance still inverts.
+    # A tiny diagonal term lets a near-singular covariance still invert.
     ci = np.linalg.inv(cov + 1e-6 * np.eye(2))
     k = np.exp(-0.5 * (ci[0, 0] * u * u + 2 * ci[0, 1] * u * v + ci[1, 1] * v * v))
     return k / k.sum()
 
 
-# Convolve an image with a kernel, keeping the same size.
 def _conv(img, k):
     return fftconvolve(img, k, mode="same")
 
@@ -159,10 +157,10 @@ def al_basis(half=KERNEL_HALF, basis=AL_BASIS):
 def al_match(p_sharp, p_broad, half=KERNEL_HALF, ridge=AL_RIDGE):
     """Least-squares AL kernel with p_sharp (x) K ~ p_broad on the model stamps (no noise involved)."""
     B = al_basis(half)
-    # We fit only the non-constant basis kernels to the residual of the base kernel, so the kernel keeps unit sum.
+    # Only the non-constant basis kernels are fitted, so the kernel keeps unit sum.
     target = (p_broad - _conv(p_sharp, B[0])).ravel()
     X = np.stack([_conv(p_sharp, b).ravel() for b in B[1:]], 1)
-    # We regularise the normal equations in proportion to their scale, so the ridge does not depend on stamp flux.
+    # The ridge scales with the equations, so it does not depend on stamp flux.
     c = np.linalg.solve(X.T @ X + ridge * np.trace(X.T @ X) / X.shape[1] * np.eye(X.shape[1]), X.T @ target)
     return B[0] + np.tensordot(c, np.array(B[1:]), 1)
 
@@ -219,7 +217,6 @@ def zogy(R, N, VR, VN, p_r, p_n, tkern=None, pad=64):
     ny, nx = R.shape
     shp = (max(pad, 2 * ny), max(pad, 2 * nx))
 
-    # Zero-pad an array to the padded shape and take its 2-D FFT.
     def fft(a):
         z = np.zeros(shp)
         z[:ny, :nx] = a
@@ -254,7 +251,6 @@ def value_at(S_hat, shp, shape, x, y):
     return float((S_hat * np.exp(2j * np.pi * (kx * x + ky * y))).sum().real / (shp[0] * shp[1]))
 
 
-# Replace masked and non-finite pixels with a constant value.
 def _fill(img, mask, value):
     out = np.where(mask | ~np.isfinite(img), value, img)
     return out
@@ -294,7 +290,7 @@ class Pair:
         self.p_b = mean_psf(epsf_b, self.jac, n_phase)
         self.tkern = bilinear_tkernel(a.wcs, b.wcs, self.shape)
         ma, mb = second_moments(self.p_a), second_moments(self.p_b)
-        # We convolve the sharper epoch's PSF towards the broader one, never the reverse, so the match stays well-conditioned.
+        # We always convolve the sharper PSF towards the broader one, so the match stays well-conditioned.
         self.sharper = "a" if np.trace(ma) < np.trace(mb) else "b"
         ps, pb_ = (self.p_a, self.p_b) if self.sharper == "a" else (self.p_b, self.p_a)
         self.k_gauss = gauss_match(ps, pb_)

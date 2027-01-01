@@ -15,7 +15,7 @@ const reducedMotion = () => typeof window.matchMedia === "function" && window.ma
 
 export default function BigPicture() {
   const [data, setData] = useState<BigData | null>(null);
-  const [removed, setRemoved] = useState(0);          // how many causes have been taken away
+  const [removed, setRemoved] = useState(0);
   const [target, setTarget] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [width, setWidth] = useState(0);

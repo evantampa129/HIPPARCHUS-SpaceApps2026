@@ -7,7 +7,6 @@ export interface MotionSummary {
   parallax_mas: number; parallax_source: string; old_speed_arcsec_yr: number; old_speed_err: number; catalogues: MotionCatalogue[]; gaia_note: string | null;
 }
 
-// A number with a fixed count of decimals.
 const num = (v: number, d = 1) => v.toFixed(d);
 
 // The one plain sentence of speed and direction shown first.
@@ -29,7 +28,6 @@ export const oldFitLine = (m: MotionSummary): string =>
 export const fitDetailLine = (m: MotionSummary): string =>
   `Straight-line fit to ${m.n_epochs} SPHEREx positions over ${Math.round(m.baseline_days)} days, ${num(m.speed_arcsec_yr, 2)} ± ${num(m.speed_err, 2)}″ per year, after removing the yearly parallax shift (${num(m.parallax_mas, 1)} mas).`;
 
-// True when a response has the fields this module reads.
 export function validSummary(m: unknown): m is MotionSummary {
   const t = m as MotionSummary | null;
   return !!t && typeof t.speed_arcsec_yr === "number" && typeof t.compass === "string" && Array.isArray(t.catalogues);

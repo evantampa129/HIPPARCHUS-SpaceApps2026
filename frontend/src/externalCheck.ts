@@ -1,5 +1,4 @@
 // HIPPARCHUS: pure helpers for the independent ASAS-SN check of RW Aurigae (stored evidence, display only). No runtime imports.
-// Shapes of the stored independent check: one pair of dates and the whole check.
 export interface ExternalPair { from: string; to: string; delta_mag: number; ground_direction: string; spherex_direction: string; outcome: string }
 export interface ExternalCheck {
   name: string; label: string; service: string; verdict: string; pairs: ExternalPair[]; caveats: string[]; acknowledgement: string;

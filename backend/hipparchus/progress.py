@@ -70,12 +70,10 @@ def _check(pid: str) -> None:
         raise Cancelled(pid)
 
 
-# True when the id matches the allowed pattern.
 def valid_id(pid: str | None) -> bool:
     return bool(pid) and ID_RE.fullmatch(pid) is not None
 
 
-# Drop entries older than the time limit and, if still too many, the oldest ones.
 def _prune(now: float) -> None:
     for k in [k for k, v in _ENTRIES.items() if now - v["_t"] > TTL]:
         del _ENTRIES[k]
@@ -83,7 +81,6 @@ def _prune(now: float) -> None:
         del _ENTRIES[next(iter(_ENTRIES))]
 
 
-# Merge fields into the progress entry of a job, creating it if needed.
 def update(pid: str, **fields) -> None:
     now = time.monotonic()
     with _LOCK:
@@ -93,7 +90,6 @@ def update(pid: str, **fields) -> None:
         _prune(now)
 
 
-# Public fields of a job's progress entry, or an unknown entry when there is none.
 def read(pid: str, pictures_after: int | None = None) -> dict:
     with _LOCK:
         e = _ENTRIES.get(pid)
@@ -120,13 +116,11 @@ class Tracker:
         self.pid = pid
         self.stored = stored   # the request is for a preset position whose cutouts are all in the cache (decided by the endpoint from the file names)
 
-    # Move the job to a new stage; a requested stop takes effect here.
     def stage(self, name: str, **fields) -> None:
         if name not in ("done", "cancelled"):
             _check(self.pid)   # a stop asked for by the owner takes effect at the next stage change
         update(self.pid, stage=name, stored=self.stored, **fields)
 
-    # Count one finished unit of work; a requested stop takes effect here.
     def bump(self, key: str) -> None:
         _check(self.pid)   # ...and after each finished cutout or pair; every cache file is written atomically, so a stop leaves none half-written
         with _LOCK:

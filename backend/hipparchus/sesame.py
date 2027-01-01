@@ -67,12 +67,10 @@ class SesameClient:
         d = min(self.backoff_cap, self.backoff_base * 2 ** attempt)
         return d / 2 + self._rng() * d / 2
 
-    # True while the circuit of an endpoint is open and requests to it are skipped.
     def _circuit_open(self, url: str) -> bool:
         until = self._open_until.get(url)
         return until is not None and self._clock() < until
 
-    # Record the outcome of a request and open the circuit after repeated failures.
     def _record(self, url: str, ok: bool) -> None:
         if ok:
             self._failures[url] = 0

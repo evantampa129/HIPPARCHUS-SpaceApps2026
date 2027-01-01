@@ -30,13 +30,12 @@ if os.environ.get("HIPPARCHUS_EGRESS_ALLOW", "").strip():
     from hipparchus import egress
     egress.install(egress.parse(os.environ["HIPPARCHUS_EGRESS_ALLOW"]))
 
-# Public deployments: log unsafe setting combinations (never raises; see hipparchus/deploycheck.py). Runs first so the findings are logged even
-# when a later import refuses to start (e.g. a jobs database without the read-only switch).
+# Runs first so unsafe settings are logged even if a later import refuses to start.
 if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
     from hipparchus import deploycheck
     deploycheck.log_findings(os.environ)
 
-# Synthetic cutouts (test fixtures only): the flag and the marker file must agree, or we refuse to start (see candidates_api.synthetic_mode).
+# Synthetic test cutouts need both the flag and the marker file, or we refuse to start.
 from hipparchus.candidates_api import synthetic_mode
 
 synthetic_mode()
@@ -57,7 +56,7 @@ def details_page(text: str, ref: str) -> str:
         return f'<a{m.group(0)[2:m.start(1) - m.start(0)]}{REPO}/blob/{ref}/{posixpath.normpath(posixpath.join("docs", path))}{mark}{anchor}"'
     return re.sub(r'<a\b[^>]*?\shref="([^"]*)"', one, text)
 
-# Files that are already compressed (or are fetched in ranges): sending them through gzip only costs time, and would break a range request of the video.
+# Gzip saves nothing on compressed files and would break range requests for the video.
 _ALREADY_COMPRESSED = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".pdf", ".zip", ".gz", ".woff", ".woff2")
 GZIP_MIN_BYTES = 1024
 IMMUTABLE = "public, max-age=31536000, immutable"   # the hashed files under /assets/ (the name changes with the content)
@@ -68,7 +67,6 @@ OTHER_STATIC = "public, max-age=3600"                # og.png, the PDFs, the vid
 class SelectiveGZip(GZipMiddleware):
     """GZip for text answers of at least GZIP_MIN_BYTES (the page, scripts, styles and the JSON of the API); never for images, video, PDFs, zips or range requests."""
 
-    # Skip compression for files that are already compressed and for range requests.
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and (scope["path"].lower().endswith(_ALREADY_COMPRESSED)
                                         or any(k == b"range" for k, _ in scope.get("headers", []))):
@@ -79,7 +77,6 @@ class SelectiveGZip(GZipMiddleware):
 class WebFiles(StaticFiles):
     """The built page. Cache-Control: a long immutable lifetime for the hashed files under assets/, revalidation for the HTML pages, an hour for everything else."""
 
-    # Add the Cache-Control header that fits the kind of file that is being served.
     def file_response(self, full_path, stat_result, scope, status_code=200):
         response = super().file_response(full_path, stat_result, scope, status_code)
         path = scope.get("path", "")
@@ -95,16 +92,13 @@ class WebFiles(StaticFiles):
 
 app = FastAPI(title="hipparchus demo")
 app.add_middleware(SelectiveGZip, minimum_size=GZIP_MIN_BYTES)
-# Same /api prefix the Vite dev proxy uses, so the page works unchanged in both setups.
-# Read-only candidate evidence. Included before the /api mount so its routes (prefix /api/candidates) win.
+# The same /api prefix as the Vite dev proxy, so the page works unchanged in both setups.
+# This router goes before the /api mount so that its routes win.
 app.include_router(candidates_router)
-# Read-only stored scientific evidence (registry-verified artifacts). Same prefix rule as above; it computes nothing.
+# Read-only stored evidence, mounted before /api for the same reason.
 app.include_router(evidence_router)
-# Job API (M5): opt-in only. Absent HIPPARCHUS_JOBS_DB nothing is mounted. A public deployment (stored-only or live) never mounts it, not even
-# the read-only snapshot: that view lists job ids, names, timings, errors and the worker policy to ANY anonymous client (reproduced by
-# tests/test_public_jobs_snapshot_finding.py), and no public page needs it. We therefore refuse at import, with the reason, instead of serving
-# it silently. The snapshot stays available on a non-public server, behind the operator token (HIPPARCHUS_OPERATOR_TOKEN_FILE).
-# Included before the /api mount so it wins.
+# The job API is opt-in and never mounted on a public deployment: it would show job ids, timings, errors and the worker
+# policy to anonymous clients. We refuse at import with the reason. It goes before /api so that it wins.
 if os.environ.get("HIPPARCHUS_JOBS_DB"):
     if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
         raise RuntimeError("HIPPARCHUS_JOBS_DB is refused in public mode: the jobs API, including the read-only snapshot, would expose job metadata "
@@ -130,15 +124,12 @@ if os.environ.get("HIPPARCHUS_OPERATOR_TOKEN_FILE") and not environment_flag(os.
     from hipparchus.operator_auth import OperatorAuth
     app = OperatorAuth.from_env(app)
 
-# Public, no-login hosting (e.g. a free Docker Space): rate limits, a cap on
-# concurrent analyses, timeouts, input checks and cache eviction. Opt-in, so
-# local runs and the tests are unchanged. See hipparchus/guard.py.
+# Limits for public, no-login hosting. Opt-in, so local runs and the tests are unchanged.
 if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
     from hipparchus import api, api_explore, archive, cutouts
     from hipparchus.guard import PublicGuard
 
-    # Bounded live (opt-in, public live mode only): a global daily budget of analyses, searches and downloaded bytes, a small epoch limit for positions
-    # that are not stored targets, and no eviction of the presets' cutouts (hipparchus/budget.py). Off unless HIPPARCHUS_LIVE_BUDGET=1.
+    # A daily budget for public live mode. Off unless HIPPARCHUS_LIVE_BUDGET=1.
     live_budget = None
     archive.LISTING_GATE = None
     api_explore.FETCH_GATE = None
@@ -152,8 +143,7 @@ if environment_flag(os.environ, "HIPPARCHUS_PUBLIC"):
         api_explore.FETCH_GATE = fetch_gate(live_budget)
 
     app = PublicGuard(
-        # In stored-only mode the cache and the listings ARE the stored data: the guard must never prune them (its LRU pruning would delete stored
-        # cutouts of a large cache after any request), so we hand it no directory to prune.
+        # In stored-only mode the cache IS the stored data, so the guard gets no directory it could prune.
         app, cache_dir=None if archive.PUBLIC_STORED_ONLY else cutouts.CACHE_DIR,
         manifest_dir=None if archive.PUBLIC_STORED_ONLY else archive.RUNTIME_MANIFEST_DIR,
         # The preset targets' saved listings are the fallback when IRSA is down.
