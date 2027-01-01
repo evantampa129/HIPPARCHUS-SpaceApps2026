@@ -1138,11 +1138,10 @@ def main():
     film = ROOT / "video" / "hipparchus_demo_30s.mp4"  # the latest film is published under this name
     cap_srt = ROOT / "video" / "hipparchus_aethenova_29s.en.srt"
     (OUT / "media").mkdir(exist_ok=True)
-    # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
-    # settled value of the film (earlier frames of M13 show the floor still growing).
+    # We take the poster from the film itself, at the moment the measured motion is on screen.
     # The committed poster is kept as it is, so a rebuild does not change it; it is cut only when missing.
     if not (OUT / "img" / "film_poster.png").exists():
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "20.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
                         str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
@@ -1315,10 +1314,10 @@ table th,table td{{font-size:max(12px,1em)}} footer a{{display:inline-block;min-
 {first_screen()}
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
-<video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+<video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 30-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
 <div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
-<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
+<p class='small'>The 30-second film. Real sky-survey and SPHEREx pictures, a chart of our measurement and one screen of the app; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>

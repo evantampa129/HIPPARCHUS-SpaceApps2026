@@ -15,14 +15,14 @@ R Draconis, SPHEREx D3: too bright for the camera.
 Start here
 Play
 0:00 / 0:00
-The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.
+The 30-second film. Real sky-survey and SPHEREx pictures, a chart of our measurement and one screen of the app; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.
 Read the report (PDF)
 method, results, limits
 Slides (PDF)
 seven slides
 Open the live app
 pick a star
-⬇ Download everything (zip, 9.6 MB)
+⬇ Download everything (zip, 15 MB)
 : report, slides, film, one page for each of the three cases, and the evidence files, with a README that lists every checksum.
 For teachers and testers:
 classroom worksheet (PDF)

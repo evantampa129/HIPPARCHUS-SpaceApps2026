@@ -54,13 +54,18 @@ def test_the_deck_has_at_most_seven_slides_in_both_formats():
         assert int(re.search(r"Pages:\s+(\d+)", out).group(1)) <= 7
 
 
+# RULE CHANGE (owner): the newer 30-second film has the public name. The 29.4 s rules run on the submitted film, kept in submission/original/.
 @pytest.mark.skipif(not shutil.which("ffprobe"), reason="ffprobe not installed")
 def test_the_demo_film_is_at_most_30_seconds_and_has_a_subtitle_file_with_the_burned_in_text():
-    f = ROOT / "video" / "hipparchus_demo_30s.mp4"
-    d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
+    def seconds(f):
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
+
+    assert seconds(ROOT / "video" / "hipparchus_demo_30s.mp4") <= 30.0
+    assert "has not found Planet X" in (ROOT / "video" / "hipparchus_aethenova_29s.en.srt").read_text()
+    d = seconds(ROOT / "submission" / "original" / "hipparchus_demo_30s.mp4")
     assert d <= 30.0
     assert abs(d - 29.4) < 0.1
-    srt = (ROOT / "video" / "hipparchus_aethenova_29s.en.srt").read_text()
+    srt = (ROOT / "submission" / "original" / "hipparchus_aethenova_29s.en.srt").read_text()
     assert "SPHEREx photographs the same star many times." in srt
 
 

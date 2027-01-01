@@ -51,7 +51,7 @@ const ecl = range(0, 360, 3).map((t): [number, number] => {
   return [lon, lat];
 });
 
-const Stars: React.FC<{ n: number; seed: string; opacity?: number }> = ({ n, seed, opacity = 1 }) => {
+export const Stars: React.FC<{ n: number; seed: string; opacity?: number }> = ({ n, seed, opacity = 1 }) => {
   const f = useCurrentFrame();
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", opacity }}>

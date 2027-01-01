@@ -1,4 +1,10 @@
 HIPPARCHUS · team AETHENOVA · NASA Space Apps Challenge 2026, "Planet X and SPHEREx"
+The film now published as hipparchus_demo_30s.mp4 (30.0 s, 1920x1080; 2027-01-01)
+  Remotion (remotion/src/moved.tsx; build: remotion/scripts/build.sh moved). Barnard's Star on real survey pictures (DSS, 2MASS, WISE, SPHEREx) from
+  frontend/public/motion, a SPHEREx pair and its difference, a chart of the measured motion (EXPERIMENTAL), Epsilon Indi B, Kapteyn's Star,
+  RW Aurigae (likely, not confirmed) and one screen of the app. The star background of the title cards is a drawing. Sound synthesised with FFmpeg.
+  The submitted film is kept byte for byte in ../submission/original/. The sections below describe that film and the local cuts.
+
 One public cut (30 fps, H.264 + AAC 48 kHz, English captions burned in and as .srt and .vtt). Two longer cuts (80.8 s, 18.0 s vertical) exist as Remotion sources only and are kept local, not in the public repository:
   hipparchus_demo_30s.mp4       29.4 s, 1920x1080  official cut (ancient question, SPHEREx sky, problem, real app, RW Aur, Barnard, Kleopatra, identity)
 Editable source: remotion/ (src/hipparchus.tsx; src/extended.tsx, src/vertical.tsx for the local cuts); build: remotion/scripts/build.sh [official|extended|vertical]

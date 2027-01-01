@@ -114,7 +114,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
       assert.equal(await page.locator("button.primary, a.primary").count(), 1, "exactly one primary button on the home");
       const asked = []; page.on("request", (r) => asked.push(r.url()));
       const link = page.getByTestId("hero-video");
-      assert.match(await link.innerText(), /Watch the 29-second film/);
+      assert.match(await link.innerText(), /Watch the 30-second film/);
       await link.click();
       const dlg = page.getByTestId("video-modal");
       await dlg.waitFor();

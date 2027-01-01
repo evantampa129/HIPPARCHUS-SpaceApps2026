@@ -31,5 +31,6 @@ def test_the_film_is_not_promoted_and_its_old_link_still_works():
     assert (ROOT / "docs" / "media" / FILM.name).read_bytes() == FILM.read_bytes()
 
 
+# RULE CHANGE (owner): the newer film now has the public name; the older, submitted film is kept byte for byte in submission/original/.
 def test_the_older_film_is_byte_for_byte_what_it_was():
-    assert hashlib.sha256((ROOT / "video" / "hipparchus_demo_30s.mp4").read_bytes()).hexdigest() == OLD_FILM_SHA256
+    assert hashlib.sha256((ROOT / "submission" / "original" / "hipparchus_demo_30s.mp4").read_bytes()).hexdigest() == OLD_FILM_SHA256

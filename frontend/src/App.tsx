@@ -146,7 +146,6 @@ const FILM = `${JUDGE_MODE}media/hipparchus_demo_30s.mp4`;
 const CLASSROOM_PDF = `${JUDGE_MODE}classroom.pdf`;
 const REPORT_PDF = `${JUDGE_MODE}report.pdf`, SLIDES_PDF = `${JUDGE_MODE}slides.pdf`;
 
-// Formats a number to fixed decimals, or "n/a" when it is missing.
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 
 // The Analysis-form position as numbers for the All-Sky map; null while the fields are empty or not numeric.
@@ -155,7 +154,6 @@ function formPosition(ra: string, dec: string): { ra: number; dec: number } | nu
   return ra.trim() && dec.trim() && Number.isFinite(r) && Number.isFinite(d) && Math.abs(d) <= 90 ? { ra: r, dec: d } : null;
 }
 
-// The whole page: owns the run state, the address history and the choice between Explore and Tools.
 export default function App() {
   const [targets, setTargets] = useState<Target[]>([]);
   const [targetsReady, setTargetsReady] = useState(false);
@@ -172,8 +170,7 @@ export default function App() {
   const [pmDec, setPmDec] = useState(u.pmDec ?? "");
   const [advOpen, setAdvOpen] = useState(!!(u.epoch || u.pmRa || u.pmDec));
   const [held, setHeld] = useState<"search" | "analyze" | null>(null);
-  // Field of view of the image series. The limits come from the server (/fov); until they arrive, or on a server without that route, we use the
-  // defaults and, without the route, we do not offer the choice (an old server would ignore the parameter and answer at 3 arcmin without saying so).
+  // We offer the field of view only if the server has /fov: an old server would ignore it and silently answer at 3 arcmin.
   const [fov, setFov] = useState(u.fov ?? String(FOV_LIMITS.default_arcmin));
   const [limits, setLimits] = useState<FovLimits | null>(null);
   const [limitsState, setLimitsState] = useState<"loading" | "ok" | "missing">("loading");
@@ -299,8 +296,7 @@ export default function App() {
 
   // The stability report exists only for the presets (it is precomputed).
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
-  // The stored star the RESULT sits on: the form text when it matches exactly, else the result's own position and detector (a name search, a link or a typed
-  // position that falls on the star). Tying this to the form text made the stored stability run vanish ("no stored stability run").
+  // We also match the result's own position: going by the form text alone lost the stored stability run after a name search or a link.
   const quickLook = res && !res.target_evidence ? (() => {
     const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec);
     if (sa) return quickLookNote(sa);
@@ -329,8 +325,7 @@ export default function App() {
   const closePage = () => { history.pushState(null, "", window.location.pathname + window.location.search); showPage(null); };
   useEffect(() => {
     const on = () => showPage(pageFromHash(window.location.hash));
-    // A plain click on a link to an inner page shows the page first and then puts its address in the history, so the address never names a page that is not yet on screen.
-    // (Back, Forward, a typed address and a modified click still go through "hashchange".)
+    // On a plain click we show the page before writing its address, so the address never names a page that is not yet on screen.
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
@@ -366,6 +361,7 @@ export default function App() {
 
   const startRequest = () => {
     stopWarmUp();   // the idle warm-up of stored results never runs once the visitor has started anything
+    // We abort any older request so its late answer cannot replace a newer one.
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -454,7 +450,6 @@ export default function App() {
         : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams, progress_id: pid! }, signal);
       if (signal.aborted) return;
       setRes(r);
-      // We open the strongest comparison first, if there is one.
       const best = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
       setPairSel(best ?? null);
     } catch (e) {
@@ -504,6 +499,7 @@ export default function App() {
     }
     if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
   };
+  // Any edit clears the result, so old numbers never sit beside a new position.
   const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { setStoredHit(null); setEdited(true); cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
   // A new field of view makes the shown listing and analysis stale: they belong to the field they were asked for.
   const onFov = (v: string) => { cancelRequest(); setHeld(null); setFov(v); setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null); };
@@ -519,8 +515,7 @@ export default function App() {
   const findStar = async (name: string) => {
     const signal = startRequest();
     setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null); setTypedNote(null);
-    // "279.23 38.78" was once sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
-    // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
+    // Numbers never go to the name service ("279.23 38.78" once came back as Vega): the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
     if (typed) {
       setBusy("Reading the position.");
@@ -547,7 +542,7 @@ export default function App() {
     await settledWithin(targetsLoaded.current, STORED_LIST_WAIT_MS);
     const known = targetsLatest.current ?? targets;
     const t = known.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
-    // A stored-only server, or a preset that only exists as stored evidence, has nothing else to run: the stored result opens. Anywhere else a searched position is run live, and a star stored within 10 arcsec is offered as a button next to it (never opened silently).
+    // Without a way to run live we open the stored result; elsewhere a nearby stored star is only offered, never opened silently.
     if (t && (limits?.stored_only || (t.evidence && !t.live))) { analyzeTarget(t); return; }
     const near = nearStored(known, at.ra, at.dec);
     setStoredOffer(near && (near.stored_epochs ?? 0) > 0 ? { t: near, epochs: near.stored_epochs ?? 0 } : null); setStoredOfferNote(null); setAutoNote("");
@@ -601,6 +596,7 @@ export default function App() {
     if (!wanted || !res) return;
     setSeriesOpen(true);
     const id = { add: "combine-panel", wise: "show-catwise", flags: "show-flagged" }[wanted as Exclude<FilmTool, "spectrum">];
+    // The control appears only once the result view has loaded, so we keep looking for up to 10 s.
     let tries = 0;
     const t = window.setInterval(() => {
       const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -626,11 +622,9 @@ export default function App() {
     return () => window.removeEventListener("popstate", on);
   }); // runs every render so it always sees the current result; cheap
 
-  // A link that carries a position may start work on load, by the rule written in urlstate.ts (a search for a stored preset or on a live server; an analysis
-  // only for a stored preset on a stored-only server). Once per page load; the page always says what it did.
+  // A link may start work on load only by the rule in urlstate.ts, and the page always says what it did.
   // On a phone, a link with ?star= scrolls to the result once it is shown.
-  // A link that names a stored star. The sentence "Nothing was requested from the archive" is written only when that is true: on a stored-only server, for the stored-evidence presets,
-  // and when the stored result of this server (its own stored files) is opened. Any other case is a live run and says so.
+  // We say "Nothing was requested from the archive" only when it is true; any other case is a live run and says so.
   const openStarFromLink = (t: Target, storedNote: string) => {
     if (limits?.stored_only || (t.evidence && !t.live)) { setAutoNote(storedNote); analyzeTarget(t); return; }
     if ((t.stored_epochs ?? 0) > 0) { void openStoredResult(t); setAutoNote(storedNote); return; }
@@ -679,9 +673,8 @@ export default function App() {
     else if (plan.run === "analyze") void submit("analyze");
   }, [targetsReady, limitsState]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The page keeps its own address in step with the form (replaceState: the Back button is never touched; the #hash view and other keys stay).
-  // Nothing is written before the person changes the form, unless the link already carried a position, so a plain page keeps its plain address and a
-  // reload of it never starts anything. The candidate explorer owns the query while its tab is open.
+  // We use replaceState so Back is not touched, and write nothing on a plain untouched page so a reload never starts anything.
+  // The candidate explorer owns the query while its tab is open.
   const initialForm = useRef(JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]));
   // The stored star on screen (its id goes into the address). Defined here because the address effect below reads it.
   const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
@@ -691,6 +684,7 @@ export default function App() {
     if (view === "candidates") return;
     if (!shownStar && !res && !obs && !science && view === "analysis" && !new URLSearchParams(window.location.search).has("star")) return;   // the Explore front door writes nothing until something is shown
     if (!shownStar && !fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
+    // We wait a moment so that typing does not rewrite the address on every key.
     const timer = setTimeout(() => {
       try {
         // While the address names the stored example and it is not on screen yet (Forward just landed on it), this timer must not write the star it was set for over it.
@@ -867,7 +861,7 @@ export default function App() {
             <div className="hero-actions">
               <button type="button" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
-            <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
+            <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 30-second film</a></p>
           </div>
           <HeroBlink />
         </header>
@@ -948,7 +942,7 @@ export default function App() {
       {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && !found && view === "analysis" && (
         <details className="more home-stars" data-testid="home-stars" open={!isHome || !!autoNote || undefined}>
           <summary>More stars</summary>
-          <a className="linkish film-link" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a>
+          <a className="linkish film-link" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 30-second film</a>
           <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} />
           {isHome && <HowItWorks />}
         </details>
@@ -1271,7 +1265,6 @@ function PlanetXMapPanel() {
 /** The minutes the busy text and the live-run button name for a live run of a new target (the same "about 5 minutes" as the waiting card). */
 const LIVE_RUN_MINUTES = 5;
 
-// The card shown while a request is running, with the progress trail and a cancel button.
 function BusyCard({ text, progress, explore = false, onExample, onCancel }: { text: string; progress: Progress | null; explore?: boolean; onExample?: () => void; onCancel?: () => void }) {
   // The message stays; below it, once the server reports, the current step and a bar. role="status" announces the step changes politely.
   const step = progressText(progress);
@@ -1297,7 +1290,6 @@ function RunTag({ info }: { info: RunInfo }) {
   return <span className="runtag" data-testid="run-tag" data-run={info.id} data-source={info.source}>{describeRun(info)}</span>;
 }
 
-// Small label saying whether a result is stored, live or from stored files.
 function Badge({ status, stored = false, usesStoredFiles = false }: { status: string; stored?: boolean; usesStoredFiles?: boolean }) {
   // The badge is how the user knows whether they are looking at a live archive
   // answer or at a listing saved earlier while IRSA was unreachable.
@@ -1321,10 +1313,8 @@ function RateCountdown({ until }: { until: number }) {
   );
 }
 
-// Turns a server refusal into a capacity description, or null for any other error.
 const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? describeCapacity(e.status, e.message, retrySeconds(e.retryAfter), Date.now()) : null);
 
-// Plain-words card for a failed request, with the countdown and what still works.
 function ErrorCard({ msg, code = null, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; code?: string | null; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   // "You already have a request running" is ONE message with one countdown (never the line that says a live run can start now beside it).
@@ -1370,7 +1360,6 @@ function FoundCard({ obs, onAnalyze, busy, details }: { obs: Observations; onAna
   );
 }
 
-// The observations panel: picks a detector and lists its exposures.
 function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: string; onDetector: (d: string) => void }) {
   return (
     <section className="card">
@@ -1401,7 +1390,6 @@ function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: 
 // The field of view the series was cut at, in words, for headers and captions: the default is named as such.
 const fovWords = (arcmin: number, def: number) => `${fmtArcmin(arcmin)}${arcmin === def ? " (default)" : ""}`;
 
-// Short summary of the analysis: counts, field size and run label.
 function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: number; defaultArcmin: number }) {
   const changed = r.comparisons.filter((c) => c.changed).length;
   const rc = ruleCounts(r);
@@ -1436,7 +1424,6 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
   );
 }
 
-// Time-ordered chart of the epochs; clicking a point selects that epoch.
 function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; highlighted: string[]; compat: Compat | null; fovArcmin: number }) {
   // The strip is drawn at its real screen width, so its 12 px date labels stay 12 px on a 390 px phone.
   const [W, chartRef] = useChartWidth();
@@ -1483,7 +1470,6 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   );
 }
 
-// The image series player: frame by frame, blink and add/subtract with the overlays.
 function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number; movers?: MoversAnswer | null; formPm?: FormMotion | null }) {
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
@@ -1662,7 +1648,6 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
   );
 }
 
-// Offers epoch pairs that can be compared, and shows the one the visitor picks.
 function SuggestedPairs({ r, fovArcmin, unit, shown, onShow }: { r: Analysis; fovArcmin: number; unit: FluxUnit; shown: Pair | null; onShow: (p: Pair) => void }) {
   const [sel, setSel] = useState<Pair | null>(null);
   const list = useMemo(() => suggestedPairs(r.comparisons, r.null_tests), [r.comparisons, r.null_tests]);
@@ -1687,7 +1672,6 @@ function SuggestedPairs({ r, fovArcmin, unit, shown, onShow }: { r: Analysis; fo
   );
 }
 
-// Table of all epoch pairs with their verdicts; clicking a row selects the pair.
 function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected: Pair | null; onSelect: (p: Pair) => void; unit: FluxUnit; onUnit: (u: FluxUnit) => void }) {
   const rows = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0));
   if (rows.length === 0 && r.null_tests.length === 0) return null;
@@ -1732,7 +1716,6 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
   );
 }
 
-// Turns the metadata of one epoch image into labelled text lines.
 function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   return {
     Exposure: `${m.obs_id} (${m.detector}, ${m.release ?? "?"}${m.doi ? `, doi:${m.doi}` : ""})`,
@@ -1742,7 +1725,6 @@ function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   };
 }
 
-// The detail view of one pair: images, numbers and the checks behind the verdict.
 function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: number; unit: FluxUnit }) {
   const [px, setPx] = useState<PairPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
@@ -1824,7 +1806,6 @@ function checkBreakdown(c: Robustness["claims"][number]): string {
   return `The ${c.n_checks} checks are the ${c.settings_grid[1]} aperture × annulus cells in the table below, ${c.leave_one_pair_out[1]} leave-one-pair-out runs, 2 calibration floors (central and conservative) and ${c.wavelength_rule[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.`;
 }
 
-// Shows how stable the verdict is across the stored robustness cells.
 function Stability({ id, live }: { id: string; live: { used: number; available: number } | null }) {
   const [d, setD] = useState<Robustness | null>(null);
   useEffect(() => {
