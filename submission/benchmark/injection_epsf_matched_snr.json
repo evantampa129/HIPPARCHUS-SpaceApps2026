@@ -1,0 +1,398 @@
+{
+ "schema_version": 1,
+ "version": "v2 of injection_epsf.json (matched expected S/N)",
+ "label": "SIMULATED injections into real SPHEREx D1 cutouts (every row simulated=True); EXPERIMENTAL",
+ "supersedes_interpretation_of": "submission/benchmark/injection_epsf.json (numbers there are unchanged)",
+ "questions_fixed_before_run": {
+  "Q1": "epsf_shot minus gaussian_shot completeness at expected S/N 5 and 6; supported only if the bootstrap over earlier exposures, the bootstrap over stars and the t interval over per-star differences all exclude 0 at both levels with the same sign.",
+  "Q2": "gaussian_shot minus gaussian_noshot: control for the S/N convention; the run is not interpreted if it excludes 0.",
+  "Q3": "expected S/N at 50% completeness per variant and epsf_shot minus gaussian_noshot."
+ },
+ "seed": 20261123,
+ "levels_expected_snr": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "n_pairs": 100,
+ "same_pairs_as_v1": true,
+ "same_shot_scale_as_v1": true,
+ "same_position_counts_as_v1": true,
+ "n_positions_common_to_all_variants": 424,
+ "shot_noise": {
+  "k_MJy_per_sr": 0.0012307562812518698,
+  "model": "Gaussian, variance k * signal, in the image and the variance map; k is the median over the later-epoch files that pass the fit"
+ },
+ "snr_definitions": {
+  "injected_flux": "aperture flux (r = 2 px) of the injected source; total flux is that divided by the aperture fraction",
+  "snr_expected_target": "label: aperture flux / (error of compare() with the updated variance)",
+  "snr_expected_achieved": "the same ratio computed from the final comparison; its spread shows how well the matching converged",
+  "significance": "measured detection statistic of compare() after injection, noise included; recovered = significance >= 5"
+ },
+ "completeness": {
+  "gaussian_noshot": {
+   "3": 0.009433962264150943,
+   "4": 0.06839622641509434,
+   "5": 0.3938679245283019,
+   "6": 0.9457547169811321,
+   "7": 0.9952830188679245,
+   "8": 1.0
+  },
+  "gaussian_shot": {
+   "3": 0.014150943396226415,
+   "4": 0.07311320754716981,
+   "5": 0.41745283018867924,
+   "6": 0.9457547169811321,
+   "7": 0.9976415094339622,
+   "8": 1.0
+  },
+  "epsf_noshot": {
+   "3": 0.009433962264150943,
+   "4": 0.06839622641509434,
+   "5": 0.3938679245283019,
+   "6": 0.9433962264150944,
+   "7": 0.9929245283018868,
+   "8": 1.0
+  },
+  "epsf_shot": {
+   "3": 0.009433962264150943,
+   "4": 0.07311320754716981,
+   "5": 0.41273584905660377,
+   "6": 0.9292452830188679,
+   "7": 0.9952830188679245,
+   "8": 1.0
+  }
+ },
+ "snr_expected_achieved": {
+  "gaussian_noshot": {
+   "3": {
+    "median": 3.0000000000115903,
+    "min": 2.999999999352839,
+    "max": 3.000000000232323
+   },
+   "4": {
+    "median": 4.000000000020604,
+    "min": 3.9999999988494914,
+    "max": 4.000000000413018
+   },
+   "5": {
+    "median": 5.000000000032195,
+    "min": 4.999999998202331,
+    "max": 5.000000000645341
+   },
+   "6": {
+    "median": 6.000000000046359,
+    "min": 5.999999997411357,
+    "max": 6.000000000929291
+   },
+   "7": {
+    "median": 7.0000000000631015,
+    "min": 6.99999999647657,
+    "max": 7.000000001264868
+   },
+   "8": {
+    "median": 8.000000000082418,
+    "min": 7.999999995397969,
+    "max": 8.000000001652072
+   }
+  },
+  "gaussian_shot": {
+   "3": {
+    "median": 2.9999999846073333,
+    "min": 2.9999990531356,
+    "max": 3.000000135834181
+   },
+   "4": {
+    "median": 3.999999958472661,
+    "min": 3.9999962580696864,
+    "max": 4.000000129812833
+   },
+   "5": {
+    "median": 4.999999912608921,
+    "min": 4.999988809506713,
+    "max": 5.000000364954346
+   },
+   "6": {
+    "median": 5.999999795877043,
+    "min": 5.99997310426432,
+    "max": 6.000000628621953
+   },
+   "7": {
+    "median": 6.99999958519343,
+    "min": 6.999944072650303,
+    "max": 7.000000339392264
+   },
+   "8": {
+    "median": 7.999999261038482,
+    "min": 7.999894647715363,
+    "max": 8.000000434231469
+   }
+  },
+  "epsf_noshot": {
+   "3": {
+    "median": 3.0000048239991015,
+    "min": 2.999104143444947,
+    "max": 3.0001798707194087
+   },
+   "4": {
+    "median": 4.00000857294959,
+    "min": 3.998407380153657,
+    "max": 4.000319321536104
+   },
+   "5": {
+    "median": 5.000013390469949,
+    "min": 4.997511553496406,
+    "max": 5.00049823882858
+   },
+   "6": {
+    "median": 6.000019241555636,
+    "min": 5.9964166688470195,
+    "max": 6.00071645424865
+   },
+   "7": {
+    "median": 7.000025959579162,
+    "min": 6.9951227316202695,
+    "max": 7.00097379940792
+   },
+   "8": {
+    "median": 8.0000336055673,
+    "min": 7.99362974727185,
+    "max": 8.001270105877941
+   }
+  },
+  "epsf_shot": {
+   "3": {
+    "median": 3.00000006193053,
+    "min": 2.999458214009011,
+    "max": 3.001802343534034
+   },
+   "4": {
+    "median": 4.000000159957745,
+    "min": 3.9987095387818847,
+    "max": 4.004026231841787
+   },
+   "5": {
+    "median": 4.999999299249133,
+    "min": 4.999099567016652,
+    "max": 5.001148819364022
+   },
+   "6": {
+    "median": 5.999999078110489,
+    "min": 5.998769427720867,
+    "max": 6.002072755028041
+   },
+   "7": {
+    "median": 6.999997554544294,
+    "min": 6.997101463997272,
+    "max": 7.002396677195397
+   },
+   "8": {
+    "median": 7.999995234223832,
+    "min": 7.993527836643163,
+    "max": 8.009841675429458
+   }
+  }
+ },
+ "median_error_ratio_updated_over_baseline": {
+  "gaussian_noshot": {
+   "3": 0.9999999999961366,
+   "4": 0.9999999999948488,
+   "5": 0.999999999993561,
+   "6": 0.9999999999922733,
+   "7": 0.9999999999909854,
+   "8": 0.9999999999896978
+  },
+  "gaussian_shot": {
+   "3": 1.0065968864391612,
+   "4": 1.0088054626417104,
+   "5": 1.0110188212723723,
+   "6": 1.013237008103391,
+   "7": 1.015459990930108,
+   "8": 1.0176877656168437
+  },
+  "epsf_noshot": {
+   "3": 0.9999983920028854,
+   "4": 0.9999978567671964,
+   "5": 0.9999973219131832,
+   "6": 0.9999967930843459,
+   "7": 0.9999962915024443,
+   "8": 0.9999957993217347
+  },
+  "epsf_shot": {
+   "3": 1.006613918811022,
+   "4": 1.0088400668945203,
+   "5": 1.0109915015346833,
+   "6": 1.0132101272196568,
+   "7": 1.0154242598532355,
+   "8": 1.0177258664952733
+  }
+ },
+ "aperture_fraction_median": {
+  "gaussian": 0.9995152771335748,
+  "epsf": 0.9743381440420773
+ },
+ "Q1_epsf_shot_minus_gaussian_shot": {
+  "5": {
+   "n_positions": 424,
+   "difference": -0.0047169811320754715,
+   "bootstrap95_over_earlier_exposures": [
+    -0.03794713494575045,
+    0.031402866968452826
+   ],
+   "bootstrap95_over_stars": [
+    -0.04424778761061947,
+    0.04644808743169399
+   ],
+   "per_star_differences": {
+    "p330e": -0.052083333333333336,
+    "p177d": 0.03225806451612903,
+    "g191b2b": 0.08,
+    "gd71": -0.06060606060606061,
+    "gd153": 0.010869565217391304
+   },
+   "t95_over_per_star_differences": [
+    -0.07116712727117773,
+    0.0753424215888283
+   ],
+   "excludes_zero_all_three": false,
+   "sign": -1
+  },
+  "6": {
+   "n_positions": 424,
+   "difference": -0.01650943396226415,
+   "bootstrap95_over_earlier_exposures": [
+    -0.03782537857005942,
+    0.004566733693603118
+   ],
+   "bootstrap95_over_stars": [
+    -0.024175824175824177,
+    -0.007832898172323759
+   ],
+   "per_star_differences": {
+    "p330e": -0.020833333333333332,
+    "p177d": 0.0,
+    "g191b2b": -0.013333333333333334,
+    "gd71": -0.030303030303030304,
+    "gd153": -0.010869565217391304
+   },
+   "t95_over_per_star_differences": [
+    -0.02912974194621033,
+    -0.0010059629286249816
+   ],
+   "excludes_zero_all_three": false,
+   "sign": -1
+  }
+ },
+ "Q2_gaussian_shot_minus_gaussian_noshot": {
+  "5": {
+   "n_positions": 424,
+   "difference": 0.02358490566037736,
+   "bootstrap95_over_earlier_exposures": [
+    -0.004842615012106538,
+    0.052384077736106385
+   ],
+   "bootstrap95_over_stars": [
+    -0.019230769230769232,
+    0.05714285714285714
+   ],
+   "per_star_differences": {
+    "p330e": 0.0625,
+    "p177d": 0.03225806451612903,
+    "g191b2b": -0.06666666666666667,
+    "gd71": 0.06060606060606061,
+    "gd153": 0.010869565217391304
+   },
+   "t95_over_per_star_differences": [
+    -0.045788693884946115,
+    0.08561550335411183
+   ],
+   "excludes_zero_all_three": false,
+   "sign": 1
+  },
+  "6": {
+   "n_positions": 424,
+   "difference": 0.0,
+   "bootstrap95_over_earlier_exposures": [
+    -0.014492753623188406,
+    0.01488846945778998
+   ],
+   "bootstrap95_over_stars": [
+    -0.010230179028132993,
+    0.0087527352297593
+   ],
+   "per_star_differences": {
+    "p330e": -0.010416666666666666,
+    "p177d": -0.016129032258064516,
+    "g191b2b": 0.0,
+    "gd71": 0.010101010101010102,
+    "gd153": 0.010869565217391304
+   },
+   "t95_over_per_star_differences": [
+    -0.016100295012488327,
+    0.013870245569956419
+   ],
+   "excludes_zero_all_three": false,
+   "sign": 0
+  }
+ },
+ "Q2_convention_matched": true,
+ "Q1_effect_supported": false,
+ "Q3_snr_at_50pct_completeness": {
+  "gaussian_noshot": {
+   "snr_at_50pct": 5.1923076923076925,
+   "bootstrap95_over_earlier_exposures": [
+    5.1201376790039514,
+    5.255213303941908
+   ]
+  },
+  "gaussian_shot": {
+   "snr_at_50pct": 5.15625,
+   "bootstrap95_over_earlier_exposures": [
+    5.080645161290323,
+    5.225548378926039
+   ]
+  },
+  "epsf_noshot": {
+   "snr_at_50pct": 5.1931330472103,
+   "bootstrap95_over_earlier_exposures": [
+    5.11344537815126,
+    5.255982549390338
+   ]
+  },
+  "epsf_shot": {
+   "snr_at_50pct": 5.168949771689498,
+   "bootstrap95_over_earlier_exposures": [
+    5.0932273284773855,
+    5.2376683378083575
+   ]
+  }
+ },
+ "Q3_epsf_shot_minus_gaussian_noshot": {
+  "difference": -0.02335792061819486,
+  "bootstrap95_over_earlier_exposures": [
+   -0.06646717925748982,
+   0.016323111190337202
+  ]
+ },
+ "derived_not_run_equal_total_flux": {
+  "note": "Equal total flux instead of equal aperture flux would give the ePSF source a lower aperture flux by the ratio of aperture fractions; this multiplies the S/N at 50% by the factor below (derived, not simulated).",
+  "factor_on_epsf_snr_at_50pct": 1.0258402416506545
+ },
+ "limitations": [
+  "Five stable stars and D1 only; the bootstrap over five stars is coarse and the t interval has 4 degrees of freedom.",
+  "Gaussian shot noise with an empirical k (one value for all files, k varies by about +-12% with wavelength); not Poisson.",
+  "The ePSF table is only about 6.6 px wide, so wings in the 4-7 px sky annulus are not tested.",
+  "Completeness at a level equal to the detection threshold is sensitive to 1% convention changes; the 50% crossing is the more stable quantity.",
+  "Thinning removes repeats of one (exposure, 5 px cell) key; positions in one exposure closer than 4 px can overlap."
+ ],
+ "runtime_s": 749.7080478409998,
+ "interpretation_after_review": {
+  "label_vs_measured": "The label is the expected S/N on b's native grid. The pipeline measures about 0.99 of it after reprojection and the whole-pixel aperture (reviewer: 0.9918 Gaussian, 0.9902 ePSF), so the effective S/N at label 5 is about 4.96. Reviewer measurement, not in this file.",
+  "power": "At S/N 5 the t interval over five stars is +-7.3 points (about 10 points detectable at 80% power); the exposure bootstrap is +-3.5 points. Each profile draws its own noise (no common random numbers). No effect of that size is detected; this does not show that there is none.",
+  "not_excluded": "-1.7 points at S/N 6, and a 0.17% lower recovered flux for the ePSF in the continuous statistic (reviewer measurement).",
+  "agreement_with_earlier_reviewer_rerun": "Consistent in sign and size with -0.2 points (-3.1 to +2.7), not a numerical reproduction: the like-for-like contrast there (ePSF with shot noise minus Gaussian without) is +1.9 points here."
+ }
+}

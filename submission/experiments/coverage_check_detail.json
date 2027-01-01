@@ -1,0 +1,577 @@
+{
+ "title": "Coverage detail from SIA listings (no cutouts; calibration data, not blind)",
+ "run_utc": "2026-12-13T19:31:55+00:00",
+ "rows": [
+  {
+   "name": "NEP-1",
+   "kind": "deep",
+   "ra": 270.0,
+   "dec": 66.6,
+   "n_total": 708,
+   "per_release": {
+    "spherex_dr1": 447,
+    "spherex_qr3": 261
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D2": {
+     "spherex_dr1": 222,
+     "spherex_qr3": 131
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 225,
+     "spherex_qr3": 130
+    }
+   },
+   "best_detector": "SPHEREx-D5",
+   "n_best_detector": 355,
+   "mjd_span_days": 548.1,
+   "fraction_within_1_day_of_another": 0.952,
+   "fraction_within_1_day_all_exposures": 0.996
+  },
+  {
+   "name": "NEP-2",
+   "kind": "deep",
+   "ra": 264.0,
+   "dec": 66.0,
+   "n_total": 882,
+   "per_release": {
+    "spherex_dr1": 579,
+    "spherex_qr3": 303
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 55,
+     "spherex_qr3": 57
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 190,
+     "spherex_qr3": 93
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 48,
+     "spherex_qr3": 2
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 53,
+     "spherex_qr3": 56
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 188,
+     "spherex_qr3": 93
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 45,
+     "spherex_qr3": 2
+    }
+   },
+   "best_detector": "SPHEREx-D2",
+   "n_best_detector": 283,
+   "mjd_span_days": 451.2,
+   "fraction_within_1_day_of_another": 0.972,
+   "fraction_within_1_day_all_exposures": 0.997
+  },
+  {
+   "name": "NEP-3",
+   "kind": "deep",
+   "ra": 276.0,
+   "dec": 67.2,
+   "n_total": 983,
+   "per_release": {
+    "spherex_dr1": 631,
+    "spherex_qr3": 352
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 67,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 200,
+     "spherex_qr3": 111
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 47,
+     "spherex_qr3": 46
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 67,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 202,
+     "spherex_qr3": 110
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 48,
+     "spherex_qr3": 47
+    }
+   },
+   "best_detector": "SPHEREx-D5",
+   "n_best_detector": 312,
+   "mjd_span_days": 457.1,
+   "fraction_within_1_day_of_another": 0.984,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "SEP-1",
+   "kind": "deep",
+   "ra": 90.0,
+   "dec": -71.4,
+   "n_total": 1182,
+   "per_release": {
+    "spherex_dr1": 753,
+    "spherex_qr3": 429
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 154,
+     "spherex_qr3": 40
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 75,
+     "spherex_qr3": 67
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 155,
+     "spherex_qr3": 110
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 145,
+     "spherex_qr3": 37
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 71,
+     "spherex_qr3": 66
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 153,
+     "spherex_qr3": 109
+    }
+   },
+   "best_detector": "SPHEREx-D3",
+   "n_best_detector": 265,
+   "mjd_span_days": 465.2,
+   "fraction_within_1_day_of_another": 0.974,
+   "fraction_within_1_day_all_exposures": 0.998
+  },
+  {
+   "name": "SEP-2",
+   "kind": "deep",
+   "ra": 84.0,
+   "dec": -70.8,
+   "n_total": 1309,
+   "per_release": {
+    "spherex_dr1": 897,
+    "spherex_qr3": 412
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 144,
+     "spherex_qr3": 11
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 163,
+     "spherex_qr3": 54
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 148,
+     "spherex_qr3": 142
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 137,
+     "spherex_qr3": 10
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 158,
+     "spherex_qr3": 55
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 147,
+     "spherex_qr3": 140
+    }
+   },
+   "best_detector": "SPHEREx-D3",
+   "n_best_detector": 290,
+   "mjd_span_days": 492.0,
+   "fraction_within_1_day_of_another": 0.962,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "SEP-3",
+   "kind": "deep",
+   "ra": 96.0,
+   "dec": -72.0,
+   "n_total": 1181,
+   "per_release": {
+    "spherex_dr1": 800,
+    "spherex_qr3": 381
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 160,
+     "spherex_qr3": 74
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 73,
+     "spherex_qr3": 45
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 171,
+     "spherex_qr3": 71
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 155,
+     "spherex_qr3": 75
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 73,
+     "spherex_qr3": 45
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 168,
+     "spherex_qr3": 71
+    }
+   },
+   "best_detector": "SPHEREx-D3",
+   "n_best_detector": 242,
+   "mjd_span_days": 461.8,
+   "fraction_within_1_day_of_another": 0.963,
+   "fraction_within_1_day_all_exposures": 0.999
+  },
+  {
+   "name": "sky-1",
+   "kind": "all-sky",
+   "ra": 150.0,
+   "dec": 35.0,
+   "n_total": 280,
+   "per_release": {
+    "spherex_dr1": 280
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 47
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 41
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 52
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 48
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 40
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 52
+    }
+   },
+   "best_detector": "SPHEREx-D3",
+   "n_best_detector": 52,
+   "mjd_span_days": 370.1,
+   "fraction_within_1_day_of_another": 0.962,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "sky-2",
+   "kind": "all-sky",
+   "ra": 200.0,
+   "dec": 40.0,
+   "n_total": 468,
+   "per_release": {
+    "spherex_dr1": 327,
+    "spherex_qr3": 141
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 69,
+     "spherex_qr3": 26
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 37,
+     "spherex_qr3": 23
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 57,
+     "spherex_qr3": 22
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 70,
+     "spherex_qr3": 25
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 37,
+     "spherex_qr3": 23
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 57,
+     "spherex_qr3": 22
+    }
+   },
+   "best_detector": "SPHEREx-D1",
+   "n_best_detector": 95,
+   "mjd_span_days": 375.8,
+   "fraction_within_1_day_of_another": 0.979,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "sky-3",
+   "kind": "all-sky",
+   "ra": 330.0,
+   "dec": 30.0,
+   "n_total": 438,
+   "per_release": {
+    "spherex_dr1": 288,
+    "spherex_qr3": 150
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 51,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 56,
+     "spherex_qr3": 38
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 52,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 37,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 54,
+     "spherex_qr3": 38
+    }
+   },
+   "best_detector": "SPHEREx-D3",
+   "n_best_detector": 94,
+   "mjd_span_days": 401.5,
+   "fraction_within_1_day_of_another": 0.979,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "sky-4",
+   "kind": "all-sky",
+   "ra": 40.0,
+   "dec": -35.0,
+   "n_total": 388,
+   "per_release": {
+    "spherex_dr1": 241,
+    "spherex_qr3": 147
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 39,
+     "spherex_qr3": 34
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 39,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 41,
+     "spherex_qr3": 22
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 42,
+     "spherex_qr3": 33
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 39,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 41,
+     "spherex_qr3": 22
+    }
+   },
+   "best_detector": "SPHEREx-D4",
+   "n_best_detector": 75,
+   "mjd_span_days": 374.1,
+   "fraction_within_1_day_of_another": 0.96,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "sky-5",
+   "kind": "all-sky",
+   "ra": 120.0,
+   "dec": -30.0,
+   "n_total": 457,
+   "per_release": {
+    "spherex_dr1": 357,
+    "spherex_qr3": 100
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 69,
+     "spherex_qr3": 32
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 54,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 56
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 68,
+     "spherex_qr3": 32
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 54,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 56
+    }
+   },
+   "best_detector": "SPHEREx-D1",
+   "n_best_detector": 101,
+   "mjd_span_days": 551.9,
+   "fraction_within_1_day_of_another": 1.0,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "sky-6",
+   "kind": "all-sky",
+   "ra": 235.0,
+   "dec": 28.0,
+   "n_total": 394,
+   "per_release": {
+    "spherex_dr1": 285,
+    "spherex_qr3": 109
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 39,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 62,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 42,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 62,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 42,
+     "spherex_qr3": 18
+    }
+   },
+   "best_detector": "SPHEREx-D2",
+   "n_best_detector": 80,
+   "mjd_span_days": 372.5,
+   "fraction_within_1_day_of_another": 0.975,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "RW Aur (context)",
+   "kind": "context",
+   "ra": 76.957,
+   "dec": 30.4,
+   "n_total": 335,
+   "per_release": {
+    "spherex_dr1": 226,
+    "spherex_qr3": 109
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D1": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D2": {
+     "spherex_dr1": 37,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D3": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D4": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 18
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 37,
+     "spherex_qr3": 19
+    },
+    "SPHEREx-D6": {
+     "spherex_dr1": 38,
+     "spherex_qr3": 18
+    }
+   },
+   "best_detector": "SPHEREx-D4",
+   "n_best_detector": 56,
+   "mjd_span_days": 373.5,
+   "fraction_within_1_day_of_another": 0.982,
+   "fraction_within_1_day_all_exposures": 1.0
+  },
+  {
+   "name": "owner quick-check position (context)",
+   "kind": "context",
+   "ra": 270.0,
+   "dec": 66.56,
+   "n_total": 709,
+   "per_release": {
+    "spherex_dr1": 439,
+    "spherex_qr3": 270
+   },
+   "per_detector_per_release": {
+    "SPHEREx-D2": {
+     "spherex_dr1": 219,
+     "spherex_qr3": 135
+    },
+    "SPHEREx-D5": {
+     "spherex_dr1": 220,
+     "spherex_qr3": 135
+    }
+   },
+   "best_detector": "SPHEREx-D5",
+   "n_best_detector": 355,
+   "mjd_span_days": 548.1,
+   "fraction_within_1_day_of_another": 0.952,
+   "fraction_within_1_day_all_exposures": 1.0
+  }
+ ],
+ "medians": {
+  "deep": {
+   "n_best_detector": 286.5,
+   "n_total": 1082.0,
+   "fraction_within_1_day_best_detector": 0.9675,
+   "mjd_span_days": 463.5
+  },
+  "all-sky": {
+   "n_best_detector": 87.0,
+   "n_total": 416.0,
+   "fraction_within_1_day_best_detector": 0.977,
+   "mjd_span_days": 374.95000000000005
+  }
+ },
+ "ratio_exposures_best_detector": 3.29,
+ "owner_context_check": {
+  "counts_total_dr1_plus_qr3": {
+   "RW Aur (context)": 335,
+   "owner quick-check position (context)": 709
+  },
+  "ratio": 2.12,
+  "owner_estimate": "about 535 vs 265 (about 2x)"
+ },
+ "rule_band_by_proxy": "3x or more"
+}

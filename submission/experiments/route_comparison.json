@@ -1,0 +1,321 @@
+{
+ "title": "Phase 2: cutout service versus AWS open-data bucket (calibration data)",
+ "run_utc": "2026-12-13T19:34:45+00:00",
+ "bucket": "s3://nasa-irsa-spherex (no-sign-request, read through HTTPS byte ranges)",
+ "cutout_deg": 0.1,
+ "rows": [
+  {
+   "obs_id": "2025W38_1A_0524_4",
+   "service_seconds": 10.83,
+   "service_bytes": 3997440,
+   "service_sha256": "b2a5b1be40bcea9b745b42dde3b260777b80eececde5977a47ea8430a1bbad89",
+   "s3_seconds": 34.43,
+   "s3_bytes": 7630752,
+   "s3_requests": 182,
+   "s3_bytes_whole_hdus_flags_epsf_wcswave": {
+    "FLAGS": 3658532,
+    "EPSF": 3859632,
+    "WCS-WAVE": 2212
+   },
+   "box": {
+    "service_box_origin_xy": [
+     368,
+     1989
+    ],
+    "box_from_target_wcs_origin_xy": [
+     368,
+     1993
+    ]
+   },
+   "s3_file_bytes": 57539520,
+   "pixel_comparison": {
+    "IMAGE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      51,
+      58
+     ]
+    },
+    "VARIANCE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      51,
+      58
+     ]
+    },
+    "ZODI": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      51,
+      58
+     ]
+    }
+   },
+   "service_hdus": [
+    "PRIMARY",
+    "IMAGE",
+    "FLAGS",
+    "VARIANCE",
+    "ZODI",
+    "EPSF",
+    "WCS-WAVE"
+   ]
+  },
+  {
+   "obs_id": "2025W38_1A_0551_1",
+   "service_seconds": 13.31,
+   "service_bytes": 3997440,
+   "service_sha256": "b46fe7eb9b62dadedffd089ae301cdd83a7e143cae8ff7be763a1266c70e56c8",
+   "s3_seconds": 40.79,
+   "s3_bytes": 7973298,
+   "s3_requests": 203,
+   "s3_bytes_whole_hdus_flags_epsf_wcswave": {
+    "FLAGS": 3996206,
+    "EPSF": 3859632,
+    "WCS-WAVE": 2212
+   },
+   "box": {
+    "service_box_origin_xy": [
+     361,
+     1875
+    ],
+    "box_from_target_wcs_origin_xy": [
+     361,
+     1875
+    ]
+   },
+   "s3_file_bytes": 57876480,
+   "pixel_comparison": {
+    "IMAGE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "VARIANCE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "ZODI": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    }
+   },
+   "service_hdus": [
+    "PRIMARY",
+    "IMAGE",
+    "FLAGS",
+    "VARIANCE",
+    "ZODI",
+    "EPSF",
+    "WCS-WAVE"
+   ]
+  },
+  {
+   "obs_id": "2025W38_1A_0551_2",
+   "service_seconds": 10.6,
+   "service_bytes": 3997440,
+   "service_sha256": "58345801d428785299d326546045c6b13ad88ef319e2a465b274a8d72db4a296",
+   "s3_seconds": 37.16,
+   "s3_bytes": 8362772,
+   "s3_requests": 203,
+   "s3_bytes_whole_hdus_flags_epsf_wcswave": {
+    "FLAGS": 4385680,
+    "EPSF": 3859632,
+    "WCS-WAVE": 2212
+   },
+   "box": {
+    "service_box_origin_xy": [
+     359,
+     1761
+    ],
+    "box_from_target_wcs_origin_xy": [
+     359,
+     1761
+    ]
+   },
+   "s3_file_bytes": 58265280,
+   "pixel_comparison": {
+    "IMAGE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "VARIANCE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "ZODI": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    }
+   },
+   "service_hdus": [
+    "PRIMARY",
+    "IMAGE",
+    "FLAGS",
+    "VARIANCE",
+    "ZODI",
+    "EPSF",
+    "WCS-WAVE"
+   ]
+  },
+  {
+   "obs_id": "2025W38_1A_0579_1",
+   "service_seconds": 12.0,
+   "service_bytes": 3997440,
+   "service_sha256": "44b9226ab68e6ce90d4ef2364ccea8c91e0e68af901ed4d49e1b89ecafcb4349",
+   "s3_seconds": 40.33,
+   "s3_bytes": 12311696,
+   "s3_requests": 203,
+   "s3_bytes_whole_hdus_flags_epsf_wcswave": {
+    "FLAGS": 8334604,
+    "EPSF": 3859632,
+    "WCS-WAVE": 2212
+   },
+   "box": {
+    "service_box_origin_xy": [
+     1811,
+     1651
+    ],
+    "box_from_target_wcs_origin_xy": [
+     1811,
+     1651
+    ]
+   },
+   "s3_file_bytes": 62213760,
+   "pixel_comparison": {
+    "IMAGE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "VARIANCE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "ZODI": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    }
+   },
+   "service_hdus": [
+    "PRIMARY",
+    "IMAGE",
+    "FLAGS",
+    "VARIANCE",
+    "ZODI",
+    "EPSF",
+    "WCS-WAVE"
+   ]
+  },
+  {
+   "obs_id": "2025W38_1A_0579_2",
+   "service_seconds": 11.67,
+   "service_bytes": 3997440,
+   "service_sha256": "a7d2df7805f1d6c233fe6d3ba5fbc33010fcf48b724943866fd04e60bdd2df49",
+   "s3_seconds": 37.73,
+   "s3_bytes": 12139800,
+   "s3_requests": 203,
+   "s3_bytes_whole_hdus_flags_epsf_wcswave": {
+    "FLAGS": 8162708,
+    "EPSF": 3859632,
+    "WCS-WAVE": 2212
+   },
+   "box": {
+    "service_box_origin_xy": [
+     1810,
+     1536
+    ],
+    "box_from_target_wcs_origin_xy": [
+     1810,
+     1536
+    ]
+   },
+   "s3_file_bytes": 62043840,
+   "pixel_comparison": {
+    "IMAGE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "VARIANCE": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    },
+    "ZODI": {
+     "identical": true,
+     "max_abs_diff": 0.0,
+     "shape": [
+      58,
+      58
+     ]
+    }
+   },
+   "service_hdus": [
+    "PRIMARY",
+    "IMAGE",
+    "FLAGS",
+    "VARIANCE",
+    "ZODI",
+    "EPSF",
+    "WCS-WAVE"
+   ]
+  }
+ ],
+ "summary": {
+  "service_seconds_median": 11.67,
+  "s3_seconds_median": 37.73,
+  "service_bytes_each": [
+   3997440
+  ],
+  "s3_bytes_median": 8362772,
+  "s3_full_file_bytes": 57539520,
+  "pixels_identical_image_variance_zodi": true,
+  "max_abs_diff": 0,
+  "decision": "Keep the cutout service. The bucket route read the same pixels but took about 3 times longer and moved about 2 to 3 times more bytes, because FLAGS (a compressed table) and the EPSF table must be read whole (about 7.5 MB) and every image row is a separate range request. It never downloaded a whole 57.5 MB frame.",
+  "not_compared": "FLAGS, EPSF and WCS-WAVE were read whole from the bucket and counted for time and bytes, but not decoded or compared; the pixel comparison covers IMAGE, VARIANCE and ZODI."
+ }
+}

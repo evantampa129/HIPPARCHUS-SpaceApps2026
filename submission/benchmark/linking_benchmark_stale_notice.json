@@ -1,0 +1,10 @@
+{
+ "applies_to": "submission/benchmark/linking_benchmark.json",
+ "state": "STALE_RELATIVE_TO_CORRECTED_ENGINE",
+ "marked_on": "2026-11-24",
+ "file_sha256_at_marking": "5f17c528fa08906910cc3de0a4108691641d8b489abb36743459fbed5a3b55f2",
+ "reason": "That file was produced by the linking engine BEFORE the follow-up review fixes (5-node minimum with the prior, one-epoch skip, re-attachment pass, inverse-distance grid, model-allowance wording). It describes the previous engine only. The corrected engine has NOT been benchmarked: tests/test_linking.py 66 passed (exit 0) is software verification, not a benchmark. Do not quote its values as results of the current code.",
+ "file_left_unchanged": "The benchmark file is byte-for-byte unchanged; this notice lives in a separate file.",
+ "rerun": "pending: needs an idle machine (estimated over one hour) and explicit authorisation",
+ "scientific_status": "EXPERIMENTAL, NOT VALIDATED"
+}

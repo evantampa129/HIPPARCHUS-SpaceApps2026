@@ -1,0 +1,118 @@
+{
+ "method": "resample the 12 ecliptic positions with replacement, 20000 draws, seed 20261228; 2.5 and 97.5 percentiles; POST HOC",
+ "n_positions": 11,
+ "old": {
+  "C1": {
+   "k": 568,
+   "n": 579,
+   "p": 0.981,
+   "lo": 0.9556,
+   "hi": 0.9969,
+   "positions": 11,
+   "sequences": 21,
+   "positions_with_event": 11,
+   "worst_position": 0.7727
+  },
+  "C2": {
+   "k": 278,
+   "n": 288,
+   "p": 0.9653,
+   "lo": 0.8833,
+   "hi": 1.0,
+   "positions": 11,
+   "sequences": 21,
+   "positions_with_event": 11,
+   "worst_position": 0.1818
+  },
+  "F1": {
+   "k": 5,
+   "n": 1050,
+   "p": 0.0048,
+   "lo": 0.0,
+   "hi": 0.011,
+   "positions": 11,
+   "sequences": 21,
+   "positions_with_event": 3,
+   "worst_position": 0.04
+  },
+  "F2": {
+   "k": 0,
+   "n": 630,
+   "p": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "positions": 11,
+   "sequences": 21,
+   "positions_with_event": 0,
+   "worst_position": 0.0
+  },
+  "F3": {
+   "k": 43,
+   "n": 1444,
+   "p": 0.0298,
+   "lo": 0.0179,
+   "hi": 0.0496,
+   "positions": 11,
+   "sequences": 21,
+   "positions_with_event": 11,
+   "worst_position": 0.13
+  }
+ },
+ "new": {
+  "C1": {
+   "k": 612,
+   "n": 634,
+   "p": 0.9653,
+   "lo": 0.9226,
+   "hi": 0.9884,
+   "positions": 11,
+   "sequences": 22,
+   "positions_with_event": 11,
+   "worst_position": 0.7551
+  },
+  "C2": {
+   "k": 285,
+   "n": 312,
+   "p": 0.9135,
+   "lo": 0.8052,
+   "hi": 0.9772,
+   "positions": 11,
+   "sequences": 22,
+   "positions_with_event": 11,
+   "worst_position": 0.3333
+  },
+  "F1": {
+   "k": 5,
+   "n": 1100,
+   "p": 0.0045,
+   "lo": 0.0,
+   "hi": 0.01,
+   "positions": 11,
+   "sequences": 22,
+   "positions_with_event": 3,
+   "worst_position": 0.02
+  },
+  "F2": {
+   "k": 0,
+   "n": 660,
+   "p": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "positions": 11,
+   "sequences": 22,
+   "positions_with_event": 0,
+   "worst_position": 0.0
+  },
+  "F3": {
+   "k": 37,
+   "n": 1577,
+   "p": 0.0235,
+   "lo": 0.0125,
+   "hi": 0.041,
+   "positions": 11,
+   "sequences": 22,
+   "positions_with_event": 10,
+   "worst_position": 0.12
+  }
+ }
+}

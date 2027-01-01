@@ -1,0 +1,94 @@
+{
+ "label": "MEASURED runtimes on synthetic inputs; speed only",
+ "machine": {
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "cpu": "x86_64"
+ },
+ "results": {
+  "cluster_sky": [
+   {
+    "n": 200,
+    "kdtree_s": 0.00043060600000899285,
+    "bruteforce_s": 0.08524601299905044,
+    "speedup": 197.96754573152754,
+    "same_partition": true
+   },
+   {
+    "n": 1000,
+    "kdtree_s": 0.0017040699985955143,
+    "bruteforce_s": 2.3659159500002716,
+    "speedup": 1388.3912937556834,
+    "same_partition": true
+   },
+   {
+    "n": 4000,
+    "kdtree_s": 0.04308684999887191,
+    "bruteforce_s": 42.5152760660003,
+    "speedup": 986.7343764307072,
+    "same_partition": true
+   }
+  ],
+  "detection": [
+   {
+    "size_px": 60,
+    "detect_sources_s": 0.028538948999994318,
+    "n_sources": 5,
+    "reference_peaks_s": 0.025270796000768314,
+    "n_peaks": 5
+   },
+   {
+    "size_px": 240,
+    "detect_sources_s": 0.3270001860000775,
+    "n_sources": 20,
+    "reference_peaks_s": 0.3357580450010573,
+    "n_peaks": 20
+   }
+  ],
+  "multiple_testing": [
+   {
+    "n": 1000,
+    "holm_s": 0.000158828001076472,
+    "bh_s": 0.00016328499987139367,
+    "holm_python_loop_s": 0.0006672340005025035,
+    "same_decisions": true
+   },
+   {
+    "n": 100000,
+    "holm_s": 0.01469726899995294,
+    "bh_s": 0.011088864001067122
+   },
+   {
+    "n": 1000000,
+    "holm_s": 0.1579229580001993,
+    "bh_s": 0.20156155899894657
+   }
+  ],
+  "place_pvalues": [
+   {
+    "places": 100,
+    "controls": 1000,
+    "vectorised_s": 7.440400077030063e-05,
+    "scalar_loop_s": 0.0042176360002486035,
+    "speedup": 56.6856077171072,
+    "identical": true
+   },
+   {
+    "places": 1000,
+    "controls": 10000,
+    "vectorised_s": 0.0005752739998570178,
+    "scalar_loop_s": 0.051978872001200216,
+    "speedup": 90.35498217218121,
+    "identical": true
+   },
+   {
+    "places": 5000,
+    "controls": 100000,
+    "vectorised_s": 0.006994016999669839
+   }
+  ],
+  "required_controls_20000_calls_s": 0.27647394399900804
+ }
+}

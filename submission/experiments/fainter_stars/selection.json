@@ -1,0 +1,182 @@
+{
+ "rule": "candidates_and_rule.md",
+ "results": [
+  {
+   "name": "T Tau",
+   "kind": "variable",
+   "kept": true,
+   "reason": null,
+   "simbad_name": "V* T Tau",
+   "ra": 65.497723,
+   "dec": 19.535017,
+   "pm_mas_yr": [
+    11.682,
+    -14.341
+   ],
+   "gaia_source_id": "48192969034959232",
+   "gaia_g": 9.668167,
+   "n_observations": 322,
+   "by_detector": {
+    "SPHEREx-D1": 53,
+    "SPHEREx-D2": 54,
+    "SPHEREx-D3": 55,
+    "SPHEREx-D4": 53,
+    "SPHEREx-D5": 53,
+    "SPHEREx-D6": 54
+   },
+   "detector": "SPHEREx-D3",
+   "n_in_detector": 55,
+   "span_days": 366.8
+  },
+  {
+   "name": "WASP-18",
+   "kind": "stable",
+   "kept": true,
+   "reason": null,
+   "simbad_name": "HD  10069",
+   "ra": 24.354568,
+   "dec": -45.677734,
+   "pm_mas_yr": [
+    25.404,
+    20.479
+   ],
+   "gaia_source_id": "4955371367334610048",
+   "gaia_g": 9.173881,
+   "n_observations": 379,
+   "by_detector": {
+    "SPHEREx-D1": 57,
+    "SPHEREx-D2": 75,
+    "SPHEREx-D3": 56,
+    "SPHEREx-D4": 57,
+    "SPHEREx-D5": 78,
+    "SPHEREx-D6": 56
+   },
+   "detector": "SPHEREx-D5",
+   "n_in_detector": 78,
+   "span_days": 364.7
+  },
+  {
+   "name": "RU Lup",
+   "kind": "variable",
+   "kept": true,
+   "reason": null,
+   "simbad_name": "V* RU Lup",
+   "ra": 239.176191,
+   "dec": -37.821133,
+   "pm_mas_yr": [
+    -11.457,
+    -23.211
+   ],
+   "gaia_source_id": "6010114558131195392",
+   "gaia_g": 10.710247,
+   "n_observations": 343,
+   "by_detector": {
+    "SPHEREx-D1": 60,
+    "SPHEREx-D2": 56,
+    "SPHEREx-D3": 57,
+    "SPHEREx-D4": 58,
+    "SPHEREx-D5": 55,
+    "SPHEREx-D6": 57
+   },
+   "detector": "SPHEREx-D1",
+   "n_in_detector": 60,
+   "span_days": 394.9
+  },
+  {
+   "name": "WASP-12",
+   "kind": "stable",
+   "kept": true,
+   "reason": null,
+   "simbad_name": "WASP-12",
+   "ra": 97.63664,
+   "dec": 29.672247,
+   "pm_mas_yr": [
+    -1.519,
+    -6.761
+   ],
+   "gaia_source_id": "3435282862461427072",
+   "gaia_g": 11.498614,
+   "n_observations": 340,
+   "by_detector": {
+    "SPHEREx-D1": 57,
+    "SPHEREx-D2": 58,
+    "SPHEREx-D3": 56,
+    "SPHEREx-D4": 57,
+    "SPHEREx-D5": 58,
+    "SPHEREx-D6": 54
+   },
+   "detector": "SPHEREx-D5",
+   "n_in_detector": 58,
+   "span_days": 367.4
+  },
+  {
+   "name": "SU Aur",
+   "kind": "variable",
+   "kept": true,
+   "reason": null,
+   "simbad_name": "V* SU Aur",
+   "ra": 73.99748,
+   "dec": 30.566908,
+   "pm_mas_yr": [
+    4.185,
+    -24.304
+   ],
+   "gaia_source_id": "157010573981545344",
+   "gaia_g": 9.25113,
+   "n_observations": 337,
+   "by_detector": {
+    "SPHEREx-D1": 56,
+    "SPHEREx-D2": 58,
+    "SPHEREx-D3": 55,
+    "SPHEREx-D4": 55,
+    "SPHEREx-D5": 58,
+    "SPHEREx-D6": 55
+   },
+   "detector": "SPHEREx-D5",
+   "n_in_detector": 58,
+   "span_days": 372.3
+  },
+  {
+   "name": "HAT-P-7",
+   "kind": "stable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "RY Tau",
+   "kind": "variable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "WASP-4",
+   "kind": "stable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "UX Ori",
+   "kind": "variable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "WASP-19",
+   "kind": "stable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "GM Aur",
+   "kind": "variable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  },
+  {
+   "name": "HAT-P-13",
+   "kind": "stable",
+   "kept": false,
+   "reason": "not needed: 5 stars were already kept"
+  }
+ ]
+}

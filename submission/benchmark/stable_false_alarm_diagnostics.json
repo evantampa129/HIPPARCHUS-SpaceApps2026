@@ -1,0 +1,363 @@
+{
+ "schema_version": 1,
+ "status": "SECONDARY DIAGNOSTICS on the frozen benchmark; the published rule and results are unchanged",
+ "detection_sigma": 5.0,
+ "stars": [
+  {
+   "object": "p330e",
+   "n_exposures": 75,
+   "n_pairs": 133,
+   "spectral_slope_dlnF_dlnlambda": -0.08802140656866066,
+   "median_formal_fractional_error": 0.037515113763340255,
+   "sed_residual_sd": 0.02534984781394827,
+   "sed_residual_robust_sd": 0.020661570998129878,
+   "flagged_pairs": 0,
+   "flagged_after_colour_correction": 0,
+   "pixel_phase": {
+    "n": 75,
+    "corr_residual_vs_distance_from_pixel_centre": 0.1400590532731184
+   }
+  },
+  {
+   "object": "p177d",
+   "n_exposures": 61,
+   "n_pairs": 78,
+   "spectral_slope_dlnF_dlnlambda": 0.01748782379490102,
+   "median_formal_fractional_error": 0.0091016289624487,
+   "sed_residual_sd": 0.018451919724054255,
+   "sed_residual_robust_sd": 0.01688177970077214,
+   "flagged_pairs": 2,
+   "flagged_after_colour_correction": 1,
+   "pixel_phase": {
+    "n": 61,
+    "corr_residual_vs_distance_from_pixel_centre": -0.04377929282688875
+   }
+  },
+  {
+   "object": "g191b2b",
+   "n_exposures": 46,
+   "n_pairs": 56,
+   "spectral_slope_dlnF_dlnlambda": -1.6866123349694824,
+   "median_formal_fractional_error": 0.009297366698717795,
+   "sed_residual_sd": 0.02013563471988735,
+   "sed_residual_robust_sd": 0.022056462780769788,
+   "flagged_pairs": 3,
+   "flagged_after_colour_correction": 4,
+   "pixel_phase": {
+    "n": 46,
+    "corr_residual_vs_distance_from_pixel_centre": -0.10946563301707045
+   }
+  },
+  {
+   "object": "gd71",
+   "n_exposures": 46,
+   "n_pairs": 50,
+   "spectral_slope_dlnF_dlnlambda": -1.687255159854332,
+   "median_formal_fractional_error": 0.020070171986781037,
+   "sed_residual_sd": 0.01997353657746704,
+   "sed_residual_robust_sd": 0.01937875962186859,
+   "flagged_pairs": 0,
+   "flagged_after_colour_correction": 0,
+   "pixel_phase": {
+    "n": 46,
+    "corr_residual_vs_distance_from_pixel_centre": -0.26235949149809984
+   }
+  },
+  {
+   "object": "gd153",
+   "n_exposures": 55,
+   "n_pairs": 64,
+   "spectral_slope_dlnF_dlnlambda": -1.8315238187368517,
+   "median_formal_fractional_error": 0.015732950062736558,
+   "sed_residual_sd": 0.023598088523818936,
+   "sed_residual_robust_sd": 0.026005357915355565,
+   "flagged_pairs": 0,
+   "flagged_after_colour_correction": 0,
+   "pixel_phase": {
+    "n": 55,
+    "corr_residual_vs_distance_from_pixel_centre": 0.050365145205567265
+   }
+  }
+ ],
+ "pixel_phase_pooled": {
+  "n_exposures": 283,
+  "corr": -0.004895372741610284,
+  "slope_dlnF_per_px": -0.0007658265968224898
+ },
+ "common_mode": {
+  "stable_pairs": 381,
+  "pairs_with_field_ensemble": 142,
+  "field_stars_per_pair_median": 0.0,
+  "field_stars_per_pair_max": 3,
+  "variable_pairs_field_stars_median": 0.0,
+  "corr_log_target_vs_log_field_ratio": -0.1344053326585865
+ },
+ "quality_metric_tests": {
+  "flagged_pairs": 5,
+  "other_pairs": 376,
+  "bonferroni_alpha": 0.008333333333333333,
+  "tests": [
+   {
+    "metric": "sky_change_frac",
+    "flagged_median": 0.0446199950429425,
+    "others_median": 0.15102035531058366,
+    "mann_whitney_p": 0.02293235057223134
+   },
+   {
+    "metric": "dlambda_nm",
+    "flagged_median": 9.341429613650586,
+    "others_median": 6.43894701951897,
+    "mann_whitney_p": 0.09933698947582632
+   },
+   {
+    "metric": "centroid_shift_arcsec",
+    "flagged_median": 0.5748829815702805,
+    "others_median": 0.4562104672762955,
+    "mann_whitney_p": 0.68704383760273
+   },
+   {
+    "metric": "n_bad",
+    "flagged_median": 0.0,
+    "others_median": 0.0,
+    "mann_whitney_p": null
+   },
+   {
+    "metric": "max_abs_z_over_flux",
+    "flagged_median": 1.4634407296603158,
+    "others_median": 2.3914224615450097,
+    "mann_whitney_p": 0.42615206197646754
+   },
+   {
+    "metric": "dt_days",
+    "flagged_median": 187.00246388900268,
+    "others_median": 186.02199382549588,
+    "mann_whitney_p": 0.34608114747324625
+   }
+  ]
+ },
+ "flagged_pairs": [
+  {
+   "a": "2025W28_2A_0289_1",
+   "b": "2026W02_2A_0150_4",
+   "significance": -5.264419933620656,
+   "flux_ratio": 0.9326940663542971,
+   "flagged": true,
+   "colour_corrected_significance": -5.497630934798049,
+   "field_stars": 0,
+   "field_median_ratio": null,
+   "sky_change_frac": 0.07331554875918181,
+   "dlambda_nm": 5.922263416911933,
+   "centroid_shift_arcsec": 0.7959721385810506,
+   "n_bad": 0,
+   "max_abs_z_over_flux": 5.610187620414483,
+   "dt_days": 181.12694054399617
+  },
+  {
+   "a": "2026W02_2A_0150_4",
+   "b": "2026W29_1A_0255_1",
+   "significance": 5.017636058035601,
+   "flux_ratio": 1.069246838999296,
+   "flagged": true,
+   "colour_corrected_significance": 4.824267419125154,
+   "field_stars": 2,
+   "field_median_ratio": 1.1162773717322718,
+   "sky_change_frac": 0.03851089412907134,
+   "dlambda_nm": 5.49965533816954,
+   "centroid_shift_arcsec": 0.6921233713899739,
+   "n_bad": 0,
+   "max_abs_z_over_flux": 6.312376506623503,
+   "dt_days": 186.08850558999984
+  },
+  {
+   "a": "2025W36_2B_0012_2",
+   "b": "2026W36_2A_0658_1",
+   "significance": -5.407682218862193,
+   "flux_ratio": 0.9351765629832103,
+   "flagged": true,
+   "colour_corrected_significance": -3.769866240550709,
+   "field_stars": 1,
+   "field_median_ratio": 1.0521517898152117,
+   "sky_change_frac": 0.0446199950429425,
+   "dlambda_nm": 10.940824438918417,
+   "centroid_shift_arcsec": 0.21547726098515255,
+   "n_bad": 0,
+   "max_abs_z_over_flux": 1.4634407296603158,
+   "dt_days": 366.2922791669989
+  },
+  {
+   "a": "2025W36_2B_0012_3",
+   "b": "2026W36_2A_0657_1",
+   "significance": -6.991272730491667,
+   "flux_ratio": 0.9130012592953016,
+   "flagged": true,
+   "colour_corrected_significance": -5.353533082194145,
+   "field_stars": 0,
+   "field_median_ratio": null,
+   "sky_change_frac": 0.08457064062972713,
+   "dlambda_nm": 11.547697108012954,
+   "centroid_shift_arcsec": 0.3073827795704322,
+   "n_bad": 0,
+   "max_abs_z_over_flux": 1.2998349304828611,
+   "dt_days": 366.28906372599886
+  },
+  {
+   "a": "2026W10_1A_0261_2",
+   "b": "2026W36_2A_0765_1",
+   "significance": 6.749074495234852,
+   "flux_ratio": 1.0790815137333059,
+   "flagged": true,
+   "colour_corrected_significance": 5.157699194591667,
+   "field_stars": 2,
+   "field_median_ratio": 0.8899222912439959,
+   "sky_change_frac": 0.031965291838942235,
+   "dlambda_nm": 9.341429613650586,
+   "centroid_shift_arcsec": 0.5748829815702805,
+   "n_bad": 0,
+   "max_abs_z_over_flux": 0.8417262908147056,
+   "dt_days": 187.00246388900268
+  }
+ ],
+ "floor_sweep_held_out_descriptive_only": [
+  {
+   "floor": 0.0,
+   "stable_pairs_flagged": 5,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [
+    "g191b2b",
+    "p177d"
+   ],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.01,
+   "stable_pairs_flagged": 2,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [
+    "g191b2b"
+   ],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.015,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.02,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.025,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.03,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.04,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "dg_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.05,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.075,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.1,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  },
+  {
+   "floor": 0.125,
+   "stable_pairs_flagged": 0,
+   "stable_pairs": 248,
+   "stable_objects_flagged": [],
+   "variables_detected": [
+    "aa_tau",
+    "v2492_cyg"
+   ],
+   "variables": 3
+  }
+ ],
+ "conclusions": [
+  "Per-exposure scatter around a smooth spectrum is about 2% for bright stable stars, against about 0.9% formal error.",
+  "A colour correction for the wavelength offset inside each pair does not remove the flagged pairs.",
+  "Sub-pixel phase does not correlate with the per-exposure residual.",
+  "The cutouts hold too few field stars (median 0 per pair) to test a common-mode calibration change; this is insufficient evidence, not an exoneration.",
+  "No pair-quality metric separates flagged from unflagged pairs after the Bonferroni correction.",
+  "The 12.5% floor was estimated from ensembles of 0-3 field stars, so it includes their photometric noise."
+ ]
+}

@@ -1,0 +1,779 @@
+{
+ "label": "FIT-ONLY redesign study; descriptive and simulated; no holdout opened; production unchanged",
+ "criteria_docstring_sha256": "c9d885f4fe4dd4545c739a787399f70479851f9de7fc6bd71e8a78cf6e9e6b68",
+ "seed": 20261125,
+ "holdout_opened": false,
+ "task_A": {
+  "per_star": {
+   "hz_21": {
+    "n_records": 61,
+    "n_suitable": 49,
+    "n_visits_all_records": 17,
+    "n_visits_with_suitable": 16,
+    "exposures_per_visit_median": 3.0,
+    "time_span_days": 398.07942348399956,
+    "wavelength_range_um": [
+     0.7346937248655202,
+     1.1188272222010114
+    ],
+    "comparison_pairs": 50,
+    "null_test_pairs": 2,
+    "independent_comparisons_rank_B": 38,
+    "exposure_disjoint_pairs_max_matching": 20,
+    "visit_disjoint_pairs_max_matching": 8,
+    "exposures_in_pairs": 48,
+    "comparison_components": 10,
+    "component_sizes": [
+     8,
+     7,
+     7,
+     5,
+     5,
+     4,
+     4,
+     3,
+     3,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 3.7645016641010836,
+    "components_spanning_more_than_the_limit": 8,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 27,
+     "largest_clique": 4,
+     "greedy_clique_cover": 23,
+     "components_ge_2": 10,
+     "open_triads": 31,
+     "closed_triads_x3": 48,
+     "share_open": 0.3924050632911392
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 3,
+     "30-150": 0,
+     "150-250": 26,
+     "250-1000": 21
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.5103706512545091,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     60.0,
+     49.95,
+     77.04999999999995
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     24.0,
+     45.0,
+     72.0
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "hz_44": {
+    "n_records": 62,
+    "n_suitable": 50,
+    "n_visits_all_records": 10,
+    "n_visits_with_suitable": 9,
+    "exposures_per_visit_median": 5.0,
+    "time_span_days": 366.8360404980049,
+    "wavelength_range_um": [
+     0.7415213049655871,
+     1.1021369843871676
+    ],
+    "comparison_pairs": 58,
+    "null_test_pairs": 0,
+    "independent_comparisons_rank_B": 42,
+    "exposure_disjoint_pairs_max_matching": 23,
+    "visit_disjoint_pairs_max_matching": 4,
+    "exposures_in_pairs": 50,
+    "comparison_components": 8,
+    "component_sizes": [
+     11,
+     9,
+     9,
+     8,
+     4,
+     4,
+     3,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 6.671541255438217,
+    "components_spanning_more_than_the_limit": 5,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 29,
+     "largest_clique": 4,
+     "greedy_clique_cover": 20,
+     "components_ge_2": 8,
+     "open_triads": 38,
+     "closed_triads_x3": 54,
+     "share_open": 0.41304347826086957
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 3,
+     "30-150": 2,
+     "150-250": 29,
+     "250-1000": 24
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.3126443403072149,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     61.0,
+     51.0,
+     76.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     25.0,
+     48.0,
+     88.0
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "lds_749b": {
+    "n_records": 42,
+    "n_suitable": 18,
+    "n_visits_all_records": 9,
+    "n_visits_with_suitable": 7,
+    "exposures_per_visit_median": 3.0,
+    "time_span_days": 374.39619081000274,
+    "wavelength_range_um": [
+     0.7337191831353492,
+     1.1119571909735726
+    ],
+    "comparison_pairs": 4,
+    "null_test_pairs": 0,
+    "independent_comparisons_rank_B": 4,
+    "exposure_disjoint_pairs_max_matching": 4,
+    "visit_disjoint_pairs_max_matching": 2,
+    "exposures_in_pairs": 8,
+    "comparison_components": 4,
+    "component_sizes": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 0.9234762863882877,
+    "components_spanning_more_than_the_limit": 0,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 4,
+     "largest_clique": 2,
+     "greedy_clique_cover": 14,
+     "components_ge_2": 4,
+     "open_triads": 0,
+     "closed_triads_x3": 0,
+     "share_open": null
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 0,
+     "30-150": 0,
+     "150-250": 3,
+     "250-1000": 1
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 1.0505193397218338,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     7.0,
+     3.0,
+     12.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     0.0,
+     3.0,
+     8.0
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "ltt_1020": {
+    "n_records": 69,
+    "n_suitable": 59,
+    "n_visits_all_records": 19,
+    "n_visits_with_suitable": 17,
+    "exposures_per_visit_median": 4.0,
+    "time_span_days": 370.01173100700544,
+    "wavelength_range_um": [
+     0.7393376482355765,
+     1.1093822577403014
+    ],
+    "comparison_pairs": 94,
+    "null_test_pairs": 0,
+    "independent_comparisons_rank_B": 57,
+    "exposure_disjoint_pairs_max_matching": 29,
+    "visit_disjoint_pairs_max_matching": 8,
+    "exposures_in_pairs": 59,
+    "comparison_components": 2,
+    "component_sizes": [
+     39,
+     20
+    ],
+    "component_wavelength_span_over_limit_max": 20.278624760798753,
+    "components_spanning_more_than_the_limit": 2,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 39,
+     "largest_clique": 4,
+     "greedy_clique_cover": 23,
+     "components_ge_2": 2,
+     "open_triads": 102,
+     "closed_triads_x3": 123,
+     "share_open": 0.4533333333333333
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 14,
+     "30-150": 0,
+     "150-250": 39,
+     "250-1000": 41
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.2971497135687332,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     85.0,
+     73.0,
+     103.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     40.0,
+     84.0,
+     146.04999999999995
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "ltt_3218": {
+    "n_records": 54,
+    "n_suitable": 24,
+    "n_visits_all_records": 14,
+    "n_visits_with_suitable": 10,
+    "exposures_per_visit_median": 2.0,
+    "time_span_days": 374.7407467250014,
+    "wavelength_range_um": [
+     0.7554405915044958,
+     1.0531644669290985
+    ],
+    "comparison_pairs": 12,
+    "null_test_pairs": 0,
+    "independent_comparisons_rank_B": 10,
+    "exposure_disjoint_pairs_max_matching": 8,
+    "visit_disjoint_pairs_max_matching": 4,
+    "exposures_in_pairs": 18,
+    "comparison_components": 8,
+    "component_sizes": [
+     3,
+     3,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 0.8733458911713659,
+    "components_spanning_more_than_the_limit": 0,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 8,
+     "largest_clique": 3,
+     "greedy_clique_cover": 14,
+     "components_ge_2": 8,
+     "open_triads": 0,
+     "closed_triads_x3": 6,
+     "share_open": 0.0
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 2,
+     "30-150": 0,
+     "150-250": 8,
+     "250-1000": 2
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.36259057025580027,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     17.0,
+     12.0,
+     24.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     2.0,
+     10.0,
+     24.049999999999955
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "ltt_9491": {
+    "n_records": 57,
+    "n_suitable": 52,
+    "n_visits_all_records": 12,
+    "n_visits_with_suitable": 12,
+    "exposures_per_visit_median": 3.5,
+    "time_span_days": 368.3374229740002,
+    "wavelength_range_um": [
+     0.7400308535442207,
+     1.1122603246808938
+    ],
+    "comparison_pairs": 60,
+    "null_test_pairs": 2,
+    "independent_comparisons_rank_B": 45,
+    "exposure_disjoint_pairs_max_matching": 24,
+    "visit_disjoint_pairs_max_matching": 6,
+    "exposures_in_pairs": 52,
+    "comparison_components": 7,
+    "component_sizes": [
+     15,
+     12,
+     11,
+     6,
+     3,
+     3,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 8.24113582389875,
+    "components_spanning_more_than_the_limit": 4,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 34,
+     "largest_clique": 4,
+     "greedy_clique_cover": 22,
+     "components_ge_2": 7,
+     "open_triads": 52,
+     "closed_triads_x3": 54,
+     "share_open": 0.49056603773584906
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 2,
+     "30-150": 0,
+     "150-250": 31,
+     "250-1000": 27
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.47090838089310105,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     68.0,
+     56.0,
+     83.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     19.0,
+     51.0,
+     99.0
+    ],
+    "cutouts_unverified_or_missing": 0
+   },
+   "wd_1057p719": {
+    "n_records": 55,
+    "n_suitable": 39,
+    "n_visits_all_records": 13,
+    "n_visits_with_suitable": 12,
+    "exposures_per_visit_median": 2.0,
+    "time_span_days": 211.9874523030012,
+    "wavelength_range_um": [
+     0.7453498919187939,
+     1.115317046081322
+    ],
+    "comparison_pairs": 36,
+    "null_test_pairs": 0,
+    "independent_comparisons_rank_B": 27,
+    "exposure_disjoint_pairs_max_matching": 17,
+    "visit_disjoint_pairs_max_matching": 5,
+    "exposures_in_pairs": 38,
+    "comparison_components": 11,
+    "component_sizes": [
+     11,
+     5,
+     4,
+     3,
+     3,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "component_wavelength_span_over_limit_max": 6.881718195522917,
+    "components_spanning_more_than_the_limit": 2,
+    "wavelength_graph": {
+     "maximal_cliques_size_ge_2": 20,
+     "largest_clique": 4,
+     "greedy_clique_cover": 17,
+     "components_ge_2": 11,
+     "open_triads": 14,
+     "closed_triads_x3": 30,
+     "share_open": 0.3181818181818182
+    },
+    "pairs_by_dt_days": {
+     "0.5-30": 8,
+     "30-150": 0,
+     "150-250": 28,
+     "250-1000": 0
+    },
+    "nearest_cross_visit_dlambda_over_limit_median": 0.5397231035786001,
+    "random_wavelength_null_pairs_median_p05_p95": [
+     36.0,
+     28.0,
+     48.0
+    ],
+    "visit_bootstrap_pairs_p05_p50_p95": [
+     6.0,
+     33.0,
+     69.0
+    ],
+    "cutouts_unverified_or_missing": 0
+   }
+  },
+  "pair_reconstruction_check": {
+   "rebuilt": 314,
+   "recorded_in_calibration_fit_uncertainty": 314,
+   "identical_sets": true
+  },
+  "totals": {
+   "comparison_pairs": 314,
+   "independent_comparisons_rank_B": 223,
+   "exposure_disjoint_pairs_max_matching": 125,
+   "visit_disjoint_pairs_max_matching": 37,
+   "n_suitable": 291
+  },
+  "suitable_exposures_shared_by_two_fit_stars": 0,
+  "native_triangle_cycles": {
+   "n": 98,
+   "max_abs_cycle_sum_over_err": 0.0
+  },
+  "detector_position": {
+   "n_exposures_with_header": 291,
+   "max_abs_wavelength_recomputed_minus_row_um": 0.0,
+   "corr_lambda_X": 0.003151622503490603,
+   "corr_lambda_Y": -0.998064371228154,
+   "quadratic_fit_rms_um": 0.000768673750379541,
+   "quadratic_fit_r2": 0.9999511151707718,
+   "X_range": [
+    7.367917043031772,
+    2009.2781804619653
+   ],
+   "Y_range": [
+    5.921779974159979,
+    2029.0289995636144
+   ],
+   "comparison_pairs_abs_dX_median_p95": [
+    394.31228356603515,
+    1775.854057015301
+   ],
+   "comparison_pairs_abs_dY_median_p95": [
+    47.15466303215214,
+    69.7384925334095
+   ],
+   "exposures_by_dispersion_axis_bin": {
+    "0-510": 68,
+    "510-1020": 63,
+    "1020-1530": 77,
+    "1530-2040": 83
+   },
+   "dispersion_axis": "Y"
+  },
+  "pair_count_prediction_from_sample": {
+   "by_sample_size": {
+    "8": {
+     "relative_error_median": -0.1785714285714287,
+     "relative_error_p10_p90": [
+      -1.0,
+      1.2053571428571423
+     ],
+     "share_within_factor_2": 0.6421428571428571
+    },
+    "12": {
+     "relative_error_median": 0.0045454545454545565,
+     "relative_error_p10_p90": [
+      -0.6436363636363636,
+      0.7386363636363638
+     ],
+     "share_within_factor_2": 0.8607142857142858
+    },
+    "16": {
+     "relative_error_median": -0.043749999999999956,
+     "relative_error_p10_p90": [
+      -0.39326241134751777,
+      0.3719999999999999
+     ],
+     "share_within_factor_2": 0.9742857142857143
+    }
+   },
+   "pooled_comparison_share": 0.0475181598062954,
+   "prior_only_relative_error": {
+    "hz_21": 0.11762711864406797,
+    "hz_44": 0.0036163062536527847,
+    "lds_749b": 0.8175696125907992,
+    "ltt_1020": -0.13506838905775073,
+    "ltt_3218": 0.09291767554479424,
+    "ltt_9491": 0.05015133171912834,
+    "wd_1057p719": -0.02191787732041956
+   }
+  }
+ },
+ "task_B": {
+  "B1": {
+   "theta": {
+    "f": 0.015080033460769061
+   },
+   "identifiability": {
+    "S3_bootstrap_95": [
+     0.0,
+     0.018105800964452336
+    ],
+    "S3_passes": false,
+    "recorded_S3_interval": [
+     0.0,
+     0.017855777198104876
+    ]
+   }
+  },
+  "B0": {
+   "theta": {},
+   "identifiability": {
+    "passes": true,
+    "note": "no parameter"
+   }
+  },
+  "B2": {
+   "theta": {
+    "f": 0.03133116259051051
+   },
+   "loglik": -224.7935241781813,
+   "theta_star_for_checks": {
+    "f": 0.03133116259051051
+   },
+   "profile_95": {
+    "f": {
+     "interval": [
+      0.027878311797976493,
+      0.0354096505790949
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    }
+   },
+   "hessian": {
+    "eigenvalues": [
+     27.39073720192664
+    ],
+    "condition": 1.0,
+    "passes_ID_a": true
+   },
+   "simulation_recovery": {
+    "f": {
+     "true": 0.03133116259051051,
+     "median_estimate": 0.03120427622149939,
+     "p05": 0.02729975066825495,
+     "p95": 0.034527355873336885,
+     "relative_rmse": 0.07184340620535316,
+     "passes": true
+    }
+   },
+   "identifiability": {
+    "ID_a": true,
+    "ID_b": true,
+    "ID_c": true
+   }
+  },
+  "B2K": {
+   "theta": {
+    "k": 0.5554466774115008,
+    "f": 0.03386050666039786
+   },
+   "loglik": -217.88381587107745,
+   "theta_star_for_checks": {
+    "k": 0.5554466774115008,
+    "f": 0.03386050666039786
+   },
+   "profile_95": {
+    "k": {
+     "interval": [
+      0.32607328515499834,
+      0.7782946931943299
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    },
+    "f": {
+     "interval": [
+      0.02994775481522083,
+      0.038439418599009526
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    }
+   },
+   "hessian": {
+    "eigenvalues": [
+     0.8019857731946425,
+     27.972784235315945
+    ],
+    "condition": 34.87940206705753,
+    "passes_ID_a": true
+   },
+   "simulation_recovery": {
+    "k": {
+     "true": 0.5554466774115008,
+     "median_estimate": 0.5496997453539862,
+     "p05": 0.32757705997000963,
+     "p95": 0.7316117959076988,
+     "relative_rmse": 0.2144046152299984,
+     "passes": true
+    },
+    "f": {
+     "true": 0.03386050666039786,
+     "median_estimate": 0.03349675918466333,
+     "p05": 0.029430385132748173,
+     "p95": 0.03743682537172239,
+     "relative_rmse": 0.06472952570308985,
+     "passes": true
+    }
+   },
+   "identifiability": {
+    "ID_a": true,
+    "ID_b": true,
+    "ID_c": true
+   }
+  },
+  "B3": {
+   "theta": {
+    "mu": -3.5624568197181303,
+    "tau": 0.18958637715779725
+   },
+   "loglik": -223.29582391404705,
+   "theta_star_for_checks": {
+    "mu": -3.5624568197181303,
+    "tau": 0.5
+   },
+   "profile_95": {
+    "mu": {
+     "interval": [
+      -3.9722601947591976,
+      -3.3312842680089623
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    },
+    "tau": {
+     "interval": [
+      0.0,
+      0.7758422467857597
+     ],
+     "reaches_lower_edge": true,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    }
+   },
+   "hessian": {
+    "eigenvalues": [
+     -3.3020328268574977,
+     2.0081128619066244
+    ],
+    "condition": null,
+    "passes_ID_a": false
+   },
+   "simulation_recovery": {
+    "mu": {
+     "true": -3.5624568197181303,
+     "median_estimate": -3.5968394217194373,
+     "p05": -4.049919074270598,
+     "p95": -3.131311728711724,
+     "relative_rmse": 0.2975371416130753,
+     "passes": true
+    },
+    "tau": {
+     "true": 0.5,
+     "median_estimate": 0.4443875569105922,
+     "p05": 0.0,
+     "p95": 1.136545995399466,
+     "relative_rmse": 0.7268022487096406,
+     "passes": false
+    }
+   },
+   "identifiability": {
+    "ID_a": false,
+    "ID_b": true,
+    "ID_c": false
+   }
+  },
+  "B4": {
+   "theta": {
+    "f": 0.01698332592420777,
+    "nu": 17.26279562231276
+   },
+   "loglik": -306.7151858686819,
+   "theta_star_for_checks": {
+    "f": 0.01698332592420777,
+    "nu": 17.26279562231276
+   },
+   "profile_95": {
+    "f": {
+     "interval": [
+      0.01423503793776035,
+      0.020119648054242135
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": false,
+     "passes_ID_b": true
+    },
+    "nu": {
+     "interval": [
+      6.600391956791281,
+      200.0
+     ],
+     "reaches_lower_edge": false,
+     "reaches_upper_edge": true,
+     "passes_ID_b": false
+    }
+   },
+   "hessian": {
+    "eigenvalues": [
+     0.05666200706653691,
+     85.98935736927362
+    ],
+    "condition": 1517.584035953726,
+    "passes_ID_a": true
+   },
+   "simulation_recovery": {
+    "f": {
+     "true": 0.01698332592420777,
+     "median_estimate": 0.01719940366088172,
+     "p05": 0.014243030306511976,
+     "p95": 0.020007744064900867,
+     "relative_rmse": 0.10911465903302818,
+     "passes": true
+    },
+    "nu": {
+     "true": 17.26279562231276,
+     "median_estimate": 30.268862460380884,
+     "p05": 8.255554359598388,
+     "p95": 199.99999999185798,
+     "relative_rmse": 0.7117959495643043,
+     "passes": false
+    }
+   },
+   "identifiability": {
+    "ID_a": true,
+    "ID_b": false,
+    "ID_c": false
+   }
+  }
+ },
+ "run_status": "PARTIAL_RUNTIME_BUDGET_EXCEEDED",
+ "last_completed_stage": "identifiability B4",
+ "runtime_s": 2067.7859993400016,
+ "m0_status": "BLOCKED",
+ "run_record_added_after_run": {
+  "note": "added by the operator after the run from /usr/bin/time and the run logs; the study numbers above are unchanged",
+  "attempts": [
+   {
+    "n": 1,
+    "command": "python scripts/m0_redesign_fit_only.py (from backend/)",
+    "exit_code": 1,
+    "wall_s": 38.25,
+    "reason": "ModuleNotFoundError 'scripts' (the script must run as a module: python -m scripts.m0_redesign_fit_only); no output"
+   },
+   {
+    "n": 2,
+    "command": "python -m scripts.m0_redesign_fit_only",
+    "exit_code": 143,
+    "wall_s": 1862.36,
+    "reason": "stopped by the operator (SIGTERM) after more than 25 min with no progress output on a machine at load average about 27 on 4 cores; no output"
+   },
+   {
+    "n": 3,
+    "command": "python -m scripts.m0_redesign_fit_only (progress lines and partial save added)",
+    "exit_code": 1,
+    "wall_s": 2084.72,
+    "reason": "TimeoutError from the script's own runtime budget (1800 s) after stage 'identifiability B4'; this file is the partial output"
+   }
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "status": "archive_connectivity_probe",
+ "epoch_limit_per_target": 6,
+ "objects": {
+  "calspec_1732526": {
+   "archive_status": "live",
+   "archive_errors": [],
+   "epochs_loaded": 1,
+   "failed_cutouts": 5,
+   "example_error": "cutout download failed: peer closed connection without sending complete message body (incomplete chunked read)"
+  },
+  "calspec_1743045": {
+   "archive_status": "unavailable",
+   "archive_errors": [
+    "spherex_dr1: [Errno -3] Temporary failure in name resolution",
+    "spherex_qr3: [Errno -3] Temporary failure in name resolution"
+   ],
+   "epochs_loaded": 0,
+   "failed_cutouts": 0,
+   "example_error": null
+  },
+  "bd29_2091": {
+   "archive_status": "cached",
+   "archive_errors": [
+    "spherex_dr1: [Errno -3] Temporary failure in name resolution",
+    "spherex_qr3: [Errno -3] Temporary failure in name resolution"
+   ],
+   "epochs_loaded": 5,
+   "failed_cutouts": 1,
+   "example_error": "cutout download failed: [Errno -3] Temporary failure in name resolution"
+  }
+ },
+ "manifest_sha256": "68a0506386cc8adaef81fbea0e45e3d964848f5bed14efdccbced621ef906af1",
+ "scope": "Bounded archive availability check on one fit star, one holdout star, and the saturation target."
+}

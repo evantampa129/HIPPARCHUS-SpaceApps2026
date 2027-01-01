@@ -1,0 +1,151 @@
+{
+ "schema_version": 1,
+ "label": "REAL data, descriptive",
+ "per_object": {
+  "61cyga": {
+   "usable_exposures": 0
+  },
+  "aa_tau": {
+   "usable_exposures": 48,
+   "visits": 11,
+   "time_span_days": 366.02622999999585,
+   "longest_same_wavelength_series_visits": 3,
+   "its_span_days": 364.6654712379968
+  },
+  "arcturus": {
+   "usable_exposures": 0
+  },
+  "bd17_4708": {
+   "usable_exposures": 0
+  },
+  "dg_tau": {
+   "usable_exposures": 14,
+   "visits": 6,
+   "time_span_days": 365.34231533500133,
+   "longest_same_wavelength_series_visits": 2,
+   "its_span_days": 180.13791284699982
+  },
+  "dr_tau": {
+   "usable_exposures": 13,
+   "visits": 6,
+   "time_span_days": 365.61706815999787,
+   "longest_same_wavelength_series_visits": 3,
+   "its_span_days": 364.738094524997
+  },
+  "ex_lup": {
+   "usable_exposures": 30,
+   "visits": 14,
+   "time_span_days": 393.87408559000323,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 198.54164349500206
+  },
+  "g191b2b": {
+   "usable_exposures": 48,
+   "visits": 10,
+   "time_span_days": 368.93735376100085,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 366.4206486000039
+  },
+  "gd153": {
+   "usable_exposures": 56,
+   "visits": 10,
+   "time_span_days": 373.76202380700124,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 372.7405051850001
+  },
+  "gd71": {
+   "usable_exposures": 48,
+   "visits": 8,
+   "time_span_days": 367.10472384299646,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 367.0379454399954
+  },
+  "gm_aur": {
+   "usable_exposures": 17,
+   "visits": 9,
+   "time_span_days": 372.6037173260047,
+   "longest_same_wavelength_series_visits": 2,
+   "its_span_days": 186.86029147000227
+  },
+  "hd116405": {
+   "usable_exposures": 0
+  },
+  "hd180609": {
+   "usable_exposures": 0
+  },
+  "hd37725": {
+   "usable_exposures": 0
+  },
+  "hd55677": {
+   "usable_exposures": 0
+  },
+  "p177d": {
+   "usable_exposures": 61,
+   "visits": 16,
+   "time_span_days": 370.4755968859972,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 367.28162057900045
+  },
+  "p330e": {
+   "usable_exposures": 78,
+   "visits": 20,
+   "time_span_days": 407.4637831709988,
+   "longest_same_wavelength_series_visits": 6,
+   "its_span_days": 402.5010587959987
+  },
+  "procyon": {
+   "usable_exposures": 0
+  },
+  "tw_hya": {
+   "usable_exposures": 0
+  },
+  "v1647_ori": {
+   "usable_exposures": 59,
+   "visits": 13,
+   "time_span_days": 390.93436982599815,
+   "longest_same_wavelength_series_visits": 7,
+   "its_span_days": 390.7271950919967
+  },
+  "v2492_cyg": {
+   "usable_exposures": 81,
+   "visits": 21,
+   "time_span_days": 399.58014400499815,
+   "longest_same_wavelength_series_visits": 5,
+   "its_span_days": 396.4537663430019
+  },
+  "vega": {
+   "usable_exposures": 0
+  },
+  "wise0350": {
+   "usable_exposures": 18,
+   "visits": 9,
+   "time_span_days": 9.371271862997673,
+   "longest_same_wavelength_series_visits": 2,
+   "its_span_days": 6.1136440740010585
+  },
+  "wise1405": {
+   "usable_exposures": 73,
+   "visits": 25,
+   "time_span_days": 412.1501985989962,
+   "longest_same_wavelength_series_visits": 6,
+   "its_span_days": 386.0134768860007
+  },
+  "wise1828": {
+   "usable_exposures": 57,
+   "visits": 16,
+   "time_span_days": 372.6879573490005,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 369.6221018979995
+  },
+  "wise2056": {
+   "usable_exposures": 46,
+   "visits": 13,
+   "time_span_days": 391.77000344900443,
+   "longest_same_wavelength_series_visits": 4,
+   "its_span_days": 370.92623975699826
+  }
+ },
+ "longest_series_visits_median": 4.0,
+ "longest_series_visits_max": 7,
+ "note": "Visits = groups of exposures more than 0.5 d apart. One detector per object (as retained)."
+}

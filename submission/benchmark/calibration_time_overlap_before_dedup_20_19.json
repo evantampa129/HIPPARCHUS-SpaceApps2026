@@ -1,0 +1,38 @@
+{
+ "schema_version": 1,
+ "label": "counts of exposure ids only; no photometry; EXPERIMENTAL",
+ "source": "submission/benchmark/calibration_coverage_v3.json",
+ "n_fit_stars": 20,
+ "n_holdout_stars": 19,
+ "d1_exposures": {
+  "fit": 1252,
+  "holdout": 1273
+ },
+ "week_overlap": {
+  "weeks_fit": 65,
+  "weeks_holdout": 68,
+  "weeks_shared": 58,
+  "weeks_union": 75,
+  "jaccard": 0.7733333333333333,
+  "fraction_of_fit_exposures_in_shared_weeks": 0.8849840255591054,
+  "fraction_of_holdout_exposures_in_shared_weeks": 0.8413197172034564
+ },
+ "best_time_disjoint_cut": {
+  "fit_early_holdout_late": {
+   "cut_after_week": "2025W51",
+   "early_set_exposures": 656,
+   "late_set_exposures": 686,
+   "early_stars_with_enough": 20,
+   "late_stars_with_enough": 18
+  },
+  "holdout_early_fit_late": {
+   "cut_after_week": "2025W52",
+   "early_set_exposures": 619,
+   "late_set_exposures": 595,
+   "early_stars_with_enough": 19,
+   "late_stars_with_enough": 16
+  }
+ },
+ "reading": "The split is disjoint in stars, exposures, pointing sequences and position, and not in time: 58 of 75 observing weeks hold exposures of both sets. A score on the holdout therefore supports generalisation to unseen stars at the same epochs. It does not support generalisation to unseen epochs. The time-disjoint cuts give counts of exposures only; whether a pair rule at one wavelength can still be met inside each block is not known from exposure ids.",
+ "not_a_replacement": "The 20/19 split is unchanged; a time-disjoint evaluation would be a second experiment, defined before any fit."
+}

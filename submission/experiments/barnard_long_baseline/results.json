@@ -1,0 +1,248 @@
+{
+ "label": "EXPERIMENTAL",
+ "protocol": "PREREGISTRATION.txt",
+ "pictures": [
+  {
+   "picture": "DSS POSS-I",
+   "survey": "DSS",
+   "date": "1950-07-09",
+   "year": 1950.518,
+   "east": 46.55523801466213,
+   "north": -393.0478736418596,
+   "sigma_east": 0.5479140257104239,
+   "sigma_north": 0.34161495737651687,
+   "reference_stars": 80,
+   "alignment_rms": [
+    0.521,
+    0.296
+   ],
+   "centre_spread": [
+    0.17,
+    0.17
+   ]
+  },
+  {
+   "picture": "DSS POSS-II",
+   "survey": "DSS",
+   "date": "1991-06-16",
+   "year": 1991.454,
+   "east": 14.230277634408754,
+   "north": 31.52777553743707,
+   "sigma_east": 0.2846098436099794,
+   "sigma_north": 0.28864205231283285,
+   "reference_stars": 80,
+   "alignment_rms": [
+    0.247,
+    0.263
+   ],
+   "centre_spread": [
+    0.141,
+    0.12
+   ]
+  },
+  {
+   "picture": "2MASS J",
+   "survey": "2MASS",
+   "date": "2000-05-28",
+   "year": 2000.405,
+   "east": 7.229621215365451,
+   "north": 124.410124343043,
+   "sigma_east": 0.12014912398523599,
+   "sigma_north": 0.11497355040382437,
+   "reference_stars": 80,
+   "alignment_rms": [
+    0.067,
+    0.057
+   ],
+   "centre_spread": [
+    0.1,
+    0.1
+   ]
+  },
+  {
+   "picture": "WISE 2010",
+   "survey": "WISE",
+   "date": "2010-03-20",
+   "year": 2010.214,
+   "east": -0.6857160557769005,
+   "north": 225.75591918576708,
+   "sigma_east": 0.279905053779131,
+   "sigma_north": 0.2798958991778763,
+   "reference_stars": 51,
+   "alignment_rms": [
+    0.052,
+    0.052
+   ],
+   "centre_spread": [
+    0.275,
+    0.275
+   ]
+  },
+  {
+   "picture": "WISE 2023",
+   "survey": "WISE",
+   "date": "2023-03-21",
+   "year": 2023.216,
+   "east": -10.570049284742227,
+   "north": 360.1142191268515,
+   "sigma_east": 4.55312637382208,
+   "sigma_north": 1.4713729586351671,
+   "reference_stars": 50,
+   "alignment_rms": [
+    0.047,
+    0.058
+   ],
+   "centre_spread": [
+    4.553,
+    1.47
+   ]
+  },
+  {
+   "picture": "SPHEREx 2025-08-15",
+   "survey": "SPHEREx",
+   "date": "2025-08-21",
+   "year": 2025.637,
+   "east": -12.502162082297449,
+   "north": 386.8665899953597,
+   "sigma_east": 0.6778304079489026,
+   "sigma_north": 0.6913971949364535,
+   "reference_stars": 25,
+   "alignment_rms": [
+    0.285,
+    0.316
+   ],
+   "centre_spread": [
+    0.615,
+    0.615
+   ]
+  },
+  {
+   "picture": "SPHEREx 2026-03-19",
+   "survey": "SPHEREx",
+   "date": "2026-03-21",
+   "year": 2026.217,
+   "east": -14.922118807022247,
+   "north": 392.7013143699071,
+   "sigma_east": 0.6686896301495281,
+   "sigma_north": 0.6646568477478105,
+   "reference_stars": 25,
+   "alignment_rms": [
+    0.263,
+    0.252
+   ],
+   "centre_spread": [
+    0.615,
+    0.615
+   ]
+  },
+  {
+   "picture": "SPHEREx 2026-05-04",
+   "survey": "SPHEREx",
+   "date": "2026-05-04",
+   "year": 2026.337,
+   "east": -15.907884655540629,
+   "north": 391.5491333283995,
+   "sigma_east": 0.6955295396524547,
+   "sigma_north": 0.6724920979859276,
+   "reference_stars": 25,
+   "alignment_rms": [
+    0.325,
+    0.272
+   ],
+   "centre_spread": [
+    0.615,
+    0.615
+   ]
+  },
+  {
+   "picture": "SPHEREx 2026-08-16",
+   "survey": "SPHEREx",
+   "date": "2026-08-18",
+   "year": 2026.628,
+   "east": -13.942318119585815,
+   "north": 396.6566796352372,
+   "sigma_east": 0.7438648040889466,
+   "sigma_north": 0.7773130216729056,
+   "reference_stars": 25,
+   "alignment_rms": [
+    0.418,
+    0.475
+   ],
+   "centre_spread": [
+    0.615,
+    0.615
+   ]
+  }
+ ],
+ "left_out": [
+  {
+   "picture": "WISE 2014",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2015",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2016",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2017",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2018",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2019",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2020",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2021",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2022",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "WISE 2024",
+   "why": "no centre of symmetry (edge or missing pixels)"
+  },
+  {
+   "picture": "SPHEREx 2026-09-20",
+   "why": "no spot could be picked by eye"
+  }
+ ],
+ "gaia_dr3": {
+  "east": -0.8015509783684709,
+  "north": 10.362394206546572,
+  "sigma_east": 3.1820867e-05,
+  "sigma_north": 3.6070455e-05
+ },
+ "east": {
+  "at_2016": -5.4433676828477795,
+  "motion": -0.8053152050551187,
+  "sigma": 0.012318936335950166,
+  "reduced_chi_square": 2.428551005147001
+ },
+ "north": {
+  "at_2016": 286.059109516937,
+  "motion": 10.369480809858437,
+  "sigma": 0.007432980706060334,
+  "reduced_chi_square": 1.5979682892681877
+ },
+ "total": {
+  "motion": 10.400705016753209,
+  "sigma": 0.007471799267953081,
+  "gaia": 10.393348722273943
+ },
+ "verdict": "PASS",
+ "span_years": 76.1
+}

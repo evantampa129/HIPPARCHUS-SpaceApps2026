@@ -1,0 +1,156 @@
+{
+ "label": "MEASURED, fit stars only; reasons are the production compatibility codes",
+ "stars": {
+  "hz_21": {
+   "n_records": 61,
+   "n_suitable": 49,
+   "n_pairs_total": 1176,
+   "pair_kinds": {
+    "refused": 1124,
+    "comparison": 50,
+    "null_test": 2
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 1124,
+    "same_visit": 2
+   },
+   "suitable_exposures_with_no_partner": 1,
+   "wavelength_um": {
+    "min": 0.7346937248655202,
+    "max": 1.1188272222010114,
+    "n_distinct_at_0.01um": 36
+   },
+   "mjd_span_days": 398.07942348399956,
+   "n_visits_gap_0.5d": 16,
+   "median_bandwidth_um": 0.02320095444163817
+  },
+  "hz_44": {
+   "n_records": 62,
+   "n_suitable": 50,
+   "n_pairs_total": 1225,
+   "pair_kinds": {
+    "refused": 1167,
+    "comparison": 58
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 1167
+   },
+   "suitable_exposures_with_no_partner": 0,
+   "wavelength_um": {
+    "min": 0.7415213049655871,
+    "max": 1.1021369843871676,
+    "n_distinct_at_0.01um": 34
+   },
+   "mjd_span_days": 366.8360404980049,
+   "n_visits_gap_0.5d": 9,
+   "median_bandwidth_um": 0.02276476061588732
+  },
+  "lds_749b": {
+   "n_records": 42,
+   "n_suitable": 18,
+   "n_pairs_total": 153,
+   "pair_kinds": {
+    "refused": 149,
+    "comparison": 4
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 149
+   },
+   "suitable_exposures_with_no_partner": 10,
+   "wavelength_um": {
+    "min": 0.7337191831353492,
+    "max": 1.1119571909735726,
+    "n_distinct_at_0.01um": 16
+   },
+   "mjd_span_days": 374.39619081000274,
+   "n_visits_gap_0.5d": 8,
+   "median_bandwidth_um": 0.021493654576846398
+  },
+  "ltt_1020": {
+   "n_records": 69,
+   "n_suitable": 59,
+   "n_pairs_total": 1711,
+   "pair_kinds": {
+    "refused": 1617,
+    "comparison": 94
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 1617
+   },
+   "suitable_exposures_with_no_partner": 0,
+   "wavelength_um": {
+    "min": 0.7393376482355765,
+    "max": 1.1093822577403014,
+    "n_distinct_at_0.01um": 35
+   },
+   "mjd_span_days": 370.01173100700544,
+   "n_visits_gap_0.5d": 17,
+   "median_bandwidth_um": 0.02117638822427663
+  },
+  "ltt_3218": {
+   "n_records": 54,
+   "n_suitable": 24,
+   "n_pairs_total": 276,
+   "pair_kinds": {
+    "refused": 264,
+    "comparison": 12
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 264
+   },
+   "suitable_exposures_with_no_partner": 6,
+   "wavelength_um": {
+    "min": 0.7554405915044958,
+    "max": 1.0531644669290985,
+    "n_distinct_at_0.01um": 18
+   },
+   "mjd_span_days": 374.7407467250014,
+   "n_visits_gap_0.5d": 10,
+   "median_bandwidth_um": 0.021764123719440982
+  },
+  "ltt_9491": {
+   "n_records": 57,
+   "n_suitable": 52,
+   "n_pairs_total": 1326,
+   "pair_kinds": {
+    "refused": 1264,
+    "comparison": 60,
+    "null_test": 2
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 1264,
+    "same_visit": 2
+   },
+   "suitable_exposures_with_no_partner": 0,
+   "wavelength_um": {
+    "min": 0.7400308535442207,
+    "max": 1.1122603246808938,
+    "n_distinct_at_0.01um": 36
+   },
+   "mjd_span_days": 368.3374229740002,
+   "n_visits_gap_0.5d": 12,
+   "median_bandwidth_um": 0.02343196191760099
+  },
+  "wd_1057p719": {
+   "n_records": 55,
+   "n_suitable": 39,
+   "n_pairs_total": 741,
+   "pair_kinds": {
+    "refused": 705,
+    "comparison": 36
+   },
+   "refusal_codes": {
+    "wavelength_mismatch": 705
+   },
+   "suitable_exposures_with_no_partner": 1,
+   "wavelength_um": {
+    "min": 0.7453498919187939,
+    "max": 1.115317046081322,
+    "n_distinct_at_0.01um": 29
+   },
+   "mjd_span_days": 211.9874523030012,
+   "n_visits_gap_0.5d": 13,
+   "median_bandwidth_um": 0.022258659756202785
+  }
+ }
+}
