@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W27_2A/l2b-v27-2026-215/1/level2_2025W27_2A_0706_4D1_spx_l2b-v27-2026-215.fits",
+  "sha256": "e0862d46e4761973fbffc8cbb10608a7274c85dbdbf7ccf95f15f222935d53ed",
+  "date": "2025-07-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W27_2A/l2b-v27-2026-215/1/level2_2025W27_2A_0720_1D1_spx_l2b-v27-2026-215.fits",
+  "sha256": "6fca92fcdf1cb52d1b5c97abbd6b9bbf75c300e3d7dafe1538cda4b0e3323a40",
+  "date": "2025-07-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W27_2A/l2b-v27-2026-215/1/level2_2025W27_2A_0720_2D1_spx_l2b-v27-2026-215.fits",
+  "sha256": "94c07fa13d52ae02a13ec638755728973bb95b622cbf74d01cc8d0252561d6c6",
+  "date": "2025-07-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W27_2A/l2b-v27-2026-215/1/level2_2025W27_2A_0720_3D1_spx_l2b-v27-2026-215.fits",
+  "sha256": "905d405db0d35e04a9b500f4a72f87f66ae25d8a54de0c5d49ad576330b0eb37",
+  "date": "2025-07-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W27_2A/l2b-v27-2026-215/1/level2_2025W27_2A_0720_4D1_spx_l2b-v27-2026-215.fits",
+  "sha256": "116d22608746b65db999079ad13dd2fb1af655808fd4cbbfb86e3cb1ef8f937f",
+  "date": "2025-07-06",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W28_1B/l2b-v27-2026-215/2/level2_2025W28_1B_0067_1D2_spx_l2b-v27-2026-215.fits",
+  "sha256": "e21b29f118a0de274042194a0f0af9b45a63efec82101466392964d6bf7c9c1e",
+  "date": "2025-07-07",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W28_1B/l2b-v27-2026-215/2/level2_2025W28_1B_0067_2D2_spx_l2b-v27-2026-215.fits",
+  "sha256": "63feef339f2a0fe4321697cfcafeeaee33839321b1a5664fb8fcf938121daa50",
+  "date": "2025-07-07",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W28_1B/l2b-v27-2026-215/2/level2_2025W28_1B_0067_3D2_spx_l2b-v27-2026-215.fits",
+  "sha256": "3629de01b4150100929924a8b5cb56839f99538d769c6e4f08d3a0439acc57c9",
+  "date": "2025-07-07",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ },
+ {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W28_1B/l2b-v27-2026-215/2/level2_2025W28_1B_0067_4D2_spx_l2b-v27-2026-215.fits",
+  "sha256": "d6c0aa40c874995df3142225f098c292341bfb705446a840402b6ccb2a438d29",
+  "date": "2025-07-07",
+  "survey": "SPHEREx",
+  "terms": "SPHEREx (NASA; Caltech/IPAC), IRSA public data release, DOI 10.26131/IRSA652 and later releases.",
+  "matches_evidence_checksum": true
+ }
+]
