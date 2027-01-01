@@ -1,0 +1,241 @@
+{
+ "title": "Calibration fields for ensemble v2 (development data, NOT blind)",
+ "chosen_utc": "2026-12-13T18:31:39+00:00",
+ "rule": {
+  "grid": "RA 10..350 step 20, Dec in the order 10, 25, -10, 40, 55, -25; first fields that pass, at least 8 degrees apart",
+  "galactic_latitude_abs": [
+   8.0,
+   35.0
+  ],
+  "min_exposures_one_detector": 24,
+  "min_gaia_stars_rp11_15": 45,
+  "stay_away_deg": 1.0,
+  "away_from": "every position in the repository evidence, benchmark and manifest files and every round-1 target",
+  "private_holdout": "not read on this machine; fields are far from every repository position"
+ },
+ "cutout_deg": 0.1,
+ "epoch_cap": 24,
+ "fields": [],
+ "rejected_candidates": [
+  {
+   "ra": 70,
+   "dec": 10,
+   "why": "only 2 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 10,
+   "why": "only 21 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": 10,
+   "why": "only 6 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 250,
+   "dec": 10,
+   "why": "only 8 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 10,
+   "why": "only 17 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": 10,
+   "why": "only 15 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 330,
+   "dec": 10,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 50,
+   "dec": 25,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 70,
+   "dec": 25,
+   "why": "only 8 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 25,
+   "why": "only 13 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": 25,
+   "why": "only 4 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 25,
+   "why": "only 13 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": 25,
+   "why": "only 34 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 330,
+   "dec": 25,
+   "why": "only 10 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 350,
+   "dec": 25,
+   "why": "only 10 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 70,
+   "dec": -10,
+   "why": "only 2 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 90,
+   "dec": -10,
+   "why": "only 8 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": -10,
+   "why": "only 12 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 150,
+   "dec": -10,
+   "why": "only 2 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 250,
+   "dec": -10,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 290,
+   "dec": -10,
+   "why": "only 37 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": -10,
+   "why": "only 9 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 10,
+   "dec": 40,
+   "why": "only 11 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 30,
+   "dec": 40,
+   "why": "only 14 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 50,
+   "dec": 40,
+   "why": "only 11 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 90,
+   "dec": 40,
+   "why": "only 26 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 40,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 40,
+   "why": "only 11 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 290,
+   "dec": 40,
+   "why": "only 24 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 330,
+   "dec": 40,
+   "why": "only 18 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 350,
+   "dec": 40,
+   "why": "only 6 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 90,
+   "dec": 55,
+   "why": "only 13 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 55,
+   "why": "only 4 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 55,
+   "why": "only 15 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 290,
+   "dec": 55,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": 55,
+   "why": "only 32 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 90,
+   "dec": -25,
+   "why": "only 13 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": -25,
+   "why": "only 24 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 150,
+   "dec": -25,
+   "why": "only 6 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 170,
+   "dec": -25,
+   "why": "only 7 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 230,
+   "dec": -25,
+   "why": "only 10 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 250,
+   "dec": -25,
+   "why": "only 29 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 290,
+   "dec": -25,
+   "why": "only 21 Gaia stars RP 11-15 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": -25,
+   "why": "only 9 Gaia stars RP 11-15 in the cutout"
+  }
+ ]
+}

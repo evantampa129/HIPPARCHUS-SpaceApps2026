@@ -1,0 +1,47 @@
+{
+ "title": "RW Aur in Gaia DR4: an independent check that the star is strongly variable",
+ "generated_utc": "2026-12-13T20:20:49+00:00",
+ "query": "gaiadr4 tables within 0.006 degrees of RA 76.9575, Dec 30.4017, G < 15",
+ "release": "Gaia DR4, released 2026-12-02",
+ "components": [
+  {
+   "gaia_dr4_source_id": 156430822117866368,
+   "ra": 76.95654657249078,
+   "dec": 30.401305878824367,
+   "phot_g_mean_mag": 12.973697,
+   "g_n_obs": "547",
+   "phot_variable_flag": "VARIABLE",
+   "phot_variable_best_class": "YSO",
+   "classifier_class": "YSO",
+   "classifier_probability": 0.95970565,
+   "published_amplitude_g_mag_vari_yso": null,
+   "published_amplitude_estimate_vari_short_timescale": 4.503474,
+   "g_flux_min_max_e_per_s": [
+    28716.42,
+    2530682.5
+   ],
+   "g_epoch_flux_range_mag": 4.86
+  },
+  {
+   "gaia_dr4_source_id": 156430822114424576,
+   "ra": 76.95608245741586,
+   "dec": 30.40119325738419,
+   "phot_g_mean_mag": 12.254194,
+   "g_n_obs": "276",
+   "phot_variable_flag": "VARIABLE",
+   "phot_variable_best_class": "YSO",
+   "classifier_class": "YSO",
+   "classifier_probability": 0.9991428,
+   "published_amplitude_g_mag_vari_yso": 0.7249041,
+   "published_amplitude_estimate_vari_short_timescale": 0.6341149,
+   "g_flux_min_max_e_per_s": [
+    143025.16,
+    282017.88
+   ],
+   "g_epoch_flux_range_mag": 0.74
+  }
+ ],
+ "agreement": "agree: every bright Gaia DR4 source at the position is flagged VARIABLE and classified YSO",
+ "limit": "DR4 epochs run from mid-2014 to early 2020, before SPHEREx (2025 onwards). This checks that RW Aur is strongly variable; it does not check the specific SPHEREx change of x2.56 at 0.76 um.",
+ "which_component_is_A_or_B": "not decided here: the two Gaia sources are reported as they are"
+}

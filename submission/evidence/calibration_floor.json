@@ -1,0 +1,87 @@
+{
+ "label": "EXPERIMENTAL: a calibration floor measured from the control stars of the stored comparisons. It is reported beside the statistical significance and replaces nothing; the frozen thresholds and the frozen evidence files are unchanged.",
+ "method": "For each stored comparison with a control star: d = ratio - 1 and sigma = |d / significance| (the statistical error of the ratio, recovered from the stored values). Model d ~ Normal(0, sigma^2 + f^2); f is the maximum-likelihood value on a grid of 0.0001 from 0 to 0.5. Interval: profile likelihood, 68 % two-sided where -2 ln L rises by 1 and a one-sided 95 % upper limit where it rises by 2.71. With the floor, S_f = (R - 1) / sqrt(sigma_R^2 + (f R)^2).",
+ "floor": 0.0234,
+ "interval_68": [
+  0.0088,
+  0.0588
+ ],
+ "upper_95": 0.1003,
+ "n_ratios": 6,
+ "n_distinct_epochs": 7,
+ "targets_with_control_stars": [
+  "rw_aur"
+ ],
+ "caveats": [
+  "The comparisons share epochs, so the ratios are not independent and the interval is optimistic.",
+  "Only RW Aur has control stars in the stored evidence; the floor is a measurement on that field and is not shown to hold for others.",
+  "With six ratios and statistical errors of about 9 to 10 percent for five of them, the floor is poorly constrained: the data allow anything from 0 to the upper limit."
+ ],
+ "ratios": [
+  {
+   "target": "rw_aur",
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W10_2B_0591_3",
+   "ratio": 0.9478734599797095,
+   "deviation": -0.05212654002029049,
+   "sigma_stat": 0.09944722875251136
+  },
+  {
+   "target": "rw_aur",
+   "a": "2025W36_1A_0233_2",
+   "b": "2026W37_1A_0234_2",
+   "ratio": 1.0703269330859466,
+   "deviation": 0.07032693308594662,
+   "sigma_stat": 0.09821574726447352
+  },
+  {
+   "target": "rw_aur",
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W10_2B_0591_4",
+   "ratio": 0.9014681470999047,
+   "deviation": -0.09853185290009525,
+   "sigma_stat": 0.0909617962803387
+  },
+  {
+   "target": "rw_aur",
+   "a": "2025W36_1A_0233_3",
+   "b": "2026W37_1A_0234_3",
+   "ratio": 0.8649301134808348,
+   "deviation": -0.13506988651916518,
+   "sigma_stat": 0.0936375283141705
+  },
+  {
+   "target": "rw_aur",
+   "a": "2026W10_2B_0591_4",
+   "b": "2026W37_1A_0234_2",
+   "ratio": 0.9738256462364994,
+   "deviation": -0.026174353763500635,
+   "sigma_stat": 0.011923483297477427
+  },
+  {
+   "target": "rw_aur",
+   "a": "2026W11_1A_0285_1",
+   "b": "2026W37_1A_0234_3",
+   "ratio": 0.8939454929112549,
+   "deviation": -0.10605450708874509,
+   "sigma_stat": 0.09642370332483419
+  }
+ ],
+ "sources": {
+  "rw_aur_spherex-d1.json": {
+   "sha256": "a4c15562a64d6deb375d1c233b824deba13b89012c1defc3558c44dc56f401ad",
+   "n_comparisons": 8,
+   "n_control_ratios": 6
+  },
+  "wise0855_spherex-d6.json": {
+   "sha256": "71d8e2b813eb58e213676c51aaceae3461255fbd3aab6e97bb9bd67561aff691",
+   "n_comparisons": 27,
+   "n_control_ratios": 0
+  },
+  "barnard_spherex-d6.json": {
+   "sha256": "f7fdc32c09ce0c78011e26c98863d7d85d50b423e1ac7b6dfa72b6bb8e2c130f",
+   "n_comparisons": 0,
+   "n_control_ratios": 0
+  }
+ }
+}

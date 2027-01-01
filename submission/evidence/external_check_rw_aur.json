@@ -1,0 +1,205 @@
+{
+ "label": "EXPERIMENTAL",
+ "what": "Independent ground-based check of the RW Aur brightening (docs/EXTERNAL_CHECK_PROPOSAL.md); derived numbers only, no photometry rows.",
+ "source": {
+  "service": "ASAS-SN Sky Patrol V3",
+  "url": "https://asassn-v3.ifa.hawaii.edu/v3/stars/1026680/lc?format=csv",
+  "star": "AV3_050749.46+302404.4 (star_id 1026680; Gaia DR3 156430822114424576; 1.5 arcsec from the SPHEREx target position)",
+  "release_id": "85548276addd484b7350baf89097b074d920afab0ecdef6fb997ef7de4e4af9b",
+  "serve_id": "db0f41e10a70de2f",
+  "retrieved": "2026-12-07",
+  "file_sha256": "6a3378690cd5591b7bc100ed24b9a3ac4bcb635cd958e55bb821c94b328601bf",
+  "file_bytes": 452600,
+  "rows_in_file": 4253,
+  "rows_after_mjd_60800": 639,
+  "band_used": "g (V-band rows end before the SPHEREx dates)",
+  "aperture_pixels": 2.0,
+  "pixel_scale_arcsec": 8.0,
+  "neighbour_flux_percent": 57,
+  "neighbour_flux_note": "Sky Patrol crowding estimate for the g band at the 2 px aperture, from GET /v3/stars/1026680"
+ },
+ "caveats": [
+  "The aperture (2 px of 8 arcsec) holds both RW Aur A and B and a neighbour; Sky Patrol estimates 57 % of the aperture flux comes from neighbours (blend of the binary).",
+  "A star this bright can saturate, so the SATURATED_APERTURE flag is applied in the primary run and the rows that carry it are counted (saturated_rows_after_mjd_60800).",
+  "ASAS-SN g band (about 0.4 to 0.55 um) differs from SPHEREx D1 (0.75 to 1.12 um): direction and order of magnitude only."
+ ],
+ "saturated_rows_after_mjd_60800": 0,
+ "primary": {
+  "mask": "0x617",
+  "detected_only": true,
+  "n_rows_kept": 3025,
+  "groups": {
+   "sep2025": {
+    "centre_mjd": 60920.882,
+    "n": 39,
+    "covered": true,
+    "median_mag": 13.1026,
+    "err_mag": 0.02,
+    "n_spherex_epochs": 11
+   },
+   "mar2026": {
+    "centre_mjd": 61106.292,
+    "n": 36,
+    "covered": true,
+    "median_mag": 12.7844,
+    "err_mag": 0.0369,
+    "n_spherex_epochs": 5
+   },
+   "sep2026": {
+    "centre_mjd": 61291.277,
+    "n": 18,
+    "covered": true,
+    "median_mag": 12.3585,
+    "err_mag": 0.0304,
+    "n_spherex_epochs": 2
+   }
+  },
+  "pairs": {
+   "sep2025->mar2026": {
+    "covered": true,
+    "delta_mag": -0.3182,
+    "err_mag": 0.042,
+    "n_sigma": 7.58,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   },
+   "sep2025->sep2026": {
+    "covered": true,
+    "delta_mag": -0.7441,
+    "err_mag": 0.0364,
+    "n_sigma": 20.45,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   }
+  },
+  "verdict": "consistent"
+ },
+ "sensitivity_all_rows": {
+  "mask": "0x0",
+  "detected_only": false,
+  "n_rows_kept": 4253,
+  "groups": {
+   "sep2025": {
+    "centre_mjd": 60920.882,
+    "n": 46,
+    "covered": true,
+    "median_mag": 13.0731,
+    "err_mag": 0.02,
+    "n_spherex_epochs": 11
+   },
+   "mar2026": {
+    "centre_mjd": 61106.292,
+    "n": 52,
+    "covered": true,
+    "median_mag": 12.7373,
+    "err_mag": 0.0294,
+    "n_spherex_epochs": 5
+   },
+   "sep2026": {
+    "centre_mjd": 61291.277,
+    "n": 25,
+    "covered": true,
+    "median_mag": 12.3912,
+    "err_mag": 0.0269,
+    "n_spherex_epochs": 2
+   }
+  },
+  "pairs": {
+   "sep2025->mar2026": {
+    "covered": true,
+    "delta_mag": -0.3358,
+    "err_mag": 0.0356,
+    "n_sigma": 9.44,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   },
+   "sep2025->sep2026": {
+    "covered": true,
+    "delta_mag": -0.6819,
+    "err_mag": 0.0335,
+    "n_sigma": 20.34,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   }
+  },
+  "verdict": "consistent"
+ },
+ "sensitivity_strict_mask": {
+  "mask": "0x1f7f",
+  "detected_only": true,
+  "n_rows_kept": 2701,
+  "groups": {
+   "sep2025": {
+    "centre_mjd": 60920.882,
+    "n": 32,
+    "covered": true,
+    "median_mag": 13.0913,
+    "err_mag": 0.02,
+    "n_spherex_epochs": 11
+   },
+   "mar2026": {
+    "centre_mjd": 61106.292,
+    "n": 33,
+    "covered": true,
+    "median_mag": 12.8101,
+    "err_mag": 0.0304,
+    "n_spherex_epochs": 5
+   },
+   "sep2026": {
+    "centre_mjd": 61291.277,
+    "n": 18,
+    "covered": true,
+    "median_mag": 12.3585,
+    "err_mag": 0.0304,
+    "n_spherex_epochs": 2
+   }
+  },
+  "pairs": {
+   "sep2025->mar2026": {
+    "covered": true,
+    "delta_mag": -0.2812,
+    "err_mag": 0.0364,
+    "n_sigma": 7.73,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   },
+   "sep2025->sep2026": {
+    "covered": true,
+    "delta_mag": -0.7328,
+    "err_mag": 0.0364,
+    "n_sigma": 20.14,
+    "ground_direction": "brighter",
+    "spherex_direction": "brighter",
+    "outcome": "consistent"
+   }
+  },
+  "verdict": "consistent"
+ },
+ "spherex_directions": {
+  "sep2025->mar2026": {
+   "n_pairs": 3,
+   "flux_ratio_min": 1.085057760865031,
+   "flux_ratio_max": 1.6676714402661559,
+   "sign": "brighter"
+  },
+  "sep2025->sep2026": {
+   "n_pairs": 3,
+   "flux_ratio_min": 1.4051471427144122,
+   "flux_ratio_max": 2.558575455811674,
+   "sign": "brighter"
+  }
+ },
+ "rule": {
+  "window_days": 10.0,
+  "min_points": 3,
+  "err_floor_mag": 0.02,
+  "n_sigma": 3.0
+ },
+ "verdict": "consistent",
+ "acknowledgement": "ASAS-SN is supported by the Gordon and Betty Moore Foundation through grants GBMF5490 and GBMF10501, by the Alfred P. Sloan Foundation through grants G-2021-14192 and G-2026-79678, and by the U.S. National Science Foundation through grant AST-2407205. Cite Shappee et al. 2014 (ApJ 788, 48) and Kochanek et al. 2017 (PASP 129, 104502)."
+}

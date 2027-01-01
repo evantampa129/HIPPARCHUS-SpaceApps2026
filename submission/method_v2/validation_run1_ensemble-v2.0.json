@@ -1,0 +1,364 @@
+{
+ "title": "Ensemble v2 on the calibration fields: false-change rate on field stars and injection-recovery",
+ "label": "REAL SPHEREx data (calibration fields, not blind). The injection part is SIMULATED: a step change multiplied onto the measured flux of a real field star in the later half of its epochs.",
+ "method": "ensemble-v2.0",
+ "frozen_code": {
+  "ensemble_v2_sha256": "438eaa38111972866a99f900e7f0da727c76b85e28765727289639bcec6b8a14",
+  "calibrate_script_sha256": "e027e174111b482ce46b2e51804f4aa9e493fde4e02a66c310609935c0fcb7ee",
+  "constants": {
+   "DETECTION_SIGMA": 5.0,
+   "MIN_STARS": 8,
+   "MIN_MATCHED": 10,
+   "RANK_ALPHA": 0.1,
+   "Q_FDR": 0.05,
+   "CLIP": 3.0,
+   "SYSREM_MIN_STARS": 20,
+   "SYSREM_MIN_EPOCHS": 10
+  }
+ },
+ "calibration_fields": "submission/method_v2/calibration_fields.json",
+ "floors_used": {
+  "central": 0.0234,
+  "conservative": 0.1003
+ },
+ "fields": [
+  {
+   "field": 0,
+   "ra": 90.0,
+   "dec": 10.0,
+   "detector": "SPHEREx-D4",
+   "n_epochs": 5,
+   "n_stars_measured": 28,
+   "wavelength_um": [
+    2.593445777863091,
+    2.625653210334646
+   ],
+   "n_pairs": 10,
+   "v2_changed": 0,
+   "v2_quiet": 9,
+   "v2_refused": 19,
+   "refusal_reasons": [
+    "fewer than 4 valid epochs in one wavelength group",
+    "only 2 field stars of similar brightness (need 10)",
+    "only 3 field stars of similar brightness (need 10)",
+    "only 4 field stars of similar brightness (need 10)",
+    "only 5 field stars of similar brightness (need 10)",
+    "only 8 field stars of similar brightness (need 10)",
+    "only 9 field stars of similar brightness (need 10)"
+   ],
+   "sysrem_applied_stars": 0,
+   "n_comparison_stars_median": 10.0,
+   "stars_with_a_valid_pair": 26,
+   "statistical_flagged": 2,
+   "central_floor_flagged": 2,
+   "conservative_floor_flagged": 1
+  },
+  {
+   "field": 1,
+   "ra": 290.0,
+   "dec": 25.0,
+   "detector": "SPHEREx-D2",
+   "n_epochs": 5,
+   "n_stars_measured": 27,
+   "wavelength_um": [
+    1.3141789751057318,
+    1.3291309957854267
+   ],
+   "n_pairs": 10,
+   "v2_changed": 0,
+   "v2_quiet": 10,
+   "v2_refused": 17,
+   "refusal_reasons": [
+    "fewer than 4 valid epochs in one wavelength group",
+    "only 0 field stars of similar brightness (need 10)",
+    "only 1 field stars of similar brightness (need 10)",
+    "only 5 field stars of similar brightness (need 10)",
+    "only 6 field stars of similar brightness (need 10)",
+    "only 7 field stars of similar brightness (need 10)",
+    "only 8 field stars of similar brightness (need 10)",
+    "only 9 field stars of similar brightness (need 10)"
+   ],
+   "sysrem_applied_stars": 0,
+   "n_comparison_stars_median": 19.0,
+   "stars_with_a_valid_pair": 25,
+   "statistical_flagged": 2,
+   "central_floor_flagged": 0,
+   "conservative_floor_flagged": 0
+  },
+  {
+   "field": 2,
+   "ra": 310.0,
+   "dec": 25.0,
+   "detector": "SPHEREx-D5",
+   "n_epochs": 5,
+   "n_stars_measured": 22,
+   "wavelength_um": [
+    3.8676363288572246,
+    3.882585345802771
+   ],
+   "n_pairs": 10,
+   "v2_changed": 0,
+   "v2_quiet": 0,
+   "v2_refused": 22,
+   "refusal_reasons": [
+    "fewer than 4 valid epochs in one wavelength group",
+    "fewer than 8 clean comparison stars",
+    "only 0 field stars of similar brightness (need 10)",
+    "only 5 field stars of similar brightness (need 10)"
+   ],
+   "sysrem_applied_stars": 0,
+   "n_comparison_stars_median": 8.0,
+   "stars_with_a_valid_pair": 21,
+   "statistical_flagged": 2,
+   "central_floor_flagged": 2,
+   "conservative_floor_flagged": 2
+  },
+  {
+   "field": 3,
+   "ra": 270.0,
+   "dec": -10.0,
+   "detector": "SPHEREx-D2",
+   "n_epochs": 4,
+   "n_stars_measured": 36,
+   "wavelength_um": [
+    1.1413216231197547,
+    1.1545163330656103
+   ],
+   "n_pairs": 6,
+   "v2_changed": 0,
+   "v2_quiet": 0,
+   "v2_refused": 36,
+   "refusal_reasons": [
+    "fewer than 8 clean comparison stars"
+   ],
+   "sysrem_applied_stars": 0,
+   "n_comparison_stars_median": 0.0,
+   "stars_with_a_valid_pair": 33,
+   "statistical_flagged": 1,
+   "central_floor_flagged": 0,
+   "conservative_floor_flagged": 0
+  }
+ ],
+ "false_change": {
+  "stars": 113,
+  "stars_with_a_valid_pair": 105,
+  "v2_refused": 94,
+  "v2_evaluated": 19,
+  "v2_changed": 0,
+  "v2_rate": {
+   "k": 0,
+   "n": 19,
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.16818436536845052
+  },
+  "statistical_flagged": 7,
+  "statistical_rate": {
+   "k": 7,
+   "n": 105,
+   "rate": 0.06666666666666667,
+   "lo": 0.032665468928650555,
+   "hi": 0.13125714889394666
+  },
+  "central_floor_flagged": 4,
+  "central_floor_rate": {
+   "k": 4,
+   "n": 105,
+   "rate": 0.0380952380952381,
+   "lo": 0.014912218047781596,
+   "hi": 0.09388441853234952
+  },
+  "conservative_floor_flagged": 3,
+  "conservative_floor_rate": {
+   "k": 3,
+   "n": 105,
+   "rate": 0.02857142857142857,
+   "lo": 0.009763662138955603,
+   "hi": 0.08065764736035347
+  }
+ },
+ "injection_recovery_simulated": {
+  "1.02": {
+   "v2": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "statistical": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "central_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "conservative_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   }
+  },
+  "1.05": {
+   "v2": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "statistical": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "central_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "conservative_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   }
+  },
+  "1.10": {
+   "v2": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "statistical": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "central_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "conservative_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   }
+  },
+  "1.20": {
+   "v2": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   },
+   "statistical": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "central_floor": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   },
+   "conservative_floor": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16818436536845052
+   }
+  },
+  "1.50": {
+   "v2": {
+    "k": 2,
+    "n": 19,
+    "rate": 0.10526315789473684,
+    "lo": 0.029357941395096593,
+    "hi": 0.313945504948417
+   },
+   "statistical": {
+    "k": 10,
+    "n": 19,
+    "rate": 0.5263157894736842,
+    "lo": 0.31707482511825114,
+    "hi": 0.7267049451255145
+   },
+   "central_floor": {
+    "k": 8,
+    "n": 19,
+    "rate": 0.42105263157894735,
+    "lo": 0.2314162039203038,
+    "hi": 0.6372444853483988
+   },
+   "conservative_floor": {
+    "k": 1,
+    "n": 19,
+    "rate": 0.05263157894736842,
+    "lo": 0.009351752490529969,
+    "hi": 0.2463921533654521
+   }
+  },
+  "2.00": {
+   "v2": {
+    "k": 6,
+    "n": 19,
+    "rate": 0.3157894736842105,
+    "lo": 0.15364171004428598,
+    "hi": 0.5398998982493537
+   },
+   "statistical": {
+    "k": 17,
+    "n": 19,
+    "rate": 0.8947368421052632,
+    "lo": 0.686054495051583,
+    "hi": 0.9706420586049034
+   },
+   "central_floor": {
+    "k": 17,
+    "n": 19,
+    "rate": 0.8947368421052632,
+    "lo": 0.686054495051583,
+    "hi": 0.9706420586049034
+   },
+   "conservative_floor": {
+    "k": 7,
+    "n": 19,
+    "rate": 0.3684210526315789,
+    "lo": 0.19149272376273843,
+    "hi": 0.5896084250184328
+   }
+  }
+ },
+ "injection_note": "Field stars that v2 evaluated (not refused). The recovered fraction is the share called 'changed' by each verdict for a step of the given size.",
+ "generated_utc": "2026-12-13T19:00:26+00:00"
+}

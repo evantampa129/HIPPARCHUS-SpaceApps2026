@@ -1,0 +1,375 @@
+{
+ "label": "MEASURED summary of stored evidence (engineering, not a calibration)",
+ "caveat": "Three targets on two detectors (D1, D6) only. Flags depend on the target's brightness and field, so a channel's reliability here is not a property of the channel alone. Channels are bins of one channel width, not the official band edges.",
+ "targets": {
+  "rw_aur": {
+   "name": "RW Aurigae",
+   "detector": "SPHEREX-D1",
+   "channel_width_um": 0.023519557803297245,
+   "n_channels": 16,
+   "channels": [
+    {
+     "lo_um": 0.7455,
+     "hi_um": 0.7687,
+     "epochs": 5,
+     "usable": 5,
+     "in_accepted_pair": 5
+    },
+    {
+     "lo_um": 0.7687,
+     "hi_um": 0.7919,
+     "epochs": 4,
+     "usable": 3,
+     "in_accepted_pair": 3
+    },
+    {
+     "lo_um": 0.7919,
+     "hi_um": 0.8151,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.8151,
+     "hi_um": 0.8383,
+     "epochs": 4,
+     "usable": 2,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.8383,
+     "hi_um": 0.8615,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.8615,
+     "hi_um": 0.8847,
+     "epochs": 3,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 0.8847,
+     "hi_um": 0.9079,
+     "epochs": 4,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.9079,
+     "hi_um": 0.9311,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.9311,
+     "hi_um": 0.9543,
+     "epochs": 3,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.9543,
+     "hi_um": 0.9775,
+     "epochs": 4,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 0.9775,
+     "hi_um": 1.0007000000000001,
+     "epochs": 3,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 1.0007000000000001,
+     "hi_um": 1.0239,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 1.0239,
+     "hi_um": 1.0471,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 1.0471,
+     "hi_um": 1.0703,
+     "epochs": 3,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 1.0703,
+     "hi_um": 1.0935000000000001,
+     "epochs": 2,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 1.0935000000000001,
+     "hi_um": 1.1167,
+     "epochs": 4,
+     "usable": 1,
+     "in_accepted_pair": 0
+    }
+   ],
+   "epochs": 56,
+   "usable": 18,
+   "in_accepted_pair": 10
+  },
+  "barnard": {
+   "name": "Barnard's Star",
+   "detector": "SPHEREX-D6",
+   "channel_width_um": 0.036734903134647764,
+   "n_channels": 16,
+   "channels": [
+    {
+     "lo_um": 4.4115,
+     "hi_um": 4.44888125,
+     "epochs": 5,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.44888125,
+     "hi_um": 4.4862625000000005,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.4862625000000005,
+     "hi_um": 4.523643750000001,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.523643750000001,
+     "hi_um": 4.561025000000001,
+     "epochs": 5,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.561025000000001,
+     "hi_um": 4.59840625,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.59840625,
+     "hi_um": 4.6357875,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.6357875,
+     "hi_um": 4.67316875,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.67316875,
+     "hi_um": 4.7105500000000005,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.7105500000000005,
+     "hi_um": 4.747931250000001,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.747931250000001,
+     "hi_um": 4.785312500000001,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.785312500000001,
+     "hi_um": 4.822693750000001,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.822693750000001,
+     "hi_um": 4.860075,
+     "epochs": 6,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.860075,
+     "hi_um": 4.89745625,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.89745625,
+     "hi_um": 4.9348375,
+     "epochs": 3,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.9348375,
+     "hi_um": 4.972218750000001,
+     "epochs": 4,
+     "usable": 0,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.972218750000001,
+     "hi_um": 5.009600000000001,
+     "epochs": 2,
+     "usable": 0,
+     "in_accepted_pair": 0
+    }
+   ],
+   "epochs": 58,
+   "usable": 0,
+   "in_accepted_pair": 0
+  },
+  "wise0855": {
+   "name": "WISE 0855-0714",
+   "detector": "SPHEREX-D6",
+   "channel_width_um": 0.036730980745801146,
+   "n_channels": 16,
+   "channels": [
+    {
+     "lo_um": 4.4115,
+     "hi_um": 4.44888125,
+     "epochs": 4,
+     "usable": 4,
+     "in_accepted_pair": 4
+    },
+    {
+     "lo_um": 4.44888125,
+     "hi_um": 4.4862625000000005,
+     "epochs": 2,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.4862625000000005,
+     "hi_um": 4.523643750000001,
+     "epochs": 2,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 4.523643750000001,
+     "hi_um": 4.561025000000001,
+     "epochs": 2,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.561025000000001,
+     "hi_um": 4.59840625,
+     "epochs": 2,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 4.59840625,
+     "hi_um": 4.6357875,
+     "epochs": 4,
+     "usable": 4,
+     "in_accepted_pair": 4
+    },
+    {
+     "lo_um": 4.6357875,
+     "hi_um": 4.67316875,
+     "epochs": 3,
+     "usable": 2,
+     "in_accepted_pair": 1
+    },
+    {
+     "lo_um": 4.67316875,
+     "hi_um": 4.7105500000000005,
+     "epochs": 3,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.7105500000000005,
+     "hi_um": 4.747931250000001,
+     "epochs": 3,
+     "usable": 1,
+     "in_accepted_pair": 0
+    },
+    {
+     "lo_um": 4.747931250000001,
+     "hi_um": 4.785312500000001,
+     "epochs": 2,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 4.785312500000001,
+     "hi_um": 4.822693750000001,
+     "epochs": 2,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 4.822693750000001,
+     "hi_um": 4.860075,
+     "epochs": 5,
+     "usable": 5,
+     "in_accepted_pair": 5
+    },
+    {
+     "lo_um": 4.860075,
+     "hi_um": 4.89745625,
+     "epochs": 3,
+     "usable": 3,
+     "in_accepted_pair": 3
+    },
+    {
+     "lo_um": 4.89745625,
+     "hi_um": 4.9348375,
+     "epochs": 3,
+     "usable": 2,
+     "in_accepted_pair": 2
+    },
+    {
+     "lo_um": 4.9348375,
+     "hi_um": 4.972218750000001,
+     "epochs": 3,
+     "usable": 3,
+     "in_accepted_pair": 3
+    },
+    {
+     "lo_um": 4.972218750000001,
+     "hi_um": 5.009600000000001,
+     "epochs": 2,
+     "usable": 2,
+     "in_accepted_pair": 1
+    }
+   ],
+   "epochs": 45,
+   "usable": 37,
+   "in_accepted_pair": 31
+  }
+ }
+}

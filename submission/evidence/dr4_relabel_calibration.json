@@ -1,0 +1,1295 @@
+{
+ "title": "Calibration stars re-labelled with Gaia DR4 (calibration data, NOT blind)",
+ "generated_utc": "2026-12-13T20:08:52+00:00",
+ "limit": "Gaia DR4 covers mid-2014 to early 2020, before SPHEREx. A DR4 label is evidence of long-term behaviour, not of the SPHEREx epochs.",
+ "dr4_release": "2026-12-02 (ESA)",
+ "method": "ensemble-v2.1 (frozen); floors central 2.3%, conservative 10.0%",
+ "scatter_definition": "fractional robust scatter of the DR4 G-band epoch flux: 1.4826 x phot_g_flux_mad / phot_g_mean_flux",
+ "scatter_cuts_reported": [
+  0.005,
+  0.01
+ ],
+ "fields": [
+  {
+   "tag": "calibration field 0",
+   "ra": 90.0,
+   "dec": 10.0,
+   "n_epochs": 5,
+   "n_stars_measured": 28,
+   "n_pairs": 10,
+   "n_independent_visits": 5,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 22,
+   "dr4_variable_among_matched": 3,
+   "dr4_scatter_median": 0.00970112131842676,
+   "label_counts": {
+    "dr3_stable": 22,
+    "dr4_matched_not_variable": 19,
+    "dr4_stable_scatter_le_0.005": 3,
+    "dr4_stable_scatter_le_0.01": 11,
+    "dr4_stable_and_dr3_stable": 19
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 22,
+     "with_valid_pair": 20,
+     "v2_evaluated": 11,
+     "v2_refused": 11,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 1,
+     "conservative_floor": 0
+    },
+    "dr4_matched_not_variable": {
+     "stars": 19,
+     "with_valid_pair": 17,
+     "v2_evaluated": 10,
+     "v2_refused": 9,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 3,
+     "with_valid_pair": 2,
+     "v2_evaluated": 0,
+     "v2_refused": 3,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 11,
+     "with_valid_pair": 9,
+     "v2_evaluated": 4,
+     "v2_refused": 7,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 19,
+     "with_valid_pair": 17,
+     "v2_evaluated": 10,
+     "v2_refused": 9,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     14,
+     16,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     25,
+     26,
+     27
+    ],
+    "dr4_matched_not_variable": [
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     14,
+     16,
+     18,
+     19,
+     20,
+     21,
+     23,
+     25,
+     26,
+     27
+    ],
+    "dr4_stable_scatter_le_0.005": [
+     1,
+     3,
+     7
+    ],
+    "dr4_stable_scatter_le_0.01": [
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     10,
+     18,
+     20,
+     21,
+     23
+    ],
+    "dr4_stable_and_dr3_stable": [
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     14,
+     16,
+     18,
+     19,
+     20,
+     21,
+     23,
+     25,
+     26,
+     27
+    ]
+   }
+  },
+  {
+   "tag": "calibration field 1",
+   "ra": 290.0,
+   "dec": 25.0,
+   "n_epochs": 5,
+   "n_stars_measured": 27,
+   "n_pairs": 10,
+   "n_independent_visits": 5,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 25,
+   "dr4_variable_among_matched": 8,
+   "dr4_scatter_median": 0.007648046530179758,
+   "label_counts": {
+    "dr3_stable": 24,
+    "dr4_matched_not_variable": 17,
+    "dr4_stable_scatter_le_0.005": 5,
+    "dr4_stable_scatter_le_0.01": 10,
+    "dr4_stable_and_dr3_stable": 17
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 24,
+     "with_valid_pair": 22,
+     "v2_evaluated": 16,
+     "v2_refused": 8,
+     "v2_changed": 1,
+     "statistical": 2,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_matched_not_variable": {
+     "stars": 17,
+     "with_valid_pair": 15,
+     "v2_evaluated": 9,
+     "v2_refused": 8,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 5,
+     "with_valid_pair": 5,
+     "v2_evaluated": 4,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 10,
+     "with_valid_pair": 9,
+     "v2_evaluated": 7,
+     "v2_refused": 3,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 17,
+     "with_valid_pair": 15,
+     "v2_evaluated": 9,
+     "v2_refused": 8,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "dr4_matched_not_variable": [
+     0,
+     1,
+     3,
+     6,
+     7,
+     10,
+     11,
+     14,
+     15,
+     17,
+     18,
+     19,
+     21,
+     22,
+     24,
+     25,
+     26
+    ],
+    "dr4_stable_scatter_le_0.005": [
+     3,
+     7,
+     11,
+     15,
+     17
+    ],
+    "dr4_stable_scatter_le_0.01": [
+     3,
+     7,
+     11,
+     15,
+     17,
+     18,
+     21,
+     22,
+     24,
+     26
+    ],
+    "dr4_stable_and_dr3_stable": [
+     0,
+     1,
+     3,
+     6,
+     7,
+     10,
+     11,
+     14,
+     15,
+     17,
+     18,
+     19,
+     21,
+     22,
+     24,
+     25,
+     26
+    ]
+   }
+  },
+  {
+   "tag": "calibration field 2",
+   "ra": 310.0,
+   "dec": 25.0,
+   "n_epochs": 5,
+   "n_stars_measured": 22,
+   "n_pairs": 10,
+   "n_independent_visits": 5,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 17,
+   "dr4_variable_among_matched": 3,
+   "dr4_scatter_median": 0.005313049681098396,
+   "label_counts": {
+    "dr3_stable": 16,
+    "dr4_matched_not_variable": 14,
+    "dr4_stable_scatter_le_0.005": 5,
+    "dr4_stable_scatter_le_0.01": 11,
+    "dr4_stable_and_dr3_stable": 14
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 16,
+     "with_valid_pair": 16,
+     "v2_evaluated": 8,
+     "v2_refused": 8,
+     "v2_changed": 1,
+     "statistical": 1,
+     "central_floor": 1,
+     "conservative_floor": 1
+    },
+    "dr4_matched_not_variable": {
+     "stars": 14,
+     "with_valid_pair": 14,
+     "v2_evaluated": 6,
+     "v2_refused": 8,
+     "v2_changed": 1,
+     "statistical": 1,
+     "central_floor": 1,
+     "conservative_floor": 1
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 5,
+     "with_valid_pair": 5,
+     "v2_evaluated": 2,
+     "v2_refused": 3,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 11,
+     "with_valid_pair": 11,
+     "v2_evaluated": 6,
+     "v2_refused": 5,
+     "v2_changed": 1,
+     "statistical": 1,
+     "central_floor": 1,
+     "conservative_floor": 1
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 14,
+     "with_valid_pair": 14,
+     "v2_evaluated": 6,
+     "v2_refused": 8,
+     "v2_changed": 1,
+     "statistical": 1,
+     "central_floor": 1,
+     "conservative_floor": 1
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10,
+     11,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "dr4_matched_not_variable": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     11,
+     13,
+     14,
+     15,
+     17,
+     18
+    ],
+    "dr4_stable_scatter_le_0.005": [
+     0,
+     2,
+     5,
+     13,
+     17
+    ],
+    "dr4_stable_scatter_le_0.01": [
+     0,
+     2,
+     4,
+     5,
+     8,
+     11,
+     13,
+     14,
+     15,
+     17,
+     18
+    ],
+    "dr4_stable_and_dr3_stable": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     11,
+     13,
+     14,
+     15,
+     17,
+     18
+    ]
+   }
+  },
+  {
+   "tag": "calibration field 3",
+   "ra": 270.0,
+   "dec": -10.0,
+   "n_epochs": 4,
+   "n_stars_measured": 36,
+   "n_pairs": 6,
+   "n_independent_visits": 4,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 29,
+   "dr4_variable_among_matched": 1,
+   "dr4_scatter_median": 0.014569450336768012,
+   "label_counts": {
+    "dr3_stable": 29,
+    "dr4_matched_not_variable": 28,
+    "dr4_stable_scatter_le_0.005": 1,
+    "dr4_stable_scatter_le_0.01": 8,
+    "dr4_stable_and_dr3_stable": 28
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 29,
+     "with_valid_pair": 27,
+     "v2_evaluated": 8,
+     "v2_refused": 21,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_matched_not_variable": {
+     "stars": 28,
+     "with_valid_pair": 26,
+     "v2_evaluated": 8,
+     "v2_refused": 20,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 1,
+     "with_valid_pair": 1,
+     "v2_evaluated": 0,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 8,
+     "with_valid_pair": 8,
+     "v2_evaluated": 1,
+     "v2_refused": 7,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 28,
+     "with_valid_pair": 26,
+     "v2_evaluated": 8,
+     "v2_refused": 20,
+     "v2_changed": 0,
+     "statistical": 1,
+     "central_floor": 0,
+     "conservative_floor": 0
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     0,
+     1,
+     2,
+     5,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     32,
+     33,
+     34,
+     35
+    ],
+    "dr4_matched_not_variable": [
+     0,
+     2,
+     5,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     32,
+     33,
+     34,
+     35
+    ],
+    "dr4_stable_scatter_le_0.005": [
+     0
+    ],
+    "dr4_stable_scatter_le_0.01": [
+     0,
+     5,
+     7,
+     8,
+     9,
+     10,
+     14,
+     22
+    ],
+    "dr4_stable_and_dr3_stable": [
+     0,
+     2,
+     5,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     32,
+     33,
+     34,
+     35
+    ]
+   }
+  },
+  {
+   "tag": "deep-field position SEP-2",
+   "ra": 84.0,
+   "dec": -70.8,
+   "n_epochs": 12,
+   "n_stars_measured": 31,
+   "n_pairs": 66,
+   "n_independent_visits": 12,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 30,
+   "dr4_variable_among_matched": 13,
+   "dr4_scatter_median": 0.09191248340343838,
+   "label_counts": {
+    "dr3_stable": 29,
+    "dr4_matched_not_variable": 17,
+    "dr4_stable_scatter_le_0.005": 0,
+    "dr4_stable_scatter_le_0.01": 0,
+    "dr4_stable_and_dr3_stable": 17
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 29,
+     "with_valid_pair": 27,
+     "v2_evaluated": 20,
+     "v2_refused": 9,
+     "v2_changed": 0,
+     "statistical": 5,
+     "central_floor": 5,
+     "conservative_floor": 1
+    },
+    "dr4_matched_not_variable": {
+     "stars": 17,
+     "with_valid_pair": 17,
+     "v2_evaluated": 13,
+     "v2_refused": 4,
+     "v2_changed": 0,
+     "statistical": 4,
+     "central_floor": 4,
+     "conservative_floor": 1
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 0,
+     "with_valid_pair": 0,
+     "v2_evaluated": 0,
+     "v2_refused": 0,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 0,
+     "with_valid_pair": 0,
+     "v2_evaluated": 0,
+     "v2_refused": 0,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 17,
+     "with_valid_pair": 17,
+     "v2_evaluated": 13,
+     "v2_refused": 4,
+     "v2_changed": 0,
+     "statistical": 4,
+     "central_floor": 4,
+     "conservative_floor": 1
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     30
+    ],
+    "dr4_matched_not_variable": [
+     0,
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     13,
+     14,
+     15,
+     17,
+     19,
+     20,
+     24,
+     26,
+     28
+    ],
+    "dr4_stable_scatter_le_0.005": [],
+    "dr4_stable_scatter_le_0.01": [],
+    "dr4_stable_and_dr3_stable": [
+     0,
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     13,
+     14,
+     15,
+     17,
+     19,
+     20,
+     24,
+     26,
+     28
+    ]
+   }
+  },
+  {
+   "tag": "deep-field position NEP-3",
+   "ra": 276.0,
+   "dec": 67.2,
+   "n_epochs": 12,
+   "n_stars_measured": 9,
+   "n_pairs": 66,
+   "n_independent_visits": 12,
+   "stars_with_neighbour_within_2px": 0,
+   "dr4_matched": 5,
+   "dr4_variable_among_matched": 4,
+   "dr4_scatter_median": 0.005594146942286981,
+   "label_counts": {
+    "dr3_stable": 5,
+    "dr4_matched_not_variable": 1,
+    "dr4_stable_scatter_le_0.005": 1,
+    "dr4_stable_scatter_le_0.01": 1,
+    "dr4_stable_and_dr3_stable": 1
+   },
+   "rates": {
+    "dr3_stable": {
+     "stars": 5,
+     "with_valid_pair": 5,
+     "v2_evaluated": 0,
+     "v2_refused": 5,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_matched_not_variable": {
+     "stars": 1,
+     "with_valid_pair": 1,
+     "v2_evaluated": 0,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.005": {
+     "stars": 1,
+     "with_valid_pair": 1,
+     "v2_evaluated": 0,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_scatter_le_0.01": {
+     "stars": 1,
+     "with_valid_pair": 1,
+     "v2_evaluated": 0,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    },
+    "dr4_stable_and_dr3_stable": {
+     "stars": 1,
+     "with_valid_pair": 1,
+     "v2_evaluated": 0,
+     "v2_refused": 1,
+     "v2_changed": 0,
+     "statistical": 0,
+     "central_floor": 0,
+     "conservative_floor": 0
+    }
+   },
+   "columns": {
+    "dr3_stable": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "dr4_matched_not_variable": [
+     4
+    ],
+    "dr4_stable_scatter_le_0.005": [
+     4
+    ],
+    "dr4_stable_scatter_le_0.01": [
+     4
+    ],
+    "dr4_stable_and_dr3_stable": [
+     4
+    ]
+   }
+  }
+ ],
+ "pooled": {
+  "calibration_fields": {
+   "dr3_stable": {
+    "stars": 91,
+    "with_valid_pair": 85,
+    "v2_evaluated": 43,
+    "v2_refused": 48,
+    "v2_changed": 2,
+    "statistical": 5,
+    "central_floor": 2,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 5,
+      "n": 85,
+      "rate": 0.058823529411764705,
+      "lo": 0.025384785707111474,
+      "hi": 0.1304161003642785
+     },
+     "central_floor": {
+      "k": 2,
+      "n": 85,
+      "rate": 0.023529411764705882,
+      "lo": 0.0064763754542195365,
+      "hi": 0.08178858150288165
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 85,
+      "rate": 0.011764705882352941,
+      "lo": 0.0020797335877093294,
+      "hi": 0.06367324699796226
+     },
+     "v2": {
+      "k": 2,
+      "n": 43,
+      "rate": 0.046511627906976744,
+      "lo": 0.012848990317319689,
+      "hi": 0.15455775923863058
+     }
+    }
+   },
+   "dr4_matched_not_variable": {
+    "stars": 78,
+    "with_valid_pair": 72,
+    "v2_evaluated": 33,
+    "v2_refused": 45,
+    "v2_changed": 1,
+    "statistical": 3,
+    "central_floor": 1,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 3,
+      "n": 72,
+      "rate": 0.041666666666666664,
+      "lo": 0.01427054877259009,
+      "hi": 0.11549464605452325
+     },
+     "central_floor": {
+      "k": 1,
+      "n": 72,
+      "rate": 0.013888888888888888,
+      "lo": 0.002455888640432169,
+      "hi": 0.07456780284286987
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 72,
+      "rate": 0.013888888888888888,
+      "lo": 0.002455888640432169,
+      "hi": 0.07456780284286987
+     },
+     "v2": {
+      "k": 1,
+      "n": 33,
+      "rate": 0.030303030303030304,
+      "lo": 0.005369272089651725,
+      "hi": 0.15319061673168066
+     }
+    }
+   },
+   "dr4_stable_scatter_le_0.005": {
+    "stars": 14,
+    "with_valid_pair": 13,
+    "v2_evaluated": 6,
+    "v2_refused": 8,
+    "v2_changed": 0,
+    "statistical": 1,
+    "central_floor": 0,
+    "conservative_floor": 0,
+    "rates": {
+     "statistical": {
+      "k": 1,
+      "n": 13,
+      "rate": 0.07692307692307693,
+      "lo": 0.013710066379696323,
+      "hi": 0.3331453392824736
+     },
+     "central_floor": {
+      "k": 0,
+      "n": 13,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.22810184305529166
+     },
+     "conservative_floor": {
+      "k": 0,
+      "n": 13,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.22810184305529166
+     },
+     "v2": {
+      "k": 0,
+      "n": 6,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.3903430336530645
+     }
+    }
+   },
+   "dr4_stable_scatter_le_0.01": {
+    "stars": 40,
+    "with_valid_pair": 37,
+    "v2_evaluated": 18,
+    "v2_refused": 22,
+    "v2_changed": 1,
+    "statistical": 2,
+    "central_floor": 1,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 2,
+      "n": 37,
+      "rate": 0.05405405405405406,
+      "lo": 0.01495066277053994,
+      "hi": 0.1770496506353991
+     },
+     "central_floor": {
+      "k": 1,
+      "n": 37,
+      "rate": 0.02702702702702703,
+      "lo": 0.004786851054907726,
+      "hi": 0.13824378437563367
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 37,
+      "rate": 0.02702702702702703,
+      "lo": 0.004786851054907726,
+      "hi": 0.13824378437563367
+     },
+     "v2": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "lo": 0.009874935830924525,
+      "hi": 0.2575779980200754
+     }
+    }
+   },
+   "dr4_stable_and_dr3_stable": {
+    "stars": 78,
+    "with_valid_pair": 72,
+    "v2_evaluated": 33,
+    "v2_refused": 45,
+    "v2_changed": 1,
+    "statistical": 3,
+    "central_floor": 1,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 3,
+      "n": 72,
+      "rate": 0.041666666666666664,
+      "lo": 0.01427054877259009,
+      "hi": 0.11549464605452325
+     },
+     "central_floor": {
+      "k": 1,
+      "n": 72,
+      "rate": 0.013888888888888888,
+      "lo": 0.002455888640432169,
+      "hi": 0.07456780284286987
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 72,
+      "rate": 0.013888888888888888,
+      "lo": 0.002455888640432169,
+      "hi": 0.07456780284286987
+     },
+     "v2": {
+      "k": 1,
+      "n": 33,
+      "rate": 0.030303030303030304,
+      "lo": 0.005369272089651725,
+      "hi": 0.15319061673168066
+     }
+    }
+   }
+  },
+  "deep_fields": {
+   "dr3_stable": {
+    "stars": 34,
+    "with_valid_pair": 32,
+    "v2_evaluated": 20,
+    "v2_refused": 14,
+    "v2_changed": 0,
+    "statistical": 5,
+    "central_floor": 5,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 5,
+      "n": 32,
+      "rate": 0.15625,
+      "lo": 0.06864319106627216,
+      "hi": 0.31754492553566527
+     },
+     "central_floor": {
+      "k": 5,
+      "n": 32,
+      "rate": 0.15625,
+      "lo": 0.06864319106627216,
+      "hi": 0.31754492553566527
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 32,
+      "rate": 0.03125,
+      "lo": 0.005537717362550945,
+      "hi": 0.15744607800372734
+     },
+     "v2": {
+      "k": 0,
+      "n": 20,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.16113012549493322
+     }
+    }
+   },
+   "dr4_matched_not_variable": {
+    "stars": 18,
+    "with_valid_pair": 18,
+    "v2_evaluated": 13,
+    "v2_refused": 5,
+    "v2_changed": 0,
+    "statistical": 4,
+    "central_floor": 4,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 4,
+      "n": 18,
+      "rate": 0.2222222222222222,
+      "lo": 0.09000781913382,
+      "hi": 0.4521502645230549
+     },
+     "central_floor": {
+      "k": 4,
+      "n": 18,
+      "rate": 0.2222222222222222,
+      "lo": 0.09000781913382,
+      "hi": 0.4521502645230549
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "lo": 0.009874935830924525,
+      "hi": 0.2575779980200754
+     },
+     "v2": {
+      "k": 0,
+      "n": 13,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.22810184305529166
+     }
+    }
+   },
+   "dr4_stable_scatter_le_0.005": {
+    "stars": 1,
+    "with_valid_pair": 1,
+    "v2_evaluated": 0,
+    "v2_refused": 1,
+    "v2_changed": 0,
+    "statistical": 0,
+    "central_floor": 0,
+    "conservative_floor": 0,
+    "rates": {
+     "statistical": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "central_floor": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "conservative_floor": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "v2": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "dr4_stable_scatter_le_0.01": {
+    "stars": 1,
+    "with_valid_pair": 1,
+    "v2_evaluated": 0,
+    "v2_refused": 1,
+    "v2_changed": 0,
+    "statistical": 0,
+    "central_floor": 0,
+    "conservative_floor": 0,
+    "rates": {
+     "statistical": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "central_floor": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "conservative_floor": {
+      "k": 0,
+      "n": 1,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.7934567085261071
+     },
+     "v2": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "dr4_stable_and_dr3_stable": {
+    "stars": 18,
+    "with_valid_pair": 18,
+    "v2_evaluated": 13,
+    "v2_refused": 5,
+    "v2_changed": 0,
+    "statistical": 4,
+    "central_floor": 4,
+    "conservative_floor": 1,
+    "rates": {
+     "statistical": {
+      "k": 4,
+      "n": 18,
+      "rate": 0.2222222222222222,
+      "lo": 0.09000781913382,
+      "hi": 0.4521502645230549
+     },
+     "central_floor": {
+      "k": 4,
+      "n": 18,
+      "rate": 0.2222222222222222,
+      "lo": 0.09000781913382,
+      "hi": 0.4521502645230549
+     },
+     "conservative_floor": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "lo": 0.009874935830924525,
+      "hi": 0.2575779980200754
+     },
+     "v2": {
+      "k": 0,
+      "n": 13,
+      "rate": 0.0,
+      "lo": 0.0,
+      "hi": 0.22810184305529166
+     }
+    }
+   }
+  }
+ }
+}

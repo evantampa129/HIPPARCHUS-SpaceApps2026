@@ -1,0 +1,92 @@
+{
+ "label": "MEASURED on stored SPHEREx cutouts (offline); an engineering comparison, not a scientific acceptance",
+ "rule": "detection = |difference / propagated error| >= 5; naive = no flags, no wavelength rule, no usable-epoch filter",
+ "targets": [
+  {
+   "id": "rw_aur",
+   "name": "RW Aurigae",
+   "detector": "SPHEREx-D1",
+   "n_epochs": 56,
+   "n_usable_epochs": 18,
+   "pairs": 1540,
+   "naive": {
+    "pairs_with_a_number": 1540,
+    "pairs_without_a_number": 0,
+    "detections": 1459
+   },
+   "pipeline": {
+    "refused": 1532,
+    "comparisons": 8,
+    "detections": 8,
+    "null_tests": 0,
+    "null_test_detections": 0
+   },
+   "naive_detections_on_refused_pairs": 1451,
+   "naive_detections_on_refused_pairs_by_reason": {
+    "flagged_pixels": 51,
+    "flagged_pixels+wavelength_mismatch": 1264,
+    "wavelength_mismatch": 136
+   }
+  },
+  {
+   "id": "barnard",
+   "name": "Barnard's Star",
+   "detector": "SPHEREx-D6",
+   "n_epochs": 58,
+   "n_usable_epochs": 0,
+   "pairs": 1653,
+   "naive": {
+    "pairs_with_a_number": 1653,
+    "pairs_without_a_number": 0,
+    "detections": 1559
+   },
+   "pipeline": {
+    "refused": 1653,
+    "comparisons": 0,
+    "detections": 0,
+    "null_tests": 0,
+    "null_test_detections": 0
+   },
+   "naive_detections_on_refused_pairs": 1559,
+   "naive_detections_on_refused_pairs_by_reason": {
+    "bad_variance+flagged_pixels+nan_pixels": 2,
+    "bad_variance+flagged_pixels+nan_pixels+wavelength_mismatch": 50,
+    "flagged_pixels": 72,
+    "flagged_pixels+wavelength_mismatch": 1435
+   }
+  },
+  {
+   "id": "wise0855",
+   "name": "WISE 0855-0714",
+   "detector": "SPHEREx-D6",
+   "n_epochs": 45,
+   "n_usable_epochs": 37,
+   "pairs": 990,
+   "naive": {
+    "pairs_with_a_number": 990,
+    "pairs_without_a_number": 0,
+    "detections": 44
+   },
+   "pipeline": {
+    "refused": 963,
+    "comparisons": 27,
+    "detections": 0,
+    "null_tests": 0,
+    "null_test_detections": 0
+   },
+   "naive_detections_on_refused_pairs": 44,
+   "naive_detections_on_refused_pairs_by_reason": {
+    "flagged_pixels": 1,
+    "flagged_pixels+wavelength_mismatch": 43
+   }
+  }
+ ],
+ "totals": {
+  "pairs": 4183,
+  "naive_detections": 3062,
+  "pipeline_detections": 8,
+  "pipeline_refused": 4148,
+  "naive_detections_on_refused_pairs": 3054
+ },
+ "caveat": "'Unreliable' means the pair cannot separate variability from the spectrum, flagged pixels or missing data. It does not mean the star did not change. Pairs of one target share exposures and are not independent."
+}

@@ -1,0 +1,711 @@
+{
+ "source": "SPHEREx Level-2 cutout headers (X_SC/Y_SC/Z_SC, XYZ_SC_SYSTEM=GEOCENTER), matched to motion_followup.json by cutout_sha256; headers only",
+ "objects": {
+  "(2052) Tamriko": [
+   {
+    "obs_id": "2025W25_1B_0290_1",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "6bf9ec307609622cd0472aa0f14be33830fb003e1e5e13428c95a3147970f21b",
+    "mjd_mid_evidence": 60843.49784759,
+    "mjd_utc_mid_header": 60843.49784759,
+    "spacecraft_xyz_km": [
+     -7005.617266661408,
+     567.2198693845755,
+     287.71254607389704
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0290_1",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "4fe15645f68db3796dba082a81c4440ce1d982bd546d584a0df3c082a7df8550",
+    "mjd_mid_evidence": 60843.497847601,
+    "mjd_utc_mid_header": 60843.497847601,
+    "spacecraft_xyz_km": [
+     -7005.617266661408,
+     567.2198693845755,
+     287.71254607389704
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0290_2",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "7c7ed1649943cdb8401fccf663690a4854fbd4296061ea55a62b574a983242a8",
+    "mjd_mid_evidence": 60843.499339847,
+    "mjd_utc_mid_header": 60843.499339847,
+    "spacecraft_xyz_km": [
+     -6967.392585060572,
+     698.3179796322294,
+     -673.008978765223
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0290_2",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "504066bcbc49413f94493763cd6cc0acf41b2b756e1b24c72a34a2c538d07c71",
+    "mjd_mid_evidence": 60843.499339847,
+    "mjd_utc_mid_header": 60843.499339847,
+    "spacecraft_xyz_km": [
+     -6967.392585060572,
+     698.3179796322294,
+     -673.008978765223
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0290_3",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "7e278871224bf00e0cb76d792a6881c7a15525279faf69113d4ac080485fe143",
+    "mjd_mid_evidence": 60843.500832092,
+    "mjd_utc_mid_header": 60843.500832092,
+    "spacecraft_xyz_km": [
+     -6796.453756658585,
+     816.1120303452323,
+     -1620.8772537890563
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0290_3",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "ab6441fd2246267838e9d10bc7c49b159f6c9b3cf105b1168fa90dba84128f6a",
+    "mjd_mid_evidence": 60843.500832092,
+    "mjd_utc_mid_header": 60843.500832092,
+    "spacecraft_xyz_km": [
+     -6796.453756658585,
+     816.1120303452323,
+     -1620.8772537890563
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_1",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "7c954bcafa52855fb982860baaa93b08b5a6ef289c94d756a29050ceb074f697",
+    "mjd_mid_evidence": 60843.972526293,
+    "mjd_utc_mid_header": 60843.972526293,
+    "spacecraft_xyz_km": [
+     -6971.001542052653,
+     430.60176014300407,
+     835.5065525076743
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_1",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "325b075963ab7a9100394f97dd42cedea7249592fcf3c0d17c518c7707bc143f",
+    "mjd_mid_evidence": 60843.972526293,
+    "mjd_utc_mid_header": 60843.972526293,
+    "spacecraft_xyz_km": [
+     -6971.001542052653,
+     430.60176014300407,
+     835.5065525076743
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_2",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "e9ea78034068e178c8f027a525d26a3e5cca97d6e88206c1a4fc6d0b11b6d080",
+    "mjd_mid_evidence": 60843.974018539,
+    "mjd_utc_mid_header": 60843.974018539,
+    "spacecraft_xyz_km": [
+     -7010.2234509255095,
+     567.9111946872376,
+     -124.35557227969747
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_2",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "17b2a579956da0a62be551dbbec02d1424e3e876f28e1f2c237963cfb7724c85",
+    "mjd_mid_evidence": 60843.974018539,
+    "mjd_utc_mid_header": 60843.974018539,
+    "spacecraft_xyz_km": [
+     -7010.2234509255095,
+     567.9111946872376,
+     -124.35557227969747
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_3",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "c1cff34a0d5acbb3811b45c4478b5547d3cc412182fdde9f298b75bfc8b02da0",
+    "mjd_mid_evidence": 60843.975510796,
+    "mjd_utc_mid_header": 60843.975510796,
+    "spacecraft_xyz_km": [
+     -6915.886106646931,
+     694.3997355195289,
+     -1081.8417487632682
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0393_3",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "1ed88d79179d4884c32900e99ceb02f3195fa65b8eff934035da37228981da4d",
+    "mjd_mid_evidence": 60843.975510807,
+    "mjd_utc_mid_header": 60843.975510807,
+    "spacecraft_xyz_km": [
+     -6915.886106646931,
+     694.3997355195289,
+     -1081.8417487632682
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_1",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "9b5f48946ba7991aba8552d86161ed95031c233039b0b3ca2dbcda93335292cb",
+    "mjd_mid_evidence": 60844.108605587,
+    "mjd_utc_mid_header": 60844.108605587,
+    "spacecraft_xyz_km": [
+     -6985.8742284279515,
+     434.84813090307796,
+     697.6105129954576
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_1",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "b92497c9c93bdd893627171953fbfd202928726283a3d5ca3e18986d7149f3da",
+    "mjd_mid_evidence": 60844.108605599,
+    "mjd_utc_mid_header": 60844.108605599,
+    "spacecraft_xyz_km": [
+     -6985.8742284279515,
+     434.84813090307796,
+     697.6105129954576
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_2",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "e8b35874185fdde24b1a39b14125e48183256e1813a8cd87c9c7befeb3ed6451",
+    "mjd_mid_evidence": 60844.110097844,
+    "mjd_utc_mid_header": 60844.110097844,
+    "spacecraft_xyz_km": [
+     -7006.119668867232,
+     570.7300436852162,
+     -263.0442293813692
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_2",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "c3f9a547474327941cb5ee8c7b4afa34d511a2fe4f9f9819540c5663422da18a",
+    "mjd_mid_evidence": 60844.110097844,
+    "mjd_utc_mid_header": 60844.110097844,
+    "spacecraft_xyz_km": [
+     -7006.119668867232,
+     570.7300436852162,
+     -263.0442293813692
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_3",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "5ef5584377a74dd5460ab5606c0c5a7a3679f85186921857c79a4baa75d53cc4",
+    "mjd_mid_evidence": 60844.11159009,
+    "mjd_utc_mid_header": 60844.11159009,
+    "spacecraft_xyz_km": [
+     -6892.884116243582,
+     695.7393055140506,
+     -1218.6741545189811
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_3",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "4f6166292db57cb429a1e3732f9d91de441137582b29961a37d0c9dcb3e7022a",
+    "mjd_mid_evidence": 60844.11159009,
+    "mjd_utc_mid_header": 60844.11159009,
+    "spacecraft_xyz_km": [
+     -6892.884116243582,
+     695.7393055140506,
+     -1218.6741545189811
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_4",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "26d2060c703909314a3117551724d45956fec5119728996d7a5e39459ce4dd6b",
+    "mjd_mid_evidence": 60844.113082358,
+    "mjd_utc_mid_header": 60844.113082358,
+    "spacecraft_xyz_km": [
+     -6648.351892182232,
+     807.4967344077074,
+     -2151.028700683153
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_1B_0431_4",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "89add0496dbb010336b4effa6ad566710c23c30a1e90a4dd2c564a2ba2bdc884",
+    "mjd_mid_evidence": 60844.113082358,
+    "mjd_utc_mid_header": 60844.113082358,
+    "spacecraft_xyz_km": [
+     -6648.351892182232,
+     807.4967344077074,
+     -2151.028700683153
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0095_1",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "8de6d58929a3abe59d9dcf800393199f068396bf88caa82d872772b6009d7b62",
+    "mjd_mid_evidence": 60845.874527578,
+    "mjd_utc_mid_header": 60845.874527578,
+    "spacecraft_xyz_km": [
+     -6973.472266535979,
+     195.07906466948583,
+     894.0525783852536
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0095_1",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "55a60c8a13075b3358624ec4c037d1a0b74cb98bdb82596cabc22fcc099635f8",
+    "mjd_mid_evidence": 60845.874527578,
+    "mjd_utc_mid_header": 60845.874527578,
+    "spacecraft_xyz_km": [
+     -6973.472266535979,
+     195.07906466948583,
+     894.0525783852536
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0113_1",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "abbcc49013afa641d54713fabc76cca8229afa56050f6679a89ea1b28d5be355",
+    "mjd_mid_evidence": 60845.942638296,
+    "mjd_utc_mid_header": 60845.942638296,
+    "spacecraft_xyz_km": [
+     -6986.356551586271,
+     202.7478046917866,
+     785.2509241735974
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0113_1",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "010273c0018732bd3ba1b1d865a9f128daef9acbeda2e311bbec28afba59b282",
+    "mjd_mid_evidence": 60845.942638296,
+    "mjd_utc_mid_header": 60845.942638296,
+    "spacecraft_xyz_km": [
+     -6986.356551586271,
+     202.7478046917866,
+     785.2509241735974
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0113_2",
+    "detector": "SPHEREx-D3",
+    "cutout_sha256": "e9c852f841866e64b55048d711bc960ef9f26c5e77b97ed3ba8a7584f7b2a4de",
+    "mjd_mid_evidence": 60845.94414833,
+    "mjd_utc_mid_header": 60845.94414833,
+    "spacecraft_xyz_km": [
+     -7022.62998411004,
+     340.56679127441936,
+     -190.0837066932479
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0113_2",
+    "detector": "SPHEREx-D6",
+    "cutout_sha256": "dfc86788c5f2438922deaa2fb24c7a93b4ad919172348dcc9e58747481a6854b",
+    "mjd_mid_evidence": 60845.944148319,
+    "mjd_utc_mid_header": 60845.944148319,
+    "spacecraft_xyz_km": [
+     -7022.62998411004,
+     340.56679127441936,
+     -190.0837066932479
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_1",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "c4608cbb0d6040f117d74e825ef459a22097d18394da1c2a1cf37756c1fde465",
+    "mjd_mid_evidence": 60846.62369208,
+    "mjd_utc_mid_header": 60846.62369208,
+    "spacecraft_xyz_km": [
+     -7020.201306609389,
+     278.0453620730882,
+     -328.75849820772265
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_1",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "78559b12b4b2b60b856f49168c5f69649d04144d0dc0617e1c17341b0270db8b",
+    "mjd_mid_evidence": 60846.623692092,
+    "mjd_utc_mid_header": 60846.623692092,
+    "spacecraft_xyz_km": [
+     -7020.201306609389,
+     278.0453620730882,
+     -328.75849820772265
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_2",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "b02cdde19e1c5b21cfd907f8007c728b7314bc0db5bd2df899d53e344bde43c7",
+    "mjd_mid_evidence": 60846.625184349,
+    "mjd_utc_mid_header": 60846.625184349,
+    "spacecraft_xyz_km": [
+     -6903.316858564083,
+     407.48113696138495,
+     -1283.472573408814
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_2",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "8b9b34168428dd5f77c398f7e64b97e24265c93e17c9d292da76e2e07a0f9701",
+    "mjd_mid_evidence": 60846.625184349,
+    "mjd_utc_mid_header": 60846.625184349,
+    "spacecraft_xyz_km": [
+     -6903.316858564083,
+     407.48113696138495,
+     -1283.472573408814
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_3",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "e19c5e86b203c455f99e2b28c6e986e66752eabd91fe4cf7721139208c0968f6",
+    "mjd_mid_evidence": 60846.626676594,
+    "mjd_utc_mid_header": 60846.626676594,
+    "spacecraft_xyz_km": [
+     -6654.8937418598625,
+     529.1538075150609,
+     -2213.6670003515055
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_3",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "b33193562731840b2a05f4a4d4b2ddcede2a13f22d8d7d95eb171110292837c5",
+    "mjd_mid_evidence": 60846.626676594,
+    "mjd_utc_mid_header": 60846.626676594,
+    "spacecraft_xyz_km": [
+     -6654.8937418598625,
+     529.1538075150609,
+     -2213.6670003515055
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_4",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "0ebed46f693a3b8688afee2d073214fedb2aa4da70002482442f96e279f22613",
+    "mjd_mid_evidence": 60846.628168851,
+    "mjd_utc_mid_header": 60846.628168851,
+    "spacecraft_xyz_km": [
+     -6279.715086329667,
+     640.7486491541465,
+     -3101.5879304304153
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W25_2A_0253_4",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "b19c070a40918cea1b9c9a95b893a0d497319a8a4f148d10007bf931d822abc9",
+    "mjd_mid_evidence": 60846.628168851,
+    "mjd_utc_mid_header": 60846.628168851,
+    "spacecraft_xyz_km": [
+     -6279.715086329667,
+     640.7486491541465,
+     -3101.5879304304153
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   }
+  ],
+  "(433) Eros": [
+   {
+    "obs_id": "2025W27_2A_0706_3",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "27ab3826a0b13ea87171195a69d995c22fb66f80e50ddaad1de3a9c2fdfab7e6",
+    "mjd_mid_evidence": 60862.62795509,
+    "mjd_utc_mid_header": 60862.62795509,
+    "spacecraft_xyz_km": [
+     5632.650200097159,
+     783.383767866416,
+     4139.38067499875
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0706_3",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "a8a916e6a3d3adb94ed8d5eb1db6abb7f29187c839a37b4a07f94066aef7d915",
+    "mjd_mid_evidence": 60862.627955101,
+    "mjd_utc_mid_header": 60862.627955101,
+    "spacecraft_xyz_km": [
+     5632.650200097159,
+     783.383767866416,
+     4139.38067499875
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0706_4",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "e0862d46e4761973fbffc8cbb10608a7274c85dbdbf7ccf95f15f222935d53ed",
+    "mjd_mid_evidence": 60862.629447358,
+    "mjd_utc_mid_header": 60862.629447358,
+    "spacecraft_xyz_km": [
+     5045.349545451362,
+     533.8159852862041,
+     4869.951008284383
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0706_4",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "c34c93263eda84a376601ae3501e42db6af40cea046d965e50043067e0897d71",
+    "mjd_mid_evidence": 60862.629447358,
+    "mjd_utc_mid_header": 60862.629447358,
+    "spacecraft_xyz_km": [
+     5045.349545451362,
+     533.8159852862041,
+     4869.951008284383
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_1",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "6fca92fcdf1cb52d1b5c97abbd6b9bbf75c300e3d7dafe1538cda4b0e3323a40",
+    "mjd_mid_evidence": 60862.692637242,
+    "mjd_utc_mid_header": 60862.692637242,
+    "spacecraft_xyz_km": [
+     6524.908547542274,
+     1275.0266016433463,
+     2304.2208176013464
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_1",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "95bf368e479d16a8c30c9f8beca1d6c7a4cf349c51381a921b613a43cf58f837",
+    "mjd_mid_evidence": 60862.692637242,
+    "mjd_utc_mid_header": 60862.692637242,
+    "spacecraft_xyz_km": [
+     6524.908547542274,
+     1275.0266016433463,
+     2304.2208176013464
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_2",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "94c07fa13d52ae02a13ec638755728973bb95b622cbf74d01cc8d0252561d6c6",
+    "mjd_mid_evidence": 60862.694129488,
+    "mjd_utc_mid_header": 60862.694129488,
+    "spacecraft_xyz_km": [
+     6184.749359514929,
+     1064.7285138630828,
+     3179.627072704172
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_2",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "2b8405f2f5a2e48f2022648d984db8e31cda4da94b7054fe61a41a35e00736b6",
+    "mjd_mid_evidence": 60862.694129488,
+    "mjd_utc_mid_header": 60862.694129488,
+    "spacecraft_xyz_km": [
+     6184.749359514929,
+     1064.7285138630828,
+     3179.627072704172
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_3",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "905d405db0d35e04a9b500f4a72f87f66ae25d8a54de0c5d49ad576330b0eb37",
+    "mjd_mid_evidence": 60862.695621745,
+    "mjd_utc_mid_header": 60862.695621745,
+    "spacecraft_xyz_km": [
+     5724.765901216784,
+     832.6135654392006,
+     4001.4928357935833
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_3",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "67ff0a9e9047eacd8b650686d4df1e2a5dc6efcb660f51e84e0a15a53e7719a9",
+    "mjd_mid_evidence": 60862.695621745,
+    "mjd_utc_mid_header": 60862.695621745,
+    "spacecraft_xyz_km": [
+     5724.765901216784,
+     832.6135654392006,
+     4001.4928357935833
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_4",
+    "detector": "SPHEREx-D1",
+    "cutout_sha256": "116d22608746b65db999079ad13dd2fb1af655808fd4cbbfb86e3cb1ef8f937f",
+    "mjd_mid_evidence": 60862.697114002,
+    "mjd_utc_mid_header": 60862.697114002,
+    "spacecraft_xyz_km": [
+     5155.940186543355,
+     584.6680999509649,
+     4747.077223488712
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W27_2A_0720_4",
+    "detector": "SPHEREx-D4",
+    "cutout_sha256": "acf4a22edce7b47c48d1df8e9ba73666bd3f677626286cff738e2aeba8ecd53a",
+    "mjd_mid_evidence": 60862.69711399,
+    "mjd_utc_mid_header": 60862.69711399,
+    "spacecraft_xyz_km": [
+     5155.940186543355,
+     584.6680999509649,
+     4747.077223488712
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_1",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "e21b29f118a0de274042194a0f0af9b45a63efec82101466392964d6bf7c9c1e",
+    "mjd_mid_evidence": 60863.305243354,
+    "mjd_utc_mid_header": 60863.305243354,
+    "spacecraft_xyz_km": [
+     6240.149548004948,
+     1167.5470709760602,
+     3033.06599820253
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_1",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "a0af60ac20ffe1a4cabbf5677a4d9f5ab8879c1188a237e6302fb1b7547cfb80",
+    "mjd_mid_evidence": 60863.305243354,
+    "mjd_utc_mid_header": 60863.305243354,
+    "spacecraft_xyz_km": [
+     6240.149548004948,
+     1167.5470709760602,
+     3033.06599820253
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_2",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "63feef339f2a0fe4321697cfcafeeaee33839321b1a5664fb8fcf938121daa50",
+    "mjd_mid_evidence": 60863.306735611,
+    "mjd_utc_mid_header": 60863.306735611,
+    "spacecraft_xyz_km": [
+     5802.06024532214,
+     933.9712187724328,
+     3866.353870600593
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_2",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "2c4b87f531ba272f251a55442dbb125c7e5e2e4a0530ed82b634ce58e52c9e4b",
+    "mjd_mid_evidence": 60863.306735611,
+    "mjd_utc_mid_header": 60863.306735611,
+    "spacecraft_xyz_km": [
+     5802.06024532214,
+     933.9712187724328,
+     3866.353870600593
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_3",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "3629de01b4150100929924a8b5cb56839f99538d769c6e4f08d3a0439acc57c9",
+    "mjd_mid_evidence": 60863.308227867,
+    "mjd_utc_mid_header": 60863.308227867,
+    "spacecraft_xyz_km": [
+     5253.6619604135785,
+     682.6394962874867,
+     4625.940718854443
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_3",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "2426aa637abe46bb0ae9bf8c92b83d222953463d1b98b981afec2af6cadc5418",
+    "mjd_mid_evidence": 60863.308227867,
+    "mjd_utc_mid_header": 60863.308227867,
+    "spacecraft_xyz_km": [
+     5253.6619604135785,
+     682.6394962874867,
+     4625.940718854443
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_4",
+    "detector": "SPHEREx-D2",
+    "cutout_sha256": "d6c0aa40c874995df3142225f098c292341bfb705446a840402b6ccb2a438d29",
+    "mjd_mid_evidence": 60863.309720113,
+    "mjd_utc_mid_header": 60863.309720113,
+    "spacecraft_xyz_km": [
+     4610.835072978866,
+     420.4382719829831,
+     5292.498898684006
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   },
+   {
+    "obs_id": "2025W28_1B_0067_4",
+    "detector": "SPHEREx-D5",
+    "cutout_sha256": "2e2b89fb635a90407218db3908d73b8b41f0ef756c27273964983da810794b9d",
+    "mjd_mid_evidence": 60863.309720113,
+    "mjd_utc_mid_header": 60863.309720113,
+    "spacecraft_xyz_km": [
+     4610.835072978866,
+     420.4382719829831,
+     5292.498898684006
+    ],
+    "spacecraft_frame": "GEOCENTER"
+   }
+  ]
+ }
+}

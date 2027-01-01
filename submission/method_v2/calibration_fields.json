@@ -1,0 +1,155 @@
+{
+ "title": "Calibration fields for ensemble v2 (development data, NOT blind)",
+ "chosen_utc": "2026-12-13T18:35:15+00:00",
+ "rule": {
+  "attempt": 2,
+  "attempt_1": "calibration_fields_attempt1_no_field_passed.json: RP 11-15, |b| 8-35, at least 45 Gaia stars; no field passed (at most 21 stars); widened to RP 11-16, |b| 4-35, at least 55 before any cutout was downloaded",
+  "grid": "RA 10..350 step 20, Dec in the order 10, 25, -10, 40, 55, -25; first fields that pass, at least 8 degrees apart",
+  "galactic_latitude_abs": [
+   4.0,
+   35.0
+  ],
+  "min_exposures_one_detector": 24,
+  "min_gaia_stars_rp11_16": 55,
+  "stay_away_deg": 1.0,
+  "away_from": "every position in the repository evidence, benchmark and manifest files and every round-1 target",
+  "private_holdout": "not read on this machine; fields are far from every repository position"
+ },
+ "cutout_deg": 0.1,
+ "epoch_cap": 24,
+ "fields": [
+  {
+   "ra": 90.0,
+   "dec": 10.0,
+   "b_deg": -6.65,
+   "detector": "SPHEREx-D4",
+   "n_exposures_listed": 72,
+   "gaia_stars_rp11_16": 58,
+   "cutout_deg": 0.1
+  },
+  {
+   "ra": 290.0,
+   "dec": 25.0,
+   "b_deg": 5.3,
+   "detector": "SPHEREx-D2",
+   "n_exposures_listed": 77,
+   "gaia_stars_rp11_16": 132,
+   "cutout_deg": 0.1
+  },
+  {
+   "ra": 310.0,
+   "dec": 25.0,
+   "b_deg": -10.09,
+   "detector": "SPHEREx-D5",
+   "n_exposures_listed": 86,
+   "gaia_stars_rp11_16": 80,
+   "cutout_deg": 0.1
+  },
+  {
+   "ra": 270.0,
+   "dec": -10.0,
+   "b_deg": 6.65,
+   "detector": "SPHEREx-D2",
+   "n_exposures_listed": 64,
+   "gaia_stars_rp11_16": 56,
+   "cutout_deg": 0.1
+  }
+ ],
+ "rejected_candidates": [
+  {
+   "ra": 70,
+   "dec": 10,
+   "why": "only 6 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 10,
+   "why": "only 36 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": 10,
+   "why": "only 13 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 250,
+   "dec": 10,
+   "why": "only 15 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 10,
+   "why": "only 35 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 310,
+   "dec": 10,
+   "why": "only 36 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 330,
+   "dec": 10,
+   "why": "only 14 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 50,
+   "dec": 25,
+   "why": "only 12 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 70,
+   "dec": 25,
+   "why": "only 17 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 110,
+   "dec": 25,
+   "why": "only 21 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": 25,
+   "why": "only 8 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 270,
+   "dec": 25,
+   "why": "only 23 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 330,
+   "dec": 25,
+   "why": "only 14 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 350,
+   "dec": 25,
+   "why": "only 18 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 70,
+   "dec": -10,
+   "why": "only 10 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 90,
+   "dec": -10,
+   "why": "only 16 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 130,
+   "dec": -10,
+   "why": "only 18 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 150,
+   "dec": -10,
+   "why": "only 5 Gaia stars RP 11-16 in the cutout"
+  },
+  {
+   "ra": 250,
+   "dec": -10,
+   "why": "only 18 Gaia stars RP 11-16 in the cutout"
+  }
+ ]
+}
