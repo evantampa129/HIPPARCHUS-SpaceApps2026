@@ -1,0 +1,39 @@
+{
+  "name": "hipparchus-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:e2e:aladin": "node --test e2e/aladin_wheel.e2e.mjs",
+    "test:e2e:fov": "node --test e2e/fov.e2e.mjs",
+    "test:e2e": "node --test e2e/*.e2e.mjs",
+    "test:e2e:guarded": "node --test e2e/recovery.e2e.mjs e2e/netguard.e2e.mjs e2e/evidence.e2e.mjs e2e/a11y.e2e.mjs e2e/candidates.e2e.mjs e2e/demo.e2e.mjs e2e/position.e2e.mjs e2e/fov.e2e.mjs e2e/combine.e2e.mjs e2e/targets.e2e.mjs e2e/overlays.e2e.mjs e2e/motiontrack.e2e.mjs e2e/trustmap.e2e.mjs e2e/style_parity.e2e.mjs e2e/challenge.e2e.mjs e2e/design.e2e.mjs e2e/checks.e2e.mjs e2e/easy.e2e.mjs e2e/logo_feedback.e2e.mjs e2e/links.e2e.mjs e2e/stageb.e2e.mjs e2e/stagec.e2e.mjs e2e/stagea7.e2e.mjs e2e/save.e2e.mjs e2e/stagea8.e2e.mjs e2e/stageb0.e2e.mjs e2e/list_fixes.e2e.mjs e2e/sky.e2e.mjs e2e/front.e2e.mjs e2e/fooled.e2e.mjs e2e/classroom.e2e.mjs",
+    "test:e2e:monkey": "node --test e2e/monkey.e2e.mjs",
+    "test:e2e:personas": "node --test e2e/personas.e2e.mjs",
+    "test:e2e:offline": "node --test e2e/recovery.e2e.mjs e2e/netguard.e2e.mjs e2e/evidence.e2e.mjs e2e/a11y.e2e.mjs e2e/candidates.e2e.mjs e2e/demo.e2e.mjs e2e/position.e2e.mjs e2e/fov.e2e.mjs e2e/combine.e2e.mjs e2e/targets.e2e.mjs e2e/overlays.e2e.mjs e2e/motiontrack.e2e.mjs e2e/trustmap.e2e.mjs e2e/style_parity.e2e.mjs e2e/challenge.e2e.mjs e2e/design.e2e.mjs e2e/checks.e2e.mjs e2e/easy.e2e.mjs e2e/logo_feedback.e2e.mjs e2e/links.e2e.mjs e2e/stageb.e2e.mjs e2e/stagec.e2e.mjs e2e/stagea7.e2e.mjs e2e/save.e2e.mjs e2e/stagea8.e2e.mjs e2e/stageb0.e2e.mjs e2e/list_fixes.e2e.mjs e2e/sky.e2e.mjs e2e/front.e2e.mjs e2e/fooled.e2e.mjs e2e/classroom.e2e.mjs",
+    "test:e2e:overlays": "node --test e2e/overlays.e2e.mjs e2e/motiontrack.e2e.mjs e2e/trustmap.e2e.mjs e2e/style_parity.e2e.mjs e2e/challenge.e2e.mjs e2e/design.e2e.mjs e2e/checks.e2e.mjs e2e/easy.e2e.mjs e2e/logo_feedback.e2e.mjs e2e/links.e2e.mjs e2e/stageb.e2e.mjs e2e/stagec.e2e.mjs",
+    "test:e2e:style": "node --test e2e/style_parity.e2e.mjs",
+    "test:e2e:a11y": "node --test e2e/a11y.e2e.mjs",
+    "test:e2e:demo": "node --test e2e/demo.e2e.mjs",
+    "test:e2e:position": "node --test e2e/position.e2e.mjs",
+    "lighthouse": "node scripts/lighthouse_check.mjs",
+    "test:e2e:targets": "node --test e2e/targets.e2e.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.56.1",
+    "typescript": "5.6.3",
+    "vite": "6.4.6"
+  }
+}

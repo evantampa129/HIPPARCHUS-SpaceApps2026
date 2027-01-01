@@ -1,0 +1,148 @@
+// HIPPARCHUS: the Explore front door under the film: three stored answers, a guessing game that stays closed until asked for, and three steps.
+// Display only: nothing is measured here and nothing new is downloaded; a card opens the same stored analysis as before.
+import { useEffect, useState } from "react";
+import thumbs from "./caseThumbs.json";
+import { HOME_CASES } from "./Home";
+import { PLAIN_SENTENCES } from "./plain";
+import { Chip } from "./Chip";
+import type { Target } from "./api";
+
+const STEP_ICONS = [
+  <svg key="1" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" fill="none"><circle cx="24" cy="24" r="12" /><path d="M24 4v8M24 36v8M4 24h8M36 24h8" /></g></svg>,
+  <svg key="2" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><g stroke="currentColor" strokeWidth="2" fill="none"><rect x="5" y="10" width="22" height="22" rx="2" /><rect x="21" y="16" width="22" height="22" rx="2" /></g></svg>,
+  <svg key="3" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><g fill="currentColor"><rect x="8" y="26" width="8" height="14" /><rect x="20" y="16" width="8" height="24" /><rect x="32" y="6" width="8" height="34" opacity=".5" /></g></svg>,
+];
+const STEPS = [
+  ["Choose a star", "Type a name or pick one."],
+  ["We line up its photos", "We keep only the fair photos."],
+  ["You see the answer", "Brighter, fainter, or no change. Or a clear no."],
+];
+
+export function HowItWorks() {
+  return (
+    <section className="how" aria-labelledby="how-h" data-testid="how-it-works-steps">
+      <h2 id="how-h" className="cases-h">How it works</h2>
+      <ol className="how-steps">
+        {STEPS.map(([h, t], i) => (
+          <li key={h} className="card how-step"><span className="how-icon">{STEP_ICONS[i]}</span><b>{i + 1}. {h}</b><span>{t}</span></li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// The real pictures: two exposures from the stored SPHEREx cutouts (backend/scripts/make_case_thumbs.py). Never synthetic, never AI-made.
+type Thumb = { star: string; a: { file: string; date: string }; b: { file: string; date: string }; wavelength_um: number; detector: string; release: string; note: string; clean?: { a: string; b: string } };
+const THUMBS = thumbs.cases as unknown as Record<string, Thumb>;
+const IMG = import.meta.glob("./assets/cases/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const src = (file: string) => IMG[`./assets/cases/${file}`];
+/** The picture file of one side. Red marks (the pixels we ignore) are off by default on the home; a star without a clean file has no marks at all. */
+export const thumbFile = (t: Thumb, side: "a" | "b", marked: boolean): string => (!marked && t.clean ? t.clean[side] : t[side].file);
+export const IGNORED_LEGEND = "red = pixels we ignore";
+const ORDER = ["rw_aur", "wise0855", "barnard"];
+
+/** A slow before/after blink of the real RW Aurigae cutouts, labelled with the star and both dates. With reduced motion the two pictures sit side by side. */
+export function HeroBlink() {
+  const t = THUMBS.rw_aur;
+  const [loaded, setLoaded] = useState(false);   // until the real photo is there, a quiet placeholder keeps its place
+  const seen = (el: HTMLImageElement | null) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true); };
+  return (
+    <figure className="blink" data-testid="hero-blink">
+      <div className={`blink-stack${loaded ? "" : " skeleton"}`} data-testid={loaded ? undefined : "hero-skeleton"} onLoad={() => setLoaded(true)}>
+        <img className="blink-a" ref={seen} fetchPriority="high" decoding="async" src={src(thumbFile(t, "a", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.a.date}`} />
+        <img className="blink-b" loading="lazy" decoding="async" src={src(thumbFile(t, "b", false))} width="288" height="288" alt={`${t.star}, SPHEREx photo from ${t.b.date}, brighter`} />
+      </div>
+      <figcaption>{t.star} · SPHEREx photos from {t.a.date} and {t.b.date} · {t.wavelength_um.toFixed(2)} µm</figcaption>
+    </figure>
+  );
+}
+
+const SKIP_KEY = "hipparchus.astronomer.hidden";
+/** "Be the astronomer": two real photos, a guess, then the answer. No score and nothing is stored, except a browser preference to hide this box. */
+function Astronomer({ cases, targets, onOpen, busy }: { cases: typeof HOME_CASES; targets: Target[]; onOpen: (t: Target) => void; busy: boolean }) {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(SKIP_KEY) === "1"; } catch { return false; } });
+  const [i] = useState(() => Math.floor(Math.random() * Math.max(cases.length, 1)));
+  const [guess, setGuess] = useState<string | null>(null);
+  const c = cases[i], th = c && THUMBS[c.id], t = c && targets.find((x) => x.id === c.id);
+  if (hidden || !c || !th) return null;
+  const hide = () => { try { localStorage.setItem(SKIP_KEY, "1"); } catch { /* private mode */ } setHidden(true); };
+  return (
+    <section className="astronomer card" aria-labelledby="astro-h" data-testid="astronomer">
+      <h2 id="astro-h" className="cases-h">Be the astronomer</h2>
+      <p>Here are two photos of the same star, taken months apart. Did it change?</p>
+      <div className="thumbs">
+        <figure><img src={src(thumbFile(th, "a", false))} width="144" height="144" loading="lazy" alt={`A star, SPHEREx photo A`} /><figcaption>Photo A</figcaption></figure>
+        <figure><img src={src(thumbFile(th, "b", false))} width="144" height="144" loading="lazy" alt={`The same star, SPHEREx photo B`} /><figcaption>Photo B</figcaption></figure>
+      </div>
+      {guess === null ? (
+        <p className="astro-buttons">
+          {["It got brighter or fainter", "It looks the same", "I cannot tell"].map((g) => <button key={g} type="button" className="btn" data-testid="astro-guess" onClick={() => setGuess(g)}>{g}</button>)}
+          <button type="button" className="linkish" data-testid="astro-skip" onClick={hide}>Skip</button>
+        </p>
+      ) : (
+        <div role="status" data-testid="astro-answer">
+          <p><b>{th.star}.</b> {PLAIN_SENTENCES[c.id]}</p>
+          <p className="hint" data-testid="astro-ring">The ring marks where the star should be. Its bright pixels can sit a little off the ring. That is normal.</p>
+          <p><button type="button" className="btn" disabled={!t || busy} onClick={() => t && onOpen(t)}>Open this star</button> <button type="button" className="linkish" onClick={hide}>Do not show this again</button></p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// The cards of the stored stars. A card opens its answer through a link; the game below them stays closed until asked for.
+export function Gallery({ targets, surpriseFrom, onOpen, busy = false, storyHref, ready = true }: { targets: Target[]; surpriseFrom?: Target[]; onOpen: (t: Target) => void; busy?: boolean; storyHref?: string; ready?: boolean }) {
+  // "Surprise me" draws only from stars whose result this server stores (never a live run).
+  const pool = surpriseFrom ?? targets.filter((t) => !t.live);
+  const cases = ORDER.map((id) => HOME_CASES.find((c) => c.id === id)!).filter(Boolean);
+  const [marked, setMarked] = useState(false);   // "Show ignored pixels": the red marks are off until the visitor asks
+  const [playing, setPlaying] = useState(false);
+  // The placeholders appear only when the data is slow (a quarter of a second): a fast answer never flashes them.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { if (ready) { setSlow(false); return; } const t = window.setTimeout(() => setSlow(true), 250); return () => window.clearTimeout(t); }, [ready]);
+  const anyMarks = cases.some((c) => THUMBS[c.id]?.clean);
+  return (
+    <section id="pick-a-star" className="home-cases" aria-labelledby="gallery-h" data-testid="home-cases" tabIndex={-1}>
+      <h2 id="gallery-h" className="cases-h">Three stars, three answers</h2>
+      {anyMarks && (
+        <p className="ignored-toggle">
+          <label className="sky-check"><input type="checkbox" data-testid="show-ignored" checked={marked} onChange={(e) => setMarked(e.target.checked)} /> Show ignored pixels</label>
+          {marked && <span className="hint" data-testid="ignored-legend"> {IGNORED_LEGEND}</span>}
+        </p>
+      )}
+      <div className="cases" aria-busy={!ready}>
+        {!ready && slow && cases.map((c) => <div key={c.id} className="case card skeleton-card" data-testid={`skeleton-${c.id}`} aria-hidden="true"><span className="sk sk-img" /><span className="sk sk-line" /><span className="sk sk-line short" /></div>)}
+        {(ready || !slow) && cases.map((c) => {
+          const t = targets.find((x) => x.id === c.id);
+          const th = THUMBS[c.id];
+          const open = () => { if (t && !busy) onOpen(t); };
+          return (
+            // The whole card opens the case (a bigger target for a pointer); the link stays for the keyboard and for screen readers.
+            <article key={c.id} className="case card clickable" data-testid={`case-${c.id}`}
+              onClick={(e) => { if (!(e.target as HTMLElement).closest("button, a, input, label")) open(); }}>
+              <div className="thumbs" data-testid={`thumbs-${c.id}`}>
+                <figure><img src={src(thumbFile(th, "a", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.a.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.a.date}</figcaption></figure>
+                <figure><img src={src(thumbFile(th, "b", marked))} width="144" height="144" loading="lazy" alt={`${th.star}, SPHEREx photo from ${th.b.date}${marked && th.clean ? ", ignored pixels in red" : ""}`} /><figcaption>{th.b.date}</figcaption></figure>
+              </div>
+              <p className="hint case-source" data-testid={`case-source-${c.id}`}>SPHEREx {th.release} {th.detector} · {th.wavelength_um.toFixed(2)} µm · same scale</p>
+              <h3><Chip kind={c.kind} /></h3>
+              <p className="case-star" data-testid={`case-star-${c.id}`}>{c.star}</p>
+              <p className="case-key" data-testid={`case-key-${c.id}`}>{PLAIN_SENTENCES[c.id]}</p>
+              <p className="case-links">
+                <a href={`?star=${c.id}`} aria-disabled={!t || busy} aria-label={`Open the answer: ${c.title}`} onClick={(e) => { e.preventDefault(); open(); }}>Open the answer</a>
+                {c.id === "rw_aur" && storyHref && <a className="linkish" href={storyHref} data-testid="story-open-card">The story in 3 screens</a>}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+      <details className="more" data-testid="play-guess" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setPlaying(true); }}>
+        <summary>Play: guess before you see the answer</summary>
+        {playing && <>
+          <p className="surprise"><button type="button" className="btn" data-testid="surprise-me" disabled={busy || pool.length === 0} onClick={() => { const t = pool[Math.floor(Math.random() * pool.length)]; if (t) onOpen(t); }}>Surprise me</button></p>
+          <Astronomer cases={cases} targets={targets} onOpen={onOpen} busy={busy} />
+        </>}
+      </details>
+    </section>
+  );
+}
