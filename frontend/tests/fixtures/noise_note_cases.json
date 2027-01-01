@@ -1,0 +1,9 @@
+[
+  {"name": "RW Aur suggested pair: 18.5 sigma on photon noise, 3.6 with the central floor", "significance": 18.5, "significanceWithFloor": 3.6, "within": true, "kind": "allowance"},
+  {"name": "negative sign of the same pair", "significance": -18.5, "significanceWithFloor": -3.6, "within": true, "kind": "allowance"},
+  {"name": "photon noise itself below 5", "significance": 3.1, "significanceWithFloor": 2.0, "within": true, "kind": "noise"},
+  {"name": "exactly 5 on photon noise and 4.9 with the floor", "significance": 5.0, "significanceWithFloor": 4.9, "within": true, "kind": "allowance"},
+  {"name": "clear both ways: not inside the noise", "significance": 18.5, "significanceWithFloor": 7.2, "within": false, "kind": null},
+  {"name": "no floor number: stays 'noise'", "significance": 18.5, "significanceWithFloor": null, "within": true, "kind": "noise"},
+  {"name": "no significance at all: stays 'noise'", "significance": null, "significanceWithFloor": null, "within": true, "kind": "noise"}
+]

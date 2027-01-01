@@ -1,0 +1,4 @@
+date_utc,mjd,detector,wavelength_um,flux_mjy_per_sr_aperture_sum,flux_error_mjy_per_sr,m_ab,m_ab_error,flag,used
+2025-09-01T10:00:00.000,60900.4,SPHEREx-D1,1.0685,120.500000,1.50000000,15.2932,0.0135154,none,yes
+2025-09-02T10:00:00.000,60910.5,SPHEREx-D1,1.0685,130.250000,1.75000000,15.2087,0.0145876,none,yes
+2025-09-03T10:00:00.000,60920.6,SPHEREx-D1,1.0685,,,,,flagged pixels on the target,no
