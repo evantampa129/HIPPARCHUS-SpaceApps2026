@@ -30,9 +30,9 @@ def _texts():
     for f in sorted(set(FILES)):
         if exists(f):
             yield f, re.sub(r"<[^>]+>", " ", read(f) if f in ON_THE_PAGE else (ROOT / f).read_text(errors="ignore"))
-    z = zipfile.ZipFile(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")
-    yield "presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx", "\n".join(html.unescape(t) for n in sorted(z.namelist()) if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)
-                                                                     for t in re.findall(r"<a:t>([^<]*)</a:t>", z.read(n).decode("utf-8")))
+    for deck in ("presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx", "submission/original/HIPPARCHUS_AETHENOVA_FINAL.pptx"):   # both the new and the submitted slides
+        z = zipfile.ZipFile(ROOT / deck)
+        yield deck, "\n".join(html.unescape(t) for n in sorted(z.namelist()) if re.fullmatch(r"ppt/slides/slide\d+\.xml", n) for t in re.findall(r"<a:t>([^<]*)</a:t>", z.read(n).decode("utf-8")))
 
 
 def test_every_retired_value_is_labelled_as_history():
@@ -45,8 +45,9 @@ def test_every_retired_value_is_labelled_as_history():
     assert not bad, bad
 
 
+# RULE CHANGE (owner): the slides in use are the new seven short ones (test_new_deck.py). These rules are about the submitted slides, kept byte for byte.
 def test_the_current_counts_are_what_the_slides_and_the_credits_show():
-    z = zipfile.ZipFile(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")
+    z = zipfile.ZipFile(ROOT / "submission" / "original" / "HIPPARCHUS_AETHENOVA_FINAL.pptx")
     slides = " ".join(html.unescape(z.read(n).decode("utf-8")) for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n))
     assert "25/25" in slides and "36/36" in slides
     assert "25/25 robustness" in (ROOT / "video" / "credits.txt").read_text()

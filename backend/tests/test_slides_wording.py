@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DECK = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"
 # The PDF export of the final slide deck.
 PDF = ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pdf"
+# RULE CHANGE (owner): the slides in use are the new seven short ones (test_new_deck.py). These rules are about the submitted slides, kept byte for byte.
+SUBMITTED = ROOT / "submission" / "original" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"
+SUBMITTED_PDF = SUBMITTED.with_suffix(".pdf")
 # The bare word that makes an unqualified claim.
 BARE = re.compile(r"\bchanged\b", re.I)
 # Words that qualify a claim, so the line is acceptable.
@@ -24,10 +27,10 @@ def _violations(lines):
 
 
 # All paragraph texts of all text shapes in the slide deck.
-def _pptx_paragraphs():
+def _pptx_paragraphs(deck=SUBMITTED):
     from pptx import Presentation
     out = []
-    for slide in Presentation(str(DECK)).slides:
+    for slide in Presentation(str(deck)).slides:
         for sh in slide.shapes:
             if sh.has_text_frame:
                 out += [p.text for p in sh.text_frame.paragraphs]
@@ -38,13 +41,16 @@ def test_the_deck_text_never_says_rw_aur_changed_without_likely_or_not_confirmed
     paras = _pptx_paragraphs()
     assert any("RW Aur" in p for p in paras), "the deck text was not read"
     assert not _violations(paras)
+    assert not _violations(_pptx_paragraphs(DECK))   # the rule about unqualified claims holds for both decks
 
 
 @pytest.mark.skipif(shutil.which("pdftotext") is None, reason="pdftotext is not installed")
 def test_the_deck_pdf_never_says_rw_aur_changed_without_likely_or_not_confirmed():
-    txt = subprocess.run(["pdftotext", "-layout", str(PDF), "-"], capture_output=True, text=True, check=True).stdout
+    txt = subprocess.run(["pdftotext", "-layout", str(SUBMITTED_PDF), "-"], capture_output=True, text=True, check=True).stdout
     assert "RW Aur" in txt
     assert not _violations(txt.splitlines())
+    new = subprocess.run(["pdftotext", "-layout", str(PDF), "-"], capture_output=True, text=True, check=True).stdout
+    assert not _violations(new.splitlines())
 
 
 def test_the_check_itself_catches_a_bare_claim():

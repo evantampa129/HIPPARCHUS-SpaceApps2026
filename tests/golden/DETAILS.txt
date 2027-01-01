@@ -1252,6 +1252,8 @@ wavelength and flux of every exposure.
 
 ## What was submitted and what came later
 
+Newer versions of the film and the slides now use the public file names. The files that were submitted are kept byte for byte in `submission/original/`. The tests that check the sentences of the submitted slides now read them there. So do the byte, length and caption checks of the submitted film. Rules against retired numbers and unqualified claims are checked on both decks, and new tests check the seven new slides: every number comes from the evidence files, measurements say EXPERIMENTAL, RW Aurigae is never shown as confirmed, and the failed test, that we have not found Planet X and "Not NASA" are on them.
+
 The hackathon submission is the public `main` branch as it stood at the hackathon deadline (commit `53515c5` in the public repository's activity log). Everything added after it is an experimental continuation, and that includes the current film, the later tests and most of this page. Commit dates in this repository were set artificially and do not show when work was done; the activity log of the public repository is the record.
 
 <!-- doc:submission -->
