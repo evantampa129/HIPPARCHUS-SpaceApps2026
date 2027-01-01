@@ -164,7 +164,7 @@ describe("first screen: five stars and their films (offline)", () => {
     await shows(page, "RW Aurigae");
     await page.getByTestId("since-2010").click();
     await page.getByTestId("motion-first-last").waitFor();
-    assert.match(await page.getByTestId("since-more").innerText(), /More years are on their way/);
+    assert.match(await page.getByTestId("since-more").innerText(), /More years are on their way\. This can take about a minute/);
     await page.getByTestId("motion-play").click();
     await page.getByRole("button", { name: /^2024 · WISE$/ }).click();
     finish();

@@ -48,7 +48,7 @@ export default function OldPictures({ film, label }: { film: Film; label: string
   const pictures = old ? old.frames : early;
   if (!pictures.length) {
     if (error) return <p className="warn" role="alert" data-testid="since-error">{error} {retry}</p>;
-    if (!old) return <p className="hint" role="status" data-testid="since-busy">{busy}</p>;
+    if (!old) return <p className="hint" role="status" data-testid="since-busy">{busy} This can take about a minute.</p>;
     return <p className="warn" data-testid="since-none">WISE has no picture of this position.</p>;
   }
   const motion: Motion = {
@@ -60,7 +60,7 @@ export default function OldPictures({ film, label }: { film: Film; label: string
   return (
     <>
       <MotionFilm key={`${film.ra},${film.dec},${film.fov_arcmin},${turn}`} given={motion} />
-      {!old && !error && <p className="hint" role="status" data-testid="since-more">More years are on their way. {busy}</p>}
+      {!old && !error && <p className="hint" role="status" data-testid="since-more">More years are on their way. This can take about a minute. {busy}</p>}
       {error && <p className="warn" role="alert" data-testid="since-error">{error} {retry}</p>}
       {old?.partial && <p className="warn" data-testid="since-partial">Some years could not be downloaded just now.</p>}
     </>
