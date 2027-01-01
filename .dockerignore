@@ -1,0 +1,10 @@
+# Held-back files (see .gitignore): a docker build from a working copy must not put them in an image.
+submission/benchmark/*_PROTECTED.json
+submission/PUBLIC_RELEASE_AUDIT.md
+submission/public_deployment_plan.md
+submission/benchmark/calibration_coverage_v3.json
+submission/benchmark/calibration_coverage_v3_before_review.json
+submission/benchmark/calibration_experiment_feasibility.json
+submission/benchmark/calibration_experiment_protocol_v1.json
+submission/benchmark/calibration_photometric_feasibility.json
+submission/benchmark/independent_field_candidates.json
