@@ -74,7 +74,7 @@ Every value comes from a stored evidence file in `submission/evidence/`; nothing
 | random.planned | 30 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, slides, app |
 | random.sampled | 17 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, app |
 | random.no_usable | 14 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, app, portal |
-| random.valid_pairs | 1 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, app, portal |
+| random.valid_pairs | 1 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, slides, app, portal |
 | random.changed | 0 | `random_search_summary.json` | experimental_real_observation | README/DETAILS, Judge Mode, report, slides, app, portal |
 | external.window_days | ±10 days | `external_check_rw_aur.json` | experimental_real_observation | README/DETAILS |
 | external.neighbour_percent | 57% | `external_check_rw_aur.json` | experimental_real_observation | README/DETAILS, Judge Mode, app |

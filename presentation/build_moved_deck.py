@@ -87,11 +87,12 @@ def symbol(slide):
 
 
 def film_frame(name, index):
-    frames = json.loads((APP / "public" / "motion" / f"{name}.json").read_text())["frames"]
+    """One picture of a film, and where its published motion puts the object (percent of the picture)."""
+    frame = json.loads((APP / "public" / "motion" / f"{name}.json").read_text())["frames"][index]
     from PIL import Image
     png = io.BytesIO()
-    Image.open(io.BytesIO(base64.b64decode(frames[index]["image"].split(",", 1)[1]))).save(png, "PNG")
-    return png
+    Image.open(io.BytesIO(base64.b64decode(frame["image"].split(",", 1)[1]))).save(png, "PNG")
+    return png, frame["at"]
 
 
 def screen(name):
@@ -101,10 +102,16 @@ def screen(name):
 # 1
 s = new_slide("Something moved")
 for n, (index, year) in enumerate(((0, "1950"), (-1, "2026"))):
-    picture(s, film_frame("barnard", index), 1.6 + n * 5.4, 1.45, 4.7, 4.7)
-    text(s, year, 1.6 + n * 5.4, 6.15, 4.7, 0.5, 28, bold=True)
-text(s, "Barnard's Star on real survey pictures.", 0.4, 6.75, 12.5, 0.5, 20, MUTED)
-text(s, "evantampa129-hipparchus.hf.space", 0.4, 0.2, 12.5, 0.4, 14, MUTED)
+    png, at_star = film_frame("barnard", index)
+    shown = picture(s, png, 1.6 + n * 5.4, 1.35, 4.7, 4.7)
+    ring = int(shown.width * 0.1)
+    mark = s.shapes.add_shape(MSO_SHAPE.OVAL, shown.left + int(shown.width * at_star["x"] / 100) - ring // 2,
+                              shown.top + int(shown.height * at_star["y"] / 100) - ring // 2, ring, ring)
+    mark.fill.background()
+    mark.line.color.rgb, mark.line.width = ACC, Pt(2.5)
+    text(s, year, 1.6 + n * 5.4, 6.0, 4.7, 0.5, 28, bold=True)
+text(s, "Barnard's Star on real survey pictures.", 0.4, 6.5, 12.5, 0.45, 20, MUTED)
+text(s, "evantampa129-hipparchus.hf.space", 0.4, 7.0, 12.5, 0.4, 14, MUTED)
 symbol(s)
 hidden(s, "OUR STORY: to be written by the team.")
 
@@ -139,18 +146,20 @@ for point in points:
     x, y = at(point)
     dot(s, x - Inches(0.07), y - Inches(0.07), Inches(0.14), WARM)
 for year in (1950, 2026):
-    text(s, str(year), at({"year": year, "moved": 0})[0] / 914400 - 0.6, 6.65, 1.2, 0.4, 16, MUTED)
+    text(s, str(year), at({"year": year, "moved": 0})[0] / 914400 - 0.6, 6.6, 1.2, 0.35, 16, MUTED)
+text(s, "We have not found Planet X.", 0.4, 7.0, 12.5, 0.4, 16, MUTED)
 
 # 5
+moved, runs, limit = found["failed"]["shuffled"]
 s = new_slide("What failed")
-picture(s, screen("moved_6_failed"), 0.6, 1.35, 12.1, 4.55)
-text(s, "Our improved asteroid search failed its test.", 0.4, 6.1, 12.5, 0.6, 24)
-text(s, "We have not found Planet X.", 0.4, 6.75, 12.5, 0.5, 20, MUTED)
+text(s, f"{moved} of {runs:,} shuffled runs still found a moving object.", 1.2, 1.9, 10.9, 2.4, 54, bold=True)
+text(s, f"Our limit was {limit}%.", 1.2, 4.45, 10.9, 0.9, 44, WARM, bold=True)
+text(s, "It failed its test.", 0.4, 6.1, 12.5, 0.6, 28)
 
 # 6
 s = new_slide("Who it helps")
-picture(s, screen("moved_5_help"), 0.6, 1.4, 12.1, 4.9)
-text(s, "Students aged 15 to 18, teachers, amateur astronomers.", 0.4, 6.4, 12.5, 0.6, 24)
+for n, (who, what) in enumerate((("Students 15 to 18", "test a change."), ("Teachers", "play it with a class."), ("Amateur astronomers", "check any position."))):
+    text(s, f"{who}: {what}", 0.6, 2.0 + n * 1.45, 12.1, 0.8, 36, ACC if n == 1 else FG, bold=True)
 hidden(s, "USER TESTS: to be filled in by the team.")
 
 # 7

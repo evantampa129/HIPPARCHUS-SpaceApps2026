@@ -37,7 +37,8 @@ def test_every_number_on_the_slides_is_read_from_the_evidence():
     allowed.add(str(_load("frontend/public/fooled/data.json")["refused"]["percent"]))
     audience = re.search(r"Students aged (\d+) to (\d+)", (ROOT / "frontend" / "src" / "App.tsx").read_text())
     allowed |= set(audience.groups())
-    text = NAMES.sub(" ", "\n".join(_slides()))
+    allowed |= {str(n) for n in found["failed"]["shuffled"]}
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", NAMES.sub(" ", "\n".join(_slides())))
     shown = re.findall(r"\d+(?:\.\d+)?", text)
     assert shown, "no numbers were read"
     assert [n for n in shown if n not in allowed] == []
