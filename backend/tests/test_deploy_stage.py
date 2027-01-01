@@ -83,13 +83,13 @@ def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
     for name in ("LICENSE", ".gitignore", "backend/pyproject.toml", "backend/scripts", "backend/hipparchus",
                  "data/manifests", "submission/evidence", "submission/bundles", "frontend/src", "frontend/public",
                  "frontend/index.html", "frontend/combine-host.html", "frontend/package.json", "frontend/package-lock.json",
-                 "frontend/tsconfig.json", "frontend/vite.config.ts"):
+                 "frontend/tsconfig.json", "frontend/vite.config.ts", "docs/img", "docs/details.html", "report/figures"):
         if (ROOT / name).is_dir():
             shutil.copytree(ROOT / name, repo / name, ignore=shutil.ignore_patterns("__pycache__"))
         else:
             shutil.copyfile(ROOT / name, repo / name)
     for name in ("deploy_space.sh", "constraints.txt", "cutouts_manifest.json", "Dockerfile", "Dockerfile.live",
-                 ".dockerignore", "space_README.md", "space_README_live.md"):
+                 ".dockerignore", "space_README.txt", "space_README_live.txt"):
         shutil.copyfile(ROOT / "deploy" / name, repo / "deploy" / name)
     benchmark = repo / "submission/benchmark"
     benchmark.mkdir()
@@ -108,6 +108,20 @@ def test_files_that_gitignore_holds_back_are_not_staged(tmp_path):
         assert r.returncode == 0, r.stderr[-500:]
         assert not [p for p in planted if (target / p).exists()], mode
         assert (target / "submission" / "benchmark" / "manifest.json").is_file()
+
+
+def test_a_preview_says_so_on_the_page_and_never_reaches_the_public_space(tmp_path):
+    env = {"PATH": "/usr/bin:/bin", "HIPPARCHUS_PREVIEW": "1", "HIPPARCHUS_DRY_RUN": "1"}
+    script = str(ROOT / "deploy" / "deploy_space.sh")
+    target = tmp_path / "preview"
+    r = subprocess.run(["bash", script, "--stage", str(target)], capture_output=True, text=True, env=env, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    assert "Preview, not the submitted version</div></body>" in (target / "frontend" / "index.html").read_text()
+    readme = (target / "README.md").read_text()
+    assert "**Preview, not the submitted version.**" in readme and "short_description: Preview, not the submitted version." in readme
+    assert "Preview, not the submitted" not in (ROOT / "frontend" / "index.html").read_text()
+    text = (ROOT / "deploy" / "deploy_space.sh").read_text()
+    assert '"$REPO" == evantampa129/hipparchus ]]; then echo "refusing' in text
 
 
 def test_the_live_image_copies_what_the_routes_read_and_names_the_target_directory():

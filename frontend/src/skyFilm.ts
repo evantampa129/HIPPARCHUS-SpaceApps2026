@@ -1,4 +1,4 @@
-// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 // HIPPARCHUS: the sky film's data and the small decisions behind its player, kept out of React so they can be tested.
 // Pipeline stage: Explain (display only). Inputs: /api/sky/frames or a prepared /sky/<id>.json. Outputs: what the player shows.
 

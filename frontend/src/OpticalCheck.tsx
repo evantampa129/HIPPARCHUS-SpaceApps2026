@@ -6,7 +6,6 @@ import { typo } from "./typography";
 import { OPTICAL_VS_INFRARED_NOTE } from "./magnitude";
 import { OpticalCheck as Optical, opticalPoints, opticalSentence, validOptical } from "./opticalCheck";
 
-// Loads and shows the stored comparison with the outside ASAS-SN light curve.
 export default function OpticalCheck({ id }: { id: string }) {
   const [o, setO] = useState<Optical | null>(null);
   useEffect(() => {

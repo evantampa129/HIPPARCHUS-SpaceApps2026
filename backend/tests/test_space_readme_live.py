@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 # Text of the live Space README.
-TEXT = (Path(__file__).resolve().parents[2] / "deploy" / "space_README_live.md").read_text()
+TEXT = (Path(__file__).resolve().parents[2] / "deploy" / "space_README_live.txt").read_text()
 
 
 def test_frontmatter_is_valid_for_a_docker_space():

@@ -127,6 +127,6 @@ def test_the_hero_is_one_source_for_the_app_and_judge_mode_and_the_aethenova_log
         assert slogan.lower() not in html.lower(), f"Judge Mode must not carry the slogan {slogan!r}"
     assert html.count("class='brand'") == 1, "the logo must appear once in the Judge Mode header"
     assert "url(" not in css and "<image" not in svg, "the hero must not use a raster image"
-    for name in ("space_README.md", "space_README_live.md"):
+    for name in ("space_README.txt", "space_README_live.txt"):
         text = (ROOT / "deploy" / name).read_text()
         assert "docs/img/aethenova-logo_ai.png" in text and "banner" not in text.lower() and "AI-generated" in text.split("**HIPPARCHUS**")[0] + text[:900], name

@@ -55,7 +55,6 @@ export function apertureMicroJy(sumMJyPerSr: number | null | undefined, srPerPix
   return Number.isFinite(v) ? v : null;
 }
 
-// The real minus sign used in signed magnitudes.
 const MINUS = "\u2212";
 /** A signed magnitude with a real minus sign and two decimals (three below 0.1): "−1.02", "+0.25", "+0.025". */
 export function fmtSigned(m: number): string {

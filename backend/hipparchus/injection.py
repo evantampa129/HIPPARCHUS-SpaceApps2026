@@ -102,13 +102,12 @@ def real_source_catalog(image, bad, variance, nsigma: float = 3.0) -> np.ndarray
     We want injections away from real sources, so we mask generously: 3 sigma instead of 5, edge 0 so that sources
     near the border are also known. Returns an (n, 2) array (possibly empty).
     """
-    # We detect at a low threshold with and without the variance map so that faint real sources are also kept away from injections.
+    # A low threshold, with and without variance, keeps faint real sources away from injections too.
     found = (D.detect_sources(image, bad, nsigma=nsigma, edge=0, variance=variance)
              + D.detect_sources(image, bad, nsigma=nsigma, edge=0))
     return np.array([[s["x"], s["y"]] for s in found], float).reshape(-1, 2)
 
 
-# KD-tree of the points, or None when there are none.
 def _tree(xy):
     xy = np.asarray(xy, float).reshape(-1, 2)
     return cKDTree(xy) if len(xy) else None
@@ -132,7 +131,7 @@ def draw_positions(rng, shape, bad, real_xy, k: int, *, edge: float = D.EDGE_PX,
     for _ in range(max_tries):
         if len(out) >= k:
             break
-        # We draw a candidate uniformly and keep it only if every clearance rule holds; we never relax a rule to fill the quota.
+        # We never relax a clearance rule to fill the quota.
         x, y = float(rng.uniform(edge, nx - 1 - edge)), float(rng.uniform(edge, ny - 1 - edge))
         d_bad = float(t_bad.query([x, y])[0]) if t_bad is not None else math.inf
         if bad_range is None:
@@ -180,7 +179,7 @@ def inject_psf(image, variance, bad, x, y, unit, snr: float, shot_k: float, rng,
     err = photometry(image, variance, bad_s, x, y)["flux_err"]
     if not np.isfinite(err):
         return None
-    # We iterate because the reported error grows with the source's own shot variance, which depends on the flux we set.
+    # The reported error includes the source's shot variance, which depends on the flux we set, so we iterate.
     ap_sum = float(unit[ap].sum())
     for _ in range(n_iter if shot_k > 0 else 0):
         sig = unit * (snr * err / ap_sum)
@@ -289,7 +288,6 @@ def truths(signal, x: float, y: float) -> dict:
     return {"ap": float(signal[ap].sum()), "v2": float((w * signal).sum()), "epsf": float(signal.sum())}
 
 
-# Features of the detection matched to an injected position, or a not-detected marker.
 def _feat(s: dict | None, x: float, y: float) -> dict:
     if s is None:
         return {"det": False}
@@ -665,7 +663,6 @@ def label_ratio_quartiles(rows: list[dict], levels) -> dict:
     return out
 
 
-# Standardised deviation of one method's result in a row, or NaN if it is missing.
 def _z_row(r, method, null=False):
     a = (r.get("null") or {}).get(method) if null else r.get(method)
     if not a or a[0] is None or not a[1]:

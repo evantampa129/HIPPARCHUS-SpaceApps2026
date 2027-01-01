@@ -8,9 +8,10 @@ ROOT = Path(__file__).resolve().parents[2]
 pptx = pytest.importorskip("pptx")
 
 
-# All text of the final deck, checked to have seven slides.
+# RULE CHANGE (owner): the slides in use are the new seven short ones (test_new_deck.py). These rules are about the submitted slides, kept byte for byte.
+# All text of the submitted deck, checked to have seven slides.
 def _text() -> str:
-    prs = pptx.Presentation(str(ROOT / "presentation" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
+    prs = pptx.Presentation(str(ROOT / "submission" / "original" / "HIPPARCHUS_AETHENOVA_FINAL.pptx"))
     assert len(prs.slides) == 7
     return "\n".join(sh.text_frame.text for s in prs.slides for sh in s.shapes if sh.has_text_frame)
 

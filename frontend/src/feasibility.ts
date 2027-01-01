@@ -78,7 +78,6 @@ export function displacement(au: number, gapDays: number, startPhase = 0, target
   return { parallaxArcsec, orbitalArcsec, actualArcsec, maxArcsec, actualPx: actualArcsec / PIXEL_ARCSEC, maxPx: maxArcsec / PIXEL_ARCSEC, projection: dEarth / 2 };
 }
 
-// What the two sliders produce: wording for the motion and the flux, and a level.
 export type Verdict = { disp: Displacement; motion: string; stays: boolean; inAperture: boolean; flux: string; level: "caught" | "borderline" | "missed"; summary: string };
 /** "1 day", "2 days". */
 export const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;

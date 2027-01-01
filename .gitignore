@@ -160,5 +160,8 @@ data/cache_random_search/
 # A link to a cache kept elsewhere is not matched by a folder rule.
 /data/cache
 
-# The filled result form of ./replicate.sh
+# The filled result form of ./deploy/replicate.sh
 replication_result.md
+# Copied or recorded when the film is built
+video/remotion/public/manim/
+video/remotion/public/rec/app.mp4

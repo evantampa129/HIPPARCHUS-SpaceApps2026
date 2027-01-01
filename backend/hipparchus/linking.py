@@ -141,13 +141,11 @@ def k_from_miss_prob(p: float) -> float:
 # Geometry
 # ---------------------------------------------------------------------------
 
-# Unit vectors on the sky for positions in degrees.
 def radec_to_unit(ra_deg, dec_deg) -> np.ndarray:
     ra, dec = np.radians(np.asarray(ra_deg, float)), np.radians(np.asarray(dec_deg, float))
     return np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], axis=-1)
 
 
-# Right ascension and declination in degrees for unit vectors.
 def unit_to_radec(u) -> tuple[np.ndarray, np.ndarray]:
     u = np.asarray(u, float)
     n = np.linalg.norm(u, axis=-1)
@@ -162,7 +160,6 @@ def angle_arcsec(u, v) -> np.ndarray:
     return 2.0 * np.arcsin(np.clip(c / 2.0, 0.0, 1.0)) * ARCSEC_PER_RAD
 
 
-# Straight-line distance between two unit vectors for an angle in arcseconds.
 def _chord(theta_arcsec):
     return 2.0 * np.sin(np.minimum(np.asarray(theta_arcsec, float) / ARCSEC_PER_RAD, math.pi) / 2.0)
 
@@ -299,11 +296,9 @@ class Detections:
     source_id: np.ndarray
     obs_xyz_km: np.ndarray
 
-    # Number of detections.
     def __len__(self):
         return len(self.det_id)
 
-    # Subset of the detections at the given indices.
     def take(self, idx) -> Detections:
         idx = np.asarray(idx, int)
         return Detections(*(getattr(self, f)[idx] for f in self.__dataclass_fields__))
@@ -344,8 +339,7 @@ def make_detections(*, det_id, ra, dec, mjd_utc, sigma_arcsec, exposure_id, dete
     order = np.lexsort((det_id, exp, mjd))
     d = Detections(det_id[order], ra[order], dec[order], mjd[order], sig[order], exp[order], detc[order],
                    src[order], obs[order])
-    # We check that an exposure has a single time: the edge rule (different
-    # exposures, strictly later time) relies on it.
+    # The edge rule needs different exposures with strictly later times, so each exposure must have one time.
     for e in np.unique(d.exposure_id):
         t = d.mjd_utc[d.exposure_id == e]
         if (t.max() - t.min()) * 86400.0 > epoch_tol_s:
@@ -358,16 +352,11 @@ def make_detections(*, det_id, ra, dec, mjd_utc, sigma_arcsec, exposure_id, dete
 # Parameters and results
 # ---------------------------------------------------------------------------
 
-# We use 0.4 arcsec as a model-error ALLOWANCE, not as a measured astrometric
-# error. The number came from the field-star statistic floor_arcsec_bright_snr_ge_20
-# (0.398" in the Kleopatra field, dominated by S/N 20-50 stars), but what it
-# absorbs for a mover in the observed frame is the un-modelled spacecraft
-# parallax (~0.5" rms); the mover-vs-Horizons residual is ~0.17". With the
-# parallax removed by link_distance_grid we use 0.15".
+# A model-error ALLOWANCE, not a measured astrometric error. It matches the 0.398" floor of the bright stars in the
+# Kleopatra field; for a mover it absorbs the spacecraft parallax (with parallax removed we use 0.15").
 SPHEREX_SYSTEMATIC_FLOOR_ARCSEC = 0.4
-# We take the default acceleration scale from two-body geometry: main-belt
-# objects at quadrature curve by ~0.03"/h^2 on the sky (the Horizons track of
-# (216) Kleopatra over 75 h gives 0.031"/h^2).
+# From two-body geometry: main-belt objects at quadrature curve about 0.03"/h^2 on the sky
+# ((216) Kleopatra gives 0.031"/h^2).
 MAIN_BELT_ACCEL_SIGMA_ARCSEC_H2 = 0.03
 
 
@@ -419,11 +408,8 @@ class LinkParams:
             raise ValueError("need epoch_tol_s < dt_min_hours < dt_max_hours")
         if self.accel_sigma_arcsec_h2 < 0:
             raise ValueError("accel_sigma_arcsec_h2 must be >= 0")
-        # We need 5 nodes whenever the acceleration is free: over 30-48 h gaps the
-        # prior allows +-25-35", so a quadratic passes through almost any 4 points
-        # and pure-clutter 4-chains are accepted at ~0.22-0.28 per synthetic
-        # 0.25 deg^2 control field (rate ~ clutter^4). With 5 nodes the
-        # semi-analytic rate is ~1e-4 per field.
+        # With free acceleration a quadratic passes through almost any 4 points over 30-48 h gaps, so we need 5:
+        # clutter 4-chains pass at about 0.22-0.28 per synthetic control field, 5 nodes at about 1e-4.
         need = 5 if self.accel_sigma_arcsec_h2 > 0 else 4
         if self.min_detections is None:
             object.__setattr__(self, "min_detections", need)
@@ -496,7 +482,6 @@ class Tracklet:
     def rate_arcsec_h(self):
         return math.hypot(self.rate_ra_cosdec_arcsec_h, self.rate_dec_arcsec_h)
 
-    # The tracklet as a plain dictionary with its total rate.
     def as_dict(self):
         d = asdict(self)
         d["rate_arcsec_h"] = self.rate_arcsec_h
@@ -537,15 +522,12 @@ class LinkResult:
 # Spatial index: candidate pairs (i < j in canonical order) within a per-point radius
 # ---------------------------------------------------------------------------
 
-# Pairs of detections closer than the radius, found with a k-d tree.
 def _pairs_kdtree(u, radius_arcsec):
     tree = cKDTree(u)
-    # We add a relative margin of 1e-9 to the chord so that rounding in the
-    # tree never drops a pair the exact test in candidate_pairs would keep.
+    # A tiny margin so that rounding in the tree never drops a pair the exact test would keep.
     chord = _chord(radius_arcsec) * (1 + 1e-9) + 1e-15
     if chord.max() <= 2.0 * np.median(chord):
-        # We use one fixed-radius pair query (C loop, array output) when the
-        # radii are similar; the superset is at most ~4x the area of the exact one.
+        # One fixed-radius query is fast when the radii are similar.
         pr = tree.query_pairs(float(chord.max()), output_type="ndarray")
         return pr[:, 0], pr[:, 1]
     nb = tree.query_ball_point(u, r=chord, return_sorted=False)
@@ -556,7 +538,6 @@ def _pairs_kdtree(u, radius_arcsec):
     return i[keep], j[keep]
 
 
-# Pairs of detections closer than the radius, found with a HEALPix grid.
 def _pairs_healpix(u, radius_arcsec):
     import astropy.units as un
     from astropy_healpix import HEALPix
@@ -565,16 +546,14 @@ def _pairs_healpix(u, radius_arcsec):
         return np.empty(0, int), np.empty(0, int)
     ra, dec = unit_to_radec(u)
     med = float(np.median(radius_arcsec)) if n else 1.0
-    # We pick the finest nside whose pixels are still about as large as the
-    # typical search radius, so one cone touches a handful of pixels.
+    # Pixels about as large as the search radius, so one cone touches only a handful.
     nside = 1
     while nside < 2 ** 20 and HEALPix(nside=nside * 2).pixel_resolution.to(un.arcsec).value >= med:
         nside *= 2
     hp = HEALPix(nside=nside, order="nested")
     pix = np.asarray(hp.lonlat_to_healpix(ra * un.deg, dec * un.deg))
-    # cone_search returns pixels whose CENTRE is inside the cone (checked: not
-    # inclusive). We therefore widen every cone by the largest distance between
-    # an occupied point and its own pixel centre, computed exactly from the data.
+    # cone_search returns only pixels whose centre is inside, so we widen every cone by the largest
+    # distance from a point to its own pixel centre.
     clon, clat = hp.healpix_to_lonlat(pix)
     pad = float(angle_arcsec(u, radec_to_unit(clon.to(un.deg).value, clat.to(un.deg).value)).max())
     order = np.argsort(pix, kind="stable")
@@ -600,10 +579,9 @@ def _pairs_healpix(u, radius_arcsec):
     return i[o], j[o]
 
 
-# Pairs of detections closer than the radius, found by testing all pairs in blocks.
 def _pairs_allpairs(u, radius_arcsec, chunk=None):
     n = len(u)
-    # We bound the temporary block to about 4e6 pairs (~100 MB of float64).
+    # About 4e6 pairs per block keeps memory near 100 MB.
     chunk = chunk or max(1, int(4_000_000 // max(n, 1)))
     ii, jj = [], []
     for a in range(0, n, chunk):
@@ -626,7 +604,7 @@ def candidate_pairs(u, radius_arcsec, method="kdtree"):
     all of them, so the three methods must return identical arrays (tested).
     """
     radius_arcsec = np.asarray(radius_arcsec, float)
-    # We return empty index arrays for zero points, because the KD-tree radius bound takes a maximum over an empty array.
+    # The KD-tree path takes a maximum, which fails on an empty array.
     if len(u) == 0:
         if method not in ("kdtree", "healpix", "allpairs"):
             raise ValueError(method)
@@ -650,11 +628,9 @@ def candidate_pairs(u, radius_arcsec, method="kdtree"):
 # Preprocessing: duplicates, stationary sources, visits
 # ---------------------------------------------------------------------------
 
-# Groups of connected items from a list of links, using union-find.
 def _union_find(n, i, j):
     parent = np.arange(n)
 
-    # Union-find lookup with path compression.
     def find(a):
         while parent[a] != a:
             parent[a] = parent[parent[a]]
@@ -682,8 +658,7 @@ def merge_duplicates(det: Detections, t_tt, u, sig, p: LinkParams):
     k = k_from_miss_prob(p.duplicate_miss_prob)
     smax = float(sig.max()) if n else 0.0
     i, j = candidate_pairs(u, k * np.sqrt(sig ** 2 + smax ** 2), p.index)
-    # We merge two detections only if their epochs agree and their separation is within k combined sigmas,
-    # so the chance of splitting a true duplicate is set by duplicate_miss_prob rather than a fixed radius.
+    # The limit scales with the combined sigma, so duplicate_miss_prob sets the risk of splitting a true duplicate.
     ok = (np.abs(t_tt[j] - t_tt[i]) * 86400.0 <= p.epoch_tol_s) & \
          (angle_arcsec(u[i], u[j]) <= k * np.sqrt(sig[i] ** 2 + sig[j] ** 2))
     root = _union_find(n, i[ok], j[ok])
@@ -691,8 +666,7 @@ def merge_duplicates(det: Detections, t_tt, u, sig, p: LinkParams):
     order = np.lexsort((det.det_id, sig, root))
     r_sorted = root[order]
     first = np.r_[True, r_sorted[1:] != r_sorted[:-1]]
-    # We sort by (group, sigma, det_id), so the first member of each group is
-    # its representative: smallest sigma, ties by det_id.
+    # The first of each sorted group represents it: smallest sigma, then det_id.
     leader = order[first][np.cumsum(first) - 1]
     rep[order] = leader
     return rep
@@ -716,9 +690,9 @@ def combine_duplicates(rep, u, sigma_formal, systematic):
     uc = u.copy()
     uc[has] = acc[has] / np.linalg.norm(acc[has], axis=1)[:, None]
     sf = sigma_formal.copy()
-    # We combine members by inverse-variance weights, so the formal error is 1/sqrt(sum of weights).
+    # Inverse-variance weights.
     sf[has] = 1.0 / np.sqrt(wsum[has])
-    # We add the systematic floor in quadrature because it does not average down with more members.
+    # The systematic floor does not average down with more members.
     return uc, np.sqrt(sf ** 2 + systematic ** 2)
 
 
@@ -787,8 +761,7 @@ def edge_mask(i, j, t_tt, u, sig, exposure, p: LinkParams):
     dt = (t_tt[j] - t_tt[i]) * 24.0
     s = np.sqrt(sig[i] ** 2 + sig[j] ** 2)
     ang = angle_arcsec(u[i], u[j])
-    # We widen the bound by the acceleration a path may have accumulated over
-    # the gap (k * accel_sigma * dt^2 / 2): over a 30 h gap this is ~50".
+    # A path may curve over a long gap (about 50" over 30 h), so we widen the bound.
     curv = p.k_edge * p.accel_sigma_arcsec_h2 * dt ** 2 / 2.0
     return ((dt >= p.dt_min_hours) & (dt <= p.dt_max_hours) & (exposure[i] != exposure[j])
             & (ang <= p.v_max_arcsec_h * dt + p.k_edge * s + curv)
@@ -801,8 +774,7 @@ def build_edges(t_tt, u, sig, exposure, p: LinkParams, method=None):
     if n == 0:
         return np.empty(0, int), np.empty(0, int)
     span_h = np.minimum(p.dt_max_hours, (t_tt.max() - t_tt) * 24.0)
-    # We search from each detection with the largest radius any LATER partner
-    # could need: v_max * dt + k * sqrt(s_i^2 + s_max^2) + k * accel * dt^2 / 2.
+    # The radius must cover the farthest any LATER partner could be.
     rad = p.v_max_arcsec_h * span_h + p.k_edge * np.sqrt(sig ** 2 + sig.max() ** 2) \
         + p.k_edge * p.accel_sigma_arcsec_h2 * span_h ** 2 / 2.0
     i, j = candidate_pairs(u, rad, method or p.index)
@@ -837,7 +809,7 @@ def triple_ok_matrix(h, i, js, t_tt, u, sig, p: LinkParams):
     a, b = dt1[:, None], dt2[None, :]
     # We propagate the position errors of the three points into the velocity difference of the two legs.
     sv2 = (sig[h][:, None] / a) ** 2 + (sig[i] * (1 / a + 1 / b)) ** 2 + (sig[js][None, :] / b) ** 2
-    # We allow for real acceleration (parallax, curvature) as an extra variance so true movers are not rejected.
+    # Real acceleration (parallax, curvature) adds variance, so true movers are not rejected.
     sv2 = sv2 + (p.accel_sigma_arcsec_h2 * (a + b) / 2.0) ** 2
     return dv <= p.k_triple * np.sqrt(sv2)
 
@@ -911,7 +883,6 @@ def enumerate_paths(src, dst, ptr, pred, L):
 # Motion model: linear + acceleration with a Gaussian prior
 # ---------------------------------------------------------------------------
 
-# Design matrix of the motion fit: position and rate, plus acceleration when it has a prior.
 def _design(h, accel_sigma):
     h = np.asarray(h, float)
     X = np.empty(h.shape + (3 if accel_sigma > 0 else 2,))
@@ -1073,10 +1044,8 @@ def grow_paths(t_tt, u, sig, src, dst, p: LinkParams, keep_min: int | None = Non
     paths, n_exp = set(), 0
     L = keep_min or p.min_detections
     stack = []
-    # First extension of every seed edge (h -> j), batched per middle node j:
-    # most seeds die here. For these 2-point fits we use the tangent plane at j
-    # and time from t_j (the scalar loop below uses the first node); the gate
-    # value differs only by the gnomonic distortion, O(theta^2) relative.
+    # Most seeds die at the first extension, so we batch it per middle node. The tangent plane at that node
+    # differs from the scalar loop only by a small gnomonic distortion.
     in_order = np.lexsort((src, dst))
     in_ptr = np.searchsorted(dst[in_order], np.arange(n + 1))
     for j in range(n):
@@ -1151,7 +1120,6 @@ def _next_epochs(cand, tc, ok, tol, skips, max_skips):
     return out
 
 
-# Sky position of a point on the tangent plane around a unit vector.
 def _from_tangent(u0, x, y):
     ra0, dec0 = unit_to_radec(u0)
     from .motion import from_plane
@@ -1168,8 +1136,7 @@ def _prepare(det: Detections, p: LinkParams):
     t_tt = utc_to_tt_mjd(det.mjd_utc) if len(det) else np.empty(0)
     sig_tot = np.sqrt(det.sigma_arcsec ** 2 + p.systematic_arcsec ** 2)
     u_obs = radec_to_unit(det.ra, det.dec).reshape(-1, 3)
-    # We find duplicates and stationary sources on the OBSERVED positions: a
-    # parallax reduction for a hypothesised distance would make a fixed star
+    # Duplicates and stationary sources use OBSERVED positions: a parallax reduction would make a fixed star
     # wobble and hide it from the stationary test.
     rep = merge_duplicates(det, t_tt, u_obs, sig_tot, p)
     is_rep = rep == np.arange(len(det))
@@ -1194,7 +1161,6 @@ def _prepare(det: Detections, p: LinkParams):
     return t_tt, u, sig, rep, stat, active, limit
 
 
-# Builds a tracklet from a chosen path of detections and its fit.
 def _make_tracklet(det, path, t_tt, u, dup_of, visit, fit, pv):
     path = list(path)
     cx, cy, cov = fit["cx"], fit["cy"], fit["cov"]
@@ -1233,7 +1199,6 @@ class _Accepted:
     def n(self):
         return len(self.det_ids)
 
-    # Sort key: more detections first, then the smaller chi-squared per degree of freedom.
     @property
     def score(self):
         return (-self.n, self.fit["chi2"] / max(self.fit["dof"], 1), self.det_ids)
@@ -1249,8 +1214,7 @@ def select_tracklets(acc, p: LinkParams):
                 holders.setdefault(d, []).append(k)
         keep = []
         for k, st in enumerate(sets):
-            # We drop a tracklet whose detections are a strict subset of another
-            # accepted tracklet: it adds no association the larger one lacks.
+            # A strict subset of another tracklet adds no association.
             first = acc[k].det_ids[0]
             if not any(len(sets[m]) > len(st) and st < sets[m] for m in holders[first]):
                 keep.append(acc[k])
@@ -1258,8 +1222,7 @@ def select_tracklets(acc, p: LinkParams):
     acc = sorted(acc, key=lambda a: a.score)
     if p.resolve_conflicts:
         used, out = set(), []
-        # We take tracklets greedily, longest first, then best chi2/dof, then by
-        # det_id: deterministic, and no detection is used twice.
+        # Greedy with a fixed order, so the result is deterministic and no detection is used twice.
         for a in acc:
             if used.isdisjoint(a.det_ids):
                 out.append(a)
@@ -1323,8 +1286,7 @@ def link_detections(det: Detections, p: LinkParams) -> LinkResult:
             ids = tuple(det.det_id[list(g)].tolist())
             (uniq if len(path) >= p.min_detections else seeds).setdefault(ids, _Accepted(ids, g, r[0], r[1]))
     if p.mode == "grow" and p.reattach and (uniq or seeds):
-        # We re-attach only to sets that are not strict subsets of another
-        # accepted set or seed: the subsets would mostly grow back into the same set.
+        # Strict subsets would mostly grow back into the same set, so we skip them.
         pool = {**seeds, **uniq}
         loc = {int(g): k for k, g in enumerate(idx)}
         sets = {k: frozenset(k) for k in pool}
@@ -1603,7 +1565,6 @@ def two_body_track(a_au, elong_deg, beta_deg, mjd_utc_mid):
     return track
 
 
-# Random position error of the chosen kind: Gaussian, Student t with 3 degrees of freedom, or a mixture with rare large errors.
 def _noise(rng, s, kind):
     if kind == "gauss":
         return rng.normal(0, s, 2)
@@ -1642,7 +1603,6 @@ def synthetic_field(rng, *, epochs=None, ra0=200.0, dec0=-8.0, half_width_deg=0.
     hw = half_width_deg
     cosd = math.cos(math.radians(dec0))
 
-    # Random positions inside the simulated field.
     def rand_pos(k):
         return ra0 + rng.uniform(-hw, hw, k) / cosd, dec0 + rng.uniform(-hw, hw, k)
 
@@ -1655,7 +1615,6 @@ def synthetic_field(rng, *, epochs=None, ra0=200.0, dec0=-8.0, half_width_deg=0.
     for exp, t, obs in epochs:
         obs = np.asarray(obs, float)
 
-        # Adds one simulated detection with its own error and a truth label.
         def add(ra, dec, label):
             s = rng.uniform(*sigma_range)
             dra, ddec = _noise(rng, s * sigma_true_scale, noise) / 3600.0

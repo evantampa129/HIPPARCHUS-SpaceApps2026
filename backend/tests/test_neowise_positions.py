@@ -20,7 +20,7 @@ def row(mjd, ra, dec, **over):
 
 
 def test_constants_copy_the_criterion():
-    text = (nw.OUT / "PREREGISTRATION.md").read_text(encoding="utf-8")
+    text = (nw.OUT / "PREREGISTRATION.txt").read_text(encoding="utf-8")
     for part in ("133.780984", "-7.243932", "57633.39", "-8123.7", "673.2", "439.0", "within 3 arcsec", "at least 8 counted visits",
                  "at least 3 detections", "shifted 30 arcsec", "10 percent", "w1mpro < 8.0", "w2mpro < 7.0", "within 8 arcsec"):
         assert part in text

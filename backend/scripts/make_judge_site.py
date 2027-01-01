@@ -8,6 +8,7 @@ loads instantly and shows exactly the published numbers.
     python scripts/make_judge_site.py      # writes docs/index.html, docs/img/, docs/capsule_*.json
 """
 
+import base64
 import html
 import json
 import re
@@ -47,7 +48,7 @@ def epsf_words(label: str) -> str:
 
 
 # The long prose of some sections (Planet X, objectives, pilot use, future work, validation table) lives in judge_content.json,
-# copied from the last commit that had docs/DETAILS.md. Its relative links are read back as paths from the repository root.
+# copied from the last commit that had docs/DETAILS.md (now a section of docs/details.html). Its relative links are read back as paths from the repository root.
 CONTENT = json.loads((Path(__file__).with_name("judge_content.json")).read_text())
 
 
@@ -995,7 +996,7 @@ def planetx_framing_section() -> str:
         out, last = "", 0
         for m in re.finditer(r"\[`?([^\]`]+)`?\]\(([^)]+)\)", c):
             h = m.group(2)
-            href = h if h.startswith("http") else (f"{_blob('docs/DETAILS.md')}{h}" if h.startswith("#") else _blob(h))
+            href = h if h.startswith("http") else (_blob(f"docs/DETAILS.md{h}") if h.startswith("#") else _blob(h))
             out += esc(c[last:m.start()]) + f"<a href='{href}'>{esc(m.group(1))}</a>"
             last = m.end()
         out += esc(c[last:])
@@ -1087,6 +1088,26 @@ def render_markup(page: str) -> str:
     page = re.sub(r"<table\b.*?</table>", scroll_table, page, flags=re.S)
     return typeset_minus(page)
 
+# The first screen under the title: one motion, one change and one refusal, drawn from the stored films and card pictures (no new files).
+def first_screen() -> str:
+    films = ROOT / "frontend" / "public" / "sky"
+    barnard, r_dra = (json.loads((films / f"{t}.json").read_text()) for t in ("barnard", "r_dra"))
+    cases = ROOT / "frontend" / "src" / "assets" / "cases"
+    thumbs = json.loads((ROOT / "frontend" / "src" / "caseThumbs.json").read_text())["cases"]["rw_aur"]
+    webp = lambda name: "data:image/webp;base64," + base64.b64encode((cases / name).read_bytes()).decode()
+    pic = lambda src, alt, cls="": f"<img{cls} src='{src}' width='117' height='117' alt='{html.escape(alt)}'>"
+    a, b = barnard["visits"][0], barnard["visits"][-1]
+    move = ("<div class='blink2'>" + pic(a["png"], f"Barnard's Star in SPHEREx, {a['first_date']}") + pic(b["png"], f"The same sky, {b['first_date']}", " class='later'") + "</div>")
+    change = ("<div class='pair2'>" + pic(webp(thumbs["clean"]["a"]), f"RW Aurigae, {thumbs['a']['date']}") + pic(webp(thumbs["clean"]["b"]), f"RW Aurigae, {thumbs['b']['date']}") + "</div>")
+    r = r_dra["visits"][0]
+    refuse = "<div class='pair2'>" + pic(r["png"], f"R Draconis, {r['first_date']}: the middle of the star has no data") + "</div>"
+    rows = [("It moves", move, f"Barnard's Star, SPHEREx {barnard['detector'].split('-')[-1]}, {a['first_date']} and {b['first_date']}. Gaia measures 10.4 arcseconds a year."),
+            ("Likely changed, not confirmed", change, f"RW Aurigae, SPHEREx {thumbs['detector']}, {thumbs['a']['date']} and {thumbs['b']['date']}, same scale."),
+            ("No brightness answer", refuse, f"R Draconis, SPHEREx {r_dra['detector'].split('-')[-1]}: too bright for the camera.")]
+    return ("<section class='first3' aria-label='Three examples'>" +
+            "".join(f"<figure class='f3'><p class='f3h'>{head}</p>{body}<figcaption>{text}</figcaption></figure>" for head, body, text in rows) + "</section>")
+
+
 
 def main():
     # docs/img holds generated files and a few committed screenshots/diagrams that no script draws (the README embeds
@@ -1117,11 +1138,10 @@ def main():
     film = ROOT / "video" / "hipparchus_demo_30s.mp4"  # the latest film is published under this name
     cap_srt = ROOT / "video" / "hipparchus_aethenova_29s.en.srt"
     (OUT / "media").mkdir(exist_ok=True)
-    # We take the poster from the film itself, at the moment the RW Aur significance has settled on the
-    # settled value of the film (earlier frames of M13 show the floor still growing).
+    # We take the poster from the film itself, at the moment the measured motion is on screen.
     # The committed poster is kept as it is, so a rebuild does not change it; it is cut only when missing.
     if not (OUT / "img" / "film_poster.png").exists():
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "22.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "20.0", "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2",
                         str(OUT / "img" / "film_poster.png")], check=True)
     for old in [*(OUT / "media").glob("*.mp4"), *(OUT / "media").glob("*.vtt")]:
         old.unlink()
@@ -1264,6 +1284,11 @@ header#top>.brand{{padding:14px 0 0;justify-self:start}} @media (max-width:600px
 .flowd li{{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}}
 .flowd li b{{color:var(--acc);letter-spacing:.06em}} .flowd em{{font-style:normal;font-size:14px;border-left:3px solid var(--acc);padding-left:8px}}
 {HERO_CSS}
+header#top .hero{{min-height:0;margin-bottom:4px}} header#top .hero-inner{{min-height:0;padding-block:6px}} header#top h1{{font-size:26px}}
+.first3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}} .first3 .f3{{max-width:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}}
+.first3 .f3 img{{width:117px;height:117px}} .first3 .f3h{{margin:0 0 6px;font-weight:700;font-size:13px}} .pair2{{display:flex;gap:6px;justify-content:center}} .blink2{{position:relative;width:117px;margin:0 auto}} .blink2 img{{display:block}} .blink2 .later{{position:absolute;inset:0;animation:blink2 2.4s steps(1) infinite}}
+@keyframes blink2{{50%{{opacity:0}}}} @media (prefers-reduced-motion:reduce){{.blink2{{width:auto;display:flex;gap:6px;justify-content:center}} .blink2 .later{{position:static;animation:none}}}}
+@media (max-width:640px){{.first3{{grid-template-columns:1fr;gap:6px}} .first3 .f3{{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:8px}} .first3 .f3h{{grid-column:1/-1}} .first3 .f3 img{{width:72px;height:72px}} .first3 .blink2{{width:72px}}}}
 .check-list{{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}} .check{{display:flex;gap:10px;align-items:flex-start;border-left:4px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:6px}}
 .check-passed{{border-left-color:var(--ok)}} .check-refused{{border-left-color:var(--bad,#b3261e)}} .check-caution{{border-left-color:var(--warn)}} .check-na{{border-left-color:var(--muted)}}
 .check-mark{{font-weight:700;width:1.2em;text-align:center}} .check-body{{min-width:0;flex:1;overflow-wrap:anywhere}} .check-head{{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}}
@@ -1286,12 +1311,13 @@ table th,table td{{font-size:max(12px,1em)}} footer a{{display:inline-block;min-
 <p class='flow'>OBSERVE → VERIFY → CHALLENGE → EXPLAIN</p>
 <p class='team'>Student project by team AETHENOVA, not NASA.</p>
 </div></div></div>
+{first_screen()}
 <section id='film' class='starthere' aria-labelledby='starthere-h'>
 <h2 id='starthere-h'>Start here</h2>
-<video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 29-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
+<video controls preload='metadata' playsinline poster='img/film_poster.png' id='film-video' aria-label='The 30-second film with English captions'><source src='media/{film.name}' type='video/mp4'>
 </video>
 <div id='film-bar' class='filmbar' hidden role='group' aria-label='Film controls'><button type='button' id='film-play' aria-label='Play'>Play</button><input type='range' id='film-seek' min='0' max='1000' value='0' aria-label='Position in the film'><span id='film-time' aria-live='off'>0:00 / 0:00</span></div>
-<p class='small'>The 29-second film. Real screen recordings of the app and real SPHEREx images; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
+<p class='small'>The 30-second film. Real sky-survey and SPHEREx pictures, a chart of our measurement and one screen of the app; the English captions are burned into the picture (the .vtt and .srt files are in the download). The logo carries its AI-generated mark.</p>
 <div class='bigbuttons' role='navigation' aria-label='Start here'>
 <a class='bigbtn' href='report.pdf'><b>Read the report (PDF)</b><span>method, results, limits</span></a>
 <a class='bigbtn' href='slides.pdf'><b>Slides (PDF)</b><span>seven slides</span></a>

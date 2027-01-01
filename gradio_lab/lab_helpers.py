@@ -140,13 +140,13 @@ def validate_position(ra, dec) -> tuple[float, float]:
 
 
 PROTECTED_RADIUS_DEG = 0.15      # larger than the largest lab cutout (0.10 deg box), so no cutout can contain a held-out star
+SURVEY = REPO / "submission" / "benchmark" / "calibration_coverage_v3.json"      # git-ignored: not present in a clean clone
 
 
 def _protected_positions() -> list[tuple[str, float, float]]:
     """Sky positions (not measurements) of the held-out calibration stars, from the survey's split. Fails closed."""
-    survey = REPO / "submission" / "benchmark" / "calibration_coverage_v3.json"
     try:
-        d = json.loads(survey.read_text())
+        d = json.loads(SURVEY.read_text())
         names = d["proposed_split"]["holdout"]
         return [(n, float(d["candidates"][n]["ra"]), float(d["candidates"][n]["dec"])) for n in names]
     except Exception as e:  # without the list the lab cannot tell what is protected, so it refuses rather than guesses

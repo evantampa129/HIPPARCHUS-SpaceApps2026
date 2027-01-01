@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """Where JPL predicts known asteroids and comets to be inside one picture of the sky film.
 
 These are predictions from catalogued orbits, not detections: nothing here looks at a SPHEREx pixel.

@@ -7,8 +7,9 @@ from public_docs import readme_and_details
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs").glob("*.md"))]
-HISTORY = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md"}  # the pre-registration record keeps its original sentence; its addendum states the current wording
+FILES = [ROOT / "README.md", ROOT / "docs" / "index.html", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs").glob("*.txt")),
+         *sorted((ROOT / "submission" / "preregistrations").glob("*.txt"))]
+HISTORY = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.txt"}  # the pre-registration record keeps its original sentence; its addendum states the current wording
 
 
 # Split page text into sentence-like pieces after removing tags.

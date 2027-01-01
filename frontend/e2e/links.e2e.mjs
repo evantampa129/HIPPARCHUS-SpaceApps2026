@@ -24,7 +24,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
   // Stop them; stop() fails the suite on any outbound attempt or cache change.
   after(async () => { await suite?.stop(); });
   // Open a new page in the Explore layout.
-  const explore = (vp = { width: 1300, height: 1000 }) => suite.newPage(vp, { mode: "explore" });
+  const explore = (vp = { width: 1300, height: 1000 }) => suite.newPage(vp, { mode: "explore", folds: "open" });
 
   test("item 13: a link with the position of a stored star opens its stored result; no archive search is made", async () => {
     for (const q of ["ra=76.956&dec=30.401&detector=SPHEREx-D1", "ra=76.9563&dec=30.4012&detector=SPHEREx-D1", "ra=76.956&dec=30.401"]) {
@@ -114,7 +114,7 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
       assert.equal(await page.locator("button.primary, a.primary").count(), 1, "exactly one primary button on the home");
       const asked = []; page.on("request", (r) => asked.push(r.url()));
       const link = page.getByTestId("hero-video");
-      assert.match(await link.innerText(), /Watch the 29-second film/);
+      assert.match(await link.innerText(), /Watch the 30-second film/);
       await link.click();
       const dlg = page.getByTestId("video-modal");
       await dlg.waitFor();
@@ -150,8 +150,9 @@ describe("links, share, light curve, inner pages and video on the SYNTHETIC offl
     assert.equal(await page.getByTestId("foot-tools").count(), 0, "Tools is in the top bar only");
     assert.equal(await page.getByTestId("privacy-details").count(), 0);
     assert.match(await page.getByTestId("foot-privacy").innerText(), /No cookies, no accounts, no analytics/);
-    assert.equal(await page.getByText("Pick a star", { exact: true }).count(), 1, "one Pick a star, the button");
-    assert.match(await page.locator("#gallery-h").innerText(), /Stars with ready answers/);
+    // RULE CHANGE (owner, home redesign): "Pick a star" is gone and the cards are headed "Three stars, three answers".
+    assert.equal(await page.getByText("Pick a star", { exact: true }).count(), 0);
+    assert.match(await page.locator("#gallery-h").innerText(), /Three stars, three answers/);
     await page.close();
   });
 });

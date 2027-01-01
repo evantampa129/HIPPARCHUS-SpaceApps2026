@@ -5,7 +5,6 @@ import { FIRST_RUN_STEPS, tourMove } from "./trustMap";
 
 const KEY = "hipparchus.firstrun.closed";
 
-// The guided tour that can be opened and closed, and tells the page which step is shown.
 export default function FirstRun({ open, onOpenChange, onStep }: { open: boolean; onOpenChange: (open: boolean) => void; onStep?: (step: number | null) => void }) {
   const [step, setStep] = useState(0);
   useEffect(() => { if (open) setStep(0); }, [open]);

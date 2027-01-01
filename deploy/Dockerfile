@@ -42,6 +42,10 @@ COPY data/manifests data/manifests
 COPY submission/evidence submission/evidence
 COPY submission/bundles submission/bundles
 COPY --from=web /src/frontend/dist frontend/dist
+# The full text the app serves at /details.html, and its pictures.
+COPY docs/details.html docs/details.html
+COPY docs/img docs/img
+COPY report/figures report/figures
 # data/cache holds the cutouts, data/runtime the runtime listings and the live budget state: the only places the application writes under /app.
 # The 159 cutouts of the three presets (RW Aur 56, Barnard's Star 58, WISE 0855 45) are baked in exactly as in Dockerfile.live, so the stored-only image answers the three
 # gallery cases from stored data at once and never shows "0 photos" under a card that says Changed. Every file is checked against the SHA-256 pinned in

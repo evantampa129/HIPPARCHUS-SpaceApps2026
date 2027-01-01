@@ -7,7 +7,6 @@ export function newProgressId(random: (a: Uint8Array) => Uint8Array = (a) => cry
   return Array.from(random(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// A count written with thousands separators.
 const nf = (x: number) => x.toLocaleString("en-US");
 
 /** The sentence under the busy message, or null when there is nothing to say (no data yet, finished, or an id the server does not know). */
@@ -22,6 +21,7 @@ export function progressText(p: Progress | null | undefined): string | null {
     if (p.n <= 0) return "Step 2 of 4: no exposure of this detector covers the position.";
     return p.downloaded < p.n ? `Step 2 of 4: downloading cutouts, ${nf(p.downloaded)} of ${nf(p.n)}.` : `Step 3 of 4: quality checks, ${nf(p.checked)} of ${nf(p.n)}.`;
   }
+  if (p.stage === "wise") return p.n > 0 ? `Getting WISE pictures from IRSA: ${nf(p.checked)} of ${nf(p.n)} files.` : "Asking IRSA which WISE pictures cover this position.";
   if (p.stage === "pairs") return `Step 4 of 4: comparing pairs, ${nf(p.pairs_done)} of ${nf(p.pairs_total)}.`;
   return null;
 }

@@ -8,7 +8,6 @@ export const CARD_W = 1200, CARD_H = 630;
 
 // The ratio as times brighter or fainter, always above one.
 const times = (r: number): string => `×${(r >= 1 ? r : 1 / r).toFixed(2)} ${r >= 1 ? "brighter" : "fainter"}`;
-// The lines of the card; the number is left out when the verdict reports no difference.
 export function shareCardLines(i: ShareCardInput): ShareCardLines {
   // A number is printed only where the verdict says there is a difference to report (Changed, Not confirmed): next to "No clear change" a ratio would read as a change.
   const ok = i.showNumber && i.ratio !== null && Number.isFinite(i.ratio) && i.ratio > 0;

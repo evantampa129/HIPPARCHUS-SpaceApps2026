@@ -35,7 +35,7 @@ SELECTION = LOCAL / "zp_selection.json"
 ESTIMATE = LOCAL / "zp_estimate.json"
 DOWNLOAD_LOG = LOCAL / "zp_download_log.json"
 OUT = ROOT / "submission" / "evidence" / "zero_point_run.json"
-PREREG = ROOT / "docs" / "PREREGISTRATION_ZERO_POINT.md"
+PREREG = ROOT / "submission" / "preregistrations" / "PREREGISTRATION_ZERO_POINT.txt"
 PINNED = {"backend/scripts/zero_point_gaia_xp.py": "6c10643f3872c85bb0cad063f0fc19e8a1f8a5c129a08ad9ed27328fcc0c8b6e",
           "backend/scripts/zero_point_2mass.py": "a5977baaa14d435d8f64af2c09a2d44beea76fcad1d96e19947fc02c8a76b9cb"}
 

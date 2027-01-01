@@ -3,7 +3,6 @@
 // This file has only type imports, so the unit tests transpile and load it on its own.
 import type { EpochOverlays, FlagPlaneOverlay, OverlayGeometry, UncertaintyMap } from "./api";
 
-// Server path of the overlays of one epoch.
 export const overlaysPath = (aid: string, obsId: string) => `/explore/pixels/${aid}/epoch/${obsId}/overlays`;
 
 // Labels and notes shown with the uncertainty map and the flag overlay, and the colour map of the former.
@@ -40,7 +39,6 @@ export function planePixels(plane: FlagPlaneOverlay, geometry: OverlayGeometry, 
   return [...runIndexSet(plane.runs, nx, ny)].sort((a, b) => a - b).map((k) => ({ i: k % nx, j: Math.floor(k / nx), inAperture: ap.has(k) }));
 }
 
-// A number written short: exponent form for very small or large values, else three or four decimals.
 const trim = (v: number) => {
   const a = Math.abs(v);
   return a !== 0 && (a < 0.01 || a >= 1e4) ? v.toExponential(2) : v.toFixed(a < 1 ? 4 : a < 100 ? 3 : 1);
@@ -82,7 +80,6 @@ export function defaultPlane(planes: FlagPlaneOverlay[]): string {
   return (planes.find((p) => p.n_set > 0) ?? planes[0])?.name ?? "";
 }
 
-// What the overlay switches and the loaded data currently are.
 export interface OverlayState { sigmaOn: boolean; flagOn: boolean; plane: string; data: EpochOverlays | null; loading: boolean; error: string | null }
 
 /** The sentences of the status line (aria-live): what is being shown, or why nothing is. Empty when no overlay is on. */

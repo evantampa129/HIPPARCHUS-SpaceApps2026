@@ -2,7 +2,6 @@
 // The previous frame is kept as a background of a hidden span (so there is still exactly one <img>) until the new one has finished fading in.
 import { useEffect, useRef, useState } from "react";
 
-// Image that fades from the previous frame to the new one and preloads the next.
 export default function CrossfadeImage({ src, alt, className, fadeMs, preload }: { src: string; alt: string; className?: string; fadeMs: number; preload?: string }) {
   const last = useRef(src);
   const [prev, setPrev] = useState<string | null>(null);

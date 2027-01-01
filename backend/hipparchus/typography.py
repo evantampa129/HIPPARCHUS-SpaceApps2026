@@ -24,14 +24,12 @@ _RUN_DATES = [
 ]
 
 
-# Remove the date of when a value was queried, retrieved or downloaded from a text.
 def no_run_dates(text: str) -> str:
     for pat, rep in _RUN_DATES:
         text = pat.sub(rep, text)
     return text
 
 
-# Apply the display typography rules to a text.
 def typo(text: str) -> str:
     for pat, rep in _RULES:
         text = pat.sub(rep, text)

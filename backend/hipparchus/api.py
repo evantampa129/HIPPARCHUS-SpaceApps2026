@@ -50,19 +50,16 @@ API_DESCRIPTION = (
     "HIPPARCHUS compares SPHEREx observations of the same sky position taken at different times and reports whether a source changed, with a verdict that follows one fixed display rule. "
     f"Method version {_METHOD_VERSION}. Student project, not NASA. This page lists every route; the three read-only stored routes below (the target list, the stored result of one star "
     "and how to reproduce it) have a one-line description and one example built from stored data. Worked calls with real responses: "
-    f"{_blob('docs/API.md')}"
+    f"/details.html#api-example-calls"
 )
 app = FastAPI(title="HIPPARCHUS", version=__version__, description=API_DESCRIPTION)
 install_error_codes(app)
 
-# The Vite dev server runs on another port, so the browser needs CORS to call us.
-# We only serve GETs and nothing here is private, so a permissive policy is fine.
+# The Vite dev server is on another port. A permissive CORS policy is fine because we only serve GETs of public data.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
-# Preset targets. We use these APPROXIMATE coordinates (epoch 2026.0) only to
-# centre the cutout. The external catalogues were unreachable when we set them,
-# so we don't claim catalogue precision here; we measure the star's position in
-# the images themselves.
+# The coordinates are APPROXIMATE (epoch 2026.0) and only centre the cutout: the catalogues were unreachable
+# when we set them, so we measure each star's position in the images.
 TARGETS = [
     {"id": "rw_aur", "name": "RW Aurigae", "ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1",
      "why": "Young star known to vary; unsaturated in detector 1, so a real comparison is possible."},
@@ -72,8 +69,8 @@ TARGETS = [
      "why": "The coldest known brown dwarf: faint, so this tests the limit of the data."},
 ]
 
-# Public presets of the two official targets whose stored cutouts are operator-only (redistribution of SPHEREx cutouts is not stated by IRSA for SPHEREx): they are
-# run live from IRSA at the moment of the click and nothing is baked into the image. Listed only when the stored-evidence preset of the same id is NOT available here.
+# IRSA does not state that SPHEREx cutouts may be redistributed, so these two targets run live and nothing is baked
+# into the image. Listed only when the stored-evidence preset of the same id is not available.
 LIVE_PRESETS = [
     {"id": "eps_indi_b", "name": "Epsilon Indi B", "ra": 331.096644, "dec": -56.80066, "detector": "SPHEREx-D3", "live": True,
      "why": "A brown dwarf that moves about 4.7 arcsec a year. The images are fetched live from the archive when you run it, and the quality rules decide per epoch what can be measured."},
@@ -82,14 +79,13 @@ LIVE_PRESETS = [
 ]
 
 
-# Live presets that are not already in the stored list.
+# A stored preset wins over the live one of the same id.
 def _live_presets(stored: list[dict]) -> list[dict]:
     have = {t["id"] for t in stored}
     return [t for t in LIVE_PRESETS if t["id"] not in have]
 
 
-# We keep finished analyses in memory so we can serve the images after the JSON.
-# One process, a handful of targets: a dict is enough, no database needed.
+# One process and a handful of targets, so a dict in memory is enough to serve the images after the JSON.
 _RESULTS: dict[str, dict] = {}
 _LOCK = threading.Lock()
 _IN_FLIGHT: dict[tuple, Future] = {}
@@ -100,10 +96,8 @@ _INCOMPLETE_TTL = 15
 _LOCAL_RESULT_LIMIT = 32
 
 
-# Drops in-memory fields and turns numpy values into plain ones so the result can go out as JSON.
 def _public(obj):
-    # We drop in-memory fields (keys starting with "_", e.g. image arrays) and turn
-    # numpy scalars into plain numbers, so the result can go out as JSON.
+    # Keys starting with "_" hold image arrays, and numpy scalars cannot go out as JSON.
     if isinstance(obj, dict):
         return {k: _public(v) for k, v in obj.items() if not k.startswith("_")}
     if isinstance(obj, list):
@@ -125,10 +119,8 @@ def _fov(raw: str | None) -> fovmod.Fov:
         raise HTTPException(422, str(e)) from None
 
 
-# Settings that change a result, recorded beside it.
 def _config(size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
-    # We record everything that changes the result next to it, so anyone can
-    # rerun exactly the same analysis.
+    # We record everything that changes the result, so anyone can rerun exactly the same analysis.
     return {
         "collections": list(archive.COLLECTIONS),
         "cutout_size_deg": size,
@@ -147,19 +139,17 @@ def _config(size: float = cutouts.DEFAULT_SIZE_DEG) -> dict:
     }
 
 
-# Liveness check.
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": __version__}
 
 
-# Lists the preset targets, the stored-evidence ones and the live ones.
 @app.get("/targets", summary="The targets", description="The list of preset stars with their position, detector, proper motion and how many stored epochs each has. Read-only, from stored data.",
          responses={200: {"description": "A list of targets (the first one is shown).", "content": {"application/json": {"example": [{"id": "rw_aur", "name": "RW Aurigae", "ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1", "stored_epochs": 56,
                                                                                                                          "has_motion_track": False, "why": "Young star known to vary; unsaturated in detector 1, so a real comparison is possible."}]}}}})
 def targets() -> list[dict]:
-    # The stored-evidence presets (Epsilon Indi B, R Draconis) are added only when the operator configured and verified the evidence directory; otherwise this is TARGETS.
-    # has_motion_track tells the page whether /motion_track/{id} has anything to show, so it never asks (and logs a 404) for a target without that evidence.
+    # Stored-evidence presets appear only when the evidence directory is configured and verified.
+    # has_motion_track stops the page from asking for a track that does not exist and logging a 404.
     stored = target_evidence.presets()
     return [{**t, "has_motion_track": _has_motion_track(t["id"]), **_stored_facts(t)} for t in TARGETS + stored + _live_presets(stored)]
 
@@ -240,7 +230,6 @@ PROPER_MOTION = archive.DATA_DIR.parent / "submission" / "evidence" / "proper_mo
 PROPER_MOTION_IDS = {"wise0855": "wise0855", "barnard": "barnard", "eps_ind_b": "eps_ind_b", "eps_indi_b": "eps_ind_b"}
 
 
-# One epoch of a motion track: its time and its measured position.
 class TrackEpoch(BaseModel):
     obs_id: str
     mjd: float
@@ -252,7 +241,6 @@ class TrackEpoch(BaseModel):
     selected: bool
 
 
-# Response shape of a motion track: fit, published values and epochs.
 class MotionTrackResponse(BaseModel):
     label: str
     name: str
@@ -439,12 +427,11 @@ def _finish_analysis(r: dict, size_deg: float, aid: str | None = None) -> str:
     r["analysis_id"] = aid
     r["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     r["config"] = _config(size_deg)
-    # We number the pairs so the UI can ask for their images.
+    # The pairs are numbered so the page can ask for their images.
     floor = calibration_floor.load()
     for i, c in enumerate(r["comparisons"] + r["null_tests"]):
         c["pair_id"] = i
-        # Next to the statistical significance, never instead of it: the floor measured from the stored control stars, the control-star check against it,
-        # and whether the source is barely detected (S/N < 3) in either epoch.
+        # The control-star floor is shown next to the statistical significance, never instead of it.
         calibration_floor.annotate(c, floor)
         # The pixel solid angle of the grid the pair was measured on (epoch a's), so the page can offer mJy in the aperture as the Spectral Explorer does.
         ep_a = next((e for e in r["_epochs"] if e.obs_id == c["a"]), None)
@@ -483,6 +470,7 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             if tracker:
                 tracker.stage("done")
             return cached["public"]
+        # Identical requests share one run, so the same work is not done twice.
         pending = _IN_FLIGHT.get(key)
         leader = pending is None
         if leader:
@@ -515,13 +503,13 @@ def run_analysis(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., g
             if archive.OFFLINE:
                 raise CodedHTTPException(503, "stored_only" if archive.PUBLIC_STORED_ONLY else "offline", archive.OFFLINE_MESSAGE)
             raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached and no cached listing exists for this position.")
-        # A pair ID identifies an index within this particular result. Refreshing
-        # the same request must not change what an already-open pair URL returns.
+        # A pair ID is an index into this result, so repeating the request must not change what an open pair URL returns.
         t = _stored_preset_target(ra, dec, detector, r) if choice.is_default else None
         if t is not None:
             r["stored_result"] = {"id": t["id"], "name": t["name"]}
         aid = _finish_analysis(r, choice.size_deg)
         pub = _public(r)
+        # An incomplete result expires quickly, so a later request can try the missing files again.
         complete = r["archive_status"] == "live" and not r["failed_downloads"]
         ttl = _COMPLETE_TTL if complete else _INCOMPLETE_TTL
         with _LOCK:
@@ -574,34 +562,33 @@ def cancel_run(pid: str) -> dict:
 
 
 @app.get("/progress/{pid}")
-def progress(pid: str) -> dict:
-    """How far a running /analyze request is (the page sends its own progress_id). Unknown or expired ids answer stage "unknown", never an error."""
+def progress(pid: str, pictures_after: int | None = Query(None, ge=0, le=100)) -> dict:
+    """How far a running /analyze request is (the page sends its own progress_id). Unknown or expired ids answer stage "unknown", never an error.
+
+    pictures_after (optional): while GET /sky/wise runs, also send "pictures": the yearly pictures made so far, from this one on."""
     if not progressmod.valid_id(pid):
         raise HTTPException(422, "progress id must be 8 to 32 hexadecimal digits.")
-    return progressmod.read(pid)
+    return progressmod.read(pid, pictures_after)
 
 
-# Finds a stored analysis by id, or rebuilds it for a verified stored target.
 def _get(aid: str) -> dict:
     with _LOCK:
         if aid in _RESULTS:
             return _RESULTS[aid]["full"]
-    # The analysis of a verified stored target (target_evidence) is rebuilt on demand, so its URLs survive eviction and a restart.
+    # Rebuilt on demand so that the URLs survive eviction and a restart.
     stored = target_evidence.lookup(aid)
     if stored is None:
         raise HTTPException(404, "Unknown analysis; run /analyze first.")
     return stored
 
 
-# Serves one epoch of an analysis as a PNG.
 @app.get("/analysis/{aid}/epoch/{obs_id}.png")
 def epoch_image(aid: str, obs_id: str) -> Response:
     r = _get(aid)
     ep = next((e for e in r["_epochs"] if e.obs_id == obs_id), None)
     if ep is None:
         raise HTTPException(404, "No such epoch in this analysis.")
-    # We use one brightness scale for every epoch of the target, so the playback
-    # shows real changes and not changes of display stretch.
+    # One brightness scale for all epochs, so the playback shows real changes and not changes of display stretch.
     if "_limits" not in r:
         r["_limits"] = render.stretch_limits(*[np.where(e.bad, np.nan, e.image) for e in r["_epochs"] if e.usable] or
                                              [r["_epochs"][0].image])
@@ -632,7 +619,6 @@ def epoch_animation(aid: str, fmt: str, speed: float = 1.0, flagged: bool = True
                     headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.{fmt}"'})
 
 
-# Serves one image of a pair (A, B, difference or z) as a PNG.
 @app.get("/analysis/{aid}/pair/{pid}/{kind}.png")
 def pair_image(aid: str, pid: int, kind: str) -> Response:
     r = _get(aid)
@@ -749,7 +735,6 @@ def report_pdf(aid: str) -> Response:
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="hipparchus_{aid}.pdf"'})
 
 
-# We keep the explorer endpoints (sky, spectrum, native pixels) in their own router.
 from hipparchus.api_explore import router as explore_router
 
 app.include_router(explore_router)

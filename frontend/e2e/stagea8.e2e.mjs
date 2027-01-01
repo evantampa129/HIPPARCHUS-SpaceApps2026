@@ -1,5 +1,6 @@
 // Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stagea8.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,7 +28,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
 
   // Opens the stored result "case-rw_aur" with every comparison replaced by the given numbers (or none), and returns the page.
   const openStored = async (patch, { width = 1300 } = {}) => {
-    const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
       const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
       if (!ct.includes("json")) return r.fulfill({ response: res });
@@ -36,7 +37,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     return pg;
   };
@@ -82,7 +83,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.close();
   });
   test("A8 item 4: a pair picked from the suggested list shows its OWN reason, not the comparison-star sentence of the headline pair", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
       const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
       if (!ct.includes("json")) return r.fulfill({ response: res });
@@ -97,7 +98,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     assert.match(await pg.getByTestId("plain-answer").innerText(), /comparison star differs/, "the headline pair keeps its own sentence");
     const buttons = pg.getByTestId("suggested-pair");
@@ -143,7 +144,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     });
   }
   test("A8 item 8: a slow live run says 'Time left: estimating…' from the start and then gives the estimate", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 900 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 900 }, { mode: "explore", folds: "open" });
     let release; const gate = new Promise((x) => { release = x; });
     let started = false;
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
@@ -164,7 +165,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     await pg.close();
   });
   test("A8 item 9: result -> moving-object example -> Back -> Forward returns to the example, not to the home page", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "science", folds: "open" });
     await pg.route("**/api/explore/mover_example", async (r) => {
       const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); const j = await res.json();
       await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok", ra: 150.5, dec: 2.5, detector: "SPHEREx-D1", n_frames: j.epochs.length, example: true, what: "stub", tracks: [], detections: [] }) });
@@ -202,7 +203,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     assert.match(new URL(pg.url()).search, /^\?example=moving$/, `the address names the example alone: ${pg.url()}`);
     // The path a visitor takes: the logo goes home, RW Aurigae is opened from the gallery, and the address names the star and no longer the example.
     await pg.getByTestId("brand-home").click();
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
     await pg.waitForTimeout(900);
     assert.ok(new URL(pg.url()).searchParams.get("star") === "rw_aur" && !new URL(pg.url()).searchParams.has("example"), `star=rw_aur and no example= in ${pg.url()}`);
@@ -245,10 +246,10 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
     const problems = [];
     for (const mode of ["explore", "science"]) {
       for (const star of ["rw_aur", "barnard", "wise0855"]) {
-        const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+        const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
         // The offline dataset has no WISE 0855 files, so for it the page gets the RW Aurigae numbers: this test reads the TEXT the page draws around a result, not the star's numbers (those are checked in pytest).
         await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch({ url: star === "wise0855" ? `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` : r.request().url() }); await r.fulfill({ response: res }); });
-        if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+        if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
         await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
         await pg.waitForTimeout(900);
         await openEverything(pg);
@@ -284,7 +285,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
   test("G5: the visible text of the home pages and of every stored result, with all folds and tabs open, equals its golden file", async () => {
     const problems = [];
     const snap = async (mode, name, open) => {
-      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode });
+      const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode, folds: "open" });
       await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res }); });
       await open(pg);
       await pg.waitForTimeout(900);
@@ -296,9 +297,10 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       }
       // The sky film plays by itself, so its caption would differ from run to run: it is paused on its first picture before the text is read.
       if (name === "home" && mode === "explore") {
-        await pg.getByTestId("sky-play").waitFor();
-        if ((await pg.getByTestId("sky-play").innerText()) === "Pause") await pg.getByTestId("sky-play").click();
-        await pg.getByTestId("sky-scrub").fill("0");
+        // RULE CHANGE (first screen): the long film is what plays on arrival; it is paused on its first picture.
+        await pg.getByTestId("motion-play").waitFor();
+        if ((await pg.getByTestId("motion-play").innerText()) === "Pause") await pg.getByTestId("motion-play").click();
+        await pg.locator(".motion-film .tick").first().click();
       }
       const bad = checkGolden(`page_${mode}_${name}`, await visibleText(pg));
       if (bad) problems.push(bad);
@@ -308,7 +310,7 @@ describe("Round A8 on the SYNTHETIC offline dataset", { skip: required ? false :
       await snap(mode, "home", async (pg) => { await pg.goto(`${base}/?autorun=0`); await pg.waitForTimeout(1500); });
       for (const star of ["rw_aur", "barnard"]) {
         await snap(mode, star, async (pg) => {
-          if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("button", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
+          if (mode === "explore") { await pg.goto(`${base}/?autorun=0`); await pg.getByTestId(`case-${star}`).getByRole("link", { name: /Open/ }).click(); } else await pg.goto(`${base}/?star=${star}`);
           await pg.getByTestId("result-view").waitFor({ timeout: 60000 });
         });
       }

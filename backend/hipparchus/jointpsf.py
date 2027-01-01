@@ -59,7 +59,6 @@ def epoch_box(image, variance, bad, x0, y0, epsf, comps, neigh=(), sky_to_pix=No
             "sky_to_pix": np.eye(2) / 6.15 if sky_to_pix is None else np.asarray(sky_to_pix, float)}
 
 
-# Design-matrix columns: one rendered PSF per fitted source plus the fixed neighbours.
 def _columns(e, shift, model, comps=None):
     sx, sy = shift
     comps = e["comps"] if comps is None else comps
@@ -75,7 +74,6 @@ def solve(e, shift, model="single", comps=None):
     cols, nc = _columns(e, shift, model, comps)
     g = e["good"]
     X = np.stack([c[g] for c in cols], 1)
-    # We weight each good pixel by its inverse variance, so the solve is a weighted linear least squares.
     w = 1.0 / e["var"][g]
     A = (X.T * w) @ X
     # pinv, not inv: at zero separation the A and B columns are identical
@@ -85,7 +83,6 @@ def solve(e, shift, model="single", comps=None):
     return beta, cov, float(np.sum(r * r * w)), int(g.sum()), nc
 
 
-# Nelder-Mead minimiser started from a small simplex around x0.
 def _nm(fun, x0, scale=0.05):
     x0 = np.asarray(x0, float)
     simplex = [x0] + [x0 + scale * np.eye(len(x0))[k] for k in range(len(x0))]
@@ -110,7 +107,6 @@ def fit_joint(E, model="single", free=True, comps_list=None):
     """All epochs: one shared sky offset (arcsec, east/north) mapped to each epoch's pixels; fluxes per epoch."""
     comps_list = comps_list or [None] * len(E)
 
-    # Total fit cost of all exposures for one shared sky offset.
     def total(off):
         return sum(solve(e, e["sky_to_pix"] @ off, model, c)[2] for e, c in zip(E, comps_list))
     # We fit one sky offset for all epochs, so that a common astrometric error is not absorbed per epoch.

@@ -1,18 +1,18 @@
 """No placeholder in a public file outside an allow-list, and no report number used by two documents.
 
-Public files: the README, REPRODUCE, CHANGELOG, citation files, docs, the reports and their bibliographies, the deployment files and the portal texts.
+Public files: the README, NOTICE, CHANGELOG, pre-registrations, citation files, docs, the reports and their bibliographies, the deployment files and the portal texts.
 OWNER-TO-FILL is allowed only where the owner still has to decide a value (release date, publication); every other marker is refused everywhere."""
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC = ("README.md", "REPRODUCE.md", "CHANGELOG.md", "CITATION.cff", ".zenodo.json", "docs/", "report/", "deploy/", "submission/portal_texts.md", "space/")
-TEXT = (".md", ".tex", ".bib", ".cff", ".json", ".html", ".txt", ".yml", ".yaml", ".sh", "Dockerfile.live", ".example")
+PUBLIC = ("README.md", "CHANGELOG.txt", "NOTICE", "submission/preregistrations/", "CITATION.cff", ".zenodo.json", "docs/", "report/", "deploy/", "submission/portal_texts.md", "space/")
+TEXT = ("NOTICE", ".md", ".tex", ".bib", ".cff", ".json", ".html", ".txt", ".yml", ".yaml", ".sh", "Dockerfile.live", ".example")
 SKIP_PARTS = ("report/LIVE_QA_RAW_",)   # the raw observation log is kept exactly as recorded
-OWNER_ALLOWED = {".zenodo.json", "CITATION.cff", "CHANGELOG.md"}
+OWNER_ALLOWED = {".zenodo.json", "CITATION.cff", "CHANGELOG.txt"}
 ALWAYS = ("SPACE-REVISION", "TODO")
-UNVERIFIED_WHERE = (".tex", ".bib", "README.md", "REPRODUCE.md")   # a status word elsewhere (a data field, a test) is a different thing
+UNVERIFIED_WHERE = (".tex", ".bib", "README.md", "details.html")   # a status word elsewhere (a data field, a test) is a different thing
 
 
 # Tracked public text files that the placeholder check covers.

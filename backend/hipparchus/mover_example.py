@@ -26,7 +26,6 @@ _CACHE: dict | None = None
 _LOCK = threading.Lock()
 
 
-# Read the stored definition of the example from the manifests folder.
 def definition() -> dict:
     return json.loads((archive.DATA_DIR / "manifests" / EXAMPLE_FILE).read_text())
 
@@ -36,7 +35,6 @@ def cutout_files() -> frozenset[str]:
     return frozenset(e["cache_file"] for e in definition()["exposures"])
 
 
-# Sky position and detector of the example.
 def position() -> tuple[float, float, str]:
     d = definition()
     return d["ra"], d["dec"], d["detector"]
@@ -62,7 +60,6 @@ def missing_cutouts() -> list[str]:
     return [e["obs_id"] for e in d["exposures"] if not cutouts.is_cached(e["access_url"], d["ra"], d["dec"], d["size_deg"])]
 
 
-# Load the stored cutouts of the example with their bad-pixel masks, without downloading.
 def _load(d: dict):
     from astropy.io import fits
     out = []
@@ -77,7 +74,6 @@ def _load(d: dict):
     return out
 
 
-# Run the moving-object search on the stored example and describe the result.
 def search() -> dict:
     d = definition()
     try:
@@ -127,7 +123,6 @@ def search() -> dict:
             "what": f"Stored example: {len(eps)} SPHEREx cutouts (detector 3, three visits, {eps[0].date_obs[:10]} to {eps[-1].date_obs[:10]}) of a field the asteroid {d['object']} crosses. The same finder as in the asteroid validation; the track is compared with stored JPL Horizons positions."}
 
 
-# Result of the example search, computed once and then reused.
 def cached() -> dict:
     global _CACHE
     with _LOCK:

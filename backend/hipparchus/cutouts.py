@@ -24,14 +24,12 @@ CACHE_DIR = Path(os.environ.get("HIPPARCHUS_CACHE_DIR", DATA_DIR / "cache"))
 OFFLINE = os.environ.get("HIPPARCHUS_OFFLINE", "").strip().lower() in {"1", "true", "yes", "on"} or PUBLIC_STORED_ONLY
 _CACHE_LOCKS = tuple(Lock() for _ in range(64))
 
-# A full SPHEREx detector image is about 70 MB. A cutout of 0.05 deg (about 29
-# pixels at 6.15 arcsec/px) is a few MB and covers the target plus enough sky
-# around it to estimate the local background.
+# A full detector image is about 70 MB. 0.05 deg (about 29 pixels) is a few MB and leaves enough sky for the background.
 DEFAULT_SIZE_DEG = 0.05
 # The image series can be asked for another field of view (hipparchus/fov.py: 2 to 12 arcmin). `size` is then part of the key of the stored file (_key),
 # so a cutout of one size is never served for another, and only the default size is ever stored by this repository.
 
-# We cap every file, so a wrong URL can never fill the disk with a full image.
+# A wrong URL must never fill the disk with a full image.
 MAX_BYTES = 20 * 1024 * 1024
 
 # Bounded-live budget (hipparchus/budget.py): serve.py sets a DownloadGate only when HIPPARCHUS_LIVE_BUDGET=1. None = no accounting (the default). The
@@ -77,10 +75,8 @@ def preset_cutout_files(targets, size: float = DEFAULT_SIZE_DEG) -> frozenset[st
     return frozenset(names)
 
 
-# Cache key built from everything that defines a cutout.
 def _key(access_url: str, ra: float, dec: float, size: float) -> str:
-    # We build the cache key from everything that defines the cutout, so the
-    # same request always maps to the same file, and a different one never does.
+    # Everything that defines a cutout is in the key, so different requests never share a file.
     raw = f"{access_url}|{ra:.6f}|{dec:.6f}|{size:.4f}"
     return hashlib.sha256(raw.encode()).hexdigest()[:24]
 
@@ -102,7 +98,6 @@ def fetch(access_url: str, ra: float, dec: float, size: float = DEFAULT_SIZE_DEG
         return _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline)
 
 
-# Gets one cutout from the cache or the archive, with retries and a hash check, or refuses when offline.
 def _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline):
     path = directory / f"{key}.fits"
     meta_path = directory / f"{key}.json"
@@ -117,7 +112,8 @@ def _fetch(directory, key, access_url, ra, dec, size, retries, timeout, offline)
     if offline:
         raise FileNotFoundError("No verified cached FITS cutout for this request.")
 
-    params = {"center": f"{ra},{dec}", "size": str(round(size, 6))}
+    # httpx replaces an address's own query with `params`, so what the address already asks for (WISE: gzip=false) is carried over.
+    params = {**dict(httpx.URL(access_url).params), "center": f"{ra},{dec}", "size": str(round(size, 6))}
     last_error = None
     for attempt in range(retries + 1):
         total = 0

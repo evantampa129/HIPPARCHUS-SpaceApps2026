@@ -1,4 +1,4 @@
-// Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+// Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 // The sky film's player decisions: frame stepping, shared links, the sentences shown when there is nothing to compare.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

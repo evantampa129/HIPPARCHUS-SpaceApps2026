@@ -46,7 +46,6 @@ from hipparchus import progress as progressmod
 from hipparchus.quality import WAVELENGTH_SOURCES
 
 
-# Reads a yes/no setting from the environment, and refuses a value that is neither.
 def environment_flag(env, name: str) -> bool:
     value = env.get(name, "").strip().lower()
     if value in ("1", "true", "yes", "on"):
@@ -57,7 +56,7 @@ def environment_flag(env, name: str) -> bool:
 
 
 MAX_FORWARDED_BYTES = 4096
-# Who may embed the app in a frame: itself, the Hugging Face Space page and its *.hf.space host. X-Frame-Options is not sent (it cannot name two sites).
+# The Hugging Face page embeds the app. X-Frame-Options is not sent because it cannot name two sites.
 FRAME_ANCESTORS = ("'self'", "https://huggingface.co", "https://*.hf.space")
 FRAME_ANCESTORS_POLICY = "frame-ancestors " + " ".join(FRAME_ANCESTORS)
 
@@ -116,15 +115,15 @@ def rate_key(address: str) -> str:
     return address
 
 
-SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search", "/api/sky/frames": "analyze"}
+SLOW_ROUTES = {"/api/analyze": "analyze", "/api/observations": "search", "/api/sky/frames": "analyze", "/api/sky/wise": "analyze"}
 CANCEL_PATH_RE = re.compile(r"/api/cancel/[0-9a-fA-F]{8,32}")
 CLASS_NEW_PATH = "/api/class"                                                  # classroom mode: start a class
 CLASS_ANSWER_PATH_RE = re.compile(r"/api/class/[A-HJ-NP-Z2-9]{6}/answer")      # classroom mode: count one answer
 DETECTOR_RE = re.compile(r"^SPHEREx-D[1-6]$")
-ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
+ALLOWED_PARAMS = {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"},
+                  "wise": {"ra", "dec", "fov_arcmin", "progress_id"}}
 
 
-# Reads an integer setting, with a default for a bad value.
 def _env_int(name: str, default: int) -> int:
     try:
         return int(os.environ.get(name, default))
@@ -132,9 +131,7 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
-# Reads a rate such as "12/3600" as (requests, seconds), with a default for a bad value.
 def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
-    # "12/3600" = at most 12 requests in any 3600 s window.
     try:
         n, w = spec.split("/")
         return max(1, int(n)), max(1, int(w))
@@ -142,7 +139,7 @@ def _rate(spec: str, default: tuple[int, int]) -> tuple[int, int]:
         return default
 
 
-# Limits and switches of the public guard, with defaults suited to a small server.
+# The defaults suit a small server.
 @dataclass
 class Settings:
     rates: dict[str, tuple[int, int]] = field(default_factory=lambda: {
@@ -160,7 +157,6 @@ class Settings:
     trusted_proxy_hops: int = 1    # 0: ignore X-Forwarded-For
     cors_origins: tuple[str, ...] = ()
 
-    # Builds the settings from environment variables.
     @classmethod
     def from_env(cls) -> Settings:
         s = cls()
@@ -188,7 +184,6 @@ class Settings:
 class RateLimiter:
     """Sliding window per (client, bucket). In memory: one process, one replica."""
 
-    # Sets the rates and the clock.
     def __init__(self, rates: dict[str, tuple[int, int]], clock=time.monotonic):
         self.rates = rates
         self.clock = clock
@@ -219,7 +214,6 @@ class RateLimiter:
             return
         self._scan(now)
 
-    # Drops windows that have expired and keeps the table under its size cap.
     def _scan(self, now: float) -> None:
         self._last_scan = now
         for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.rates[k[1]][1]]:
@@ -274,8 +268,7 @@ def validate_query(kind: str, query: str, max_epochs: int) -> tuple[str | None, 
             if not 2 <= lim <= max_epochs:
                 return f"'limit' must be between 2 and {max_epochs} on this public server.", query
         else:
-            # The page asks for every epoch; we cap that here so one request
-            # cannot download thousands of cutouts at a deep-field position.
+            # The page asks for every epoch; the cap stops one request downloading thousands of cutouts at a deep field.
             params["limit"] = str(max_epochs)
     return None, urlencode(params)
 
@@ -302,16 +295,17 @@ def _sweep_orphan_temp_files(directory: Path, max_age_s: float = ORPHAN_TEMP_AGE
 def prune_cache(cache_dir: Path, max_bytes: int, protected=frozenset()) -> int:
     """Delete least-recently-used cutouts (FITS + its JSON) until under 80 % of the cap.
 
-    We only touch top-level cutout files; calibration/ and sia/ stay. `protected` are file names (e.g. the preset targets' cutouts) that are never
+    We only touch top-level cutout files and the WISE ones under wise/; calibration/ and sia/ stay. `protected` are file names (e.g. the preset targets' cutouts) that are never
     deleted; they still count towards the size.
     Returns the number of cutouts removed.
     """
     if max_bytes <= 0 or not cache_dir.is_dir():
         return 0
     _sweep_orphan_temp_files(cache_dir)
+    _sweep_orphan_temp_files(cache_dir / "wise")
     items = []
     total = 0
-    for p in cache_dir.glob("*.fits"):
+    for p in [*cache_dir.glob("*.fits"), *cache_dir.glob("wise/*.fits")]:
         try:
             st = p.lstat()                    # never follow a link: a planted symlink must not inflate the size or make us stat outside the cache
         except FileNotFoundError:
@@ -364,13 +358,11 @@ class AggregateStats:
     GROUPS = ("analyze", "search", "page", "other")
     KEEP_DAYS = 30
 
-    # Starts empty counters for today.
     def __init__(self, now=None):
         self._now = now or (lambda: __import__("datetime").datetime.now(__import__("datetime").timezone.utc))
         self.started = self._now().date().isoformat()
         self.days: dict[str, dict[str, int]] = {}
 
-    # Counts one response for its route group and status class, and forgets old days.
     def record(self, group: str, status: int) -> None:
         day = self._now().date().isoformat()
         row = self.days.setdefault(day, {})
@@ -379,7 +371,6 @@ class AggregateStats:
         for old in sorted(self.days)[:-self.KEEP_DAYS]:
             del self.days[old]
 
-    # The counters as a JSON-ready report.
     def report(self) -> dict:
         return {"counting_since": self.started, "unit": "requests per UTC day, by route group and status class",
                 "days": self.days,
@@ -388,7 +379,6 @@ class AggregateStats:
 
 # ASGI wrapper that limits rates and concurrency, blocks unsafe paths and adds safe headers for a public server.
 class PublicGuard:
-    # Sets the app to wrap and the folders and limits the guard protects.
     def __init__(self, app, settings: Settings | None = None, *, cache_dir: Path | None = None,
                  manifest_dir: Path | None = None, protected_manifests: set[str] | None = None,
                  results: dict | None = None, results_lock=None, clock=time.monotonic,
@@ -403,8 +393,8 @@ class PublicGuard:
         self.results_lock = results_lock
         # Bounded-live budget (hipparchus/budget.py): None = off (default). presets = (ra, dec, detector) of the stored targets: never charged.
         self.budget = budget
-        # Stored-only server (archive.PUBLIC_STORED_ONLY): it can run no live analysis, so a request for a position that is not stored is answered with a refusal that
-        # costs nothing. It must not use up the visitor's allowance of live analyses either (that allowance does not exist here).
+        # A stored-only server cannot run a live analysis, so refusing an unstored position must not use up the
+        # visitor's allowance.
         self.stored_only = stored_only
         self.presets = [(float(a), float(b), d) for a, b, d in presets]
         self.protected_cutouts = protected_cutouts        # a set of cutout file names, or a callable returning one (evaluated when pruning)
@@ -415,7 +405,6 @@ class PublicGuard:
         self.caps = {"analyze": self.s.max_analyses, "search": self.s.max_searches}
         self.timeouts = {"analyze": self.s.analyze_timeout_s, "search": self.s.search_timeout_s}
 
-    # -- helpers ----------------------------------------------------------
     def client_ip(self, scope) -> str:
         """The address of the client: from forwarded_address(), aggregated by rate_key(). It is used only to make client_key(); it is never stored."""
         return rate_key(forwarded_address(scope.get("headers", []), scope.get("client"), self.s.trusted_proxy_hops))
@@ -425,7 +414,6 @@ class PublicGuard:
         stored key cannot be turned back into an address (not even by trying all IPv4 addresses without the salt), and it changes at every restart."""
         return hmac.new(self._salt, self.client_ip(scope).encode(), "sha256").hexdigest()[:24]
 
-    # Sends a small JSON error with an optional machine-readable code.
     @staticmethod
     async def _send_json(send, status: int, detail: str, extra: list | None = None, code: str | None = None):
         # `code` (hipparchus.errors) is the stable, machine-readable cause; `detail` stays the sentence it always was.
@@ -435,12 +423,10 @@ class PublicGuard:
         await send({"type": "http.response.start", "status": status, "headers": headers})
         await send({"type": "http.response.body", "body": body})
 
-    # Wraps send so responses get safety headers and only allowed origins get CORS headers.
     def _wrap_send(self, send, scope):
         origin = next((v.decode("latin-1") for k, v in scope.get("headers", []) if k == b"origin"), None)
         allowed = origin in self.s.cors_origins
 
-        # Adds the headers to the start of each response.
         async def wrapped(msg):
             if msg["type"] == "http.response.start":
                 headers = [(k, v) for k, v in msg.get("headers", [])
@@ -452,15 +438,13 @@ class PublicGuard:
             await send(msg)
         return wrapped
 
-    # Releases the slot of a finished slow request and trims old results.
     def _after_slow(self, kind: str, client: str):
         self.active[kind] -= 1
         self.active_by_client[client] -= 1
         if not self.active_by_client[client]:
             del self.active_by_client[client]
         self._trim_results()
-        # We only delete cutouts when no analysis could be reading them right now.
-        # This runs on the event loop thread, so no analysis can start meanwhile.
+        # We delete cutouts only when no analysis could be reading them; none can start while this runs on the event loop.
         if not self.active["analyze"] and self.cache_dir is not None:
             try:
                 protected = self.protected_cutouts() if callable(self.protected_cutouts) else self.protected_cutouts
@@ -471,7 +455,6 @@ class PublicGuard:
         if kind == "search" and self.manifest_dir is not None:
             prune_manifests(self.manifest_dir, self.s.max_manifests, self.protected)
 
-    # Evicts the oldest stored results beyond the cap, under the lock.
     def _trim_results(self):
         if self.results is None:
             return
@@ -485,7 +468,6 @@ class PublicGuard:
             if lock:
                 lock.release()
 
-    # True if the request asks for the position of a preset target.
     def _is_preset(self, kind: str, query: str) -> bool:
         p = dict(parse_qsl(query))
         try:
@@ -501,7 +483,6 @@ class PublicGuard:
                 return False
         return any(ra == a and dec == b and (kind == "search" or p.get("detector") == d) for a, b, d in self.presets)
 
-    # True if the analysis for this query is already cached, so it costs no new work.
     @staticmethod
     def _result_cached(query: str) -> bool:
         try:
@@ -510,7 +491,6 @@ class PublicGuard:
         except Exception:  # the check only ever saves a visitor a count; on any doubt the request is counted
             return False
 
-    # True if this exact film is already rendered and in memory.
     @staticmethod
     def _film_cached(query: str) -> bool:
         try:
@@ -519,7 +499,14 @@ class PublicGuard:
         except Exception:  # on any doubt the request is counted
             return False
 
-    # A film's `limit` above the server's cap is lowered to the cap.
+    @staticmethod
+    def _history_kept(query: str) -> bool:
+        try:
+            from hipparchus import api_sky
+            return api_sky.history_is_cached(query)
+        except Exception:  # on any doubt the request is counted
+            return False
+
     def _clamp_limit(self, query: str) -> str:
         cap = self.s.max_epochs
         if self.budget is not None:
@@ -527,7 +514,6 @@ class PublicGuard:
         pairs = parse_qsl(query, keep_blank_values=True)
         return urlencode([(k, str(cap) if k == "limit" and v.isdigit() and int(v) > cap else v) for k, v in pairs])
 
-    # Answers 429 with the wait time.
     async def _rate_refused(self, send, wait: float, live: bool = False):
         seconds = math.ceil(wait)
         what = ("You have reached the limit of live analyses for your address; results already on screen are kept, and stored targets and results already computed do not count. "
@@ -558,18 +544,16 @@ class PublicGuard:
         group = SLOW_ROUTES.get(scope["path"].rstrip("/")) or ("page" if scope["path"] in ("/", "/index.html") else "other")
         inner_send = send
 
-        # Counts the status of the response and passes it on.
         async def send(msg, _g=group):  # noqa: F811 - counts the status of the response, nothing else
             if msg["type"] == "http.response.start":
                 self.stats.record(_g, msg["status"])
             await inner_send(msg)
         if scope["method"] == "POST" and CANCEL_PATH_RE.fullmatch(scope["path"]):
-            # The one write the public demo accepts: a visitor stopping their own live run (the page's random progress id is the job id). It changes no data and
-            # without it the run goes on and holds the visitor's slot until it ends. Counted against the light budget like any other route.
+            # The one write a visitor may make: stopping their own run, which would otherwise hold their slot to the end.
             wait = self.limiter.check(self.client_key(scope), "other")
             return await (self._rate_refused(send, wait) if wait else self.app(scope, receive, send))
         if scope["method"] == "POST" and (scope["path"] == CLASS_NEW_PATH or CLASS_ANSWER_PATH_RE.fullmatch(scope["path"])):
-            # Classroom mode: the only other writes, both to counts held in memory for 24 hours (hipparchus.api_class). Nothing a visitor types is stored.
+            # Classroom mode is the only other write: counts held in memory for 24 hours, nothing a visitor types.
             if len(scope.get("query_string", b"")) > self.s.max_query_len:
                 return await self._send_json(send, 414, "Query string too long.", code="query_too_long")
             headers = scope.get("headers", [])
@@ -598,27 +582,29 @@ class PublicGuard:
             return await self.app(scope, receive, send)
 
         film = path.rstrip("/") == "/api/sky/frames"
+        wise = path.rstrip("/") == "/api/sky/wise"          # counted and charged like an analysis; it takes a position and a field, no detector
         raw = scope.get("query_string", b"").decode("latin-1")
         if film:
             # A film asked for more exposures than this server allows gets as many as it allows (a picture, not a comparison: fewer is still useful).
             raw = self._clamp_limit(raw)
-        err, query = validate_query(kind, raw, self.s.max_epochs)
+        err, query = validate_query("wise" if wise else kind, raw, self.s.max_epochs)
         if err:
             wait = self.limiter.check(client, "other")
             return await (self._rate_refused(send, wait) if wait else self._send_json(send, 422, err, code="bad_request"))
-        # A stored target (preset) and an analysis that is already answered from memory cost no archive request: neither counts toward the
-        # per-visitor limit of live analyses or toward the daily allowance. Only a live analysis does.
-        # The sky film has its own, wider default field, so a preset's stored files never answer it: it is charged unless this very film is already in memory.
-        preset = not film and self._is_preset(kind, query)
-        if self.budget is not None and kind == "analyze" and not preset:
+        # Only a live analysis costs archive requests, so stored targets and cached answers are not counted. The wider sky
+        # film cannot use a preset's files, so it is charged unless already in memory.
+        preset = not film and not wise and self._is_preset(kind, query)
+        if self.budget is not None and kind == "analyze" and not preset and not wise:
             err, query = self._live_limit(kind, raw, query)
             if err:
                 return await self._send_json(send, 422, err, code="bad_request")
         if film:
             free = self._film_cached(query)      # also in stored-only mode: rendering a film costs processor time even without a download
+        elif wise:
+            free = self._history_kept(query)
         else:
             free = (self.stored_only and kind in ("analyze", "search")) or (kind == "analyze" and (preset or self._result_cached(query)))
-        # A film asked for while the visitor's last one is still stopping is refused before it is counted, so that retrying does not use up the hour's allowance.
+        # Refused before counting, so retrying while the last film is still stopping does not use up the hour.
         if not (film and not free and self.active_by_client.get(client)):
             wait = self.limiter.check(client, "other" if free else kind)
             if wait:

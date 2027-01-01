@@ -6,25 +6,20 @@ import CandidateCharts from "./CandidateCharts";
 import CutoutInspector from "./CutoutInspector";
 import CandidateEvidence from "./CandidateEvidence";
 import { DEFAULT_VIEW, SortKey, ViewState, fromQuery, visibleRows, withQuery } from "./candidateView";
+import { checksOf, nextStep, whyListed } from "./candidateChecks";
 
 // Candidate Explorer: a read-only view of the stored candidate evidence. Nothing is
 // computed here. A candidate is not a discovery, and the "nominal significance" is an
 // uncalibrated score: we show it as that, never as a probability or a p-value.
 
-// The scientific status names the server may give a candidate.
 type ScientificStatus = "UNCALIBRATED" | "INCONCLUSIVE" | "REQUIRES_REVIEW" | "SUPPORTED_CANDIDATE" | "REJECTED";
-// Status block of a candidate: its scientific status and why.
 interface Status { scientific_status: ScientificStatus; is_discovery: boolean; statistical_validity: string; status_reasons: string[]; note: string | null }
-// Path, hash and size of a stored file the list was built from.
 interface Provenance { path: string; sha256: string; size_bytes: number }
-// One row of the candidate list.
 interface Summary {
   candidate_id: string; ra: number | null; dec: number | null; field: string | null; state: string | null;
   status: Status; n_measurements: number; max_abs_nominal_significance: number | null; headline_limitation: string | null;
 }
-// The answer of the candidate list route.
 interface CandidateList { notice: string; candidates: Summary[]; provenance: Provenance[] }
-// One stored measurement of a candidate.
 interface Measurement {
   pair_kind: string | null; obs_a: string | null; obs_b: string | null; mjd_a: number | null; mjd_b: number | null;
   wavelength_a_um: number | null; wavelength_b_um: number | null;
@@ -32,13 +27,14 @@ interface Measurement {
   delta_flux: number | null; delta_flux_uncertainty: number | null; nominal_significance: number | null;
   quality_note: string | null;
 }
-// One note from the investigation log of a candidate.
 interface InvestigationEntry { source: string; label: string | null; text: string | null }
-// The answer of the candidate detail route.
 interface Detail extends Summary {
   notice: string; measurements: Measurement[]; limitations: string[]; statistic: Record<string, unknown>;
   investigation: InvestigationEntry[]; provenance: Provenance[];
 }
+
+const checkInput = (d: Detail) => ({ reasons: d.status.status_reasons, threshold: typeof d.statistic.threshold === "number" ? d.statistic.threshold : null,
+  max: d.measurements.reduce<number | null>((m, x) => x.nominal_significance === null ? m : Math.max(m ?? 0, Math.abs(x.nominal_significance)), null), flagged: d.measurements.filter((m) => m.quality_note).length, measurements: d.measurements.length });
 
 // Colour is never the only signal: every badge has a symbol and the status name.
 const BADGE: Record<ScientificStatus, { symbol: string; color: string }> = {
@@ -49,7 +45,6 @@ const BADGE: Record<ScientificStatus, { symbol: string; color: string }> = {
   REJECTED: { symbol: "x", color: "var(--bad)" },
 };
 
-// Coloured label for a scientific status.
 function Badge({ status }: { status: ScientificStatus }) {
   const b = BADGE[status] ?? BADGE.INCONCLUSIVE;
   return (
@@ -59,15 +54,12 @@ function Badge({ status }: { status: ScientificStatus }) {
   );
 }
 
-// Formats a number to fixed decimals, or "n/a" when it is missing.
 const fmt = (x: number | null | undefined, d = 3) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 
-// Shows the statistical-validity statement of a candidate.
 function Validity({ text }: { text: string }) {
   return <p role="note" style={{ fontWeight: 600, borderLeft: "3px solid var(--warn)", paddingLeft: 10 }}>Statistical validity: {text}</p>;
 }
 
-// Candidate list with filter and sort, and the detail view of the chosen one.
 export default function CandidateExplorer() {
   const [list, setList] = useState<CandidateList | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -188,6 +180,11 @@ export default function CandidateExplorer() {
                 </>
               )}
               {detail.status.note && <p className="sub">{detail.status.note}</p>}
+
+              <h3>Why it is listed, what was checked, what comes next</h3>
+              <p data-testid="cand-why">{whyListed(checkInput(detail))}</p>
+              <ul data-testid="cand-checks">{checksOf(checkInput(detail)).map((c) => <li key={c.name}>{c.name}: <b>{c.result}</b></li>)}</ul>
+              <p data-testid="cand-next"><b>Next step:</b> {nextStep(checkInput(detail))}</p>
 
               <h3>Measurements ({detail.measurements.length})</h3>
               <div className="cx-scroll" role="region" aria-label="Measurements table, scrolls sideways" tabIndex={0}>

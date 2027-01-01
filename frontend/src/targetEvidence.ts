@@ -52,7 +52,6 @@ export function evidencePresetAt(targets: Target[], ra: string, dec: string, det
 
 export const isDisplayOnly = (r: Analysis | null | undefined): boolean => r?.target_evidence?.display_only === true;
 
-// The reason a measurement panel is disabled for this analysis (null when it is not).
 export function disabledReason(r: Analysis | null | undefined, feature: string): string | null {
   const d = r?.target_evidence?.policy.disabled.find((x) => x.feature === feature);
   return d ? d.reason : null;

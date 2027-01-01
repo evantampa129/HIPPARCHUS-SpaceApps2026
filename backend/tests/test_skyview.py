@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """The sky film (hipparchus.skyview): north-up display of exposures taken with the detector turned differently. No network; synthetic pixels."""
 
 import base64

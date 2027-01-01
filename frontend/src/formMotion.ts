@@ -14,7 +14,6 @@ export function formMotion(epoch: string, pmRa: string, pmDec: string): FormMoti
   return { pmRa: a, pmDec: d, atYear: REFERENCE_EPOCH };
 }
 
-// The query-string part that sends the proper motion to the server.
 export function formMotionQuery(m: FormMotion): string {
   return `&pm_ra=${encodeURIComponent(String(m.pmRa))}&pm_dec=${encodeURIComponent(String(m.pmDec))}&at_year=${encodeURIComponent(String(m.atYear))}${m.source === "stored" ? "&pm_source=stored" : ""}`;
 }
@@ -39,7 +38,6 @@ export function storedMotion<T extends StoredFacts>(items: T[], ra: number, dec:
   return pm && Number.isFinite(pm.pm_ra) && Number.isFinite(pm.pm_dec) ? { pmRa: pm.pm_ra, pmDec: pm.pm_dec, atYear: pm.at_year, source: "stored" } : null;
 }
 
-// Labels of the checkbox for the typed and for the stored proper motion.
 export const FORM_MOTION_CHECKBOX = "Show the predicted position (the proper motion given with the position)";
 
 export const STORED_MOTION_CHECKBOX = "Show the predicted position (stored proper motion)";

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The text of every TypeScript source file of the frontend.
 FRONT = "\n".join(p.read_text() for p in sorted((ROOT / "frontend" / "src").glob("*.ts*")))
 # Documentation file that holds the published table of checks.
-DOC = ROOT / "docs" / "UI_CHECKS.md"
+DOC = ROOT / "docs" / "UI_CHECKS.txt"
 
 
 def test_each_check_ran_in_every_preset_or_says_why_it_could_not():
@@ -57,7 +57,7 @@ def test_a_check_that_did_not_run_is_never_reported_as_passed(monkeypatch):
     assert cell["ran"] == 0 and cell["not_possible"] is None and "tripped" not in cell     # the registry has no reason: the test above would fail it
 
 
-@needs("docs/UI_CHECKS.md")
+@needs("docs/UI_CHECKS.txt")
 def test_the_published_table_matches_the_stored_runs():
     t = ui_checks.table(ROOT)
     text = DOC.read_text()

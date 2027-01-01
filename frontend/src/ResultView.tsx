@@ -31,6 +31,8 @@ import { ReproduceResult } from "./ReproduceResult";
 import { DownloadData } from "./DownloadData";
 import { MagLightCurve } from "./MagLightCurve";
 import { ResultSummary } from "./ResultSummary";
+import { ruleCounts } from "./ruleCounts";
+export { ruleCounts };
 import { DmLambda } from "./DmLambda";
 import { ShareImage } from "./ShareImage";
 import { wordFor } from "./verdictWord";
@@ -62,17 +64,6 @@ export function resultTitle(name: string, kind: ChipKind, p: Pair | null, cautio
   if (kind === "likely" && cautious) return `${name}: statistically different, but not once the cautious calibration allowance is counted. Not confirmed`;
   if (kind === "likely") return `${name}: likely ${down ? "fainter" : "brighter"} — not confirmed`;
   return `${name} ${down ? "faded" : "brightened"}`;
-}
-/** How many valid pairs reach the 5σ rule under each error model (statistical only, central floor, conservative floor); the floors count only pairs that carry one. */
-export function ruleCounts(r: Pick<Analysis, "comparisons">): { n: number; stat: number; central: number | null; conservative: number | null } {
-  const rule = FLOOR_INFO.rule_sigma, c = r.comparisons;
-  const ge = (v: number | null | undefined) => v != null && Math.abs(v) >= rule;
-  const has = (k: "significance_with_floor" | "significance_with_floor_conservative") => c.length > 0 && c.every((p) => p[k] != null);
-  return {
-    n: c.length, stat: c.filter((p) => ge(p.significance)).length,
-    central: has("significance_with_floor") ? c.filter((p) => ge(p.significance_with_floor)).length : null,
-    conservative: has("significance_with_floor_conservative") ? c.filter((p) => ge(p.significance_with_floor_conservative)).length : null,
-  };
 }
 /** The reason of ONE pair picked from the list, in the same terms as the star's sentence but about "this pair". */
 function singlePairSentence(r: Pick<Analysis, "comparisons">, kind: ChipKind): string {
@@ -185,6 +176,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
   };
   const share = async () => {
     if (!shareUrl) return;
+    // A browser may refuse the clipboard; we then show the link so it can still be copied by hand.
     try { await navigator.clipboard.writeText(shareUrl); setShareNote("Link copied."); }
     catch { setShareNote(`Your browser did not allow copying. The link is ${shareUrl}`); }
   };
@@ -214,6 +206,7 @@ export default function ResultView({ r, name, official, simbadId, quickLook, mod
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const w = window.open(url, "_blank");
     if (!w) { setShareNote("Your browser blocked the new tab. Allow pop-ups for this page, then try again."); return; }
+    // We free the address late, so the new tab has had time to load the page.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
   const download = (kind2: "txt" | "csv") => {
@@ -342,6 +335,7 @@ function Stage({ r, p, ea, eb, explore }: { r: Analysis; p: Pair; ea?: Epoch; eb
   // The split line starts off the centre, where the star is, so the handle does not hide it.
   const [v, setV] = useState(30);
   const [fail, setFail] = useState(false);
+  // A picture that failed for one pair must not hide the pictures of the next.
   useEffect(() => setFail(false), [p.pair_id]);
   const base = `${API}/analysis/${r.analysis_id}/pair/${p.pair_id}`;
   const la = `A, ${day(ea)}, ${f2(p.lambda_a_um)} µm`, lb = `B, ${day(eb)}, ${f2(p.lambda_b_um)} µm`;

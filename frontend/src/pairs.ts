@@ -22,7 +22,6 @@ export function uncertaintySplit(p: Pair): { ratio: number; photon: number; cent
   };
 }
 
-// The sentence that gives the two parts of a ratio's error, or null when they are not known.
 export function splitText(p: Pair): string | null {
   const u = uncertaintySplit(p);
   if (!u) return null;
@@ -31,7 +30,6 @@ export function splitText(p: Pair): string | null {
   return `Error of the brightness ratio ${u.ratio.toFixed(2)}: photon noise ±${f(u.photon)}; ${fl}. The two add in quadrature.`;
 }
 
-// Column order of the pair table.
 export const PAIR_COLUMNS = ["pair_id", "epoch_a", "epoch_b", "days_apart", "wavelength_a_um", "wavelength_b_um", "flux_ratio", "delta_flux", "delta_flux_err",
   "significance", "significance_with_floor", "significance_with_floor_conservative", "calibration_floor", "calibration_floor_conservative", "changed", "flux_ratio_valid"] as const;
 

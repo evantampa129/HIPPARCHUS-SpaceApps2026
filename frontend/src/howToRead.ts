@@ -3,7 +3,6 @@ import { blob } from "./repoLinks";
 // Link to the written list of limitations, and the shape of one reading card.
 export const LIMITATIONS_URL = blob("docs/LIMITATIONS.md");
 export interface ReadCard { id: string; title: string; is: string; isNot: string }
-// The cards, in the order they are shown.
 export const READ_CARDS: ReadCard[] = [
   { id: "badge", title: "Stored result or live quick look",
     is: "Where the result comes from: files kept on this server, or a quick live look at some of the images.",

@@ -6,7 +6,6 @@ import { overlaysPath } from "./overlays";
 import type { TrustCell, TrustEpoch } from "./trustMap";
 import { FlagDrawing, flagDrawing, flagSentence, wavelengthDrawing, wavelengthSentence } from "./whyNot";
 
-// Draws the wavelength gap of a refused pair against the filter limit.
 function WavelengthPlot({ a, b, limit }: { a: TrustEpoch; b: TrustEpoch; limit: number }) {
   const d = wavelengthDrawing({ wavelength_a: a.wavelength_um as number, wavelength_b: b.wavelength_um as number, limit_um: limit });
   return (
@@ -24,7 +23,6 @@ function WavelengthPlot({ a, b, limit }: { a: TrustEpoch; b: TrustEpoch; limit: 
   );
 }
 
-// Draws the flagged pixels around the star for one epoch.
 function FlagPlot({ d, label }: { d: FlagDrawing; label: string }) {
   if (!d.star) return <figure className="why-fig"><figcaption>{label}: no star position.</figcaption></figure>;
   const half = 9, x0 = Math.max(0, Math.round(d.star.x) - half), y0 = Math.max(0, Math.round(d.star.y) - half), w = 2 * half + 1;
@@ -41,7 +39,6 @@ function FlagPlot({ d, label }: { d: FlagDrawing; label: string }) {
   );
 }
 
-// The panel that shows why one pair was refused.
 export default function WhyNot({ aid, a, b, cell }: { aid: string; a: TrustEpoch; b: TrustEpoch; cell: TrustCell }) {
   const wl = cell.codes.includes("wavelength_mismatch") && a.wavelength_um != null && b.wavelength_um != null;
   const fl = cell.codes.includes("flagged_pixels");

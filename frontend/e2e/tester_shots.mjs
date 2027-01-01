@@ -1,6 +1,7 @@
 // Screenshots for the tester documents (docs/img/tester/*.png): the REAL local build, stored listings only, offline and guarded like the e2e suites.
 // Not a test. It writes only to docs/img/tester/ (never to the README images).
 //   npm run build && HIPPARCHUS_SHOTS_CACHE=<directory of stored cutouts> node e2e/tester_shots.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import { startSuite } from "./harness.mjs";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +19,7 @@ try {
   await page.goto(`${base}/?autorun=0`);
   await page.getByTestId("home-cases").waitFor();
   await page.screenshot({ path: out + "01_home.png" });
-  await page.getByTestId("case-rw_aur").getByRole("button").click();
+  await page.getByTestId("case-rw_aur").getByRole("link").click();
   await page.getByTestId("result-view").waitFor({ timeout: 120000 });
   await page.getByTestId("stage").waitFor();
   await page.waitForTimeout(800);
@@ -29,7 +30,7 @@ try {
 
   page = await suite.newPage(V, { mode: "explore" });
   await page.goto(`${base}/?autorun=0`);
-  await page.getByTestId("case-barnard").getByRole("button").click();
+  await page.getByTestId("case-barnard").getByRole("link").click();
   await page.getByTestId("result-view").waitFor({ timeout: 120000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.scrollTo(0, 0));

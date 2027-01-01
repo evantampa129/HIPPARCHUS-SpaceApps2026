@@ -17,7 +17,7 @@ def test_run_log_pins_the_three_scripts_and_both_preregistrations(monkeypatch):
     # The two registrations are no longer in the repository; their recorded SHA-256 stands in for the file.
     monkeypatch.setattr(r2.bt, "sha256_file", lambda p: real(p) if p.exists() else sha256_of(f"docs/{p.name}"))
     assert sorted(r2.pinned_hashes()) == sorted(["run_blind_test_round2.py", "run_blind_test.py", "run_benchmark.py",
-                                                 "BLIND_TEST_ROUND2_PREREGISTRATION.md", "PREREGISTRATION_BLIND_TEST_FINAL.md"])
+                                                 "BLIND_TEST_ROUND2_PREREGISTRATION.txt", "PREREGISTRATION_BLIND_TEST_FINAL.txt"])
 
 
 def test_a_target_cut_off_mid_measurement_is_blocked_and_never_measured_again(tmp_path, monkeypatch):

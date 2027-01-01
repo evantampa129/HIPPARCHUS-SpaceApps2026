@@ -1,5 +1,6 @@
 // Browser tests (OFFLINE, SYNTHETIC dataset). Each test names the item it guards.
 //   npm run build && node --test e2e/stagea7.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -24,7 +25,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
 
   // Open Epsilon Indi B and start a live run that never answers, with the cancel answer mocked.
   const liveRun = async (answer) => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/cancel/*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) }));
     await pg.route("**/api/analyze*", () => { /* never answered: a live run in progress */ });
@@ -56,7 +57,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
   });
 
   test("A7 item 1: a refusal because a request is still running is ONE message with a countdown, never 'run another now' beside it", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/analyze*", (r) => r.fulfill({ status: 429, headers: { "retry-after": "30" }, contentType: "application/json", body: JSON.stringify({ detail: "You already have a request running; wait for it to finish.", code: "request_running" }) }));
     await pg.goto(`${base}/?star=eps_indi_b`);
@@ -130,7 +131,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
   });
 
   test("A7 item 5: the Simple view shows the ratio and its magnitude in one line without opening details", async () => {
-    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 390, height: 900 }, { mode: "explore", folds: "open" });
     await pg.route(/\/api\/(analyze|explore\/stored_preset)[^/]*/, async (r) => {
       const res = await r.fetch(); const ct = res.headers()["content-type"] ?? "";
       if (!ct.includes("json")) return r.fulfill({ response: res });
@@ -139,7 +140,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
       await r.fulfill({ response: res, body: JSON.stringify(j) });
     });
     await pg.goto(`${base}/?autorun=0`);
-    await pg.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await pg.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     const line = pg.getByTestId("plain-mag");
     await line.waitFor({ timeout: 60000 });
     assert.equal((await line.innerText()).trim(), "×2.56 is −1.02 mag (brighter)");
@@ -234,7 +235,7 @@ describe("Round A7 on the SYNTHETIC offline dataset", { skip: required ? false :
   });
 
   test("A7 item 12: NEOSSat says 'a minute or two' while it asks, and shows the exposure as a rounded number with its unit", async () => {
-    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore" });
+    const pg = await suite.newPage({ width: 1300, height: 1000 }, { mode: "explore", folds: "open" });
     let release; const gate = new Promise((x) => { release = x; });
     await pg.route("**/api/fov**", async (r) => { const res = await r.fetch(); const j = await res.json(); j.stored_only = false; await r.fulfill({ response: res, body: JSON.stringify(j) }); });
     await pg.route("**/api/analyze*", async (r) => { const res = await r.fetch({ url: `${base}/api/analyze?ra=76.956&dec=30.401&detector=SPHEREx-D1` }); await r.fulfill({ response: res }); });

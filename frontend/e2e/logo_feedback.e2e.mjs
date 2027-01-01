@@ -1,5 +1,6 @@
 // The logo is a link home from every view (owner), and the feedback links appear only when the form address is set. OFFLINE, SYNTHETIC dataset.
 //   npm run build && node --test e2e/logo_feedback.e2e.mjs
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button). What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,19 +31,20 @@ describe("logo home link and feedback links (SYNTHETIC offline dataset)", { skip
 
   // Open the home page at the given size and mode.
   const home = async (viewport, mode = "explore") => {
-    const page = await suite.newPage(viewport, { mode });
+    const page = await suite.newPage(viewport, { mode, folds: "open" });
     await page.goto(`${base}/?autorun=0`);
     await page.getByTestId("topbar").waitFor();
     return page;
   };
   // Open the RW Aur result from the home page.
   const openRw = async (page) => {
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click();
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click();
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
   };
   // True when the page shows the front door (the simple home).
   const isFrontDoor = async (page) => {
-    await page.getByTestId("pick-star").waitFor({ timeout: 10000 });
+    // RULE CHANGE (owner, home redesign): "Pick a star" is gone (the three answers are the next thing on the page); the introduction marks the front door.
+    await page.getByTestId("hero").waitFor({ timeout: 10000 });
     assert.equal(await page.getByTestId("plain-answer").count(), 0, "no result is left on the front door");
     assert.equal(await page.getByTestId("mode-explore").count(), 0, "the front door is the simple one (RULE CHANGE 2026-12-15: no switch, the Simple view button exists only in Tools)");
     assert.equal(new URL(page.url()).hash, "", "no tab in the address");

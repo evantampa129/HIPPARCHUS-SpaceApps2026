@@ -109,7 +109,6 @@ class AuditLog:
     def _client(value: str) -> str:
         return value if re.fullmatch(r"[0-9A-Fa-f:.]{1,45}", value or "") else "invalid"
 
-    # Append one audit line (time, event, client, method, status) to the log file.
     def write(self, event: str, client: str, method: str, status: int) -> None:
         assert event in EVENTS
         method = method if re.fullmatch(r"[A-Z]{3,10}", method or "") else "OTHER"
@@ -132,7 +131,6 @@ class TokenSource:
         self._sig = self._signature()
         self._digest: bytes | None = hashlib.sha256(load_token(self.path).encode()).digest()      # start-up: a bad file raises, as before
 
-    # Fingerprint of the token file (device, inode, size, times) used to notice that it changed.
     def _signature(self):
         try:
             st = os.lstat(self.path)
@@ -171,7 +169,6 @@ class FailureThrottle:
         self.max, self.window, self.clock = max_failures, window_s, clock
         self.hits: dict[str, deque] = {}
 
-    # Seconds until this client may try again, or 0 when it is not blocked.
     def retry_after(self, client: str) -> int:
         q = self.hits.get(client)
         if not q:
@@ -183,7 +180,6 @@ class FailureThrottle:
             return max(1, math.ceil(q[0] + self.window - now))
         return 0
 
-    # Count one failed attempt for a client.
     def fail(self, client: str) -> None:
         now = self.clock()
         self.hits.setdefault(client, deque()).append(now)
@@ -262,7 +258,6 @@ class OperatorAuth:
             return None
         return hmac.compare_digest(given, digest)
 
-    # Send a small JSON error response.
     @staticmethod
     async def _reply(send, status: int, detail: str, extra=()):
         body = json.dumps({"detail": detail}).encode()
@@ -271,7 +266,6 @@ class OperatorAuth:
                                 (b"cache-control", b"no-store")] + list(extra)})
         await send({"type": "http.response.body", "body": body})
 
-    # Check the token on protected requests, count failures, and forward everything else.
     async def __call__(self, scope, receive, send):
         if scope["type"] not in ("http", "websocket") or not self.protects(scope.get("path", "")):
             return await self.app(scope, receive, send)

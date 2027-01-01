@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from public_docs import exists, read
+
 ROOT = Path(__file__).resolve().parents[2]
 T = json.loads((ROOT / "submission" / "evidence" / "floor_pair_table.json").read_text())
 N = T["n_pairs"]
@@ -16,16 +18,15 @@ COUNTS = {"statistical": T["n_at_or_above_rule"]["stat"], "central": T["n_at_or_
 CENTRAL, CONSERVATIVE = f"{T['floor_central'] * 100:.1f}%", f"{T['floor_conservative'] * 100:.1f}%"
 
 # Files that quote the floor as a number (the percentages). Each must carry all three counts and the N=6 sentence somewhere in the same file.
-PUBLIC = ["README.md", "docs/EXPERT_PACK.md", "docs/TESTER_KIT.md", "docs/index.html", "docs/GLOSSARY.md",
+PUBLIC = ["README.md", "docs/EXPERT_PACK.txt", "docs/TESTER_KIT.txt", "docs/DETAILS.md", "docs/index.html", "docs/GLOSSARY.md",
           "report/HIPPARCHUS_AETHENOVA_FINAL.tex", "report/hipparchus_scientific_report.tex", "report/hipparchus_live_qa_report.tex"]
 
 
 # Read a public file as plain text (HTML tags removed); skip the test when the file does not exist.
 def _text(rel):
-    p = ROOT / rel
-    if not p.exists():
+    if not exists(rel):
         pytest.skip(f"{rel} does not exist")
-    t = p.read_text()
+    t = read(rel)
     return re.sub(r"<[^>]+>", " ", t) if rel.endswith(".html") else t
 
 

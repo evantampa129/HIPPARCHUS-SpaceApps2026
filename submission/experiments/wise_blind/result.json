@@ -1,0 +1,15 @@
+{
+ "label": "EXPERIMENTAL",
+ "epochs": 45,
+ "group_sizes": [
+  3,
+  42
+ ],
+ "sources": [
+  0,
+  1
+ ],
+ "matched": 0,
+ "moving": [],
+ "recovered": false
+}

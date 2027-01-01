@@ -4,6 +4,7 @@
 // Measured per journey: time to the answer, clicks (or key presses), whether the answer is inside the first screen, DOM-level accessibility problems, Flesch reading ease of the answer.
 // axe-core is not installed and nothing is downloaded, so the accessibility audit is a DOM-level one (names, alt text, labels, duplicate ids, lang, heading levels).
 // The name resolver needs the internet: persona c answers it with the stored position of the named target (a stand-in, stated in the report).
+// RULE CHANGE (owner, home redesign): a case card opens its answer through a link (it was a button); the second search box ("Find star") was removed; the film's one box does its work through "Find our answer". What each test asserts is unchanged.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -101,8 +102,8 @@ describe("persona journeys on the real stored targets", { skip: required ? false
     let inputs = 0;
     await page.goto(`${base}/`); await page.getByTestId("topbar").waitFor();
     const t0 = Date.now();
-    await page.getByTestId("pick-star").click(); inputs++;
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click(); inputs++;
+    // RULE CHANGE (owner, home redesign): no "Pick a star" step; the card is pressed directly.
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click(); inputs++;
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     const seconds = Number(((Date.now() - t0) / 1000).toFixed(1));
     const m = await measureAnswer(page, vp);
@@ -138,8 +139,8 @@ describe("persona journeys on the real stored targets", { skip: required ? false
     const { ctx, page } = await open(vp, { resolve: true });
     await page.goto(`${base}/`); await page.getByTestId("topbar").waitFor();
     const t0 = Date.now(); let inputs = 0;
-    await page.getByLabel("Star name").fill("RW Aur");
-    await page.getByTestId("star-search-go").click(); inputs++;
+    await page.getByTestId("sky-input").fill("RW Aur");
+    await page.getByTestId("sky-answer").click(); inputs++;
     await page.getByTestId("plain-answer").waitFor({ timeout: 60000 });
     const m = await measureAnswer(page, vp);
     await page.getByTestId("how-do-we-know").locator("summary").click(); inputs++;
@@ -181,8 +182,8 @@ describe("persona journeys on the real stored targets", { skip: required ? false
     let inputs = 0;
     const t0 = Date.now();
     await page.goto(`${base}/`); await page.getByTestId("topbar").waitFor({ timeout: 60000 });
-    await page.getByTestId("pick-star").click(); inputs++;
-    await page.getByTestId("case-rw_aur").getByRole("button", { name: /Open/ }).click(); inputs++;
+    // RULE CHANGE (owner, home redesign): no "Pick a star" step; the card is pressed directly.
+    await page.getByTestId("case-rw_aur").getByRole("link", { name: /Open/ }).click(); inputs++;
     await page.getByTestId("plain-answer").waitFor({ timeout: 120000 });
     const seconds = Number(((Date.now() - t0) / 1000).toFixed(1));
     const m = await measureAnswer(page, vp);

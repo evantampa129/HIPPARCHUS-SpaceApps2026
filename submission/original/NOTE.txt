@@ -1,0 +1,2 @@
+These are the files that were submitted to NASA Space Apps 2026, byte for byte.
+The newer film and slides now use the public names: video/hipparchus_demo_30s.mp4 and presentation/HIPPARCHUS_AETHENOVA_FINAL.pptx and .pdf.

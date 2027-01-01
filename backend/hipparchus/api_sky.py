@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """GET /sky/frames: the north-up film of a position (hipparchus.skyview). Display only, never a measurement.
 
 It downloads cutouts through the same loader, cache and budget gate as /analyze (at a wider default field), and the public guard treats it as the same slow
@@ -11,7 +11,9 @@ Outputs: frames with dates and provenance, or an honest refusal. Nothing is synt
 
 from __future__ import annotations
 
+import json
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from threading import Lock
 from typing import Literal
@@ -20,9 +22,10 @@ from urllib.parse import parse_qsl
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
-from hipparchus import archive, catalogs, cutouts, filmcut, known_objects, pipeline, skyview
+from hipparchus import archive, catalogs, cutouts, filmcut, known_objects, pipeline, skyview, wise_history
 from hipparchus import fov as fovmod
 from hipparchus import progress as progressmod
+from hipparchus.cache_io import atomic_write
 from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(tags=["sky"])
@@ -72,7 +75,7 @@ class Exposure(BaseModel):
     obs_id: str
     url: str
     sha256: str                   # of the first prefix_bytes bytes of the file at url; of the whole file when prefix_bytes is null
-    prefix_bytes: int | None
+    prefix_bytes: int | None = None   # absent in a prepared film made from whole files
     release: str | None = None
     wavelength_table_url: str | None = None
     wavelength_table_sha256: str | None = None
@@ -197,6 +200,8 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
     if tracker:
         with api._LOCK:
             api._JOB_KEY[progress_id] = ("film", *key)      # so that POST /cancel/<id> finds this run
+    stars = ThreadPoolExecutor(1)          # the Gaia list is asked while the pictures download, not after them
+    pending = stars.submit(_gaia, ra, dec, fov.arcmin)
     try:
         try:
             loaded = _load(ra, dec, detector, cap, fov.size_deg, progress_id, tracker)
@@ -206,6 +211,7 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
             tracker.stage("cancelled")
             raise CodedHTTPException(409, "cancelled", "This run was cancelled.") from None
     finally:
+        stars.shutdown(wait=False)
         if tracker:
             with api._LOCK:
                 api._JOB_KEY.pop(progress_id, None)
@@ -224,7 +230,7 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
     ids = {i for f in film["visits"] for i in f["obs_ids"]}
     out = {**film, "ra": ra, "dec": dec, "detector": detector, "fov_arcmin": fov.arcmin, "archive_status": status,
            "n_available": loaded["n_available"], "limit": cap, "n_failed": len(loaded["failed"]), "per_detector": counts,
-           "gaia": _gaia(ra, dec, fov.arcmin),
+           "gaia": pending.result(),
            "exposures": [{"obs_id": i, "url": p["cutout"]["url"], "sha256": p["cutout"]["sha256"],
                           "prefix_bytes": None, **loaded.get("film_sources", {}).get(p["cutout"]["url"], {}), "release": p["obs"].get("release")}
                          for i, p in sorted(loaded["provenance"].items()) if i in ids],
@@ -239,6 +245,89 @@ def sky_frames(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=
             _GAIA_TRIED[key] = monotonic()
             while len(_DONE) > _KEEP:
                 _GAIA_TRIED.pop(_DONE.popitem(last=False)[0], None)
+    return out
+
+
+class OldPicture(BaseModel):
+    date: str
+    date_last: str
+    telescope: str
+    n_exposures: int
+    image: str                    # data: URI
+
+
+class History(BaseModel):
+    ra: float
+    dec: float
+    fov_arcmin: float
+    orientation: str
+    frames: list[OldPicture]
+    n_years: int                  # years the archive lists; fewer pictures than this means some could not be made
+    partial: bool
+    credit: str
+
+
+def _history_file(ra: float, dec: float, arcmin: float):
+    return archive.DATA_DIR / "cache" / "wise_film" / f"{ra:.5f}_{dec:+.5f}_{arcmin:g}.json"
+
+
+def history_is_cached(query: str) -> bool:
+    """True when this query string is answered from a kept answer (the public guard does not count such a request)."""
+    p = dict(parse_qsl(query))
+    try:
+        fov = fovmod.parse_fov(p.get("fov_arcmin") or str(DEFAULT_FILM_FOV))
+        return _history_file(float(p["ra"]), float(p["dec"]), fov.arcmin).is_file()
+    except (KeyError, ValueError, fovmod.FovError):
+        return False
+
+
+@router.get("/sky/wise", response_model=History)
+def sky_wise(ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
+             fov_arcmin: str | None = Query(None, max_length=64), progress_id: str | None = Query(None, max_length=32)) -> dict:
+    """One WISE or NEOWISE picture per year from 2010, north up, to stand before the SPHEREx pictures of the same field. Slow the first time."""
+    try:
+        fov = fovmod.parse_fov(fov_arcmin if fov_arcmin not in (None, "") else str(DEFAULT_FILM_FOV))
+    except fovmod.FovError as e:
+        raise HTTPException(422, str(e)) from None
+    if progress_id is not None and not progressmod.valid_id(progress_id):
+        raise HTTPException(422, "progress_id must be 8 to 32 hexadecimal digits.")
+    path = _history_file(ra, dec, fov.arcmin)
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        pass
+    from hipparchus import api  # here, not at import: api imports this module
+    step = None
+    if progress_id:
+        progressmod.update(progress_id, stage="wise", n=0, checked=0, stored=False, _pictures=[])
+        with api._LOCK:
+            api._JOB_KEY[progress_id] = ("wise", ra, dec, fov.arcmin)      # so that POST /cancel/<id> finds this run
+
+        def step(done: int, total: int) -> None:
+            progressmod._check(progress_id)
+            progressmod.update(progress_id, stage="wise", n=total, checked=done)
+    try:
+        out = wise_history.build(ra, dec, fov.arcmin, progress=step, **({"ready": lambda p: progressmod.add_picture(progress_id, p)} if progress_id else {}))
+    except wise_history.Unavailable:
+        if archive.OFFLINE:
+            raise CodedHTTPException(503, "stored_only" if archive.PUBLIC_STORED_ONLY else "offline", archive.OFFLINE_MESSAGE) from None
+        raise CodedHTTPException(503, "archive_down", "The IRSA archive could not be reached, so there is no list of WISE pictures for this position.") from None
+    except progressmod.Cancelled:
+        progressmod.update(progress_id, stage="cancelled")
+        raise CodedHTTPException(409, "cancelled", "This run was cancelled.") from None
+    finally:
+        if progress_id:
+            with api._LOCK:
+                api._JOB_KEY.pop(progress_id, None)
+            progressmod.update(progress_id, _pictures=[])       # the answer carries them all; no reason to keep them in memory
+    if not out["frames"] and out["n_years"]:
+        raise CodedHTTPException(503, "download_failed", "WISE has pictures of this position, but none of them could be downloaded just now. Please try again later.")
+    if progress_id:
+        progressmod.update(progress_id, stage="done")
+    # A partial answer is not kept, so the next visit tries the missing files again.
+    if not out["partial"]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(path, json.dumps(out).encode())
     return out
 
 

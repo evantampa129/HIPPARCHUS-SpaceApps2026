@@ -31,7 +31,7 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
     return pg;
   };
 
-  test("B1: every card has two lines (what it is, what it does not mean) and a visible link to LIMITATIONS.md, fitting 390 px", async () => {
+  test("B1: every card has two lines (what it is, what it does not mean) and a visible link to the known limits, fitting 390 px", async () => {
     for (const width of [1300, 390]) {
       const pg = await openStored(width);
       const box = pg.getByTestId("how-to-read");
@@ -41,7 +41,7 @@ describe("Stage B on the SYNTHETIC offline dataset", { skip: required ? false : 
       assert.ok(cards >= 5, "at least five cards are explained");
       assert.equal(await box.locator("dd").count(), cards * 2, "two lines per card");
       const link = pg.getByTestId("limitations-link").getByRole("link");
-      assert.match(await link.getAttribute("href"), /docs\/LIMITATIONS\.md$/);
+      assert.match(await link.getAttribute("href"), /\/details\.html#known-limits$/);
       assert.ok(await link.isVisible(), "the link is visible without opening anything");
       const h = (await link.boundingBox()).height; assert.ok(h >= 44, `touch target ${h}`);
       assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `no sideways scroll at ${width}`);

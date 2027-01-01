@@ -10,20 +10,14 @@
 
 export const COMBINE_BASE = "/api/combine";   // same /api prefix as api.ts (kept as a literal so this file has no runtime import)
 
-// The ways epochs can be combined.
 export type CombineOp = "sum" | "mean" | "difference" | "significance";
-// How epochs are weighted in a combination.
 export type CombineWeights = "auto" | "ivar" | "none";
-// Whether a background is removed before combining.
 export type CombineBackground = "median" | "none";
 
-// Facts about one epoch used by the combine controls.
 export interface EpochFact { obs_id: string; detector: string; mjd: number; date_obs: string; wavelength_um: number; bandwidth_um: number; usable: boolean }
 
-// Whether two epochs can be compared and why.
 export interface PairFact { a: string; b: string; comparable: boolean; kind: string; codes: string[]; reasons: string[]; dlambda_um: number | null; limit_um: number | null; dt_days: number }
 
-// Epoch and pair facts for one analysis.
 export interface CompatFacts {
   detectors: string[]; mixes_detectors: boolean; mixes_wavelengths: boolean; wavelength_span_um: number | null; half_channel_limit_um: number | null;
   mjd_span_days: number; min_separation_days: number; n_same_visit_pairs: number; passes_measurement_rule: boolean; rejected_epochs: string[]; pairs: PairFact[];
@@ -42,7 +36,6 @@ export interface MotionShift { years: number; east_arcsec: number; north_arcsec:
 export interface MotionObject { id: string; name: string; pm_ra_masyr: number; pm_dec_masyr: number; source: string; positions: MotionPosition[]; shift_first_to_last: MotionShift }
 export interface Motion { label: string; objects: MotionObject[]; not_in_field: string[]; reason: string | null }
 
-// The answer of the combine route.
 export interface CombineResponse {
   analysis_id: string; op: string; weights_used: string; background: string; background_levels: number[]; ref: string; shape: number[];
   epochs: EpochFact[]; compat: CompatFacts; visual_only: boolean; is_measurement: false; notice: string; warnings: string[]; notes: string[];
@@ -77,13 +70,11 @@ function combineParams(r: CombineRequest) {
   return { epochs: r.epochs.join(","), op: r.op, weights: r.weights ?? "auto", background: r.background ?? "median", ref: r.ref, common_scale: r.commonScale ? "true" : undefined };
 }
 
-// Address of the combine route for a request.
 export const combineUrl = (aid: string, r: CombineRequest) => `${COMBINE_BASE}/${aid}?${q({ ...combineParams(r), include_pixels: "false" })}`;
 // Address of the picture of a combined result or its valid-pixel mask.
 export const combineImageUrl = (aid: string, r: CombineRequest, kind: "result" | "valid") => `${COMBINE_BASE}/${aid}/image.png?${q({ ...combineParams(r), kind })}`;
 // Address of the motion route.
 export const motionUrl = (aid: string, epochs?: string[], ref?: string) => `${COMBINE_BASE}/${aid}/motion?${q({ epochs: epochs?.join(","), ref })}`;
-// Address of the co-added spectrum route.
 export const spectrumUrl = (aid: string, o: { binUm?: number | null; mjdMin?: number | null; mjdMax?: number | null; gapDays?: number; extra?: string[] }) =>
   `${COMBINE_BASE}/${aid}/spectrum?${q({ bin_um: o.binUm, mjd_min: o.mjdMin, mjd_max: o.mjdMax, gap_days: o.gapDays, extra: o.extra?.join(",") })}`;
 
@@ -115,7 +106,6 @@ export function dateToMjd(s: string): number {
   return Number.isFinite(t) ? t / 86400000 + 40587 : NaN;
 }
 
-// Converts a modified Julian date to a calendar date text.
 export const mjdToDate = (m: number) => new Date((m - 40587) * 86400000).toISOString().slice(0, 10);
 
 /** Round tick positions covering [lo, hi] (at most about n of them). */
@@ -134,7 +124,6 @@ export const pad = (lo: number, hi: number, f = 0.06): [number, number] => {
   return [lo - d * f, hi + d * f];
 };
 
-// Quotes one value for CSV output.
 const csvCell = (v: unknown): string => {
   if (v === null || v === undefined) return "";
   const s = typeof v === "number" ? (Number.isFinite(v) ? String(v) : "") : String(v);

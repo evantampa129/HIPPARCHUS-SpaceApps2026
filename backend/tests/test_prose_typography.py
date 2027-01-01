@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Owner-decision records are kept word for word and never edited.
-RECORDS = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.md", "BLIND_TEST_PREREGISTRATION.md", "BLIND_TEST_ROUND2_PREREGISTRATION.md", "EXPERIMENTS_DATA.md"}
+RECORDS = {"BLIND_TEST_ROUND2_DISPLAY_RULE_NOTE.txt", "EXPERIMENTS_DATA.txt"}
 # Typography patterns that text read by a person must not contain, each with the message shown when one is found.
 RULES = [
     (re.compile(r"(?<![\w/.\-])x\d"), "x1.5 instead of ×1.5"), (re.compile(r">="), ">= instead of ≥"), (re.compile(r"<="), "<= instead of ≤"),
@@ -23,9 +23,9 @@ PINNED = [re.compile(r"This research has made use of the")]
 # Exact strings kept in three docs, reason for each: "pinned by an existing test" (open owner questions, see tests/regression_ledger.json).
 # A line is excused only if it contains the exact string; every other occurrence in these files, and any occurrence in any other file, still fails.
 EXCEPTIONS = {
-    "METHOD_V2.md": ["| x1.5 |"],                                  # test_method_v2_frozen asserts "x1.5"
-    "JOINT_MODEL_PLAN.md": ["5 sigma rule"],                   # test_joint_model_plan asserts "5 sigma rule"
-    "WORKSHEET_WHY_NOT_COMPARE.md": ["1.069 um and 1.094 um. The shift of 0.026 um is larger than the 0.014 um allowed"], # test_worksheets asserts the app's raw text "1.069 um and 1.094 um"
+    "METHOD_V2.txt": ["| x1.5 |"],                                  # test_method_v2_frozen asserts "x1.5"
+    "JOINT_MODEL_PLAN.txt": ["5 sigma rule"],                   # test_joint_model_plan asserts "5 sigma rule"
+    "WORKSHEET_WHY_NOT_COMPARE.txt": ["1.069 um and 1.094 um. The shift of 0.026 um is larger than the 0.014 um allowed"], # test_worksheets asserts the app's raw text "1.069 um and 1.094 um"
 }
 # Matches the product name written in lowercase outside paths and URLs.
 LOWER = re.compile(r"(?<![\w/.\-@#=:])hipparchus(?![\w/.\-])")
@@ -64,7 +64,7 @@ def _scan(name: str, lines: list[str]) -> list[str]:
 
 def test_readme_and_docs_follow_the_typography_rules():
     bad: list[str] = []
-    for p in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+    for p in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs").glob("*.txt"))]:
         if p.name in RECORDS:
             continue
         bad += _scan(p.name, _prose_md(p.read_text(encoding="utf-8")))

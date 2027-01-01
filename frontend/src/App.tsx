@@ -3,12 +3,13 @@
 const HowWrong = lazyIn(() => import("./HowWrong"));
 const Fooled = lazyIn(() => import("./Fooled"));
 const Classroom = lazyIn(() => import("./Classroom"));
+const Found = lazyIn(() => import("./Found"));
 const Method = lazyIn(() => import("./Method"));
 const Story = lazyIn(() => import("./Story"));
 
 import { RATIO_NA, ratioNoiseDominated } from "./noiseNote";
 import { useChartWidth } from "./useChartWidth";
-import ShiftStackPanel from "./ShiftStackPanel";
+const ShiftStackPanel = lazyIn(() => import("./ShiftStackPanel"), true);
 import { deltaMagText, fmtSize, floorMag, floorsInMag } from "./magnitude";
 import { ANIMATION_HINT, ANIMATION_LABEL, animationError, animationUrl, type AnimationFormat } from "./animationDownload";
 import { suggestedLabel, suggestedPairs } from "./suggestedPairs";
@@ -22,9 +23,10 @@ const PixelViewer = lazyIn(() => import("./PixelViewer"));
 const SkyExplorer = lazyIn(() => import("./SkyExplorer"));
 const SpectralExplorer = lazyIn(() => import("./SpectralExplorer"));
 const CandidateExplorer = lazyIn(() => import("./CandidateExplorer"));
-import EpochCompare, { useCompat } from "./EpochCompare";
+const EpochCompare = lazyIn(() => import("./EpochCompare"));
+import { useCompat } from "./useCompat";
 import ExposureLinks from "./ExposureLinks";
-import { TargetReport } from "./Reproduction";
+const TargetReport = lazyIn(() => import("./Reproduction").then((m) => ({ default: m.TargetReport })), true);
 const MotionTrackPanel = lazyIn(() => import("./MotionTrack"));
 const MotionFirst = lazyIn(() => import("./MotionFirst"));
 const OpticalCheck = lazyIn(() => import("./OpticalCheck"));
@@ -43,19 +45,22 @@ const TrustMap = lazyIn(() => import("./TrustMap"));
 import CaseCards from "./Home";
 import FirstRun from "./FirstRun";
 const JudgeTour = lazyIn(() => import("./JudgeTour"));
-import { Gallery, HeroBlink, HowItWorks, StarSearch } from "./ExploreHome";
+import { Gallery, HeroBlink, HowItWorks } from "./ExploreHome";
 import { didYouMean, plainError } from "./plain";
-import ResultView, { headlinePair, ruleCounts } from "./ResultView";
+// The result view is large and the first screen has no result: it is loaded a little after the page, and at once when a result is asked for.
+const loadResultView = () => import("./ResultView");
+const ResultView = lazyIn(loadResultView);
+import { ruleCounts } from "./ruleCounts";
 import { FeedbackLink, feedbackOn } from "./Feedback";
 import { Mode, setMode, useMode } from "./mode";
 import { TOUR_TARGET, resultMessage } from "./trustMap";
-import OfflineDemo from "./OfflineDemo";
+const OfflineDemo = lazyIn(() => import("./OfflineDemo"), true);
 const Provenance = lazyIn(() => import("./Provenance"), true);
 import { fovResultNote } from "./fovNote";
 import PositionNotice, { FovControl, OfficialTargetsPanel, usePosition } from "./PositionNotice";
 import { EMPTY_INPUTS, PositionInputs, archiveCoords, blockingWarnings, officialInputs, positionParams } from "./position";
 import { parseTypedPosition } from "./typedPosition";
-import SkyPlayer from "./SkyPlayer";
+import SkyPlayer, { type FilmTool } from "./SkyPlayer";
 import { StoredCard } from "./StoredCard";
 import { StoredAnalysis, liveTargetNote, quickLookNote, storedAt } from "./storedMatch";
 import Logo from "./Logos";
@@ -65,6 +70,8 @@ import { flushSync } from "react-dom";
 import ancientPm from "./ancientPm.json";
 import planetxMap from "./assets/planetx_sensitivity_map.webp";
 import "./hero.css";
+import "./journey.css";
+import whyIBuilt from "./whyIBuilt.json";
 import CrossfadeImage from "./CrossfadeImage";
 import { SPEEDS, fadeMs, frameDelay, speedLabel } from "./player";
 import { Theme, applyTheme, loadTheme, otherTheme, toggleLabel } from "./theme";
@@ -126,8 +133,8 @@ const VIEWS = [
   { id: "candidates", label: "Candidates" },
 ] as const;
 // Every inner page has its own address, so it can be linked, shared and left with the browser's Back button.
-type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy" | "fooled" | "classroom";
-const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy", fooled: "#false-discovery", classroom: "#classroom" };
+type Page = "wrong" | "method" | "about" | "story" | "tour" | "privacy" | "fooled" | "classroom" | "found";
+const PAGE_HASH: Record<Page, string> = { wrong: "#wrong", method: "#method", about: "#about", story: "#story-rw_aur", tour: "#tour", privacy: "#privacy", fooled: "#false-discovery", classroom: "#classroom", found: "#found" };
 // Reads which inner page the address hash names, or null for the front door.
 const pageFromHash = (h: string): Page | null => ((Object.keys(PAGE_HASH) as Page[]).find((k) => PAGE_HASH[k] === h) ?? null);
 // Reads which top-level view (Explore or Tools) the address hash names; Analysis is the default.
@@ -139,7 +146,6 @@ const FILM = `${JUDGE_MODE}media/hipparchus_demo_30s.mp4`;
 const CLASSROOM_PDF = `${JUDGE_MODE}classroom.pdf`;
 const REPORT_PDF = `${JUDGE_MODE}report.pdf`, SLIDES_PDF = `${JUDGE_MODE}slides.pdf`;
 
-// Formats a number to fixed decimals, or "n/a" when it is missing.
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !isFinite(x) ? "n/a" : x.toFixed(d));
 
 // The Analysis-form position as numbers for the All-Sky map; null while the fields are empty or not numeric.
@@ -148,7 +154,6 @@ function formPosition(ra: string, dec: string): { ra: number; dec: number } | nu
   return ra.trim() && dec.trim() && Number.isFinite(r) && Number.isFinite(d) && Math.abs(d) <= 90 ? { ra: r, dec: d } : null;
 }
 
-// The whole page: owns the run state, the address history and the choice between Explore and Tools.
 export default function App() {
   const [targets, setTargets] = useState<Target[]>([]);
   const [targetsReady, setTargetsReady] = useState(false);
@@ -165,8 +170,7 @@ export default function App() {
   const [pmDec, setPmDec] = useState(u.pmDec ?? "");
   const [advOpen, setAdvOpen] = useState(!!(u.epoch || u.pmRa || u.pmDec));
   const [held, setHeld] = useState<"search" | "analyze" | null>(null);
-  // Field of view of the image series. The limits come from the server (/fov); until they arrive, or on a server without that route, we use the
-  // defaults and, without the route, we do not offer the choice (an old server would ignore the parameter and answer at 3 arcmin without saying so).
+  // We offer the field of view only if the server has /fov: an old server would ignore it and silently answer at 3 arcmin.
   const [fov, setFov] = useState(u.fov ?? String(FOV_LIMITS.default_arcmin));
   const [limits, setLimits] = useState<FovLimits | null>(null);
   const [limitsState, setLimitsState] = useState<"loading" | "ok" | "missing">("loading");
@@ -206,6 +210,7 @@ export default function App() {
   const [about, setAbout] = useState(() => pageFromHash(window.location.hash) === "about");
   const [privacy, setPrivacy] = useState(() => pageFromHash(window.location.hash) === "privacy");   // "About the name" page (Explore); in Tools it is inline
   const [fooled, setFooled] = useState(() => pageFromHash(window.location.hash) === "fooled");
+  const [found, setFound] = useState(() => pageFromHash(window.location.hash) === "found");
   const [classroom, setClassroom] = useState(() => pageFromHash(window.location.hash) === "classroom");
   const [tourOpen, setTourOpen] = useState(false);
   const [film, setFilm] = useState(false);   // the in-app video window
@@ -291,8 +296,7 @@ export default function App() {
 
   // The stability report exists only for the presets (it is precomputed).
   const preset = targets.find((t) => String(t.ra) === ra && String(t.dec) === dec && t.detector === detector);
-  // The stored star the RESULT sits on: the form text when it matches exactly, else the result's own position and detector (a name search, a link or a typed
-  // position that falls on the star). Tying this to the form text made the stored stability run vanish ("no stored stability run").
+  // We also match the result's own position: going by the form text alone lost the stored stability run after a name search or a link.
   const quickLook = res && !res.target_evidence ? (() => {
     const sa = storedAt(storedList.items, res.ra, res.dec, storedList.match_arcsec);
     if (sa) return quickLookNote(sa);
@@ -314,15 +318,14 @@ export default function App() {
 
   // Show one inner page (or none). The address does the navigating; this only follows it.
   const showPage = (p: Page | null) => {
-    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy"); setFooled(p === "fooled"); setClassroom(p === "classroom");
+    setAbout(p === "about"); setWrong(p === "wrong"); setMethod(p === "method"); setStory(p === "story"); setJudgeTour(p === "tour"); setPrivacy(p === "privacy"); setFooled(p === "fooled"); setClassroom(p === "classroom"); setFound(p === "found");
     if (p) { cancelRequest(); setRes(null); setObs(null); setError(null); setMode("explore"); setView("analysis"); window.scrollTo({ top: 0 }); }
   };
   // Leaving a page puts the plain address back as a new history entry, so Back returns to the page that was left.
   const closePage = () => { history.pushState(null, "", window.location.pathname + window.location.search); showPage(null); };
   useEffect(() => {
     const on = () => showPage(pageFromHash(window.location.hash));
-    // A plain click on a link to an inner page shows the page first and then puts its address in the history, so the address never names a page that is not yet on screen.
-    // (Back, Forward, a typed address and a modified click still go through "hashchange".)
+    // On a plain click we show the page before writing its address, so the address never names a page that is not yet on screen.
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
@@ -358,6 +361,7 @@ export default function App() {
 
   const startRequest = () => {
     stopWarmUp();   // the idle warm-up of stored results never runs once the visitor has started anything
+    // We abort any older request so its late answer cannot replace a newer one.
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -446,7 +450,6 @@ export default function App() {
         : await get<Analysis>("/analyze", { ...(args ?? { ra, dec, detector }), ...fovParams, progress_id: pid! }, signal);
       if (signal.aborted) return;
       setRes(r);
-      // We open the strongest comparison first, if there is one.
       const best = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0))[0];
       setPairSel(best ?? null);
     } catch (e) {
@@ -496,6 +499,7 @@ export default function App() {
     }
     if (kind === "search") await search(coords); else await analyze({ ...coords, detector });
   };
+  // Any edit clears the result, so old numbers never sit beside a new position.
   const editField = (set: (v: string) => void) => (e: { target: { value: string } }) => { setStoredHit(null); setEdited(true); cancelRequest(); setHeld(null); set(e.target.value); setObs(null); setRes(null); };
   // A new field of view makes the shown listing and analysis stale: they belong to the field they were asked for.
   const onFov = (v: string) => { cancelRequest(); setHeld(null); setFov(v); setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null); };
@@ -505,13 +509,13 @@ export default function App() {
     setRa(v.ra); setDec(v.dec); setEpoch(v.epoch); setPmRa(v.pmRa); setPmDec(v.pmDec); setAdvOpen(true);
     setObs(null); setRes(null); setPairSel(null); setEpochSel(null); setError(null);
   };
+  const [simTool, setSimTool] = useState(false);   // Tools: the film with the SIMULATED body is built once asked for
   const pickAStar = () => { const el = document.getElementById("pick-a-star"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
   // The name search of the front door: the existing resolver turns a name into a position; a stored star opens its stored answer, anything else is a live run.
   const findStar = async (name: string) => {
     const signal = startRequest();
     setError(null); setStoredHit(null); setAutoNote(""); setStoredOffer(null); setStoredOfferNote(null); setLiveOffer(null); setPositionOffer(null); setCancelNote(null); setTypedNote(null);
-    // "279.23 38.78" was once sent to the name service and came back as Vega. Numbers are a position, never a name: they go to the
-    // position service of the form (no outgoing name lookup) and the position used is exactly the one typed.
+    // Numbers never go to the name service ("279.23 38.78" once came back as Vega): the position used is exactly the one typed.
     const typed = parseTypedPosition(name);
     if (typed) {
       setBusy("Reading the position.");
@@ -538,7 +542,7 @@ export default function App() {
     await settledWithin(targetsLoaded.current, STORED_LIST_WAIT_MS);
     const known = targetsLatest.current ?? targets;
     const t = known.find((x) => Math.abs(x.ra - at.ra) < PRESET_RADIUS_DEG && Math.abs(x.dec - at.dec) < PRESET_RADIUS_DEG);
-    // A stored-only server, or a preset that only exists as stored evidence, has nothing else to run: the stored result opens. Anywhere else a searched position is run live, and a star stored within 10 arcsec is offered as a button next to it (never opened silently).
+    // Without a way to run live we open the stored result; elsewhere a nearby stored star is only offered, never opened silently.
     if (t && (limits?.stored_only || (t.evidence && !t.live))) { analyzeTarget(t); return; }
     const near = nearStored(known, at.ra, at.dec);
     setStoredOffer(near && (near.stored_epochs ?? 0) > 0 ? { t: near, epochs: near.stored_epochs ?? 0 } : null); setStoredOfferNote(null); setAutoNote("");
@@ -568,6 +572,7 @@ export default function App() {
     await analyze({ ra: raText, dec: decText, detector: plan.detector });
   };
   const analyzeTarget = (t: Target, push = true) => {
+    void loadResultView().catch(() => { /* the section says so itself */ });
     // Opening a stored star is a step in the history (?star=<id>), so Back returns to the gallery and Forward reopens it.
     if (push && new URLSearchParams(window.location.search).get("star") !== t.id) { const q = new URLSearchParams(window.location.search); for (const k of ["ra", "dec", "detector", "example"]) q.delete(k); q.set("star", t.id); history.pushState(null, "", `${window.location.pathname}?${q.toString()}`); }
     // A preset whose result this (not stored-only) server stores opens through the stored route, whatever way it is opened (gallery, ready example, ?star= link, Back/Forward); only a real live run says "Live run".
@@ -575,6 +580,35 @@ export default function App() {
     pick(t);
     analyze({ ra: String(t.ra), dec: String(t.dec), detector: t.detector });
   };
+
+  // "More controls" on the first screen: open the measured result of the film's position and go to the tool that was asked for.
+  const [wanted, setWanted] = useState<FilmTool | null>(null);
+  const openTool = (tool: FilmTool, at: { id?: string; ra: number; dec: number; detector: string }) => {
+    const t = targets.find((x) => x.id === at.id);
+    if (!t) { window.location.assign(positionLink(window.location.pathname, at.ra, at.dec, at.detector)); return; }
+    window.scrollTo({ top: 0 });
+    analyzeTarget(t);
+    // The Spectral Explorer has its own tab and says itself what it is waiting for or what went wrong; the other tools are inside the result, so they wait for it.
+    if (tool === "spectrum") go("spectral"); else setWanted(tool);
+  };
+  useEffect(() => { if (error) setWanted(null); }, [error]);
+  useEffect(() => {
+    if (!wanted || !res) return;
+    setSeriesOpen(true);
+    const id = { add: "combine-panel", wise: "show-catwise", flags: "show-flagged" }[wanted as Exclude<FilmTool, "spectrum">];
+    // The control appears only once the result view has loaded, so we keep looking for up to 10 s.
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+      if (!el && ++tries < 100) return;
+      window.clearInterval(t);
+      setWanted(null);
+      const at = el ?? document.querySelector<HTMLElement>('[data-testid="series-card"]');
+      at?.scrollIntoView({ block: "center" });
+      if (el instanceof HTMLInputElement) { if (wanted === "wise" && !el.checked) el.click(); el.focus({ preventScroll: true }); }
+    }, 100);
+    return () => window.clearInterval(t);
+  }, [wanted, res]);
 
   useEffect(() => {
     const on = () => {
@@ -588,11 +622,9 @@ export default function App() {
     return () => window.removeEventListener("popstate", on);
   }); // runs every render so it always sees the current result; cheap
 
-  // A link that carries a position may start work on load, by the rule written in urlstate.ts (a search for a stored preset or on a live server; an analysis
-  // only for a stored preset on a stored-only server). Once per page load; the page always says what it did.
+  // A link may start work on load only by the rule in urlstate.ts, and the page always says what it did.
   // On a phone, a link with ?star= scrolls to the result once it is shown.
-  // A link that names a stored star. The sentence "Nothing was requested from the archive" is written only when that is true: on a stored-only server, for the stored-evidence presets,
-  // and when the stored result of this server (its own stored files) is opened. Any other case is a live run and says so.
+  // We say "Nothing was requested from the archive" only when it is true; any other case is a live run and says so.
   const openStarFromLink = (t: Target, storedNote: string) => {
     if (limits?.stored_only || (t.evidence && !t.live)) { setAutoNote(storedNote); analyzeTarget(t); return; }
     if ((t.stored_epochs ?? 0) > 0) { void openStoredResult(t); setAutoNote(storedNote); return; }
@@ -641,9 +673,8 @@ export default function App() {
     else if (plan.run === "analyze") void submit("analyze");
   }, [targetsReady, limitsState]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The page keeps its own address in step with the form (replaceState: the Back button is never touched; the #hash view and other keys stay).
-  // Nothing is written before the person changes the form, unless the link already carried a position, so a plain page keeps its plain address and a
-  // reload of it never starts anything. The candidate explorer owns the query while its tab is open.
+  // We use replaceState so Back is not touched, and write nothing on a plain untouched page so a reload never starts anything.
+  // The candidate explorer owns the query while its tab is open.
   const initialForm = useRef(JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]));
   // The stored star on screen (its id goes into the address). Defined here because the address effect below reads it.
   const shownStar = res ? (res.target_evidence ? targets.find((t) => t.id === res.target_evidence!.id) : targets.find((t) => t.ra === res.ra && t.dec === res.dec && t.detector === res.detector)) : undefined;
@@ -653,6 +684,7 @@ export default function App() {
     if (view === "candidates") return;
     if (!shownStar && !res && !obs && !science && view === "analysis" && !new URLSearchParams(window.location.search).has("star")) return;   // the Explore front door writes nothing until something is shown
     if (!shownStar && !fromUrl.hasPosition && JSON.stringify([ra, dec, epoch, pmRa, pmDec, detector, fov]) === initialForm.current) return;
+    // We wait a moment so that typing does not rewrite the address on every key.
     const timer = setTimeout(() => {
       try {
         // While the address names the stored example and it is not on screen yet (Forward just landed on it), this timer must not write the star it was set for over it.
@@ -689,7 +721,7 @@ export default function App() {
   };
 
   // The Home: the analysis tab with nothing run yet. The hero, the guided cases and the form are shown only here; a result or another tab gets the compact header.
-  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy && !fooled && !classroom;
+  const isHome = !embed && view === "analysis" && !res && !busy && !error && !obs && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && !found;
   // In Tools the Planet X, Feasibility, SIMULATED and "Why the name" blocks sit above the tool, so choosing a tab seemed to change nothing on screen.
   // Choosing a tab there scrolls to the tool; with reduced motion the jump is instant.
   const scrollToTool = () => {
@@ -738,6 +770,9 @@ export default function App() {
   };
   // A new result replaces the note about the run that was cancelled.
   useEffect(() => { if (res) { setCancelNote(null); setCancelUntil(null); } }, [res]);
+  useEffect(() => {
+    if ((liveOffer || positionOffer) && !busy) document.querySelector('[data-testid="position-offer"], [data-testid="live-offer"]')?.scrollIntoView({ block: "center" });
+  }, [liveOffer, positionOffer, busy]);
   const liveOfferEl = liveOffer && !busy && !res ? (
     <section className="card" data-testid="live-offer" aria-labelledby="live-offer-h">
       <h2 id="live-offer-h">{liveOffer.name}</h2>
@@ -795,30 +830,38 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* The film is the first thing on the home page (the challenge: see how a patch of sky changes); the verdict tool follows it. */}
-      {isHome && !science && <SkyPlayer canMeasure={(f) => {
+      {/* The first screen: the large film, the name box, the five stars and "Is it real?". */}
+      {isHome && !science && <SkyPlayer compact real={PAGE_HASH.fooled} results={PAGE_HASH.found} onTool={openTool} canMeasure={(f) => {
         if (!limits) return false;
         if (!limits.stored_only) return true;
         const near = matchPreset(targets, String(f.ra), String(f.dec), f.detector);
         const t = near && targets.find((x) => x.id === near.id);
         return !!t && (!!t.evidence || (t.stored_epochs ?? 0) > 0);
-      }} />}
-      {isHome && !science && <p className="fooled-open"><a className="btn" href={PAGE_HASH.fooled} data-testid="fooled-open">Make a false discovery (1 minute)</a></p>}
+      }} names={targets.map((t) => t.name)} onFind={findStar}
+        answers={targets.map((t) => ({ id: t.id, stored: !t.live && (!!t.evidence || !!limits?.stored_only || (t.stored_epochs ?? 0) > 0) }))}
+        onAnswer={(id) => { const t = targets.find((x) => x.id === id); if (t) analyzeTarget(t); }} />}
+      {isHome && !science && (
+        <section className="why-how" aria-label="About this tool" data-testid="why-how">
+          <div><h2>Why it matters</h2><p>Two correct pictures, compared the wrong way, can show a discovery that is not there.</p></div>
+          <div><h2>Who it is for</h2><p>Students aged 15 to 18, their teachers, amateur astronomers.</p></div>
+          <div><h2>How it works</h2><ol><li>Pick a star.</li><li>We check whether the pictures can be compared.</li><li>We answer, or say why we can't.</li></ol></div>
+        </section>
+      )}
       {embed ? (
         // The embedded layout (?embed=1): no header and no judge links, one small title so the page keeps its heading.
         <>
           <h1 className="embed-title">HIPPARCHUS</h1>
           {tabsNav}
         </>
-      ) : isHome && (
+      ) : isHome && science && (
         <header className="hero" role="region" aria-label="Introduction" data-testid="hero">
           <div className="hero-copy">
-            {science ? <h1>Has this star really changed?</h1> : <h2>Has this star really changed?</h2>}
+            <h1>Has this star really changed?</h1>
             <p className="sub" data-testid="hero-sentence">We line up NASA's photos of a star from different dates and tell you plainly what we see.</p>
             <div className="hero-actions">
               <button type="button" data-testid="pick-star" onClick={pickAStar}>Pick a star</button>
             </div>
-            <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 29-second film</a></p>
+            <p className="hero-secondary"><a className="linkish" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 30-second film</a></p>
           </div>
           <HeroBlink />
         </header>
@@ -828,8 +871,27 @@ export default function App() {
       {science && !embed && <ChallengePanel />}
       {science && !embed && <FeasibilityPanel />}
       {science && !embed && <PlanetXMapPanel />}
+      {/* A button, not a fold: opening every fold of a result must not start a film with its own dates beside that result. */}
+      {science && !embed && !simTool && <p className="card"><button type="button" className="btn" data-testid="sim-tool" onClick={() => setSimTool(true)}>Show a SIMULATED Planet X drawn over a film</button></p>}
+      {science && !embed && simTool && <SkyPlayer sim />}
+      {science && !embed && limits?.classroom && <p className="card"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}
       {!embed && about && !science && <div className="about-bar"><button type="button" className="btn" data-testid="about-back" onClick={closePage}>← Back</button></div>}
       {!embed && about && <p className="tagline" data-testid="tagline">Ancient curiosity. Infinite discovery.</p>}
+      {/* The owner's own words and photo (whyIBuilt.json); nothing is shown while they are empty, except on a preview copy, which names what is still to come. */}
+      {!embed && about && !!document.querySelector('[data-testid="preview-banner"]') && (
+        <ul className="to-add" data-testid="to-be-added" aria-label="Still to be added">
+          {([["photo", "Photo"], ["text", "Why I built this"], ["tested", "Tests with people"], ["expert", "An expert's view"]] as const)
+            .filter(([key]) => !whyIBuilt[key].trim()).map(([key, name]) => <li key={key}><b>{name}</b> To be added</li>)}
+        </ul>
+      )}
+      {!embed && about && whyIBuilt.text.trim() && (
+        <section className="card why-built" data-testid="why-built" aria-labelledby="why-h">
+          {whyIBuilt.photo && <img src={`${import.meta.env.BASE_URL}${whyIBuilt.photo}`} width={160} height={160} alt={whyIBuilt.name} />}
+          <div><h2 id="why-h">Why I built this</h2><p>{whyIBuilt.text}</p></div>
+        </section>
+      )}
+      {!embed && about && whyIBuilt.tested.trim() && <section className="card" data-testid="who-tested" aria-labelledby="tested-h"><h2 id="tested-h">Who tested it and what changed</h2><p>{whyIBuilt.tested}</p></section>}
+      {!embed && about && whyIBuilt.expert.trim() && <section className="card" data-testid="expert-view" aria-labelledby="expert-h"><h2 id="expert-h">An expert's view</h2><p>{whyIBuilt.expert}</p></section>}
       {!embed && (science || about) && <NameStory collapsed={false} />}
 
       {/* The main landmark stays a real <main>; the tab panel is its child, so a screen reader still finds the landmark. */}
@@ -863,9 +925,9 @@ export default function App() {
           <ul>{fromUrl.issues.map((i, k) => <li key={k} className="warn" data-key={i.key}>{i.message}</li>)}</ul>
         </div>
       )}
-      {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars above.")}</p>}
+      {!science && !busy && autoNote && <p className="hint" role="status" data-testid="autorun-note">{autoNote.replace("Check the position below.", "Pick one of the three stars below.")}</p>}
       {!embed && wrong && <HowWrong onBack={closePage} />}
-      {!embed && fooled && <Fooled onBack={closePage} />}
+      {!embed && fooled && <Fooled onBack={closePage} classroomOn={!!limits?.classroom} dois={meta?.release_dois} />}
       {!embed && classroom && limitsState !== "loading" && <Classroom on={!!limits?.classroom} onBack={closePage} />}
       {!embed && privacy && (
         <section className="card" data-testid="privacy-page" aria-labelledby="privacy-h">
@@ -875,9 +937,16 @@ export default function App() {
         </section>
       )}
       {!embed && method && <Method onBack={closePage} />}
+      {!embed && found && <Found onBack={closePage} />}
       {!embed && story && <Story onBack={closePage} onOpen={() => { closePage(); const t = targets.find((x) => x.id === "rw_aur"); if (t) analyzeTarget(t); }} />}
-      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && view === "analysis" && <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} search={<StarSearch onSearch={findStar} busy={!!busy} names={targets.map((t) => t.name)} />} />}
-      {!science && !res && !embed && isHome && <HowItWorks />}
+      {!science && !res && !embed && !about && !wrong && !method && !story && !privacy && !fooled && !classroom && !found && view === "analysis" && (
+        <details className="more home-stars" data-testid="home-stars" open={!isHome || !!autoNote || undefined}>
+          <summary>More stars</summary>
+          <a className="linkish film-link" href={FILM} data-testid="hero-video" onClick={openFilm}>▶ Watch the 30-second film</a>
+          <Gallery targets={targets} surpriseFrom={targets.filter((t) => !t.live && (t.evidence || limits?.stored_only || (t.stored_epochs ?? 0) > 0))} ready={targetsReady} onOpen={analyzeTarget} storyHref={PAGE_HASH.story} busy={!!busy} />
+          {isHome && <HowItWorks />}
+        </details>
+      )}
       {isHome && science && (
         <details className="more home-more" data-testid="home-more"><summary>More</summary>
           <p><button type="button" className="btn" data-testid="how-it-works" aria-expanded={tourOpen} onClick={() => setTourOpen(!tourOpen)}>How it works?</button></p>
@@ -1010,7 +1079,7 @@ export default function App() {
           </>}
         </>
       )}
-      {!(isHome && !science) && (
+      {!(isHome && !science) && !fooled && (
       <Provenance dois={meta?.release_dois} note={res?.target_evidence
         ? "Cutouts retrieved earlier from the IRSA SPHEREx collections and read from the operator's evidence directory, each checked against its SHA-256 in the ledger; their redistribution terms are unverified (register L-31)."
         : res
@@ -1026,8 +1095,10 @@ export default function App() {
           "Data: NASA SPHEREx via NASA/IPAC Infrared Science Archive (IRSA). Not an official NASA product. Images are shown as measured; flagged pixels are drawn in dark red (grey on difference maps)."
         ) : (
           <>
+            <FootFold closed={isHome && !science}>
             <nav className="foot-nav" aria-label="More" data-testid="foot-nav">
               <a className="linkish" href={PAGE_HASH.about} data-testid="foot-about">About the name</a>
+              <a className="linkish" href={PAGE_HASH.found} data-testid="foot-found">What we found</a>
               <a className="linkish" href={PAGE_HASH.wrong} data-testid="foot-wrong">How we can be wrong</a>
               <a className="linkish" href={PAGE_HASH.fooled} data-testid="foot-fooled">Make a false discovery</a>
               <a className="linkish" href={PAGE_HASH.method} data-testid="foot-method">Method in one page</a>
@@ -1045,10 +1116,13 @@ export default function App() {
                 <p className="foot-line"><a href={FILM} data-testid="foot-video" onClick={openFilm}>Watch the video</a></p>
                 <p className="foot-line"><a className="small" href={`${REPO_URL}/tree/main/report`} target="_blank" rel="noopener noreferrer" data-testid="foot-latex">LaTeX source on GitHub</a></p></section>
               <section aria-labelledby="fc-teachers" data-testid="foot-teachers"><p className="foot-h" id="fc-teachers">For teachers</p>
-                <p className="foot-line"><a href={CLASSROOM_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-classroom">Classroom activity, 15 minutes (PDF)</a></p>
-                {limits?.classroom && <p className="foot-line"><a href={PAGE_HASH.classroom} data-testid="foot-class">Classroom mode: a class votes on a real case</a></p>}</section>
+                <p className="foot-line"><a href={CLASSROOM_PDF} target="_blank" rel="noopener noreferrer" data-testid="foot-classroom">Classroom activity, 15 minutes (draft PDF)</a></p>
+</section>
               <section aria-labelledby="fc-privacy"><p className="foot-h" id="fc-privacy">PRIVACY</p>
                 <p className="foot-line" data-testid="foot-privacy">No cookies, no accounts, no analytics. <a href={PAGE_HASH.privacy} data-testid="foot-privacy-link">Privacy</a></p></section>
+            </div>
+            </FootFold>
+            <div className="foot-cols foot-warning">
               <section aria-labelledby="fc-nasa"><p className="foot-h" id="fc-nasa">NOT NASA</p><p className="foot-line" data-testid="foot-disclaimer">Team AETHENOVA · NASA Space Apps Challenge 2026. Independent student project, not endorsed by NASA. Its measurements are experimental: a flag or a significance is not a discovery. Simulated values are labelled SIMULATED.</p></section>
             </div>
           </>
@@ -1059,6 +1133,11 @@ export default function App() {
   );
 }
 
+
+// The footer's links and columns: folded on the first screen, as they are everywhere else.
+function FootFold({ closed, children }: { closed: boolean; children: React.ReactNode }) {
+  return closed ? <details className="foot-fold" data-testid="foot-fold"><summary>About, sources and privacy</summary>{children}</details> : <>{children}</>;
+}
 
 // The challenge, objective by objective, in plain words (rows in challenge.ts, checked against the stored evidence by a test).
 function NameStory({ collapsed = false }: { collapsed?: boolean }) {
@@ -1186,7 +1265,6 @@ function PlanetXMapPanel() {
 /** The minutes the busy text and the live-run button name for a live run of a new target (the same "about 5 minutes" as the waiting card). */
 const LIVE_RUN_MINUTES = 5;
 
-// The card shown while a request is running, with the progress trail and a cancel button.
 function BusyCard({ text, progress, explore = false, onExample, onCancel }: { text: string; progress: Progress | null; explore?: boolean; onExample?: () => void; onCancel?: () => void }) {
   // The message stays; below it, once the server reports, the current step and a bar. role="status" announces the step changes politely.
   const step = progressText(progress);
@@ -1212,7 +1290,6 @@ function RunTag({ info }: { info: RunInfo }) {
   return <span className="runtag" data-testid="run-tag" data-run={info.id} data-source={info.source}>{describeRun(info)}</span>;
 }
 
-// Small label saying whether a result is stored, live or from stored files.
 function Badge({ status, stored = false, usesStoredFiles = false }: { status: string; stored?: boolean; usesStoredFiles?: boolean }) {
   // The badge is how the user knows whether they are looking at a live archive
   // answer or at a listing saved earlier while IRSA was unreachable.
@@ -1236,10 +1313,8 @@ function RateCountdown({ until }: { until: number }) {
   );
 }
 
-// Turns a server refusal into a capacity description, or null for any other error.
 const capacityOf = (e: unknown): Capacity | null => (e instanceof ApiError ? describeCapacity(e.status, e.message, retrySeconds(e.retryAfter), Date.now()) : null);
 
-// Plain-words card for a failed request, with the countdown and what still works.
 function ErrorCard({ msg, code = null, embed = false, waitUntil = null, capacity = null, explore = false }: { msg: string; code?: string | null; embed?: boolean; waitUntil?: number | null; capacity?: Capacity | null; explore?: boolean }) {
   // The "needs a live archive request" answer (a non-default field of view on a stored-only server) is a choice the server made, not an outage.
   // "You already have a request running" is ONE message with one countdown (never the line that says a live run can start now beside it).
@@ -1285,7 +1360,6 @@ function FoundCard({ obs, onAnalyze, busy, details }: { obs: Observations; onAna
   );
 }
 
-// The observations panel: picks a detector and lists its exposures.
 function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: string; onDetector: (d: string) => void }) {
   return (
     <section className="card">
@@ -1316,7 +1390,6 @@ function ObsPanel({ obs, detector, onDetector }: { obs: Observations; detector: 
 // The field of view the series was cut at, in words, for headers and captions: the default is named as such.
 const fovWords = (arcmin: number, def: number) => `${fmtArcmin(arcmin)}${arcmin === def ? " (default)" : ""}`;
 
-// Short summary of the analysis: counts, field size and run label.
 function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: number; defaultArcmin: number }) {
   const changed = r.comparisons.filter((c) => c.changed).length;
   const rc = ruleCounts(r);
@@ -1351,7 +1424,6 @@ function Summary({ r, fovArcmin, defaultArcmin }: { r: Analysis; fovArcmin: numb
   );
 }
 
-// Time-ordered chart of the epochs; clicking a point selects that epoch.
 function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; highlighted: string[]; compat: Compat | null; fovArcmin: number }) {
   // The strip is drawn at its real screen width, so its 12 px date labels stay 12 px on a 390 px phone.
   const [W, chartRef] = useChartWidth();
@@ -1398,7 +1470,6 @@ function Timeline({ r, selected, onSelect, highlighted, compat, fovArcmin }: { r
   );
 }
 
-// The image series player: frame by frame, blink and add/subtract with the overlays.
 function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Analysis; selected: string | null; onSelect: (id: string) => void; fovArcmin: number; movers?: MoversAnswer | null; formPm?: FormMotion | null }) {
   const usable = useMemo(() => r.epochs.filter((e) => e.usable), [r]);
   const [playing, setPlaying] = useState(false);
@@ -1577,7 +1648,6 @@ function Playback({ r, selected, onSelect, fovArcmin, movers, formPm }: { r: Ana
   );
 }
 
-// Offers epoch pairs that can be compared, and shows the one the visitor picks.
 function SuggestedPairs({ r, fovArcmin, unit, shown, onShow }: { r: Analysis; fovArcmin: number; unit: FluxUnit; shown: Pair | null; onShow: (p: Pair) => void }) {
   const [sel, setSel] = useState<Pair | null>(null);
   const list = useMemo(() => suggestedPairs(r.comparisons, r.null_tests), [r.comparisons, r.null_tests]);
@@ -1602,7 +1672,6 @@ function SuggestedPairs({ r, fovArcmin, unit, shown, onShow }: { r: Analysis; fo
   );
 }
 
-// Table of all epoch pairs with their verdicts; clicking a row selects the pair.
 function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected: Pair | null; onSelect: (p: Pair) => void; unit: FluxUnit; onUnit: (u: FluxUnit) => void }) {
   const rows = [...r.comparisons].sort((a, b) => Math.abs(b.significance ?? 0) - Math.abs(a.significance ?? 0));
   if (rows.length === 0 && r.null_tests.length === 0) return null;
@@ -1647,7 +1716,6 @@ function Pairs({ r, selected, onSelect, unit, onUnit }: { r: Analysis; selected:
   );
 }
 
-// Turns the metadata of one epoch image into labelled text lines.
 function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   return {
     Exposure: `${m.obs_id} (${m.detector}, ${m.release ?? "?"}${m.doi ? `, doi:${m.doi}` : ""})`,
@@ -1657,7 +1725,6 @@ function epochMetaLines(m: EpochPixels["meta"]): Record<string, string> {
   };
 }
 
-// The detail view of one pair: images, numbers and the checks behind the verdict.
 function PairView({ r, p, fovArcmin, unit }: { r: Analysis; p: Pair; fovArcmin: number; unit: FluxUnit }) {
   const [px, setPx] = useState<PairPixels | null>(null);
   const [pxErr, setPxErr] = useState<string | null>(null);
@@ -1739,7 +1806,6 @@ function checkBreakdown(c: Robustness["claims"][number]): string {
   return `The ${c.n_checks} checks are the ${c.settings_grid[1]} aperture × annulus cells in the table below, ${c.leave_one_pair_out[1]} leave-one-pair-out runs, 2 calibration floors (central and conservative) and ${c.wavelength_rule[1]} wavelength rules. The table shows the as-flagged mask without extra calibration; the other masks and calibrations were also run.`;
 }
 
-// Shows how stable the verdict is across the stored robustness cells.
 function Stability({ id, live }: { id: string; live: { used: number; available: number } | null }) {
   const [d, setD] = useState<Robustness | null>(null);
   useEffect(() => {

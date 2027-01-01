@@ -38,18 +38,15 @@ from hipparchus.errors import CodedHTTPException
 
 router = APIRouter(prefix="/explore", tags=["explore"])
 
-# The static page that works without our backend or IRSA; we point to it whenever
-# the archive is down.
+# This static page needs neither our backend nor IRSA, so we point to it when the archive is down.
 JUDGE_MODE_URL = "https://evantampa129.github.io/HIPPARCHUS-SpaceApps2026/"
 
-# SPHEREx native pixel, from the instrument description. Each epoch also carries
-# its own WCS scale; this number is only for labels.
+# Only for labels: each epoch carries its own WCS scale.
 NATIVE_PIXEL_ARCSEC = 6.15
 
 
-# Imports the api module on first use; a top-level import would be circular.
 def _api():
-    # We import api lazily: api.py includes this router, so a top-level import would be circular.
+    # Imported lazily because api.py includes this router, so a top-level import would be circular.
     from hipparchus import api
     return api
 
@@ -59,13 +56,11 @@ def _api():
 class _TTLCache:
     """A tiny thread-safe cache with expiry and a size cap (oldest entry goes first)."""
 
-    # Sets the lifetime of an entry and the number of entries kept.
     def __init__(self, ttl: float, max_items: int):
         self.ttl, self.max_items = ttl, max_items
         self._d: dict[str, tuple[float, object]] = {}
         self._lock = threading.Lock()
 
-    # Returns a stored value, or None if it is missing or has expired.
     def get(self, key: str):
         with self._lock:
             hit = self._d.get(key)
@@ -74,14 +69,12 @@ class _TTLCache:
                 return None
             return hit[1]
 
-    # Stores a value, dropping the oldest entry when the cache is full.
     def put(self, key: str, value) -> None:
         with self._lock:
             if len(self._d) >= self.max_items:
                 self._d.pop(min(self._d, key=lambda k: self._d[k][0]))
             self._d[key] = (time.monotonic(), value)
 
-    # Empties the cache.
     def clear(self) -> None:
         with self._lock:
             self._d.clear()
@@ -89,7 +82,6 @@ class _TTLCache:
 
 # ---------------------------------------------------------------- meta
 
-# Returns the settings and constants the page needs to start.
 @router.get("/meta")
 def meta() -> dict:
     api = _api()
@@ -101,7 +93,7 @@ def meta() -> dict:
         "sky_annulus_px": [compare.SKY_INNER, compare.SKY_OUTER],
         "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION,
         "judge_mode_url": JUDGE_MODE_URL,
-        # Citation DOIs of the SPHEREx releases, so the page shows the same ones the evidence file carries.
+        # The page must show the same DOIs that the evidence file carries.
         "release_dois": dict(archive.RELEASE_DOI),
         # The name search, so the page states the real numbers: the whole lookup deadline (seconds) and the number of CDS Sesame mirrors tried.
         "name_lookup": {"timeout_s": RESOLVE_TIMEOUT_S, "mirrors": len(SESAME_URLS)},
@@ -142,8 +134,7 @@ def stored_analyses() -> dict:
 
 # ---------------------------------------------------------------- HiPS layers
 
-# All four trees are hosted by IRSA, so the explorer does not depend on a second
-# data centre. Only the first one is SPHEREx; the others are context and say so.
+# All four layers are hosted by IRSA so we depend on one data centre. Only the first is SPHEREx.
 HIPS_LAYERS = [
     {"id": "spherex", "kind": "spherex", "label": "SPHEREx (NASA/IPAC IRSA)",
      "url": "https://irsa.ipac.caltech.edu/data/hips/SPHEREx/spherex_allsky_cube",
@@ -159,9 +150,8 @@ HIPS_LAYERS = [
      "credit": "Digitized Sky Survey (STScI); HiPS by CDS, mirrored at IRSA"},
 ]
 
-# Channel centres of the SPHEREx DR1 HiPS cube (data_cube_crval3_arr in its
-# properties file). Frame = 17*(band-1) + (channel-1), and
-# band n is detector Dn. We use this copy only when IRSA cannot be reached.
+# Channel centres from data_cube_crval3_arr of the DR1 HiPS cube: frame = 17*(band-1) + (channel-1), band n is
+# detector Dn. This copy is used only when IRSA cannot be reached.
 SPHEREX_CHANNELS_UM_SAVED = [float(v) for v in ["0.753", "0.771", "0.790", "0.809", "0.828", "0.848", "0.868", "0.889", "0.910", "0.932", "0.955", "0.978", "1.001", "1.025", "1.050", "1.075", "1.102", "1.113", "1.139", "1.167", "1.195", "1.224", "1.254", "1.284", "1.315", "1.346", "1.378", "1.412", "1.446", "1.481", "1.517", "1.554", "1.592", "1.631", "1.656", "1.695", "1.735", "1.775", "1.818", "1.861", "1.905", "1.949", "1.995", "2.041", "2.089", "2.139", "2.189", "2.240", "2.292", "2.345", "2.399", "2.445", "2.506", "2.575", "2.646", "2.719", "2.794", "2.871", "2.951", "3.033", "3.118", "3.204", "3.293", "3.383", "3.476", "3.570", "3.667", "3.768", "3.833", "3.867", "3.901", "3.935", "3.970", "4.005", "4.040", "4.076", "4.112", "4.148", "4.184", "4.220", "4.257", "4.294", "4.331", "4.368", "4.405", "4.435", "4.467", "4.500", "4.533", "4.566", "4.600", "4.635", "4.669", "4.704", "4.739", "4.773", "4.808", "4.843", "4.879", "4.915", "4.951", "4.988"]]
 
 HIPS_TIMEOUT_S = 6.0
@@ -172,8 +162,7 @@ OUTBOUND_DISABLED = ("Outbound requests are disabled on this server (stored-only
                      "come from a live service. Ask the operator to enable live access, or run hipparchus locally.")
 
 
-# Bounded live (hipparchus/budget.py): serve.py sets a callable returning None (allowed, one unit charged) or a refusal message, only when
-# HIPPARCHUS_LIVE_BUDGET=1. None = no accounting (the default). Answers served from the in-memory caches never reach _fetch, so they cost nothing.
+# With HIPPARCHUS_LIVE_BUDGET=1, serve.py sets this to charge each fetch or refuse it. Cached answers never get here.
 FETCH_GATE = None
 
 
@@ -181,9 +170,8 @@ class FetchRefused(httpx.ConnectError):
     """The daily budget for outbound explorer lookups is used up (or its state is unavailable): no connection was made."""
 
 
-# Makes one outgoing GET, unless the server runs offline or a gate refuses it.
 def _fetch(url: str, timeout: float) -> httpx.Response:
-    # One place for outgoing GETs, so the tests can replace it without any network.
+    # All outgoing GETs pass here, so the tests can replace it and run without a network.
     if archive.OFFLINE:        # offline demonstration and stored-only public mode: no outgoing request is ever made
         raise httpx.ConnectError(OUTBOUND_DISABLED)
     if FETCH_GATE is not None:
@@ -206,7 +194,6 @@ def parse_properties(text: str) -> dict[str, str]:
     return out
 
 
-# Asks IRSA for the properties of one sky layer and reports whether it answered.
 def _probe(layer: dict) -> dict:
     status = {"ok": False, "http_status": None, "message": ""}
     try:
@@ -253,8 +240,7 @@ def hips() -> dict:
     if hit is not None:
         return {**hit, "cached": True}
     if archive.OFFLINE:
-        # We do not probe anything and we do not pretend: every layer is reported as not probed, the channel list is the saved copy, and the
-        # page then shows its own "unavailable" state for the sky layers.
+        # Offline we probe nothing and say so: the page then shows the sky layers as unavailable.
         layers = [{**layer, "status": {"ok": False, "http_status": None, "message": OUTBOUND_DISABLED}} for layer in HIPS_LAYERS]
         return {"checked_at": "not probed", "layers": layers, "spherex_available": False, "channels_um": SPHEREX_CHANNELS_UM_SAVED,
                 "channels_source": "saved copy of the HiPS properties (2026-11-16), not probed", "native_pixel_arcsec": NATIVE_PIXEL_ARCSEC,
@@ -279,9 +265,8 @@ def hips() -> dict:
 
 # ---------------------------------------------------------------- name resolver
 
-# Letters, digits, spaces and the punctuation real designations use
-# ("Barnard's Star", "WISE J085510.83-071442.5", "NGC 1952", "V* RW Aur", "[ABC] 12").
-# Two numbers (decimal or sexagesimal) are a position, never a name: a name resolver must not see them (for example "279.23 38.78" once came back as Vega).
+# Only characters that real designations use. Two numbers are a position, never a name: the resolver
+# once read "279.23 38.78" as Vega.
 _NUM = r"[+-]?\d[\d.]*(?:[hdms°'′\":]\s*[\d.]*)*"
 COORD_LIKE_RE = re.compile(rf"^{_NUM}(?:\s*[,;]\s*|\s+){_NUM}(?:\s+{_NUM})*$", re.I)
 NAME_RE = re.compile(r"^[A-Za-z0-9 +\-_.'*()\[\]:/]{1,64}$")
@@ -297,9 +282,8 @@ RESOLVE_ATTEMPT_MAX_S = 8.0       # one mirror never gets more than this, so a h
 MAX_XML_BYTES = 64_000
 _RESOLVE_CACHE = _TTLCache(ttl=24 * 3600, max_items=512)
 
-# SPHEREx DR1/QR3 observations span 2025.3 to 2026.9, so we move catalogue
-# positions to the middle of that range. Without this, Barnard's Star
-# (10"/yr) would be about 4' away from where SPHEREx saw it: outside a 3' cutout.
+# SPHEREx observed from 2025.3 to 2026.9, so we move catalogue positions to the middle. Barnard's Star moves
+# about 10" a year and would otherwise fall outside a 3' cutout.
 SPHEREX_EPOCH_YR = 2026.0
 
 
@@ -469,16 +453,14 @@ def resolve(name: str = Query(..., min_length=1, max_length=64)) -> dict:
 AID = Path(..., pattern=r"^[0-9a-f]{16}$")
 
 
-# Solid angle of one pixel in steradians, from the epoch's own coordinate system.
 def _sr_per_pixel(ep) -> float:
-    # Pixel solid angle from the epoch's own WCS: MJy/sr x sr = MJy.
+    # MJy/sr x sr = MJy, using the pixel area of the epoch's own WCS.
     area = ep.wcs.proj_plane_pixel_area()
     return float(u.Quantity(area, u.deg ** 2).to_value(u.sr))
 
 
-# Rounds to significant digits, with None for a missing or non-finite value.
 def _num(x, nd: int = 6):
-    # JSON-safe numbers: NaN/inf become null, others keep nd significant digits.
+    # JSON has no NaN or infinity.
     if x is None:
         return None
     x = float(x)
@@ -535,7 +517,7 @@ def spectrum(aid: str = AID) -> dict:
         "coadded": False,
     }
     if r.get("_display_only_reason"):
-        # Display-only stored target: no point is measured (every epoch is rejected above); we say why in words, next to the empty points.
+        # We say in words why the points are empty.
         out["measurement_disabled"] = r["_display_only_reason"]
     r["_explore_spectrum"] = out  # "_" keys never reach the evidence file
     return out
@@ -579,7 +561,6 @@ def compat(aid: str = AID, ref: str = Path(..., pattern=r"^[A-Za-z0-9_.\-]{1,80}
             "max_dlambda_fraction": compare.MAX_DLAMBDA_FRACTION}
 
 
-# Response shape for one epoch in the trust map.
 class TrustEpoch(BaseModel):
     obs_id: str
     date_obs: str
@@ -588,7 +569,6 @@ class TrustEpoch(BaseModel):
     usable: bool
 
 
-# Response shape for one cell of the trust map: a pair of epochs and why it can or cannot be compared.
 class TrustCell(BaseModel):
     i: int
     j: int
@@ -597,7 +577,6 @@ class TrustCell(BaseModel):
     reasons: list[str]
 
 
-# Response shape for the trust map of an analysis.
 class TrustMap(BaseModel):
     analysis_id: str
     n_epochs: int
@@ -636,19 +615,16 @@ def trust_map(aid: str = AID) -> dict:
 
 # ---------------------------------------------------------------- native pixels
 
-# Applies _num to every cell of a 2-D array.
 def _grid(a, nd: int = 5) -> list:
     return [[_num(v, nd) for v in row] for row in np.asarray(a, dtype=float)]
 
 
-# Mean pixel scale of an epoch in arcseconds.
 def _scale_arcsec(ep) -> float:
     s = ep.wcs.proj_plane_pixel_scales()
     vals = [float(getattr(v, "value", v)) for v in s]
     return float(np.mean(vals)) * 3600
 
 
-# Basic facts about an epoch for the page.
 def _epoch_meta(r: dict, ep) -> dict:
     prov = next((e.get("provenance", {}) for e in r.get("epochs", []) if e["obs_id"] == ep.obs_id), {})
     obs = prov.get("obs", {})
@@ -659,7 +635,6 @@ def _epoch_meta(r: dict, ep) -> dict:
             "cutout_sha256": prov.get("cutout", {}).get("sha256")}
 
 
-# Where the target sits in an epoch and the sizes the page draws.
 def _geometry(ep) -> dict:
     return {"x": _num(ep.x), "y": _num(ep.y), "aperture_radius_px": quality.APERTURE_PX,
             "sky_annulus_px": [compare.SKY_INNER, compare.SKY_OUTER],
@@ -810,7 +785,6 @@ def stored_preset_analysis(target_id: str = Path(..., pattern=r"^[a-z0-9_]{1,40}
         return pub
 
 
-# Response shape for one input file of a reproduction.
 class ReproduceInput(BaseModel):
     file: str
     sha256: str

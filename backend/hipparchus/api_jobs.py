@@ -86,9 +86,8 @@ MAX_MANIFEST_BYTES = 1 << 20
 NOTICE = ("A job that SUCCEEDED has finished; it is not a validated, calibrated or reviewed scientific result "
           "and never a discovery.")
 VALIDITY = "NOT_CALIBRATED: no p-value or error rate is implied by a job state"
-# Protected names are no longer written here: hipparchus.protection keeps only their SHA-256 digests. Its rule is the old one
-# (boundary-free canonical spellings plus separator-tolerant spellings with a letter boundary on the left of the short names
-# and a digit boundary on the right), so threshold_output.csv, avgd.5000.csv and sigd500.dat still pass.
+# hipparchus.protection keeps only SHA-256 digests of the protected names. Its boundary rules let names like
+# threshold_output.csv, avgd.5000.csv and sigd500.dat pass.
 _PROTECTED = PROTECTED_MATCHER
 State = Literal["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]
 ScientificStatus = Literal["NOT_CALIBRATED", "EXPERIMENTAL", "INFRASTRUCTURE_TEST"]
@@ -96,7 +95,6 @@ ScientificStatus = Literal["NOT_CALIBRATED", "EXPERIMENTAL", "INFRASTRUCTURE_TES
 
 # ---------- settings ----------
 
-# Settings of the jobs service: database, input folder, allowed job names and limits.
 @dataclass
 class JobsSettings:
     db_path: Path
@@ -114,7 +112,6 @@ class JobsSettings:
     snapshot_rehash_s: float = 300.0   # public mode: how often the snapshot file is fully re-hashed while serving
     input_subdirs: tuple[str, ...] = ()  # when set, a declared input must resolve inside one of these subdirectories of the root
 
-    # Builds the settings from environment variables and refuses an unsafe public setup.
     @classmethod
     def from_env(cls, env: dict[str, str]) -> JobsSettings:
         db = Path(env["HIPPARCHUS_JOBS_DB"])
@@ -129,7 +126,6 @@ class JobsSettings:
             if not re.fullmatch(INPUT_PATTERN, d) or ".." in d.split("/") or "" in d.split("/"):
                 raise RuntimeError("HIPPARCHUS_JOBS_INPUT_SUBDIRS must list relative subdirectories of the input root")
 
-        # Reads a number from the environment and keeps it inside the allowed range.
         def num(key: str, default: float, lo: float, hi: float) -> float:
             try:
                 return min(hi, max(lo, float(env.get(key, default))))
@@ -148,12 +144,10 @@ class JobsSettings:
 
 # ---------- models ----------
 
-# Base model that refuses unknown fields.
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# Body of a request to submit a job.
 class SubmitRequest(_Strict):
     name: str = Field(pattern=NAME_PATTERN)
     params: dict[str, Any] = Field(default_factory=dict)
@@ -161,7 +155,6 @@ class SubmitRequest(_Strict):
     max_attempts: int = Field(default=1, ge=1, le=3)
     timeout_s: float | None = Field(default=None, gt=0, le=3600)
 
-    # Checks that the parameters are plain finite JSON and not too large.
     @field_validator("params")
     @classmethod
     def _params_small_and_finite(cls, v: dict[str, Any]) -> dict[str, Any]:
@@ -173,7 +166,6 @@ class SubmitRequest(_Strict):
             raise ValueError(f"params exceed {MAX_PARAMS_BYTES} bytes")
         return v
 
-    # Checks that every input path is relative, stays under the input root and is not protected.
     @field_validator("inputs")
     @classmethod
     def _inputs_relative(cls, v: list[str]) -> list[str]:
@@ -196,18 +188,15 @@ class JobSafety(_Strict):
     notice: str
 
 
-# Fields every job answer carries to say it is not a validated science result.
 def _safe(status: str = "NOT_CALIBRATED") -> dict[str, Any]:
     return {"scientific_status": status, "is_discovery": False, "validated": False,
             "statistical_validity": VALIDITY, "notice": NOTICE}
 
 
-# Response shape for the progress of a job.
 class Progress(_Strict):
     checkpoint_rows: int | None      # complete JSONL rows written so far; None when unknown or file too large
 
 
-# Response shape for the state of one job.
 class JobStatus(JobSafety):
     job_id: str
     name: str
@@ -227,14 +216,12 @@ class JobStatus(JobSafety):
     manifest_alarm: Literal["pending", "corrupt"] | None = None
 
 
-# Response shape for a submitted job.
 class SubmitResponse(JobSafety):
     job_id: str
     created: bool                    # False: the same work was already queued, running or finished
     state: State
 
 
-# Response shape for which jobs this server allows.
 class PolicyInfo(_Strict):
     read_only: bool
     allowed_job_names: list[str]
@@ -242,7 +229,6 @@ class PolicyInfo(_Strict):
     max_workers: int
 
 
-# Response shape for a page of jobs.
 class JobList(JobSafety):
     policy: PolicyInfo
     jobs: list[JobStatus]
@@ -250,20 +236,17 @@ class JobList(JobSafety):
     offset: int
 
 
-# Response shape for the result of a finished job.
 class JobResult(JobSafety):
     job_id: str
     name: str
     result: Any
 
 
-# Response shape for the manifest of a job.
 class JobManifest(JobSafety):
     job_id: str
     manifest: dict[str, Any]
 
 
-# Response shape for a cancel request.
 class CancelResponse(JobSafety):
     job_id: str
     cancel_accepted: bool
@@ -272,14 +255,12 @@ class CancelResponse(JobSafety):
 
 # ---------- helpers ----------
 
-# Scrubs paths out of a text and cuts it to a length limit.
 def _safe_text(text: str | None, limit: int = 300) -> str | None:
     if not text:
         return None
     return mf.scrub_text(text, absolute_paths=True)[:limit]
 
 
-# Formats a Unix time as an ISO UTC string, or None.
 def _iso(t: float | None) -> str | None:
     return datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if t else None
 
@@ -300,7 +281,7 @@ def _media_type(header: str | None) -> str | None:
 class _BoundedRoute(APIRoute):
     """Count actual ASGI body bytes before passing a bounded, validated body to FastAPI."""
 
-    # Wraps the route handler so a POST body is checked while it is read.
+    # The body is checked while it is read, before the route sees it.
     def get_route_handler(self):
         inner = super().get_route_handler()
 
@@ -346,7 +327,6 @@ class _BoundedRoute(APIRoute):
                 except (ValueError, RecursionError):
                     raise HTTPException(422, "request body must be valid UTF-8 JSON with finite numbers") from None
 
-            # Hands the checked body to the route once, then falls back to the real stream.
             async def receive():
                 nonlocal payload
                 if payload is not None:
@@ -362,7 +342,6 @@ class _BoundedRoute(APIRoute):
 class JobService:
     """Store, optional runner thread and the view functions; the router is a thin shell around it."""
 
-    # Opens the job store and prepares the runner state.
     def __init__(self, s: JobsSettings):
         self.s = s
         self.instance_id = uuid4().hex
@@ -377,11 +356,10 @@ class JobService:
         self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
 
-    # Job names that are both allowed by the settings and known to the catalogue.
     def _allowed_types(self) -> frozenset[str]:
         return frozenset(n for n in self.s.allow if n in jobs_registry.CATALOG)
 
-    # The runner is created lazily because its construction imports the operator's modules.
+    # Lazy because building the runner imports the operator's modules.
     @property
     def runner(self) -> jobs.Runner:
         if self._runner is None:
@@ -396,7 +374,6 @@ class JobService:
         """Drain the queue in the calling thread (used by tests and by the optional worker thread)."""
         return self.runner.run(until_idle=True, max_seconds=max_seconds)
 
-    # Starts the background runner thread once, unless the service is read only or not in-process.
     def ensure_runner(self) -> None:
         if not self.s.run_in_process or self.s.read_only:
             return
@@ -420,7 +397,6 @@ class JobService:
         return {"cancelled_disabled": cancelled, "recovered": [r[0] for r in recovered], "runner": started,
                 "policy_version": version}
 
-    # Stops the runner thread and waits for it.
     def shutdown(self) -> None:
         with self._spawn_lock:
             self._stopping.set()
@@ -431,12 +407,11 @@ class JobService:
             if thread.is_alive():
                 raise RuntimeError("web job runner did not stop within the shutdown deadline")
 
-    # Runner thread body: runs queued jobs until idle, then waits.
     def _loop(self) -> None:
         while not self._stopping.is_set():
             try:
-                # No time window: Runner.run(max_seconds=...) stops every child at the window boundary, which killed any
-                # job longer than the window while the API accepts timeout_s up to 3600. Each job keeps its own timeout.
+                # No time window: it would stop every child at the boundary and kill jobs longer than the window.
+                # Each job keeps its own timeout.
                 summary = self.runner.run(until_idle=True, max_seconds=None)
                 if summary.get("busy") or summary.get("policy_mismatch") or summary.get("policy_blocked"):
                     self._stopping.wait(1.0)
@@ -449,7 +424,7 @@ class JobService:
                 logging.getLogger("hipparchus.jobs").error("in-process runner error: %s", _safe_text(repr(e)))
                 self._stopping.wait(1.0)
             with self._lock:
-                # Checked under the lock that ensure_runner also takes, so a job submitted just now is not missed.
+                # Checked under the same lock as ensure_runner, so a job submitted just now is not missed.
                 if self._stopping.is_set() or self.store.pending() == 0:
                     self._thread = None
                     return
@@ -465,7 +440,6 @@ class JobService:
         except (jobs.DatabaseReplacedError, sqlite3.Error):
             return {}
 
-    # Builds the status answer for one job.
     def _status(self, j: jobs.Job, progress: bool, alarms: dict[str, str] | None = None) -> JobStatus:
         alarms = self._alarms([j.job_id]) if alarms is None else alarms
         return JobStatus(
@@ -477,9 +451,8 @@ class JobService:
             manifest_alarm=alarms.get(j.job_id) if j.state in jobs.TERMINAL else None,
             progress=Progress(checkpoint_rows=self._progress(j.job_id)) if progress and not self.s.read_only else None)
 
-    # Number of complete checkpoint rows written so far.
     def _progress(self, job_id: str) -> int | None:
-        # We read the file directly: jobs.Checkpoint() repairs a torn tail, and a read route must not write.
+        # Read directly: jobs.Checkpoint() repairs a torn tail, and a read route must not write.
         p = self.store.work_dir / "checkpoints" / f"{job_id}.jsonl"
         try:
             if not p.is_file():
@@ -488,13 +461,11 @@ class JobService:
                 data = file.read(MAX_PROGRESS_FILE_BYTES + 1)
             if len(data) > MAX_PROGRESS_FILE_BYTES:
                 return None
-            # Chain-verified count of complete rows (an in-flight partial row is ignored); unknown (None) when the
-            # file does not verify. No lock, no write, no anchor: this route never modifies anything.
+            # An unverifiable file gives None, not a guess.
             return jobs.Checkpoint.count_rows(data, job_id)
         except (OSError, ValueError, RecursionError):
             return None
 
-    # Loads one job, or answers 404 or 503.
     def _get(self, job_id: str, with_result: bool = False) -> jobs.Job:
         try:
             j = self.store.get(job_id, with_result=with_result)
@@ -504,7 +475,6 @@ class JobService:
             raise HTTPException(404, "unknown job")
         return j
 
-    # Reads one page of jobs.
     def _page(self, state: str | None, limit: int, offset: int) -> list[jobs.Job]:
         # A bounded, column-limited, read-only query: no stored result is loaded and no write lock is taken.
         try:
@@ -522,7 +492,6 @@ class JobService:
                 logging.getLogger("hipparchus.jobs").error("public jobs snapshot turned off: %s", self._logged_trip)
             raise HTTPException(503, "job database is unavailable") from None
 
-    # Describes what this server allows: read-only mode, job names and worker count.
     def policy(self) -> PolicyInfo:
         allowed = [] if self.s.read_only else sorted(self.store.effective_policy(self._allowed_types()))
         return PolicyInfo(read_only=self.s.read_only, allowed_job_names=allowed,
@@ -558,11 +527,9 @@ def _manifest_matches(service: JobService, j, man: dict) -> bool:
                 or (run["state"], run["attempts"], run["exit_status"]) != (j.state, j.attempts, j.exit_status))
 
 
-# Builds the startup and shutdown hook that runs the in-process runner.
 def _lifespan(service: JobService):
     s = service.s
 
-    # Starts queued work at startup and stops the runner at shutdown.
     @asynccontextmanager
     async def lifespan(app):
         if not s.read_only and s.run_in_process:
@@ -582,14 +549,12 @@ def _add_read_routes(router: APIRouter, service: JobService, job_id_param) -> No
     """The routes that exist in every mode: list, status, result and manifest."""
     s = service.s
 
-    # Lists jobs, optionally by state.
     @router.get("", response_model=JobList)
     def list_jobs(state: State | None = None, limit: int = Query(50, ge=1, le=MAX_LIST), offset: int = Query(0, ge=0, le=100_000)):
         found = service._page(state, limit, offset)
         alarms = service._alarms([j.job_id for j in found if j.state in jobs.TERMINAL])
         return JobList(**_safe(), policy=service.policy(), jobs=[service._status(j, False, alarms) for j in found], limit=limit, offset=offset)
 
-    # Returns the status of one job.
     @router.get("/{job_id}", response_model=JobStatus)
     def get_job(job_id: str = job_id_param):
         return service._status(service._get(job_id), True)
@@ -603,8 +568,7 @@ def _add_read_routes(router: APIRouter, service: JobService, job_id_param) -> No
         if j.state != jobs.SUCCEEDED or not j.has_result:
             raise HTTPException(409, f"no result: the job is {j.state}")
         if j.attempts < 1 or j.attempt_id < 1:
-            # A claimed job always has attempts >= 1 and an attempt-log row. A SUCCEEDED row with neither never ran here
-            # (it was written into the database by hand), so we do not serve it as the result of a computation.
+            # A SUCCEEDED row with no attempts was written into the database by hand, so we do not serve it.
             raise HTTPException(409, "no result: the job record has no execution history")
         try:
             j = service._get(job_id, with_result=True)
@@ -642,7 +606,6 @@ def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> N
     """The routes of an operator server: submit, cancel and retry. A public read-only server never defines them."""
     s = service.s
 
-    # Submits a job if its type is enabled on this server.
     @router.post("", response_model=SubmitResponse)
     def submit(body: SubmitRequest, request: Request):
         spec = jobs_registry.CATALOG.get(body.name)
@@ -668,7 +631,6 @@ def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> N
             service.ensure_runner()
         return SubmitResponse(**_safe(spec.scientific_status), job_id=job.job_id, created=created, state=job.state)
 
-    # Cancels a job that has not finished.
     @router.post("/{job_id}/cancel", response_model=CancelResponse)
     def cancel(job_id: str = job_id_param):
         j = service._get(job_id)
@@ -677,8 +639,7 @@ def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> N
         ok = service.store.cancel(job_id)
         now = service._get(job_id)   # the job may have moved on while we were cancelling
         if not ok and now.state == jobs.RUNNING and now.has_result:
-            # The result is already stored, so the job will end SUCCEEDED whatever we do: we say cancel_accepted=false and
-            # report the real state, settling the orphan first when no runner owns it (a live runner settles it itself).
+            # The result is already stored, so the job will end SUCCEEDED anyway: we say the cancel was not accepted.
             service.runner.finish_orphan_result(job_id)
         if ok and service._get(job_id).state == jobs.RUNNING:
             service.runner.finish_orphan_cancel(job_id)
@@ -687,7 +648,6 @@ def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> N
         return CancelResponse(**_safe(jobs_registry.status_of(j.job_type)), job_id=job_id, cancel_accepted=ok,
                               state=service._get(job_id).state)
 
-    # Runs a finished job again if its type is enabled.
     @router.post("/{job_id}/retry", response_model=JobStatus)
     def retry(job_id: str = job_id_param):
         j = service._get(job_id)
@@ -721,7 +681,7 @@ def _add_write_routes(router: APIRouter, service: JobService, job_id_param) -> N
         return service._status(service._get(job_id), False)
 
 
-# Builds the jobs router; in read-only mode the write routes are not defined.
+# In read-only mode the write routes are not defined at all.
 def build_router(service: JobService) -> APIRouter:
     s = service.s
     router = APIRouter(prefix="/api/jobs", tags=["jobs"], route_class=_BoundedRoute, lifespan=_lifespan(service),

@@ -11,7 +11,6 @@ export interface MagPoint { id: string; mjd: number; date: string; m: number; er
 export interface FlaggedEpoch { id: string; mjd: number; date: string; reason: string }
 export interface MagCurve { points: MagPoint[]; flagged: FlaggedEpoch[]; floor: number | null; lam: string; first: string; last: string }
 
-// True for a finite number.
 const ok = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 
 /** Null when the light curve has fewer than two epochs or the pixel size (needed for an AB magnitude) is missing. */

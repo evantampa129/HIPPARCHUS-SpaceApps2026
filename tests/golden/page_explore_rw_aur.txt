@@ -260,6 +260,7 @@ It is:
 One point for each usable photo, in time order.
 It does not mean:
 A complete record: gaps are the times SPHEREx did not look at this spot.
+What this method cannot do: the limitations (new tab)
 Download data
 One row per epoch: date (ISO and MJD), detector, wavelength, flux and its error, AB magnitude (aperture only) and its error, the quality flag in plain words, and whether the epoch was used. Epochs that were not used have no flux.
 Table (CSV)
@@ -564,6 +565,7 @@ Our use of the IRSA SPHEREx services follows the SPHEREx tutorial notebooks of N
 Where these data come from
 Exposures 2025W36_1A_0233_2 … 2026W37_1A_0234_2 from the IRSA archive (cached); each cutout's URL and sha256 are in the evidence file.
 About the name
+What we found
 How we can be wrong
 Make a false discovery
 Method in one page

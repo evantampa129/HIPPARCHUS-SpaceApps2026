@@ -49,7 +49,7 @@ def test_the_development_record_cites_the_three_methods_and_every_step():
         assert (ROOT / "submission" / "method_v2" / name).exists()
 
 
-@needs("docs/METHOD_V2.md")
+@needs("docs/METHOD_V2.txt")
 def test_the_record_states_the_honest_reading():
-    text = (ROOT / "docs" / "METHOD_V2.md").read_text()
+    text = (ROOT / "docs" / "METHOD_V2.txt").read_text()
     assert "does not beat the central floor" in text and "48 of 91" in text and "x1.5" in text

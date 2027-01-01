@@ -58,7 +58,6 @@ class BudgetExhausted(RuntimeError):
     """Raised inside a download when the budget forbids it; the pipeline reports it per epoch."""
 
 
-# Answer of a budget check: allowed or not, the message to show, and when to retry.
 @dataclass(frozen=True)
 class Decision:
     ok: bool
@@ -80,7 +79,6 @@ def _limit(env, name: str, default: int) -> int:
 
 # Daily budget of live requests and downloads, kept in a file so it survives restarts and is shared by workers.
 class LiveBudget:
-    # Sets the daily limits and the clock.
     def __init__(self, path: Path, *, max_analyses: int = 20, max_searches: int = 100, max_bytes: int = 1024 * 1024**2,
                  live_limit: int = 8, max_fetches: int = 2000, clock=time.time):
         self.path = Path(path)
@@ -89,7 +87,6 @@ class LiveBudget:
         self.clock = clock                       # injectable: seconds since the epoch (UTC)
         self._lock = threading.Lock()
 
-    # Builds the budget from environment variables.
     @classmethod
     def from_env(cls, env, default_dir: Path) -> LiveBudget:
         return cls(Path(env.get("HIPPARCHUS_LIVE_BUDGET_FILE") or Path(default_dir) / "live_budget.json"),
@@ -103,7 +100,6 @@ class LiveBudget:
     def _today(self) -> str:
         return datetime.fromtimestamp(self.clock(), tz=UTC).strftime("%Y-%m-%d")
 
-    # Seconds until the next UTC midnight, when the budget resets.
     def seconds_to_reset(self) -> int:
         now = datetime.fromtimestamp(self.clock(), tz=UTC)
         nxt = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -118,7 +114,7 @@ class LiveBudget:
         except OSError as e:
             raise BudgetStateError(f"budget state unreadable ({type(e).__name__})") from None
         try:
-            # We validate the whole state before trusting it: a malformed file must refuse live work, never grant a fresh budget.
+            # A malformed file must refuse live work, never grant a fresh budget.
             st = json.loads(raw)
             if (not isinstance(st, dict) or st.get("version") != 1 or not isinstance(st.get("day"), str) or not _DAY.match(st["day"])
                     or any(type(st.get(f)) is not int or st[f] < 0 for f in _FIELDS)
@@ -129,7 +125,7 @@ class LiveBudget:
             datetime.strptime(st["day"], "%Y-%m-%d")
         except ValueError:
             raise BudgetStateError("budget state corrupt") from None
-        # We reset the counters only when the stored day is in the past, so that a clock stepping backwards cannot refill the budget.
+        # Only a later day resets, so a clock stepping back cannot refill the budget.
         if self._today() > st["day"]:                       # a state dated in the future is kept as is (conservative against clock steps back)
             st = {"version": 1, "day": self._today(), **{f: 0 for f in _FIELDS + _OPTIONAL}}
         return st
@@ -139,14 +135,13 @@ class LiveBudget:
         with self._lock:
             lockfile = None
             try:
-                # We take the file lock before reading so that concurrent workers cannot lose each other's updates.
+                # Locked before reading so that workers cannot lose each other's updates.
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 if fcntl is not None:
                     lockfile = open(str(self.path) + ".lock", "a")
                     fcntl.flock(lockfile, fcntl.LOCK_EX)
                 st = self._read()
                 result = fn(st)
-                # We write the state back only when the callback changed it, which avoids needless disk writes.
                 if st.pop("_dirty", False):
                     atomic_write(self.path, json.dumps(st).encode())
                 return result
@@ -156,11 +151,9 @@ class LiveBudget:
                 if lockfile is not None:
                     lockfile.close()
 
-    # Refusal used when the budget file cannot be read or written.
     def _refuse_state(self, e: BudgetStateError) -> Decision:
         return Decision(False, "Live analysis is paused: the server's daily budget state is unavailable. Stored targets remain available.", 3600)
 
-    # Refusal used when a daily limit is used up.
     def _exhausted(self, what: str) -> Decision:
         return Decision(False, f"The daily live {what} budget of this public server is used up. Live access resumes at 00:00 UTC; "
                                "stored targets remain available.", self.seconds_to_reset())
@@ -171,7 +164,6 @@ class LiveBudget:
         cap = {"analyses": self.max_analyses, "searches": self.max_searches, "fetches": self.max_fetches}[kind]
         what = {"analyses": "analysis", "searches": "search", "fetches": "name-resolution and sky-layer lookup"}[kind]
 
-        # Counts one request of this kind, or refuses it when the limit is reached.
         def fn(st):
             if kind == "analyses" and st["bytes"] >= self.max_bytes:
                 return self._exhausted("download")
@@ -185,7 +177,6 @@ class LiveBudget:
         except BudgetStateError as e:
             return self._refuse_state(e)
 
-    # Refuses when the byte limit of the day is already used.
     def check_bytes(self) -> Decision:
         try:
             return self._update(lambda st: self._exhausted("download") if st["bytes"] >= self.max_bytes else Decision(True))
@@ -194,7 +185,6 @@ class LiveBudget:
 
     def reserve_bytes(self, n: int) -> Decision:
         """Add the worst case `n` to today's byte counter, or refuse when that would pass the cap. Pair with settle_bytes()."""
-        # Adds the reserved bytes to today's count, or refuses when they would go over the limit.
         def fn(st):
             if st["bytes"] + n > self.max_bytes:
                 return self._exhausted("download")
@@ -212,7 +202,6 @@ class LiveBudget:
         if refund <= 0:
             return
 
-        # Takes the unused bytes of a reservation back off today's count.
         def fn(st):
             if st["day"] == day:
                 st["bytes"] = max(0, st["bytes"] - refund)
@@ -222,12 +211,10 @@ class LiveBudget:
         except BudgetStateError:
             pass  # stays charged: the conservative direction
 
-    # Adds bytes that were actually downloaded to today's count.
     def add_bytes(self, n: int) -> None:
         if n <= 0:
             return
 
-        # Adds the bytes to today's count.
         def fn(st):
             st["bytes"] += int(n)
             st["_dirty"] = True
@@ -244,7 +231,6 @@ class LiveBudget:
         except BudgetStateError:
             return False
 
-    # Copy of today's counters.
     def snapshot(self) -> dict:
         return self._update(lambda st: dict(st))
 

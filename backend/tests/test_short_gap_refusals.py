@@ -13,7 +13,7 @@ from removed_docs import needs  # noqa: E402
 # Stored result of the short-gap refusal study.
 EV = json.loads((ROOT / "submission" / "evidence" / "short_gap_refusals.json").read_text())
 # Text of the dense-cadence plan, which must report the same result.
-PLAN_FILE = ROOT / "docs" / "DENSE_CADENCE_PLAN.md"
+PLAN_FILE = ROOT / "docs" / "DENSE_CADENCE_PLAN.txt"
 PLAN = PLAN_FILE.read_text() if PLAN_FILE.exists() else ""
 
 
@@ -37,7 +37,7 @@ def test_counts_match_the_pairs():
     assert sum(EV["per_exact_code_set"].values()) == 66
 
 
-@needs("docs/DENSE_CADENCE_PLAN.md")
+@needs("docs/DENSE_CADENCE_PLAN.txt")
 def test_the_plan_reports_the_result():
     assert "Step 1: result" in PLAN
     n = EV["per_code_any"].get("wavelength_mismatch", 0)

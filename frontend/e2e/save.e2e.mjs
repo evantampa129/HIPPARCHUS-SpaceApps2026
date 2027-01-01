@@ -26,7 +26,7 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
   // Run the same checks at phone and desktop width.
   for (const width of [390, 1300]) {
     test(`the print view opens in one click at ${width} px and fits one A4 page`, async () => {
-      const page = await suite.newPage({ width, height: 900 }, { mode: "explore" });
+      const page = await suite.newPage({ width, height: 900 }, { mode: "explore", folds: "open" });
       await page.context().addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });   // a headless browser cannot show the print dialog; count the call instead
       await page.goto(`${base}/?star=rw_aur`);
       await page.getByTestId("result-view").waitFor({ timeout: 60000 });
@@ -53,7 +53,7 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
   }
 
   test("More formats offers text, table, LaTeX and the evidence file; the text file has the verdict", async () => {
-    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore", folds: "open" });
     await page.goto(`${base}/?star=rw_aur`);
     await page.getByTestId("result-view").waitFor({ timeout: 60000 });
     await page.getByTestId("more-formats").locator("summary").click();
@@ -68,17 +68,23 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
 
   // "Be the astronomer" reaches the answer in two taps, can be skipped for good, and the footer has "For teachers".
   test("Be the astronomer: guess then answer in two taps; Skip hides it and the choice is remembered; footer links the classroom PDF", async () => {
-    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore" });
+    const page = await suite.newPage({ width: 390, height: 900 }, { mode: "explore", folds: "open" });
     await page.goto(`${base}/`);
+    // RULE CHANGE (owner, home redesign): the game is inside a closed box, opened here before each look.
+    const open = () => page.getByTestId("play-guess").locator("> summary").click();
     const box = page.getByTestId("astronomer");
+    await open();
     await box.waitFor();
     await page.getByTestId("astro-guess").first().click();
     assert.match(await page.getByTestId("astro-answer").innerText(), /\S/);
     await page.reload();
+    await open();
     await page.getByTestId("astro-skip").waitFor();
     await page.getByTestId("astro-skip").click();
     await page.reload();
     await page.getByTestId("home-cases").waitFor();
+    await open();
+    await page.getByTestId("surprise-me").waitFor();
     assert.equal(await page.getByTestId("astronomer").count(), 0, "skipped for good");
     const a = page.getByTestId("foot-classroom");
     assert.match(await a.getAttribute("href"), /classroom\.pdf$/);
@@ -87,12 +93,15 @@ describe("Save this result on the SYNTHETIC offline dataset", { skip: required ?
 
   // RULE CHANGE (sky film; the video-first phone layout was approved by the owner): the film is now first on the home page, so at 390x844 the first gallery card cannot also start above the fold.
   // The rule "something to look at is above the fold" is kept, for the film's picture.
-  test("M16: at 390 x 844 the film's picture starts above the fold", async () => {
-    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore" });
+  // RULE CHANGE (owner, one first screen): the picture above the fold is now the first screen's SPHEREx picture; the film follows it.
+  // RULE CHANGE (owner, final order parts A and C): the first screen is the film itself; on arrival it is Barnard's Star from 1950, so the picture is a real
+  // survey picture, not always a SPHEREx one.
+  test("M16: at 390 x 844 a real sky picture starts above the fold", async () => {
+    const page = await suite.newPage({ width: 390, height: 844 }, { mode: "explore", folds: "open" });
     await page.goto(`${base}/?autorun=0`);
-    await page.getByTestId("sky-frame").waitFor();
-    const top = await page.getByTestId("sky-frame").evaluate((n) => n.getBoundingClientRect().top);
-    assert.ok(top < 600, `the film's picture starts at ${Math.round(top)} px, too low on the first screen`);
+    await page.getByTestId("motion-frame").waitFor();
+    const top = await page.getByTestId("motion-frame").evaluate((n) => n.getBoundingClientRect().top);
+    assert.ok(top < 600, `the picture starts at ${Math.round(top)} px, too low on the first screen`);
     assert.equal(await page.getByTestId("home-cases").locator("article.case").count() > 0, true, "the gallery is still on the page");
     await page.close();
   });

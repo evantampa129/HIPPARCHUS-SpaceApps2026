@@ -96,7 +96,7 @@ def main():
     # Every number the live preset returns against the public numbers table (docs/NUMBERS.md, section 2).
     names = {"rw_aur": "RW Aurigae", "barnard": "Barnard's Star", "wise0855": "WISE 0855"}
     rows = {}
-    for line in (ROOT / "docs" / "NUMBERS.md").read_text().splitlines():
+    for line in (ROOT / "docs" / "NUMBERS.txt").read_text().splitlines():
         c = [x.strip() for x in line.strip("|").split("|")]
         if len(c) >= 3 and c[0] in names.values():
             rows[(c[0], c[1])] = c[2]
@@ -111,7 +111,7 @@ def main():
             digits = 0 if shown.rstrip("σ").replace(".", "").isdigit() and "." not in shown else 2
             if shown != f"{sig:.{digits}f}σ":
                 bad["largest significance"] = (shown, f"{sig:.{digits}f}σ")
-        check(f"TC-numbers-{tid}", "the live preset equals the numbers table (docs/NUMBERS.md)", not bad, bad or want)
+        check(f"TC-numbers-{tid}", "the live preset equals the numbers table (docs/NUMBERS.txt)", not bad, bad or want)
     rw = seen["rw_aur"]
     ratio = max((c.get("flux_ratio") or 0) for c in rw.get("comparisons", []))
     ref = max((c.get("flux_ratio") or 0) for c in stored("rw_aur_spherex-d1.json")["comparisons"])

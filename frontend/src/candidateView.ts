@@ -10,12 +10,9 @@ export interface ListRow {
   max_abs_nominal_significance: number | null;
 }
 
-// The columns the list can be sorted by.
 export type SortKey = "id" | "significance" | "measurements";
-// Sort direction.
 export type SortDir = "asc" | "desc";
 
-// The filter, sort and search choices of the list.
 export interface ViewState {
   status: string;      // "" = all
   field: string;       // "" = all
@@ -56,7 +53,6 @@ export function sortRows<T extends ListRow>(rows: T[], key: SortKey, dir: SortDi
   });
 }
 
-// The rows to show: filtered, then sorted.
 export function visibleRows<T extends ListRow>(rows: T[], v: ViewState): T[] {
   return sortRows(filterRows(rows, v), v.sort, v.dir);
 }

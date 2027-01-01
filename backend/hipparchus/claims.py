@@ -30,10 +30,8 @@ CHANNELS = {
 }
 
 
-# Path of an evidence file, in submission/evidence or relative to submission/.
 def _path(name: str) -> Path:
-    # Plain names live in submission/evidence; post-hackathon results are named
-    # relative to submission/ (e.g. "benchmark/injection_completeness.json").
+    # Results added after the hackathon are named relative to submission/.
     return ROOT / "submission" / name if "/" in name else EV / name
 
 
@@ -45,12 +43,10 @@ def _load(name: str):
     return json.loads(p.read_text())
 
 
-# sha256 of an evidence file.
 def _sha(name: str) -> str:
     return hashlib.sha256(_path(name).read_bytes()).hexdigest()
 
 
-# Completeness of the empty-sky injections at a given signal-to-noise.
 def _empty_sky(c, snr):
     return next(r["completeness"] for r in c["completeness_vs_snr"] if r["formal_snr_injected"] == snr)
 
@@ -95,31 +91,25 @@ def bh_secondary(ev):
     return m, any(p * m <= 0.05 * (i + 1) * (1 + 1e-12) for i, p in enumerate(ps))
 
 
-# Text for the blind-test pair count and whether a change was flagged.
 def _bh_display(x):
     m, flag = x
     return "no pair to test" if m == 0 else f"{m} pairs: {'change flagged' if flag else 'no change flagged'}"
 
 
-# The comparison with the largest flux ratio.
 def _rw_best(ev):
     return max(ev["comparisons"], key=lambda c: c["flux_ratio"])
 
 
-# Standard deviation of the null test over all targets.
 def _null_scatter(v):
     return v["all_targets"]["null_test"]["std"]
 
 
-# Recovered fraction of the simulated injections at a given signal-to-noise.
 def _inj(v, snr):
     return next(r["recovered_fraction"] for r in v["all_targets"]["injection_SIMULATED"]
                 if r["snr_injected"] == snr)
 
 
-# We keep the claim table as plain data: (id, status, evidence file, how to get
-# the value, how to print it, channels, claim text, caveat). The formatter is
-# the single place where rounding happens.
+# Claims are plain data, and the formatter is the only place where rounding happens.
 SPEC = [
     ("rw_aur.flux_ratio", "validated_real_observation", "rw_aur_spherex-d1.json",
      lambda e: _rw_best(e)["flux_ratio"], lambda x: f"{x:.2f}",

@@ -6,7 +6,6 @@ A = (76.95608119553, 30.40120458910)   # Gaia DR3 156430822114424576
 B = (76.95654431103, 30.40131614989)   # Gaia DR3 156430817820015232
 
 
-# Angular separation of A and B in arcseconds.
 def separation_arcsec():
     dra = (B[0] - A[0]) * math.cos(math.radians((A[1] + B[1]) / 2)) * 3600
     return math.hypot(dra, (B[1] - A[1]) * 3600)

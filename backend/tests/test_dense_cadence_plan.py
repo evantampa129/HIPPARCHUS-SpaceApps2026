@@ -7,7 +7,7 @@ from hipparchus import distant_displacement as dd
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-PLAN_FILE = ROOT / "docs" / "DENSE_CADENCE_PLAN.md"
+PLAN_FILE = ROOT / "docs" / "DENSE_CADENCE_PLAN.txt"
 PLAN = PLAN_FILE.read_text() if PLAN_FILE.exists() else ""
 FEAS = (ROOT / "frontend" / "src" / "feasibility.ts").read_text()
 
@@ -17,7 +17,7 @@ def _c(name):
     return float(re.search(rf"export const {name} = ([0-9.]+);", FEAS).group(1))
 
 
-@needs("docs/DENSE_CADENCE_PLAN.md")
+@needs("docs/DENSE_CADENCE_PLAN.txt")
 def test_the_table_is_the_motion_module():
     rows = re.findall(r"\| (\d+) AU \| ([0-9.]+) \| (\d+) \|", PLAN)
     assert len(rows) == 5
@@ -35,6 +35,6 @@ def test_the_stored_pair_counts_are_right():
     assert min(c["dt_days"] for c in run["comparisons"]) > 180
 
 
-@needs("docs/DENSE_CADENCE_PLAN.md")
+@needs("docs/DENSE_CADENCE_PLAN.txt")
 def test_it_is_only_a_plan():
     assert "PLAN ONLY" in PLAN and "WAITING FOR OWNER" in PLAN and "never \"will find\"" in PLAN

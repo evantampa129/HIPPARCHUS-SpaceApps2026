@@ -266,7 +266,12 @@ def test_position_warnings_use_the_chosen_field(client):
 # ---------------------------------------------------------------- the public guard
 
 def test_the_allow_list_gained_exactly_the_field_and_unknown_parameters_are_still_refused():
-    assert ALLOWED_PARAMS == {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"}}
+    # RULE CHANGE (owner, final order 2): "Go back to 2010" added one route, "wise", with exactly these four names. The list stays exact.
+    assert ALLOWED_PARAMS == {"analyze": {"ra", "dec", "detector", "limit", "wavelength_source", "fov_arcmin", "progress_id"}, "search": {"ra", "dec", "fov_arcmin"},
+                              "wise": {"ra", "dec", "fov_arcmin", "progress_id"}}
+    for unknown in ("limit=2", "detector=SPHEREx-D1", "size=0.1", "pm_ra=1"):
+        err, _ = validate_query("wise", f"ra=1&dec=2&{unknown}", 8)
+        assert err and err.startswith("Unknown parameter"), unknown
     base = "ra=1&dec=2&detector=SPHEREx-D1"
     for unknown in ("fov=6", "size=0.1", "fov_arcmin2=6", "FOV_ARCMIN=6", "fov_arcmin_=6", "cutout_size_deg=0.1", "fov-arcmin=6", "view=analysis", "embed=1", "pm_ra=1"):
         err, _ = validate_query("analyze", f"{base}&{unknown}", 8)

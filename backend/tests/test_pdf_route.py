@@ -7,11 +7,12 @@ import threading
 import time
 import zipfile
 import io
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from hipparchus import api, pdf_compile
+from hipparchus import api, archive, cutouts, pdf_compile
 
 needs_tex = pytest.mark.skipif(not (shutil.which("pdflatex") and shutil.which("pdftotext")), reason="pdflatex or pdftotext is not installed on this machine")
 RW = {"ra": 76.956, "dec": 30.401, "detector": "SPHEREx-D1"}
@@ -96,7 +97,16 @@ def test_an_oversized_pdf_is_refused(monkeypatch):
         pdf_compile.compile_pdf("x", {})
 
 
+# The analysis comes from the stored evidence, not from a run: where the cutouts are not stored (CI), a run downloads them from IRSA, and a
+# connection that did not answer once held the whole job for thirty minutes.
 def test_without_tex_the_route_says_so_and_points_to_the_zip(monkeypatch):
+    def no_network(*a, **k):
+        raise AssertionError("network used")
+    monkeypatch.setattr(archive.httpx, "get", no_network)
+    monkeypatch.setattr(cutouts.httpx, "stream", no_network)
+    evidence = json.loads((Path(__file__).resolve().parents[2] / "submission" / "evidence" / "rw_aur_spherex-d1.json").read_text())
+    monkeypatch.setattr(api, "_RESULTS", {})
+    monkeypatch.setattr(api, "analyze", lambda *a, **k: {**evidence, "_epochs": []})
     monkeypatch.setattr(pdf_compile, "tool", lambda: None)
     c = TestClient(api.app)
     aid = _aid(c)

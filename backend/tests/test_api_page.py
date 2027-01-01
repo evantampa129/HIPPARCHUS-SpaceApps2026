@@ -1,8 +1,9 @@
-"""docs/API.md is the output of scripts/make_api_page.py on this machine's stored data, and links to it exist in the README and Judge Mode."""
+"""The API section of docs/DETAILS.md is the output of scripts/make_api_page.py on this machine's stored data, and links to it exist in the README and Judge Mode."""
 import importlib.util
 from pathlib import Path
 
 import pytest
+from public_docs import section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,18 +17,18 @@ def _script():
     return m
 
 
-@needs("docs/API.md")
+@needs("docs/DETAILS.md")
 def test_api_page_is_current():
     try:
         text = _script().build()
     except SystemExit:
         pytest.skip("the stored data is not on this machine")
-    assert (ROOT / "docs" / "API.md").read_text(encoding="utf-8") == text, "run: cd backend && python scripts/make_api_page.py"
+    assert section("api") == text, "run: cd backend && python scripts/make_api_page.py"
 
 
-@needs("docs/API.md")
+@needs("docs/DETAILS.md")
 def test_api_page_starts_no_live_run():
-    text = (ROOT / "docs" / "API.md").read_text(encoding="utf-8")
+    text = section("api")
     for bad in ("/api/analyze", "/api/jobs", "POST "):
         assert bad not in text
 

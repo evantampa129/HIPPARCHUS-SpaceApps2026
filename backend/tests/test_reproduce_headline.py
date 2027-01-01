@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from public_docs import section
 from removed_docs import needs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,10 +42,10 @@ def test_empty_cache_stops_early_and_names_the_fetch_script(tmp_path):
     assert out.returncode != 0 and "scripts/fetch_cutouts.py" in out.stderr and "re-ran" not in out.stdout
 
 
-@needs("REPRODUCE.md")
+@needs("docs/DETAILS.md")
 def test_script_documented_at_top_of_reproduce_md():
-    head = "\n".join((ROOT / "REPRODUCE.md").read_text().splitlines()[:25])
-    assert "./reproduce.sh" in head and "Dockerfile.reproduce" in head and "docs/NUMBERS.md" in head
+    head = "\n".join(section("reproduce").splitlines()[:25])
+    assert "./reproduce.sh" in head and "Dockerfile.reproduce" in head and "docs/NUMBERS.txt" in head
 
 
 @pytest.mark.skipif(not CACHE_OK, reason="needs the 159 stored cutouts in data/cache (backend/scripts/fetch_cutouts.py)")

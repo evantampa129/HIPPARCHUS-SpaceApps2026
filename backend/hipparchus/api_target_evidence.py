@@ -18,14 +18,12 @@ from hipparchus import target_evidence
 router = APIRouter(prefix="/target-evidence", tags=["target-evidence"])
 
 
-# Imports the api module on first use; a top-level import would be circular.
 def _api():
-    # We import api lazily because api itself includes this router; a top-level import would be circular.
+    # Imported lazily because api includes this router, so a top-level import would be circular.
     from hipparchus import api
     return api
 
 
-# Response shape for the evidence status of one target.
 class TargetStatus(BaseModel):
     name: str
     available: bool
@@ -34,7 +32,6 @@ class TargetStatus(BaseModel):
     verified_sha256: bool
 
 
-# Response shape for the evidence status of every target.
 class EvidenceStatus(BaseModel):
     directory_configured: bool
     reason: str | None
@@ -42,7 +39,6 @@ class EvidenceStatus(BaseModel):
     targets: dict[str, TargetStatus]
 
 
-# Response shape for the glossary of quality flags.
 class FlagGlossaryResponse(BaseModel):
     glossary: dict[str, str]
     nan_text: str
@@ -63,13 +59,13 @@ def flag_glossary() -> dict:
 @router.get("/{target_id}/analysis")
 def evidence_analysis(target_id: str) -> dict:
     """The stored-evidence analysis of eps_indi_b or r_dra, every file checked against the ledger. 404: unknown id; 503: no verified evidence (the reason is the detail)."""
-    # We reject unknown ids before touching the disk, so a bad id never reveals anything about the evidence directory.
+    # Checked before touching the disk, so a bad id reveals nothing about the evidence directory.
     if target_id not in target_evidence.target_ids():
         raise HTTPException(404, "No such stored target.")
     try:
         full = target_evidence.get_analysis(target_id)
     except target_evidence.Unavailable as e:
-        # We surface only the stated reason (503), never a path, and drop the exception chain.
+        # Only the stated reason goes out, never a path.
         raise HTTPException(503, str(e)) from None
-    # We pass the result through the shared public filter so local paths are stripped.
+    # The public filter strips local paths.
     return _api()._public(full)

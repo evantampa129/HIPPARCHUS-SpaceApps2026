@@ -1,4 +1,4 @@
-# Written mostly by an AI coding assistant (Anthropic Claude); see docs/SKY_FILM.md.
+# Written mostly by an AI coding assistant (Anthropic Claude); see "The sky film" in docs/details.html.
 """The film's short download (hipparchus.filmcut). No network: a stored real cutout, with a stand-in EPSF cube put where the archive has it."""
 
 import hashlib
@@ -54,6 +54,13 @@ class Archive:
                     yield archive.data[i:i + 4096]
 
         return Response()
+
+
+@pytest.fixture(autouse=True)
+def no_shipped_tables(tmp_path_factory, monkeypatch, request):
+    """Changed with the shipped tables: the tests of the cache rules run without them; the tests marked `shipped` keep them."""
+    if "shipped" not in request.keywords:
+        monkeypatch.setattr(filmcut, "SHIPPED", tmp_path_factory.mktemp("no-tables"))
 
 
 @pytest.fixture
@@ -144,3 +151,40 @@ def test_the_download_budget_is_charged_the_bytes_received(tmp_path, archive, mo
     _get(tmp_path, URL.format(n="0001"))
     short = _get(tmp_path, URL.format(n="0002"))
     assert settled[0] == len(archive.data) and short["prefix_bytes"] <= settled[1] < settled[0] / 5
+
+
+SHIPPED_URL = URL.replace("-2026-232", "-2026-999")
+
+
+@pytest.mark.shipped
+def test_an_empty_cache_takes_the_shipped_table_and_stops_after_the_planes(tmp_path, archive):
+    got = _get(tmp_path, SHIPPED_URL.format(n="0001"))
+    entry = json.loads((filmcut.SHIPPED / "index.json").read_text())["tables"]["D1"]
+    assert got["prefix_bytes"] < len(archive.data) / 5 and archive.sent < len(archive.data) / 5
+    assert (got["wavelength_table_url"], got["wavelength_table_sha256"]) == (entry["url"], entry["file_sha256"])
+    assert quality.load(got["path"], "a", *STAR).wavelength_um
+
+
+@pytest.mark.shipped
+def test_another_family_of_versions_downloads_the_whole_file(tmp_path, archive):
+    assert _get(tmp_path, URL.replace("l2b-v27", "l2b-v28").format(n="0001"))["prefix_bytes"] is None
+
+
+@pytest.mark.shipped
+def test_the_six_shipped_tables_match_their_record():
+    index = json.loads((filmcut.SHIPPED / "index.json").read_text())
+    assert index["family"] == "l2b-v27" and sorted(index["tables"]) == [f"D{n}" for n in range(1, 7)]
+    for name, entry in index["tables"].items():
+        data = (filmcut.SHIPPED / f"{name}.hdu").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == entry["file_sha256"] and filmcut.table_bytes(data) == data
+        assert filmcut._ADDRESS.search(entry["url"])[1] == name[1]
+
+
+@pytest.mark.shipped
+def test_a_damaged_shipped_table_is_not_used(tmp_path, archive, monkeypatch):
+    broken = tmp_path / "tables"
+    broken.mkdir()
+    (broken / "index.json").write_text((filmcut.SHIPPED / "index.json").read_text())
+    (broken / "D1.hdu").write_bytes(b"damaged")
+    monkeypatch.setattr(filmcut, "SHIPPED", broken)
+    assert _get(tmp_path / "cache", SHIPPED_URL.format(n="0001"))["prefix_bytes"] is None

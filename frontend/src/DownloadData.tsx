@@ -6,7 +6,6 @@ import { photometryCsv, photometryNotes, photometryRows, photometryVotable, type
 /** The method version as the repository names it (the same string the Reproduce card shows). */
 export const METHOD_VERSION = "the frozen pair check";
 
-// Saves text to a file by clicking a temporary download link.
 function save(body: string, mime: string, filename: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([body], { type: mime }));

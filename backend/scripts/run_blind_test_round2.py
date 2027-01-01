@@ -37,8 +37,8 @@ from hipparchus.cache_io import atomic_write  # noqa: E402
 OUT = ROOT / "submission" / "blind_test_round2"
 TARGETS, TARGETS_SHA = OUT / "targets.json", OUT / "targets.sha256"
 EVIDENCE = ROOT / "submission" / "evidence" / "blind_test_round2.json"
-PREREG = ROOT / "docs" / "BLIND_TEST_ROUND2_PREREGISTRATION.md"
-PREREG_FINAL = ROOT / "docs" / "PREREGISTRATION_BLIND_TEST_FINAL.md"
+PREREG = ROOT / "submission" / "preregistrations" / "BLIND_TEST_ROUND2_PREREGISTRATION.txt"
+PREREG_FINAL = ROOT / "submission" / "preregistrations" / "PREREGISTRATION_BLIND_TEST_FINAL.txt"
 VERDICTS, VERDICTS_SHA = OUT / "verdicts.json", OUT / "verdicts.sha256"
 CACHE = ROOT / "data" / "cache" / "blind_test_round2"
 

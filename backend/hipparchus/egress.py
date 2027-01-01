@@ -21,17 +21,15 @@ LIVE_HOSTS = ("irsa.ipac.caltech.edu", "vizier.cfa.harvard.edu", "vizier.idia.ac
 _original = None
 
 
-# Raised when a program tries to open a connection to a host that is not allowed.
 class EgressRefused(OSError):
     pass
 
 
-# Turns a comma-separated host list into a sorted tuple of lower-case names.
 def parse(spec: str) -> tuple[str, ...]:
     return tuple(sorted({h.strip().lower().rstrip(".") for h in spec.split(",") if h.strip()}))
 
 
-# True if the host is on the allowed list; a missing host is let through.
+# A missing host is let through.
 def allowed(host, hosts) -> bool:
     if host is None:
         return True
@@ -54,7 +52,6 @@ def install(hosts) -> None:
     if _original is None:
         _original = socket.getaddrinfo
 
-    # Replacement for the name lookup that refuses hosts outside the list.
     def guarded(host, *a, **k):
         if not allowed(host, hosts):
             raise EgressRefused(f"outbound connection to {host!r} refused: not in HIPPARCHUS_EGRESS_ALLOW")
@@ -63,7 +60,6 @@ def install(hosts) -> None:
     socket.getaddrinfo = guarded
 
 
-# Puts the original name lookup back.
 def uninstall() -> None:
     global _original
     if _original is not None:

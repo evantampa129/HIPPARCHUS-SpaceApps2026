@@ -24,13 +24,11 @@ MAX_POINTS = 5000
 J2000_MJD = 51544.5
 
 
-# Calendar date (UTC) for a modified Julian date.
 def _date(mjd: float) -> str:
     import datetime
     return (datetime.datetime(1858, 11, 17) + datetime.timedelta(days=float(mjd))).strftime("%Y-%m-%d")
 
 
-# True for a finite number.
 def _good(v) -> bool:
     return isinstance(v, (int, float)) and math.isfinite(v)
 
@@ -50,13 +48,12 @@ def time_windows(points: list[dict], gap_days: float = 20.0) -> list[dict]:
     return out
 
 
-# Inverse-variance weighted mean of values and its error.
 def _ivar(vals, errs):
-    # We weight each exposure by 1/sigma^2 so noisier exposures contribute less to the mean.
+    # Noisier exposures count less.
     w = [1.0 / (e * e) for e in errs]
     sw = sum(w)
     mean = sum(wi * v for wi, v in zip(w, vals)) / sw
-    # We report the reduced chi-square about the weighted mean so scatter beyond the stated errors stays visible.
+    # Reported so that scatter beyond the stated errors stays visible.
     chi = sum(wi * (v - mean) ** 2 for wi, v in zip(w, vals)) / (len(vals) - 1) if len(vals) > 1 else None
     return mean, 1.0 / math.sqrt(sw), chi, w
 
@@ -67,7 +64,7 @@ def coadd(points: list[dict], bin_um: float | None = None, mjd_min: float | None
         raise ValueError(f"too many points ({len(points)} > {MAX_POINTS})")
     if bin_um is not None and not (_good(bin_um) and bin_um > 0):
         raise ValueError("bin_um must be a positive number")
-    # We reject unusable exposures first and record each reason, so nothing is dropped silently.
+    # Every excluded exposure gets a recorded reason, so nothing is dropped silently.
     excluded, kept = [], []
     for p in points:
         reason = None
