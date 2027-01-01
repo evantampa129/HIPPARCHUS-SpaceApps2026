@@ -4,7 +4,7 @@ Barnard’s Star on real survey pictures, 1950 to 2026.
 
 2
 00:00:05,000 --> 00:00:09,800
-Circle: where it started. Line: Gaia’s published path.
+Circle: the star. Line: Gaia’s published path.
 
 3
 00:00:10,300 --> 00:00:12,100

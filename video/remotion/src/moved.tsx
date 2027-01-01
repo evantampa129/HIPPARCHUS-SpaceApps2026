@@ -56,7 +56,6 @@ const OneStar: React.FC = () => {
   const mark = (
     <svg viewBox="0 0 100 100" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
       <polyline points={[...frames.slice(0, i + 1).map((k) => `${k.at!.x},${k.at!.y}`), `${at.x},${at.y}`].join(" ")} fill="none" stroke={C.warm} strokeWidth={0.18} />
-      <circle cx={frames[0].at!.x} cy={frames[0].at!.y} r={1.6} fill="none" stroke={C.muted} strokeWidth={0.18} />
       <circle cx={shown.at!.x} cy={shown.at!.y} r={2.4} fill="none" stroke={C.warm} strokeWidth={0.28} />
     </svg>
   );
@@ -136,13 +135,23 @@ const Quick: React.FC<{ frames: { src: string; label: string }[]; title: string;
     </AbsoluteFill>
   );
 };
+// A star with wide spikes: the whole picture is shown between the headline and the caption, with no words on it.
+const Whole: React.FC<{ frames: { src: string }[]; title: string }> = ({ frames, title }) => {
+  const f = useCurrentFrame();
+  const i = Math.min(frames.length - 1, Math.floor((f / 30) * frames.length));
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Img src={frames[i].src} style={{ position: "absolute", left: 570, top: 160, width: 780, height: 780 }} />
+      <div style={{ ...text, left: 60, top: 505, width: 470, textAlign: "right", fontSize: 60, fontWeight: 700 }}>{title}</div>
+    </AbsoluteFill>
+  );
+};
 const pick = (film: Film, n: number) => Array.from({ length: n }, (_, i) => film.frames[Math.round((i * (film.frames.length - 1)) / (n - 1))]).map((k) => ({ src: k.image, label: k.date }));
 const Anywhere: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Sequence durationInFrames={24}><Quick frames={pick(eps as Film, 4)} title="Epsilon Indi B" /></Sequence>
-      <Sequence from={24} durationInFrames={24}><Quick frames={pick(kapteyn as Film, 4)} title="Kapteyn’s Star" /></Sequence>
       <Sequence from={48} durationInFrames={24}><Quick frames={["rw_aur_a", "rw_aur_b", "rw_aur_a", "rw_aur_b"].map((k) => ({ src: staticFile(`img/${k}.png`), label: k }))} title="RW Aurigae" note="likely, not confirmed" /></Sequence>
       <Sequence from={72}>
         <Space seed="a1">
@@ -152,6 +161,7 @@ const Anywhere: React.FC = () => {
         </Space>
       </Sequence>
       <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0) 24%)" }} />
+      <Sequence from={24} durationInFrames={24}><Whole frames={pick(kapteyn as Film, 4)} title="Kapteyn’s Star" /></Sequence>
       <Headline text="ANY PLACE IN THE SKY." at={2} top={54} size={70} />
     </AbsoluteFill>
   );
